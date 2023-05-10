@@ -1,0 +1,71 @@
+using Agile360.ProMT;
+
+namespace Agile360.ProMT;
+public static class RoadmapLogic
+{
+    [AutoExpressionField]
+    public static IQueryable<RoadmapTopicEntity> Topics(this RoadmapEntity e) =>
+        As.Expression(() => Database.Query<RoadmapTopicEntity>().Where(a => a.Roadmap.Is(e)));
+
+    [AutoExpressionField]
+    public static string RoadmapChart(this RoadmapEntity e) =>
+        As.Expression(() => e.Id.ToString());
+
+    public static void Start(SchemaBuilder sb)
+    {
+        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        {
+            sb.Include<RoadmapEntity>()
+                .WithSave(RoadmapOperation.Save)
+                .WithDelete(RoadmapOperation.Delete)
+                .WithExpressionTo(e => e.Topics())
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Name,
+                    e.Project,
+                    RoadmapChart = e.RoadmapChart()
+                });
+
+            QueryLogic.Expressions.Register((RoadmapEntity r) => r.RoadmapChart(), RoadmapMessage.RoadmapChart);
+
+            sb.Include<RoadmapTopicEntity>()
+                .WithVirtualMList(e => e.Milestones, m => m.RoadmapTopic,
+                onSave: (m, t) => m.Execute(MilestoneOperation.Save),
+                onRemove: (m, t) => m.Execute(MilestoneOperation.ClearRoadmapTopic))
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Name,
+                    e.Roadmap
+                });
+
+            RoadmapTopicGraph.Register();
+        }
+    }
+
+    public class RoadmapTopicGraph : Graph<RoadmapTopicEntity>
+    {
+        public static void Register()
+        {
+
+            new Execute(RoadmapTopicOperation.Save)
+            {
+
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, _) => {
+                    using(OperationLogic.AllowSave<MilestoneEntity>())
+                        e.Save();
+                },
+            }.Register();
+
+            new Delete(RoadmapTopicOperation.Delete)
+            {
+                Delete = (e, _) => { e.Delete(); },
+            }.Register();
+        }
+    }
+}

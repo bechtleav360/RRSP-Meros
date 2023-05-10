@@ -1,0 +1,83 @@
+﻿span.history-transition {
+    border: 1px solid lightgray;
+    padding: 0px 2px;
+    border-radius: 5px;
+}
+
+    span.history-transition.warning {
+        color: #fff;
+        background-color: #f0ad4e;
+        border-color: #eea236;
+    }
+
+.comment textarea {
+    width: 100%;
+}
+
+.drop-here {
+    background: lightblue;
+    border: 2px dashed rgb(62, 94, 105);
+    text-align: center;
+    font-size: 20px;
+    padding: 10px;
+    color: rgb(62, 94, 105);
+}
+
+.ag-black .sf-line-button {
+    color: black;
+}
+
+.ag-white .sf-line-button {
+    color: white;
+}
+
+.drop-uploading {
+    background: rgb(247, 230, 167);
+    border: 2px dotted rgb(118, 103, 45);
+    text-align: center;
+    font-size: 20px;
+    padding: 10px;
+    color: rgb(118, 103, 45);
+}
+
+.notification {
+    box-shadow: 0px 0px 5px 1px #FF9B00;
+}
+
+.task-left fieldset {
+    padding: 5px;
+    margin: 0px;
+}
+
+.task-left .sf-strip-input input {
+    width: 100px;
+}
+
+.history-item {
+    margin-bottom: 15px;
+}
+
+
+.task-comment {
+    border-left: 2px solid gray;
+    padding-left: 10px;
+    margin-top: 10px;
+}
+
+
+ul.task-rels li {
+    display: flex;
+}
+
+    ul.task-rels li .task-link {
+        flex-grow: 1;
+    }
+
+
+    div.not-overriden{
+        opacity: .35;
+    }
+
+    div.not-overriden:hover{
+        opacity: .7;
+    }

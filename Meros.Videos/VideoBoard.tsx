@@ -1,0 +1,66 @@
+import React from "react";
+import { useAPIWithReload, useForceUpdate } from "@framework/Hooks";
+import { VideoEntity } from "./Agile360.Videos";
+import * as AppContext from "@framework/AppContext"
+import { API } from "./VideoClient";
+import { FileImage } from "@extensions/Signum.Files/Files";
+import Modal from "react-bootstrap/Modal";
+import { IModalProps, openModal } from "@framework/Modals";
+import { getToString, toLite } from "@framework/Signum.Entities";
+import "./Videos.css"
+import { Duration } from "luxon";
+
+/*{videos.then(v => v ? v.map(vi => vi.name) : null)}*/
+export default function VideoBoard() {
+
+  const [videos, reload] = useAPIWithReload(signal => API.getAllVideos(), []);
+  const [videoLogViews, reloadLogViews] = useAPIWithReload(signal => API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), []);
+
+  var countVideos = videos && videoLogViews && videos.filter(f => videoLogViews[f.id!.toString()] == null).length;
+
+  return (
+    <div>
+      <h2>Training Videos {countVideos && <span className="notify-badge" style={{ marginTop: "6px", marginLeft: "3px", fontSize: "12px" }}>{countVideos} NEW</span>}
+      </h2>
+      <p>
+        We have prepared a few videos highlighting the most important features of Agile 360. Check them out!
+      </p>
+      { videos && videos.groupBy(vi => vi.category, c => c.id!.toString())
+        .map(gr =>
+          <div className="mt-3" key={gr.key.id}>
+            <h4>{getToString(gr.key)}</h4>
+            <div style={{ display: "flex", flexFlow: "wrap" }}>
+              {gr.elements.map(vi => <VideoThumbnail key={vi.id} video={vi} isNew={videoLogViews != null && videoLogViews[vi.id!.toString()] == null} />)}
+            </div>
+          </div>
+        )}
+    </div>
+  );
+}
+
+export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean }) {
+
+  const vi = p.video;
+
+  var duration = Duration.fromISOTime(vi.duration);
+
+  var size = vi.video.fileLength / 1024 / 1024;
+
+  function handleClickVideo(video: VideoEntity) {
+    AppContext.navigate("/video/" + p.video.id);
+  }
+
+  return (
+    <div key={vi.id} style={{ position: "relative", cursor: "pointer", margin: "10px",}} onClick={() => handleClickVideo(vi)}>
+      <div className={"card video-shadow"} style={{ width: "240px", height: "100%" }} key={vi.id}>
+        <img src={AppContext.toAbsoluteUrl("/api/videothumbnail/" + vi.id)} style={{ width: "238px", height: "134px" }} />
+        <div className={"card-body pt-2"}>
+          <h5 className={"card-title"}>{vi.name}</h5>
+          <small className={"card-text"}>{vi.shortDescription}</small>
+          <div className="video-stats">{duration.toFormat("mm:ss") + "    -   " + (size).toString().substr(0, size.toString().lastIndexOf(".") + 3) + " MB"}</div>
+        </div>
+      </div>
+      {p.isNew && <span className="notify-badge" style={{ right: "0", top: "0" }}>NEW</span>}
+    </div>
+  );
+}

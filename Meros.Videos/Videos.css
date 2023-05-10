@@ -1,0 +1,41 @@
+﻿
+
+.notify-badge {
+    position: absolute;
+    background: #2780e3;
+    text-align: center;
+    color: white;
+    padding: 5px 10px;
+    font-size: 9px;
+    font-weight: bold;
+}
+
+.video-shadow.selected .notify-badge {
+    color: #2780e3;
+    background: white;
+}
+
+.video-stats {
+    color: #73726c;
+    font-size: 10px;
+}
+
+
+.video-shadow {
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+    transition: box-shadow 0.3s
+}
+
+    .video-shadow:hover {
+        box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.3);
+    }
+
+
+    .video-shadow.selected {
+        color: white;
+        background: #2780e3;
+    }
+
+        .video-shadow.selected .video-stats {
+            color: #9ac7f9;
+        }

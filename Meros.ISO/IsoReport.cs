@@ -1,0 +1,216 @@
+
+using Signum.Authorization;
+
+namespace Agile360.ProMT;
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ISOReportEntity : Entity
+{
+    public DateOnly ReportDate { get; set; }
+    
+    public Lite<UserEntity> CreatedBy { get; set; }
+
+    public Lite<ProjectEntity> Project { get; set; }
+
+    [StringLengthValidator(Max = 30)]
+    public string? NavisionNumber { get; set; }
+
+    public ISODocumentEmbedded OfferingGroupFolder { get; set; }
+    
+    public ISODocumentEmbedded ReportingGroupFolder { get; set; }
+    
+    public ISODocumentEmbedded ConfigurationGroupFolder { get; set; }
+    
+    public ISODocumentEmbedded LogisticGroupFolder { get; set; }
+    
+    public ISODocumentEmbedded PlanningGroupFolder { get; set; }
+
+    [Description("011: Angebot oder Kalkulation")]
+    public ISODocumentEmbedded OfferOrCalculation { get; set; }
+
+    [Description("012: Auftrag")]
+    public ISODocumentEmbedded Order { get; set; }
+
+    [Description("0121: Muster 2 Änderungsverfahren")]
+    public ISODocumentEmbedded Sample2ChangeProcedure { get; set; }
+
+    [Description("021: Leistungsnachweis")]
+    public ISODocumentEmbedded ProofOfPerformance { get; set; }
+
+    [Description("022: Kick-Off oder initiale Sprintplanung")]
+    public ISODocumentEmbedded KickOffOrInitialSprintPlanning{ get; set; }
+
+    [Description("05: Backlogverweis")]
+    public ISODocumentEmbedded BacklogReference { get; set; }
+
+    [Description("051: Liste der Ansprechpartner")]
+    public ISODocumentEmbedded ListOfContactPersons { get; set; }
+
+    public ProjectProgressType IsoDocuments { get; private set; }
+
+    public ProjectProgressType IsoFolder { get; private set; }
+
+    [StringLengthValidator(Max = 200), URLValidator]
+    public string FileLocationLink { get; set; }
+
+    [StringLengthValidator(Max = 400, MultiLine = true)]
+    public string? Comment { get; set; }
+
+    [InTypeScript(false)]
+    public bool IsLast { get; private set; }
+
+    [InTypeScript(false)]
+    public bool ISOCompliant { get; private set; }
+
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        base.PreSaving(ctx);
+
+        var newList = new List<ProjectProgressType>();
+        newList.Add(OfferOrCalculation.Status);
+        newList.Add(Order.Status);
+        newList.Add(Sample2ChangeProcedure.Status);
+        newList.Add(ProofOfPerformance.Status);
+        newList.Add(KickOffOrInitialSprintPlanning.Status);
+        newList.Add(BacklogReference.Status);
+        newList.Add(ListOfContactPersons.Status);
+        IsoDocuments = newList.Max();
+
+        newList.Clear();
+        newList.Add(OfferingGroupFolder.Status);
+        newList.Add(ReportingGroupFolder.Status);
+        newList.Add(ConfigurationGroupFolder.Status);
+        newList.Add(LogisticGroupFolder.Status);
+        newList.Add(PlanningGroupFolder.Status);
+        IsoFolder = newList.Max();
+
+        ISOCompliant = IsoDocuments == ProjectProgressType.Ok && IsoFolder == ProjectProgressType.Ok;
+    }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project} {ReportDate.ToShortDateString()}");
+}
+
+[AutoInit]
+public static class ISOReportOperation
+{
+    public static readonly ConstructSymbol<ISOReportEntity>.From<ProjectEntity> CreateIsoReportFromProject;
+    public static readonly ConstructSymbol<ISOReportEntity>.From<ISOReportEntity> Clone;
+    public static readonly ExecuteSymbol<ISOReportEntity> Save;
+    public static readonly DeleteSymbol<ISOReportEntity> Delete;
+}
+
+public class ISODocumentEmbedded : EmbeddedEntity
+{
+    public ProjectProgressType LastStatus { get; set; }
+    
+    public ProjectProgressType Status { get; set; }
+
+    [StringLengthValidator(Max = 200, MultiLine = true)]
+    public string? Comment { get; set; }
+}
+
+public enum ISOReportMessage
+{
+    ISODocuments,
+    ISOMandatoryFolders,
+    OpenFileLocation,
+
+    [Description("01_Angebots-_und_Vertragswesen")]
+    OfferingAndContracting,
+
+    [Description("011_Angebotswesen")]
+    OfferingAndContractManagement,
+
+    [Description("012_Vertragswesen")]
+    Contracts,
+
+    [Description("0121_Änderungsverträge")]
+    ChangeContracts,
+
+    [Description("02_Berichtswesen")]
+    Reporting,
+
+    [Description("021_Leistungsnachweise")]
+    PerformanceRecords,
+
+    [Description("022_Protokolle")]
+    Protocols,
+
+    [Description("023_Statusberichte")]
+    StatusReports,
+
+    [Description("03_Konfigurations-_und_Änderungsmanagement")]
+    ConfigurationAndChangeManagement,
+
+    [Description("031_Vorbereitung_Änderungsverfahren")]
+    PreparationChangeProcedures,
+
+    [Description("04_Logistikelemente")]
+    LogisticsElements,
+
+    [Description("041_Konzepte")]
+    Concepts,
+
+    [Description("042_Dokumentationen")]
+    Documentation,
+
+    [Description("05_Planung_und_Steuerung")]
+    PlanningAndControl,
+
+    [Description("051_Organisation")]
+    Organization,
+
+    [Description("052_Risikomanagement")]
+    RiskManagement,
+}
+
+[Description("ISO 9001 Settings")]
+public class ISO9001SettingsEmbedded : EmbeddedEntity
+{
+    [Description("Is Agile")]
+    public bool IsAgile { get; set; }
+
+    public bool HasMoreThanTwoMembers { get; set; }
+
+    [Description("Is more than 40k € Service")]
+    public bool IsMoreThan40KService { get; set; }
+
+    [Description("ISO 9001 Project type")]
+    public ISO9001ProjectType ISO9001ProjectType { get; private set; }
+
+    public Lite<UserEntity>? IsoReportCreator { get; set; }
+
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        base.PreSaving(ctx);
+
+        ISO9001ProjectType = IsAgile && HasMoreThanTwoMembers && IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseSEF :
+            HasMoreThanTwoMembers && IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
+            ISO9001ProjectType.NoISO9001Project;
+    }
+}
+
+
+public class ProjectIsoMixin : MixinEntity
+{
+    ProjectIsoMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    [Description("ISO 9001 Settings")]
+    public ISO9001SettingsEmbedded? ISO9001Settings { get; set; }
+}
+
+[Description("ISO 9001 Project Type")]
+public enum ISO9001ProjectType
+{
+    [Description("ISO 9001 use SEF")]
+    ISO9001UseSEF,
+
+    [Description("ISO 9001 use BFP")]
+    ISO9001UseBFP,
+
+    [Description("No ISO 9001 project")]
+    NoISO9001Project
+}

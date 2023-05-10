@@ -1,0 +1,91 @@
+using Signum.Authorization;
+using Signum.Files;
+
+namespace Agile360.Videos;
+
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class VideoEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [DefaultFileType(nameof(VideoFileType.VideoThumbnails), nameof(VideoFileType))]
+    public FilePathEmbedded Thumbnail { get; set; }
+
+
+    [DefaultFileType(nameof(VideoFileType.Videos), nameof(VideoFileType))]
+    public FilePathEmbedded Video { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string ShortDescription { get; set; }
+
+    public Lite<VideoCategoryEntity> Category { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string Description { get; set; }
+
+    public int Order { get; set; }
+
+    public TimeSpan Duration { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class VideoOperation
+{
+    public static readonly ExecuteSymbol<VideoEntity> Save;
+    public static readonly DeleteSymbol<VideoEntity> Delete;
+}
+
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class VideoCategoryEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class VideoCategoryOperation
+{
+    public static readonly ExecuteSymbol<VideoCategoryEntity> Save;
+    public static readonly DeleteSymbol<VideoCategoryEntity> Delete;
+}
+
+[AutoInit]
+public static class VideoFileType
+{
+    public static readonly FileTypeSymbol VideoThumbnails;
+    public static readonly FileTypeSymbol Videos;
+}
+
+[EntityKind(EntityKind.System, EntityData.Transactional)]
+public class VideoViewLogEntity : Entity
+{
+    public Lite<VideoEntity> Video { get; set; }
+
+    public Lite<UserEntity> User { get; set; }
+
+    public DateTime StartDate { get; private set; } = Clock.Now;
+
+    public DateTime? EndDate { get; set; }
+
+    static Expression<Func<VideoViewLogEntity, double?>> DurationExpression =
+log => (double?)(log.EndDate - log.StartDate)!.Value.TotalMilliseconds;
+    [ExpressionField("DurationExpression"), Unit("ms")]
+    public double? Duration
+    {
+        get { return EndDate == null ? null : DurationExpression.Evaluate(this); }
+    }
+
+    public override string ToString()
+    {
+        return "{0} {1} {2:d}".FormatWith(Video, User, StartDate);
+    }
+}

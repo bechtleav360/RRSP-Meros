@@ -1,0 +1,13 @@
+{
+  "name": "meros-iso",
+  "version": "1.0.0",
+  "description": "Reusable business modules to use on top of Signum Framework",
+  "repository": "",
+  "keywords": [],
+  "author": "Bechtle",
+  "license": "UNLICENSED",
+  "resolutions": {
+  },
+  "dependencies": {
+  }
+}

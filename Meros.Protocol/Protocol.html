@@ -1,0 +1,81 @@
+﻿<h4>Protokolldetails</h4>
+<table cellpadding="8" cellspacing="0">
+    <tr>
+        <td><strong>Projekt: </strong> @[Project]</td>
+        <td><strong>Datum: </strong> @[Date]</td>
+        <td><strong>Version: </strong> @[Entity.Version]</td>
+        <td><strong>Titel: </strong> @[Title]</td>
+    </tr>
+    <tr>
+        <td><strong>Typ: </strong> @[Type]</td>
+        <td><strong>Index: </strong> @[Entity.Index]</td>
+        <td><strong>Startzeit: </strong> @[StartTime]</td>
+        <td><strong>Endzeit: </strong> @[EndTime]</td>
+    </tr>
+    <tr>
+        <td><strong>Kunde: </strong>@[Customer]</td>
+        <td> </td>
+        <td> </td>
+        <td> </td>
+    </tr>
+</table>
+
+<h5>Teilnehmer</h5>
+<table cellpadding="8" cellspacing="0">
+    <tr>
+        <th style='border:1px solid black'>Mitglied</th>
+        <th style='border:1px solid black'>Abkürzung</th>
+        <th style='border:1px solid black'>Position</th>
+        <th style='border:1px solid black'>Firma</th>
+        <th style='border:1px solid black'>Status</th>
+    </tr>
+    <!--@foreach[Entity.Participants.Element] as $p-->
+    <tr>
+        <th style='border:1px solid black'>@[$p.Member]</th>
+        <th style='border:1px solid black'>@[$p.Member.Abbreviation]</th>
+        <th style='border:1px solid black'>@[$p.Position]</th>
+        <th style='border:1px solid black'>@[$p.Member.Company]</th>
+        <th style='border:1px solid black'>@[$p.State]</th>
+    </tr>
+    <!--@endforeach-->
+</table>
+<br />
+
+<h5>Tagesordnung</h5>
+<table cellpadding="8" cellspacing="0">
+    <tr>
+        <th style='border:1px solid black'>Index</th>
+        <th style='border:1px solid black'>Beschreibung</th>
+    </tr>
+    <!--@foreach[Entity.Agenda.Element] as $ag-->
+    <tr>
+        <td style='border:1px solid black'>@[$ag.Index]</td>
+        <td style='border:1px solid black'>@[m:TextToHtml($ag.Description)]</td>
+    </tr>
+    <!--@endforeach-->
+</table>
+<br/>
+
+<h5>Protokollpunkte</h5>
+<table cellpadding="8" cellspacing="0">
+    <tr>
+        <th style='border:1px solid black'>Verantwortlich</th>
+        <th style='border:1px solid black'>Index</th>
+        <th style='border:1px solid black'>Beschreibung</th>
+        <th style='border:1px solid black'>Betreff</th>
+        <th style='border:1px solid black'>Erledigen bis</th>
+        <th style='border:1px solid black'>Status</th>
+    </tr>
+    <!--@foreach[Entity.ProtocolPoints.Element] as $p-->
+    <!--@if[$p.Confluence]-->
+    <tr>
+        <td style='border:1px solid black'>@[$p.ResponsibleName]</td>
+        <td style='border:1px solid black'>@[$p.AgendaIndex].@[$p.SubIndex]</td>
+        <td style='border:1px solid black'>@[m:TextToHtml($p.Description)]</td>
+        <td style='border:1px solid black'>@[$p.Subject]</td>
+        <td style='border:1px solid black'>@[$p.Deadline]</td>
+        <td style='border:1px solid black'>@[$p.State]</td>
+    </tr>
+    <!--@endif-->
+    <!--@endforeach-->
+</table>

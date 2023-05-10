@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-Mail Leistungsnachmweis</title>
+</head>
+<body>
+    Hallo Frau/Herr XXXX,
+    <br />
+    <br />
+    bitte die DLN abrechnen und die Abgrenzungen auflösen.
+    <br />
+    <br />
+    <table cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th style='border:1px solid black'>
+                    Auftragsnummer
+                </th>
+                <th style='border:1px solid black'>
+                    Kunde
+                </th>
+                <th style='border:1px solid black'>
+                    Mitarbeiter auf DLN
+                </th>
+                <th style='border:1px solid black'>
+                    Abrechnungsressource
+                </th>
+                <th style='border:1px solid black'>
+                    Ressourcennummer
+                </th>
+                <th style='border:1px solid black'>
+                    Stunden
+                </th>
+                <th style='border:1px solid black'>
+                    Tage
+                </th>
+                <th style='border:1px solid black'>
+                    Datum
+                </th>
+                <th style='border:1px solid black'>
+                    €/Std.
+                </th>
+                <th style='border:1px solid black'>
+                    €/Tag
+                </th>
+                <th style='border:1px solid black'>
+                    Gesamt
+                </th>
+                <th style='border:1px solid black'>
+                    Bemerkungen
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <!--@foreach[Entity.ResourceLedgers.Element] as $rl-->
+            <tr>
+                <td style='border:1px solid black'>
+                    @[Entity.Order.NavisionOrderNumber]
+                </td>
+                <td style='border:1px solid black'>
+                    @[Entity.Order.Customer.NameForBilling]
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.User]
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.AccountName]
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.ResourceNumber]
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.TotalHours] Std
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.TotalDays] Tage
+                </td>
+                <td style='border:1px solid black'>
+                    @[Entity.CreationDate:dd.MM yyyy]
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.OrderPosition.PricePerHour:N2] €/Std.
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.OrderPosition.PricePerDay:N2] €/Tag
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.TotalCost:N2] €
+                </td>
+                <td style='border:1px solid black'>
+                    @[$rl.OrderPosition.Remarks]
+                </td>
+            </tr>
+            <!--@endforeach-->
+        </tbody>
+        <thead>
+            <tr>
+                <th>
+
+                </th>
+                <th>
+
+                </th>
+                <th>
+
+                </th>
+                <th>
+
+                </th>
+                <th>
+
+                </th>
+                <th style='border:1px solid black'>
+                    @[Entity.ResourceLedgersTotalHours] Std
+                </th>
+                <th style='border:1px solid black'>
+                    @[Entity.ResourceLedgersTotalDays] Tage
+                </th>
+                <th>
+
+                </th>
+                <th>
+
+                </th>
+                <th>
+
+                </th>
+                <th style='border:1px solid black'>
+                    @[Entity.ResourceLedgersTotalCost:N2] €
+                </th>
+                <th>
+
+                </th>
+            </tr>
+        </thead>
+    </table>
+    <br />
+    <table cellpadding="8" cellspacing="0">
+        <!--@foreach[Entity.DelimitationLines.Element] as $sl-->
+        <tr>
+            <td style='border: 1px solid black; background-color: @[$sl.OrderPosition.Order.WordTemplate.ColorForBilling]'>
+                @[$sl.OrderPosition.Order.WordTemplate.AccountingKeyword]
+            </td>
+            <td style='border:1px solid black'>
+                @[$sl.OrderPosition.Order.Customer.NameForBilling]
+            </td>
+            <td style='border:1px solid black'>
+                @[$sl.OrderPosition.Order.NavisionOrderNumber]
+            </td>
+            <td style='border:1px solid black'>
+                @[$sl.User.LastNameFirstName]
+            </td>
+            <td style='border:1px solid black'>
+                @[$sl.User.ResourceNumber]
+            </td>
+            <td style='border:1px solid black'>
+                376
+            </td>
+            <td style='border:1px solid black'>
+                @[$sl.SumHours]
+            </td>
+            <td style='border:1px solid black'>
+                Std.
+            </td>
+            <td style='border:1px solid black'>
+                @[$sl.OrderPosition.PricePerHour:N2] €/Std.
+            </td>
+            <td style='border:1px solid black'>
+                @[$sl.TotalCost:N2] €
+            </td>
+            <td style='border:1px solid black'>
+                @[$sl.DelimitationDocument.GeneratedOn:MMM yyyy]
+            </td>
+        </tr>
+        <!--@endforeach-->
+    </table>
+    <br />
+</body>
+</html>

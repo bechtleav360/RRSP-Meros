@@ -1,0 +1,32 @@
+import * as React from "react";
+import { RouteObject } from 'react-router'
+import { Lite } from "@framework/Signum.Entities";
+import { ImportComponent } from '@framework/ImportComponent'
+import * as Navigator from "@framework/Navigator";
+import { EntitySettings } from "@framework/Navigator";
+import { ajaxGet, ajaxPost } from "@framework/Services";
+import { VideoEntity, VideoViewLogEntity } from "./Agile360.Videos";
+
+export function start(options: { routes: RouteObject[] }) {
+  /* Navigator.addSettings(new EntitySettings(VideoEntity, v => import('./Templates/Video')));*/
+
+  options.routes.push({ path: "/video/:videoId", element: <ImportComponent onImport={() => import("./VideoPage")} /> });
+}
+
+export module API {
+  export function getAllVideos(): Promise<Array<VideoEntity>> {
+    return ajaxGet({ url: `/api/videos/all`});
+  }
+
+  export function setVideoStarted(request: Lite<VideoEntity>): Promise<void> {
+    return ajaxPost({ url: "/api/videoviewlog/start" }, request);
+  }
+
+  export function setVideoWatched(request: Lite<VideoEntity>): Promise<void> {
+      return ajaxPost({ url: "/api/videoviewlog/watched" }, request);
+  }
+
+  export function getVideoLogsByUser(): Promise<Array<Lite<VideoEntity>>> {
+    return ajaxGet({ url: "/api/videoviewlog"});
+  }
+}

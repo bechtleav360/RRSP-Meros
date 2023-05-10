@@ -1,0 +1,186 @@
+//////////////////////////////////
+//Auto-generated. Do NOT modify!//
+//////////////////////////////////
+
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
+import * as Entities from '../../Framework/Signum/React/Signum.Entities'
+import * as Operations from '../../Framework/Signum/React/Signum.Operations'
+import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
+
+﻿export interface IDynamicTaskScript {}
+
+export const CompanyEntity = new Type<CompanyEntity>("Company");
+export interface CompanyEntity extends Entities.Entity {
+  Type: "Company";
+  name: string;
+}
+
+export module CompanyOperation {
+  export const Save : Operations.ExecuteSymbol<CompanyEntity> = registerSymbol("Operation", "CompanyOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CompanyEntity> = registerSymbol("Operation", "CompanyOperation.Delete");
+}
+
+export const ExternalProjectMemberEntity = new Type<ExternalProjectMemberEntity>("ExternalProjectMember");
+export interface ExternalProjectMemberEntity extends Entities.Entity, IProjectMember {
+  Type: "ExternalProjectMember";
+  project: Entities.Lite<ProjectEntity>;
+  firstName: string;
+  lastName: string;
+  abbreviation: string;
+  email: string | null;
+  company: Entities.Lite<CompanyEntity>;
+  position: Entities.Lite<ProjectPositionEntity>;
+  implicitlyAddedAsParticipant: boolean;
+  deleted: boolean;
+}
+
+export module ExternalProjectMemberOperation {
+  export const CopyToAnotherProject : Operations.ConstructSymbol_From<ExternalProjectMemberEntity, ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.CopyToAnotherProject");
+  export const Save : Operations.ExecuteSymbol<ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Delete");
+}
+
+export interface IProjectMember extends Entities.Entity {
+  company: Entities.Lite<CompanyEntity> | null;
+  abbreviation: string | null;
+}
+
+export const MissingMembersModel = new Type<MissingMembersModel>("MissingMembersModel");
+export interface MissingMembersModel extends Entities.ModelEntity {
+  Type: "MissingMembersModel";
+  members: Entities.MList<Entities.Lite<ProjectMemberEntity>>;
+  externalMembers: Entities.MList<Entities.Lite<ExternalProjectMemberEntity>>;
+}
+
+export const NotificationConfigEntity = new Type<NotificationConfigEntity>("NotificationConfig");
+export interface NotificationConfigEntity extends Entities.Entity {
+  Type: "NotificationConfig";
+  user: Entities.Lite<Authorization.UserEntity>;
+  receiveNotifications: boolean;
+  target: Entities.Lite<Entities.Entity>;
+}
+
+export module NotificationConfigMessage {
+  export const Activated = new MessageKey("NotificationConfigMessage", "Activated");
+  export const Deactivated = new MessageKey("NotificationConfigMessage", "Deactivated");
+  export const Overriden = new MessageKey("NotificationConfigMessage", "Overriden");
+}
+
+export module NotificationConfigOperation {
+  export const Save : Operations.ExecuteSymbol<NotificationConfigEntity> = registerSymbol("Operation", "NotificationConfigOperation.Save");
+  export const Delete : Operations.DeleteSymbol<NotificationConfigEntity> = registerSymbol("Operation", "NotificationConfigOperation.Delete");
+}
+
+export const ProjectAccessType = new EnumType<ProjectAccessType>("ProjectAccessType");
+export type ProjectAccessType =
+  "Read" |
+  "Write" |
+  "Admin";
+
+export module ProjectAlert {
+  export const AddedAsMemberOfProject : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.AddedAsMemberOfProject");
+  export const RemovedAsMemberOfProject : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.RemovedAsMemberOfProject");
+  export const NewProjectMember : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.NewProjectMember");
+  export const ProjectMemberRemoved : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.ProjectMemberRemoved");
+}
+
+export module ProjectAlertMessage {
+  export const YouHaveBeenAddedAsMemberOfTarget = new MessageKey("ProjectAlertMessage", "YouHaveBeenAddedAsMemberOfTarget");
+  export const YouHaveBeenRemovedAsMemberOfTarget = new MessageKey("ProjectAlertMessage", "YouHaveBeenRemovedAsMemberOfTarget");
+  export const _0HaveBeenAddedAsMemberOfTarget = new MessageKey("ProjectAlertMessage", "_0HaveBeenAddedAsMemberOfTarget");
+  export const _0HaveBeenRemovedAsMemberOfTarget = new MessageKey("ProjectAlertMessage", "_0HaveBeenRemovedAsMemberOfTarget");
+}
+
+export const ProjectEntity = new Type<ProjectEntity>("Project");
+export interface ProjectEntity extends Entities.Entity {
+  Type: "Project";
+  name: string;
+  projectManager: Entities.Lite<Authorization.UserEntity> | null;
+  description: string | null;
+  state: ProjectState;
+  plannedStartDate: string /*DateOnly*/ | null;
+  plannedEndDate: string /*DateOnly*/ | null;
+}
+
+export const ProjectMemberEntity = new Type<ProjectMemberEntity>("ProjectMember");
+export interface ProjectMemberEntity extends Entities.Entity, IProjectMember {
+  Type: "ProjectMember";
+  project: Entities.Lite<ProjectEntity>;
+  user: Entities.Lite<Authorization.UserEntity>;
+  abbreviation: string | null;
+  company: Entities.Lite<CompanyEntity> | null;
+  position: Entities.Lite<ProjectPositionEntity> | null;
+  protocolAccess: ProtocolAccess;
+  hasBillingAccess: boolean;
+  projectAccess: ProjectAccessType;
+  onlyForAccess: boolean;
+  deleted: boolean;
+}
+
+export module ProjectMemberOperation {
+  export const CopyToAnotherProject : Operations.ConstructSymbol_From<ProjectMemberEntity, ProjectMemberEntity> = registerSymbol("Operation", "ProjectMemberOperation.CopyToAnotherProject");
+  export const Save : Operations.ExecuteSymbol<ProjectMemberEntity> = registerSymbol("Operation", "ProjectMemberOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectMemberEntity> = registerSymbol("Operation", "ProjectMemberOperation.Delete");
+}
+
+export module ProjectMessage {
+  export const Working = new MessageKey("ProjectMessage", "Working");
+  export const Billing = new MessageKey("ProjectMessage", "Billing");
+  export const MembersOf0AreImportedFrom1 = new MessageKey("ProjectMessage", "MembersOf0AreImportedFrom1");
+  export const UsersWithProtocolAccess = new MessageKey("ProjectMessage", "UsersWithProtocolAccess");
+  export const UsersWithProtocolAccessWrite = new MessageKey("ProjectMessage", "UsersWithProtocolAccessWrite");
+  export const ControlsAccessTo0 = new MessageKey("ProjectMessage", "ControlsAccessTo0");
+  export const AreYouSureYouWantToArchiveTheProject0 = new MessageKey("ProjectMessage", "AreYouSureYouWantToArchiveTheProject0");
+  export const InvolvedUsers = new MessageKey("ProjectMessage", "InvolvedUsers");
+  export const SelectHowToRemoveTheProjectMember = new MessageKey("ProjectMessage", "SelectHowToRemoveTheProjectMember");
+  export const OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling = new MessageKey("ProjectMessage", "OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling");
+  export const TheProjectWontBeShownInYourBoardsListOrForPlanning = new MessageKey("ProjectMessage", "TheProjectWontBeShownInYourBoardsListOrForPlanning");
+  export const BillingUsers = new MessageKey("ProjectMessage", "BillingUsers");
+  export const AdminUsers = new MessageKey("ProjectMessage", "AdminUsers");
+  export const OldISOReportOlderThan6Month = new MessageKey("ProjectMessage", "OldISOReportOlderThan6Month");
+  export const ActiveProjects = new MessageKey("ProjectMessage", "ActiveProjects");
+  export const ExternalProjectMembersForMeetingProtocols = new MessageKey("ProjectMessage", "ExternalProjectMembersForMeetingProtocols");
+  export const _0DoesNotExistAsProjectMemberInThe1Project = new MessageKey("ProjectMessage", "_0DoesNotExistAsProjectMemberInThe1Project");
+  export const _0DoesNotExistAsExternalProjectMemberInThe1Project = new MessageKey("ProjectMessage", "_0DoesNotExistAsExternalProjectMemberInThe1Project");
+  export const MyProjects = new MessageKey("ProjectMessage", "MyProjects");
+  export const ProjectProgressHistory = new MessageKey("ProjectMessage", "ProjectProgressHistory");
+  export const ProjectDurationIsFrom0To1 = new MessageKey("ProjectMessage", "ProjectDurationIsFrom0To1");
+  export const WorklogsWithOrderPosition = new MessageKey("ProjectMessage", "WorklogsWithOrderPosition");
+  export const WorklogsWithoutOrderPosition = new MessageKey("ProjectMessage", "WorklogsWithoutOrderPosition");
+}
+
+export module ProjectOperation {
+  export const Archive : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Archive");
+  export const Reactivate : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Reactivate");
+  export const Save : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Delete");
+}
+
+export const ProjectPositionEntity = new Type<ProjectPositionEntity>("ProjectPosition");
+export interface ProjectPositionEntity extends Entities.Entity {
+  Type: "ProjectPosition";
+  name: string;
+}
+
+export module ProjectPositionOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
+}
+
+export const ProjectState = new EnumType<ProjectState>("ProjectState");
+export type ProjectState =
+  "Active" |
+  "Archived";
+
+export const ProtocolAccess = new EnumType<ProtocolAccess>("ProtocolAccess");
+export type ProtocolAccess =
+  "Read" |
+  "Write" |
+  "None";
+
+export const RemoveProjectFromUser = new EnumType<RemoveProjectFromUser>("RemoveProjectFromUser");
+export type RemoveProjectFromUser =
+  "DeleteProjectMember" |
+  "HideProjectForPlanningOnly";
+

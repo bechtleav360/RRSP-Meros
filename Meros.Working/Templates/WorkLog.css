@@ -1,0 +1,164 @@
+﻿g.other-work-hour,
+g.billable-work-hour {
+    cursor: pointer;
+}
+
+g.commit {
+    cursor: pointer;
+    font-size: 10px;
+}
+
+    g.commit > g.copy{
+        cursor: pointer;
+    }
+
+    g.commit > g.copy > rect {
+        stroke-width: 0;
+        fill: transparent;
+    }
+
+        g.commit > g.copy > rect:hover {
+            fill: lightgray;
+        }
+
+    g.commit > g.copy > path {
+        color: gray;
+    }
+
+
+g.other-work-hour > rect:not(.billable) {
+    fill: rgba(117, 184, 255, 0.4);
+    stroke: rgb(117, 184, 255);
+    stroke-width: 1;
+}
+
+g.other-work-hour > circle {
+    fill: rgba(117, 184, 255, 0.4);
+    stroke: rgb(117, 184, 255);
+    stroke-width: 1;
+}
+
+g.billable-work-hour > rect {
+    fill: rgba(244, 164, 96, 0.4);
+    stroke: rgb(244, 164, 96);
+    stroke-width: 1;
+}
+
+g.current-billable-work-hour > rect {
+    fill: rgba(244, 164, 96, 0.4);
+    stroke: #540001;
+    stroke-width: 2;
+}
+
+g.current-billable-work-hour > circle {
+    fill: rgba(244, 164, 96, 0.4);
+    stroke: #540001;
+    stroke-width: 2;
+}
+
+g.current-billable-work-hour.dragging > rect {
+    fill: rgba(244, 164, 96, 0.8);
+}
+
+g.current-billable-work-hour.dragging > circle {
+    fill: rgba(244, 164, 96, 0.8);
+}
+
+g.other-work-hour > text {
+    fill: rgba(56, 152, 255, 1);
+}
+
+g.billable-work-hour > text {
+    fill: rgba(212, 106, 38, 1);
+}
+
+g.other-work-hour:hover > rect {
+    fill: rgba(117, 184, 255, 0.5);
+}
+
+g.other-user-work-hour > rect:not(.billable) {
+    fill: rgba(255, 184, 177, 0.4);
+    stroke: rgb(255, 184, 177);
+    stroke-width: 1;
+}
+
+    g.other-user-work-hour > rect.copy {
+        stroke-width: 0;
+        cursor: pointer;
+    }
+
+        g.other-user-work-hour > rect.copy:hover {
+            fill: transparent;
+        }
+
+
+
+g.outlook-event-hour > rect {
+    fill: rgb(132 192 110 / 40%);
+    stroke: rgb(113 187 117);
+    stroke-width: 1;
+}
+
+    g.outlook-event-hour > rect.copy {
+        stroke-width: 0;
+        cursor: pointer;
+        fill: transparent;
+    }
+
+
+
+g.outlook-event-hour > path.link {
+    fill: #0e00b0;
+}
+
+g.outlook-event-hour > rect.link {
+    stroke-width: 0;
+    cursor: pointer;
+}
+
+    g.outlook-event-hour > rect.link:hover {
+        fill: transparent;
+    }
+
+g.current-work-hour > rect:not(.billable) {
+    fill: rgba(117, 184, 255, 0.4);
+    stroke: #010054;
+    stroke-width: 2;
+}
+
+g.current-work-hour > text.task {
+    fill: #010054;
+    font-weight: 500;
+}
+
+g.current-work-hour.dragging > rect {
+    fill: rgba(117, 184, 255, 0.8);
+}
+
+
+g.current-work-hour > circle {
+    fill: rgba(117, 184, 255, 0.4);
+    stroke-width: 2;
+    stroke: #010054;
+}
+
+g.current-work-hour.dragging > circle {
+    fill: rgba(117, 184, 255, 0.8);
+}
+
+
+text.project {
+    fill: #9954BB !important;
+    font-weight: 500;
+}
+
+g.overlap-work-hour > rect {
+    fill: rgba(255, 184, 117, 0.9);
+    stroke: #010054;
+    stroke-width: 2;
+}
+
+
+.work-log {
+    user-select: none;
+}

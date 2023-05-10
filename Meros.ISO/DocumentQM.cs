@@ -1,0 +1,161 @@
+using Meros.Project;
+using Signum.Authorization;
+
+namespace Agile360.ProMT;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class DocumentQMEntity : Entity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public Lite<DocumentTypeEntity> Type{ get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? Name { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
+    [StringLengthValidator(Max = 20), NumericTextValidator]
+    public string? Version { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? ContentStatus { get; set; }
+
+    public Lite<UserEntity>? ResponsibleForDelivering { get; set; }
+    
+    public Lite<UserEntity>? ResponsibleForAcceptance { get; set; }
+
+    [Description("QM Status")]
+    public DocumentQMStatus? QMStatus { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? Link { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<DocumentQMCriteriaEntity> Criterias { get; set; } = new MList<DocumentQMCriteriaEntity>();
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Name} ({Project})");
+}
+
+[AutoInit]
+public static class DocumentQMOperation
+{
+    public static readonly ConstructSymbol<DocumentQMEntity>.From<ProjectEntity> CreateDocumentQMFromProject;
+    public static readonly ExecuteSymbol<DocumentQMEntity> Save;
+    public static readonly DeleteSymbol<DocumentQMEntity> Delete;
+
+    public static readonly ExecuteSymbol<ProjectEntity> CreateISODocuments;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class DocumentTypeEntity : Entity
+{
+    [StringLengthValidator(Max = 100), UniqueIndex]
+    public string Name { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class DocumentTypeOperation
+{
+    public static readonly ExecuteSymbol<DocumentTypeEntity> Save;
+    public static readonly DeleteSymbol<DocumentTypeEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class DocumentQMCriteriaEntity : Entity
+{
+    public Lite<DocumentTypeEntity> DocumentType { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [StringLengthValidator(MultiLine =true)]
+    public string? Description{ get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? Link{ get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Name}");
+}
+
+[AutoInit]
+public static class DocumentQMCriteriaOperation
+{
+    public static readonly ExecuteSymbol<DocumentQMCriteriaEntity> Save;
+    public static readonly DeleteSymbol<DocumentQMCriteriaEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class DocumentQMCommentEntity : Entity
+{
+    public Lite<DocumentQMEntity> Document { get; set; }
+
+    public DateTime Date { get; set; }
+
+    public Lite<UserEntity> User { get; set; }
+
+    [StringLengthValidator(MultiLine =true)]
+    public string Text { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Text);
+}
+
+[AutoInit]
+public static class DocumentQMCommentOperation
+{    
+    public static readonly ConstructSymbol<DocumentQMCommentEntity>.Simple Create;
+    public static readonly ExecuteSymbol<DocumentQMCommentEntity> Save;
+    public static readonly DeleteSymbol<DocumentQMCommentEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[Description("ISO Document setting")]
+public class ISODocumentSettingEntity : Entity
+{
+    public ISO9001ProjectType Type { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<ISODocumentTypeEmbedded> Documents{ get; set; } = new MList<ISODocumentTypeEmbedded>();
+}
+
+[AutoInit]
+public static class ISODocumentSettingOperation
+{
+    public static readonly ExecuteSymbol<ISODocumentSettingEntity> Save;
+    public static readonly DeleteSymbol<ISODocumentSettingEntity> Delete;
+}
+
+public class ISODocumentTypeEmbedded : EmbeddedEntity
+{
+    public Lite<DocumentTypeEntity> Type { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+}
+
+public enum DocumentQMStatus
+{
+    Draft,
+    ForAcceptance,
+    [Description("Rejected I")]
+    RejectedI,    
+    [Description("Rejected II")]
+    RejectedII,
+    Escalation,
+    Accepted,
+}
+
+public enum DocumentQMMessage
+{
+    Comments,
+    OpenLink,
+}
+
+

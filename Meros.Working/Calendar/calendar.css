@@ -1,0 +1,157 @@
+﻿body {
+}
+
+.calendar-table {
+    margin-bottom: 10px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e4e8ec;
+    width: 100%
+}
+
+.calendar-table-cell-small {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e4e8ec;
+    width: 20px;
+    background-color: #f8f9fa;
+    text-align: center;
+}
+
+.calendar-table-cell {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e4e8ec;
+    width: 130px;
+    text-align: left;
+    vertical-align: top;
+    font-weight: 500;
+}
+
+.calendar-table-cell-sum-week {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e4e8ec;
+    width: 60px;
+    font-weight: 700;
+    padding-left: 5px;
+    background-color: #f8f9fa;
+    text-align: center;
+}
+
+.calendar-table-cell:not(:hover):not(.selected) .dropdown-toggle.btn-light {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.calendar-table-cell:not(:hover):not(.selected) .dropdown-toggle::after {
+    display: none;
+}
+
+.calendar-table-cell.selected {
+    background: rgb(117, 184, 255, 0.3) !important;
+}
+
+.calendar-table-cell.current-day {
+    background: rgb(117, 184, 255, 0.6) !important;
+}
+
+
+.calendar-table-cell.gray {
+    background: #f8f9fa;
+}
+
+.calendar-table-cell:hover {
+    box-shadow: inset 0px 0px 0px 2px #9bcaff;
+}
+
+
+.calendar-table-cell .calendar-create-hour {
+    opacity: 0;
+    transition: all 0.5s;
+}
+
+.calendar-table-cell:hover .calendar-create-hour {
+    opacity: 1;
+}
+
+.calendar-table-cell-header {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e4e8ec;
+    width: 130px;
+    text-align: left;
+    font-weight: 700;
+    padding-left: 5px;
+    background-color: #f8f9fa;
+}
+
+    .calendar-table-cell-header.weekend {
+        color: red;
+    }
+
+.calendar-table-space {
+    border-width: 0px;
+    border-style: solid;
+    border-color: #00ccff;
+    border-bottom: 0px;
+}
+
+.working-hour-day {
+    text-align: center;
+    font-size: 20pt;
+}
+
+.billing-hour-day {
+    text-align: center;
+    font-size: 20pt;
+    color: forestgreen;
+    margin-left: auto;
+    margin-right: auto;
+    display: table;
+    cursor: pointer;
+}
+
+.productive-hour-day {
+    text-align: center;
+    font-size: 20pt;
+    color: #39cbcb;
+    margin-left: auto;
+    margin-right: auto;
+    display: table;
+    cursor: pointer;
+}
+
+.billing-hour-day:hover {
+    color: darkgreen;
+}
+
+.productive-hour-day:hover {
+    color: darkcyan;
+}
+
+.workin-hour-week {
+    text-align: center;
+    font-size: 12pt;
+}
+
+.billing-hour-week {
+    font-size: 12pt;
+    color: forestgreen;
+}
+
+.productive-hour-week {
+    font-size: 12pt;
+    color: #39cbcb;
+}
+
+.worklog-progress{
+    height: 15px;
+    opacity: .5
+}
+
+.worklog-progress.sf-pointer:hover {
+    opacity: 1
+}
+
+

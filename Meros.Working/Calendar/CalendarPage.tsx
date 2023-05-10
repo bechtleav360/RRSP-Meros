@@ -1,0 +1,475 @@
+import { DateTime } from 'luxon'
+import * as React from 'react'
+import { useParams } from 'react-router-dom'
+import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { SearchControl, FilterOperation, OrderType, SearchControlHandler } from '@framework/Search'
+import { useForceUpdate, useAPIWithReload } from '@framework/Hooks'
+import { API } from '../WorkingClient'
+import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
+import * as Finder from '@framework/Finder'
+import { toLite } from '@framework/Signum.Entities'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage } from '../Agile360.Working'
+import { newLite, toNumberFormat } from '@framework/Reflection'
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
+import './calendar.css'
+import { classes } from '@framework/Globals'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { OrderEntity, BillingDocumentEntity, OrderPositionType } from '../../Billing/Agile360.Billing'
+import * as Constructor from '@framework/Constructor'
+import * as Operations from '@framework/Operations'
+import * as Navigator from '@framework/Navigator'
+import * as AppContext from '@framework/AppContext'
+import { hoursToDuration } from '../Templates/DurationLine'
+import { getOrderPositionTypeToColor } from '../Templates/WorkLog'
+
+
+function startDateCalendar(month: DateTime) {
+  return month.startOf('month').set({ weekday: 1 /*this monday*/ });
+}
+
+function endDateCalendar(month: DateTime) {
+  return month.endOf('month').set({ weekday: 8 /*next monday*/ });
+}
+
+
+export default function CalendarPage() {
+  const params = useParams() as { userId: string | undefined, date: string | undefined };
+  var url = params;
+  const forceUpdate = useForceUpdate();
+
+  const [progressbarMode, setProgressbarMode] = React.useState(Boolean(window.localStorage.getItem("CP_Progressbar")) ?? false);
+
+  function changeDate(m: CalendarModelEntiy, currentMonth: DateTime) {
+
+    m.currentMonth = currentMonth.toISODate();
+    m.startDate = startDateCalendar(currentMonth).toISODate();
+    m.endDate = endDateCalendar(currentMonth).toISODate();
+
+    forceUpdate();
+  }
+
+  var model = React.useMemo(() => {
+    var newModel = CalendarModelEntiy.New({
+      user: url.userId ? newLite(UserEntity, url.userId) : toLite(AuthClient.currentUser()),
+    });
+    changeDate(newModel, url.date ? DateTime.fromISO(url.date) : DateTime.local().startOf('month'));
+    return newModel;
+
+  }, [url.userId, url.date]);
+
+  React.useEffect(() => {
+    if (model.user && model.user.model == null) {
+      Navigator.API.fillLiteModels(model.user)
+        .then(forceUpdate);
+    }
+  }, [model.user]);
+
+  React.useEffect(() => {
+    if (model.startDate != null && model.user != null) {
+      var date = model.currentMonth;
+      if (date != url.date || model.user.id != url.userId)
+        AppContext.navigate(`/calendar/${model.user.id}/${date}`, { replace : true });
+    }
+  }, [model.currentMonth, model.user]);
+
+  var ctx = TypeContext.root(model);
+
+  var [workingLogs, reloadWL] = useAPIWithReload(signal => API.workLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [workLocationLogs, reloadWLL] = useAPIWithReload(signal => API.workLocationLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [billingLogs, reloadBL] = useAPIWithReload(signal => API.billableWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [productiveLogs, reloadPL] = useAPIWithReload(signal => API.productiveWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+
+
+  function fetchUser(orderType: OrderType, filterOperation?: FilterOperation, filterValue?: number | string) {
+    return Finder.fetchLites({
+      queryName: UserEntity,
+      filterOptions: filterOperation ? [
+        { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: "Deactivated"},
+        { token: UserEntity.token(a => a.id), operation: filterOperation, value: filterValue }
+      ] : [],
+      orderOptions: [{ token: UserEntity.token(a => a.id), orderType }],
+      count: 1
+    }).then(list => list.singleOrNull());
+  }
+
+  var hasBillingAccess = BillingDocumentEntity.tryTypeInfo() != undefined;
+  return (
+    <div>
+
+      <div className="row">
+        <div className="col-sm-3">
+          <div style={{ display: "flex", marginBottom: "15px" }}>
+            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "#d5dbe1" }}>
+              <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
+            </a>
+            <ValueLine ctx={ctx.subCtx(m => m.currentMonth)} onChange={e => changeDate(model, DateTime.fromISO(e.newValue).startOf('month'))} format="MMMM yyyy" formGroupStyle="SrOnly" showTimeBox={false} />
+            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "#d5dbe1" }} >
+              <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
+            </a>
+          </div>
+        </div>
+        <div className="col-sm-3">
+          <div style={{ display: "flex", marginBottom: "15px" }}>
+            {hasBillingAccess && <a href="#" onClick={e => {
+              e.preventDefault();
+
+              var user = ctx.value.user == null ? fetchUser("Descending") :
+                fetchUser("Descending", "LessThan", ctx.value.user.id).then(val => val ?? fetchUser("Descending"));
+
+              user.then(u => {
+                ctx.value.user = u!;
+                forceUpdate();
+              });
+
+            }} style={{ marginRight: "5px", color: "#d5dbe1" }}>
+              <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
+            </a>
+            }
+            <EntityLine ctx={ctx.subCtx(m => m.user)} formGroupStyle="SrOnly" placeholderLabels onChange={forceUpdate} />
+            {hasBillingAccess && <a href="#" onClick={e => {
+              e.preventDefault();
+
+              var user = ctx.value.user == null ? fetchUser("Ascending") :
+                fetchUser("Ascending", "GreaterThan", ctx.value.user.id).then(val => val ?? fetchUser("Ascending"));
+
+              user.then(u => {
+                ctx.value.user = u!;
+                forceUpdate();
+              });
+
+            }} style={{ marginLeft: "5px", color: "#d5dbe1" }} >
+              <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
+            </a>
+            }
+          </div>
+
+        </div>
+        <div className="col-sm-6 text-end pt-4">
+          <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !progressbarMode && "active")} onClick={() => {
+            window.localStorage.setItem("CP_Progressbar", "");
+            setProgressbarMode(false);
+          }
+          }><FontAwesomeIcon icon="stopwatch" /> {WorkLogMessage.Hours.niceToString()}</button>
+          <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", progressbarMode && "active")} onClick={() => {
+            window.localStorage.setItem("CP_Progressbar", "true");
+            setProgressbarMode(true);
+          }
+          }><FontAwesomeIcon icon="bars-progress" /> {WorkLogMessage.ProgressBar.niceToString()}</button>
+        </div>
+      </div>
+      {
+        model && <CalendarTable calendarModel={model} workingLogs={workingLogs}
+          workLocationLogs={workLocationLogs}
+          billingLogs={billingLogs}
+          productiveLogs={productiveLogs}
+          showProgressbar={progressbarMode}
+          reload={() => {
+            reloadWL();
+            reloadWLL();
+            reloadBL();
+            reloadPL();
+          }} />
+      }
+    </div >
+  );
+}
+
+
+function CalendarTable(p: {
+  calendarModel: CalendarModelEntiy,
+  workingLogs: { [date: string]: number } | undefined,
+  workLocationLogs: { [date: string]: WorkLocationLogEntity } | undefined,
+  billingLogs: { [date: string]: number } | undefined | null,
+  productiveLogs: { [date: string]: number } | undefined | null,
+  showProgressbar : boolean,
+  reload: () => void
+}) {
+
+  var hasBilling = Navigator.isViewable(BillingDocumentEntity);
+
+  React.useEffect(() => {
+    setDaySelected(null);
+  }, [p.calendarModel.currentMonth, p.calendarModel.user]);
+
+  const [daySelected, setDaySelected] = React.useState<DateTime | null>(null);
+
+  const searchControlRef = React.useRef<SearchControlHandler>(null);
+
+  const tableRef = React.useRef<HTMLTableElement>(null);
+
+  const month = DateTime.fromISO(p.calendarModel.currentMonth);
+  const start = DateTime.fromISO(p.calendarModel.startDate);
+  const end = DateTime.fromISO(p.calendarModel.endDate);
+  const today = DateTime.local().startOf("day");
+
+  function weekDays(monday: DateTime): string[] {
+    const result: string[] = [];
+    for (let wd = 1; wd <= 7; wd++) {
+      const day = monday.set({ weekday: wd });
+      result.push(day.toISODate())
+    }
+
+    return result;
+  }
+
+  function cellStyle(date: DateTime): string {
+    return classes("calendar-table-cell",
+      month.month != date.month && "gray",
+      daySelected?.valueOf() == date.valueOf() && "selected",
+      date.valueOf() == today.valueOf() && "current-day");
+  }
+
+  function handleDoubleClick(date: DateTime) {
+    Finder.fetchLites({
+      queryName: WorkLogEntity,
+      filterOptions: [
+        { token: WorkLogEntity.token(a => a.user), value: p.calendarModel.user },
+        { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate() },
+      ],
+      orderOptions: [
+        { token: WorkLogEntity.token(a => a.startTime), orderType: "Ascending" }
+      ],
+      count: 1
+    })
+      .then(lites => {
+        if (lites.length == 0)
+          createWorkLog(date);
+        else
+          Navigator.view(lites[0], { createNew: () => Constructor.constructPack(WorkLogEntity, { date: date.toISODate(), user: p.calendarModel.user }) })
+            .then(() => { p.reload(); searchControlRef.current?.doSearch({ dataChanged: true }); });
+
+      });
+  }
+
+  function handleOnClick(e: React.MouseEvent<any>, date: DateTime) {
+    e.preventDefault();
+
+    setDaySelected(date);
+
+    createWorkLog(date);
+  }
+
+  function handleInOfficeClick(e: React.MouseEvent<any>, date: DateTime) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    setDaySelected(date);
+
+    if (p.workLocationLogs == null)
+      return;
+
+    const formattedDay = date.toISODate();
+    const wl = p.workLocationLogs[formattedDay];
+
+    if (!wl) {
+      Constructor.construct(WorkLocationLogEntity, { date: date.toISODate(), user: p.calendarModel.user, inOffice: false })
+        .then((wll) => wll && Operations.API.executeEntity(wll, WorkLocationLogOperation.Save))
+        .then(() => p.reload());
+    }
+    else if (wl.inOffice == false) {
+      wl.inOffice = true;
+      wl.modified = true;
+      Operations.API.executeEntity(wl, WorkLocationLogOperation.Save)
+        .then(() => p.reload());
+    } else {
+      Operations.API.deleteEntity(wl, WorkLocationLogOperation.Delete)
+        .then(() => p.reload());
+    }    
+  }
+
+  function createWorkLog(date: DateTime) {
+
+    Constructor.constructPack(WorkLogEntity, { date: date.toISODate(), user: p.calendarModel.user })
+      .then((ep) => Navigator.view(ep!, { createNew: () => Constructor.constructPack(WorkLogEntity, { date: date.toISODate(), user: p.calendarModel.user }) }))
+      .then(() => { p.reload(); searchControlRef.current?.doSearch({ dataChanged: true }) });
+  }
+
+  const handleOnClickBillableHour = (e: React.MouseEvent<any>, day: DateTime) => {
+
+    var url = AppContext.toAbsoluteUrl(`/billableDay/${p.calendarModel.user.id}/${day.toISODate()}`);
+
+    window.open(url);
+  }
+
+  var formatter = toNumberFormat("0.##");
+
+  function formatNumber(num: number | undefined | null) {
+    if (num == null)
+      return null;
+
+    return formatter.format(num);
+  }
+
+  return (
+    <div>
+      <table className="calendar-table" ref={tableRef}>
+        <thead>
+          <tr>
+            <th className="calendar-table-cell-small">KW</th>
+            {Array.range(1, 8).map(wd =>
+              <th key={wd} className={wd < 6 ? classes("calendar-table-cell-header") : classes("calendar-table-cell-header weekend")}>
+                {start.set({ weekday: wd }).toFormat("ccc")}
+              </th>)}
+            <th className="calendar-table-cell-small">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {weekStarts(start, end).map(monday =>
+            <React.Fragment key={monday.toISO()}>
+              <tr style={{ height: 120 }}>
+                <td className="calendar-table-cell-small">{monday.weekNumber}</td>
+                {Array.range(1, 8).map(wd => {
+
+                  var day = monday.set({ weekday: wd });
+                  var dayFormatted = day.toISODate();
+                  var locationLogInOffice = p.workLocationLogs?.[dayFormatted]?.inOffice;
+                  var canNotSetOlderThanTwoWeek = WorkLocationLogEntity.typeInfo().minTypeAllowed == "None" && day < DateTime.now().startOf('day').plus({ day: -13 });
+
+                  return (
+                    <td className={cellStyle(day)} data-day={dayFormatted}
+                      onClick={() => setDaySelected(day)} onDoubleClick={() => handleDoubleClick(day)} key={monday.weekNumber.toString() + "_" + wd.toString()} >
+                      <div style={{ display: "flex", justifyContent: "space-between", marginLeft: "5px", flexWrap: "wrap" }}>
+                        <div>
+                          {day.toFormat("d")} &nbsp;
+                          {(locationLogInOffice != null || !canNotSetOlderThanTwoWeek) && <a href="#"
+                            title={locationLogInOffice == null ? undefined : locationLogInOffice ? WorkLocationLogMessage.AtTheOffice.niceToString() : WorkLocationLogMessage.AtHome.niceToString()}
+                            onClick={e => handleInOfficeClick(e, day)}
+                            onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
+                            style={{ width: "20px", display: "inline-block", textAlign: "center" }}
+                            className={locationLogInOffice != null ? "" : "calendar-create-hour"}>
+                            <FontAwesomeIcon icon={locationLogInOffice ? "building" : "house"} color={locationLogInOffice == null ? "#D5DBDB" : locationLogInOffice ? "#007400" : "#8f9aff"} />
+                          </a>}
+                        </div>
+                        <div>
+                          <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"}>
+                            <FontAwesomeIcon icon="plus" />
+                          </a>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="working-hour-day">
+                          {p.workingLogs && hoursToDuration(p.workingLogs![dayFormatted])}
+                        </div>
+                        {
+                          !p.showProgressbar && <div className="d-flex justify-items-between ">
+                          <div className="billing-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Billable.niceToString()} >
+                            {
+                              p.billingLogs && hoursToDuration(p.billingLogs![dayFormatted])
+                            }
+                          </div>
+                          <div className="productive-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Productive.niceToString()} >
+                            {
+                              p.productiveLogs && hoursToDuration(p.productiveLogs![dayFormatted])
+                            }
+                          </div>
+                          </div>
+                        }
+                        {
+                          p.showProgressbar && p.workingLogs && p.billingLogs && p.productiveLogs && p.workingLogs![dayFormatted] > 0 &&
+                          <MultiColorProgress
+                            onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
+                            billable={p.billingLogs![dayFormatted] ?? 0}
+                            productive={p.productiveLogs![dayFormatted] ?? 0}
+                            total={p.workingLogs![dayFormatted] ?? 0}
+                            max={8}
+                          />
+                        }
+                      </div>
+                    </td>
+                  );
+                })}
+                <td className="calendar-table-cell-sum-week">
+                  <div className="log-hour-week">
+                    {p.workingLogs && formatNumber(weekDays(monday).sum(d => p.workingLogs![d] ?? 0))}
+                  </div>
+                  {
+                    !p.showProgressbar && <div className="d-flex" style={{ justifyContent: 'space-between' }}>
+                      <div className="billing-hour-week ps-2" title={WorkLogMessage.Billable.niceToString()} >
+                        {p.billingLogs && formatNumber(weekDays(monday).sum(d => p.billingLogs![d] ?? 0))}
+                      </div>
+                      <div className="productive-hour-week pe-2" title={WorkLogMessage.Productive.niceToString()} >
+                        {p.productiveLogs && formatNumber(weekDays(monday).sum(d => p.productiveLogs![d] ?? 0))}
+                      </div>
+                    </div>
+                  }
+                  {
+                    p.showProgressbar && p.workingLogs && p.billingLogs && p.productiveLogs && weekDays(monday).sum(d => p.workingLogs![d] ?? 0) > 0 &&
+                    <MultiColorProgress
+                      billable={weekDays(monday).sum(d => p.billingLogs![d] ?? 0)}
+                      productive={weekDays(monday).sum(d => p.productiveLogs![d] ?? 0)}
+                      total={weekDays(monday).sum(d => p.workingLogs![d] ?? 0)}
+                      max={40}
+                    />
+                  }
+                </td>
+              </tr>
+              {daySelected?.weekNumber == monday.weekNumber &&
+                <tr className="calendar-table-space">
+                  <td colSpan={9}>
+                    <div style={{ maxWidth: tableRef.current ? (tableRef.current.clientWidth - 10) : undefined }}>
+                      <SearchControl showHeader={false} showFooter={false} ref={searchControlRef}
+                        defaultRefreshMode="Auto"
+                        onSearch={(fop, dataChange) => dataChange && p.reload()}
+                        findOptions={{
+                          queryName: WorkLogEntity,
+                          filterOptions: [
+                            { token: WorkLogEntity.token(a => a.user), value: p.calendarModel.user },
+                            { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate() },
+                          ],
+                          orderOptions: [
+                            { token: WorkLogEntity.token(a => a.startTime), orderType: "Ascending" }
+                          ],
+                          columnOptionsMode: hasBilling ? "ReplaceAll" : "Add",
+                          columnOptions: hasBilling ? [
+                            { token: WorkLogEntity.token(a => a.id) },
+                            { token: WorkLogEntity.token(a => a.date) },
+                            { token: WorkLogEntity.token(a => a.startTime) },
+                            { token: WorkLogEntity.token(a => a.endTime) },
+                            { token: WorkLogEntity.token(a => a.duration) },
+                            { token: WorkLogEntity.token(a => a.entity).expression<number>("BillableTime") },
+                            { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderEntity.niceName() },
+                            { token: WorkLogEntity.token(a => a.task) },
+                            { token: WorkLogEntity.token(a => a.task.entity!.project) },
+                            { token: WorkLogEntity.token(a => a.comment) },
+                          ] : [],
+                          pagination: { mode: "All" },
+                        }} />
+                    </div>
+                  </td>
+                </tr>
+              }
+            </React.Fragment>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MultiColorProgress(p: { billable: number, productive: number, total: number, max: number, onClick?: (e: React.MouseEvent) => void }) {
+
+  var nonBillable = p.total - p.billable - p.productive;
+
+  var total = Math.max(p.total, p.max);
+
+  function percent(val: number) {
+    return ((val / total) * 100);
+  }
+
+  return (
+    <div className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")} onClick={p.onClick} >
+      <div className="progress-bar" role="progressbar" style={{ width: percent(p.billable) + "%", backgroundColor: getOrderPositionTypeToColor("Billable") }} aria-valuenow={percent(p.billable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Billable.niceToString() + ": " + hoursToDuration(p.billable)}  ></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(p.productive) + "%", backgroundColor: getOrderPositionTypeToColor("Productive") }} aria-valuenow={percent(p.productive)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Productive.niceToString() + ": " + hoursToDuration(p.productive)}></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(nonBillable) + "%", backgroundColor: getOrderPositionTypeToColor("NotBillable") }} aria-valuenow={percent(nonBillable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.NotBillable.niceToString() + ": " + hoursToDuration(nonBillable)}></div>
+    </div>
+  );
+}
+
+
+function weekStarts(from: DateTime, to: DateTime): DateTime[] {
+  var result = [];
+  for (let current = from.set({ weekday: 1 }); current < to; current = current.plus({ day: 7 })) {
+    result.push(current);
+  }
+  return result;
+}

@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fehlende Zeiten im Zeitbuchungstool</title>
+</head>
+<body>
+    Guten Tag Frau/Herr @[Entity.User],
+    <br />
+    Leider wurde das Minimum von @[m:Percent]% nicht erreicht. Daher wurden folgende Fehlzeiten bei Ihnen festgestellt:
+    <br />
+    <h5>Fehlende Zeiten</h5>
+    <table cellpadding="8" cellspacing="0">
+        <tr>
+            <th style='border:1px solid black'>KW</th>
+            <th style='border:1px solid black'>Datum</th>
+            <th style='border:1px solid black'>Eingetragene Zeit</th>
+        </tr>
+        <!--@foreach[m:MissingTime] as $t-->
+        <tr>
+            <td style='border:1px solid black'>@[$t.Week]</td>
+            <td style='border:1px solid black'>@[$t.Date]</td>
+            <td style='border:1px solid black'>@[$t.Duration]</td>
+        </tr>
+        <!--@endforeach-->
+    </table>
+    <p>
+        <span>
+            Die Überprüfung began ab dem @[Entity.StartDate]. Sollte es in der Woche des Startdatums zu einer bewussten zeitlichen Abweichung
+            gekommen sein, so können Sie unter <a href="https://work.av360.org/create/WorkLogReminderChange">diesem Link</a> eine Änderung vornehmen.
+        </span>
+    </p>
+    Bitte tragen Sie diese in <a href="https://work.av360.org/calendar/@[Entity.User.Id]/">Agile360</a> nach.
+</body>
+</html>

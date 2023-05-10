@@ -1,0 +1,317 @@
+using Meros.Project;
+using Signum.Files;
+
+namespace Agile360.ProMT;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[Mixin(typeof(CorruptMixin))]
+public class MeetingProtocolEntity : Entity
+{
+    public MeetingProtocolEntity()
+    {
+        this.BindParent();
+    }
+
+    public DateTime CreationDate { get; private set; } = Clock.Now;
+
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public Lite<CustomerEntity>? Customer { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? Title { get; set; }
+
+    public ProtocolTypeEntity Type { get; set; }
+
+    [NumberIsValidator(ComparisonType.GreaterThan, 0), NotNullValidator(DisabledInModelBinder = true)]
+    public int? Index { get; set; }
+
+    public DateOnly Date { get; set; } = Clock.Today;
+
+    [NotNullValidator, TimePrecisionValidator(DateTimePrecision.Minutes)]
+    public TimeOnly? StartTime { get; set; }
+
+    [NotNullValidator, TimePrecisionValidator(DateTimePrecision.Minutes)]
+    public TimeOnly? EndTime { get; set; }
+
+    [StringLengthValidator(Max = 10)]
+    public string Version { get; set; } = "1.0";
+
+    [PreserveOrder, NoRepeatValidator]
+    [DefaultFileType(nameof(AttachmentFileType.Attachment), nameof(AttachmentFileType))]
+    public MList<FilePathEmbedded> Attachments { get; set; } = new MList<FilePathEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator, BindParent]
+    public MList<ParticipantEmbedded> Participants { get; set; } = new MList<ParticipantEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator, BindParent]
+    public MList<AgendaPointEmbedded> Agenda { get; set; } = new MList<AgendaPointEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
+    [BindParent]
+    public MList<ProtocolPointEntity> ProtocolPoints { get; set; } = new MList<ProtocolPointEntity>();
+
+    [DefaultFileType(nameof(MeetingProtocolFileType.ReportFile), nameof(MeetingProtocolFileType))]
+    public FilePathEmbedded? GeneratedFile { get; set; }
+
+    public int? ConfluenceId { get; set; }
+
+    public bool IsConfidential { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() =>$"{Type.Name} {Date}{(Title.HasText() ? ":" + Title : null)}");
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+
+        if (pi.Name == nameof(Agenda))
+            return NoRepeatValidatorAttribute.ByKey(Agenda, a => a.Index);
+
+        return base.PropertyValidation(pi);
+    }
+}
+
+[AutoInit]
+public static class MeetingProtocolOperation
+{
+    public static readonly ConstructSymbol<MeetingProtocolEntity>.From<ProjectEntity> CreateMeetingProtocolFromProject;
+    public static readonly ConstructSymbol<MeetingProtocolEntity>.From<MeetingProtocolEntity> CreateNextFromMeetingProtocol;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> MigrateToAnotherProject;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> Save;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> AutoSave;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> Generate;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> SendToConfluence;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> SendEmail;
+    public static readonly DeleteSymbol<MeetingProtocolEntity> Delete;
+
+    public static readonly ExecuteSymbol<ProjectEntity> ChangeEncryptionPassword;
+}
+
+public class AgendaPointEmbedded : EmbeddedEntity
+{
+    static AgendaPointEmbedded()
+    {
+        Validator.PropertyValidator((AgendaPointEmbedded mp) => mp.Description)
+            .IsApplicableValidator<NotNullValidatorAttribute>(ap => Corruption.Strict);
+    }
+
+    public int Index { get; set; }
+
+    [StringLengthValidator(MultiLine = true), ForceNullable]
+    public string Description { get; set; }
+
+    //Just to disable the index temporally
+    [HiddenProperty]
+    public bool Updating { get; set; }
+}
+
+[AutoInit]
+public static class MeetingProtocolFileType
+{
+    public static readonly FileTypeSymbol ReportFile;
+}
+
+public class ParticipantEmbedded : EmbeddedEntity
+{
+    static ParticipantEmbedded ()
+    {
+        Validator.PropertyValidator((ParticipantEmbedded p) => p.Member)
+            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+
+        Validator.PropertyValidator((ParticipantEmbedded p) => p.Position)
+            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+
+        Validator.PropertyValidator((ParticipantEmbedded p) => p.State)
+            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+    }
+
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    [ForceNullable]
+    public IProjectMember Member { get; set; }
+
+    [ForceNullable]
+    public Lite<ProjectPositionEntity> Position { get; set; }
+
+    [NotNullValidator]
+    public ParticupantState? State { get; set; }
+}
+
+public enum ParticupantState
+{
+    Present,
+    Notified,
+}
+
+[EntityKind(EntityKind.Shared, EntityData.Master)]
+public class ProjectCompanyEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public Lite<ProjectEntity> Project { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class ProjectCompanyOperation
+{
+    public static readonly ExecuteSymbol<ProjectCompanyEntity> Save;
+    public static readonly DeleteSymbol<ProjectCompanyEntity> Delete;
+}
+
+public class ProtocolExcelImportModel : ModelEntity
+{
+    public FileEmbedded File { get; set; }
+
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public ProtocolTypeEntity Type { get; set; }
+}
+
+public enum ProtocolMessage
+{
+    ShowOnlyActive,
+    ProtocolDetails,
+    Following,
+    AgendaDescription,
+    From,
+    To,
+    ExpandAgenda,
+    [Description("Do you want to include the following agenda item too:")]
+    DoYouWantToIncludeTheAgendaItemToo,
+    FixIndexes,
+    AutoSortByAgendaIndex,
+    IsWatched,
+    IsAlreadyBeingWatched, 
+    IsNotBeingWatched,
+    ReportTemplate,
+    ThereIsNotAnyReportTemplateForProtocol,
+    ProtocolPointWithFollowers,
+    [Description("The Protocol Point can not be removed because it has followers:")]
+    TheProtocolPointCanNotBeRemovedBecauseItHasFollowers,
+    ProjectConfluenceSettingIsNotConfigured,
+    MigrateRelatedProtocol,
+    MissedProjectMembers,
+    [Description("There are some missed project members, do you want to add them to destination project?")]
+    ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject,
+    AddMembers,
+    ImportFromOutlookEvent,
+    PleaseFirstGenerateTheReportFile,
+    ProjectEmailTemplateIsNotConfigured,
+    MeetingProtocolEmailRecipients,
+    PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists,
+    SendEmails,
+    Participants,
+    Stakeholders,
+    ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol,
+    CurrentUserEmailIsEmpty,
+    Date,
+    Title,
+    SelectAll,
+    UnSelectAll,
+    CurrentUserHasNotAnyAzureId,
+    YouCanNotMigrateFromEncryptedProtocol,
+    YouCanNotMigrateToEncryptedProject,
+    YouCanNotGenerateFileForEncryptedProtocol,
+    ResponsibleName,
+    AllParticipants,
+    [Description("The {0} is not defined as internal or external project member.")]
+    The0IsNotDefinedAsInternalOrExternalProjectMember,
+    Import,
+    DownloadTemplate,
+    ExcelTemplateIsNotDefined,
+    ProtocolPointRisk,
+    [Description("Autosaved successfully {0}")]
+    AutosavedSuccessfully0,
+    [Description("Autosaved with errors {0}. Please Save manually to discover errors.")]
+    AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors,
+    [Description("Error when Autosaving {0}. Please Save manually.")]
+    ErrorWhenAutosaving0PleaseSaveManually,
+    [Description("last time")]
+    LastTime,
+    [Description("at {0}")]
+    At0,
+    ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny,
+    OpenLink,
+
+    DataEncryptionPassword,
+    PleaseEnterYourDataEncryptionPassword,
+    IncorrectPassword,
+    ThePasswordIsNotCorrectPleaseTryAgain,
+    RemovePasswordAndLockAgain,
+    DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain,
+    YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols,
+    YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols,
+    ChangeEncryptionPassword,
+    PleaseEnterCurrentEncryptionPassword,
+    CheckPassword,
+    PasswordSuccessfullyChanged,
+    AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
+    ProjectHasNotEncryptionPassword,
+}
+
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class ProtocolTypeEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public bool ForProtocolPoint { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Name}");
+}
+
+[AutoInit]
+public static class ProtocolTypeOperation
+{
+    public static readonly ExecuteSymbol<ProtocolTypeEntity> Save;
+    public static readonly DeleteSymbol<ProtocolTypeEntity> Delete;
+}
+
+public enum OutlookEventSelectorMessage
+{
+    OutlookEvents,
+    PleaseSelectAnEvent
+}
+
+public class ProjectEmailRecipientEmbedded : EmbeddedEntity
+{
+    public string Name { get; set; }
+
+    public string Email{ get; set; }
+
+    public bool Selected { get; set; }
+}
+
+public class ProtocolEmailRecipientsModel : ModelEntity
+{
+    public Lite<MeetingProtocolEntity> Protocol { get; set; }
+
+    public MeetingProtocolEmailTemplateType EmailTemplateType { get; set; }
+
+    public MList<ProjectEmailRecipientEmbedded> Participants { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
+    
+    public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
+
+    public string AccessToken { get; set; }
+}
+
+public enum MeetingProtocolEmailTemplateType
+{
+    Internal,
+    Exteranl
+}
+
+public class ProjectSecretKeyModel : ModelEntity
+{
+    [StringLengthValidator(Max = 100)]
+    public string OldKey { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string NewKey { get; set; }
+}

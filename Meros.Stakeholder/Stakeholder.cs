@@ -1,0 +1,196 @@
+
+using Agile360.Working;
+using Signum.Authorization;
+
+namespace Agile360.ProMT;
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class StakeholderEntity : Entity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    public Lite<IProjectMember>? ProjectMember { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Role { get; set; }
+
+    [StringLengthValidator(Max = 100), EMailValidator]
+    public string? Email { get; set; }
+
+    [StringLengthValidator(Max = 100), TelephoneValidator]
+    public string? Phone { get; set; }
+
+    public StakeholderDegreeOfAffectedness? DegreeOfAffectedness { get; set; }
+
+    public StakeholderAffectednessType? TypeOfAffectedness { get; set; }
+
+    [Description("Degree of influence / power")]
+    public StakeholderDegreeOfAffectedness? DegreeOfInfluenceOrPower { get; set; }
+
+    public StakeholderConfilictLevel? PotentialForConflict { get; set; }
+
+    [StringLengthValidator(Max = 300, MultiLine =true)]
+    public string? Expectations { get; set; }
+
+    public StakeholderBehavioralStrategy? BehavioralStrategy { get; set; }
+
+    public Lite<UserEntity>? Responsible { get; set; }
+
+    [StringLengthValidator(Max = 200, MultiLine = true)]
+    public string? PartnershipInclusionMeasure { get; set; }
+
+    [StringLengthValidator(Max = 200, MultiLine = true)]
+    public string? ListeningReactiveMeasure { get; set; }
+
+    [StringLengthValidator(Max = 200, MultiLine = true)]
+    public string? RestrictiveListeningMeasure { get; set; }
+
+    public StakeholderContactGroup ContactGroup { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{ProjectMember}");
+
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        if(DegreeOfAffectedness.HasValue && DegreeOfInfluenceOrPower.HasValue)
+        {
+            BehavioralStrategy =
+                DegreeOfAffectedness.Value < StakeholderDegreeOfAffectedness.Medium && DegreeOfInfluenceOrPower.Value < StakeholderDegreeOfAffectedness.Medium ? StakeholderBehavioralStrategy.Observed :
+                DegreeOfAffectedness.Value >= StakeholderDegreeOfAffectedness.Medium && DegreeOfInfluenceOrPower.Value < StakeholderDegreeOfAffectedness.Medium ? StakeholderBehavioralStrategy.Informed :
+                DegreeOfAffectedness.Value < StakeholderDegreeOfAffectedness.Medium && DegreeOfInfluenceOrPower.Value >= StakeholderDegreeOfAffectedness.Medium ? StakeholderBehavioralStrategy.Satisfied :
+                StakeholderBehavioralStrategy.CloselyManaged;
+        }
+        base.PreSaving(ctx);
+    }
+}
+
+[AutoInit]
+public static class StakeholderOperation
+{
+    public static readonly ExecuteSymbol<StakeholderEntity> Save;
+    public static readonly DeleteSymbol<StakeholderEntity> Delete;
+}
+
+public class StakeholderModel : ModelEntity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class StakeholderLogEntity : Entity
+{
+    public Lite<StakeholderEntity> Stakeholder { get; set; }
+
+    public DateOnly Date { get; set; } 
+
+    [StringLengthValidator(Max = 200, MultiLine = true)]
+    public string Comment { get; set; }
+}
+
+[AutoInit]
+public static class StakeholderLogOperation
+{
+    public static readonly ConstructSymbol<StakeholderLogEntity>.Simple Create;
+    public static readonly ExecuteSymbol<StakeholderLogEntity> Save;
+    public static readonly DeleteSymbol<StakeholderLogEntity> Delete;
+}
+
+public enum StakeholderMessage
+{
+    StakeholderManagement,
+    Identification,
+    MeasurePlanning,
+    InfluenceLevel,
+    AffectednessLevel,
+    PositiveStakeholders,
+    NegativeStakeholders,
+    StrategyDescription,
+    BechtleContacts,
+    CustomerContacts,
+    SupplierContacts,
+    ExportContactList,
+    HasStakeHolderAccess,
+}
+
+public enum StakeholderDegreeOfAffectedness
+{
+    Neutral,
+    VeryLow,    
+    Low,
+    Medium,
+    High,
+    VeryHigh
+}
+
+public enum StakeholderAffectednessType
+{
+    Positive,
+    Negative,
+}
+
+public enum StakeholderConfilictLevel
+{
+    Low,
+    Medium,
+    High,
+}
+
+public enum StakeholderBehavioralStrategy
+{
+    Observed,
+    Satisfied,
+    Informed,
+    CloselyManaged
+}
+
+public enum StakeholderContactGroup
+{
+    Bechtle,
+    Customer,
+    Supplier,
+}
+
+[AutoInit]
+public static class StakeholderPermission
+{
+    public static PermissionSymbol AccessToStakeholder;
+}
+
+public class StakeholderEmailRecipientsModel : ModelEntity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
+
+    public string AccessToken { get; set; }
+}
+
+
+public class StakeholderStrategyEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Max = 400, MultiLine = true)]
+    public string? Observed { get; set; }
+
+    [StringLengthValidator(Max = 400, MultiLine = true)]
+    public string? Satisfied { get; set; }
+
+    [StringLengthValidator(Max = 400, MultiLine = true)]
+    public string? Informed { get; set; }
+
+    [StringLengthValidator(Max = 400, MultiLine = true)]
+    public string? CloselyManaged { get; set; }
+}
+
+
+public class ProjectStakeholderMixin : MixinEntity
+{
+    ProjectStakeholderMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public StakeholderStrategyEmbedded? StakeholderStrategies { get; set; }
+}
