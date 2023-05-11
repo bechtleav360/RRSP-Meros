@@ -274,8 +274,13 @@ public enum ProjectMessage
     WorklogsWithoutOrderPosition,
 
     MeetingProtocols,
-    
+    Stakeholders,
+    SelectAll,
+    UnSelectAll,
+
     OnlyActive,
+
+    CurrentUserHasNotAnyAzureId,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
@@ -313,4 +318,13 @@ public class ProjectUserMixin : MixinEntity
 
     [StringLengthValidator(Max = 100)]
     public string? EmailSignatureComment { get; set; }
+}
+
+public class ProjectEmailRecipientEmbedded : EmbeddedEntity
+{
+    public string Name { get; set; }
+
+    public string Email { get; set; }
+
+    public bool Selected { get; set; }
 }

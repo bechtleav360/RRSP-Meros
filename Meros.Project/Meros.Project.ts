@@ -92,6 +92,14 @@ export module ProjectAlertMessage {
   export const _0HaveBeenRemovedAsMemberOfTarget = new MessageKey("ProjectAlertMessage", "_0HaveBeenRemovedAsMemberOfTarget");
 }
 
+export const ProjectEmailRecipientEmbedded = new Type<ProjectEmailRecipientEmbedded>("ProjectEmailRecipientEmbedded");
+export interface ProjectEmailRecipientEmbedded extends Entities.EmbeddedEntity {
+  Type: "ProjectEmailRecipientEmbedded";
+  name: string;
+  email: string;
+  selected: boolean;
+}
+
 export const ProjectEntity = new Type<ProjectEntity>("Project");
 export interface ProjectEntity extends Entities.Entity {
   Type: "Project";
@@ -149,7 +157,11 @@ export module ProjectMessage {
   export const WorklogsWithOrderPosition = new MessageKey("ProjectMessage", "WorklogsWithOrderPosition");
   export const WorklogsWithoutOrderPosition = new MessageKey("ProjectMessage", "WorklogsWithoutOrderPosition");
   export const MeetingProtocols = new MessageKey("ProjectMessage", "MeetingProtocols");
+  export const Stakeholders = new MessageKey("ProjectMessage", "Stakeholders");
+  export const SelectAll = new MessageKey("ProjectMessage", "SelectAll");
+  export const UnSelectAll = new MessageKey("ProjectMessage", "UnSelectAll");
   export const OnlyActive = new MessageKey("ProjectMessage", "OnlyActive");
+  export const CurrentUserHasNotAnyAzureId = new MessageKey("ProjectMessage", "CurrentUserHasNotAnyAzureId");
 }
 
 export module ProjectOperation {
