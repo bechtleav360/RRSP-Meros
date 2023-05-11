@@ -1,7 +1,7 @@
 using Signum.Authorization;
 using Signum.Files;
 
-namespace Agile360.Videos;
+namespace Meros.Videos;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class VideoEntity : Entity

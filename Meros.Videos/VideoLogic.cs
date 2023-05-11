@@ -1,13 +1,11 @@
 using Signum.Files;
 using Signum.Authorization;
 
-
-
-namespace Agile360.Videos;
+namespace Meros.Videos;
 
 public static class VideoLogic
 {
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm videosFolder, IFileTypeAlgorithm videoThumbnailsFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -46,8 +44,9 @@ public static class VideoLogic
                   e.Duration
               });
 
-            FileTypeLogic.Register(VideoFileType.Videos, Starter.GetFileTypeAlgorithm(c => c.VideosFolder));
-            FileTypeLogic.Register(VideoFileType.VideoThumbnails, Starter.GetFileTypeAlgorithm(c => c.VideoThumbnailsFolder));
+            FileTypeLogic.Register(VideoFileType.Videos, videosFolder);
+
+            FileTypeLogic.Register(VideoFileType.VideoThumbnails, videoThumbnailsFolder);
         }
     }
 

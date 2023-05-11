@@ -5,7 +5,7 @@ import { ImportComponent } from '@framework/ImportComponent'
 import * as Navigator from "@framework/Navigator";
 import { EntitySettings } from "@framework/Navigator";
 import { ajaxGet, ajaxPost } from "@framework/Services";
-import { VideoEntity, VideoViewLogEntity } from "./Agile360.Videos";
+import { VideoEntity, VideoViewLogEntity } from "./Meros.Videos";
 
 export function start(options: { routes: RouteObject[] }) {
   /* Navigator.addSettings(new EntitySettings(VideoEntity, v => import('./Templates/Video')));*/

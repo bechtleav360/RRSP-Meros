@@ -9,22 +9,7 @@
   },
   "references": [
     { "path": "../../Framework/Signum" },
-    { "path": "../../Framework/Extensions/Signum.Alerts" },
-    { "path": "../../Framework/Extensions/Signum.Scheduler" },
-    { "path": "../../Framework/Extensions/Signum.Chart" },
-    { "path": "../../Framework/Extensions/Signum.CodeMirror" },
-    { "path": "../../Framework/Extensions/Signum.Dashboard" },
-    { "path": "../../Framework/Extensions/Signum.Omnibox" },
-    { "path": "../../Framework/Extensions/Signum.DiffLog" },
-    { "path": "../../Framework/Extensions/Signum.Eval" },
     { "path": "../../Framework/Extensions/Signum.Files" },
-    { "path": "../../Framework/Extensions/Signum.HtmlEditor" },
-    { "path": "../../Framework/Extensions/Signum.UserAssets" },
-    { "path": "../../Framework/Extensions/Signum.Mailing" },
-    { "path": "../../Framework/Extensions/Signum.Templating" },
-    { "path": "../../Framework/Extensions/Signum.UserQueries" },
-    { "path": "../../Framework/Extensions/Signum.Toolbar" },
-    { "path": "../../Framework/Extensions/Signum.Processes" },
     { "path": "../../Framework/Extensions/Signum.Authorization" }
   ]
 }

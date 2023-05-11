@@ -5,7 +5,7 @@ using Signum.Files;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 
-namespace Agile360.Videos;
+namespace Meros.Videos;
 
 public class VideoController : ControllerBase
 {

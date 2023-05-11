@@ -3,8 +3,7 @@ import { useLocation, useParams } from "react-router";
 import { Link } from "react-router-dom";
 import { useAPIWithReload, useForceUpdate } from "@framework/Hooks";
 import { TypeContext } from "@framework/Lines";
-import { TaskEntity } from "../Working/Agile360.Working";
-import { VideoEntity } from "./Agile360.Videos";
+import { VideoEntity } from "./Meros.Videos";
 import * as AppContext from "@framework/AppContext"
 import { API } from "./VideoClient";
 import Modal from "react-bootstrap/Modal";

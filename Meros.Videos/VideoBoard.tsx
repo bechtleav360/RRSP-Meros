@@ -1,6 +1,6 @@
 import React from "react";
 import { useAPIWithReload, useForceUpdate } from "@framework/Hooks";
-import { VideoEntity } from "./Agile360.Videos";
+import { VideoEntity } from "./Meros.Videos";
 import * as AppContext from "@framework/AppContext"
 import { API } from "./VideoClient";
 import { FileImage } from "@extensions/Signum.Files/Files";
