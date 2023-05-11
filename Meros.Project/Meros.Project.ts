@@ -130,7 +130,7 @@ export module ProjectMessage {
   export const MembersOf0AreImportedFrom1 = new MessageKey("ProjectMessage", "MembersOf0AreImportedFrom1");
   export const UsersWithProtocolAccess = new MessageKey("ProjectMessage", "UsersWithProtocolAccess");
   export const UsersWithProtocolAccessWrite = new MessageKey("ProjectMessage", "UsersWithProtocolAccessWrite");
-  export const ControlsAccessTo0 = new MessageKey("ProjectMessage", "ControlsAccessTo0");
+  export const ControlsAccessToProMTModules = new MessageKey("ProjectMessage", "ControlsAccessToProMTModules");
   export const AreYouSureYouWantToArchiveTheProject0 = new MessageKey("ProjectMessage", "AreYouSureYouWantToArchiveTheProject0");
   export const InvolvedUsers = new MessageKey("ProjectMessage", "InvolvedUsers");
   export const SelectHowToRemoveTheProjectMember = new MessageKey("ProjectMessage", "SelectHowToRemoveTheProjectMember");
@@ -148,6 +148,8 @@ export module ProjectMessage {
   export const ProjectDurationIsFrom0To1 = new MessageKey("ProjectMessage", "ProjectDurationIsFrom0To1");
   export const WorklogsWithOrderPosition = new MessageKey("ProjectMessage", "WorklogsWithOrderPosition");
   export const WorklogsWithoutOrderPosition = new MessageKey("ProjectMessage", "WorklogsWithoutOrderPosition");
+  export const MeetingProtocols = new MessageKey("ProjectMessage", "MeetingProtocols");
+  export const OnlyActive = new MessageKey("ProjectMessage", "OnlyActive");
 }
 
 export module ProjectOperation {
@@ -172,6 +174,15 @@ export const ProjectState = new EnumType<ProjectState>("ProjectState");
 export type ProjectState =
   "Active" |
   "Archived";
+
+export const ProjectUserMixin = new Type<ProjectUserMixin>("ProjectUserMixin");
+export interface ProjectUserMixin extends Entities.MixinEntity {
+  Type: "ProjectUserMixin";
+  firstName: string;
+  lastName: string;
+  phoneNumber: string | null;
+  emailSignatureComment: string | null;
+}
 
 export const ProtocolAccess = new EnumType<ProtocolAccess>("ProtocolAccess");
 export type ProtocolAccess =

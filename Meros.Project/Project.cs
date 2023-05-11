@@ -241,8 +241,8 @@ public enum ProjectMessage
     MembersOf0AreImportedFrom1,
     UsersWithProtocolAccess,
     UsersWithProtocolAccessWrite,
-    [Description("Controls access to {0}")]
-    ControlsAccessTo0,
+    [Description("Controls access to ProMT modules.")]
+    ControlsAccessToProMTModules,
     [Description("Are you sure you want to archive the project {0}?")]
     AreYouSureYouWantToArchiveTheProject0,
     InvolvedUsers,
@@ -273,6 +273,10 @@ public enum ProjectMessage
 
     [Description("Work logs (without order position)")]
     WorklogsWithoutOrderPosition,
+
+    MeetingProtocols,
+    
+    OnlyActive,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
@@ -287,4 +291,27 @@ public enum ProjectProgressType
     Ok,
     Warning,
     Danger,
+}
+
+public class ProjectUserMixin : MixinEntity
+{
+    ProjectUserMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    [StringLengthValidator(Max = 100)]
+    public string FirstName { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string LastName { get; set; }
+
+    [AutoExpressionField]
+    public string LastNameFirstName => As.Expression(() => $"{LastName}, {FirstName}");
+
+    [StringLengthValidator(Max = 50), TelephoneValidator]
+    public string? PhoneNumber { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? EmailSignatureComment { get; set; }
 }

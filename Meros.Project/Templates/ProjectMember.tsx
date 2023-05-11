@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
 import * as Navigator from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { ProjectMemberEntity, ProjectMessage } from '../Meros.Project';
+import { ProjectMemberEntity, ProjectMessage, ProjectUserMixin } from '../Meros.Project';
 import { getMixin, getToString } from '@framework/Signum.Entities';
 import { getUserAbbreviation } from '../ProjectClient';
 import { classes } from '@framework/Globals';
@@ -24,8 +24,8 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
       var user = await Navigator.API.fetch(ctx.value.user);
 
       ctx.value.abbreviation = getUserAbbreviation(
-        getMixin(user, UserMixin).firstName ?? "",
-        getMixin(user, UserMixin).lastName ?? "");
+        getMixin(user, ProjectUserMixin).firstName ?? "",
+        getMixin(user, ProjectUserMixin).lastName ?? "");
     }
 
     ctx.value.modified = true;
@@ -52,19 +52,14 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
             <legend>Access Control</legend>
             <ValueLine ctx={ctx.subCtx(w => w.projectAccess)} />
             <ValueLine ctx={ctx.subCtx(w => w.hasBillingAccess)} helpText={ProjectMessage.OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling.niceToString()} />
-            <ValueLine ctx={ctx.subCtx(w => w.protocolAccess)} helpText={ProjectMessage.ControlsAccessTo0.niceToString(
-              [
-                MeetingProtocolEntity.nicePluralName(),
-                ProtocolPointEntity.nicePluralName(),
-                ProjectStatusReportEntity.nicePluralName(),
-              ].joinComma(CollectionMessage.And.niceToString()))} />
+            <ValueLine ctx={ctx.subCtx(w => w.protocolAccess)} helpText={ProjectMessage.ControlsAccessToProMTModules.niceToString()} />
           </fieldset>
 
         </div>
         <div className="col-sm-6">
 
           <fieldset>
-            <legend>{MeetingProtocolEntity.nicePluralName()}</legend>
+            <legend>{ProjectMessage.MeetingProtocols.niceToString()}</legend>
             <ValueLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
               onClick={e => { e.preventDefault(); refreshAbbreviation() }}>
               <FontAwesomeIcon icon={"arrows-rotate"} />
