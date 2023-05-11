@@ -1,0 +1,29 @@
+import * as React from 'react'
+import { RouteObject } from 'react-router'
+import { EntitySettings } from '@framework/Navigator'
+import * as Navigator from '@framework/Navigator'
+import { ImportComponent } from '@framework/ImportComponent'
+import {StakeholderEntity, StakeholderLogEntity, StakeholderEmailRecipientsModel} from './Meros.Stakeholder'
+import { Lite } from '@framework/Signum.Entities'
+import { ProjectEntity } from '../Meros.Project/Meros.Project'
+import { ajaxGet } from '@framework/Services'
+import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
+
+export function start(options: { routes: RouteObject[] }) {
+
+  options.routes.push({ path: "/StakeholderManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/StakeholderManagementPage")} /> });
+
+  Navigator.addSettings(new EntitySettings(StakeholderEntity, a => import('./Templates/Stakeholder')));
+  Navigator.addSettings(new EntitySettings(StakeholderLogEntity, a => import('./Templates/StakeholderLog')));
+  Navigator.addSettings(new EntitySettings(StakeholderEmailRecipientsModel, t => import('./Templates/StakeholderEmailRecipientsModel'), { modalSize: "md" }));
+}
+
+export namespace API {
+  export function getStakeholderEmailRecipients(lite: Lite<ProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
+    return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${lite.id}` });
+  }
+
+  export function getContactListTemplate(): Promise<Lite<WordTemplateEntity> | null> {
+    return ajaxGet({ url: "/api/promt/getContactListTemplate/"});
+  }
+}

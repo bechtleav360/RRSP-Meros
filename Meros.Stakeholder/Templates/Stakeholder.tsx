@@ -1,12 +1,12 @@
 import * as React from 'react'
 import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
-import { StakeholderEntity, StakeholderLogEntity, StakeholderMessage} from '../Agile360.ProMT';
-import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Working/Agile360.Working';
+import { ProjectStakeholderMixin, StakeholderEntity, StakeholderLogEntity, StakeholderMessage } from '../Meros.Stakeholder';
 import { useForceUpdate } from '@framework/Hooks';
 import * as Finder from '@framework/Finder';
 import { getToString } from '@framework/Signum.Entities';
 import { SearchControl, SearchValueLine } from '@framework/Search';
+import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
 export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -77,10 +77,10 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) 
         </Tab>
         <Tab eventKey="measurePlanning" title={StakeholderMessage.MeasurePlanning.niceToString()}>
           <ValueLine ctx={ctx2.subCtx(s => s.behavioralStrategy)} readOnly />
-          {ctx.value.behavioralStrategy == 'Informed' && < SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity.stakeholderStrategies?.informed)} />}
-          {ctx.value.behavioralStrategy == 'CloselyManaged' && < SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity.stakeholderStrategies?.closelyManaged)} />}
-          {ctx.value.behavioralStrategy == 'Observed' && < SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity.stakeholderStrategies?.observed)} />}
-          {ctx.value.behavioralStrategy == 'Satisfied' && < SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity.stakeholderStrategies?.satisfied)} />}          
+          {ctx.value.behavioralStrategy == 'Informed' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.informed)} />}
+          {ctx.value.behavioralStrategy == 'CloselyManaged' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.closelyManaged)} />}
+          {ctx.value.behavioralStrategy == 'Observed' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.observed)} />}
+          {ctx.value.behavioralStrategy == 'Satisfied' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.satisfied)} />}          
           <ValueLine ctx={ctx2.subCtx(s => s.partnershipInclusionMeasure)} />
           <ValueLine ctx={ctx2.subCtx(s => s.listeningReactiveMeasure)} />
           <ValueLine ctx={ctx2.subCtx(s => s.restrictiveListeningMeasure)} />

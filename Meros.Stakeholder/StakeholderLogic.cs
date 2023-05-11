@@ -1,8 +1,18 @@
-using Agile360.Working;
+using Meros.Project;
+using Signum.Authorization;
+using Signum.Mailing;
+using Signum.Word;
 
-namespace Agile360.ProMT;
+namespace Meros.Stakeholder;
+
 public static class StakeholderLogic
 {
+    static Func<Lite<WordTemplateEntity>> getContactTemplate = null!;
+    public static Lite<WordTemplateEntity> ContactTemplate
+    {
+        get { return getContactTemplate(); }
+    }
+
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
@@ -23,10 +33,14 @@ public static class StakeholderLogic
     public static IQueryable<StakeholderEntity> Stakeholders(this ProjectEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(a => a.Project.Is(e)));
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>> getContactTemplateConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStakeholderMixin));
+
+            getContactTemplate = getContactTemplateConfig;
+
             sb.Include<StakeholderEntity>()
                 .WithUniqueIndex(e => new {e.Project, e.Name })
                 .WithExpressionFrom((ProjectEntity p) => p.BechtleContacts(), StakeholderMessage.BechtleContacts.NiceToString)

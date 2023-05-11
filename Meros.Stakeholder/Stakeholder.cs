@@ -1,8 +1,8 @@
-
-using Agile360.Working;
+using Meros.Project;
 using Signum.Authorization;
 
-namespace Agile360.ProMT;
+namespace Meros.Stakeholder;
+
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StakeholderEntity : Entity
 {
@@ -113,6 +113,8 @@ public enum StakeholderMessage
     SupplierContacts,
     ExportContactList,
     HasStakeHolderAccess,
+    ThereIsNotAnyStakeholdersForThisProject,
+    PleaseSelectTheEmailRecipientsFromStakeholdersList,
 }
 
 public enum StakeholderDegreeOfAffectedness

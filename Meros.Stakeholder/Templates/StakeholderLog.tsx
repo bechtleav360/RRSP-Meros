@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
-import { StakeholderLogEntity} from '../Agile360.ProMT';
+import { StakeholderLogEntity } from '../Meros.Stakeholder';
 
 export default function StakeholderLog(p: { ctx: TypeContext<StakeholderLogEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 2 });

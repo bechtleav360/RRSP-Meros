@@ -4,15 +4,15 @@ import { EntityLine, TypeContext } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { SearchControl, SearchValue } from '@framework/Search';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { StakeholderEntity, StakeholderMessage, StakeholderModel, StakeholderDegreeOfAffectedness, ProjectRiskMessage } from '../Agile360.ProMT';
 import { auto } from '@popperjs/core';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { fetchEntities } from '@framework/Finder';
 import { newLite } from '@framework/Reflection';
-import { ProjectEntity } from '../../Working/Agile360.Working';
 import * as WordClient from '@extensions/Signum.Word/WordClient'
-import { API } from '../ProMTClient';
 import { saveFile } from '@framework/Services';
+import { StakeholderDegreeOfAffectedness, StakeholderEntity, StakeholderMessage, StakeholderModel } from '../Meros.Stakeholder';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { API } from '../StakeholderClient';
 
 export default function StakeholderManagementPage() {
   const params = useParams();

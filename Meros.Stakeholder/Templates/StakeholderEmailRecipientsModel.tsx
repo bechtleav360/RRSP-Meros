@@ -1,9 +1,10 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
-import { ProjectStatusReportMessage, ProtocolEmailRecipientsModel, ProtocolMessage, StakeholderEmailRecipientsModel } from '../Agile360.ProMT';
+import { StakeholderEmailRecipientsModel, StakeholderEntity, StakeholderMessage } from '../Meros.Stakeholder';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { API } from '../ProMTClient';
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/AzureAD/AzureAD';
+import { ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { API } from '../StakeholderClient';
 
 
 export default function StakeholderEmailRecipients(p: { ctx: TypeContext<StakeholderEmailRecipientsModel> }) {
@@ -27,17 +28,17 @@ export default function StakeholderEmailRecipients(p: { ctx: TypeContext<Stakeho
 
   return (
     <div>
-      {ctx.value.accessToken === null ? <div className="alert-danger">{ProtocolMessage.CurrentUserHasNotAnyAzureId.niceToString()}</div> :
+      {ctx.value.accessToken === null ? <div className="alert-danger">{ProjectMessage.CurrentUserHasNotAnyAzureId.niceToString()}</div> :
 
-      (ctx.value.stakeholders.length == 0) ? <div>{ProjectStatusReportMessage.ThereIsNotAnyStakeholdersForThisProject.niceToString()} </div> :
+      (ctx.value.stakeholders.length == 0) ? <div>{StakeholderMessage.ThereIsNotAnyStakeholdersForThisProject.niceToString()} </div> :
         <div>
-          <p>{ProjectStatusReportMessage.PleaseSelectTheEmailRecipientsFromStakeholdersList.niceToString()}</p>
+          <p>{StakeholderMessage.PleaseSelectTheEmailRecipientsFromStakeholdersList.niceToString()}</p>
           {ctx.value.stakeholders.length > 0 &&
             <div>
-              <button className="btn btn-sm btn-outline-primary" onClick={() => ctx.value.stakeholders.forEach(s => { s.element.selected = true; forceUpdate(); })}>{ProtocolMessage.SelectAll.niceToString()}</button>
-              <button className="btn btn-sm ms-2 btn-outline-primary" onClick={() => ctx.value.stakeholders.forEach(s => { s.element.selected = false; forceUpdate(); })}>{ProtocolMessage.UnSelectAll.niceToString()}</button>
-              <fieldset>
-                <legend>{ProtocolMessage.Stakeholders.niceToString()}</legend>
+              <button className="btn btn-sm btn-outline-primary" onClick={() => ctx.value.stakeholders.forEach(s => { s.element.selected = true; forceUpdate(); })}>{ProjectMessage.SelectAll.niceToString()}</button>
+              <button className="btn btn-sm ms-2 btn-outline-primary" onClick={() => ctx.value.stakeholders.forEach(s => { s.element.selected = false; forceUpdate(); })}>{ProjectMessage.UnSelectAll.niceToString()}</button>
+                <fieldset>
+                  <legend>{ProjectMessage.Stakeholders.niceToString()}</legend>
                 {ctx.value.stakeholders.map((r, i) => <div className="form-check" key={i}>
                   <input className="form-check-input" type="checkbox" checked={r.element.selected} onChange={() => {
                     r.element.selected = !r.element.selected;
