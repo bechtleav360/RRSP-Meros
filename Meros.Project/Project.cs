@@ -1,6 +1,5 @@
 using Signum.Alerts;
 using Signum.Authorization;
-using Signum.Mailing.Templates;
 
 namespace Meros.Project;
 

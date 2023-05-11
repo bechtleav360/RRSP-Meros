@@ -2,7 +2,6 @@ import * as React from 'react'
 import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import * as MailingClient from '@extensions/Signum.Mailing/MailingClient';
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
@@ -23,9 +22,6 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
 
   const [refreshCount, setRefressCount] = React.useState<number>(0);
   var rc = p.ctx.frame!.refreshCount + refreshCount;
-
-  var hasStakeholderAccess = Finder.useInDB<boolean>(ctx.value, ProjectEntity.token(p => p.entity).expression("HasStakeholderAccess"));
-  var defaultCulture = useAPI(signal => MailingClient.API.getDefaultCulture(), []);
 
   return (
     <div>

@@ -8,7 +8,6 @@ import * as Constructor from '@framework/Constructor'
 import { AlternativeOperationSetting, EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
 import { Lite, Entity, toLite, getToString, SearchMessage, newMListElement, EntityPack, is } from '@framework/Signum.Entities';
-import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
 import * as QuickLinks from '@framework/QuickLinks';

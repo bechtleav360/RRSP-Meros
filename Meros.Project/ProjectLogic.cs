@@ -1,11 +1,5 @@
-using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
-using Signum.Authorization.Rules;
-using Signum.Processes;
-using Signum.Scheduler;
-using System.Collections.Concurrent;
-using System.Text.Json.Serialization;
 
 namespace Meros.Project;
 

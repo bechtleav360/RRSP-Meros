@@ -10,6 +10,4 @@ global using Signum.DynamicQuery;
 global using Signum.Operations;
 global using Signum.Engine;
 global using Signum.Basics;
-global using Signum.Security;
-global using System.Threading;
 global using Signum.Engine.Maps;
