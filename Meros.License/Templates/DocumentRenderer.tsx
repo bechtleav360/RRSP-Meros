@@ -3,7 +3,7 @@ import React from 'react';
 import { downloadFile } from '@extensions/Signum.Files/Components/FileDownloader';
 import { useAPI } from '@framework/Hooks';
 import { TypeContext } from '@framework/Lines';
-import { LicenseEntity, LicenseMessage } from '../Agile360.License';
+import { LicenseEntity, LicenseMessage } from '../Meros.License';
 
 function toBase64(blob: Blob) {
   return new Promise<string>((resolve, reject) => {

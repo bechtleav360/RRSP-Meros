@@ -1,7 +1,7 @@
-using Agile360.Working;
+using Meros.Project;
 using Signum.Authorization;
 
-namespace Agile360.License;
+namespace Meros.License;
 
 [EntityKind(EntityKind.Part, EntityData.Transactional)]
 public class LicenseProductEntity : Entity

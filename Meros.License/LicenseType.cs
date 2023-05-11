@@ -1,4 +1,4 @@
-namespace Agile360.License;
+namespace Meros.License;
 
 [EntityKind(EntityKind.String, EntityData.Master)]
 public class LicenseTypeEntity : Entity

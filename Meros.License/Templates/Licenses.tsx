@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { ValueLine, EntityLine, EntityCombo, EntityStrip, TypeContext, EntityTabRepeater } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
-import { LicenseEntity, LicenseInvoiceEntity, LicenseMessage, LicenseProductEntity } from '../Agile360.License';
+import { LicenseEntity, LicenseInvoiceEntity, LicenseMessage, LicenseProductEntity } from '../Meros.License';
 import { FileLine } from '@extensions/Signum.Files/Components/FileLine';
 import { SearchControl } from '@framework/Search';
 import { useForceUpdate } from '@framework/Hooks';

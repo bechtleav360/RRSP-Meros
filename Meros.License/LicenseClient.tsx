@@ -11,7 +11,7 @@ import * as Operations from '@framework/Operations'
 import * as Constructor from '@framework/Constructor'
 import { FetchInState } from '@framework/Lines/Retrieve'
 import * as QuickLinks from '@framework/QuickLinks';
-import { LicenseEntity, LicenseOperation, LicenseInvoiceEntity, OptionalLicenseDataEmbedded, LicenseInvoiceOperation, LicenseMessage, LicenseIssuerEntity, LicenseProductEntity } from './Agile360.License'
+import { LicenseEntity, LicenseOperation, LicenseInvoiceEntity, OptionalLicenseDataEmbedded, LicenseInvoiceOperation, LicenseMessage, LicenseIssuerEntity, LicenseProductEntity } from './Meros.License'
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, MList } from '@framework/Signum.Entities';
 import MessageModal from '@framework/Modals/MessageModal';

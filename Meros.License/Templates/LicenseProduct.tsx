@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { ValueLine, EntityLine, EntityStrip, TypeContext, EntityTable } from '@framework/Lines'
-import { LicenseMessage, LicenseProductEntity, LicenseTypeEntity, LicensekeyForUserEmbedded } from '../Agile360.License';
+import { LicenseMessage, LicenseProductEntity, LicenseTypeEntity, LicensekeyForUserEmbedded } from '../Meros.License';
 import './License.css';
 
 export default function LicenseProduct(p: { ctx: TypeContext<LicenseProductEntity>, licenseType: LicenseTypeEntity, onChangeValues: () => void }) {

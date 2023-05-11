@@ -1,4 +1,4 @@
-namespace Agile360.License;
+namespace Meros.License;
 
 [EntityKind(EntityKind.Shared, EntityData.Transactional)]
 public class LicenseInvoiceEntity : Entity

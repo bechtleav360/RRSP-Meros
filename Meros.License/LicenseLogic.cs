@@ -8,7 +8,7 @@ using Signum.Processes;
 using Signum.Scheduler;
 using Signum.Utilities.Reflection;
 
-namespace Agile360.License;
+namespace Meros.License;
 
 public static class LicenseLogic
 {
@@ -20,7 +20,7 @@ public static class LicenseLogic
     public static string ComputeUsage(this LicenseProductEntity lpe) => As.Expression(() => (lpe.License.Entity.LicenseType.IsForAllUsers) ? "" : $"{lpe.LicensekeyForUsers.Count} / {lpe.Quantity}");
 
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm licenseInvestFileFolder, IFileTypeAlgorithm licenseKeyFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -129,8 +129,8 @@ public static class LicenseLogic
             LicenseGraph.Register();
             LicenseInvoiceGraph.Register();
 
-            FileTypeLogic.Register(LicenseFileType.LicenseKeyFileType, Starter.GetFileTypeAlgorithm(f => f.LicenseInvestFileFolder));
-            FileTypeLogic.Register(LicenseFileType.LicenseInvestFileType, Starter.GetFileTypeAlgorithm(f => f.LicenseKeyFolder));
+            FileTypeLogic.Register(LicenseFileType.LicenseKeyFileType, licenseInvestFileFolder);
+            FileTypeLogic.Register(LicenseFileType.LicenseInvestFileType, licenseKeyFolder);
 
             SimpleTaskLogic.Register(LicenseTask.ExpireOrRenewLicenses, (ScheduledTaskContext ctx) =>
             {

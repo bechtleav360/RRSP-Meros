@@ -7,7 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
-import * as Working from '../Working/Agile360.Working'
+import * as Project from '../Meros.Project/Meros.Project'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 import * as Processes from '../../Framework/Extensions/Signum.Processes/Signum.Processes'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
@@ -144,7 +144,7 @@ export interface LicenseProductEntity extends Entities.Entity {
   name: string;
   quantity: number;
   licensekeyForUsers: Entities.MList<LicensekeyForUserEmbedded>;
-  projects: Entities.MList<Entities.Lite<Working.ProjectEntity>>;
+  projects: Entities.MList<Entities.Lite<Project.ProjectEntity>>;
   link: string | null;
 }
 

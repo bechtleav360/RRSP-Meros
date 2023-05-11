@@ -4,7 +4,7 @@ using Signum.Files;
 using Signum.Processes;
 using Signum.Scheduler;
 
-namespace Agile360.License;
+namespace Meros.License;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class LicenseEntity : Entity

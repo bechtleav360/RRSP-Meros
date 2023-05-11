@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { ValueLine, EntityLine, EntityCombo, TypeContext } from '@framework/Lines'
-import { LicenseInvoiceEntity } from '../Agile360.License';
+import { LicenseInvoiceEntity } from '../Meros.License';
 import './License.css';
 
 export default function LicenseInvoice(p: { ctx: TypeContext<LicenseInvoiceEntity> }) {
