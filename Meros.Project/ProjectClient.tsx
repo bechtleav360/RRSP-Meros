@@ -33,12 +33,13 @@ import HtmlViewer from './Templates/HtmlViewer'
 
 export const defaultGray = "rgb(248, 249, 250)";
 
+export const green = "#27AE60"
+export const yellow = "#F39C12";
+export const red = "#CB4335";
+export const violet = "#7D3C98";
+
 export function start() {
 
-  var green = "#27AE60"
-  var yellow = "#F39C12";
-  var red = "#CB4335";
-  var violet = "#7D3C98";
 
   AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
   AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
@@ -171,14 +172,30 @@ export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined)
   });
 }
 
+// ask Olmo ? onlyUnEncrypted
+/*
+export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined, onlyUnEncrypted?: boolean) {
+  if (!sourceProject)
+    return Promise.resolve();
+
+  return Finder.find<ProjectEntity>({
+    queryName: ProjectEntity,
+    filterOptions: [
+      { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true },
+      !onlyUnEncrypted ? undefined : { token: ProjectEntity.token(a => a.entity.encryptMeetingProtocols), operation: 'DistinctTo', value: true, frozen: true }
+    ]
+  });
+}
+*/
+
 export module API {
-  export function notificatioConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
-    return ajaxPost({ url: `/api/notificatioConfig` }, target);
+  export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
+    return ajaxPost({ url: `/api/notificationConfig` }, target);
   }
 
 
-  export function changeNotificatioConfig(target: Lite<ProjectEntity>): Promise<void> {
-    return ajaxPost({ url: `/api/changeNotificatioConfig` }, target);
+  export function changeNotificationConfig(target: Lite<ProjectEntity>): Promise<void> {
+    return ajaxPost({ url: `/api/changeNotificationConfig` }, target);
   }
 }
 

@@ -5,6 +5,8 @@ namespace Meros.Project;
 
 public static class ProjectLogic
 {
+    public static event Action<ProjectEntity> OnSave = null!;
+
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this UserEntity u) =>
         As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(u.ToLite()) && !pm.Deleted).Select(a => a.Project.Entity));
@@ -268,41 +270,8 @@ public static class ProjectLogic
                 { 
                     if(!proj.IsNew)
                     {
-                        // move to 
-
-                        //if (proj.InDB(a => a.ProjectPrefix) != proj.ProjectPrefix)
-                        //{
-                        //    proj.Tasks()
-                        //    .UnsafeUpdate()
-                        //    .Set(e => e.ProjectPrefix, e => proj.ProjectPrefix)
-                        //    .Execute();
-                        //}
-
-                        //var prevEncrypted = proj.InDB(p => p.EncryptMeetingProtocols);
-                        //if (proj.EncryptMeetingProtocols && !prevEncrypted && proj.MeetingProtocols().Any())
-                        //    throw new InvalidOperationException(ProjectMessage.YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols.NiceToString());
-
-                        //if (prevEncrypted && !proj.EncryptMeetingProtocols && proj.MeetingProtocols().Any())
-                        //    throw new InvalidOperationException(ProjectMessage.YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols.NiceToString());
-
-                        //var oldRiskCategory = proj.InDB(a => a.RiskManagement!.RiskCategoryTable);
-                        //var newRiskCategory = proj.RiskManagement?.RiskCategoryTable;
-
-                        //if (!oldRiskCategory.Is(newRiskCategory))
-                        //{
-                        //    if (newRiskCategory == null)
-                        //        proj.RisksAndChances().UnsafeUpdate(r => r.Category, r => null);
-                        //    else
-                        //    {
-                        //        proj.Save();
-                        //        proj.RisksAndChances()
-                        //        .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Risk)
-                        //        .UnsafeUpdate(r => r.Category, r => r.Project.Entity.RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
-                        //        proj.RisksAndChances()
-                        //        .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Chance)
-                        //        .UnsafeUpdate(r => r.Category, r => r.Project.Entity.RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
-                        //    }
-                        //}                        
+                        if(OnSave != null)
+                            OnSave.Invoke(proj);
                     }
                 },
             }.Register();

@@ -7,7 +7,7 @@ namespace Meros.Project;
 public class ProjectController : ControllerBase
 {
 
-    [HttpPost("api/notificatioConfig")]
+    [HttpPost("api/notificationConfig")]
     public NotificationResult GetNotificationConfig([FromBody, Required] Lite<Entity> target)
     {
         {
@@ -20,7 +20,7 @@ public class ProjectController : ControllerBase
         return new NotificationResult { ReceiveNotifications = false };
     }
 
-    [HttpPost("api/changeNotificatioConfig")]
+    [HttpPost("api/changeNotificationConfig")]
     public void ChangeNotificationConfig([FromBody, Required]Lite<Entity> target)
     {
         var config = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(target) && a.User.Is(UserEntity.Current)).SingleOrDefault();

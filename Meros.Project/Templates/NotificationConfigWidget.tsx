@@ -12,12 +12,12 @@ import { NotificationConfigEntity, NotificationConfigMessage, ProjectEntity } fr
 
 export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> }) {
 
-  const [result, reload] = useAPIWithReload(() => ProjectClient.API.notificatioConfig(p.lite), [], { avoidReset: true });
+  const [result, reload] = useAPIWithReload(() => ProjectClient.API.notificationConfig(p.lite), [], { avoidReset: true });
 
   useDocumentEvent("refresh-notify-config", () => reload(), []);
 
   function handleOnClick() {
-    ProjectClient.API.changeNotificatioConfig(p.lite)
+    ProjectClient.API.changeNotificationConfig(p.lite)
       .then(() => reload());
   }
 
