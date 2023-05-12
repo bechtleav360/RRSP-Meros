@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
 import * as Navigator from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { ProjectMemberEntity, ProjectMessage, ProjectUserMixin } from '../Meros.Project';
+import { ProjectMemberEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
 import { getMixin, getToString } from '@framework/Signum.Entities';
 import { getUserAbbreviation } from '../ProjectClient';
 import { classes } from '@framework/Globals';
@@ -24,8 +24,8 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
       var user = await Navigator.API.fetch(ctx.value.user);
 
       ctx.value.abbreviation = getUserAbbreviation(
-        getMixin(user, ProjectUserMixin).firstName ?? "",
-        getMixin(user, ProjectUserMixin).lastName ?? "");
+        getMixin(user, UserProjectMixin).firstName ?? "",
+        getMixin(user, UserProjectMixin).lastName ?? "");
     }
 
     ctx.value.modified = true;

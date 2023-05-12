@@ -297,9 +297,9 @@ public enum ProjectProgressType
     Danger,
 }
 
-public class ProjectUserMixin : MixinEntity
+public class UserProjectMixin : MixinEntity
 {
-    ProjectUserMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    UserProjectMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

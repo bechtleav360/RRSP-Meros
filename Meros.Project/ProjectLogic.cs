@@ -48,7 +48,7 @@ public static class ProjectLogic
     {
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
-            MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(ProjectUserMixin));
+            MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserProjectMixin));
 
             sb.Include<ProjectEntity>()
               .WithExpressionFrom((UserEntity u) => u.Projects())

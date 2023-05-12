@@ -187,15 +187,6 @@ export type ProjectState =
   "Active" |
   "Archived";
 
-export const ProjectUserMixin = new Type<ProjectUserMixin>("ProjectUserMixin");
-export interface ProjectUserMixin extends Entities.MixinEntity {
-  Type: "ProjectUserMixin";
-  firstName: string;
-  lastName: string;
-  phoneNumber: string | null;
-  emailSignatureComment: string | null;
-}
-
 export const ProtocolAccess = new EnumType<ProtocolAccess>("ProtocolAccess");
 export type ProtocolAccess =
   "Read" |
@@ -206,4 +197,13 @@ export const RemoveProjectFromUser = new EnumType<RemoveProjectFromUser>("Remove
 export type RemoveProjectFromUser =
   "DeleteProjectMember" |
   "HideProjectForPlanningOnly";
+
+export const UserProjectMixin = new Type<UserProjectMixin>("UserProjectMixin");
+export interface UserProjectMixin extends Entities.MixinEntity {
+  Type: "UserProjectMixin";
+  firstName: string;
+  lastName: string;
+  phoneNumber: string | null;
+  emailSignatureComment: string | null;
+}
 
