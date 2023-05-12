@@ -1,4 +1,5 @@
 using Agile360.Billing;
+using Meros.Working;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Processes;
@@ -210,6 +211,8 @@ public static class WorkLogOperation
     public static readonly ExecuteSymbol<HolidayCalendarEntity> SyncWorkPlans;
 
     public static readonly DeleteSymbol<WorkLogEntity> Delete;
+
+    public static readonly ConstructSymbol<TaskEntity>.FromMany<WorkLogEntity> SetBillableLabelAndRecalculate;
 }
 
 [AutoInit]
@@ -272,4 +275,26 @@ public  class SyncWorkPlanModel : ModelEntity
     public  Lite<TaskEntity> Task { get; set; }
     public DateTime CreationDate { get; set; }
     public DateOnly MinDate { get; set; }
+}
+
+[InTypeScript(true), DescriptionOptions(DescriptionOptions.Members | DescriptionOptions.Description)]
+public enum BillableChangeBehaviour
+{
+    Ask,
+    [Description("Modify all Work logs")]
+    ModifyEveryWorkLogs,
+    [Description("Modify Work logs that are Open (keep blocked untouched)")]
+    ModifyOnlyOpenWorkLogs,
+    [Description("Modify Work logs that are not billed yet (Billable log has no document)")]
+    ModifyWorkLogsNotAlreadyBilled,
+    [Description("Keep Work logs untouched")]
+    KeepWorkLogsUntouched,
+}
+
+public enum BillableChangeMessage
+{
+    [Description("The task was: {0}\r\nbut now is: {1}\r\nWhat do you want to do?")]
+    TheTaskWas0ButNowIs1WhatDoYouWantToDo,
+    [Description("- None - ")]
+    None,
 }

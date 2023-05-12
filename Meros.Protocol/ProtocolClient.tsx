@@ -54,6 +54,8 @@ export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
   options.routes.push({ path: "/roadmap/:roadmapId?", element: <ImportComponent onImport={() => import("./Templates/RoadmapPage")} /> });
 
+  Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
+
   Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
 
   Navigator.addSettings(new EntitySettings(RiskLibraryEntity, b => import('./Templates/RiskLibrary')));
@@ -114,6 +116,21 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(RoadmapEntity, m => import('./Templates/Roadmap')));
   Navigator.addSettings(new EntitySettings(RoadmapTopicEntity, m => import('./Templates/RoadmapTopic')));
   Navigator.addSettings(new EntitySettings(EventEntity, m => import('./Templates/Event')));
+
+  Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.ChangeEncryptionPassword, {
+    isVisible: eoc => false,
+    onClick: eoc => {
+      return ChangeEncryptionPassModal.show(eoc.getLite()).then(entityPack => {
+        MessageModal.show({
+          message: entityPack ? ProjectMessage.PasswordSuccessfullyChanged.niceToString() : ProjectMessage.AnErrorInChangePasswordProcessOccuredPleaseTryAgain.niceToString(),
+          style: entityPack ? 'success' : 'error',
+          title: ProjectMessage.ChangeEncryptionPassword.niceToString(),
+          buttons: 'ok'
+        }).then(a => entityPack);
+      });
+    }
+  }));
+
 
   Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
 
@@ -664,6 +681,14 @@ export function getProtocolPointDefaultFilters(showProject: boolean): FilterOpti
       pinned: { active: "WhenHasValue", column: 1, row: 2, label: "To" },
     },
   ]).filter(a => a) as FilterOption[];
+}
+
+export function getUserAbbreviation(firstName: string, lastName: string) {
+
+  var firstName = firstName.trim().toUpperCase().substring(0, 1);
+  var lastName = lastName.trim().toUpperCase().substring(0, 2);
+
+  return firstName + lastName;
 }
 
 export function getProject() {

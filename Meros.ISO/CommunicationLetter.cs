@@ -1,7 +1,8 @@
-using Agile360.Working;
+using Meros.Project;
 using Signum.Files;
 
-namespace Agile360.ProMT;
+namespace Meros.ISO;
+
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class CommunicationLetterEntity : Entity
 {

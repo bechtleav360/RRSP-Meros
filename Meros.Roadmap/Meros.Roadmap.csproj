@@ -6,6 +6,7 @@
 		<WarningsAsErrors>nullable</WarningsAsErrors>
 		<OutputType>Library</OutputType>
 		<NoWarn>8618</NoWarn>
+		<TypeScriptCompileBlocked>false</TypeScriptCompileBlocked>
 	</PropertyGroup>
 
 	<ItemGroup>

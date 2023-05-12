@@ -1,12 +1,9 @@
-using Agile360.Working;
 using DocumentFormat.OpenXml.Packaging;
 using Signum.Authorization;
-using Signum.Excel;
 using System.IO;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml;
 using Meros.Project;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 
 namespace Agile360.ProMT;
 public static class DocumentQMLogic

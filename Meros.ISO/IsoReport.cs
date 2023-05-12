@@ -1,7 +1,9 @@
 
+using Meros.Project;
 using Signum.Authorization;
 
-namespace Agile360.ProMT;
+namespace Meros.ISO;
+
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ISOReportEntity : Entity
 {

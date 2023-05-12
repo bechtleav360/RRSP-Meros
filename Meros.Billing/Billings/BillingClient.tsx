@@ -73,6 +73,54 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(BillingScriptEntity, b => import('./Templates/BillingScript'), { modalSize: 'xl' }));
   Navigator.addSettings(new EntitySettings(BillableUserGroupEntity, b => import('./Templates/BillableUserGroup')));
 
+
+  // override label
+  var hasBillingAccess = BillingScriptEntity.tryTypeInfo() != null;
+  var billingScript = useAPI(() => !hasBillingAccess ? Promise.resolve(null) : fetchEntities({
+    queryName: BillingScriptEntity,
+    filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: ctx.value.project }],
+  }), [ctx.value.project])?.firstOrNull(); // for standard user with billing: could have access to type but not in this project
+
+  {
+    hasBillingAccess &&
+    <div className="col-sm-6">
+      <SearchValueLine ctx={ctx} findOptions={{
+        queryName: BillingScriptEntity,
+        filterOptions: [
+          { token: BillingScriptEntity.token(a => a.entity.billingRules).any().append(br => br.ifLabels).any(), value: ctx.value }
+        ]
+      }} create onCreate={() => {
+        if (billingScript) {
+          billingScript?.billingRules.push(newMListElement(BillingRuleEntity.New({
+            billingScript: toLite(billingScript),
+            ifLabels: [newMListElement(toLite(ctx.value))]
+          })));
+          return Navigator.view(billingScript);
+        }
+        return Promise.resolve(null);
+      }
+      } />
+    </div>
+  }
+  // override label
+
+  // extend task
+  {
+    !ctx.value.isNew && <SearchValueLine ctx={ctx4} create
+      findOptions={{ queryName: WorkLogEntity, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
+      valueToken={WorkLogEntity.token(a => a.duration).sum()}
+      label={() => WorkLogEntity.nicePluralName()}
+    />
+  }
+  {
+    BillingRuleEntity.tryTypeInfo() && <>
+      <hr />
+      <div className="lead">{ProjectMessage.Billing.niceToString()}</div>
+      <CurrentBillableRulePickUser ctx={ctx4} task={ctx4.value} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />
+    </>
+  }
+  // extend task
+
   Operations.addSettings(new EntityOperationSettings(CustomerOperation.DeleteWithAlternative, {
     commonOnClick: async oc => {
       var alternaive = await Finder.find({

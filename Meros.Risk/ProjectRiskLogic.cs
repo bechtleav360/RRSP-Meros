@@ -1,5 +1,6 @@
 using Agile360.ProMT;
 using Agile360.Working;
+using Meros.Project;
 
 namespace Agile360.ProMT;
 public static class ProjectRiskLogic
@@ -137,6 +138,28 @@ public static class ProjectRiskLogic
                     e.SelectedMeasure,
                     e.Priority,
                 });
+
+            ProjectLogic.OnSave += proj =>
+            {
+                var oldRiskCategory = proj.InDB(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable);
+                var newRiskCategory = proj.Mixin<ProjectRiskMixin>().RiskManagement?.RiskCategoryTable;
+
+                if (!oldRiskCategory.Is(newRiskCategory))
+                {
+                    if (newRiskCategory == null)
+                        proj.RisksAndChances().UnsafeUpdate(r => r.Category, r => null);
+                    else
+                    {
+                        proj.Save();
+                        proj.RisksAndChances()
+                        .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Risk)
+                        .UnsafeUpdate(r => r.Category, r => r.Project.Entity.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        proj.RisksAndChances()
+                        .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Chance)
+                        .UnsafeUpdate(r => r.Category, r => r.Project.Entity.Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                    }
+                }
+            };
 
             QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.ImpactValue(), ProjectRiskMessage.ImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
             QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.RiskValue(), ProjectRiskMessage.RiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });

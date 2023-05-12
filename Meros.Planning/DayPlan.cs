@@ -1,8 +1,8 @@
-using Agile360.Working;
+using Meros.Project;
 using Signum.Authorization;
 using Signum.Scheduler;
 
-namespace Agile360.ProMT;
+namespace Meros.Planning;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional), PluralDescription("Day Plans")]
 public class DayPlanEntity : Entity

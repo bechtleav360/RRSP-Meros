@@ -210,9 +210,6 @@ public enum ProtocolMessage
     CurrentUserEmailIsEmpty,
     Date,
     Title,
-    SelectAll,
-    UnSelectAll,
-    CurrentUserHasNotAnyAzureId,
     YouCanNotMigrateFromEncryptedProtocol,
     YouCanNotMigrateToEncryptedProject,
     YouCanNotGenerateFileForEncryptedProtocol,
@@ -277,15 +274,6 @@ public enum OutlookEventSelectorMessage
 {
     OutlookEvents,
     PleaseSelectAnEvent
-}
-
-public class ProjectEmailRecipientEmbedded : EmbeddedEntity
-{
-    public string Name { get; set; }
-
-    public string Email{ get; set; }
-
-    public bool Selected { get; set; }
 }
 
 public class ProtocolEmailRecipientsModel : ModelEntity

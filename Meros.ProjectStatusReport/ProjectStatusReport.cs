@@ -1,5 +1,4 @@
-using Agile360.Billing;
-using Agile360.Working;
+using Meros.Project;
 using Signum.Files;
 using Signum.Word;
 
@@ -225,8 +224,6 @@ public enum ProjectStatusReportMessage
     Next,
     Previous,
     ReportDate,
-    ThereIsNotAnyStakeholdersForThisProject,
-    PleaseSelectTheEmailRecipientsFromStakeholdersList,
     ImportFromProjectRisks,
     ImportFromMilestones,
     ImportFromProtocolPoints,

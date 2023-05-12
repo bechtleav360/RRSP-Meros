@@ -21,6 +21,7 @@ using Signum.Authorization.ActiveDirectory;
 using Meros.Project;
 using Signum.Security;
 using static Signum.Operations.Graph<T>;
+using Meros.Working;
 
 namespace Meros.Protocol;
 
@@ -89,6 +90,17 @@ public static class ProtocolLogic
                     e.EndTime,
                 });
 
+            ProjectLogic.OnSave += proj => 
+            {
+                var prevEncrypted = proj.InDB(p => p.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols);
+                if (proj.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols && !prevEncrypted && proj.MeetingProtocols().Any())
+                    throw new InvalidOperationException(ProtocolMessage.YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols.NiceToString());
+
+                if (prevEncrypted && !proj.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols && proj.MeetingProtocols().Any())
+                    throw new InvalidOperationException(ProtocolMessage.YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols.NiceToString());
+            };
+
+
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.Following(), ProtocolMessage.Following);
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.IsWatched(), ProtocolMessage.IsWatched);
             QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ResponsibleName(), ProtocolMessage.ResponsibleName);
@@ -112,6 +124,9 @@ public static class ProtocolLogic
             }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
             MeetingProtocolGraph.Register();
+
+            TFSSynchronizer.memberIsUsed = a => Database.Query<ProtocolPointEntity>().Any(pp => pp.Responsible.Is(a)) ||
+                Database.MListQuery((MeetingProtocolEntity e) => e.Participants).Any(mle => mle.Element.Member.Is(a));
 
             FileTypeLogic.Register(MeetingProtocolFileType.ReportFile, Starter.GetFileTypeAlgorithm(c => c.ProtocolReportFolder));
 

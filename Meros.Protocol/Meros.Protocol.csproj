@@ -6,6 +6,7 @@
 		<WarningsAsErrors>nullable</WarningsAsErrors>
 		<OutputType>Library</OutputType>
 		<NoWarn>8618</NoWarn>
+		<TypeScriptCompileBlocked>false</TypeScriptCompileBlocked>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -32,6 +33,7 @@
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
 		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
+		<ProjectReference Include="..\Meros.Working\Meros.Working.csproj" />
 	</ItemGroup>
 
     

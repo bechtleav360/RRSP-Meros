@@ -1,6 +1,7 @@
 using Agile360.Billing;
 using Agile360.Global;
 using Agile360.Working;
+using Meros.Working;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Calendar;
@@ -8,7 +9,7 @@ using Signum.Entities.Reflection;
 using Signum.Scheduler;
 using Signum.Utilities.DataStructures;
 
-namespace Agile360.Working;
+namespace Agile360.Billing;
 
 public static class WorkLogLogic
 {
@@ -104,6 +105,120 @@ public static class WorkLogLogic
                     e.Comment,
                 });
 
+            TaskLogic.RegisteredTaskInfoExtensions.Add("workLogs", t => Schema.Current.IsAllowed(typeof(WorkLogEntity), true).HasText() ? null : t.WorkLogs().Sum(a => a.Duration));
+
+            BoardController.GetFilter = httpContext =>
+            {
+                var onlyBillable = httpContext.Request.Query["onlyBillable"].Only()?.ToBool();
+
+                if (onlyBillable == true)
+                    return t => t.ApplicableRule(null)!.ThenOrderPosition != null;
+
+
+                if (onlyBillable == false)
+                    return t => t.ApplicableRule(null)!.ThenOrderPosition == null;
+
+                return t => true; ;
+            };
+
+            TaskLogic.BillableChange = (t, args) => 
+            {
+                var bcb = args.TryGetArgS<BillableChangeBehaviour>();
+                if (bcb != null)
+                {                    
+                    using (AuthLogic.Disable())
+                    {
+                        var oldTask = t.ToLite().Retrieve();
+                        var newRule = t.MyApplicableRule();
+                        var oldRule = oldTask.MyApplicableRule();
+                        if (!oldRule.Is(newRule) && t.WorkLogs().Any())
+                        {
+                            if (bcb.Value == BillableChangeBehaviour.Ask)
+                                throw new InvalidOperationException("BillableChangeBehaviour: " + BillableChangeMessage.TheTaskWas0ButNowIs1WhatDoYouWantToDo.NiceToString(
+                                    " ".Combine(oldRule?.ToString() ?? BillableChangeMessage.None.NiceToString()),
+                                    " ".Combine(newRule?.ToString() ?? BillableChangeMessage.None.NiceToString())
+                                    ));
+
+                            t.Save();
+
+                            if (bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ||
+                                bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ||
+                                bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled)
+                            {
+                                var wls =
+                                bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ? t.WorkLogs() :
+                                bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ? t.WorkLogs().Where(a => a.Date >= Clock.Today.MonthStart().AddMonths(-1)) :
+                                bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled ? t.WorkLogs().Where(a => a.Billable!.Document == null) :
+                                throw new UnexpectedValueException(bcb);
+
+                                foreach (var bl in wls)
+                                {
+                                    bl.Execute(WorkLogOperation.RecalculateBillable);
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            new Graph<TaskEntity>.ConstructFromMany<WorkLogEntity>(WorkLogOperation.SetBillableLabelAndRecalculate)
+            {
+                Construct = (wls, args) =>
+                {
+                    var worklogs = Database.RetrieveFromListOfLite(wls);
+
+                    var tasks = worklogs.Select(a => a.Task).Distinct().ToList();
+
+                    if (tasks.Count != 1)
+                        throw new ApplicationException(TaskMessage.TheWorkLogsBelongToDifferentTasks0.NiceToString(tasks.ToString(", ")));
+
+                    var task = tasks.SingleEx().Retrieve();
+
+                    var label = args.TryGetArgC<Lite<LabelEntity>>()?.Retrieve();
+
+                    if (label != null)
+                    {
+                        if (!label.Project.Is(task.Project))
+                            throw new InvalidOperationException($"Label {label} is not from {label.Project}");
+
+                        if (label.Type == null || label.Type.Kind != LabelKind.Billable)
+                            throw new InvalidOperationException($"Label {label} is not of type Billable");
+                    }
+
+                    task.Labels.RemoveAll(a => a.Type?.Kind == LabelKind.Billable);
+
+                    if (label != null)
+                        task.Labels.Add(label);
+
+                    using (TypeAuthLogic.OverrideTypeAllowed<TaskEntity>(a => a.WithoutCondition(Agile360Condition.FullSynchronization)))
+                    {
+                        task.Save();
+                    }
+
+
+                    var proj = task.Project.Retrieve();
+                    if (proj.SyncIntegration != null)
+                    {
+                        if (proj.SyncIntegration.SynchronizationType == ProjectSynchronizationType.TFS)
+                        {
+                            var tfsSync = new TFSSynchronizer(task.Project);
+
+                            tfsSync.SetAndRemoveLabels(task, label, proj.Labels().Where(a => a.Type!.Kind == LabelKind.Billable).ToList());
+                        }
+                        else
+                            throw new NotImplementedException();
+                    }
+
+                    foreach (var item in worklogs)
+                    {
+                        item.Execute(WorkLogOperation.RecalculateBillable);
+                    }
+
+                    return null;
+                }
+            }.Register();
+
+
             new Graph<HolidayCalendarEntity>.Execute(WorkLogOperation.SyncWorkPlans)
             {
                 Execute = (e, args) =>
@@ -197,18 +312,6 @@ public static class WorkLogLogic
                   e.AverageWorkDay,
               });
 
-            sb.Include<AccessTokenEntity>()
-              .WithSave(AccessTokenOperation.Save)
-              .WithDelete(AccessTokenOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.AccessTokenType,
-                  e.Project,
-                  e.PersonalAccessToken
-              });
-
             sb.Include<SupervisedUserEntity>()
                 .WithUniqueIndex(a => new { a.User, a.Supervisor })
               .WithSave(SupervisedUserOperation.Save)
@@ -222,6 +325,10 @@ public static class WorkLogLogic
               });
 
             SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
+
+            Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Project));
+            Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
+
         }
     }
 

@@ -1,19 +1,19 @@
-using Agile360.Working;
 using Microsoft.AspNetCore.Html;
 using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Files;
 using Signum.Mailing;
-using Signum.Mailing.MicrosoftGraph;
 using Signum.Mailing.Templates;
 using Signum.Templating;
 using Signum.Utilities.Reflection;
 using System.Globalization;
+using Meros.Project;
 
-namespace Agile360.ProMT;
+namespace Meros.ISO;
+
 public static class CommunicationLetterLogic
 {
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm communicationLetterFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -42,7 +42,7 @@ public static class CommunicationLetterLogic
                       e.Id,
                       e.Name,
                   });
-            FileTypeLogic.Register(CommunicationLetterFileType.Attachment, Starter.GetFileTypeAlgorithm(c => c.CommunicationLetterFolder));
+            FileTypeLogic.Register(CommunicationLetterFileType.Attachment, communicationLetterFolder);
 
         }
     }
