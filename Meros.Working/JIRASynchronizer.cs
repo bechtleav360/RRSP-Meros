@@ -1,10 +1,10 @@
-using Agile360.Global;
+using Meros.Project;
 using Newtonsoft.Json;
 using Signum.Authorization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public partial class JIRASynchronizer
 {
@@ -20,7 +20,7 @@ public partial class JIRASynchronizer
     {
         this.project = proj.Retrieve();
 
-        this.baseURL = project.SyncIntegration!.Url;
+        this.baseURL = project.Mixin<ProjectWorkingMixin>().SyncIntegration!.Url;
 
         this.currentSyncState = new SyncState();
 
@@ -41,7 +41,7 @@ public partial class JIRASynchronizer
     public int SyncJIRA(DateOnly minDate, DateOnly maxDate)
     {
         this.currentSyncState = new SyncState();
-        if (!ProjectLogic.CurrentSyncs.TryAdd(this.project.ToLite(), this.currentSyncState))
+        if (!SynchronizationLogic.CurrentSyncs.TryAdd(this.project.ToLite(), this.currentSyncState))
         {
             throw new InvalidOperationException("Already Synchronizing");
         }
@@ -49,7 +49,7 @@ public partial class JIRASynchronizer
         try
         {
             List<JiraProject> projectList = GetJson<List<JiraProject>>(baseURL + "/rest/api/2/project").Result;
-            this.JiraProject = projectList.SingleEx(p => p.Name == this.project.SyncIntegration!.ProjectName);
+            this.JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<ProjectWorkingMixin>().SyncIntegration!.ProjectName);
 
             var result = 0;
             result += SyncMembers();
@@ -60,7 +60,7 @@ public partial class JIRASynchronizer
         finally
         {
 #pragma warning disable CA2219 // Do not raise exceptions in finally clauses
-            ProjectLogic.CurrentSyncs.TryRemove(this.project.ToLite(), out var oldValue);
+            SynchronizationLogic.CurrentSyncs.TryRemove(this.project.ToLite(), out var oldValue);
             if (oldValue != this.currentSyncState)
                 throw new InvalidOperationException("Inconsistent state");
 #pragma warning restore CA2219 // Do not raise exceptions in finally clauses

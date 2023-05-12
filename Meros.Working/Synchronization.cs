@@ -40,3 +40,51 @@ public static class DevelopmentTask
     public static readonly SimpleTaskSymbol SyncProjects;
     public static readonly SimpleTaskSymbol ArchiveTasks;
 }
+
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class AccessTokenEntity : Entity
+{
+    public AccessTokenType AccessTokenType { get; set; }
+
+    public Lite<ProjectEntity>? Project { get; set; }
+
+    [StringLengthValidator(Min = 10, Max = 100), Format(FormatAttribute.Password)]
+    public string PersonalAccessToken { get; set; }
+
+    public string? Email { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{AccessTokenType} {Project}");
+}
+
+public enum AccessTokenType
+{
+    TFS,
+    JIRA,
+    Confluence
+}
+
+[AutoInit]
+public static class AccessTokenOperation
+{
+    public static readonly ExecuteSymbol<AccessTokenEntity> Save;
+    public static readonly DeleteSymbol<AccessTokenEntity> Delete;
+}
+
+
+public class UserSyncMixin : MixinEntity
+{
+    UserSyncMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    [PreserveOrder, NoRepeatValidator, UniqueIndex]
+    public MList<Guid> LegacyIds { get; set; } = new MList<Guid>();
+}
+
+public enum SynchronizationMessage
+{
+    ApplicationConfigurationEntity
+}
+

@@ -1,6 +1,7 @@
+using Meros.Project;
 using Signum.Eval;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class DynamicTaskScriptEntity : Entity

@@ -1,7 +1,7 @@
 using Signum.Alerts;
 using Signum.Authorization;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class CommentEntity : Entity, ITextWithImagesEntity

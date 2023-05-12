@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { CommentEntity } from '../Agile360.Working'
+import { CommentEntity } from '../Meros.Working'
 import { TypeContext, ValueLine, EntityLine, Binding } from '@framework/Lines'
 import TaskHtmlEditor from './TaskHtmlEditor';
 

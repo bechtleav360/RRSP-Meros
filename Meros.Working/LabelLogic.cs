@@ -1,7 +1,7 @@
-using Agile360.Working;
+using Meros.Project;
 using Signum.Authorization.Rules;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public static class LabelLogic
 {

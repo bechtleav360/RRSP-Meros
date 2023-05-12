@@ -1,10 +1,10 @@
-using Agile360.Global;
 using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Utilities.Reflection;
-using static Agile360.Working.TFSSynchronizer;
+using Meros.Project;
+using static Meros.Working.TFSSynchronizer;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public partial class JIRASynchronizer
 {
@@ -60,7 +60,7 @@ public partial class JIRASynchronizer
     }
 
     Dictionary<string, UserEntity> userByUserName = Database.Query<UserEntity>().ToDictionaryEx(a => a.UserName, StringComparer.CurrentCultureIgnoreCase);
-    Dictionary<Guid, UserEntity> userByGuid = Database.Query<UserEntity>().SelectMany(u => u.Mixin<UserMixin>().LegacyIds, (u, lid) => KeyValuePair.Create(lid, u)).ToDictionaryEx();
+    Dictionary<Guid, UserEntity> userByGuid = Database.Query<UserEntity>().SelectMany(u => u.Mixin<UserSyncMixin>().LegacyIds, (u, lid) => KeyValuePair.Create(lid, u)).ToDictionaryEx();
 
 
     private UserEntity GetOrImportUser(JiraAuthor author)
@@ -94,9 +94,9 @@ public partial class JIRASynchronizer
                 })!;
 
                 if (newUser == null)
-                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {typeof(ApplicationConfigurationEntity).NiceName()}");
+                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
 
-                newUser.Mixin<UserMixin>().LegacyIds = new MList<Guid> { CompleteGuid(author.AccountId!) };
+                newUser.Mixin<UserSyncMixin>().LegacyIds = new MList<Guid> { CompleteGuid(author.AccountId!) };
 
                 using (OperationLogic.AllowSave<UserEntity>())
                 {
@@ -107,11 +107,11 @@ public partial class JIRASynchronizer
             });
 
 
-            if (!user.Mixin<UserMixin>().LegacyIds.Contains(guid))
+            if (!user.Mixin<UserSyncMixin>().LegacyIds.Contains(guid))
             {
                 using (OperationLogic.AllowSave<UserEntity>())
                 {
-                    user.Mixin<UserMixin>().LegacyIds.Add(guid);
+                    user.Mixin<UserSyncMixin>().LegacyIds.Add(guid);
                     user.Save();
                 }
             }

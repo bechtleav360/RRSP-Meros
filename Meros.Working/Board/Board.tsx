@@ -1,9 +1,12 @@
 import { DateTime } from 'luxon'
 import * as React from 'react'
-import { TaskMessage, TaskEntity, CommentEntity, AttachmentEntity, ColumnEntity, ProjectEntity, TaskOperation, TaskMoveOptionsModel, BoardEntity, BoardFilterModel, WorkLogEntity, BoardMessage, DueDateState } from '../Agile360.Working'
+import {
+  TaskMessage, TaskEntity, CommentEntity, AttachmentEntity, ColumnEntity, TaskOperation, TaskMoveOptionsModel,
+  BoardEntity, BoardFilterModel, BoardMessage, DueDateState
+} from '../Meros.Working'
 import { EntityLink } from '@framework/Search'
 import * as Finder from '@framework/Finder'
-import { BoardInfo, ColumnInfo, TaskInfo, defaultGray, NotificationResult, BoardNotificationResult, API, dueDateStateClass } from '../WorkingClient'
+import { BoardInfo, ColumnInfo, TaskInfo, defaultGray, WorkingNotificationResult, BoardNotificationResult, API, dueDateStateClass, taskCardElements } from '../WorkingClient'
 import { Lite, is, newMListElement, toLite, getToString } from '@framework/Signum.Entities'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
 import { FileImage } from '@extensions/Signum.Files/Files'
@@ -21,8 +24,9 @@ import { useAPI, useForceUpdate, useUpdatedRef } from '@framework/Hooks'
 import { toNumberFormat } from '@framework/Reflection'
 import { UserSelector } from './UserSelector'
 import { PrioritySelector } from './PrioritySelector'
-import { NotificationConfigIcon } from '../Templates/NotificationConfigWidget'
+import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationConfigWidget'
 import { ValidationError } from '@framework/Services'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 
 export function Board(p: {
   boardInfo: BoardInfo,
@@ -148,7 +152,7 @@ export function Column(p: {
   createOpen: Lite<ColumnEntity> | null,
   reloadBoardInfo: () => void,
   reloadNotificationConfig: () => void,
-  notificationConfig: NotificationResult | undefined
+  notificationConfig: WorkingNotificationResult | undefined
   setCreateOpen: (c: Lite<ColumnEntity> | null) => void,
   filter: BoardFilterModel,
   hidePriority: boolean;
@@ -177,7 +181,7 @@ export function Column(p: {
     <div className={classes("column")}>
       <div className="d-flex">
         <h4>
-          <NotificationConfigIcon lite={p.columnInfo.lite} onClick={() => API.changeNotificatioConfig(p.columnInfo.lite).then(() => p.reloadNotificationConfig())} result={p.notificationConfig}
+          <WorkingNotificationConfigIcon lite={p.columnInfo.lite} onClick={() => API.changeWorkingNotificationConfig(p.columnInfo.lite).then(() => p.reloadNotificationConfig())} result={p.notificationConfig}
             style={{ display: "inline-block", marginRight: "10px", width: "19px", textAlign: "center" }} />
           <EntityLink lite={p.columnInfo.lite} onNavigated={() => { p.reloadBoardInfo(); p.reloadNotificationConfig(); }} />
         </h4>
@@ -341,41 +345,9 @@ export const Task = React.memo(function Task(p: {
               Operations.API.executeLite(ti.lite, TaskOperation.ChangeAssignedTo, ti.assignedTo)
                 .then(() => Operations.notifySuccess());
             }} />
-            <ul className="task-icons me-auto">
-              {ti.hasDescription &&
-                <li title={TaskEntity.nicePropertyName(t => t.description)}>
-                  <FontAwesomeIcon icon="align-left" />
-                </li>
-              }
-              {ti.comments > 0 &&
-                <li title={CommentEntity.nicePluralName()} >
-                  <FontAwesomeIcon icon="comments" /> <span>&nbsp;{ti.comments}</span>
-                </li >
-              }
-              {ti.attachments > 0 &&
-                <li title={AttachmentEntity.nicePluralName()} >
-                  <FontAwesomeIcon icon="paperclip" /> <span>&nbsp;{ti.attachments}</span>
-                </li >
-              }
-              {ti.workHours > 0 &&
-                <li title={WorkLogEntity.nicePluralName()} >
-                  <FontAwesomeIcon icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workHours)}</span>
-                </li >
-              }
-              {ti.dueDate &&
-                <li className={dueDateStateClass(ti.dueDateState)}
-                  title={TaskEntity.nicePropertyName(t => t.dueDate) + " " + DateTime.fromISO(ti.dueDate).toFormat("DDD") + (ti.dueDateState ? (" (" + DueDateState.niceToString(ti.dueDateState) + ")") : "")} >
-                <FontAwesomeIcon icon="clock" /> <span>&nbsp;{DateTime.fromISO(ti.dueDate).toRelativeCalendar()}</span>
-                </li >
-              }
-              {ti.subTasks.length > 0 &&
-                <li className={"text-warning"} title={TaskMessage.ChildTasks.niceToString()} >
-                  <FontAwesomeIcon icon="clipboard-check" /> <span>
-                    {ti.subTasks.filter(a => a.state == "ArchivedDone" || a.inDoneColumn).length} / {ti.subTasks.filter(a => a.state == "Active" || a.state == "ArchivedDone").length}
-                  </span>
-                </li >
-              }
-            </ul >
+            {React.cloneElement(< ul className="task-icons me-auto" />, undefined,
+              ...taskCardElements.map((f) => f(ti))
+            )}
             <small className="task-id ms-2 mt-1">{ti.taskCode.after("-")}</small>
           </div>
         </div >
@@ -390,3 +362,4 @@ export const Task = React.memo(function Task(p: {
   prev.isForeground == next.isForeground
   //is(prev.taskInfo.lite, prev.drag.draggingTask) == is(next.taskInfo.lite, next.drag.draggingTask)
 );
+

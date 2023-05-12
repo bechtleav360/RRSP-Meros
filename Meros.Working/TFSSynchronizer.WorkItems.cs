@@ -1,4 +1,3 @@
-using Agile360.Working;
 using Microsoft.SqlServer.Types;
 using Microsoft.TeamFoundation.Core.WebApi;
 using Microsoft.TeamFoundation.Core.WebApi.Types;
@@ -7,14 +6,13 @@ using Microsoft.TeamFoundation.WorkItemTracking.WebApi;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
 using Microsoft.VisualStudio.Services.WebApi;
 using Signum.Authorization;
-using Signum.Entities.Reflection;
 using Signum.Files;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public partial class TFSSynchronizer
 {
@@ -26,7 +24,7 @@ public partial class TFSSynchronizer
         {
             Query = "SELECT [State], [Title], [Tags] " +
                     "FROM WorkItems " +
-                    "WHERE [System.TeamProject] = '" + project.SyncIntegration!.ProjectName + "' " +
+                    "WHERE [System.TeamProject] = '" + project.Mixin<ProjectWorkingMixin>().SyncIntegration!.ProjectName + "' " +
                     $"AND [System.ChangedDate] >= '{minDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
                     $"AND [System.ChangedDate] <= '{maxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
             "ORDER BY [State] Asc, [Changed Date] Desc"
@@ -292,8 +290,8 @@ public partial class TFSSynchronizer
                 var inOtherProjects = newTasks.Chunk(200)
                     .SelectMany(ch => Database.Query<TaskEntity>()
                         .Where(t => 
-                        t.Project.Entity.SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS && 
-                        t.Project.Entity.SyncIntegration!.Url == this.project.SyncIntegration!.Url && 
+                        t.Project.Entity.Mixin<ProjectWorkingMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS && 
+                        t.Project.Entity.Mixin<ProjectWorkingMixin>().SyncIntegration!.Url == this.project.Mixin<ProjectWorkingMixin>().SyncIntegration!.Url && 
                         ch.Contains(t.TaskNumber))
                         .Select(t => new { Task = t, Comments = t.Comments().ToList(), Attachments = t.Attachments().ToList() })
                         .ToList()
@@ -316,7 +314,7 @@ public partial class TFSSynchronizer
                           ArchivedOn = pn.ArchivedOn,
                           Title = pn.Title,
                           Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.ProjectPrefix,
+                          ProjectPrefix = this.project.Mixin<ProjectWorkingMixin>().ProjectPrefix,
                           TaskNumber = pn.TaskNumber,
                           CreationDate = pn.CreationDate,
                           CreatedBy = pn.CreatedBy,

@@ -1,14 +1,14 @@
 import * as React from 'react'
 import * as Navigator from '@framework/Navigator'
 import { useLocation, useParams } from 'react-router-dom'
-import { BoardEntity, BoardMessage, ProjectEntity, TaskEntity, TaskState } from '../Agile360.Working'
+import { BoardEntity, BoardMessage, ProjectWorkingMixin, TaskEntity, TaskState } from '../Meros.Working'
 import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
 import { SearchValue, EntityLink, FindOptions } from '@framework/Search'
 import { useAPIWithReload } from '@framework/Hooks'
 import { API, BoardInfo } from '../WorkingClient'
-import { getToString, JavascriptMessage, SearchMessage } from '@framework/Signum.Entities'
+import { getMixin, getToString, JavascriptMessage, SearchMessage } from '@framework/Signum.Entities'
 import { Board } from './Board'
-import { BoardFilterModel } from '../Agile360.Working'
+import { BoardFilterModel } from '../Meros.Working'
 import { LabelCombo, ExtraLabelsStrip } from '../Templates/LabelBuilder'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { useTitle } from '@framework/AppContext'
@@ -18,8 +18,11 @@ import { FilterConditionOption } from '@framework/FindOptions'
 import { classes } from '@framework/Globals'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { newLite } from '@framework/Reflection'
-import { NotificationConfigIcon } from '../Templates/NotificationConfigWidget'
+import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationConfigWidget'
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '@framework/useSignalR'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { NotificationConfigIcon } from '../../Meros.Project/Templates/NotificationConfigWidget'
+import * as ProjectClient from '../../Meros.Project/ProjectClient'
 
 
 export default function BoardPage() {
@@ -32,7 +35,7 @@ export default function BoardPage() {
   if (boardInfo && boardInfo.lite.id!.toString().toLowerCase() != url.boardId!.toString().toLowerCase())
     boardInfo = undefined;
 
-  const [boardNotificationConfig, reloadNotificationConfig] = useAPIWithReload(() => API.boardNotificatioConfig(newLite(BoardEntity, url.boardId)), [url.boardId], { avoidReset: true });
+  const [boardNotificationConfig, reloadNotificationConfig] = useAPIWithReload(() => API.boardNotificationConfig(newLite(BoardEntity, url.boardId)), [url.boardId], { avoidReset: true });
 
   function reloadAll() {
     reloadBoardInfo();
@@ -70,7 +73,7 @@ export default function BoardPage() {
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", flexDirection: "row" }}>
         <h2 className="display-6">
-          <NotificationConfigIcon lite={boardInfo.project} onClick={() => API.changeNotificatioConfig(boardInfo!.project).then(() => reloadNotificationConfig())} result={boardNotificationConfig?.project}
+          <NotificationConfigIcon lite={boardInfo.project} onClick={() => ProjectClient.API.changeNotificationConfig(boardInfo!.project).then(() => reloadNotificationConfig())} result={boardNotificationConfig?.project}
             style={{ display: "inline-block", fontSize: "22px", marginRight: "10px", width: "28px", textAlign: "center" }} />
           <EntityLink lite={boardInfo.project} onNavigated={reloadAll} />{" > "}<EntityLink lite={boardInfo.lite} onNavigated={reloadAll}>{getToString(boardInfo.lite)?.after(" > ")}</EntityLink>
         </h2>
@@ -110,7 +113,7 @@ export default function BoardPage() {
               });
             }} />
         </div>
-        {proj?.labelTypes.map(lt =>
+        {proj && getMixin(proj, ProjectWorkingMixin).labelTypes.map(lt =>
           <div className={lt.element.kind == "Iteration" ? "col-sm-4" : "col-sm-2"} key={lt.element.id}>
             <LabelCombo ctx={ctx.subCtx(t => t.labels)} project={boardInfo!.project} labelType={lt.element} onChange={() => setFilterChanges(a => a + 1)} />
           </div>)}

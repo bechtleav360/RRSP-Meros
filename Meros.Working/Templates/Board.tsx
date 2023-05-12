@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { BoardEntity, ColumnEntity } from '../Agile360.Working'
+import { BoardEntity, ColumnEntity } from '../Meros.Working'
 import { TypeContext, ValueLine, EntityLine, EntityCombo, EntityList, EntityDetail, EntityStrip, EntityRepeater, EntityTable, FormGroup } from '@framework/Lines'
 import { SearchControl, SearchValue, FilterOperation, OrderType, PaginationMode } from '@framework/Search'
 

@@ -1,16 +1,14 @@
-using Agile360.Working;
 using Microsoft.TeamFoundation.Core.WebApi;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
-using Signum.Entities.Reflection;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public partial class TFSSynchronizer
 {
     private TeamProject GetTeamProject()
     {
-        return CallService("GetProject", () => connection.GetClient<ProjectHttpClient>(this.currentSyncState.CancellationToken).GetProject(project.SyncIntegration!.ProjectName));
+        return CallService("GetProject", () => connection.GetClient<ProjectHttpClient>(this.currentSyncState.CancellationToken).GetProject(project.Mixin<ProjectWorkingMixin>().SyncIntegration!.ProjectName));
     }
 
     private int SyncLabels()
@@ -69,7 +67,8 @@ public partial class TFSSynchronizer
             var prevLegacyIds = currentLabels.Where(a => a.Type?.Kind == LabelKind.TaskType).ToDictionary(a => a.Name, a => a.TfsLegacyId!.Value);
 
             var labelTaskType = Database.Query<LabelTypeEntity>().Where(lt => lt.Kind == LabelKind.TaskType).SingleEx();
-            var workItemTypes = CallService("GetWorkItemTypesAsync", () => connection!.GetClient<WorkItemTrackingHttpClient>(this.currentSyncState.CancellationToken).GetWorkItemTypesAsync(project.SyncIntegration!.ProjectName));
+            var workItemTypes = CallService("GetWorkItemTypesAsync", () => connection!.GetClient<WorkItemTrackingHttpClient>(this.currentSyncState.CancellationToken)
+                .GetWorkItemTypesAsync(project.Mixin<ProjectWorkingMixin>().SyncIntegration!.ProjectName));
             shouldLabels.AddRange(workItemTypes.Select(wit => new LabelEntity()
             {
                 TfsLegacyId = prevLegacyIds.TryGetS(wit.Name.Trim()) ?? Guid.NewGuid(),

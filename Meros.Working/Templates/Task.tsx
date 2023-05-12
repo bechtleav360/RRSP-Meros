@@ -1,5 +1,9 @@
 import * as React from 'react'
-import { TaskEntity, ColumnEntity, ProjectEntity, TaskMessage, TaskOperation, CommentEntity, CommentOperation, AttachmentEntity, AttachmentFileType, AttachmentOperation, WorkLogEntity, LabelEntity, TaskRelationshipEntity, TaskRelationshipType, TaskRelationshipOperation, ProjectMessage, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, ProjectMemberEntity, LabelLiteModel } from '../Agile360.Working'
+import {
+  TaskEntity, ColumnEntity, TaskMessage, TaskOperation, CommentEntity, CommentOperation, AttachmentEntity,
+  AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
+  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectWorkingMixin
+} from '../Meros.Working'
 import { TypeContext, ValueLine, EntityLine, FormGroup, EntityBaseController, StyleContext } from '@framework/Lines'
 import { SearchValue, SearchValueLine, EntityLink, FindOptions, SearchValueController, FilterOption, FilterOperation } from '@framework/Search'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
@@ -10,7 +14,7 @@ import { Tabs, Tab } from 'react-bootstrap';
 import { Binding } from '@framework/Reflection';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import * as WorkingClient from '../WorkingClient';
-import { toLite, JavascriptMessage, ModifiableEntity, Lite, EntityControlMessage, getToString } from '@framework/Signum.Entities';
+import { toLite, JavascriptMessage, ModifiableEntity, Lite, EntityControlMessage, getToString, getMixin } from '@framework/Signum.Entities';
 import TaskHistory from './TaskHistory';
 import TaskHtmlEditor from './TaskHtmlEditor';
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
@@ -23,11 +27,11 @@ import { LabelCombo, ExtraLabelsStrip } from './LabelBuilder';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
 import * as draftjs from 'draft-js';
-import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../../Billing/Agile360.Billing';
 import { PrioIcon } from '../Board/PrioritySelector';
 import { DateTime } from 'luxon';
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { FilterConditionOption, FilterGroupOption } from '@framework/FindOptions';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 
 export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
@@ -39,7 +43,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
     document.dispatchEvent(new Event("refresh-notify-config"));
   }
 
-  const hidePriority = Finder.useInDB(p.ctx.value.project, ProjectEntity.token(a => a.entity.hidePriority), [], { avoidReset: true });
+  const hidePriority = Finder.useInDB(p.ctx.value.project, ProjectEntity.token(a => a.entity).mixin(ProjectWorkingMixin).append(p => p.hidePriority), [], { avoidReset: true });
 
   const dueDateState = Finder.useInDB(p.ctx.value.dueDate == null ? null : p.ctx.value, TaskEntity.token(a => a.entity).expression<DueDateState>("DueDateState"), [p.ctx.value.ticks], { avoidReset: true });
 
@@ -107,17 +111,6 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
               {!hidePriority && <ValueLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
               <ValueLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : WorkingClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={WorkingClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
-              {!ctx.value.isNew && <SearchValueLine ctx={ctx4} create
-                findOptions={{ queryName: WorkLogEntity, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
-                valueToken={WorkLogEntity.token(a => a.duration).sum()}
-                label={() => WorkLogEntity.nicePluralName()}
-              />}
-              {BillingRuleEntity.tryTypeInfo() && <>
-                <hr />
-                <div className="lead">{ProjectMessage.Billing.niceToString()}</div>
-                <CurrentBillableRulePickUser ctx={ctx4} task={ctx4.value} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />
-              </>
-              }
             </Tab>
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
               <ValueLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
@@ -199,16 +192,16 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
   var ctx4 = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var proj = Navigator.useFetchInState(p.ctx.value.project);
   const [refreshCount, setRefreshCount] = React.useState<number>(0);
-
+  var labelTypes = proj ? getMixin(proj, ProjectWorkingMixin).labelTypes : null;
   return (
     <div className="row" style={{ minHeight: "58px" }}>
       {proj == null && <div className="col-sm-12"><small>{JavascriptMessage.loading.niceToString()}</small></div>}
-      {proj?.labelTypes.map(lt =>
+      {labelTypes && labelTypes.map(lt =>
         <div className={lt.element.kind == "Iteration" ? "col-sm-4" : "col-sm-2"} key = { lt.element.id } >
           <LabelCombo ctx={ctx4.subCtx(t => t.labels)} project={ctx4.value.project} labelType={lt.element} onChange={p.onLabelsChanged} />
         </div>)}
-      {proj &&
-        <div className={"col-sm-" + (proj.labelTypes!.length > 3 ? 12 : 12 - proj.labelTypes!.length * 2)}>
+      {proj && labelTypes &&
+        <div className={"col-sm-" + (labelTypes.length > 3 ? 12 : 12 - labelTypes.length * 2)}>
           <ExtraLabelsStrip ctx={ctx4.subCtx(t => t.labels)} project={ctx4.value.project} onChange={p.onLabelsChanged} />
         </div>
       }
@@ -216,148 +209,9 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
   );
 }
 
-
-export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEntity, setRefreshCount: () => void, refreshCount?: number; }) {
-
-  var countUserGroup = useAPI(() => Finder.getQueryValue(BillingRuleEntity,
-    [
-      { token: BillingRuleEntity.token(br => br.billingScript.entity!.project), value: p.task.project },
-    { token: BillingRuleEntity.token(br => br.ifUserGroup), operation: "DistinctTo", value: null },
-  ]), [p.task]);
-
-  const [user, setUser] = React.useState(() => toLite(AuthClient.currentUser()));
-
-  return (
-    <CurrentBillableRule ctx={p.ctx} task={p.task}
-      setRefreshCount={p.setRefreshCount}
-      user={user}
-      refreshCount={p.refreshCount}
-      extraHelpText={!countUserGroup ?
-        TaskMessage.ThisRuleWillApplyToNewWorkLogs.niceToString() :
-        TaskMessage.ThisRuleWillApplyToNewWorkLogsFrom01.niceToString().formatHtml(Navigator.renderLite(user), <a href="#"
-          onClick={e => {
-            e.preventDefault();
-            Finder.find<UserEntity>({
-              queryName: UserEntity,
-              filterOptions: [{
-                token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(),
-                value: p.task.project,
-                pinned: { active: "Checkbox_Checked", label: ProjectMemberEntity.nicePluralName() }
-              }]
-            }).then(u => u && setUser(u));
-          }}
-        >{TaskMessage.Change.niceToString()}</a>)}
-    />
-  );
-}
-
-export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, user: Lite<UserEntity>, setRefreshCount: () => void, refreshCount?: number; extraHelpText?: React.ReactNode }) {
-
-  var targetTask = (!p.task.isNew ? toLite(p.task) : p.task.fromTaskRelationship == "Child" ? p.task.fromTask : null);
-
-  //Task : ["Bug", "Color:Green",   "Size:Big"]
-
-  //Rule: ["Color:Orange"]
-
-
-  var parentLabelsWithoutType = Finder.useInDBList(p.task, TaskEntity.token(t => t.entity).expression<TaskEntity>("ParentTask").expression<Lite<LabelEntity>[]>("InheritedLabelsWithoutType").element(), [p.task, p.refreshCount])?.notNull();
-  var parentLabelsWithType = Finder.useInDBList(p.task, TaskEntity.token(t => t.entity).expression<TaskEntity>("ParentTask").expression<Lite<LabelEntity>[]>("InheritedLabelsWithType").element(), [p.task, p.refreshCount])?.notNull()
-    .groupBy(l => (l.model as LabelLiteModel).type!, a => a.id!.toString());
-
-  var labels = p.task.labels.map(mle => mle.element).map(a => toLite(a));
-
-  var currentLabelsWithoutType = labels.filter(l => (l.model as LabelLiteModel).type == null);
-  var currentLabelsWithType = labels.filter(l => (l.model as LabelLiteModel).type != null).groupBy(l => (l.model as LabelLiteModel).type!, a => a.id!.toString());
-
-  var labelsWithoutType = [...currentLabelsWithoutType, ...(parentLabelsWithoutType ?? [])].distinctBy(a => a.id!.toString());
-  var labelsWithType = [...currentLabelsWithType, ...(parentLabelsWithType ?? [])].distinctBy(a => a.key.id!.toString()); //Get first the current then the inherited
-
-  var findOptions: FindOptions = {
-    queryName: BillingRuleEntity,
-    filterOptions: [
-      { token: BillingRuleEntity.token(a => a.billingScript.entity!.project), value: p.task.project },
-      {
-        groupOperation: "Or",
-        filters: [
-          { token: BillingRuleEntity.token(a => a.entity.ifUserGroup), operation: "EqualTo", value: null },
-          { token: BillingRuleEntity.token(a => a.entity.ifUserGroup!.entity!.users).any(), operation: "EqualTo", value: p.user }
-        ]
-      },
-      {
-        groupOperation: "Or",
-        filters: [
-          { token: BillingRuleEntity.token(a => a.entity.ifTask), operation: "EqualTo", value: null },
-          { token: BillingRuleEntity.token(a => a.entity.ifTask).expression<TaskEntity[]>("DescendantTasks").any(), operation: "EqualTo", value: targetTask }
-        ]
-      },
-      {
-        groupOperation: "Or",
-        token: BillingRuleEntity.token(a => a.entity.ifLabels).all(),
-        filters: [
-          { token: BillingRuleEntity.token(a => a.entity.ifLabels).all(), operation: "IsIn", value: labelsWithoutType },
-          {
-            groupOperation: "And",
-            filters: [
-              { token: BillingRuleEntity.token(a => a.entity.ifLabels).all().append(l => l.entity?.type), operation: "DistinctTo", value: null },
-              { token: BillingRuleEntity.token(a => a.entity.ifLabels).all().append(l => l.entity?.type), operation: "IsIn", value: labelsWithType.map(a => a.key) },
-            ]
-          },
-        ]
-      },
-      ...(labelsWithType.map(gr => softCast<FilterGroupOption>({
-        groupOperation: "Or",
-        filters: [
-          { token: BillingRuleEntity.token(a => a.entity.ifLabels).noOne().append(a => a.entity!.type), operation: "EqualTo", value: gr.key },
-          { token: BillingRuleEntity.token(a => a.entity.ifLabels).any(), operation: "IsIn", value: gr.elements },
-        ]
-      })) ?? [])
-    ],
-    orderOptions: [
-      { token: BillingRuleEntity.token(a => a.entity.order), orderType: "Ascending" }
-    ],
-  };
-
-  var query = Finder.useQuery(labelsWithoutType == null ? null : {
-    ...findOptions,
-    columnOptionsMode: "ReplaceAll",
-    columnOptions: [
-      { token: BillingRuleEntity.token(a => a.entity) },
-      { token: BillingRuleEntity.token(a => a.billingScript) }
-    ],
-    pagination: { mode: "Firsts", elementsPerPage: 1 }
-  }, [p.refreshCount], { avoidReset: true });
-
-  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.project).expression<BillingScriptEntity>("BillingScript"), [p.task]);
-
-  var result = query === null ? undefined : ({ rule: query?.rows[0]?.entity ?? null, billingScript: query?.rows[0]?.columns[1]});
-  return (
-    <FormGroup ctx={p.ctx}
-      label={BillingRuleEntity.niceName()}
-      helpText={p.extraHelpText} >
-      {inputId => result == undefined || billingScript == undefined ?
-        <div className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}>…</div> :
-        <a id={inputId}
-          href="#" onClick={e => {
-
-            Finder.explore(findOptions);
-
-            e.preventDefault();
-            Navigator
-              .view(billingScript!, { extraProps: { test: { user: p.user, task: toLite(p.task) }, billableRule: result!.rule } })
-              .then(() => p.setRefreshCount());
-          }}
-          className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}
-          title={p.ctx.titleLabels ? JavascriptMessage.navigate.niceToString() : undefined}>
-          {result.rule ? getToString(result.rule) : BillingRuleMessage.NoRuleFound.niceToString()}
-        </a>
-      }
-    </FormGroup>
-  );
-}
-
 export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }) {
 
-  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.project.entity!.trackTaskAssignedLogs));
+  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.project.entity).mixin(ProjectWorkingMixin).append(p => p.trackTaskAssignedLogs));
   return trackTaskAssignedLogs ? (<SearchValueLine ctx={p.ctx}
     findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value }]}}
     deps={[p.ctx.frame?.refreshCount]}

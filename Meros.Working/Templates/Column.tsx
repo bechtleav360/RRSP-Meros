@@ -1,7 +1,7 @@
 import * as React from 'react'
-import { WorkLogEntity, ColumnEntity, TaskEntity } from '../Agile360.Working'
-import { TypeContext, ValueLine, EntityLine, EntityCombo, EntityList, EntityDetail, EntityStrip, EntityRepeater, EntityTable, FormGroup } from '@framework/Lines'
-import { SearchControl, SearchValue, FilterOperation, OrderType, PaginationMode, SearchValueLine } from '@framework/Search'
+import { ColumnEntity, TaskEntity } from '../Meros.Working'
+import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { SearchValueLine } from '@framework/Search'
 
 export default function Column(p: { ctx: TypeContext<ColumnEntity> }) {
 

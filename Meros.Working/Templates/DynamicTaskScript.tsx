@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { DynamicTaskScriptEntity, TaskEntity } from '../Agile360.Working'
+import { DynamicTaskScriptEntity, TaskEntity } from '../Meros.Working'
 import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
 import CSharpCodeMirror from '@extensions/Signum.CodeMirror/CSharpCodeMirror';
 import { useForceUpdate } from '@framework/Hooks';

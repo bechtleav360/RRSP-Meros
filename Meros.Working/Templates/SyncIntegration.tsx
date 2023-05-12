@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
-import { ProjectEntity, SynchronizationEntity, ProjectOperation, SyncIntegrationEmbedded } from '../Agile360.Working'
+import { AccessTokenEntity, SynchronizationEntity, SynchronizationOperation, SyncIntegrationEmbedded } from '../Meros.Working'
 import { TypeContext, ValueLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import * as Finder from '@framework/Finder'
@@ -9,7 +9,7 @@ import { OperationButton } from '@framework/Operations/EntityOperations';
 import * as Navigator from '@framework/Navigator';
 import { EntityOperationContext, notifySuccess } from '@framework/Operations';
 import { classes } from '@framework/Globals'
-import { AccessTokenEntity } from '../../Global/Agile360.Global'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 
 export default function SyncIntegration(p: { ctx: TypeContext<SyncIntegrationEmbedded>, refreshCount: number, onRefresh: () => void; onForceUpdate : ()=> void }) {
 
@@ -50,7 +50,7 @@ function FullProject(p: { ctx: TypeContext<SyncIntegrationEmbedded>, onRefresh: 
         findOptions={{ queryName: SynchronizationEntity, filterOptions: [{ token: SynchronizationEntity.token(a => a.project), value: projCtx.value }]}}
         extraButtons={sc => <LastLabel project={projCtx.value} refreshCount={p.refreshCount} />}
       />
-      <OperationButton eoc={EntityOperationContext.fromTypeContext(projCtx, ProjectOperation.Sync)}
+      <OperationButton eoc={EntityOperationContext.fromTypeContext(projCtx, SynchronizationOperation.Sync)}
         onOperationClick={eoc => {
           eoc.onConstructFromSuccess = (pack => {
             notifySuccess();

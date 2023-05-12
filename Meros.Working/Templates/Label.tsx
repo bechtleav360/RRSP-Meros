@@ -1,26 +1,20 @@
 import * as React from 'react'
-import { LabelEntity, LabelMessage, ProjectEntity, TaskEntity } from '../Agile360.Working'
+import { LabelEntity, LabelMessage, ProjectWorkingMixin, TaskEntity } from '../Meros.Working'
 import { TypeContext, ValueLine, EntityLine, EntityCombo } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import { useAPI, useForceUpdate } from '@framework/Hooks';
+import { useForceUpdate } from '@framework/Hooks';
 import '../Board/board.css'
 import { Color } from '@framework/Basics/Color';
-import { BillingRuleEntity, BillingScriptEntity } from '../../Billing/Agile360.Billing';
 import { defaultGray } from '../WorkingClient';
-import * as Navigator from '@framework/Navigator';
-import { is, newMListElement, toLite } from '@framework/Signum.Entities';
-import { fetchEntities, useInDBList } from '@framework/Finder';
+import { is, toLite } from '@framework/Signum.Entities';
+import { useInDBList } from '@framework/Finder';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var isIteration = ctx.value.type?.kind == "Iteration";
-  var projectLabelTypes = useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity.labelTypes).element(), [ctx.value.project]);
-  var hasBillingAccess = BillingScriptEntity.tryTypeInfo() != null;
-  var billingScript = useAPI(() => !hasBillingAccess ? Promise.resolve(null) : fetchEntities({
-    queryName: BillingScriptEntity,
-    filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: ctx.value.project }],
-  }), [ctx.value.project])?.firstOrNull(); // for standard user with billing: could have access to type but not in this project
+  var projectLabelTypes = useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectWorkingMixin).append(p => p.labelTypes).element(), [ctx.value.project]);
   
   return (
     <div>
@@ -72,25 +66,6 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
               filterOptions: [{ token: TaskEntity.token(a => a.entity.labels).any(), value: ctx.value }]
             }} />
           </div>
-          {hasBillingAccess &&
-            <div className="col-sm-6">
-              <SearchValueLine ctx={ctx} findOptions={{
-                queryName: BillingScriptEntity,
-                filterOptions: [
-                  { token: BillingScriptEntity.token(a => a.entity.billingRules).any().append(br => br.ifLabels).any(), value: ctx.value }
-                ]
-              }} create onCreate={() => {
-                if (billingScript) {
-                  billingScript?.billingRules.push(newMListElement(BillingRuleEntity.New({
-                    billingScript: toLite(billingScript),
-                    ifLabels: [newMListElement(toLite(ctx.value))]
-                  })));
-                  return Navigator.view(billingScript);
-                }
-                return Promise.resolve(null);
-              }
-              } />
-            </div>}
         </div>
       }
     </div>

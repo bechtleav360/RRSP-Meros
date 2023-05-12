@@ -5,17 +5,25 @@ using Signum.Processes;
 using Signum.Scheduler;
 using Signum.Files;
 using Signum.DynamicQuery.Tokens;
-using Signum.Entities.Reflection;
-using Agile360.Billing;
-using Agile360.Global;
-using Signum.Utilities;
 using Meros.Project;
-using Agile360.Working;
+using System.Text.Json.Serialization;
+using Microsoft.Graph.Applications.GetAvailableExtensionProperties;
+using System.Linq.Expressions;
+using Signum.Utilities.Reflection;
+using DocumentFormat.OpenXml.Vml.Office;
 
 namespace Meros.Working;
 
 public static class TaskLogic
 {
+    static Func<TaskConfigEmbedded> getConfig = null!;
+    public static TaskConfigEmbedded TaskConfig
+    {
+        get { return getConfig(); }
+    }
+
+    public static Action<TaskEntity, object?[]?> BillableChange = null!;
+
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
 
@@ -77,7 +85,7 @@ public static class TaskLogic
         DueDate = t.DueDate,
         DueDateState = t.DueDateState,
         Attachments = t.Attachments().Count(),
-        WorkHours = Schema.Current.IsAllowed(typeof(WorkLogEntity), true).HasText() ? null : t.WorkLogs().Sum(a => a.Duration),
+        Extension = GetTaskInfoExtensions(t),
         HasDescription = t.Description.HasText(),
         Comments = t.Comments().Count(),
         SubTasks = t.ChildTasks().Select(a => new SubTaskInfo { Lite = a.ToLite(), State = a.State, InDoneColumn = a.Column != null && a.Column.ArchiveTasksOlderThan.HasValue  }).ToList(),
@@ -92,6 +100,35 @@ public static class TaskLogic
         TaskTicks = t.Ticks,
         AssignedToTicks = t.AssignedTo == null ? 0 : t.AssignedTo.Entity.Ticks,
     });
+
+    [MethodExpander(typeof(TypeInfoExtensionsExpander))]
+    private static Dictionary<string, object?> GetTaskInfoExtensions(TaskEntity t)
+    {  
+        return RegisteredTaskInfoExtensions.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Evaluate(t));
+    }
+
+    public static Dictionary<string, Expression<Func<TaskEntity, object?>>> RegisteredTaskInfoExtensions = new Dictionary<string, Expression<Func<TaskEntity, object?>>>();
+
+    class TypeInfoExtensionsExpander : IMethodExpander
+    {
+        static MethodInfo miAdd = ReflectionTools.GetMethodInfo(() => new Dictionary<string, object?>().Add("name", null));
+        public Expression Expand(Expression? instance, Expression[] arguments, MethodInfo mi)
+        {
+            var newDic = Expression.New(typeof(Dictionary<string, object?>));
+
+            var t = arguments[0];
+
+            return Expression.ListInit(newDic,
+                RegisteredTaskInfoExtensions
+                .Select(kvp => Expression.ElementInit(miAdd, Expression.Constant(kvp.Key), Expression.Invoke(kvp.Value, t)))
+                .ToList()
+                );
+        }
+    }
+
+
+
+
 
     [AutoExpressionField]
     public static TaskTransitionInfo ToTaskTransitionInfo(this TaskTransitionEntity tt) => As.Expression(() => new TaskTransitionInfo
@@ -195,10 +232,14 @@ public static class TaskLogic
     }
 
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, Func<TaskConfigEmbedded> getTaskConfig)
     {
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectWorkingMixin));
+
+            getConfig = getTaskConfig;
+
             sb.Include<TaskEntity>()
               .WithUniqueIndex((TaskEntity e) => new { e.Column, e.Order }, e => e.Column != null)
               .WithUniqueIndex((TaskEntity e) => new { e.Project, e.Route })
@@ -217,6 +258,16 @@ public static class TaskLogic
                   c.Column,
                   c.Project,
               });
+
+            ProjectLogic.OnSave += proj => {
+                if (proj.InDB(a => a.Mixin<ProjectWorkingMixin>().ProjectPrefix) != proj.Mixin<ProjectWorkingMixin>().ProjectPrefix)
+                {
+                    proj.Tasks()
+                    .UnsafeUpdate()
+                    .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectWorkingMixin>().ProjectPrefix)
+                    .Execute();
+                }
+            };
 
             QueryLogic.Expressions.Register((TaskEntity t) => t.AncestorsBillableLabels());
             QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithType(), TaskMessage.InheritedLabelsWithType);
@@ -345,8 +396,6 @@ public static class TaskLogic
                 return ProcessLogic.Create(DevelopmentProcess.ArchiveTasks, new PackageEntity().CreateLinesQuery(toUpdate)).Execute(ProcessOperation.Execute).ToLite();
             });
 
-            WorkLogGraph.Register();
-
             TaskRelationshipGraph.Register();
             TaskGraph.Register();
         }
@@ -357,7 +406,7 @@ public static class TaskLogic
         using (ExecutionMode.Global())
         {
             var nextNumber = (Database.Query<TaskEntity>().Max(a => (int?)a.TaskNumber) ?? 0) + 1;
-            t.TaskNumber = Math.Max(nextNumber, Starter.Configuration.Value.Task.MinTaskNumber);
+            t.TaskNumber = Math.Max(nextNumber, TaskLogic.TaskConfig.MinTaskNumber);
         }
 
         var parentRoute = t.FromTaskRelationship == TaskRelationshipType.Child ? t.FromTask!.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
@@ -511,7 +560,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             {
                 if (t.IsNew)
                 {
-                    t.ProjectPrefix = t.Project.InDB(a => a.ProjectPrefix);
+                    t.ProjectPrefix = t.Project.InDB(a => a.Mixin<ProjectWorkingMixin>().ProjectPrefix);
                     t.CreatedBy = UserEntity.Current;
                     if (t.Column != null)
                         t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
@@ -575,7 +624,6 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 }
                 else if (InlineImagesLogic.SynchronizeInlineImages(t) || GraphExplorer.IsGraphModified(t))
                 {
-
                     t.EnsureNotificationConfig();
                     var oldAssigned = t.InDB(a => a.AssignedTo);
 
@@ -597,44 +645,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                         t.EnsureNotificationConfig(t.AssignedTo);
                         ChangeAssignedToAlerts(t, oldAssigned);
                     }
-           
 
-                    var bcb = args.TryGetArgS<BillableChangeBehaviour>();
-                    if (bcb != null)
-                    {
-                        using (AuthLogic.Disable())
-                        {
-                            var oldTask = t.ToLite().Retrieve();
-                            var newRule = t.MyApplicableRule();
-                            var oldRule = oldTask.MyApplicableRule();
-                            if (!oldRule.Is(newRule) && t.WorkLogs().Any())
-                            {
-                                if (bcb.Value == BillableChangeBehaviour.Ask)
-                                    throw new InvalidOperationException("BillableChangeBehaviour: " + BillableChangeMessage.TheTaskWas0ButNowIs1WhatDoYouWantToDo.NiceToString(
-                                        " ".Combine(oldRule?.ToString() ?? BillableChangeMessage.None.NiceToString()),
-                                        " ".Combine(newRule?.ToString() ?? BillableChangeMessage.None.NiceToString())
-                                        ));
-
-                                t.Save();
-
-                                if (bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ||
-                                    bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ||
-                                    bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled)
-                                {
-                                    var wls = 
-                                    bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ? t.WorkLogs() :
-                                    bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ? t.WorkLogs().Where(a => a.Date >= Clock.Today.MonthStart().AddMonths(-1) ) :
-                                    bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled ? t.WorkLogs().Where(a => a.Billable!.Document == null) :
-                                    throw new UnexpectedValueException(bcb);
-
-                                    foreach (var bl in wls)
-                                    {
-                                        bl.Execute(WorkLogOperation.RecalculateBillable);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    if (TaskLogic.BillableChange != null)
+                        TaskLogic.BillableChange(t, args);
 
                     UpdateTaskAssignedLog(t);
                     var pos = Position(t);
@@ -953,70 +966,13 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 throw new NotImplementedException();
             }
         }.Register();
-
-        new Graph<TaskEntity>.ConstructFromMany<WorkLogEntity>(TaskOperation.SetBillableLabelAndRecalculate)
-        {
-            Construct = (wls, args) =>
-            {
-                var worklogs = Database.RetrieveFromListOfLite(wls);
-
-                var tasks = worklogs.Select(a => a.Task).Distinct().ToList();
-
-                if (tasks.Count != 1)
-                    throw new ApplicationException(TaskMessage.TheWorkLogsBelongToDifferentTasks0.NiceToString(tasks.ToString(", ")));
-
-                var task = tasks.SingleEx().Retrieve();
-
-                var label = args.TryGetArgC<Lite<LabelEntity>>()?.Retrieve();
-
-                if(label != null)
-                {
-                    if (!label.Project.Is(task.Project))
-                        throw new InvalidOperationException($"Label {label} is not from {label.Project}");
-
-                    if (label.Type == null || label.Type.Kind != LabelKind.Billable)
-                        throw new InvalidOperationException($"Label {label} is not of type Billable");
-                }
-
-                task.Labels.RemoveAll(a => a.Type?.Kind == LabelKind.Billable);
-
-                if (label != null)
-                    task.Labels.Add(label);
-
-                using (TypeAuthLogic.OverrideTypeAllowed<TaskEntity>(a => a.WithoutCondition(Agile360Condition.FullSynchronization)))
-                {
-                    task.Save();
-                }
-
-
-                var proj = task.Project.Retrieve();
-                if(proj.SyncIntegration != null)
-                {
-                    if (proj.SyncIntegration.SynchronizationType == ProjectSynchronizationType.TFS)
-                    {
-                        var tfsSync = new TFSSynchronizer(task.Project);
-
-                        tfsSync.SetAndRemoveLabels(task, label, proj.Labels().Where(a => a.Type!.Kind == LabelKind.Billable).ToList());
-                    }
-                    else
-                        throw new NotImplementedException();
-                }
-
-                foreach (var item in worklogs)
-                {
-                    item.Execute(WorkLogOperation.RecalculateBillable);
-                }
-
-                return null;
-            }
-        }.Register();
     }
 
     private static void UpdateTaskAssignedLog(TaskEntity t)
     {
         using (AuthLogic.Disable())
         {
-            if (t.Project.InDB(a => a.TrackTaskAssignedLogs))
+            if (t.Project.InDB(a => a.Mixin<ProjectWorkingMixin>().TrackTaskAssignedLogs))
             {
                 var active = Database.Query<TaskAssignedLogEntity>()
                     .Where(a => a.Task.Is(t.ToLite()) && a.EndDate == null)
@@ -1111,7 +1067,6 @@ public class TaskInfo
     public bool HasDescription;
     public int Comments;
     public int Attachments;
-    public decimal? WorkHours;
     public List<SubTaskInfo> SubTasks;
     
     public FilePathEmbedded? FirstImage;
@@ -1121,6 +1076,9 @@ public class TaskInfo
 
     public long TaskTicks;
     public long AssignedToTicks;
+
+    [JsonExtensionData]
+    public Dictionary<string, object?> Extension { get; set; } = new Dictionary<string, object?>();
 }
 
 public class SubTaskInfo

@@ -1,11 +1,10 @@
 import * as React from 'react'
-import { getToString, JavascriptMessage, Lite, SearchMessage } from '@framework/Signum.Entities'
+import { getToString, Lite } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import ContextMenu, { ContextMenuPosition } from '@framework/SearchControl/ContextMenu';
 import { Dropdown } from 'react-bootstrap';
-import { BoardMessage } from '../Agile360.Working';
-import { classes } from '@framework/Globals';
+import { BoardMessage } from '../Meros.Working';
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto';
 
 

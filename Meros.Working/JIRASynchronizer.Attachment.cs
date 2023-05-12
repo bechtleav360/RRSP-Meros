@@ -3,7 +3,7 @@ using Signum.Files;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public partial class JIRASynchronizer
 {
@@ -71,7 +71,7 @@ public partial class JIRASynchronizer
         {
             var attachmentChanges = Synchronize(
                   "SyncAttachments",
-                  newDictionary: issue.Fields!.Attachment.ToDictionaryEx(at => this.project.ProjectPrefix + at.Id!),
+                  newDictionary: issue.Fields!.Attachment.ToDictionaryEx(at => this.project.Mixin<ProjectWorkingMixin>().ProjectPrefix + at.Id!),
                   oldDictionary: oldAttachments.Values.Where(a => a.Type == AttachmentType.File || a.Type == AttachmentType.Image).ToDictionaryEx(o => o.JiraLegacyId!),
                   createNew: (k, n) =>
                   {

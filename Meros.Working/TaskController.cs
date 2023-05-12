@@ -1,11 +1,10 @@
-using Agile360.Billing;
-using Agile360.Working;
+using Meros.Project;
 using Microsoft.AspNetCore.Mvc;
 using Signum.API;
 using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
 
-namespace Agile360.App.Development;
+namespace Meros.Working;
 
 public class TaskController : ControllerBase
 {
@@ -34,28 +33,10 @@ public class TaskController : ControllerBase
             Database.Query<ColumnEntity>().Where(c => c.Project.Is(proj)).FirstOrDefault();
     }
 
-    [HttpPost("api/workDay")]
-    public List<WorkLogProject> WorkDay([FromBody, Required] WorkDayRequestModel workDayRequestModel)
-    {
-        return Database.Query<WorkLogEntity>()
-            .Where(wl => wl.Date == workDayRequestModel.Date && wl.User.Is(workDayRequestModel.User))
-            .Select(wl => new WorkLogProject { WorkLog = wl, Project = wl.Task.Entity.Project, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type })
-            .ToList();
-    }
-
-#pragma warning disable CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.
-    public class WorkLogProject
-    {
-        public WorkLogEntity WorkLog;
-        public Lite<ProjectEntity>? Project;
-        public OrderPositionType? OrderPositionType;
-    }
-#pragma warning restore CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.
-
     [HttpGet("api/syncState")]
     public SyncState? GetSyncState(int projectId)
     {
-        if (ProjectLogic.CurrentSyncs.TryGetValue(Lite.Create<ProjectEntity>(projectId), out var state))
+        if (SynchronizationLogic.CurrentSyncs.TryGetValue(Lite.Create<ProjectEntity>(projectId), out var state))
             return state;
 
         return null;
@@ -64,7 +45,7 @@ public class TaskController : ControllerBase
     [HttpPost("api/cancelSync")]
     public bool CancelSync(int projectId)
     {
-        if (ProjectLogic.CurrentSyncs.TryGetValue(Lite.Create<ProjectEntity>(projectId), out var state))
+        if (SynchronizationLogic.CurrentSyncs.TryGetValue(Lite.Create<ProjectEntity>(projectId), out var state))
         {
             state.CancellationTokenSource.Cancel();
             return true;
@@ -73,14 +54,14 @@ public class TaskController : ControllerBase
         return false;
     }
 
-    [HttpPost("api/notificatioConfig")]
-    public NotificationResult GetNotificationConfig([FromBody, Required] Lite<Entity> target)
+    [HttpPost("api/workingNotificationConfig")]
+    public WorkingNotificationResult GetWorkingNotificationConfig([FromBody, Required] Lite<Entity> target)
     {
         {
             var config = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(target) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
             if (config != null)
-                return new NotificationResult { ReceiveNotifications = config.ReceiveNotifications, Overriden = true };
+                return new WorkingNotificationResult { ReceiveNotifications = config.ReceiveNotifications, Overriden = true };
         }
 
         if (target is Lite<ColumnEntity> col)
@@ -90,7 +71,7 @@ public class TaskController : ControllerBase
             var config = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(c) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
             if (config != null)
-                return new NotificationResult { ReceiveNotifications = config.ReceiveNotifications };
+                return new WorkingNotificationResult { ReceiveNotifications = config.ReceiveNotifications };
         }
 
         if (target is Lite<TaskEntity> t)
@@ -102,20 +83,20 @@ public class TaskController : ControllerBase
                 var configCol = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(p.Column) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
                 if (configCol != null)
-                    return new NotificationResult { ReceiveNotifications = configCol.ReceiveNotifications };
+                    return new WorkingNotificationResult { ReceiveNotifications = configCol.ReceiveNotifications };
             }
 
 
             var configProj = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(p.Project) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
             if (configProj != null)
-                return new NotificationResult { ReceiveNotifications = configProj.ReceiveNotifications };
+                return new WorkingNotificationResult { ReceiveNotifications = configProj.ReceiveNotifications };
         }
 
-        return new NotificationResult { ReceiveNotifications = false };
+        return new WorkingNotificationResult { ReceiveNotifications = false };
     }
 
-    [HttpPost("api/boardNotificatioConfig")]
+    [HttpPost("api/boardNotificationConfig")]
     public BoardNotificaitonResult GetBoardNotificationConfig([FromBody, Required] Lite<BoardEntity> boardLite)
     {
         var board = boardLite.Retrieve();
@@ -126,17 +107,17 @@ public class TaskController : ControllerBase
             .Where(a => board.Columns.Contains(a.Target) && a.User.Is(UserEntity.Current))
             .ToDictionary(a => ((Lite<ColumnEntity>)a.Target).Id, a => a.ReceiveNotifications);
 
-        var defaultColumn = projConfig == null ? new NotificationResult() : new NotificationResult { ReceiveNotifications = projConfig.ReceiveNotifications };
+        var defaultColumn = projConfig == null ? new WorkingNotificationResult() : new WorkingNotificationResult { ReceiveNotifications = projConfig.ReceiveNotifications };
 
         return new BoardNotificaitonResult
         {
-            Project = projConfig == null ? new NotificationResult() : new NotificationResult { ReceiveNotifications = projConfig.ReceiveNotifications, Overriden = true },
-            Columns = board.Columns.ToDictionary(a => (int)a.Id, a => columnConfigs.TryGetValue(a.Id, out bool receiveNotifications) ? new NotificationResult { ReceiveNotifications = receiveNotifications, Overriden = true } : defaultColumn)
+            Project = projConfig == null ? new WorkingNotificationResult() : new WorkingNotificationResult { ReceiveNotifications = projConfig.ReceiveNotifications, Overriden = true },
+            Columns = board.Columns.ToDictionary(a => (int)a.Id, a => columnConfigs.TryGetValue(a.Id, out bool receiveNotifications) ? new WorkingNotificationResult { ReceiveNotifications = receiveNotifications, Overriden = true } : defaultColumn)
         };
     }
 
-    [HttpPost("api/changeNotificatioConfig")]
-    public void ChangeNotificationConfig([FromBody, Required]Lite<Entity> target)
+    [HttpPost("api/changeWorkingNotificationConfig")]
+    public void ChangeWorkingNotificationConfig([FromBody, Required]Lite<Entity> target)
     {
         var config = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(target) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
@@ -144,7 +125,6 @@ public class TaskController : ControllerBase
         {
             var current = target switch
             {
-                Lite<ProjectEntity> => false,
                 Lite<ColumnEntity> c => c.InDB(a => a.Project) is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is(p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
                 Lite<TaskEntity> t => t.InDB(a => a.Project) is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is(p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
                 _ => throw new UnexpectedValueException(target)
@@ -178,11 +158,11 @@ public class TaskController : ControllerBase
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
     public class BoardNotificaitonResult
     {
-        public NotificationResult Project;
-        public Dictionary<int, NotificationResult> Columns; 
+        public WorkingNotificationResult Project;
+        public Dictionary<int, WorkingNotificationResult> Columns; 
     }
 
-    public class NotificationResult
+    public class WorkingNotificationResult
     {
         public bool Overriden;
         public bool ReceiveNotifications;

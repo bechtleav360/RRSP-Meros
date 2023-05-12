@@ -1,15 +1,13 @@
-using Agile360.Working;
+using Meros.Project;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Signum.Cache;
 
-namespace Agile360.App.Working;
+namespace Meros.Working;
 
 public static class ProjectServer
 {
-
     public static IHubContext<ProjectHub, IProjectClient> ProjectHub { get; private set; } = null!;
 
     public static void Start(WebApplication app)
@@ -25,9 +23,6 @@ public static class ProjectServer
 
         Schema.Current.EntityEvents<AttachmentEntity>().Saved += (e, args) => NotifyOnCommit(e.Task.InDB(t => t.Project));
         Schema.Current.EntityEvents<AttachmentEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
-
-        Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => NotifyOnCommit(e.Task.InDB(t => t.Project));
-        Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
 
         CacheLogic.BroadcastReceivers.Add("ProjectChanged", args =>
         {
@@ -49,7 +44,8 @@ public static class ProjectServer
             });
         }
     }
-    private static void NotifyOnCommit(params Lite<ProjectEntity>[] recipients)
+    
+    public static void NotifyOnCommit(params Lite<ProjectEntity>[] recipients)
     {
         var hs = (HashSet<Lite<ProjectEntity>>)Transaction.UserData.GetOrCreate("ChangedProjects", new HashSet<Lite<ProjectEntity>>());
         hs.AddRange(recipients);

@@ -1,10 +1,11 @@
 import { DateTime } from 'luxon'
 import * as React from 'react'
-import { SynchronizationEntity, ProjectEntity, LabelEntity, TaskEntity, BoardEntity, ColumnEntity, CommentEntity, AttachmentEntity, TaskRelationshipEntity, ProjectMemberEntity } from '../Agile360.Working'
-import { TypeContext, ValueLine, EntityLine, EntityCombo, EntityList, EntityDetail, EntityStrip, EntityRepeater, EntityTable, FormGroup } from '@framework/Lines'
-import { SearchControl, SearchValue, FilterOperation, OrderType, PaginationMode, SearchValueLine, ColumnOption, FilterOption } from '@framework/Search'
+import { SynchronizationEntity, LabelEntity, TaskEntity, BoardEntity, ColumnEntity, CommentEntity, AttachmentEntity, TaskRelationshipEntity} from '../Meros.Working'
+import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { SearchValueLine, ColumnOption, FilterOption } from '@framework/Search'
 import { QueryTokenString, QueryKey, PseudoType } from '@framework/Reflection';
 import { Entity } from '@framework/Signum.Entities';
+import { ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project'
 
 export default function Synchronization(p: { ctx: TypeContext<SynchronizationEntity> }) {
 

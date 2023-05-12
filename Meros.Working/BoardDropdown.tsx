@@ -6,11 +6,12 @@ import * as WorkingClient from './WorkingClient'
 import { NavDropdown } from 'react-bootstrap';
 import { useAPI } from '@framework/Hooks';
 import * as Finder from '@framework/Finder';
-import { BoardEntity, BoardMessage, ProjectEntity } from './Agile360.Working';
+import { BoardEntity, BoardMessage } from './Meros.Working';
 import { LinkContainer } from '@framework/Components';
 import * as Navigator from '@framework/Navigator';
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { ProjectEntity } from '../Meros.Project/Meros.Project';
 
 export default function BoardDropdown(props: {}) {
 

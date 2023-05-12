@@ -1,6 +1,6 @@
-using Signum.Entities.Reflection;
+using Meros.Project;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public partial class JIRASynchronizer
 {

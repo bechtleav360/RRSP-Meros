@@ -1,4 +1,3 @@
-using Agile360.Working;
 using Signum.Authorization;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -6,9 +5,9 @@ using Microsoft.VisualStudio.Services.WebApi;
 using Microsoft.VisualStudio.Services.Common;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi;
 using Microsoft.VisualStudio.Services.WebApi.Patch.Json;
-using Agile360.Global;
+using Meros.Project;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 
 
@@ -27,8 +26,8 @@ public partial class TFSSynchronizer
     {
         this.project = proj.Retrieve();
 
-        if (project.SyncIntegration == null)
-            throw new ApplicationException($"Project {project} has not {nameof(project.SyncIntegration)} set");
+        if (project.Mixin<ProjectWorkingMixin>().SyncIntegration == null)
+            throw new ApplicationException($"Project {project} has not {ModifiableEntity.NicePropertyName(() => project.Mixin<ProjectWorkingMixin>().SyncIntegration)} set");
 
         //OAuth not allowed onPremise https://docs.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops
         var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType  == AccessTokenType.TFS).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
@@ -38,7 +37,7 @@ public partial class TFSSynchronizer
 
         AuthenticationHeaderValue authenticationHeader;
         VssCredentials creds = new VssBasicCredential(string.Empty, pat.PersonalAccessToken);
-        VssConnection connection = new VssConnection(new Uri(project.SyncIntegration!.Url), creds);
+        VssConnection connection = new VssConnection(new Uri(project.Mixin<ProjectWorkingMixin>().SyncIntegration!.Url), creds);
         authenticationHeader = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.ASCII.GetBytes(string.Format("{0}:{1}", "", pat.PersonalAccessToken))));
         this.connection = connection;
         
@@ -51,7 +50,7 @@ public partial class TFSSynchronizer
     public int SyncTFS(DateOnly minDate, DateOnly maxDate)
     {
         this.currentSyncState = new SyncState();
-        if(!ProjectLogic.CurrentSyncs.TryAdd(this.project.ToLite(), this.currentSyncState))
+        if(!SynchronizationLogic.CurrentSyncs.TryAdd(this.project.ToLite(), this.currentSyncState))
         {
             throw new InvalidOperationException("Already Synchronizing");
         }
@@ -68,7 +67,7 @@ public partial class TFSSynchronizer
         finally
         {
 #pragma warning disable CA2219 // Do not raise exceptions in finally clauses
-            ProjectLogic.CurrentSyncs.TryRemove(this.project.ToLite(), out var oldValue);
+            SynchronizationLogic.CurrentSyncs.TryRemove(this.project.ToLite(), out var oldValue);
             if (oldValue != this.currentSyncState)
                 throw new InvalidOperationException("Inconsistent state");
 #pragma warning restore CA2219 // Do not raise exceptions in finally clauses

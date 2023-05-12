@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-namespace Agile360.App.Working;
+namespace Meros.Working;
 
 
 public interface IProjectClient

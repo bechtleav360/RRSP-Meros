@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
-import { AccessTokenEntity } from '../../Global/Agile360.Global';
+import { AccessTokenEntity } from '../Meros.Working';
 
 export default function AccessToken(p: { ctx: TypeContext<AccessTokenEntity> }) {
   const ctx = p.ctx;

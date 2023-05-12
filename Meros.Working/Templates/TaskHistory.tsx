@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TaskEntity, NotificationType, TaskTransitionEntity } from '../Agile360.Working'
+import { TaskEntity, NotificationType, TaskTransitionEntity } from '../Meros.Working'
 import { TypeContext } from '@framework/Lines'
 import { EntityLink } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
@@ -10,7 +10,7 @@ import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCirc
 import { FileImage } from '@extensions/Signum.Files/Components/FileImage';
 import { ImageModal } from '@extensions/Signum.Files/Components/ImageModal';
 import { FileDownloader } from '@extensions/Signum.Files/Components/FileDownloader';
-import { HtmlViewer } from './TaskHtmlEditor';
+import { TaskHtmlViewer } from './TaskHtmlEditor';
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto';
 
 export default function TaskHistory(p: {
@@ -43,7 +43,7 @@ export default function TaskHistory(p: {
           </div>
           {h.notificationType == "Commented" &&
             <div className="task-comment" >
-              <HtmlViewer text={h.text} />
+              <TaskHtmlViewer text={h.text} />
             </div>
           }
           {h.notificationType == "Attached" &&

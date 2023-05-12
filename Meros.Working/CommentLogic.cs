@@ -1,11 +1,9 @@
-using Agile360.Working;
 using Signum.Alerts;
 using Signum.Authorization;
-using Signum.Entities.Reflection;
 using Signum.Files;
 using System.Text.RegularExpressions;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public static class CommentLogic
 {

@@ -6,7 +6,7 @@ import BasicCommandsPlugin from '@extensions/Signum.HtmlEditor/Plugins/BasicComm
 import ImagePlugin, { ImageConverter } from '@extensions/Signum.HtmlEditor/Plugins/ImagePlugin';
 import LinksPlugin from '@extensions/Signum.HtmlEditor/Plugins/LinksPlugin';
 import { FileUploader, toFileEntity } from '@extensions/Signum.Files/Components/FileUploader';
-import { TaskEntity, AttachmentEntity, CommentEntity, AttachmentFileType } from '../Agile360.Working';
+import { TaskEntity, AttachmentEntity, CommentEntity, AttachmentFileType } from '../Meros.Working';
 import { Lite, MList, ModifiableEntity, toLite } from '@framework/Signum.Entities';
 import { FilePathEmbedded, FileTypeSymbol, IFile } from '@extensions/Signum.Files/Signum.Files';
 import { FileImage, ImageModal } from '@extensions/Signum.Files/Files';
@@ -32,7 +32,7 @@ export default function TaskHtmlEditor(p: {
   );
 }
 
-export function HtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }) {
+export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }) {
 
   var binding = new ReadonlyBinding(p.text, "");
 

@@ -1,9 +1,8 @@
 using Microsoft.TeamFoundation.Core.WebApi;
 using Microsoft.TeamFoundation.Core.WebApi.Types;
 using Microsoft.TeamFoundation.Work.WebApi;
-using Signum.Entities.Reflection;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public partial class TFSSynchronizer
     {

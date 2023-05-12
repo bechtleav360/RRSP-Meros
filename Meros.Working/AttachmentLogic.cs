@@ -1,8 +1,7 @@
-using Agile360.Working;
 using Signum.Alerts;
 using Signum.Files;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public static class AttachmentLogic
 {
@@ -22,7 +21,7 @@ public static class AttachmentLogic
         Type = a.Type
     });
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm attachmentsFolder)
     {
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
@@ -43,7 +42,7 @@ public static class AttachmentLogic
             AlertLogic.RegisterAlertType(AttachmentAlert.AttachmentCreated, AttachmentAlertMessage.NewAttachmentTargetCreatedIn0);
             AlertLogic.RegisterAlertType(AttachmentAlert.AttachmentDeleted, AttachmentAlertMessage.AttachmentTarget0DeletedIn1);
 
-            FileTypeLogic.Register(AttachmentFileType.Attachment, Starter.GetFileTypeAlgorithm(f => f.AttachmentsFolder));
+            FileTypeLogic.Register(AttachmentFileType.Attachment, attachmentsFolder);
 
             Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query => { query.SelectMany(q => q.Attachments()).UnsafeDelete(); return null; };
             Schema.Current.EntityEvents<CommentEntity>().PreUnsafeDelete += query => { query.SelectMany(q => q.Attachments()).UnsafeDelete(); return null; };

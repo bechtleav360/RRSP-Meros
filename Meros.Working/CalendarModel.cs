@@ -1,6 +1,6 @@
 using Signum.Authorization;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public class CalendarModelEntiy : ModelEntity
 {

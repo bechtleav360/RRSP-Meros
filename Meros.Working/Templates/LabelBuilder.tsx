@@ -1,9 +1,10 @@
 import * as React from 'react'
-import { LabelEntity, ProjectEntity, LabelTypeEntity } from '../Agile360.Working'
+import { LabelEntity, LabelTypeEntity } from '../Meros.Working'
 import { TypeContext, EntityCombo, EntityStrip, Binding } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
 import { MList, Lite, is, newMListElement, getToString } from '@framework/Signum.Entities';
 import { useEffect } from 'react';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 
 export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, project: Lite<ProjectEntity>, onChange?: () => void, vertical?: boolean }) {

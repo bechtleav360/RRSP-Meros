@@ -4,7 +4,7 @@ using Microsoft.VisualStudio.Services.Common;
 using Microsoft.VisualStudio.Services.WebApi;
 using Signum.Authorization;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public static class TFSGitExplorer
 {
@@ -84,7 +84,7 @@ public static class TFSGitExplorer
     static TFsCache GetCache()
     {
         var val = Cache.Value!;
-        if(val.DateTime.AddHours(Starter.Configuration.Value.Task.CacheReposAndTeams) < Clock.Now)
+        if(val.DateTime.AddHours(TaskLogic.TaskConfig.CacheReposAndTeams) < Clock.Now)
         {
             Cache.Reset();
             val = Cache.Value!;
@@ -127,7 +127,7 @@ public static class TFSGitExplorer
 
     static VssConnection? GetVssConnection()
     {
-        var config = Starter.Configuration.Value.Task;
+        var config = TaskLogic.TaskConfig;
         if (string.IsNullOrEmpty(config.TFSGitUrl) || string.IsNullOrEmpty(config.TFSAccessToken))
             return null;
 

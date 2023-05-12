@@ -1,4 +1,6 @@
-namespace Agile360.Working;
+using Meros.Project;
+
+namespace Meros.Working;
 
 public static class BoardLogic
 {
@@ -19,8 +21,8 @@ public static class BoardLogic
         Project = board.Project,
         Name = board.Name,
         Columns = board.MListElements(b => b.Columns).OrderBy(mle => mle.RowOrder).Select(c => c.Element.Entity.ToColumnInfo()).ToList(),
-        ComplexTaskCreate = board.Project.Entity.ComplexTaskCreate,
-        HidePriority = board.Project.Entity.HidePriority,
+        ComplexTaskCreate = board.Project.Entity.Mixin<ProjectWorkingMixin>().ComplexTaskCreate,
+        HidePriority = board.Project.Entity.Mixin<ProjectWorkingMixin>().HidePriority,
     });
 
 

@@ -1,6 +1,7 @@
+using Meros.Project;
 using Signum.Authorization;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 [EntityKind(EntityKind.Shared, EntityData.Master)]
 public class ColumnEntity : Entity
@@ -36,5 +37,4 @@ public static class ColumnOperation
     public static readonly ExecuteSymbol<ColumnEntity> Save;
     public static readonly ExecuteSymbol<ColumnEntity> ArchiveAllTasks;
     public static readonly DeleteSymbol<ColumnEntity> Delete;
-
 }

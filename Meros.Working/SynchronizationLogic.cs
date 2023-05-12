@@ -1,4 +1,3 @@
-using Agile360.Working;
 using Meros.Project;
 using Signum.Authorization.Rules;
 using Signum.Authorization;
@@ -6,8 +5,7 @@ using Signum.Processes;
 using Signum.Scheduler;
 using System.Collections.Concurrent;
 using System.Text.Json.Serialization;
-using Microsoft.SqlServer.Types;
-using Signum.Utilities;
+using Signum.Authorization.ActiveDirectory;
 
 namespace Meros.Working;
 
@@ -40,15 +38,24 @@ public static class SynchronizationLogic
 {
     public static ConcurrentDictionary<Lite<ProjectEntity>, SyncState> CurrentSyncs = new ConcurrentDictionary<Lite<ProjectEntity>, SyncState>();
 
+    static Func<ActiveDirectoryConfigurationEmbedded> getConfig = null!;
+    public static ActiveDirectoryConfigurationEmbedded ActiveDirectoryConfig
+    {
+        get { return getConfig(); }
+    }
 
     [AutoExpressionField]
     public static IQueryable<SynchronizationEntity> Synchronizations(this ProjectEntity p) =>
     As.Expression(() => Database.Query<SynchronizationEntity>().Where(a => a.Project.Is(p)));
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectoryConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserSyncMixin));
+
+            getConfig = getActiveDirectoryConfig;
+
             sb.Include<SynchronizationEntity>()
               .WithExpressionFrom((ProjectEntity p) => p.Synchronizations())
               .WithQuery(() => e => new
@@ -59,6 +66,18 @@ public static class SynchronizationLogic
                   e.TransactionStart,
                   e.Project,
                   e.NumChanges,
+              });
+
+            sb.Include<AccessTokenEntity>()
+              .WithSave(AccessTokenOperation.Save)
+              .WithDelete(AccessTokenOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.AccessTokenType,
+                  e.Project,
+                  e.PersonalAccessToken
               });
 
             sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>

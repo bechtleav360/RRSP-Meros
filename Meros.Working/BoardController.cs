@@ -1,32 +1,31 @@
-using Agile360.Working;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Signum.Authorization;
 using Signum.Files;
 using Microsoft.AspNetCore.Mvc;
 using Signum.API;
-using Agile360.Billing;
+using Meros.Project;
+using Microsoft.AspNetCore.Http;
+using System.Linq.Expressions;
 
-namespace Agile360.App.Development;
+namespace Meros.Working;
 
 public class BoardController : ControllerBase
 {
-
-   
+    public static Func<HttpContext, Expression<Func<TaskEntity, bool>>> GetFilter = ctx => t => true;
 
     [EmbeddedPropertyRoute<AttachmentFileResolver>]
     [HttpGet("api/board/{boardId}")]
-    public BoardInfo BoardInfo(int boardId, bool? onlyBillable)
+    public BoardInfo BoardInfo(int boardId/*, bool? onlyBillable*/)
     {
         var boardInfo = Lite.Create<BoardEntity>(boardId).InDB(b => b.ToBoardInfo());
 
         var columns = boardInfo.Columns.Select(a => a.Lite).ToList();
 
+        var filter = GetFilter(this.HttpContext);
+
         var taskInfos = Database.Query<TaskEntity>()
             .Where(t => t.Project.Is(boardInfo.Project) && t.Column != null && columns.Contains(t.Column.ToLite()))
-            .Where(t => 
-            onlyBillable == null  || 
-            onlyBillable == true && t.ApplicableRule(null)!.ThenOrderPosition != null || 
-            onlyBillable == false && t.ApplicableRule(null)!.ThenOrderPosition == null)
+            .Where(t => filter.Evaluate(t))
             .Select(t => new { t.Order, Column = t.Column!.ToLite(), Info = t.ToTaskInfo() })
             .ToList();
 

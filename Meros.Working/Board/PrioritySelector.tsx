@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Color } from '@framework/Basics/Color';
 import ContextMenu, { ContextMenuPosition } from '@framework/SearchControl/ContextMenu';
 import { Dropdown } from 'react-bootstrap';
-import { BoardMessage, TaskEntity, TaskPriority } from '../Agile360.Working';
+import { BoardMessage, TaskEntity, TaskPriority } from '../Meros.Working';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 
 

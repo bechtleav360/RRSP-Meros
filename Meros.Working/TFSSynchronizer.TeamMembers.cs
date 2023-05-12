@@ -1,15 +1,16 @@
-using Agile360.ProMT;
-using Agile360.Global;
 using Microsoft.TeamFoundation.Core.WebApi;
 using Microsoft.VisualStudio.Services.WebApi;
 using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Utilities.Reflection;
+using Meros.Project;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public partial class TFSSynchronizer
 {
+    public static Func<ProjectMemberEntity, bool> memberIsUsed = m => false;
+
     private int SyncMembers()
     {
         string baseUri;
@@ -55,8 +56,7 @@ public partial class TFSSynchronizer
 
             toDelete.ForEach(a =>
             {
-                if (Database.Query<ProtocolPointEntity>().Any(pp => pp.Responsible.Is(a)) ||
-                Database.MListQuery((MeetingProtocolEntity e) => e.Participants).Any(mle => mle.Element.Member.Is(a)))
+                if (memberIsUsed(a))
                 {
                     a.Deleted = true;
                     a.Save();
@@ -72,7 +72,8 @@ public partial class TFSSynchronizer
     }
 
     Dictionary<string, UserEntity> userByUserName = Database.Query<UserEntity>().ToDictionaryEx(a => a.UserName, StringComparer.CurrentCultureIgnoreCase);
-    Dictionary<Guid, UserEntity> userByGuid = Database.Query<UserEntity>().SelectMany(u => u.Mixin<UserMixin>().LegacyIds, (u, lid) => KeyValuePair.Create(lid, u)).ToDictionaryEx();
+
+    Dictionary<Guid, UserEntity> userByGuid = Database.Query<UserEntity>().SelectMany(u => u.Mixin<UserSyncMixin>().LegacyIds, (u, lid) => KeyValuePair.Create(lid, u)).ToDictionaryEx();
 
 
     private UserEntity GetOrImportUser(IdentityRef identityRef)
@@ -94,9 +95,9 @@ public partial class TFSSynchronizer
                 })!;
 
                 if (newUser == null)
-                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {typeof(ApplicationConfigurationEntity).NiceName()}");
+                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
 
-                newUser.Mixin<UserMixin>().LegacyIds = new MList<Guid> { Guid.Parse(identityRef.Id) };
+                newUser.Mixin<UserSyncMixin>().LegacyIds = new MList<Guid> { Guid.Parse(identityRef.Id) };
 
                 using (OperationLogic.AllowSave<UserEntity>())
                 {
@@ -107,11 +108,11 @@ public partial class TFSSynchronizer
             });
 
 
-            if (!user.Mixin<UserMixin>().LegacyIds.Contains(guid))
+            if (!user.Mixin<UserSyncMixin>().LegacyIds.Contains(guid))
             {
                 using (OperationLogic.AllowSave<UserEntity>())
                 {
-                    user.Mixin<UserMixin>().LegacyIds.Add(guid);
+                    user.Mixin<UserSyncMixin>().LegacyIds.Add(guid);
                     user.Save();
                 }
             }

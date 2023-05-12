@@ -2,7 +2,7 @@ using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class AttachmentEntity : Entity

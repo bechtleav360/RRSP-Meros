@@ -2,13 +2,13 @@ using Microsoft.Graph;
 using Microsoft.Graph.Models;
 using Signum.Authorization.ActiveDirectory;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 public class MicrosoftGraphCalendar
 {
     public static async Task<List<OutlookEvent>> GetEvents(DateOnly date, string accessToken, CancellationToken token)
     {
-        var config = Starter.Configuration.Value.ActiveDirectory;
+        var config = SynchronizationLogic.ActiveDirectoryConfig;
         
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 
@@ -42,7 +42,7 @@ public class MicrosoftGraphCalendar
 
     public static async Task<List<OutlookEvent>> GetRangeEvents(DateOnly start, DateOnly end, string accessToken, CancellationToken token)
     {
-        var config = Starter.Configuration.Value.ActiveDirectory;
+        var config = SynchronizationLogic.ActiveDirectoryConfig;
 
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 
@@ -75,7 +75,7 @@ public class MicrosoftGraphCalendar
 
     public static async Task<List<OutlookEvent>> SyncOutlookVacations(string accessToken, CancellationToken token)
     {
-        var config = Starter.Configuration.Value.ActiveDirectory;
+        var config = SynchronizationLogic.ActiveDirectoryConfig;
 
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 

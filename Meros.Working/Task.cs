@@ -1,8 +1,9 @@
+using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
 
-namespace Agile360.Working;
+namespace Meros.Working;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional), PrimaryKey(typeof(Guid))]
 public class TaskEntity : Entity, ITextWithImagesEntity
@@ -54,8 +55,8 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     DueDate == null ? (DueDateState?)null :
     Column == null || Column.ArchiveTasksOlderThan != null ? (DueDateState?)null :
     (DueDate.Value - Clock.Now).TotalHours < 0 ? Working.DueDateState.Overdue :
-    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.DueDateDanger ? Working.DueDateState.Danger :
-    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.DueDateWarning ? Working.DueDateState.Warning :
+    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.Mixin<ProjectWorkingMixin>().DueDateDanger ? Working.DueDateState.Danger :
+    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.Mixin<ProjectWorkingMixin>().DueDateWarning ? Working.DueDateState.Warning :
     Working.DueDateState.OnTime);
 
     public TaskPriority? Priority { get; set; }
@@ -164,7 +165,6 @@ public static class TaskOperation
     public static readonly ExecuteSymbol<TaskEntity> ChangePriority;
     public static readonly ExecuteSymbol<TaskEntity> MigrateToExistingProject;
     public static readonly ExecuteSymbol<TaskEntity> MigrateToNewProject;
-    public static readonly ConstructSymbol<TaskEntity>.FromMany<WorkLogEntity> SetBillableLabelAndRecalculate;
 }
 
 
@@ -257,29 +257,6 @@ public enum TaskAlertMessage
     ThePriorityOfYourTaskTargetHasChangedFrom0To1,
 }
 
-[InTypeScript(true), DescriptionOptions(DescriptionOptions.Members | DescriptionOptions.Description)]
-public enum BillableChangeBehaviour
-{
-    Ask,
-    [Description("Modify all Work logs")]
-    ModifyEveryWorkLogs,
-    [Description("Modify Work logs that are Open (keep blocked untouched)")]
-    ModifyOnlyOpenWorkLogs,
-    [Description("Modify Work logs that are not billed yet (Billable log has no document)")]
-    ModifyWorkLogsNotAlreadyBilled,
-    [Description("Keep Work logs untouched")]
-    KeepWorkLogsUntouched,
-}
-
-public enum BillableChangeMessage
-{
-    [Description("The task was: {0}\r\nbut now is: {1}\r\nWhat do you want to do?")]
-    TheTaskWas0ButNowIs1WhatDoYouWantToDo,
-    [Description("- None - ")]
-    None,
-}
-
-
 public class TaskMoveOptionsModel : ModelEntity
 {
     public Lite<ColumnEntity> Column { get; set; }
@@ -291,8 +268,6 @@ public class TaskMoveProjectOptionsModel : ModelEntity
 {
     public Lite<ProjectEntity> Project { get; set; }
 }
-
-
 
 [EntityKind(EntityKind.System, EntityData.Transactional)]
 public class TaskTransitionEntity : Entity
@@ -440,4 +415,19 @@ public enum TaskPriority
     Medium = 0,
     High = 1, 
     Highest = 2,
+}
+
+public class TaskConfigEmbedded : EmbeddedEntity
+{
+    public int MinTaskNumber { get; set; } = 100000;
+
+    [StringLengthValidator(Max = 100)]
+    public string? TFSGitUrl { get; set; }
+
+    [StringLengthValidator(Max = 100), Format("password")]
+    public string? TFSAccessToken { get; set; }
+
+    [Unit("hrs")]
+    public double CacheReposAndTeams { get; set; }
+
 }
