@@ -34,7 +34,6 @@ import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { onWidgets } from '@framework/Frames/Widgets'
-import { getOtherProject } from '../Working/WorkingClient'
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import MessageModal from '@framework/Modals/MessageModal'
 import { ImportComponent } from '@framework/ImportComponent'
@@ -681,6 +680,19 @@ export function getProtocolPointDefaultFilters(showProject: boolean): FilterOpti
       pinned: { active: "WhenHasValue", column: 1, row: 2, label: "To" },
     },
   ]).filter(a => a) as FilterOption[];
+}
+
+function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined, onlyUnEncrypted?: boolean) {
+  if (!sourceProject)
+    return Promise.resolve();
+
+  return Finder.find<ProjectEntity>({
+    queryName: ProjectEntity,
+    filterOptions: [
+      { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true },
+      !onlyUnEncrypted ? undefined : { token: ProjectEntity.token(a => a.entity.encryptMeetingProtocols), operation: 'DistinctTo', value: true, frozen: true }
+    ]
+  });
 }
 
 export function getUserAbbreviation(firstName: string, lastName: string) {

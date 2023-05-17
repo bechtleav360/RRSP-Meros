@@ -1,4 +1,3 @@
-using Agile360.ProMT;
 using DocumentFormat.OpenXml.Packaging;
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Html;
@@ -20,8 +19,7 @@ using Signum.Mailing.Templates;
 using Signum.Authorization.ActiveDirectory;
 using Meros.Project;
 using Signum.Security;
-using static Signum.Operations.Graph<T>;
-using Meros.Working;
+using Meros.Tasks;
 
 namespace Meros.Protocol;
 
@@ -52,10 +50,6 @@ public static class ProtocolLogic
     [AutoExpressionField]
     public static AgendaPointEmbedded? AgendPoint(this ProtocolPointEntity pp) => 
         As.Expression(() => pp.MeetingProtocol == null ? null : pp.MeetingProtocol.Entity.Agenda.SingleOrDefault(a => a.Index == pp.AgendaIndex));
-
-    [AutoExpressionField]
-    public static ProjectRiskEntity? ProtocolPointRisk(this ProtocolPointEntity e) => As.Expression(() => 
-        Database.Query<ProjectRiskEntity>().FirstOrDefault(p => p.ProtocolPoint.Is(e)));
 
     [AutoExpressionField]
     public static string ResponsibleName(this ProtocolPointEntity e) => As.Expression(() => 
@@ -104,7 +98,6 @@ public static class ProtocolLogic
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.Following(), ProtocolMessage.Following);
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.IsWatched(), ProtocolMessage.IsWatched);
             QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ResponsibleName(), ProtocolMessage.ResponsibleName);
-            QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
 
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols), PropertyAllowed.Read);
 

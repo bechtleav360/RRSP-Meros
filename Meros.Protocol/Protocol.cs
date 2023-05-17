@@ -1,7 +1,7 @@
 using Meros.Project;
 using Signum.Files;
 
-namespace Agile360.ProMT;
+namespace Meros.Protocol;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 [Mixin(typeof(CorruptMixin))]
@@ -268,12 +268,6 @@ public static class ProtocolTypeOperation
 {
     public static readonly ExecuteSymbol<ProtocolTypeEntity> Save;
     public static readonly DeleteSymbol<ProtocolTypeEntity> Delete;
-}
-
-public enum OutlookEventSelectorMessage
-{
-    OutlookEvents,
-    PleaseSelectAnEvent
 }
 
 public class ProtocolEmailRecipientsModel : ModelEntity

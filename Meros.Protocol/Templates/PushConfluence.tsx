@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, ValueLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { AccessTokenEntity } from '../Meros.Working';
+import { AccessTokenEntity } from '../Meros.Tasks';
 
 export default function PushConfluence(p: { ctx: TypeContext<PushConfluenceEmbedded> }) {
   var ctx = p.ctx;

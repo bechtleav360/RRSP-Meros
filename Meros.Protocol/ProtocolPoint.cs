@@ -1,8 +1,9 @@
+using Meros.Project;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
 
-namespace Agile360.ProMT;
+namespace Meros.Protocol;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 [Mixin(typeof(CorruptMixin))]
