@@ -1,0 +1,267 @@
+using Meros.WorkLogs;
+using Signum.Authorization;
+using Signum.Mailing;
+using Signum.Mailing.Templates;
+using Signum.Processes;
+using Signum.Scheduler;
+using Signum.UserAssets.Queries;
+
+namespace Meros.WorkLogs;
+
+public static class WorkLogReminderLogic
+{
+    [AutoExpressionField]
+    public static WorkLogReminderEntity? WorkLogReminder(this UserEntity user) =>
+        As.Expression(() => Database.Query<WorkLogReminderEntity>().SingleOrDefault(c => c.User.Is(user)));
+
+    public static void Start(SchemaBuilder sb)
+    {
+        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        {
+            EmailModelLogic.RegisterEmailModel<WorkLogReminderEmailModelWeek>(() => CreateStandardMailTemplate("Agile360.Working.WorkLogReminderEmailByWeek.html"));
+
+            sb.Include<WorkLogReminderEntity>()
+                .WithExpressionFrom((UserEntity u) => u.WorkLogReminder())
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.User,
+                    e.ReminderLevel,
+                    e.MinimumContractPercantage,
+                    e.StartDate,
+                });
+
+            sb.Include<WorkLogReminderChangeEntity>()
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Configuration,
+                    e.PreviousStartDate,
+                    e.NewStartDate,
+                    e.Comment
+
+                });
+
+            new Graph<UserEntity>.Execute(WorkLogUserOperation.CheckWorkLogs)
+            {
+                CanExecute = u =>
+                u.State.InState(UserState.Active) ??
+                (u.Mixin<UserBillingMixin>().Contract == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName((UserBillingMixin um) => um.Contract)) :
+                null),
+                Execute = (e, _) =>
+                {
+                    var check = e.WorkLogReminder() ??
+                    e.ConstructFrom(WorkLogReminderOperation.CreateWorkLogReminderFromUser);
+
+                    check.Execute(WorkLogReminderOperation.CheckWorkLogs);
+                },
+            }.Register();
+
+            SimpleTaskLogic.Register(WorkLogReminderTask.CheckWorkLogs, (ctx) =>
+            {
+                var actualworklogs = Database.Query<UserEntity>().Where(user =>
+                user.Mixin<UserBillingMixin>().Contract != null &&
+                user.Mixin<UserBillingMixin>().Contract!.Entity.AverageWorkDay > 0 &&
+                user.State == UserState.Active)
+                .ToList();
+
+                var pkg = new PackageEntity().CreateLines(actualworklogs);
+
+                return WorkLogReminderProcessAlgorithm.CheckWorkLogs.Create(pkg).Execute(ProcessOperation.Execute).ToLite();
+            });
+            ProcessLogic.Register(WorkLogReminderProcessAlgorithm.CheckWorkLogs, new PackageExecuteAlgorithm<UserEntity>(WorkLogUserOperation.CheckWorkLogs));
+
+            WorkLogReminderGraph.Register();
+            WorkLogReminderChangeGraph.Register();
+        }
+    }
+
+    public class WorkLogReminderGraph : Graph<WorkLogReminderEntity>
+    {
+        public static void Register()
+        {
+            new ConstructFrom<UserEntity>(WorkLogReminderOperation.CreateWorkLogReminderFromUser)
+            {
+                CanConstruct = user => user.Mixin<UserBillingMixin>().Contract == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName((UserBillingMixin um) => um.Contract)) : null,
+                Construct = (user, _) => new WorkLogReminderEntity()
+                {
+                    User = user.ToLite(),
+                    StartDate = Clock.Now.ToDateOnly(),
+                    ReminderLevel = 0,
+                    MinimumContractPercantage = 0.9m,
+                }.Execute(WorkLogReminderOperation.Save)
+            }.Register();
+
+
+            new Execute(WorkLogReminderOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, _) => { },
+            }.Register();
+
+            new Execute(WorkLogReminderOperation.CheckWorkLogs)
+            {
+                Execute = (wlrc, _) =>
+                {
+                    CheckWorkLogsForWeek(wlrc);
+                },
+            }.Register();
+
+
+            new Delete(WorkLogReminderOperation.Delete)
+            {
+                Delete = (e, _) => { e.Delete(); },
+            }.Register();
+        }
+    }
+
+    public class WorkLogReminderChangeGraph : Graph<WorkLogReminderChangeEntity>
+    {
+        public static void Register()
+        {
+            new Execute(WorkLogReminderChangeOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (wlce, _) =>
+                {
+                    var config = Database.Retrieve<WorkLogReminderEntity>(wlce.Configuration.Id);
+                    using (OperationLogic.AllowSave<WorkLogReminderEntity>())
+                    {
+                        config.StartDate = wlce.NewStartDate;
+                        config.Save();
+                    }
+                    wlce.PreviousStartDate = wlce.NewStartDate;
+                    wlce.Save();
+                },
+            }.Register();
+
+            new Delete(WorkLogReminderChangeOperation.Delete)
+            {
+                Delete = (wlce, _) =>
+                {
+                    var config = Database.Retrieve<WorkLogReminderEntity>(wlce.Configuration.Id);
+                    using (OperationLogic.AllowSave<WorkLogReminderEntity>())
+                    {
+                        config.Save();
+                    }
+                    wlce.Delete();
+                },
+
+            }.Register();
+        }
+    }
+
+    static bool IsWeekend(this DayOfWeek dayOfWeek)
+    {
+        return dayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+    }
+
+    private static void CheckWorkLogsForWeek(WorkLogReminderEntity wlrc)
+    {
+        //if 0, should not further check 
+        decimal? percentage = wlrc.MinimumContractPercantage;
+        if (percentage == 0)
+        {
+            wlrc.StartDate = Clock.Now.ToDateOnly();
+            wlrc.Save();
+            return;
+        }
+
+        decimal awd = wlrc.User!.InDB(u => u.Mixin<UserBillingMixin>().Contract!.InDB(c => c.AverageWorkDay));
+
+        var maxDate = Clock.Today.AddDays(-wlrc.CheckDistance);
+        DateOnly firstMonday = wlrc.StartDate.WeekStart(DayOfWeek.Monday);
+        var workLogs = Database.Query<WorkLogEntity>()
+                .Where(wl => firstMonday <= wl.Date && wl.Date <= maxDate && wl.User.Is(wlrc.User))
+                .GroupBy(wl => wl.Date)
+                .Select(gr => KeyValuePair.Create(gr.Key, gr.Sum(a => a.Duration)))
+                .ToDictionaryEx();
+
+        List<DateDuration> incompleteWorkingWeeks = new List<DateDuration>();
+        for (DateOnly monday = firstMonday; monday <= maxDate; monday = monday.AddDays(7))
+        {
+            DateOnly endWeek = monday.AddDays(6);
+            if (maxDate < endWeek)
+                endWeek = maxDate;
+
+            var week = monday.WeekNumber();
+            var days = monday.To(endWeek.AddDays(1))
+                        .Select(d => new DateDuration { Date = d, Duration = workLogs.TryGet(d, 0), Week = week })
+                        .ToList();
+
+            if (days.Where(a => a.Date.DayOfWeek.IsWeekend()).All(a => a.Duration == 0))
+                days.RemoveAll(a => a.Date.DayOfWeek.IsWeekend());
+
+            var numDays = days.Count(a => !a.Date.DayOfWeek.IsWeekend());
+
+            var avgWorkOnDays = days.Sum(a => a.Duration) / numDays;
+            if (avgWorkOnDays < awd * percentage)
+                incompleteWorkingWeeks.AddRange(days);
+        }
+        wlrc.StartDate = incompleteWorkingWeeks.Any() ? incompleteWorkingWeeks.Min(dd => dd.Date) : maxDate/*.WeekStart(DayOfWeek.Monday)*/;
+        var oldReminderLevel = wlrc.ReminderLevel;
+        wlrc.ReminderLevel = CalculateReminderLevel(wlrc.StartDate.DaysTo(Clock.Today) - wlrc.CheckDistance);
+        wlrc.Save();
+        if (incompleteWorkingWeeks.Any() && wlrc.ReminderLevel != oldReminderLevel)
+        {
+            new WorkLogReminderEmailModelWeek(wlrc, incompleteWorkingWeeks).SendMailAsync();
+        }
+    }
+    static int CalculateReminderLevel(int daysBetween)
+    {
+        if (daysBetween <= 0)
+            return 0;
+
+        if (daysBetween <= 3)
+            return 1;
+
+        if (daysBetween <= 6)
+            return 2;
+
+        if (daysBetween <= 14)
+            return 3;
+
+        return 4 + (daysBetween - 14) / 14;
+    }
+    static EmailTemplateEntity CreateStandardMailTemplate(string manifest) => new EmailTemplateEntity
+    {
+        DisableAuthorization = true,
+        Recipients =
+        {
+            new EmailTemplateRecipientEmbedded
+            {
+                Kind = EmailRecipientKind.To,
+                Token = new QueryTokenEmbedded($"Entity.{nameof(WorkLogReminderEntity.User)}.{nameof(UserEntity.EmailOwnerData)}"),
+
+            }
+        },
+        MessageFormat = EmailMessageFormat.HtmlComplex,
+        Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+        {
+            Subject = $"Missing WorkLogs (@[Entity.ReminderLevel] reminder)",
+            Text = Encoding.UTF8.GetString(typeof(WorkLogReminderLogic).Assembly.GetManifestResourceStream(manifest)!.ReadAllBytes()),
+        }).ToMList()
+    };
+}
+public class DateDuration
+{
+    public decimal Duration { get; set; }
+    public DateOnly Date { get; set; }
+    public int Week { get; set; }
+
+    public override string ToString() => $"{Date.ToIsoString()} => {Duration:0.00}";
+}
+public class WorkLogReminderEmailModelWeek : EmailModel<WorkLogReminderEntity>
+{
+    public List<DateDuration> MissingTime { get; set; }
+    public decimal Percent { get; set; }
+    public WorkLogReminderEmailModelWeek(WorkLogReminderEntity entity, List<DateDuration> missingTime) : base(entity)
+    {
+        MissingTime = missingTime;
+        Percent = (decimal)(entity.MinimumContractPercantage! * 100);
+    }
+}
