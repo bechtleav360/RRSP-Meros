@@ -1,0 +1,131 @@
+using Meros.Project;
+using Signum.Authorization.Rules;
+
+namespace Meros.Tasks;
+
+public static class LabelLogic
+{
+    [AutoExpressionField]
+    public static IQueryable<LabelEntity> Labels(this ProjectEntity e) => As.Expression(() => Database.Query<LabelEntity>().Where(t => t.Project.Is(e)));
+
+    [AutoExpressionField]
+    public static IQueryable<TaskEntity> Tasks(this LabelEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Labels.Contains(e)));
+
+    public static ResetLazy<HashSet<LabelTypeEntity>> LabelTypesCache = null!;
+    public static ResetLazy<Dictionary<Lite<LabelEntity>, LabelEntity>> LabelCache = null!;
+
+    public static void Start(SchemaBuilder sb)
+    {
+        if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
+        {
+            sb.Include<LabelTypeEntity>()
+              .WithSave(LabelTypeOperation.Save)
+              .WithDelete(LabelTypeOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+              });
+
+
+            LabelTypesCache = sb.GlobalLazy(() => Database.Query<LabelTypeEntity>().ToHashSet(), new InvalidateWith(typeof(LabelTypeEntity)));
+
+            sb.Include<LabelEntity>()
+              .WithUniqueIndex(l => new { l.Name, l.Project, l.Type }, l => l.State == LabelState.Active)
+              .WithUniqueIndex(l => new { l.Project,l.JiraLegacyId}, l => l.JiraLegacyId != null)
+              .WithExpressionFrom((ProjectEntity p) => p.Labels())
+              .WithExpressionTo(l => l.Tasks())
+              .WithQuery(() => t => new
+              {
+                  Entity = t,
+                  t.Id,
+                  t.Name,
+                  t.Project,
+                  t.Type,
+                  t.State,
+              });
+
+            LabelCache = sb.GlobalLazy(() => Database.Query<LabelEntity>().ToDictionary(a => a.ToLite()), new InvalidateWith(typeof(LabelEntity)));
+
+            LabelGraph.Register();
+
+            Lite.RegisterLiteModelConstructor((LabelEntity l) => new LabelLiteModel
+            {
+                Name = l.Name,
+                Color = l.Color,
+                Type = l.Type,
+            });
+
+            sb.Include<TeamMemberEntity>()
+              .WithSave(TeamMemberOperation.Save)
+              .WithDelete(TeamMemberOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Team,
+                  e.User
+              });
+        }
+    }
+
+    public static LabelEntity RetrieveFromCache(this Lite<LabelEntity> lite)
+    {
+        return LabelCache.Value.GetOrThrow(lite);
+    }
+}
+
+public class LabelGraph : Graph<LabelEntity, LabelState>
+{
+    public static void Register()
+    {
+        GetState = f => f.State;
+
+        new Graph<LabelEntity>.Execute(LabelOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (l, _) => { },
+        }.Register();
+
+        new Execute(LabelOperation.Discard)
+        {
+            FromStates = { LabelState.Active },
+            ToStates = { LabelState.Discarded },
+            Execute = (l, _) => { l.State = LabelState.Discarded; },
+        }.Register();
+
+        new Execute(LabelOperation.Reactivate)
+        {
+            FromStates = { LabelState.Discarded },
+            ToStates = { LabelState.Active },
+            Execute = (l, _) => { l.State = LabelState.Active; },
+        }.Register();
+
+        new Graph<LabelEntity>.Delete(LabelOperation.Delete)
+        {
+            Delete = (l, _) => l.Delete(),
+        }.Register();
+
+        new Graph<LabelEntity>.Delete(LabelOperation.DeleteWithAlternative)
+        {
+            Delete = (lab, args) =>
+            {
+                var alternative = args.GetArg<Lite<LabelEntity>>();
+                if (!alternative.InDB(a => a.Project).Is(lab.Project))
+                    throw new InvalidOperationException("Different project");
+
+
+                Database.MListQuery((TaskEntity e) => e.Labels)
+                .Where(mle => mle.Parent.Labels.Contains(lab) && mle.Element.Is(alternative))
+                .UnsafeDeleteMList();
+
+
+                Administrator.MoveAllForeignKeys(lab.ToLite(), alternative);
+
+                lab.Delete();
+            },
+        }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+    }
+}
