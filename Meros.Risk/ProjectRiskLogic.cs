@@ -6,6 +6,10 @@ namespace Agile360.ProMT;
 public static class ProjectRiskLogic
 {
     [AutoExpressionField]
+    public static ProjectRiskEntity? ProtocolPointRisk(this ProtocolPointEntity e) => As.Expression(() =>
+        Database.Query<ProjectRiskEntity>().FirstOrDefault(p => p.ProtocolPoint.Is(e)));
+
+    [AutoExpressionField]
     public static decimal? ImpactValue(this ProjectRiskEntity e) => As.Expression(() =>
         e.Project.InDB(p => (decimal?)p.RiskManagement!.ProjectOverallValue) * e.Impact);
 
@@ -187,6 +191,9 @@ public static class ProjectRiskLogic
             QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveRisks(), ProjectRiskMessage.ActiveRisks);
             QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveChances(), ProjectRiskMessage.ActiveChances);
             QueryLogic.Expressions.Register((ProjectEntity e) => e.RisksAndChances(), ProjectRiskMessage.RisksAndChances);
+
+            QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
+
 
             UnitAttribute.UnitTranslations.Add("PD", () => ProjectRiskMessage.PD.NiceToString());
 
