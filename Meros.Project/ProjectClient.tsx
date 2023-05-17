@@ -172,22 +172,6 @@ export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined)
   });
 }
 
-// ask Olmo ? onlyUnEncrypted
-/*
-export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined, onlyUnEncrypted?: boolean) {
-  if (!sourceProject)
-    return Promise.resolve();
-
-  return Finder.find<ProjectEntity>({
-    queryName: ProjectEntity,
-    filterOptions: [
-      { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true },
-      !onlyUnEncrypted ? undefined : { token: ProjectEntity.token(a => a.entity.encryptMeetingProtocols), operation: 'DistinctTo', value: true, frozen: true }
-    ]
-  });
-}
-*/
-
 export module API {
   export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
     return ajaxPost({ url: `/api/notificationConfig` }, target);

@@ -1,0 +1,44 @@
+//////////////////////////////////
+//Auto-generated. Do NOT modify!//
+//////////////////////////////////
+
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
+import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
+import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
+import * as Project from '../Meros.Project'
+
+
+export const CustomerEntity = new Type<CustomerEntity>("Customer");
+export interface CustomerEntity extends Entities.Entity {
+  Type: "Customer";
+  internalName: string;
+  nameForBilling: string | null;
+  fromSystemHouse: string | null;
+  groups: Entities.MList<CustomerGroupEntity>;
+}
+
+export const CustomerGroupEntity = new Type<CustomerGroupEntity>("CustomerGroup");
+export interface CustomerGroupEntity extends Entities.Entity {
+  Type: "CustomerGroup";
+  name: string;
+  isDummy: boolean;
+}
+
+export module CustomerGroupOperation {
+  export const Save : Operations.ExecuteSymbol<CustomerGroupEntity> = registerSymbol("Operation", "CustomerGroupOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CustomerGroupEntity> = registerSymbol("Operation", "CustomerGroupOperation.Delete");
+}
+
+export module CustomerOperation {
+  export const Save : Operations.ExecuteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.Delete");
+  export const DeleteWithAlternative : Operations.DeleteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.DeleteWithAlternative");
+}
+
+export const CustomerProjectEntity = new Type<CustomerProjectEntity>("CustomerProject");
+export interface CustomerProjectEntity extends Entities.Entity {
+  Type: "CustomerProject";
+  customer: Entities.Lite<CustomerEntity>;
+  project: Entities.Lite<Project.ProjectEntity>;
+}
+
