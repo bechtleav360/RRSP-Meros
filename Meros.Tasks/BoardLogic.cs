@@ -21,8 +21,8 @@ public static class BoardLogic
         Project = board.Project,
         Name = board.Name,
         Columns = board.MListElements(b => b.Columns).OrderBy(mle => mle.RowOrder).Select(c => c.Element.Entity.ToColumnInfo()).ToList(),
-        ComplexTaskCreate = board.Project.Entity.Mixin<ProjectWorkingMixin>().ComplexTaskCreate,
-        HidePriority = board.Project.Entity.Mixin<ProjectWorkingMixin>().HidePriority,
+        ComplexTaskCreate = board.Project.Entity.Mixin<ProjectTaskMixin>().ComplexTaskCreate,
+        HidePriority = board.Project.Entity.Mixin<ProjectTaskMixin>().HidePriority,
     });
 
 

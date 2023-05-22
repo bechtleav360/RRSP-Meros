@@ -55,8 +55,8 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     DueDate == null ? (DueDateState?)null :
     Column == null || Column.ArchiveTasksOlderThan != null ? (DueDateState?)null :
     (DueDate.Value - Clock.Now).TotalHours < 0 ? Tasks.DueDateState.Overdue :
-    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.Mixin<ProjectWorkingMixin>().DueDateDanger ? Tasks.DueDateState.Danger :
-    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.Mixin<ProjectWorkingMixin>().DueDateWarning ? Tasks.DueDateState.Warning :
+    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.Mixin<ProjectTaskMixin>().DueDateDanger ? Tasks.DueDateState.Danger :
+    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.Mixin<ProjectTaskMixin>().DueDateWarning ? Tasks.DueDateState.Warning :
     Tasks.DueDateState.OnTime);
 
     public TaskPriority? Priority { get; set; }

@@ -16,25 +16,10 @@ import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.S
 
 export interface IDynamicTaskScript {}
 
-export const AccessTokenEntity = new Type<AccessTokenEntity>("AccessToken");
-export interface AccessTokenEntity extends Entities.Entity {
-  Type: "AccessToken";
-  accessTokenType: AccessTokenType;
-  project: Entities.Lite<Project.ProjectEntity> | null;
-  personalAccessToken: string;
-  email: string | null;
+export module AccessTokenTask {
+  export const TFS : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.TFS");
+  export const JIRA : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.JIRA");
 }
-
-export module AccessTokenOperation {
-  export const Save : Operations.ExecuteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Save");
-  export const Delete : Operations.DeleteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Delete");
-}
-
-export const AccessTokenType = new EnumType<AccessTokenType>("AccessTokenType");
-export type AccessTokenType =
-  "TFS" |
-  "JIRA" |
-  "Confluence";
 
 export module Agile360Message {
   export const WelcomeToAgile360 = new MessageKey("Agile360Message", "WelcomeToAgile360");
@@ -291,9 +276,9 @@ export type ProjectSynchronizationType =
   "TFS" |
   "JIRA";
 
-export const ProjectWorkingMixin = new Type<ProjectWorkingMixin>("ProjectWorkingMixin");
-export interface ProjectWorkingMixin extends Entities.MixinEntity {
-  Type: "ProjectWorkingMixin";
+export const ProjectTaskMixin = new Type<ProjectTaskMixin>("ProjectTaskMixin");
+export interface ProjectTaskMixin extends Entities.MixinEntity {
+  Type: "ProjectTaskMixin";
   projectPrefix: string;
   tfsLegacyId: string /*Guid*/ | null;
   syncIntegration: SyncIntegrationEmbedded | null;

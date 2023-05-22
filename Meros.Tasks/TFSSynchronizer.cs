@@ -26,18 +26,18 @@ public partial class TFSSynchronizer
     {
         this.project = proj.Retrieve();
 
-        if (project.Mixin<ProjectWorkingMixin>().SyncIntegration == null)
-            throw new ApplicationException($"Project {project} has not {ModifiableEntity.NicePropertyName(() => project.Mixin<ProjectWorkingMixin>().SyncIntegration)} set");
+        if (project.Mixin<ProjectTaskMixin>().SyncIntegration == null)
+            throw new ApplicationException($"Project {project} has not {ModifiableEntity.NicePropertyName(() => project.Mixin<ProjectTaskMixin>().SyncIntegration)} set");
 
         //OAuth not allowed onPremise https://docs.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops
-        var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType  == AccessTokenType.TFS).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
+        var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType.Is(AccessTokenTask.TFS)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
 
         if (pat == null)
             throw new ApplicationException($"No {typeof(AccessTokenEntity).NiceName()} found for user {UserEntity.Current} compatible with project {project}");
 
         AuthenticationHeaderValue authenticationHeader;
         VssCredentials creds = new VssBasicCredential(string.Empty, pat.PersonalAccessToken);
-        VssConnection connection = new VssConnection(new Uri(project.Mixin<ProjectWorkingMixin>().SyncIntegration!.Url), creds);
+        VssConnection connection = new VssConnection(new Uri(project.Mixin<ProjectTaskMixin>().SyncIntegration!.Url), creds);
         authenticationHeader = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.ASCII.GetBytes(string.Format("{0}:{1}", "", pat.PersonalAccessToken))));
         this.connection = connection;
         

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import * as Navigator from '@framework/Navigator'
 import { useLocation, useParams } from 'react-router-dom'
-import { BoardEntity, BoardMessage, ProjectWorkingMixin, TaskEntity, TaskState } from '../Meros.Tasks'
+import { BoardEntity, BoardMessage, ProjectTaskMixin, TaskEntity, TaskState } from '../Meros.Tasks'
 import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
 import { SearchValue, EntityLink, FindOptions } from '@framework/Search'
 import { useAPIWithReload } from '@framework/Hooks'
@@ -113,7 +113,7 @@ export default function BoardPage() {
               });
             }} />
         </div>
-        {proj && getMixin(proj, ProjectWorkingMixin).labelTypes.map(lt =>
+        {proj && getMixin(proj, ProjectTaskMixin).labelTypes.map(lt =>
           <div className={lt.element.kind == "Iteration" ? "col-sm-4" : "col-sm-2"} key={lt.element.id}>
             <LabelCombo ctx={ctx.subCtx(t => t.labels)} project={boardInfo!.project} labelType={lt.element} onChange={() => setFilterChanges(a => a + 1)} />
           </div>)}

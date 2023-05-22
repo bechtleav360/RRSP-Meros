@@ -236,7 +236,7 @@ public static class TaskLogic
     {
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectWorkingMixin));
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectTaskMixin));
 
             getConfig = getTaskConfig;
 
@@ -260,11 +260,11 @@ public static class TaskLogic
               });
 
             ProjectLogic.OnSave += proj => {
-                if (proj.InDB(a => a.Mixin<ProjectWorkingMixin>().ProjectPrefix) != proj.Mixin<ProjectWorkingMixin>().ProjectPrefix)
+                if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().ProjectPrefix) != proj.Mixin<ProjectTaskMixin>().ProjectPrefix)
                 {
                     proj.Tasks()
                     .UnsafeUpdate()
-                    .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectWorkingMixin>().ProjectPrefix)
+                    .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectTaskMixin>().ProjectPrefix)
                     .Execute();
                 }
             };
@@ -560,7 +560,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             {
                 if (t.IsNew)
                 {
-                    t.ProjectPrefix = t.Project.InDB(a => a.Mixin<ProjectWorkingMixin>().ProjectPrefix);
+                    t.ProjectPrefix = t.Project.InDB(a => a.Mixin<ProjectTaskMixin>().ProjectPrefix);
                     t.CreatedBy = UserEntity.Current;
                     if (t.Column != null)
                         t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
@@ -972,7 +972,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
     {
         using (AuthLogic.Disable())
         {
-            if (t.Project.InDB(a => a.Mixin<ProjectWorkingMixin>().TrackTaskAssignedLogs))
+            if (t.Project.InDB(a => a.Mixin<ProjectTaskMixin>().TrackTaskAssignedLogs))
             {
                 var active = Database.Query<TaskAssignedLogEntity>()
                     .Where(a => a.Task.Is(t.ToLite()) && a.EndDate == null)

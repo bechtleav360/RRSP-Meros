@@ -20,11 +20,11 @@ public partial class JIRASynchronizer
     {
         this.project = proj.Retrieve();
 
-        this.baseURL = project.Mixin<ProjectWorkingMixin>().SyncIntegration!.Url;
+        this.baseURL = project.Mixin<ProjectTaskMixin>().SyncIntegration!.Url;
 
         this.currentSyncState = new SyncState();
 
-        var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType == AccessTokenType.JIRA).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
+        var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType.Is(AccessTokenTask.JIRA)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
 
         if (pat == null)
             throw new ApplicationException($"No {typeof(AccessTokenEntity).NiceName()} found for user {UserEntity.Current} compatible with project {project}");
@@ -49,7 +49,7 @@ public partial class JIRASynchronizer
         try
         {
             List<JiraProject> projectList = GetJson<List<JiraProject>>(baseURL + "/rest/api/2/project").Result;
-            this.JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<ProjectWorkingMixin>().SyncIntegration!.ProjectName);
+            this.JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName);
 
             var result = 0;
             result += SyncMembers();

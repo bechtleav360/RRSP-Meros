@@ -2,7 +2,7 @@ import * as React from 'react'
 import {
   TaskEntity, ColumnEntity, TaskMessage, TaskOperation, CommentEntity, CommentOperation, AttachmentEntity,
   AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
-  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectWorkingMixin
+  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectTaskMixin
 } from '../Meros.Tasks'
 import { TypeContext, ValueLine, EntityLine, FormGroup, EntityBaseController, StyleContext } from '@framework/Lines'
 import { SearchValue, SearchValueLine, EntityLink, FindOptions, SearchValueController, FilterOption, FilterOperation } from '@framework/Search'
@@ -43,11 +43,9 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
     document.dispatchEvent(new Event("refresh-notify-config"));
   }
 
-  const hidePriority = Finder.useInDB(p.ctx.value.project, ProjectEntity.token(a => a.entity).mixin(ProjectWorkingMixin).append(p => p.hidePriority), [], { avoidReset: true });
+  const hidePriority = Finder.useInDB(p.ctx.value.project, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.hidePriority), [], { avoidReset: true });
 
   const dueDateState = Finder.useInDB(p.ctx.value.dueDate == null ? null : p.ctx.value, TaskEntity.token(a => a.entity).expression<DueDateState>("DueDateState"), [p.ctx.value.ticks], { avoidReset: true });
-
-  const [refreshCount, setRefreshCount] = React.useState<number>(0);
 
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Active" ? undefined : true });
 
@@ -94,7 +92,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
     <div>
       <div className="row">
         <div className="col-sm-8">
-          <LabelsRow ctx={ctx4} onLabelsChanged={() => setRefreshCount(a => a + 1)} />
+          <LabelsRow ctx={ctx4} onLabelsChanged={() => ctx.frame?.onReload()} />
           <ValueLine ctx={ctx4.subCtx(t => t.title)} formGroupStyle="Basic" />
           {TaskEntity.tryPropertyRoute(t => t.description) && <>
             <label className={ctx4.labelClass}>{TaskEntity.nicePropertyName(t => t.description)}</label>
@@ -191,8 +189,7 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
   const forceUpdate = useForceUpdate();
   var ctx4 = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var proj = Navigator.useFetchInState(p.ctx.value.project);
-  const [refreshCount, setRefreshCount] = React.useState<number>(0);
-  var labelTypes = proj ? getMixin(proj, ProjectWorkingMixin).labelTypes : null;
+  var labelTypes = proj ? getMixin(proj, ProjectTaskMixin).labelTypes : null;
   return (
     <div className="row" style={{ minHeight: "58px" }}>
       {proj == null && <div className="col-sm-12"><small>{JavascriptMessage.loading.niceToString()}</small></div>}
@@ -211,7 +208,7 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
 
 export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }) {
 
-  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.project.entity).mixin(ProjectWorkingMixin).append(p => p.trackTaskAssignedLogs));
+  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.trackTaskAssignedLogs));
   return trackTaskAssignedLogs ? (<SearchValueLine ctx={p.ctx}
     findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value }]}}
     deps={[p.ctx.frame?.refreshCount]}

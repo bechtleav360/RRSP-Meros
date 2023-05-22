@@ -35,8 +35,8 @@ public partial class JIRASynchronizer
 
                 var column = state != TaskState.Active ? null :
                 ji.Fields!.Status == null ? GetEternity() :
-                !this.IsBusiness ? currentColumns.GetOrThrow(this.project.Mixin<ProjectWorkingMixin>().ProjectPrefix + ji.Fields!.Status!.Id) :
-                currentColumns.GetOrCreate(this.project.Mixin<ProjectWorkingMixin>().ProjectPrefix + ji.Fields!.Status!.Id, key =>
+                !this.IsBusiness ? currentColumns.GetOrThrow(this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + ji.Fields!.Status!.Id) :
+                currentColumns.GetOrCreate(this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + ji.Fields!.Status!.Id, key =>
                 {
                     using (OperationLogic.AllowSave<ColumnEntity>())
                     using (OperationLogic.AllowSave<BoardEntity>())
@@ -194,7 +194,7 @@ public partial class JIRASynchronizer
                           ArchivedOn = info.ArchivedOn?.ToUniversalTime(),
                           Title = info.Title!.Trim(),
                           Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.Mixin<ProjectWorkingMixin>().ProjectPrefix,
+                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().ProjectPrefix,
                           TaskNumber = info.TaskNumber,
                           CreationDate = info.CreationDate?.ToUniversalTime() ?? Clock.Now,
                           CreatedBy = info.CreatedBy ?? UserEntity.Current,
@@ -388,7 +388,7 @@ public partial class JIRASynchronizer
 
         while (totalIssues >= readIssues)
         {
-            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<ProjectWorkingMixin>().SyncIntegration!.ProjectName
+            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName
                 + "' and updated >= " + minDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) 
                 + " and updated <= " + maxDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
 
@@ -483,7 +483,7 @@ public partial class JIRASynchronizer
         if (eternity == null)
         {
             using (OperationLogic.AllowSave<ColumnEntity>())
-                eternity = new ColumnEntity { Name = "Eternity", Project = project.ToLite(), JiraLegacyId = project.Mixin<ProjectWorkingMixin>().ProjectPrefix + "Eternity" }.Save();
+                eternity = new ColumnEntity { Name = "Eternity", Project = project.ToLite(), JiraLegacyId = project.Mixin<ProjectTaskMixin>().ProjectPrefix + "Eternity" }.Save();
         }
 
         return eternity;

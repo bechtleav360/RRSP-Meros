@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { LabelEntity, LabelMessage, ProjectWorkingMixin, TaskEntity } from '../Meros.Tasks'
+import { LabelEntity, LabelMessage, ProjectTaskMixin, TaskEntity } from '../Meros.Tasks'
 import { TypeContext, ValueLine, EntityLine, EntityCombo } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
@@ -14,7 +14,7 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var isIteration = ctx.value.type?.kind == "Iteration";
-  var projectLabelTypes = useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectWorkingMixin).append(p => p.labelTypes).element(), [ctx.value.project]);
+  var projectLabelTypes = useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectTaskMixin).append(p => p.labelTypes).element(), [ctx.value.project]);
   
   return (
     <div>

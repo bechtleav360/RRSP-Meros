@@ -24,7 +24,7 @@ public partial class TFSSynchronizer
         {
             Query = "SELECT [State], [Title], [Tags] " +
                     "FROM WorkItems " +
-                    "WHERE [System.TeamProject] = '" + project.Mixin<ProjectWorkingMixin>().SyncIntegration!.ProjectName + "' " +
+                    "WHERE [System.TeamProject] = '" + project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName + "' " +
                     $"AND [System.ChangedDate] >= '{minDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
                     $"AND [System.ChangedDate] <= '{maxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
             "ORDER BY [State] Asc, [Changed Date] Desc"
@@ -290,8 +290,8 @@ public partial class TFSSynchronizer
                 var inOtherProjects = newTasks.Chunk(200)
                     .SelectMany(ch => Database.Query<TaskEntity>()
                         .Where(t => 
-                        t.Project.Entity.Mixin<ProjectWorkingMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS && 
-                        t.Project.Entity.Mixin<ProjectWorkingMixin>().SyncIntegration!.Url == this.project.Mixin<ProjectWorkingMixin>().SyncIntegration!.Url && 
+                        t.Project.Entity.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS && 
+                        t.Project.Entity.Mixin<ProjectTaskMixin>().SyncIntegration!.Url == this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.Url && 
                         ch.Contains(t.TaskNumber))
                         .Select(t => new { Task = t, Comments = t.Comments().ToList(), Attachments = t.Attachments().ToList() })
                         .ToList()
@@ -314,7 +314,7 @@ public partial class TFSSynchronizer
                           ArchivedOn = pn.ArchivedOn,
                           Title = pn.Title,
                           Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.Mixin<ProjectWorkingMixin>().ProjectPrefix,
+                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().ProjectPrefix,
                           TaskNumber = pn.TaskNumber,
                           CreationDate = pn.CreationDate,
                           CreatedBy = pn.CreatedBy,

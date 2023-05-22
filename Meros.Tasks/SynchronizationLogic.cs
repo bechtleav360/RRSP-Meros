@@ -68,17 +68,8 @@ public static class SynchronizationLogic
                   e.NumChanges,
               });
 
-            sb.Include<AccessTokenEntity>()
-              .WithSave(AccessTokenOperation.Save)
-              .WithDelete(AccessTokenOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.AccessTokenType,
-                  e.Project,
-                  e.PersonalAccessToken
-              });
+            AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.TFS);
+            AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.JIRA);
 
             sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
             {
@@ -91,7 +82,7 @@ public static class SynchronizationLogic
 
             new Graph<SynchronizationEntity>.ConstructFrom<ProjectEntity>(ProjectWorkingOperation.Sync)
             {
-                CanConstruct = pro => pro.Mixin<ProjectWorkingMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<ProjectWorkingMixin>().SyncIntegration)) : null,
+                CanConstruct = pro => pro.Mixin<ProjectTaskMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<ProjectTaskMixin>().SyncIntegration)) : null,
 
                 Construct = (pro, args) =>
                 {
@@ -110,12 +101,12 @@ public static class SynchronizationLogic
                             Project = pro.ToLite()
                         };
 
-                        if (pro.Mixin<ProjectWorkingMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                        if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
                         {
                             TFSSynchronizer importer = new TFSSynchronizer(pro.ToLite());
                             sync.NumChanges = importer.SyncTFS(minDate, sync.MaxDate);
                         }
-                        else if (pro.Mixin<ProjectWorkingMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.JIRA)
+                        else if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.JIRA)
                         {
                             JIRASynchronizer importer = new JIRASynchronizer(pro.ToLite());
                             sync.NumChanges = importer.SyncJIRA(minDate, sync.MaxDate);
@@ -130,7 +121,7 @@ public static class SynchronizationLogic
             SimpleTaskLogic.Register(DevelopmentTask.SyncProjects, stc =>
             {
                 var toUpdate = (from t in Database.Query<ProjectEntity>()
-                                where t.State == ProjectState.Active && t.Mixin<ProjectWorkingMixin>().SyncIntegration != null
+                                where t.State == ProjectState.Active && t.Mixin<ProjectTaskMixin>().SyncIntegration != null
                                 select t);
 
                 if (toUpdate.IsEmpty())

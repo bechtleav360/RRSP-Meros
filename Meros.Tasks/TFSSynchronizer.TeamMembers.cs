@@ -9,8 +9,6 @@ namespace Meros.Tasks;
 
 public partial class TFSSynchronizer
 {
-    public static Func<ProjectMemberEntity, bool> memberIsUsed = m => false;
-
     private int SyncMembers()
     {
         string baseUri;
@@ -56,7 +54,7 @@ public partial class TFSSynchronizer
 
             toDelete.ForEach(a =>
             {
-                if (memberIsUsed(a))
+                if (ProjectLogic.memberIsUsed(a))
                 {
                     a.Deleted = true;
                     a.Save();

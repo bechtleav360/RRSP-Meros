@@ -13,10 +13,10 @@ import {
   TaskRelationshipType, LabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
   LabelOperation, TaskState, CommentEntity, SynchronizationEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
   CommentAlert, LabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
-  LabelLiteModel, AccessTokenEntity, ProjectWorkingMixin, AccessTokenType, ProjectWorkingOperation, 
+  LabelLiteModel, ProjectTaskMixin, ProjectWorkingOperation, 
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
-import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString } from '@framework/Signum.Entities';
+import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin } from '@framework/Signum.Entities';
 import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as QuickLinks from '@framework/QuickLinks';
@@ -34,14 +34,16 @@ import { TaskHtmlViewer } from './Templates/TaskHtmlEditor';
 import * as Widgets from '@framework/Frames/Widgets';
 import WorkingNotificationConfigWidget from './Templates/WorkingNotificationConfigWidget';
 import { findIconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { green, red, violet, yellow } from '../Meros.Project/ProjectClient'
-import { ProjectEntity } from '../Meros.Project/Meros.Project';
+import { OutlookEvent, green, red, violet, yellow } from '../Meros.Project/ProjectClient'
+import { AccessTokenEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { ProgressModal } from './Templates/ProgressModal';
-
+import * as Project from '../Meros.Project/Templates/Project'
 
 export const defaultGray = "rgb(248, 249, 250)";
 
 export function start(options: { routes: RouteObject[] }) {
+
+  Project.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, ProjectTaskMixin).syncIntegration != null;
 
   options.routes.push({ path: "/board/:boardId/:boardName?", element: <ImportComponent onImport={() => import("./Board/BoardPage")} /> });
   Navigator.addSettings(new EntitySettings(BoardEntity, b => import('./Templates/Board')));
@@ -78,7 +80,6 @@ export function start(options: { routes: RouteObject[] }) {
       return lite.EntityType;
     }
   }));
-  Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
   Navigator.addSettings(new EntitySettings(SyncIntegrationEmbedded, t => import('./Templates/SyncIntegration')));
 
   Navigator.addSettings(new EntitySettings(SynchronizationEntity, t => import('./Templates/Synchronization')));
@@ -92,7 +93,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   QuickLinks.registerQuickLink(BoardEntity, ctx => new QuickLinks.QuickLinkLink("Viewboard", () => "View Board", getBoardUrl(ctx.lite), { icon: "border-all", group: null, iconColor: "violet", color: "info" }));
   QuickLinks.registerQuickLink(TaskEntity, ctx => {
-    return Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectWorkingMixin).append(p => p.syncIntegration))
+    return Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration))
       .then(si => {
         if (si != null && si.synchronizationType == "TFS") {
           return new QuickLinks.QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem",
@@ -149,7 +150,7 @@ export function start(options: { routes: RouteObject[] }) {
       prefix: 'fab',
       iconName: a == 'Confluence' ? "confluence" : a == 'JIRA' ? 'jira' : a == 'TFS' ? 'cloud' : 'question'
     });
-    return (<span > <SyncTypeIcon syncType={a} />&nbsp; {AccessTokenType.niceToString(a)} </span>);
+    return (<span > <SyncTypeIcon syncType={a} />&nbsp; {a} </span>);
   }, false));
 
 
@@ -512,6 +513,43 @@ export function start(options: { routes: RouteObject[] }) {
   function findColumn(project: Lite<ProjectEntity>) {
     return Finder.find({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.project), value: project }] });
   }
+
+  taskCardElements.clear();
+  taskCardElements.push(
+    ti =>
+      ti.hasDescription &&
+      <li title={TaskEntity.nicePropertyName(t => t.description)}>
+        <FontAwesomeIcon icon="align-left" />
+      </li>
+    ,
+    ti =>
+      ti.comments > 0 &&
+      <li title={CommentEntity.nicePluralName()} >
+        <FontAwesomeIcon icon="comments" /> <span>&nbsp;{ti.comments}</span>
+      </li >
+    ,
+
+    ti =>
+      ti.attachments > 0 &&
+      <li title={AttachmentEntity.nicePluralName()} >
+        <FontAwesomeIcon icon="paperclip" /> <span>&nbsp;{ti.attachments}</span>
+      </li >
+    ,
+    ti =>
+      Boolean(ti.dueDate) &&
+      <li className={dueDateStateClass(ti.dueDateState)}
+        title={TaskEntity.nicePropertyName(t => t.dueDate) + " " + DateTime.fromISO(ti.dueDate!).toFormat("DDD") + (ti.dueDateState ? (" (" + DueDateState.niceToString(ti.dueDateState) + ")") : "")} >
+        <FontAwesomeIcon icon="clock" /> <span>&nbsp;{DateTime.fromISO(ti.dueDate!).toRelativeCalendar()}</span>
+      </li >
+    ,
+    ti =>
+      ti.subTasks.length > 0 &&
+      <li className={"text-warning"} title={TaskMessage.ChildTasks.niceToString()} >
+        <FontAwesomeIcon icon="clipboard-check" /> <span>
+          {ti.subTasks.filter(a => a.state == "ArchivedDone" || a.inDoneColumn).length} / {ti.subTasks.filter(a => a.state == "Active" || a.state == "ArchivedDone").length}
+        </span>
+      </li >
+  );
 }
 
 export function getTaskAutocompleteConfig(fo: FindOptions | null | undefined, minLength?: number): FindOptionsAutocompleteConfig {
@@ -568,42 +606,7 @@ export function dueDateStateClass(dds: DueDateState | null | undefined): string 
   return undefined;
 }
 
-export const taskCardElements: ((ti: TaskInfo) => React.ReactElement | null | false | undefined)[] = [
-    ti =>
-        ti.hasDescription &&
-        <li title={TaskEntity.nicePropertyName(t => t.description)}>
-            <FontAwesomeIcon icon="align-left" />
-        </li>
-    ,
-    ti =>
-        ti.comments > 0 &&
-        <li title={CommentEntity.nicePluralName()} >
-            <FontAwesomeIcon icon="comments" /> <span>&nbsp;{ti.comments}</span>
-        </li >
-    ,
-
-    ti =>
-        ti.attachments > 0 &&
-        <li title={AttachmentEntity.nicePluralName()} >
-            <FontAwesomeIcon icon="paperclip" /> <span>&nbsp;{ti.attachments}</span>
-        </li >
-    ,
-    ti =>
-        Boolean(ti.dueDate) &&
-        <li className={dueDateStateClass(ti.dueDateState)}
-            title={TaskEntity.nicePropertyName(t => t.dueDate) + " " + DateTime.fromISO(ti.dueDate!).toFormat("DDD") + (ti.dueDateState ? (" (" + DueDateState.niceToString(ti.dueDateState) + ")") : "")} >
-            <FontAwesomeIcon icon="clock" /> <span>&nbsp;{DateTime.fromISO(ti.dueDate!).toRelativeCalendar()}</span>
-        </li >
-    ,
-    ti =>
-        ti.subTasks.length > 0 &&
-        <li className={"text-warning"} title={TaskMessage.ChildTasks.niceToString()} >
-            <FontAwesomeIcon icon="clipboard-check" /> <span>
-                {ti.subTasks.filter(a => a.state == "ArchivedDone" || a.inDoneColumn).length} / {ti.subTasks.filter(a => a.state == "Active" || a.state == "ArchivedDone").length}
-            </span>
-        </li >
-
-];
+export const taskCardElements: ((ti: TaskInfo) => React.ReactElement | null | false | undefined)[] = [];
 
 function hashCode(s: string): number {
   var h = 0;
@@ -800,32 +803,9 @@ export module MS_API {
   export function getEvents(request: EventsRequest, signal: AbortSignal): Promise<OutlookEvent[]> {
     return ajaxPost({ url: `/api/events`, signal }, request);
   }
-
-  export function getRangeEvents(request: RangeEventsRequest, signal: AbortSignal): Promise<OutlookEvent[]> {
-    return ajaxPost({ url: `/api/rangeEvents`, signal }, request);
-  }
-}
-
-export interface OutlookEvent {
-  id: string;
-  seriesMasterId: string | null;
-  iCalUId: string | null;
-  subject: string;
-  start: string;
-  end: string;
-  isFullDay: boolean;
-  webLink: string;
-  isCancelled: boolean | null;
-  attendees: { emailAddress: string, name: string }[];
 }
 
 export interface EventsRequest {
   authToken: string;
   date: string;
-}
-
-export interface RangeEventsRequest {
-  authToken: string;
-  start: string;
-  end: string;
 }

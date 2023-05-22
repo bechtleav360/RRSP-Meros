@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace Meros.Tasks;
 
 
-public class ProjectWorkingMixin : MixinEntity
+public class ProjectTaskMixin : MixinEntity
 {
-    ProjectWorkingMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    ProjectTaskMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

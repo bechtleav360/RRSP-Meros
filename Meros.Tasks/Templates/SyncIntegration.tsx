@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
-import { AccessTokenEntity, ProjectWorkingOperation, SynchronizationEntity, SyncIntegrationEmbedded } from '../Meros.Tasks'
+import { ProjectWorkingOperation, SynchronizationEntity, SyncIntegrationEmbedded } from '../Meros.Tasks'
 import { TypeContext, ValueLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import * as Finder from '@framework/Finder'
@@ -9,7 +9,7 @@ import { OperationButton } from '@framework/Operations/EntityOperations';
 import * as Navigator from '@framework/Navigator';
 import { EntityOperationContext, notifySuccess } from '@framework/Operations';
 import { classes } from '@framework/Globals'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { AccessTokenEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 
 export default function SyncIntegration(p: { ctx: TypeContext<SyncIntegrationEmbedded>, refreshCount: number, onRefresh: () => void; onForceUpdate : ()=> void }) {
 
