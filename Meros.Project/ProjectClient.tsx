@@ -27,9 +27,11 @@ import { Color } from '@framework/Basics/Color';
 import * as Widgets from '@framework/Frames/Widgets';
 import { findIconDefinition } from '@fortawesome/fontawesome-svg-core';
 import ValueLineModal from '@framework/ValueLineModal';
-import { ExternalProjectMemberEntity, ExternalProjectMemberOperation, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectState } from './Meros.Project';
+import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPositionEntity, ProjectState } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
+import { EntitySettings } from '@framework/Navigator';
+import { CustomerEntity } from './Customers/Meros.Project.Customers';
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -39,6 +41,14 @@ export const red = "#CB4335";
 export const violet = "#7D3C98";
 
 export function start() {
+
+  Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
+
+  Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project')));
+  Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
+  Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
+  Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
+  Navigator.addSettings(new EntitySettings(CompanyEntity, undefined, { autocompleteConstructor: "name" }));
 
 
   AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
@@ -172,6 +182,23 @@ export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined)
   });
 }
 
+export function getProject() {
+  return Finder.find<ProjectEntity>({
+    queryName: ProjectEntity,
+    filterOptions: [{
+      token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("UsersWithProtocolAccessWrite").any(), value: AuthClient.currentUser(),
+      pinned: { column: 3, row: 0, label: "Only for me", active: "Checkbox_Checked" }
+    }]
+  });
+}
+
+export function getProjectCustomers(proj: Lite<ProjectEntity>) {
+  return Finder.fetchLites({
+    queryName: CustomerEntity,
+    filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: proj }]
+  });
+}
+
 export module API {
   export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
     return ajaxPost({ url: `/api/notificationConfig` }, target);
@@ -188,3 +215,15 @@ export interface NotificationResult {
   receiveNotifications: boolean;
 }
 
+export interface OutlookEvent {
+  id: string;
+  seriesMasterId: string | null;
+  iCalUId: string | null;
+  subject: string;
+  start: string;
+  end: string;
+  isFullDay: boolean;
+  webLink: string;
+  isCancelled: boolean | null;
+  attendees: { emailAddress: string, name: string }[];
+}

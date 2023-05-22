@@ -327,4 +327,6 @@ public class ProjectEmailRecipientEmbedded : EmbeddedEntity
     public string Email { get; set; }
 
     public bool Selected { get; set; }
+
+    public Lite<Entity> Source { get; set; }
 }

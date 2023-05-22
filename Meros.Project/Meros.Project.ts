@@ -4,11 +4,31 @@
 
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
+import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 ﻿export interface IDynamicTaskScript {}
+
+export const AccessTokenEntity = new Type<AccessTokenEntity>("AccessToken");
+export interface AccessTokenEntity extends Entities.Entity {
+  Type: "AccessToken";
+  accessTokenType: AccessTokenTypeSymbol;
+  project: Entities.Lite<ProjectEntity> | null;
+  personalAccessToken: string;
+  email: string | null;
+}
+
+export module AccessTokenOperation {
+  export const Save : Operations.ExecuteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Save");
+  export const Delete : Operations.DeleteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Delete");
+}
+
+export const AccessTokenTypeSymbol = new Type<AccessTokenTypeSymbol>("AccessTokenType");
+export interface AccessTokenTypeSymbol extends Basics.Symbol {
+  Type: "AccessTokenType";
+}
 
 export const CompanyEntity = new Type<CompanyEntity>("Company");
 export interface CompanyEntity extends Entities.Entity {
@@ -72,6 +92,11 @@ export module NotificationConfigOperation {
   export const Delete : Operations.DeleteSymbol<NotificationConfigEntity> = registerSymbol("Operation", "NotificationConfigOperation.Delete");
 }
 
+export module OutlookEventSelectorMessage {
+  export const OutlookEvents = new MessageKey("OutlookEventSelectorMessage", "OutlookEvents");
+  export const PleaseSelectAnEvent = new MessageKey("OutlookEventSelectorMessage", "PleaseSelectAnEvent");
+}
+
 export const ProjectAccessType = new EnumType<ProjectAccessType>("ProjectAccessType");
 export type ProjectAccessType =
   "Read" |
@@ -98,6 +123,7 @@ export interface ProjectEmailRecipientEmbedded extends Entities.EmbeddedEntity {
   name: string;
   email: string;
   selected: boolean;
+  source: Entities.Lite<Entities.Entity>;
 }
 
 export const ProjectEntity = new Type<ProjectEntity>("Project");

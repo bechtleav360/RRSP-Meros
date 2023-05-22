@@ -241,8 +241,6 @@ interface ShowBillableItemsProps{
 }
 
 export function ShowBillableItems(p: ShowBillableItemsProps) {
-  var isOrder = p.ctx.value.Type == "Order";
-
   return (
     <a href="#" className="sf-line-button sf-find btn input-group-text"
       onClick={e => {
@@ -251,7 +249,7 @@ export function ShowBillableItems(p: ShowBillableItemsProps) {
         if (p.hasExternalBillableConcepts)
           BillableModal.show(p).then(() => p.onRefresh?.());
         else {
-          // show billable Items on click
+          Options.showBillablieItemOnClick?.(p);
         }
       }}
       title={EntityControlMessage.Find.niceToString()}>{EntityBaseController.getFindIcon()}
@@ -287,7 +285,6 @@ function BillableModal(p: BillableModalProps) {
     </div>
     <div className="modal-body">
       <div>
-        {/* <SearchValueLine label={WorkLogEntity.nicePluralName()}*/ }
         <SearchValueLine
           label={ExternalBillableConceptEntity.nicePluralName()}
           ctx={ctx}
@@ -315,3 +312,7 @@ function BillableModal(p: BillableModalProps) {
 BillableModal.show = (p: BillableModalProps): Promise<undefined> => {
   return openModal<undefined>(<BillableModal ctx={p.ctx} isTime={p.isTime} billed={p.billed} caption={p.caption} />);
 };
+
+export namespace Options {
+  export let showBillablieItemOnClick: (p: ShowBillableItemsProps) => void;
+}

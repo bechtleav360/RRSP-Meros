@@ -47,14 +47,6 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
               <MultiFileLine ctx={ctx4.subCtx(o => o.attachments)} />
             </div>
             <div className="col-sm-6">
-              {WordTemplateEntity.tryTypeInfo() != null && <EntityCombo ctx={ctx4.subCtx(b => b.wordTemplate)} view
-                // ask Olmo
-                //findOptions={{
-                //queryName: WordTemplateEntity,
-                //filterOptions: [{ token: WordTemplateEntity.token(a => a.query.key), value: BillingDocumentFileEntity.typeName }]
-                //}}
-
-              />}
               {!ctx4.value.isNew && <div>
                 <ValueLine ctx={ctx4.subCtx(b => b.creationDate)} labelColumns={4} readOnly />
                 <ValueLine ctx={ctx4.subCtx(b => b.state)} readOnly />

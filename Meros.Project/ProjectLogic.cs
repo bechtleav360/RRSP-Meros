@@ -5,6 +5,21 @@ namespace Meros.Project;
 
 public static class ProjectLogic
 {
+    public static Func<ProjectMemberEntity, bool> memberIsUsed = m => false;
+    
+    public static Func<Lite<ProjectEntity>, List<ProjectEmailRecipientEmbedded>> getEmailRecepients = null!;
+
+    public static List<ProjectEmailRecipientEmbedded> EmailRecepients(Lite<ProjectEntity> project) 
+    { 
+        var list = new List<ProjectEmailRecipientEmbedded>();
+
+        foreach(var item in getEmailRecepients.GetInvocationListTyped())
+        {
+            list.AddRange(item(project));
+        }
+        return list;
+    }
+
     public static event Action<ProjectEntity> OnSave = null!;
 
     [AutoExpressionField]
@@ -85,6 +100,15 @@ public static class ProjectLogic
                     e.Project,
                 });
 
+            getEmailRecepients += project => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(project) && !pm.Deleted && pm.User.Entity.Email.HasText())
+                    .Select(pm => new ProjectEmailRecipientEmbedded
+                    {
+                        Name = pm.ToString()!,
+                        Email = pm.User.Entity.Email!,
+                        Source = pm.ToLite(),
+                    }).ToList();
+            
+
             sb.Include<ExternalProjectMemberEntity>()
                 .WithQuery(() => e => new
                 {
@@ -99,6 +123,14 @@ public static class ProjectLogic
                     e.Deleted,
                     e.Project,
                 });
+
+            getEmailRecepients += project => Database.Query<ExternalProjectMemberEntity>().Where(epm => epm.Project.Is(project) && !epm.Deleted && epm.Email.HasText())
+                    .Select(epm => new ProjectEmailRecipientEmbedded
+                    {
+                        Name = epm.ToString()!,
+                        Email = epm.Email!,
+                        Source = epm.ToLite(),
+                    }).ToList();           
 
             sb.Include<ProjectPositionEntity>()
                   .WithSave(ProjectPositionOperation.Save)

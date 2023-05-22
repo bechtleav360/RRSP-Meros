@@ -5,7 +5,7 @@ import * as Navigator from '@framework/Navigator'
 import * as Operations from '@framework/Operations'
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Finder from '@framework/Finder'
-import { OrderBudgetModel, OrderEntity, OrderMessage, OrderOperation, OrderPositionBudgetModel, OrderPositionEntity, OrderPositionOperation, OrderPositionState, OrderState } from './Meros.Project.Orders';
+import { ExternalBillableConceptEntity, OrderBudgetModel, OrderEntity, OrderMessage, OrderOperation, OrderPositionBudgetModel, OrderPositionEntity, OrderPositionOperation, OrderPositionState, OrderState } from './Meros.Project.Orders';
 import { ifError } from '@framework/Globals'
 import { ValidationError, ajaxPost } from '@framework/Services'
 import { Lite, SearchMessage } from '@framework/Signum.Entities'
@@ -18,6 +18,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(OrderEntity, a => import('./Templates/Order')));
   Navigator.addSettings(new EntitySettings(OrderPositionEntity, a => import('./Templates/OrderPosition')));
+  Navigator.addSettings(new EntitySettings(ExternalBillableConceptEntity, a => import('./Templates/ExternalBillableConcept')));
 
   Operations.addSettings(new EntityOperationSettings(OrderPositionOperation.Close, {
     hideOnCanExecute: true,
