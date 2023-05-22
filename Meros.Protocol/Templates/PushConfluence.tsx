@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { TypeContext, ValueLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { AccessTokenEntity } from '../Meros.Tasks';
+import { AccessTokenEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { AccessTokenProtocol, PushConfluenceEmbedded } from '../Meros.Protocol';
 
 export default function PushConfluence(p: { ctx: TypeContext<PushConfluenceEmbedded> }) {
   var ctx = p.ctx;
@@ -22,7 +22,7 @@ export default function PushConfluence(p: { ctx: TypeContext<PushConfluenceEmbed
                 { token: AccessTokenEntity.token(a => a.project), operation: "EqualTo", value: null }
               ]
             },
-            { token: AccessTokenEntity.token(a => a.accessTokenType), value: "Confluence" }
+            { token: AccessTokenEntity.token(a => a.accessTokenType), value: AccessTokenProtocol.Confluence }
           ],
       }} />
     </div>

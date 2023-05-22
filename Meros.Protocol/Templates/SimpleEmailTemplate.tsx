@@ -6,8 +6,9 @@ import { useForceUpdate, useUpdatedRef } from '@framework/Hooks'
 import { QueryEntity } from '@framework/Signum.Basics'
 import { EmailTemplateMessageComponent } from '@extensions/Signum.Mailing/Templates/EmailTemplate'
 import { SearchValue, SearchValueLine } from '@framework/Search'
-import { ProjectEntity } from '../../Working/Agile360.Working'
 import { EmailTemplateEntity, EmailTemplateMessageEmbedded } from '@extensions/Signum.Mailing/Signum.Mailing.Templates'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { ProjectProtocolMixin } from '../Meros.Protocol'
 
 export default function SimpleEmailTemplate(p: { ctx: TypeContext<EmailTemplateEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -24,14 +25,14 @@ export default function SimpleEmailTemplate(p: { ctx: TypeContext<EmailTemplateE
             {
               groupOperation: 'Or',
               filters: [
-                { token: ProjectEntity.token(a => a.entity.emailTemplate?.meetingProtocolInternalEmailTemplate), value: ctx.value },
-                { token: ProjectEntity.token(a => a.entity.emailTemplate?.meetingProtocolExternalEmailTemplate), value: ctx.value },
+                { token: ProjectEntity.token(a => a.entity).mixin(ProjectProtocolMixin).append(p => p.emailTemplate?.meetingProtocolInternalEmailTemplate), value: ctx.value },
+                { token: ProjectEntity.token(a => a.entity).mixin(ProjectProtocolMixin).append(p => p.emailTemplate?.meetingProtocolExternalEmailTemplate), value: ctx.value },
               ]
             }
              :
             ctx.value.model?.fullClassName == "Agile360.Logic.ProMT.ProjectStatusReportEmailModel" ? 
-              { token: ProjectEntity.token(a => a.entity.emailTemplate?.statusReportEmailTemplate), value: ctx.value } :
-              { token: ProjectEntity.token(a => a.entity.emailTemplate?.communicationLetterEmailTemplate), value: ctx.value }
+              { token: ProjectEntity.token(a => a.entity).mixin(ProjectProtocolMixin).append(p => p.emailTemplate?.statusReportEmailTemplate), value: ctx.value } :
+              { token: ProjectEntity.token(a => a.entity).mixin(ProjectProtocolMixin).append(p => p.emailTemplate?.communicationLetterEmailTemplate), value: ctx.value }
         ]
       }} />}
 

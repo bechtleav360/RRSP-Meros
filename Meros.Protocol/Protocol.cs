@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Customers;
 using Signum.Files;
 
 namespace Meros.Protocol;
@@ -38,7 +39,7 @@ public class MeetingProtocolEntity : Entity
     public string Version { get; set; } = "1.0";
 
     [PreserveOrder, NoRepeatValidator]
-    [DefaultFileType(nameof(AttachmentFileType.Attachment), nameof(AttachmentFileType))]
+    [DefaultFileType(nameof(MeetingProtocolFileType.Attachment), nameof(MeetingProtocolFileType))]
     public MList<FilePathEmbedded> Attachments { get; set; } = new MList<FilePathEmbedded>();
 
     [PreserveOrder, NoRepeatValidator, BindParent]
@@ -109,6 +110,7 @@ public class AgendaPointEmbedded : EmbeddedEntity
 public static class MeetingProtocolFileType
 {
     public static readonly FileTypeSymbol ReportFile;
+    public static readonly FileTypeSymbol Attachment;
 }
 
 public class ParticipantEmbedded : EmbeddedEntity
@@ -296,4 +298,10 @@ public class ProjectSecretKeyModel : ModelEntity
 
     [StringLengthValidator(Max = 100)]
     public string NewKey { get; set; }
+}
+
+[AutoInit]
+public static class AccessTokenProtocol
+{
+    public static readonly AccessTokenTypeSymbol Confluence;
 }

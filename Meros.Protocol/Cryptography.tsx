@@ -2,8 +2,7 @@ import * as React from 'react'
 import { Modal } from 'react-bootstrap'
 import { EntityPack, JavascriptMessage, Lite, ModelState } from '@framework/Signum.Entities';
 import ValueLineModal from '@framework/ValueLineModal';
-import { ProjectEntity, ProjectMessage } from '../Working/Agile360.Working';
-import { API } from './ProMTClient';
+import { API } from './ProtocolClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { useAPI, useAPIWithReload, useDocumentEvent, useForceUpdate, useStateWithPromise } from '@framework/Hooks';
@@ -13,7 +12,8 @@ import { IModalProps, openModal } from '@framework/Modals';
 import { LoginAuthMessage } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { classes, Dic } from '@framework/Globals';
 import { fetchEntities } from '@framework/Finder';
-import { MeetingProtocolEntity, ProtocolPointEntity } from './Agile360.ProMT';
+import { ProjectEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
+import { MeetingProtocolEntity, ProtocolMessage, ProtocolPointEntity } from './Meros.Protocol';
 
  export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {
   var encoded = await crypto.subtle.digest({ name: "SHA-256" }, encode(pass));
@@ -128,8 +128,8 @@ export async function setPassword(project: Lite<ProjectEntity>) {
     type: { name: "string" },
     valueLineType: "Password",
     modalSize: "md",
-    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProjectMessage.DataEncryptionPassword.niceToString()} </>,
-    label: ProjectMessage.DataEncryptionPassword.niceToString(),
+    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProtocolMessage.DataEncryptionPassword.niceToString()} </>,
+    label: ProtocolMessage.DataEncryptionPassword.niceToString(),
   });
 
   if (password == undefined)
@@ -140,9 +140,9 @@ export async function setPassword(project: Lite<ProjectEntity>) {
   var res = await API.validateProjectSecret({ project: project, secretKey: secret });
   if (!res) {
     await MessageModal.show({
-      message: ProjectMessage.ThePasswordIsNotCorrectPleaseTryAgain.niceToString(),
+      message: ProtocolMessage.ThePasswordIsNotCorrectPleaseTryAgain.niceToString(),
       style: 'error',
-      title: ProjectMessage.IncorrectPassword.niceToString(),
+      title: ProtocolMessage.IncorrectPassword.niceToString(),
       buttons: 'ok'
     });
 
@@ -156,9 +156,9 @@ export async function setPassword(project: Lite<ProjectEntity>) {
 
 async function clearPassword(project: Lite<ProjectEntity>) {
   var result = await MessageModal.show({
-    message: ProjectMessage.DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain.niceToString(),
+    message: ProtocolMessage.DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain.niceToString(),
     style: 'warning',
-    title: ProjectMessage.RemovePasswordAndLockAgain.niceToString(),
+    title: ProtocolMessage.RemovePasswordAndLockAgain.niceToString(),
     buttons: 'yes_no'
   });
   if (result == 'yes') {
@@ -174,8 +174,8 @@ export async function getEncryptedSecret(project: Lite<ProjectEntity>) : Promise
     type: { name: "string" },
     valueLineType: "Password",
     modalSize: "md",
-    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProjectMessage.DataEncryptionPassword.niceToString()} </>,
-    label: ProjectMessage.DataEncryptionPassword.niceToString(),
+    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProtocolMessage.DataEncryptionPassword.niceToString()} </>,
+    label: ProtocolMessage.DataEncryptionPassword.niceToString(),
   });
 
   if (password == undefined)
@@ -298,7 +298,7 @@ export function ChangeEncryptionPassModal(p: ChangeEncryptionPassModalProps) {
     var oldSecret = await encryptData(oldKey, "==Signum is very cool! :)|=<", numToUint8Array(p.project.id as number));
     var res = await API.validateProjectSecret({ project: p.project, secretKey: oldSecret });
     if (!res) {
-      await setModelState({ ["oldPassword"]: [ProjectMessage.ThePasswordIsNotCorrectPleaseTryAgain.niceToString()] });
+      await setModelState({ ["oldPassword"]: [ProtocolMessage.ThePasswordIsNotCorrectPleaseTryAgain.niceToString()] });
       resultRef.current = null;
       return;
     }
@@ -392,12 +392,12 @@ export function ChangeEncryptionPassModal(p: ChangeEncryptionPassModalProps) {
   return (
     <Modal show={show} className="message-modal" onExited={handleOnExited} >
       <div className="modal-header">
-        <h5 className="modal-title">{ProjectMessage.ChangeEncryptionPassword.niceToString()}</h5>
+        <h5 className="modal-title">{ProtocolMessage.ChangeEncryptionPassword.niceToString()}</h5>
         <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCloseClicked} />
       </div>
       <div className="modal-body">
         <div className={classes("form-group form-group-sm", error("oldPassword") && "has-error")}>
-          <label className="col-form-label col-form-label-sm">{ProjectMessage.PleaseEnterCurrentEncryptionPassword.niceToString()}</label>
+          <label className="col-form-label col-form-label-sm">{ProtocolMessage.PleaseEnterCurrentEncryptionPassword.niceToString()}</label>
           <div>
             <input type="password" className="form-control form-control-sm" id="currentPassword" ref={oldPassword} onBlur={handleOldPasswordBlur} />
             {error("oldPassword") && <span className="help-block has-error text-danger">{error("oldPassword")}</span>}

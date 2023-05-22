@@ -7,12 +7,10 @@ import * as Navigator from '@framework/Navigator';
 import * as Finder from '@framework/Finder';
 import * as Operations from '@framework/Operations';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointSubjectEntity, ProtocolPointTypeEntity, ProtocolExcelImportModel, MeetingProtocolOperation } from '../Agile360.ProMT';
+import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointSubjectEntity, ProtocolPointTypeEntity, ProtocolExcelImportModel, MeetingProtocolOperation, ProjectProtocolMixin } from '../Meros.Protocol';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
-import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Working/Agile360.Working';
-import { CustomerEntity } from '../../Billing/Agile360.Billing';
-import { EntityTableController } from '@framework/Lines/EntityTable';
-import { getProtocolPointDefaultFilters, HTMLEditorHelp, API } from '../ProMTClient';
+import { EntityTableColumn, EntityTableController } from '@framework/Lines/EntityTable';
+import { getProtocolPointDefaultFilters, HTMLEditorHelp, API } from '../ProtocolClient';
 import { GraphExplorer, newLite } from '@framework/Reflection';
 import { assignServerChanges } from '@framework/EntityAssigner';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -23,10 +21,12 @@ import { Followers } from './ProtocolPoint';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { getDefaultKeyBinding } from 'draft-js';
-import OutlookEventSelectorModal from '../../Working/Calendar/OutlookEventSelectorModal';
 import { getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/AzureAD/AzureAD';
 import { DecryptCtx, LockedContent } from '../Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
+import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
+import OutlookEventSelectorModal from './OutlookEventSelectorModal';
 
 interface AutoSaveInfo {
   time: DateTime;
@@ -69,8 +69,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   });
 
   var projectSetting = Finder.useInDBMany(ctx.value.project, {
-    pushConfluence: ProjectEntity.token(p => p.entity.pushConfluence),
-    isEncrypted: ProjectEntity.token(p => p.entity.encryptMeetingProtocols)
+    pushConfluence: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.pushConfluence),
+    isEncrypted: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols)
   }, [ctx.value.project]);
 
   var types = useAPI(() => Navigator.API.fetchAll(ProtocolPointTypeEntity), []);
@@ -260,7 +260,9 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             </div>
           </div>
 
-          <ValueLine ctx={ctx3.subCtx(w => w.title)} extraButtons={() => getMsalAccount() != null && <button className="btn" onClick={async () => {
+          <ValueLine ctx={ctx3.subCtx(w => w.title)}
+
+            extraButtons={() => getMsalAccount() != null && <button className="btn" onClick={async () => {
 
             var event = await OutlookEventSelectorModal.selectEvent({ date: DateTime.now() });
             if (event == null)
@@ -302,7 +304,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             }
             ctx.value.modified = true;
             forceUpdate();
-          }}>{<FontAwesomeIcon icon='cloud' color="#0071ca" title={ProtocolMessage.ImportFromOutlookEvent.niceToString()} />} </button>} />
+            }}>{<FontAwesomeIcon icon='cloud' color="#0071ca" title={ProtocolMessage.ImportFromOutlookEvent.niceToString()} />} </button>}
+          />
 
           <ValueLine ctx={ctx3.subCtx(w => w.isConfidential)} inlineCheckbox="block" />
 
@@ -626,11 +629,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.print)} onChange={forceUpdate} />,
             headerHtmlAttributes: { style: { width: "5%" } },
           },
-          {
-            property: p => p.risk,
-            template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.risk)} />,
-            headerHtmlAttributes: { style: { width: "5%" } },
-          },
+          Options.RiskColumn,
           projectSetting?.pushConfluence ? {
             property: p => p.confluence,
             header: <label style={{ whiteSpace: "nowrap" }}><input type="checkbox" checked={ctx.value.protocolPoints.every(a => a.element.confluence)} className="form-check-input" onChange={() => {
@@ -685,4 +684,6 @@ async function handleProtocolPointRemove(e: ProtocolPointEntity): Promise<boolea
     return true;
 }
 
-
+export namespace Options {
+  export let RiskColumn: EntityTableColumn<ProtocolPointEntity> | undefined;
+}

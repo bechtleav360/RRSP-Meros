@@ -61,14 +61,12 @@ public class ProtocolPointEntity : Entity, ICanBeOrdered
     public Lite<ProtocolPointEntity>? Previous { get; set; }
 
     public int Order { get; set; }
-
-    public bool Risk { get; set; }
-    
+   
     public bool Confluence { get; set; }
 
     public Lite<MilestoneEntity>? Milestone { get; set; }
 
-    [DefaultFileType(nameof(AttachmentFileType.Attachment), nameof(AttachmentFileType))]
+    [DefaultFileType(nameof(MeetingProtocolFileType.Attachment), nameof(MeetingProtocolFileType))]
     public FilePathEmbedded? Attachment { get; set; }
 
     [StringLengthValidator(Max = 200), URLValidator]

@@ -6,9 +6,9 @@ import * as Finder from '@framework/Finder';
 import { toLite } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { FilterConditionOption } from '@framework/FindOptions';
-import { ProtocolPointFilterModel, ProtocolPointDeadlineRange, ProtocolPointEntity } from '../Agile360.ProMT';
+import { ProtocolPointFilterModel, ProtocolPointDeadlineRange, ProtocolPointEntity } from '../Meros.Protocol';
 import { currentUser } from '@extensions/Signum.Authorization/AuthClient';
-import { ProjectMemberEntity } from '../../Working/Agile360.Working';
+import { ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
 interface ProtocolPointFilterProps {
   scl: SearchControlLoaded;

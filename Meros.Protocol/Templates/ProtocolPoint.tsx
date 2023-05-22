@@ -5,20 +5,20 @@ import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator';
 import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
-import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Working/Agile360.Working';
-import { ProtocolMessage, ProtocolPointEntity, ProtocolPointSubjectEntity, ProtocolTypeEntity } from '../Agile360.ProMT';
+import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolPointSubjectEntity, ProtocolTypeEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
-import { HTMLEditorHelp, ShowFormattedDescription } from '../ProMTClient';
+import { HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
 import { DecryptCtx, LockedContent } from '../Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { toAbsoluteUrl } from '@framework/AppContext';
+import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
 export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity> }) {
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.meetingProtocol ? true : undefined, formGroupStyle: "Basic" });
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
 
-  var projectIsEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity.encryptMeetingProtocols), [ctx.value.project]);
+  var projectIsEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols), [ctx.value.project]);
 
   var subjects = Finder.useFetchLites({
     queryName: ProtocolPointSubjectEntity,
@@ -154,7 +154,6 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         <div className="col-sm-3">
           <ValueLine ctx={ctx4.subCtx(w => w.doneOn)} />
           {ctx.value.meetingProtocol && <ValueLine ctx={ctx4.subCtx(w => w.print)} inlineCheckbox />}
-          <ValueLine ctx={ctx4.subCtx(w => w.risk)} inlineCheckbox />
         </div>
       </div>
 

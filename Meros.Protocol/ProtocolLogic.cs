@@ -19,12 +19,31 @@ using Signum.Mailing.Templates;
 using Signum.Authorization.ActiveDirectory;
 using Meros.Project;
 using Signum.Security;
-using Meros.Tasks;
+using Meros.Project.Customers;
+using DocumentFormat.OpenXml;
+using Signum.Word;
+using Signum.Excel;
+using Microsoft.Graph;
+using Microsoft.Graph.Models;
 
 namespace Meros.Protocol;
 
 public static class ProtocolLogic
 {
+    public static Action<ProtocolPointEntity> CreateRisk = null!;
+
+    static Func<FileEmbedded?> getExcelTemplate = null!;
+    public static FileEmbedded? ExcelTemplate
+    {
+        get { return getExcelTemplate(); }
+    }
+
+    static Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectory = null!;
+    public static ActiveDirectoryConfigurationEmbedded ActiveDirectoryConfig
+    {
+        get { return getActiveDirectory(); }
+    }
+
     static readonly Lazy<TextTemplateParser.BlockNode> ProtocolTemplate = new Lazy<TextTemplateParser.BlockNode>(() => TextTemplateParser.Parse(
                         Encoding.UTF8.GetString(typeof(ProtocolLogic).Assembly.GetManifestResourceStream("Agile360.ProMT.Protocol.html")!.ReadAllBytes()),
                         QueryLogic.Queries.QueryDescription(typeof(MeetingProtocolEntity)),
@@ -61,10 +80,17 @@ public static class ProtocolLogic
         return project.InDB(p => p.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols);
     }
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb,
+        Func<FileEmbedded?> getExcelTemplateConfig,
+        Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectoryConfig,
+        IFileTypeAlgorithm protocolAttachmentFolder, 
+        IFileTypeAlgorithm protocolReportFileFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            getExcelTemplate = getExcelTemplateConfig;
+            getActiveDirectory = getActiveDirectoryConfig;
+
             sb.Include<MeetingProtocolEntity>()
                 .WithUniqueIndex(a => new { a.Project, a.Type, a.Index })
                 .WithVirtualMList(a => a.ProtocolPoints, p => p.MeetingProtocol)
@@ -94,12 +120,13 @@ public static class ProtocolLogic
                     throw new InvalidOperationException(ProtocolMessage.YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols.NiceToString());
             };
 
-
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.Following(), ProtocolMessage.Following);
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.IsWatched(), ProtocolMessage.IsWatched);
             QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ResponsibleName(), ProtocolMessage.ResponsibleName);
 
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols), PropertyAllowed.Read);
+
+            AccessTokenLogic.RegisterAccessTokenType(AccessTokenProtocol.Confluence);
 
             new Graph<ProjectEntity, ProjectState>.Execute(MeetingProtocolOperation.ChangeEncryptionPassword)
             {
@@ -118,10 +145,12 @@ public static class ProtocolLogic
 
             MeetingProtocolGraph.Register();
 
-            TFSSynchronizer.memberIsUsed = a => Database.Query<ProtocolPointEntity>().Any(pp => pp.Responsible.Is(a)) ||
+            ProjectLogic.memberIsUsed = a => Database.Query<ProtocolPointEntity>().Any(pp => pp.Responsible.Is(a)) ||
                 Database.MListQuery((MeetingProtocolEntity e) => e.Participants).Any(mle => mle.Element.Member.Is(a));
 
-            FileTypeLogic.Register(MeetingProtocolFileType.ReportFile, Starter.GetFileTypeAlgorithm(c => c.ProtocolReportFolder));
+            FileTypeLogic.Register(MeetingProtocolFileType.Attachment, protocolAttachmentFolder);
+
+            FileTypeLogic.Register(MeetingProtocolFileType.ReportFile, protocolReportFileFolder);
 
             EmailModelLogic.RegisterEmailModel<MeetingProtocolEmailModel>(null);
 
@@ -315,11 +344,8 @@ public static class ProtocolLogic
                         }
                     }
 
-                    if (e.Risk && e.ProtocolPointRisk() == null)
-                    {
-                        e.Save();
-                        e.ConstructFrom(ProjectRiskOperation.CreateRiskFromProtocolPoint);
-                    }
+                    CreateRisk?.Invoke(e);
+
                 },
             }.Register();
 
@@ -509,12 +535,11 @@ public static class ProtocolLogic
                     ProtocolPointPreSave(e);
 
                     var protocolPointPrevResponsibles = e.IsNew ? new() :
-                        Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(e)).Select(pp => KeyValuePair.Create(pp.ToLite(), pp.Responsible)).ToDictionary();
+                        Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(e)).Select(pp => System.Collections.Generic.KeyValuePair.Create(pp.ToLite(), pp.Responsible)).ToDictionary();
 
                     foreach (var pp in e.ProtocolPoints)
                     {
-                        if (pp.Risk && pp.ProtocolPointRisk() == null)
-                            pp.ConstructFrom(ProjectRiskOperation.CreateRiskFromProtocolPoint);
+                        CreateRisk?.Invoke(pp);
 
                         var resp = protocolPointPrevResponsibles.TryGet(pp.ToLite(), null);
 
@@ -602,12 +627,12 @@ public static class ProtocolLogic
             new Execute(MeetingProtocolOperation.SendToConfluence)
             {
                 CanExecute = (pr) => pr.Mixin<CorruptMixin>().Corrupt ? ProtocolMessage.ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny.NiceToString() :
-                    pr.Project.Retrieve().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() : 
+                    pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() : 
                         pr.Project.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
 
                 Execute = (pr, _) =>
                 {
-                    var syncConfig = pr.Project.Retrieve().PushConfluence!;
+                    var syncConfig = pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence!;
                     AccessTokenEntity? pat = GetAccessToken(pr);
 
                     if (pat == null)
@@ -660,7 +685,7 @@ public static class ProtocolLogic
             {
                 CanExecute = (pr) => pr.Mixin<CorruptMixin>().Corrupt ? ProtocolMessage.ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny.NiceToString() :
                     pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                         pr.Project.InDB(pr => pr.EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || pr.EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ? 
+                         pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ? 
                             ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null,
 
                 Execute = (pr, args) =>
@@ -677,8 +702,8 @@ public static class ProtocolLogic
                         var emailModel = new MeetingProtocolEmailModel(pr, recipients);
 
                         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ? 
-                            pr.Project.InDB(pr => pr.EmailTemplate!.MeetingProtocolInternalEmailTemplate) : 
-                            pr.Project.InDB(pr => pr.EmailTemplate!.MeetingProtocolExternalEmailTemplate);
+                            pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate) : 
+                            pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate);
                         var emails = EmailTemplateLogic.CreateEmailMessage(template, pr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                         emails.ForEach(email =>
                         {
@@ -689,7 +714,7 @@ public static class ProtocolLogic
 
                             pr.Attachments.ForEach(mpa => email.Attachments.AddRange(new EmailAttachmentEmbedded
                             {
-                                File = new FilePathEmbedded(AttachmentFileType.Attachment, mpa)
+                                File = new FilePathEmbedded(MeetingProtocolFileType.Attachment, mpa)
                             }));
 
                             email.SendMail();
@@ -709,7 +734,7 @@ public static class ProtocolLogic
             static AccessTokenEntity? GetAccessToken(MeetingProtocolEntity pr)
             {
                 using (AuthLogic.Disable())
-                    return Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(pr.Project) || a.Project == null) && a.AccessTokenType == AccessTokenType.Confluence).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
+                    return Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(pr.Project) || a.Project == null) && a.AccessTokenType.Is(AccessTokenProtocol.Confluence)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
             }
         }
 
@@ -1077,6 +1102,39 @@ public static class ProtocolLogic
         public string representation { get; set; }
     }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+
+    public static async Task<List<OutlookEvent>> GetRangeEvents(DateOnly start, DateOnly end, string accessToken, CancellationToken token)
+    {
+        var config = ActiveDirectoryConfig;
+
+        GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
+
+        if (UserADMixin.CurrentOID == null)
+            throw new InvalidOperationException("Current user has no OID");
+
+        //var user = await graphClient.Me.Request().GetAsync();
+
+        var result = await graphClient.Me.Calendar.CalendarView.GetAsync(a =>
+        {
+            a.QueryParameters.StartDateTime = ((DateTimeOffset)start.ToDateTime()).ToString("u").TrimEnd('Z');
+            a.QueryParameters.EndDateTime = ((DateTimeOffset)end.AddDays(1).ToDateTime()).ToString("u").TrimEnd('Z');
+            a.QueryParameters.Top = 1000;
+        });
+
+        return result!.Value!.Select(a => new OutlookEvent
+        {
+            Id = a.Id!,
+            IsFullDay = a.IsAllDay ?? false,
+            SeriesMasterId = a.SeriesMasterId,
+            ICalUId = a.ICalUId,
+            Subject = a.Subject!,
+            WebLink = a.WebLink!,
+            Start = a.Start.ToDateTime(),
+            End = a.End.ToDateTime(),
+            IsCancelled = a.IsCancelled,
+            Attendees = a.Attendees!.Select(a => new EventAttendee { EmailAddress = a.EmailAddress!.Address!, Name = a.EmailAddress!.Name! }).ToList(),
+        }).ToList();
+    }
 }
 
 public class MeetingProtocolEmailModel : EmailModel<MeetingProtocolEntity>
@@ -1111,4 +1169,20 @@ public class MeetingProtocolEmailModel : EmailModel<MeetingProtocolEntity>
 
 }
 
+public class MeetingProtocolWordModel : WordModel<MeetingProtocolEntity>
+{
+    public List<string> ProtocolPointTypesLegend { get; }
+    public List<string> ProtocolSubjectsLegend { get; }
 
+    public MeetingProtocolWordModel(MeetingProtocolEntity e) : base(e)
+    {
+        this.ProtocolPointTypesLegend = Database.Query<ProtocolPointTypeEntity>().OrderBy(a => a.Abbreviation).Select(a => $"{a.Abbreviation} = {a.Name}").ToList();
+        this.ProtocolSubjectsLegend = Database.Query<ProtocolPointSubjectEntity>().Where(a => a.Project.Is(e.Project)).OrderBy(a => a.Abbreviation).Select(a => a.Name).ToList();
+    }
+
+
+    public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
+    {
+        return HtmlToWordConverter.HtmlToWord(html, p);
+    }
+}
