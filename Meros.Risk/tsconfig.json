@@ -25,6 +25,8 @@
     { "path": "../../Framework/Extensions/Signum.UserQueries" },
     { "path": "../../Framework/Extensions/Signum.Toolbar" },
     { "path": "../../Framework/Extensions/Signum.Processes" },
-    { "path": "../../Framework/Extensions/Signum.Authorization" }
+    { "path": "../../Framework/Extensions/Signum.Authorization" },
+    { "path": "../Meros.Project" },
+    { "path": "../Meros.Protocol" }
   ]
 }

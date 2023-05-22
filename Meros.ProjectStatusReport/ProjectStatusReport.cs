@@ -70,6 +70,9 @@ public static class ProjectStatusReportOperation
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> RecalculateTimeAndCost;
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> Generate;
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> SendEmail;
+ 
+    public static readonly ExecuteSymbol<MilestoneEntity> AddToProjectStatusReport;
+    
     public static readonly DeleteSymbol<ProjectStatusReportEntity> Delete;
 }
 
@@ -227,6 +230,7 @@ public enum ProjectStatusReportMessage
     ImportFromProjectRisks,
     ImportFromMilestones,
     ImportFromProtocolPoints,
+    ThereIsNotAnyProjectStatusReportForThisProject,
 }
 
 public enum SpecialUserQueryType

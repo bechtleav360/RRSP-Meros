@@ -23,7 +23,6 @@
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
 		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
-		<ProjectReference Include="..\Meros.Tasks\Meros.Tasks.csproj" />
 	</ItemGroup>
 
     

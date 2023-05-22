@@ -251,3 +251,25 @@ public class ProjectRiskMixin : MixinEntity
 
     public RiskManagementEmbedded? RiskManagement { get; set; }
 }
+
+
+public class MilestoneRiskMixin : MixinEntity
+{
+    MilestoneRiskMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public bool AddToRisk { get; set; }
+}
+
+
+public class ProtocolRiskMixin : MixinEntity
+{
+    ProtocolRiskMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public bool Risk { get; set; }
+}

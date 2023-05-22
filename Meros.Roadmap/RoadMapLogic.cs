@@ -1,4 +1,5 @@
 using Agile360.ProMT;
+using static Signum.Operations.Graph<T, S>;
 
 namespace Agile360.ProMT;
 public static class RoadmapLogic
@@ -15,6 +16,9 @@ public static class RoadmapLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRoadmapMixin));
+
+
             sb.Include<RoadmapEntity>()
                 .WithSave(RoadmapOperation.Save)
                 .WithDelete(RoadmapOperation.Delete)
@@ -62,10 +66,20 @@ public static class RoadmapLogic
                 },
             }.Register();
 
+            new Execute(RoadmapTopicOperation.ClearRoadmapTopic)
+            {
+                Execute = (e, _) =>
+                {
+                    e.RoadmapTopic = null;
+                    e.Save();
+                },
+            }.Register();
+
             new Delete(RoadmapTopicOperation.Delete)
             {
                 Delete = (e, _) => { e.Delete(); },
             }.Register();
+
         }
     }
 }

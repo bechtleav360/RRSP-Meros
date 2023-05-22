@@ -1,10 +1,17 @@
 using Agile360.ProMT;
 using Agile360.Working;
 using Meros.Project;
+using Meros.Protocol;
+using Signum.Authorization;
 
 namespace Agile360.ProMT;
 public static class ProjectRiskLogic
 {
+    [AutoExpressionField]
+    public static ProjectRiskEntity? MilestoneRisk(this MilestoneEntity e) =>
+        As.Expression(() => Database.Query<ProjectRiskEntity>().Where(pr => pr.Milestone.Is(e)).FirstOrDefault());
+
+
     [AutoExpressionField]
     public static ProjectRiskEntity? ProtocolPointRisk(this ProtocolPointEntity e) => As.Expression(() =>
         Database.Query<ProjectRiskEntity>().FirstOrDefault(p => p.ProtocolPoint.Is(e)));
@@ -114,11 +121,15 @@ public static class ProjectRiskLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
+            MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
+
             sb.Include<ProjectRiskEntity>()
                 .WithUniqueIndex(pr => new { pr.Project, pr.Customer, pr.Title })
                 .WithUniqueIndex(pr => new { pr.Project, pr.Customer, pr.RiskNumber }, pr => pr.RiskNumber != null)
                 .WithUniqueIndex(pr => new { pr.Project, pr.RiskLibrary }, pr => pr.RiskLibrary != null)
                 .WithExpressionTo(e => e.LastProjectStatusReport())
+                .WithExpressionFrom((MilestoneEntity m) => m.MilestoneRisk)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -142,6 +153,22 @@ public static class ProjectRiskLogic
                     e.SelectedMeasure,
                     e.Priority,
                 });
+
+            MilestoneLogic.CreateRisk = e => {
+                if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)
+                {
+                    e.Save();
+                    e.ConstructFrom(ProjectRiskOperation.CreateRiskFromMilestone);
+                }
+            };
+
+            ProtocolLogic.CreateRisk = e => {
+                if (e.Mixin<ProtocolRiskMixin>().Risk && e.ProtocolPointRisk() == null)
+                {
+                    e.Save();
+                    e.ConstructFrom(ProjectRiskOperation.CreateRiskFromProtocolPoint);
+                }
+            };
 
             ProjectLogic.OnSave += proj =>
             {

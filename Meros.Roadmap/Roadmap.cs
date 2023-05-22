@@ -51,6 +51,7 @@ public static class RoadmapTopicOperation
 {
     public static readonly ExecuteSymbol<RoadmapTopicEntity> Save;
     public static readonly DeleteSymbol<RoadmapTopicEntity> Delete;
+    public static readonly ExecuteSymbol<MilestoneEntity> ClearRoadmapTopic;
 }
 
 public class RoadmapModel : ModelEntity
@@ -67,4 +68,15 @@ public enum RoadmapMessage
     NewEvent,
     NewMilestone,
     DownloadChart
+}
+
+
+public class MilestoneRoadmapMixin : MixinEntity
+{
+    MilestoneRoadmapMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<RoadmapTopicEntity>? RoadmapTopic { get; set; }
 }

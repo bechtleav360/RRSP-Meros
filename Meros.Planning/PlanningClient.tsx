@@ -7,44 +7,91 @@ import * as Constructor from '@framework/Constructor'
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
-
 import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
-
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
-import { CompanyEntity, ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, ProjectEntity, ProjectMemberEntity, ProjectMessage, ProjectPositionEntity, ProjectState } from '../Working/Agile360.Working';
-import {
-  ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded,
-  ProjectStatusReportEntity, ProjectStatusReportOperation, ProjectStatusReportTemplateEntity, MeetingProtocolEntity,
-  MeetingProtocolOperation, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, ISOReportEntity,
-  ISOReportOperation, ISODocumentEmbedded, ISOReportMessage, ProtocolMessage, StakeholderEntity, StakeholderLogEntity,
-  ProtocolEmailRecipientsModel, CommunicationLetterEntity, CommunicationLetterOperation, StakeholderEmailRecipientsModel, RiskLibraryEntity, ProjectRiskEntity, ProjectRiskMeasureEmbedded, RiskCategoryTableEntity, ProjectRiskOperation, PlanningGroupEntity, ResourcePlanRequest, DayPlanEntity, DocumentQMEntity, DocumentQMCriteriaEntity, DocumentQMCommentEntity, DocumentQMOperation, ISODocumentSettingEntity, MilestoneEntity, ProtocolExcelImportModel, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity, RoadmapEntity, RoadmapTopicEntity, EventEntity, RoadmapMessage,
-} from './Agile360.ProMT';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
-import ProtocolPointFilter from './Templates/ProtocolPointFilter';
 import { FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
-import { ColorCircle, ConsumedCostCell, ConsumedTimeCell, KeyIndicatorCell, OverallProgressCell } from './Templates/ProjectStatusReport';
-import { CustomerEntity } from '../Billing/Agile360.Billing';
-import { IsoDlocumentCell } from './Templates/IsoReport';
-import { toAbsoluteUrl } from '@framework/AppContext';
-import { HtmlViewer } from '../Working/Templates/TaskHtmlEditor'
 import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { onWidgets } from '@framework/Frames/Widgets'
-import { getOtherProject } from '../Working/WorkingClient'
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import MessageModal from '@framework/Modals/MessageModal'
 import { ImportComponent } from '@framework/ImportComponent'
-import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/AzureAD/AzureAD'
-import { decryptData, LockedContent, useCryptoKey } from './Cryptography'
 import { useAPI } from '@framework/Hooks'
 
 export function start(options: { routes: RouteObject[] }) {
+  options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
+  options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Templates/SkillMatrixPage")} /> });
+  options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
+
+  Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
+  Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Templates/SkillGroup'), { modalSize: "md" }));
+  Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));
+  Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Templates/UserSkill'), { modalSize: "xl" }));
+
+  Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
+
+    var acc = new FindOptionsAutocompleteConfig({
+      ...fo ?? { queryName: PlanningGroupEntity },
+      columnOptions: [{ token: PlanningGroupEntity.token(a => a.entity.users).count() }],
+      columnOptionsMode: "ReplaceAll",
+      includeDefaultFilters: true,
+    }, {
+      requiresInitialLoad: true,
+      customRenderItem: (row, table, hl) => <span style={{ wordBreak: "break-all", whiteSpace: "nowrap" }} title={getToString(row.entity)}>
+        <span className={classes("user-circle", "group", "me-1")} style={{ color: "white", backgroundColor: "#444" }} title={UserEntity.niceCount(row.columns[0] as number)}>
+          {row.columns[0]}
+        </span>
+        {hl.highlight(getToString(row.entity))}
+        {showType && <TypeBadge entity={row.entity!} />}
+      </span>,
+    });
+    return acc;
+  }
+
 }
 
+export function syncOutlookEvents() {
+
+  if (getMsalAccount() == null) {
+    console.log("No MSAL account. Sync Outlook vacations skipped");
+    return null;
+  }
+
+  getAccessToken()
+    .then(at => API.syncOutlookVacations(at))
+    .then(message => {
+      console.log(message);
+    });
+}
+
+export namespace API {
+  export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
+    return ajaxPost({ url: "/api/promt/usersPlans" }, model);
+  }
+
+  export function savePlans(request: SavePlanRequest): Promise<void> {
+    return ajaxPost({ url: "/api/promt/savePlans" }, request);
+  }
+
+  export function exportPlansToExcel(request: SavePlanRequest) {
+    ajaxPostRaw({ url: "/api/promt/exportPlansToExcel" }, request)
+      .then(response => saveFile(response));
+  }
+
+  export function syncOutlookVacations(token: string): Promise<string | null> {
+    return ajaxPost({ url: `/api/promt/syncOutlookVacations` }, token);
+  }
+
+}
+
+interface SavePlanRequest {
+  model: ResourcePlanRequest;
+  plans: Array<DayPlanEntity>;
+}

@@ -8,10 +8,17 @@ using Signum.Mailing;
 using Signum.Mailing.Templates;
 using Signum.Word;
 using System.Globalization;
+using static Signum.Operations.Graph<T, S>;
 
 namespace Agile360.ProMT;
 public static class ProjectStatusReportLogic
 {
+    [AutoExpressionField]
+    public static ProjectStatusReportEntity? LastProjectStatusReport(this MilestoneEntity e) => As.Expression(() =>
+        Database.Query<ProjectStatusReportEntity>().Where(psr => psr.Project.Is(e.Project) && psr.IsLast).FirstOrDefault());
+
+
+
     [AutoExpressionField]
     public static decimal ProgressFromLast(this ProjectStatusReportEntity e) =>
         As.Expression(() => e.OverallProgress.Progress - e.LastOverallProgress.Progress);
@@ -42,6 +49,7 @@ public static class ProjectStatusReportLogic
                 .WithUniqueIndex(a => new { a.Project, a.Customer }, a => a.IsLast == true)
                 .WithExpressionTo(psr => psr.OrderPositions())
                 .WithExpressionFrom((ProjectEntity prj) => prj.StatusReports())
+                .WithExpressionFrom((MilestoneEntity m) => m.LastProjectStatusReport())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -96,6 +104,27 @@ public static class ProjectStatusReportLogic
             FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, Starter.GetFileTypeAlgorithm(c => c.ProjectStatusReportFolder));
 
             PermissionLogic.RegisterTypes(typeof(SpecialUserQueryPermission));
+
+
+            new Execute(MilestoneOperation.AddToProjectStatusReport)
+            {
+                CanExecute = e =>
+                {
+                    if (e.LastProjectStatusReport() == null)
+                        return MilestoneMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
+                    return null;
+                },
+                Execute = (e, _) =>
+                {
+                    var psr = e.LastProjectStatusReport()!;
+                    psr.RecentMilestones.Add(new MilestoneEmbedded
+                    {
+                        Milestone = e.Name,
+                        TargetDate = e.TargetDate
+                    });
+                    psr.Execute(ProjectStatusReportOperation.Save);
+                },
+            }.Register();
         }
     }
 
