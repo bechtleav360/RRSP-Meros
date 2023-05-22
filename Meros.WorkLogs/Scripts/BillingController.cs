@@ -4,9 +4,9 @@ using System.IO;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using Meros.Tasks;
-using Meros.WorkLogs.Orders;
+using Meros.Project.Orders;
 using Meros.WorkLogs.Documents;
-using Meros.WorkLogs.Customers;
+using Meros.Project.Customers;
 using Meros.WorkLogs;
 
 namespace Meros.WorkLogs.Scripts;

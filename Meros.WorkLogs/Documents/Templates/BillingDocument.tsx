@@ -8,8 +8,8 @@ import * as Finder from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
 import { is, toLite } from '@framework/Signum.Entities';
 import { BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentState, ResourceLedgerEntity } from '../Meros.WorkLogs.Documents';
-import { OrderEntity } from '../../Orders/Meros.WorkLogs.Orders';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
+import { OrderEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
 export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEntity> }) {
 

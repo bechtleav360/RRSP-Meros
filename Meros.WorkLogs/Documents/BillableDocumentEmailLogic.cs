@@ -2,7 +2,7 @@ using Signum.Mailing;
 using Signum.Authorization;
 using Signum.Mailing.Templates;
 using Signum.UserAssets.Queries;
-using Meros.WorkLogs.Orders;
+using Meros.Project.Orders;
 
 namespace Meros.WorkLogs.Documents;
 

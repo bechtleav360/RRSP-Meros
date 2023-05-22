@@ -7,7 +7,7 @@ import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
-import * as Orders from '../Orders/Meros.WorkLogs.Orders'
+import * as Orders from '../../Meros.Project/Orders/Meros.Project.Orders'
 import * as Project from '../../Meros.Project/Meros.Project'
 
 

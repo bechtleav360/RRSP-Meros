@@ -1,5 +1,5 @@
 using Meros.WorkLogs.Documents;
-using Meros.WorkLogs.Orders;
+using Meros.Project.Orders;
 using Meros.Tasks;
 using Signum.Alerts;
 using Signum.Authorization;
@@ -298,10 +298,4 @@ public enum BillableChangeMessage
     TheTaskWas0ButNowIs1WhatDoYouWantToDo,
     [Description("- None - ")]
     None,
-}
-
-public enum OutlookEventSelectorMessage
-{
-    OutlookEvents,
-    PleaseSelectAnEvent
 }

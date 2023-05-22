@@ -9,6 +9,9 @@ import { LabelEntity } from '../../Meros.Tasks/Meros.Tasks'
 import { ViewReplacer } from '@framework/Frames/ReactVisitor'
 import { useAPI } from '@framework/Hooks'
 import { SearchValueLine } from '@framework/Search'
+import { OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import SelectorModal from '@framework/SelectorModal'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 
 export function start(options: { routes: RouteObject[] }) {
 
@@ -31,39 +34,40 @@ export function start(options: { routes: RouteObject[] }) {
   }));
   Navigator.addSettings(new EntitySettings(BillingScriptEntity, b => import('./Templates/BillingScript'), { modalSize: 'xl' }));
 
-  // order position
-  {
-    !ctx.value.isNew && <SearchValueLine ctx={ctx4}
-      findOptions={{
-        queryName: BillingRuleEntity,
-        filterOptions: [
-          { token: BillingRuleEntity.token(a => a.thenOrderPosition), value: ctx.value }
-        ],
-        columnOptionsMode: "ReplaceAll",
-        columnOptions: [
-          { token: BillingRuleEntity.token(a => a.order) },
-          { token: BillingRuleEntity.token(a => a.entity.ifLabels).separatedByNewLine() },
-          { token: BillingRuleEntity.token(a => a.ifTask) },
-          { token: BillingRuleEntity.token(a => a.ifUserGroup) },
-          { token: BillingRuleEntity.token(a => a.billingScript!.entity?.project) },
-        ]
-      }} create onCreate={() =>
-        SelectorModal.chooseLite(ProjectEntity, ctx4.value.projects.map(p => p.element))
-          .then(proj => Finder.fetchEntities({
-            queryName: BillingScriptEntity,
-            filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: proj }],
-          })).then(billingScript => {
-            if (billingScript.length == 0)
-              return Promise.resolve(null);
-            billingScript[0].billingRules.insertAt(0, newMListElement(BillingRuleEntity.New({
-              billingScript: toLite(billingScript[0]),
-              thenBehaviour: 'Workable',
-              thenOrderPosition: toLite(ctx.value)
-            })));
-            return Navigator.view(billingScript[0]);
-          })} />
-  }
-  // order position
+  Navigator.getSettings(OrderPositionEntity)?.overrideView(rep => {
+    
+    if (!rep.ctx.value.isNew)
+      rep.insertAfterLine(op => op.type, ctx => [<SearchValueLine ctx={ctx}
+        findOptions={{
+          queryName: BillingRuleEntity,
+          filterOptions: [
+            { token: BillingRuleEntity.token(a => a.thenOrderPosition), value: ctx.value }
+          ],
+          columnOptionsMode: "ReplaceAll",
+          columnOptions: [
+            { token: BillingRuleEntity.token(a => a.order) },
+            { token: BillingRuleEntity.token(a => a.entity.ifLabels).separatedByNewLine() },
+            { token: BillingRuleEntity.token(a => a.ifTask) },
+            { token: BillingRuleEntity.token(a => a.ifUserGroup) },
+            { token: BillingRuleEntity.token(a => a.billingScript!.entity?.project) },
+          ]
+        }} create onCreate={() =>
+          SelectorModal.chooseLite(ProjectEntity, ctx.value.projects.map(p => p.element))
+            .then(proj => Finder.fetchEntities({
+              queryName: BillingScriptEntity,
+              filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: proj }],
+            })).then(billingScript => {
+              if (billingScript.length == 0)
+                return Promise.resolve(null);
+              billingScript[0].billingRules.insertAt(0, newMListElement(BillingRuleEntity.New({
+                billingScript: toLite(billingScript[0]),
+                thenBehaviour: 'Workable',
+                thenOrderPosition: toLite(ctx.value)
+              })));
+              return Navigator.view(billingScript[0]);
+            })} />]); 
+
+  });
 
   Finder.addSettings({
     queryName: BillingRuleEntity,

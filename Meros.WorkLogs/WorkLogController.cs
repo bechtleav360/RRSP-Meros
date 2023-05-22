@@ -1,4 +1,4 @@
-using Meros.WorkLogs.Orders;
+using Meros.Project.Orders;
 using Meros.Project;
 using Meros.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -63,24 +63,11 @@ public class WorkLogController : ControllerBase
         return MicrosoftGraphCalendar.GetEvents(req.Date, req.AuthToken, token);
     }
 
-    [HttpPost("api/rangeEvents")]
-    public Task<List<OutlookEvent>> GetRangeEvents([FromBody, Required] RangeEventsRequest req, CancellationToken token)
-    {
-        return MicrosoftGraphCalendar.GetRangeEvents(req.Start, req.End, req.AuthToken, token);
-    }
-
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
     public class EventsRequest
     {
         public string AuthToken;
         public DateOnly Date;
-    }
-
-    public class RangeEventsRequest
-    {
-        public string AuthToken;
-        public DateOnly Start;
-        public DateOnly End;
     }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 

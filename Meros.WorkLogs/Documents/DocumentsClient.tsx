@@ -1,38 +1,48 @@
+import React from 'react'
 import { RouteObject } from 'react-router'
 import { DateTime } from 'luxon'
 import * as Navigator from '@framework/Navigator'
 import { EntitySettings } from '@framework/Navigator'
-import { ExternalBillableConceptEntity } from '../Orders/Meros.WorkLogs.Orders';
 import * as Operations from '@framework/Operations'
 import * as Constructor from '@framework/Constructor'
 import * as Finder from '@framework/Finder'
 import * as QuickLinks from '@framework/QuickLinks';
 import {
-  BillingDocumentEntity, BillingDocumentMessage, BillingDocumentOperation, BillingDocumentState, DelimitationDocumentEntity, DelimitationDocumentOperation, DelimitationLineEntity,
+  BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentMessage, BillingDocumentOperation, BillingDocumentState, DelimitationDocumentEntity, DelimitationDocumentOperation, DelimitationLineEntity,
+  OrderTemplateMixin,
   ResourceLedgerEntity, ResourceLedgerMoveHourModel, ResourceLedgerOperation
 } from './Meros.WorkLogs.Documents';
 import { Lite, Entity } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { BillingQuery, WorkLogEntity } from '../Meros.WorkLogs';
+import { BillingQuery, CustomerMixin, WorkLogEntity } from '../Meros.WorkLogs';
 import { ajaxPostRaw, saveFile } from '@framework/Services';
 import { ContextualOperationSettings, EntityOperationSettings } from '@framework/Operations';
 import ValueLineModal from '@framework/ValueLineModal';
+import { ExternalBillableConceptEntity, OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers'
+import { EntityCombo, EntityLine } from '@framework/Lines'
+import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 
 export function start(options: { routes: RouteObject[] }) {
-  Navigator.addSettings(new EntitySettings(ExternalBillableConceptEntity, a => import('./Templates/ExternalBillableConcept')));
   Navigator.addSettings(new EntitySettings(BillingDocumentEntity, t => import('./Templates/BillingDocument'), { isCreable: 'Never' }));
   Navigator.addSettings(new EntitySettings(ResourceLedgerEntity, t => import('./Templates/ResourceLedger'),));
   Navigator.addSettings(new EntitySettings(ResourceLedgerMoveHourModel, t => import('./Templates/ResourceLedgerMoveHour'),));
   Navigator.addSettings(new EntitySettings(DelimitationDocumentEntity, t => import('./Templates/DelimitationDocument'), { isCreable: 'Never' }));
   Navigator.addSettings(new EntitySettings(DelimitationLineEntity, t => import('../Documents/Templates/DelimitationLine'), { modalSize: "md" }));
 
-  // override customer
-  <EntityLine ctx={ctx.subCtx(w => w.bannedWordsInComments)} />
+  Navigator.getSettings(CustomerEntity)?.overrideView(rep => {
+    rep.insertAfterLine(c => c.fromSystemHouse, ctx => [<EntityLine ctx={ctx.subCtx(CustomerMixin).subCtx(w => w.bannedWordsInComments)} />]);
+  });
 
-  // override customer
-
-  // ask Olmo (I replaced "(props: { billingDocument: Lite<Entity> | undefined; })" with "props" )
-  //Constructor.registerConstructor(ResourceLedgerEntity, async (props: { billingDocument: Lite<Entity> | undefined; }) => {
+  Navigator.getSettings(OrderEntity)?.overrideView(rep => {
+    if (WordTemplateEntity.tryTypeInfo() != null)
+      rep.insertBeforeLine(o => o.creationDate, ctx => [<EntityCombo ctx={ctx.subCtx(b => b.wordTemplate)} view
+        findOptions={{
+          queryName: WordTemplateEntity,
+          filterOptions: [{ token: WordTemplateEntity.token(a => a.query.key), value: BillingDocumentFileEntity.typeName }]
+        }}
+      />]);
+  });
 
   Constructor.registerConstructor(ResourceLedgerEntity, async props => {
     var billingDocument = props?.billingDocument ?? await Finder.find({
@@ -234,8 +244,6 @@ export function start(options: { routes: RouteObject[] }) {
       }}>{a}</div >;
 
     }, false)); 
-
-
 }
 
 export module API {  

@@ -1,4 +1,4 @@
-using Meros.WorkLogs.Orders;
+using Meros.Project.Orders;
 using Meros.Tasks;
 using Microsoft.SqlServer.Types;
 

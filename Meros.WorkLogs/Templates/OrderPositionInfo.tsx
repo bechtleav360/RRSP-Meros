@@ -4,11 +4,11 @@ import { Lite, liteKey, getToString } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { toNumberFormat } from '@framework/Reflection';
 import { EntityLink } from '@framework/Search';
-import { OrderPositionEntity } from '../Meros.WorkLogs.Orders';
-import { TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
-import { API } from '../OrdersClient';
-import { BillableBehaviour } from '../../Scripts/Meros.WorkLogs.Scripts';
-import { WorkLogMessage } from '../../Meros.WorkLogs';
+import { OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { TaskEntity } from '../../Meros.Tasks/Meros.Tasks';
+import { API } from '../WorkLogsClient';
+import { BillableBehaviour } from '../Scripts/Meros.WorkLogs.Scripts';
+import { WorkLogMessage } from '../Meros.WorkLogs';
 
 export interface OrderPositionInfoProps {
   orderPosition?: Lite<OrderPositionEntity> | null;

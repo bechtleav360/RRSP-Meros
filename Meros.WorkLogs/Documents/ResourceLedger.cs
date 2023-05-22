@@ -1,4 +1,4 @@
-using Meros.WorkLogs.Orders;
+using Meros.Project.Orders;
 using Signum.Authorization;
 
 namespace Meros.WorkLogs.Documents;

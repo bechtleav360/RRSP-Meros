@@ -22,7 +22,7 @@ import { getOrderPositionTypeToColor } from '../Templates/WorkLog'
 import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage } from '../Meros.WorkLogs'
 import { API } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
-import { OrderEntity } from '../Orders/Meros.WorkLogs.Orders'
+import { OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 
 
 

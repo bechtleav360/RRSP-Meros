@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { DateTime } from 'luxon'
+import { Tab } from 'react-bootstrap';
 import { ajaxPost, ValidationError, ServiceError } from '@framework/Services';
 import { EntitySettings } from '@framework/Navigator'
 import * as Navigator from '@framework/Navigator'
@@ -17,23 +18,25 @@ import { classes, ifError } from '@framework/Globals';
 import { andClose, andNew } from '@framework/Operations/EntityOperations';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { EntityLink, FilterOption, SearchControlLoaded, SearchValueLine } from '@framework/Search';
+import { EntityLink, FilterOption, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { green, red, yellow } from '../Meros.Project/ProjectClient'
 import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, SyncWorkPlanModel, TypicalDayEmbedded, WorkDayRequestModel, WorkLocationLogEntity, WorkLogAlert, WorkLogBillingType, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
-import { LabelEntity, LabelKind, ProjectWorkingMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
+import { LabelEntity, LabelKind, ProjectTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { ProjectEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
 import CalendarModal from './MultiCalendar';
 import ValueLineModal from '@framework/ValueLineModal';
-import { findOrderPositionForLites, findProjectOrderPosition } from './Orders/OrdersClient';
 import { Color } from '@framework/Basics/Color';
-import { CustomerEntity } from './Customers/Meros.WorkLogs.Customers';
 import * as TasksClient from '../Meros.Tasks/TasksClient'
-import { BillingRuleEntity } from './Scripts/Meros.WorkLogs.Scripts';
+import { BillableBehaviour, BillingRuleEntity } from './Scripts/Meros.WorkLogs.Scripts';
 import { CurrentBillableRulePickUser } from './Templates/WorkLog';
-import { OrderEntity, OrderPositionEntity, OrderPositionState, OrderPositionType } from './Orders/Meros.WorkLogs.Orders';
+import { OrderEntity, OrderPositionEntity, OrderPositionState, OrderPositionType } from '../Meros.Project/Orders/Meros.Project.Orders';
+import { findProjectOrderPosition } from '../Meros.Project/Orders/OrdersClient';
+import { BillingDocumentEntity } from './Documents/Meros.WorkLogs.Documents';
+import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers';
+import * as OrderPosition from '../Meros.Project/Orders/Templates/OrderPosition';
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -53,28 +56,25 @@ export function start(options: { routes: RouteObject[] }) {
 
   Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
 
-  // override order
-  {
-    ctx.value.state != "Draft" &&
-    <Tab eventKey="docs" title={BillingDocumentEntity.niceName()}>
-      <h3>{BillingDocumentEntity.nicePluralName()}</h3>
-      <SearchControl deps={[ctx.frame!.refreshCount]} findOptions={{
-        queryName: BillingDocumentEntity,
-        filterOptions: [{ token: BillingDocumentEntity.token(a => a.order), value: ctx.value }]
-      }} />
-    </Tab>
-  }
-  {
-    <Tab eventKey="logs" title={WorkLogEntity.niceName()}>
+  Navigator.getSettings(OrderEntity)!.overrideView((rep) => {
+    rep.insertTabAfter("order", <Tab eventKey="logs" title={WorkLogEntity.niceName()}>
       <h3>{WorkLogEntity.nicePluralName()}</h3>
-      <SearchControl deps={[ctx.frame!.refreshCount]} findOptions={{
+      <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
         queryName: WorkLogEntity,
-        filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.order), value: ctx.value }]
+        filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.order), value: rep.ctx.value }]
       }} />
-    </Tab>
-  }
+    </Tab>);
 
-  // override order
+    if (rep.ctx.value.state != "Draft")
+      rep.insertTabAfter("order", <Tab eventKey="docs" title={BillingDocumentEntity.niceName()}>
+        <h3>{BillingDocumentEntity.nicePluralName()}</h3>
+        <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
+          queryName: BillingDocumentEntity,
+          filterOptions: [{ token: BillingDocumentEntity.token(a => a.order), value: rep.ctx.value }]
+        }} />
+      </Tab>);
+  });
+
 
   // order position stacked progress bar internal billed
   /*
@@ -111,15 +111,17 @@ export function start(options: { routes: RouteObject[] }) {
       },
     ]
   }),
-  */
 
-  // order position over ride
-  <SearchValueLine
-    ctx={ctxBasic}
-    deps={[ctx.value.ticks, refreshKey]}
-    valueToken={WorkLogEntity.token(a => a.entity).expression<number>("RemainingTime")}
-    customStyle={{ fontWeight: "bold" }}
-  />
+  // order position override
+  Navigator.getSettings(OrderPositionEntity)!.overrideView((rep) => {
+    rep.insertAfterElement(op => op.type, ctx => [<SearchValueLine
+      ctx={ctx}
+      deps={[ctx.value.ticks, ctx.frame?.refreshCount]}
+      valueToken={WorkLogEntity.token(a => a.entity).expression<number>("RemainingTime")}
+      customStyle={{ fontWeight: "bold" }}
+    />]);
+  });
+
           <div className="col-sm-4">
             <SearchValueLine
               ctx={ctxBasic}
@@ -144,22 +146,7 @@ export function start(options: { routes: RouteObject[] }) {
       />
     </div>
   }
-  // order position over ride
-
-  // show billable Items on click
-  Finder.explore({
-    queryName: WorkLogEntity,
-    filterOptions: [
-      isOrder ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } : { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
-      p.billed ? { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null } : undefined
-    ],
-    columnOptionsMode: "ReplaceOrAdd",
-    columnOptions: [{
-      token: p.isTime ? WorkLogEntity.token(a => a.duration) : WorkLogEntity.token(a => a.entity).expression("Cost"),
-      summaryToken: p.isTime ? WorkLogEntity.token(a => a.duration).sum() : WorkLogEntity.token(a => a.entity).expression("Cost").sum()
-    }]
-  }).then(() => p.onRefresh?.());
-  // show billable Items on click
+  // order position override
 
   // Billable Modal
   <SearchValueLine
@@ -181,17 +168,30 @@ export function start(options: { routes: RouteObject[] }) {
   />
   // Billable Modal
 
+  */
+
+  OrderPosition.Options.showBillablieItemOnClick = p =>
+    Finder.explore({
+      queryName: WorkLogEntity,
+      filterOptions: [
+        p.ctx.value.Type == "Order" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } : { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
+        p.billed ? { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null } : undefined
+      ],
+      columnOptionsMode: "ReplaceOrAdd",
+      columnOptions: [{
+        token: p.isTime ? WorkLogEntity.token(a => a.duration) : WorkLogEntity.token(a => a.entity).expression("Cost"),
+        summaryToken: p.isTime ? WorkLogEntity.token(a => a.duration).sum() : WorkLogEntity.token(a => a.entity).expression("Cost").sum()
+      }]
+    }).then(() => p.onRefresh?.());
 
   Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
     if (!rep.ctx.value.isNew) {
       if (BillingRuleEntity.tryTypeInfo()) {
-        // ask Olmo (about setRefreshCount and refreshCount)
         rep.insertAfterLine(u => u.dueDate, ctx => [
           <>
             <hr />
             <div className="lead">{ProjectMessage.Billing.niceToString()}</div>
-
-            <CurrentBillableRulePickUser ctx={ctx} task={ctx.value} setRefreshCount={() => ctx.parent.frame?.revalidate()} />
+            <CurrentBillableRulePickUser ctx={ctx} task={ctx.value} refreshCount={ctx.frame?.refreshCount} setRefreshCount={() => ctx.parent.frame?.entityComponent?.forceUpdate()} />
           </>
         ]);
 
@@ -330,7 +330,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   Constructor.registerConstructor(WorkLogEntity, async props => {
     var comment = !props?.task ? null :
-      await Finder.inDB(props.task, TaskEntity.token(t => t.project.entity).mixin(ProjectWorkingMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
+      await Finder.inDB(props.task, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
 
     return WorkLogEntity.New({
       date: DateTime.local().startOf("day").toISODate(),
@@ -619,7 +619,7 @@ export function start(options: { routes: RouteObject[] }) {
       var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.project))!;
       var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
       var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
-      var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(ProjectWorkingMixin).append(p => p.syncIntegration!.synchronizationType));
+      var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration!.synchronizationType));
 
       return Finder.getResultTable({
         queryName: LabelEntity,
@@ -782,14 +782,12 @@ export function start(options: { routes: RouteObject[] }) {
     }
   });
 
-  // ask Olmo (is anything else required to get workHours)
   TasksClient.taskCardElements.insertAt(3,
     ti =>
       ti.workHours > 0 &&
       <li title={WorkLogEntity.nicePluralName()} >
         <FontAwesomeIcon icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workHours)}</span>
       </li >);
-
 }
 
 declare module '../Meros.Tasks/TasksClient' {

@@ -7,7 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as Orders from './Orders/Meros.WorkLogs.Orders'
+import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
 import * as Documents from './Documents/Meros.WorkLogs.Documents'
 import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
@@ -92,6 +92,12 @@ export interface CalendarModelEntiy extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
+export const CustomerMixin = new Type<CustomerMixin>("CustomerMixin");
+export interface CustomerMixin extends Entities.MixinEntity {
+  Type: "CustomerMixin";
+  bannedWordsInComments: Entities.Lite<BannedWordListEntity> | null;
+}
+
 export const DayLogWarning = new EnumType<DayLogWarning>("DayLogWarning");
 export type DayLogWarning =
   "Overlaping" |
@@ -106,11 +112,6 @@ export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
   iCalUId: string | null;
   subject: string;
   webUrl: string;
-}
-
-export module OutlookEventSelectorMessage {
-  export const OutlookEvents = new MessageKey("OutlookEventSelectorMessage", "OutlookEvents");
-  export const PleaseSelectAnEvent = new MessageKey("OutlookEventSelectorMessage", "PleaseSelectAnEvent");
 }
 
 export const SortTasksBy = new EnumType<SortTasksBy>("SortTasksBy");
@@ -242,7 +243,6 @@ export module WorkLogMessage {
   export const TheTask0IsNotBillableCheckLabelsOrProjectBillingRules = new MessageKey("WorkLogMessage", "TheTask0IsNotBillableCheckLabelsOrProjectBillingRules");
   export const NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick = new MessageKey("WorkLogMessage", "NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick");
   export const TheWorkLogsBelongToDifferentProjects = new MessageKey("WorkLogMessage", "TheWorkLogsBelongToDifferentProjects");
-  export const TheOrder0HasNoDefaultTimeCategory = new MessageKey("WorkLogMessage", "TheOrder0HasNoDefaultTimeCategory");
   export const Consumed0From12Remaining = new MessageKey("WorkLogMessage", "Consumed0From12Remaining");
   export const Consumed0 = new MessageKey("WorkLogMessage", "Consumed0");
   export const OrderConsumed0Percent = new MessageKey("WorkLogMessage", "OrderConsumed0Percent");

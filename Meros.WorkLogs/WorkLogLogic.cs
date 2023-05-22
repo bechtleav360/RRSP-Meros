@@ -1,6 +1,5 @@
-using Meros.WorkLogs.Customers;
+using Meros.Project.Customers;
 using Meros.WorkLogs.Documents;
-using Meros.WorkLogs.Orders;
 using Meros.WorkLogs.Scripts;
 using Meros.Tasks;
 using Signum.Alerts;
@@ -9,7 +8,6 @@ using Signum.Authorization.Rules;
 using Signum.Calendar;
 using Signum.Scheduler;
 using Signum.Utilities.DataStructures;
-using Meros.WorkLogs;
 using Meros.Project.Orders;
 
 namespace Meros.WorkLogs;
@@ -214,9 +212,9 @@ public static class WorkLogLogic
 
 
                     var proj = task.Project.Retrieve();
-                    if (proj.Mixin<ProjectWorkingMixin>().SyncIntegration != null)
+                    if (proj.Mixin<ProjectTaskMixin>().SyncIntegration != null)
                     {
-                        if (proj.Mixin<ProjectWorkingMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                        if (proj.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
                         {
                             var tfsSync = new TFSSynchronizer(task.Project);
 
@@ -268,7 +266,7 @@ public static class WorkLogLogic
 
             Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
             {
-                if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => a.Project.Entity.Mixin<ProjectWorkingMixin>().WorkLogCommentMandatory)))
+                if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => a.Project.Entity.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory)))
                     return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
                 return null;
             };
@@ -592,7 +590,7 @@ Comment After: {wl.Comment}" : null,
 
                         if (position != null)
                         {
-                            var p = position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.BannedWordsInComments });
+                            var p = position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments });
 
                             if (p.BannedWordsInComments != null)
                             {
@@ -620,7 +618,7 @@ Comment After: {wl.Comment}" : null,
                     }
                     else
                     {
-                        var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.BannedWordsInComments);
+                        var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments);
 
                         if (bw != null)
                             BannedWordListLogic.AssertWords(bw, wl.Comment);

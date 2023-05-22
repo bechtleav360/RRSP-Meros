@@ -12,8 +12,8 @@ import { AutoFocus } from '@framework/Components/AutoFocus';
 import { LabelEntity, LabelLiteModel, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
 import { BillableUserGroupEntity, BillingRuleEntity, BillingRuleEvalEmbedded, BillingRuleEvalModel, BillingScriptEntity, BillingScriptMessage } from '../Meros.WorkLogs.Scripts';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { OrderPositionEntity } from '../../Orders/Meros.WorkLogs.Orders';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
+import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
 
 export const LabelWithNullType = "$$LWNT$$-";

@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
 import { useInDB } from '@framework/Finder';
-import { OrderPositionEntity } from '../../Orders/Meros.WorkLogs.Orders';
 import { BillingDocumentEntity, ResourceLedgerEntity } from '../Meros.WorkLogs.Documents';
+import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
 export default function ResourceLedger(p: { ctx: TypeContext<ResourceLedgerEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 3 });

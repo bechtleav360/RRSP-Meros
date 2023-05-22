@@ -1,5 +1,4 @@
-using Meros.WorkLogs;
-using Meros.WorkLogs.Orders;
+using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;

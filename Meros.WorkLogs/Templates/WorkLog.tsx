@@ -31,14 +31,15 @@ import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization
 import { useDoubleTap } from '../useDoubleTap'
 import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayRequestModel, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectMemberEntity, ProjectState } from '../../Meros.Project/Meros.Project'
-import { LabelEntity, LabelLiteModel, ProjectWorkingMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
-import { MS_API, OutlookEvent, TFSGitCommit, TFSProjects, TFS_API, getTaskAutocompleteConfig } from '../../Meros.Tasks/TasksClient'
+import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
+import { MS_API, TFSGitCommit, TFSProjects, TFS_API, getTaskAutocompleteConfig } from '../../Meros.Tasks/TasksClient'
 import { API, WorkLogProject } from '../WorkLogsClient'
-import { OrderPositionInfo } from '../Orders/Templates/OrderPositionInfo'
-import { OrderEntity, OrderPositionEntity, OrderTimeCategoryEntity, OrderPositionType } from '../Orders/Meros.WorkLogs.Orders'
 import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts'
 import { UserBillingMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
 import { FilterGroupOption } from '@framework/FindOptions'
+import { OrderPositionInfo } from './OrderPositionInfo'
+import { OrderEntity, OrderPositionEntity, OrderPositionType, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { OutlookEvent } from '../../Meros.Project/ProjectClient'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
@@ -50,7 +51,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
   const task = Navigator.useFetchInState(ctx.value.task);
   const project = task?.project;
-  const workLogCommentMandatory = useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(ProjectWorkingMixin).append(p => p.workLogCommentMandatory));
+  const workLogCommentMandatory = useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
 
   const tfsProjects = useAPI(() => p.ctx.value.user == null ? Promise.resolve(null) : TFS_API.tfsProjects(p.ctx.value.user).then(res => res ?? null), [p.ctx.value.user?.id]);
 
@@ -169,8 +170,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         onChange={async (e) => {
 
           var info = !ctx.value.task ? null : await Finder.inDBMany(ctx.value.task, {
-            align15Mins: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectWorkingMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
-            commentMandatory: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectWorkingMixin).append(p => p.workLogCommentMandatory),
+            align15Mins: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
+            commentMandatory: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory),
             title: TaskEntity.token(a => a.entity.title),
           });
 
@@ -596,7 +597,7 @@ export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size,
     promise.then(task => {
 
       var mandatory = task == null ? Promise.resolve(true) :
-        Finder.inDB(task, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectWorkingMixin).append(p => p.workLogCommentMandatory));
+        Finder.inDB(task, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
 
       var comment = (c.comment.tryBefore("\n") ?? c.comment)?.trim();
 

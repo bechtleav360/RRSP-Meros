@@ -10,8 +10,8 @@ import { AutoFocus } from '@framework/Components/AutoFocus';
 import { BillableUserGroupEntity, BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Meros.WorkLogs.Scripts';
 import { LabelEntity, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { OrderPositionEntity } from '../../Orders/Meros.WorkLogs.Orders';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
+import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
 export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, matchResult?: MatchResult, onForceUpdate?: () => void, autoFocus?: boolean }) {
 

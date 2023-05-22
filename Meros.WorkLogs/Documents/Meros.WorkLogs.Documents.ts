@@ -5,11 +5,11 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
-import * as Orders from '../Orders/Meros.WorkLogs.Orders'
-import * as WorkLogs from '../Meros.WorkLogs'
+import * as Orders from '../../Meros.Project/Orders/Meros.Project.Orders'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as UserQueries from '../../../Framework/Extensions/Signum.UserQueries/Signum.UserQueries'
+import * as WorkLogs from '../Meros.WorkLogs'
 
 
 export const AccountingEmbedded = new Type<AccountingEmbedded>("AccountingEmbedded");
@@ -138,6 +138,13 @@ export type DelimitationLineState =
 
 export module DelimitationMessage {
   export const RealTimeSumHours = new MessageKey("DelimitationMessage", "RealTimeSumHours");
+}
+
+export const OrderTemplateMixin = new Type<OrderTemplateMixin>("OrderTemplateMixin");
+export interface OrderTemplateMixin extends Entities.MixinEntity {
+  Type: "OrderTemplateMixin";
+  accountingKeyword: string | null;
+  colorForBilling: string | null;
 }
 
 export const ResourceLedgerEntity = new Type<ResourceLedgerEntity>("ResourceLedger");
