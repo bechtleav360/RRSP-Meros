@@ -123,8 +123,6 @@ export interface ProjectEmailTemplateEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectEmailTemplateEmbedded";
   meetingProtocolInternalEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity>;
   meetingProtocolExternalEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity>;
-  statusReportEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity>;
-  communicationLetterEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
 }
 
 export const ProjectProtocolMixin = new Type<ProjectProtocolMixin>("ProjectProtocolMixin");

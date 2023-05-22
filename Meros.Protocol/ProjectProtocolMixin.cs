@@ -38,8 +38,4 @@ public class ProjectEmailTemplateEmbedded : EmbeddedEntity
     public Lite<EmailTemplateEntity> MeetingProtocolInternalEmailTemplate { get; set; }
 
     public Lite<EmailTemplateEntity> MeetingProtocolExternalEmailTemplate { get; set; }
-
-    public Lite<EmailTemplateEntity> StatusReportEmailTemplate { get; set; }
-
-    public Lite<EmailTemplateEntity>? CommunicationLetterEmailTemplate { get; set; }
 }

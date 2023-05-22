@@ -1,10 +1,10 @@
 import * as React from 'react'
 import { EntityLine, EntityCombo, TypeContext } from '@framework/Lines'
-import { ProjectStatusReportEntity, ProjectStatusReportTemplateEntity } from '../Agile360.ProMT';
-import { ProjectEntity } from '../../Working/Agile360.Working';
-import { CustomerEntity } from '../../Billing/Agile360.Billing';
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { getToString } from '@framework/Signum.Entities';
+import { ProjectStatusReportEntity, ProjectStatusReportTemplateEntity } from '../Meros.ProjectStatusReport';
+import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 export default function ProjectStatusReportTemplate(p: { ctx: TypeContext<ProjectStatusReportTemplateEntity> }) {
   const ctx = p.ctx;

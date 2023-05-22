@@ -161,16 +161,6 @@ public static class StakeholderPermission
     public static PermissionSymbol AccessToStakeholder;
 }
 
-public class StakeholderEmailRecipientsModel : ModelEntity
-{
-    public Lite<ProjectEntity> Project { get; set; }
-
-    public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
-
-    public string AccessToken { get; set; }
-}
-
-
 public class StakeholderStrategyEmbedded : EmbeddedEntity
 {
     [StringLengthValidator(Max = 400, MultiLine = true)]

@@ -194,7 +194,6 @@ public enum ProjectRiskMessage
     CostOfMeasure,
     MeasuredImpactValue,
     MeasuredRiskValue,
-    ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer,
     MeasureDescription,
     MeasureIsNotDefined,
     PreventiveMeasureCost,

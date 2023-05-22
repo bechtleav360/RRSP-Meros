@@ -188,6 +188,9 @@ export module ProjectMessage {
   export const UnSelectAll = new MessageKey("ProjectMessage", "UnSelectAll");
   export const OnlyActive = new MessageKey("ProjectMessage", "OnlyActive");
   export const CurrentUserHasNotAnyAzureId = new MessageKey("ProjectMessage", "CurrentUserHasNotAnyAzureId");
+  export const ThereIsNotAnyProjectStatusReportForThisProject = new MessageKey("ProjectMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
+  export const ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer = new MessageKey("ProjectMessage", "ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer");
+  export const CurrentUserEmailIsEmpty = new MessageKey("ProjectMessage", "CurrentUserEmailIsEmpty");
 }
 
 export module ProjectOperation {
@@ -208,6 +211,12 @@ export module ProjectPositionOperation {
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
 }
 
+export const ProjectProgressType = new EnumType<ProjectProgressType>("ProjectProgressType");
+export type ProjectProgressType =
+  "Ok" |
+  "Warning" |
+  "Danger";
+
 export const ProjectState = new EnumType<ProjectState>("ProjectState");
 export type ProjectState =
   "Active" |
@@ -223,6 +232,14 @@ export const RemoveProjectFromUser = new EnumType<RemoveProjectFromUser>("Remove
 export type RemoveProjectFromUser =
   "DeleteProjectMember" |
   "HideProjectForPlanningOnly";
+
+export const StakeholderEmailRecipientsModel = new Type<StakeholderEmailRecipientsModel>("StakeholderEmailRecipientsModel");
+export interface StakeholderEmailRecipientsModel extends Entities.ModelEntity {
+  Type: "StakeholderEmailRecipientsModel";
+  project: Entities.Lite<ProjectEntity>;
+  stakeholders: Entities.MList<ProjectEmailRecipientEmbedded>;
+  accessToken: string;
+}
 
 export const UserProjectMixin = new Type<UserProjectMixin>("UserProjectMixin");
 export interface UserProjectMixin extends Entities.MixinEntity {

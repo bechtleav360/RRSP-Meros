@@ -281,6 +281,9 @@ public enum ProjectMessage
     OnlyActive,
 
     CurrentUserHasNotAnyAzureId,
+    ThereIsNotAnyProjectStatusReportForThisProject,
+    ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer,
+    CurrentUserEmailIsEmpty,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
@@ -290,6 +293,7 @@ public enum RemoveProjectFromUser
     HideProjectForPlanningOnly,
 }
 
+[InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
 public enum ProjectProgressType
 {
     Ok,
@@ -329,4 +333,13 @@ public class ProjectEmailRecipientEmbedded : EmbeddedEntity
     public bool Selected { get; set; }
 
     public Lite<Entity> Source { get; set; }
+}
+
+public class StakeholderEmailRecipientsModel : ModelEntity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
+
+    public string AccessToken { get; set; }
 }

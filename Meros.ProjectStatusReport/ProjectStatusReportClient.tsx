@@ -10,10 +10,11 @@ import * as AppContext from "@framework/AppContext"
 import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
+import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
-import { FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
+import { FindOptionsAutocompleteConfig, TypeContext, ValueLine } from '@framework/Lines';
 import { ColorCircle, ConsumedCostCell, ConsumedTimeCell, KeyIndicatorCell, OverallProgressCell } from './Templates/ProjectStatusReport';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { OverlayTrigger } from 'react-bootstrap'
@@ -26,6 +27,11 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
+import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, ProjectStatusReportEntity, ProjectStatusReportOperation, ProjectStatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.ProjectStatusReport'
+import { StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
+import { getProject, getProjectCustomers } from '../Meros.Project/ProjectClient'
+
 
 export function start(options: { routes: RouteObject[] }) {
 

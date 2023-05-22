@@ -1,25 +1,20 @@
 import * as React from 'react'
 import { ValueLine, EntityLine, TypeContext, EntityTable, EntityCombo } from '@framework/Lines'
-import {
-  ProjectStatusReportEntity, ProjectStatusReportMessage, ProjectProgressStatusEmbedded, ProjectProgressType,
-  RiskOrIssueEmbedded, CompletedActivityEmbedded, NextActivityEmbedded, PendingDecisionEmbedded,
-  MilestoneEmbedded, ProjectOverallProgressEmbedded, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProtocolPointEntity, ProjectRiskEntity, MilestoneEntity
-} from '../Agile360.ProMT';
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator'
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import ProgressBar from '@framework/Components/ProgressBar';
-import StackedProgressBar from './StackedProgressBar';
-import { CustomerEntity, OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Billing/Agile360.Billing';
-import { IProjectMember, ProjectEntity } from '../../Working/Agile360.Working';
 import { SearchValueLine } from '@framework/Search';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { toNumberFormat } from '@framework/Reflection';
-import { ExternalProjectMemberEntity, ProjectMemberEntity } from '../../Working/Agile360.Working';
 import { getToString, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
-import { stripHtml } from '../ProMTClient';
+import { ProjectStatusReportEntity, ProjectStatusReportMessage, RiskOrIssueEmbedded, MilestoneEmbedded, CompletedActivityEmbedded, NextActivityEmbedded, PendingDecisionEmbedded, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded } from '../Meros.ProjectStatusReport';
+import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
+import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProjectProgressType } from '../../Meros.Project/Meros.Project';
+import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
 
 export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity> }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -114,43 +109,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
-              <a className="ms-2" href="#" title={ProjectStatusReportMessage.ImportFromProjectRisks.niceToString()}
-                onClick={async e => {
-                e.preventDefault();
-                var riskLites = await Finder.findMany({
-                  queryName: ProjectRiskEntity,
-                  filterOptions: [
-                    { token: ProjectRiskEntity.token(pr => pr.project), value: ctx.value.project, frozen: true },
-                    { token: ProjectRiskEntity.token(pr => pr.type), value: 'Risk', frozen: true },
-                  ]
-                });
-                if (riskLites == null)
-                  return;
-
-                var risks = await Finder.getResultTable({
-                  queryName: ProjectRiskEntity,
-                  filterOptions: [{ token: ProjectRiskEntity.token(pr => pr.entity), operation: 'IsIn', value: riskLites }],
-                  columnOptionsMode: "ReplaceAll",
-                  columnOptions: [
-                    { token: ProjectRiskEntity.token(pr => pr.entity.riskDescription) },
-                    { token: ProjectRiskEntity.token(pr => pr.entity).expression("MeasureDescription") },
-                  ],
-                });
-
-                if (risks == null)
-                  return;
-
-                risks.rows.map(r => ctx.value.topRisksAndIssues.push(newMListElement(RiskOrIssueEmbedded.New({
-                  type: 'Risk',
-                  riskOrIssue: (r.columns[0] as string)?.etc(150),
-                  mitigationMeasure: r.columns[1] ? (r.columns[1] as string)?.etc(150) : null!,
-                }))));
-
-                forceUpdate();
-              }}
-                style={{ color: "gray" }}>
-                <FontAwesomeIcon icon="magnifying-glass" />
-              </a>
+              {Options.RiskLink(ctx.value)}
             </span>}
             columns={EntityTable.typedColumns<RiskOrIssueEmbedded>([
               {
@@ -175,39 +134,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.recentMilestones)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.recentMilestones)}
-              <a className="ms-2" href="#" title={ProjectStatusReportMessage.ImportFromMilestones.niceToString()}
-                onClick={async e => {
-                  e.preventDefault();
-                  var lites = await Finder.findMany({
-                    queryName: MilestoneEntity,
-                    filterOptions: [{ token: MilestoneEntity.token(m => m.project), value: ctx.value.project, frozen: true }]
-                  });
-                  if (lites == null)
-                    return;
-
-                  var milestones = await Finder.getResultTable({
-                    queryName: MilestoneEntity,
-                    filterOptions: [{ token: MilestoneEntity.token(m => m.entity), operation: 'IsIn', value: lites}],
-                    columnOptionsMode: "ReplaceAll",
-                    columnOptions: [
-                      { token: MilestoneEntity.token(m => m.entity.name) },
-                      { token: MilestoneEntity.token(m => m.entity.targetDate) },
-                    ],
-                  });
-
-                  if (milestones == null)
-                    return;
-
-                  milestones.rows.map(r => ctx.value.recentMilestones.push(newMListElement(MilestoneEmbedded.New({
-                    milestone: r.columns[0],
-                    targetDate: r.columns[1],
-                  }))));
-
-                  forceUpdate();
-                }}
-                style={{ color: "gray" }}>
-                <FontAwesomeIcon icon="magnifying-glass" />
-              </a>
+              {Options.MilestoneLink(ctx.value) }              
             </span>}
 
             columns={EntityTable.typedColumns<MilestoneEmbedded>([
@@ -252,42 +179,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.nextImportantActivities)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
-              <a className="ms-2" href="#" title={ProjectStatusReportMessage.ImportFromProtocolPoints.niceToString()}
-                onClick={async e => {
-                  e.preventDefault();
-                  var lites = await Finder.findMany({
-                    queryName: ProtocolPointEntity,
-                    filterOptions: [
-                      { token: ProtocolPointEntity.token(pp => pp.project), value: ctx.value.project, frozen: true },
-                      { token: ProtocolPointEntity.token(pp => pp.state), value: "Open"}
-                      ]
-                  });
-                  if (lites == null)
-                    return;
-
-                  var protocolPoints = await Finder.getResultTable({
-                    queryName: ProtocolPointEntity,
-                    filterOptions: [{ token: ProtocolPointEntity.token(pp => pp.entity), operation: 'IsIn', value: lites }],
-                    columnOptionsMode: "ReplaceAll",
-                    columnOptions: [
-                      { token: ProtocolPointEntity.token(pp => pp.entity.description) },
-                      { token: ProtocolPointEntity.token(pp => pp.entity.deadline) },
-                    ],
-                  });
-
-                  if (protocolPoints == null)
-                    return;
-
-                  protocolPoints.rows.map(r => ctx.value.nextImportantActivities.push(newMListElement(NextActivityEmbedded.New({
-                    activity: stripHtml(r.columns[0]),
-                    targetDate: r.columns[1],
-                  }))));
-
-                  forceUpdate();
-                }}
-                style={{ color: "gray" }}>
-                <FontAwesomeIcon icon="magnifying-glass" />
-              </a>
+              {Options.NextActivitiesLink(ctx.value)}
             </span>}
             columns={EntityTable.typedColumns<NextActivityEmbedded>([
               {
@@ -308,44 +200,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
       <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
         label={<span>
           {ProjectStatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
-          <a className="ms-2" href="#" title={ProjectStatusReportMessage.ImportFromProtocolPoints.niceToString()}
-            onClick={async e => {
-              e.preventDefault();
-              var lites = await Finder.findMany({
-                queryName: ProtocolPointEntity,
-                filterOptions: [
-                  { token: ProtocolPointEntity.token(pp => pp.project), value: ctx.value.project, frozen: true },
-                  { token: ProtocolPointEntity.token(pp => pp.state), value: "Open" }
-                ]
-              });
-              if (lites == null)
-                return;
-
-              var protocolPoints = await Finder.getResultTable({
-                queryName: ProtocolPointEntity,
-                filterOptions: [{ token: ProtocolPointEntity.token(pp => pp.entity), operation: 'IsIn', value: lites }],
-                columnOptionsMode: "ReplaceAll",
-                columnOptions: [
-                  { token: ProtocolPointEntity.token(pp => pp.entity.description) },
-                  { token: ProtocolPointEntity.token(pp => pp.entity.responsible) },
-                  { token: ProtocolPointEntity.token(pp => pp.entity.deadline) },
-                ],
-              });
-
-              if (protocolPoints == null)
-                return;
-
-              protocolPoints.rows.map(r => ctx.value.pendingDecisions.push(newMListElement(PendingDecisionEmbedded.New({
-                description: stripHtml(r.columns[0]),
-                responsible: r.columns[1],
-                date: r.columns[2],
-              }))));
-
-              forceUpdate();
-            }}
-            style={{ color: "gray" }}>
-            <FontAwesomeIcon icon="magnifying-glass" />
-          </a>
+          {Options.PendingDecsisionLink(ctx.value)}
         </span>}
         columns={EntityTable.typedColumns<PendingDecisionEmbedded>([
           {
@@ -655,4 +510,12 @@ async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IProj
   if (externalProjectMembers && externalProjectMembers.length > 0)
     result.push(...externalProjectMembers.map(m => toLite(m, false, m.abbreviation || undefined)));
   return result.orderBy(m => getToString(m));
+}
+
+
+export namespace Options {
+  export let RiskLink: (p : ProjectStatusReportEntity) => React.ReactNode;
+  export let MilestoneLink: (p: ProjectStatusReportEntity) => React.ReactNode;
+  export let NextActivitiesLink: (p: ProjectStatusReportEntity) => React.ReactNode;
+  export let PendingDecsisionLink: (p: ProjectStatusReportEntity) => React.ReactNode;
 }

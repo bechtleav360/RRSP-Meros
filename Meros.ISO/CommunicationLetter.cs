@@ -1,5 +1,6 @@
 using Meros.Project;
 using Signum.Files;
+using Signum.Mailing.Templates;
 
 namespace Meros.ISO;
 
@@ -73,4 +74,15 @@ public static class CommunicationLetterTypeOperation
 public static class CommunicationLetterFileType
 {
     public static readonly FileTypeSymbol Attachment;
+}
+
+
+public class ProjectCommunicationLetterMixin : MixinEntity
+{
+    ProjectCommunicationLetterMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<EmailTemplateEntity>? CommunicationLetterEmailTemplate { get; set; }
 }

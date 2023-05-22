@@ -1,8 +1,11 @@
 using Meros.Project;
+using Meros.Project.Customers;
 using Signum.Files;
+using Signum.Mailing.Templates;
 using Signum.Word;
 
-namespace Agile360.ProMT;
+namespace Meros.ProjectStatusReport;
+
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectStatusReportEntity : Entity
 {
@@ -70,9 +73,7 @@ public static class ProjectStatusReportOperation
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> RecalculateTimeAndCost;
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> Generate;
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> SendEmail;
- 
-    public static readonly ExecuteSymbol<MilestoneEntity> AddToProjectStatusReport;
-    
+   
     public static readonly DeleteSymbol<ProjectStatusReportEntity> Delete;
 }
 
@@ -231,6 +232,8 @@ public enum ProjectStatusReportMessage
     ImportFromMilestones,
     ImportFromProtocolPoints,
     ThereIsNotAnyProjectStatusReportForThisProject,
+    PleaseFirstGenerateTheReportFile,
+    ProjectStatusReportEmailTemplateIsNotConfigured,
 }
 
 public enum SpecialUserQueryType
@@ -253,4 +256,15 @@ public class UserQueryMixin : MixinEntity
 
     [UniqueIndex(AllowMultipleNulls = true)]
     public SpecialUserQueryType? SpecialUserQuery { get; set; }
+}
+
+
+public class ProjectProjectStatusReportMixin : MixinEntity
+{
+    ProjectProjectStatusReportMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<EmailTemplateEntity> StatusReportEmailTemplate { get; set; }
 }

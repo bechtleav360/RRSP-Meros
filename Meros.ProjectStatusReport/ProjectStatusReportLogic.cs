@@ -1,23 +1,21 @@
-using Agile360.Billing;
-using Agile360.ProMT;
-using Agile360.Working;
-using Signum.Authorization.ActiveDirectory;
+using Meros.Project;
+using Meros.Project.Customers;
+using Meros.Project.Orders;
 using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
 using Signum.Word;
 using System.Globalization;
-using static Signum.Operations.Graph<T, S>;
 
-namespace Agile360.ProMT;
+
+namespace Meros.ProjectStatusReport;
 public static class ProjectStatusReportLogic
 {
     [AutoExpressionField]
-    public static ProjectStatusReportEntity? LastProjectStatusReport(this MilestoneEntity e) => As.Expression(() =>
-        Database.Query<ProjectStatusReportEntity>().Where(psr => psr.Project.Is(e.Project) && psr.IsLast).FirstOrDefault());
-
-
+    public static ProjectStatusReportEntity? LastProjectStatusReport(this ProjectEntity e) => As.Expression(() =>
+        Database.Query<ProjectStatusReportEntity>().Where(psr => psr.Project.Is(e) && psr.IsLast).FirstOrDefault());
 
     [AutoExpressionField]
     public static decimal ProgressFromLast(this ProjectStatusReportEntity e) =>
@@ -40,7 +38,7 @@ public static class ProjectStatusReportLogic
     public static IQueryable<ProjectStatusReportEntity> StatusReports(this ProjectEntity e) =>
         As.Expression(() => Database.Query<ProjectStatusReportEntity>().Where(a => a.Project.Is(e)));
   
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectStatusReportFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -49,7 +47,7 @@ public static class ProjectStatusReportLogic
                 .WithUniqueIndex(a => new { a.Project, a.Customer }, a => a.IsLast == true)
                 .WithExpressionTo(psr => psr.OrderPositions())
                 .WithExpressionFrom((ProjectEntity prj) => prj.StatusReports())
-                .WithExpressionFrom((MilestoneEntity m) => m.LastProjectStatusReport())
+                .WithExpressionFrom((ProjectEntity m) => m.LastProjectStatusReport())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -101,30 +99,9 @@ public static class ProjectStatusReportLogic
             QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
             QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ReportTemplate(), ProjectStatusReportMessage.ReportTemplate);
 
-            FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, Starter.GetFileTypeAlgorithm(c => c.ProjectStatusReportFolder));
+            FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
 
             PermissionLogic.RegisterTypes(typeof(SpecialUserQueryPermission));
-
-
-            new Execute(MilestoneOperation.AddToProjectStatusReport)
-            {
-                CanExecute = e =>
-                {
-                    if (e.LastProjectStatusReport() == null)
-                        return MilestoneMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
-                    return null;
-                },
-                Execute = (e, _) =>
-                {
-                    var psr = e.LastProjectStatusReport()!;
-                    psr.RecentMilestones.Add(new MilestoneEmbedded
-                    {
-                        Milestone = e.Name,
-                        TargetDate = e.TargetDate
-                    });
-                    psr.Execute(ProjectStatusReportOperation.Save);
-                },
-            }.Register();
         }
     }
 
@@ -288,14 +265,14 @@ public static class ProjectStatusReportLogic
 
             new Execute(ProjectStatusReportOperation.SendEmail)
             {
-                CanExecute = (sr) => sr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                     sr.Project.InDB(pr => pr.EmailTemplate!.StatusReportEmailTemplate == null) ? ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null,
+                CanExecute = (sr) => sr.GeneratedFile == null ? ProjectStatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
+                     sr.Project.InDB(pr => pr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.ProjectStatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
 
                 Execute = (sr, args) =>
                 {
                     var user = UserEntity.Current.Retrieve();
                     if (user.Email == null)
-                        throw new ApplicationException(ProtocolMessage.CurrentUserEmailIsEmpty.NiceToString());
+                        throw new ApplicationException(ProjectMessage.CurrentUserEmailIsEmpty.NiceToString());
 
                     var model = args.GetArg<StakeholderEmailRecipientsModel>();
 
@@ -304,7 +281,7 @@ public static class ProjectStatusReportLogic
                     {
                         var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
                         var emailModel = new ProjectStatusReportEmailModel(sr, recipients);
-                        var template = sr.Project.InDB(sr => sr.EmailTemplate!.StatusReportEmailTemplate);
+                        var template = sr.Project.InDB(sr => sr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate);
                         var emails = EmailTemplateLogic.CreateEmailMessage(template, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                         emails.ForEach(email => {
                             email.Attachments.AddRange(new EmailAttachmentEmbedded
