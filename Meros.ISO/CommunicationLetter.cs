@@ -86,3 +86,8 @@ public class ProjectCommunicationLetterMixin : MixinEntity
 
     public Lite<EmailTemplateEntity>? CommunicationLetterEmailTemplate { get; set; }
 }
+
+public enum CommunicationLetterMessage
+{
+    ProjectCommunicationLetterEmailTemplateIsNotConfigured
+}

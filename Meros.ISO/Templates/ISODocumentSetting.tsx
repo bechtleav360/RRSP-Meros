@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityStrip, EntityTable, TypeContext, ValueLine } from '@framework/Lines'
-import { ISODocumentSettingEntity } from '../Agile360.ProMT';
+import { ISODocumentSettingEntity } from '../Meros.ISO';
 
 export default function ISODocumentSetting(p: { ctx: TypeContext<ISODocumentSettingEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

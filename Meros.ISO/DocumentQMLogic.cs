@@ -4,8 +4,10 @@ using System.IO;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml;
 using Meros.Project;
+using Signum.Excel;
 
-namespace Agile360.ProMT;
+namespace Meros.ISO;
+
 public static class DocumentQMLogic
 {
 

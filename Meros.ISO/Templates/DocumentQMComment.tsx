@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, ValueLine } from '@framework/Lines'
-import { DocumentQMCommentEntity } from '../Agile360.ProMT';
+import { DocumentQMCommentEntity } from '../Meros.ISO';
 
 export default function DocumentQMComment(p: { ctx: TypeContext<DocumentQMCommentEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

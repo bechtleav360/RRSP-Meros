@@ -21,18 +21,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Framework\Extensions\Signum.Alerts\Signum.Alerts.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization.ActiveDirectory\Signum.Authorization.ActiveDirectory.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization\Signum.Authorization.csproj" />
-		<ProjectReference Include="..\..\Framework\Extensions\Signum.Eval\Signum.Eval.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Files\Signum.Files.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Mailing\Signum.Mailing.csproj" />
-		<ProjectReference Include="..\..\Framework\Extensions\Signum.Processes\Signum.Processes.csproj" />
-		<ProjectReference Include="..\..\Framework\Extensions\Signum.Scheduler\Signum.Scheduler.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
 		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
-		<ProjectReference Include="..\Meros.Stakeholder\Meros.Stakeholder.csproj" />
 	</ItemGroup>
 
     

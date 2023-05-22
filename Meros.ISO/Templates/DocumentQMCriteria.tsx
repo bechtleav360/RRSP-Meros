@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, ValueLine } from '@framework/Lines'
-import { DocumentQMCriteriaEntity, DocumentQMMessage } from '../Agile360.ProMT';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { useForceUpdate } from '@framework/Hooks';
+import { DocumentQMCriteriaEntity, DocumentQMMessage } from '../Meros.ISO';
 
 export default function DocumentQM(p: { ctx: TypeContext<DocumentQMCriteriaEntity> }) {
   const forceUpdate = useForceUpdate();

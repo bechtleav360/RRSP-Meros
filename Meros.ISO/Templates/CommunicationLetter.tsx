@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { Binding, EntityCombo, EntityLine, EntityTable, TypeContext, ValueLine } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
-import { CommunicationLetterEntity, CommunicationLetterItemEmbedded } from '../Agile360.ProMT';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
+import { CommunicationLetterEntity, CommunicationLetterItemEmbedded } from '../Meros.ISO';
 
 export default function CommunicationLetter(p: { ctx: TypeContext<CommunicationLetterEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

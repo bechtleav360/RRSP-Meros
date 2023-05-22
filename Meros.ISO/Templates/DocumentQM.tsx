@@ -1,10 +1,10 @@
 import * as React from 'react'
 import { EntityCombo, EntityLine, TypeContext, ValueLine } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
-import { DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMMessage } from '../Agile360.ProMT';
 import { EntityCheckboxList } from '@framework/Lines/EntityCheckboxList';
 import { EntityLink, SearchControl } from '@framework/Search';
 import { toAbsoluteUrl } from '@framework/AppContext';
+import { DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMMessage } from '../Meros.ISO';
 
 export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

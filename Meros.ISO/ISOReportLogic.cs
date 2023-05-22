@@ -1,10 +1,12 @@
+using Meros.Project;
 using Signum.Authorization;
 
-namespace Agile360.ProMT;
+namespace Meros.ISO;
+
 public static class ISOReportLogic
 {
     [AutoExpressionField]
-    public static bool HasNotUpdatedIsoReport(this ProjectEntity e) => As.Expression(() => e.ISO9001Settings!.ISO9001ProjectType != ISO9001ProjectType.NoISO9001Project &&       
+    public static bool HasNotUpdatedIsoReport(this ProjectEntity e) => As.Expression(() => e.Mixin<ProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType != ISO9001ProjectType.NoISO9001Project &&       
         !Database.Query<ISOReportEntity>().Any(i => i.Project.Is(e) && Clock.Today.AddMonths(-6) < i.ReportDate));
 
     public static void Start(SchemaBuilder sb)

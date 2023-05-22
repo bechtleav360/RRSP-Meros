@@ -1,16 +1,13 @@
 import * as React from 'react'
 import { ValueLine, EntityLine, TypeContext, EntityDetail } from '@framework/Lines'
-import {
-  ProjectStatusReportEntity, ProjectStatusReportMessage, ProjectProgressType,
-  ISOReportEntity, ISOReportMessage, ISODocumentEmbedded, ProjectRiskMessage
-} from '../Agile360.ProMT';
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { SearchValueLine } from '@framework/Search';
-import { ProjectEntity } from '../../Working/Agile360.Working';
+import { ISODocumentEmbedded, ISOReportEntity, ISOReportMessage } from '../Meros.ISO';
+import { ProjectEntity, ProjectProgressType } from '../../Meros.Project/Meros.Project';
 
 
 export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }) {
@@ -168,14 +165,14 @@ export function ColorCircle(p: { status: ProjectProgressType | undefined }) {
 
 }
 
-export function IsoDlocumentCell(p: { cell: ISODocumentEmbedded }) {
+export function IsoDocumentCell(p: { cell: ISODocumentEmbedded }) {
   return (
     <OverlayTrigger
       placement={"bottom-end"}
       overlay={
         <Tooltip >
           < div >
-            {p.cell.comment || ProjectStatusReportMessage.NoComment.niceToString()}
+            {p.cell.comment || ISOReportMessage.NoComment.niceToString()}
           </div>
         </Tooltip>
       }>
@@ -201,18 +198,18 @@ export function NextIsoReport(p: { isr: ISOReportEntity }) {
     return null;
 
   var lite = nextISR.rows[0].entity!;
-  return <a href={Navigator.navigateRoute(lite)} target="_blank"><strong>{ProjectStatusReportMessage.Next.niceToString()}</strong> </a>
+  return <a href={Navigator.navigateRoute(lite)} target="_blank"><strong>{ISOReportMessage.Next.niceToString()}</strong> </a>
 }
 
 export function PreviousIsoReport(p: { isr: ISOReportEntity }) {
 
   const previousISR = Finder.useQuery(p.isr.isNew ? null : {
-    queryName: ProjectStatusReportEntity,
+    queryName: ISOReportEntity,
     filterOptions: [
-      { token: ProjectStatusReportEntity.token(a => a.project), value: p.isr.project },
-      { token: ProjectStatusReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.isr.reportDate }
+      { token: ISOReportEntity.token(a => a.project), value: p.isr.project },
+      { token: ISOReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.isr.reportDate }
     ],
-    orderOptions: [{ token: ProjectStatusReportEntity.token(a => a.reportDate), orderType: "Descending" }],
+    orderOptions: [{ token: ISOReportEntity.token(a => a.reportDate), orderType: "Descending" }],
     columnOptions: [],
     columnOptionsMode: "ReplaceAll"
   });
@@ -222,5 +219,5 @@ export function PreviousIsoReport(p: { isr: ISOReportEntity }) {
 
   var lite = previousISR.rows[0].entity!;
 
-  return <a href={Navigator.navigateRoute(lite)} target="_blank"><strong>{ProjectStatusReportMessage.Previous.niceToString()}</strong> </a>
+  return <a href={Navigator.navigateRoute(lite)} target="_blank"><strong>{ISOReportMessage.Previous.niceToString()}</strong> </a>
 }

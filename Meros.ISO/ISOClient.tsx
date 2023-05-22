@@ -14,7 +14,7 @@ import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
 import { FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
-import { IsoDlocumentCell } from './Templates/IsoReport';
+import { ColorCircle, IsoDocumentCell } from './Templates/IsoReport';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
@@ -26,6 +26,11 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
+import { CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, ProjectIsoMixin } from './Meros.ISO'
+import { ProjectEntity, ProjectMessage, ProjectState, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { getProject } from '../Meros.Project/ProjectClient'
+import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
+
 
 export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(ISOReportEntity, a => import('./Templates/IsoReport')));
@@ -53,7 +58,7 @@ export function start(options: { routes: RouteObject[] }) {
     queryName: DocumentQMEntity,
     defaultFilters: [
       {
-        token: ProtocolPointEntity.token(a => a.project),
+        token: DocumentQMEntity.token(a => a.project),
         pinned: { active: "Always", column: 0 },
       }],
     extraButtons: scl => [scl.props.findOptions.filterOptions[0].value && {
@@ -102,8 +107,9 @@ export function start(options: { routes: RouteObject[] }) {
       queryName: ProjectEntity,
       includeDefaultFilters: false,
       filterOptions: [
-        { token: ProjectEntity.token(a => a.entity.iSO9001Settings).hasValue(), value: true, frozen: true },
-        { token: ProjectEntity.token(a => a.entity.iSO9001Settings?.iSO9001ProjectType), operation: 'DistinctTo', value: "NoISO9001Project", frozen: true },
+        { token: ProjectEntity.token(a => a.entity).mixin(ProjectIsoMixin).append(p => p.iSO9001Settings).hasValue(), value: true, frozen: true
+  },
+        { token: ProjectEntity.token(a => a.entity).mixin(ProjectIsoMixin).append(p => p.iSO9001Settings?.iSO9001ProjectType), operation: 'DistinctTo', value: "NoISO9001Project", frozen: true },
         { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active"), pinned: { row: 1, column: 1, active: 'Checkbox_Checked', label: ProjectMessage.ActiveProjects.niceToString() } },
         { token: ProjectEntity.token(a => a.entity).expression("HasNotUpdatedIsoReport"), value: true, pinned: { row: 1, column: 3, active: 'Checkbox_Checked' } },
       ]
@@ -119,7 +125,7 @@ export function start(options: { routes: RouteObject[] }) {
     name: "IsoDocumentEmbedded",
     isApplicable: qt => qt.type.name == ISODocumentEmbedded.typeName,
     formatter: qt => {
-      return new Finder.CellFormatter((cell) => cell ? <IsoDlocumentCell cell={cell as ISODocumentEmbedded} /> : undefined, false, "centered-cell");
+      return new Finder.CellFormatter((cell) => cell ? <IsoDocumentCell cell={cell as ISODocumentEmbedded} /> : undefined, false, "centered-cell");
     }
   });
 

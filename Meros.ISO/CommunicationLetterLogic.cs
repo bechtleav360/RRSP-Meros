@@ -74,13 +74,13 @@ public static class CommunicationLetterLogic
 
             new Execute(CommunicationLetterOperation.SendEmail)
             {
-                CanExecute = (cl) => cl.Project.InDB(pr => pr.EmailTemplate!.CommunicationLetterEmailTemplate == null) ? ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null,
+                CanExecute = (cl) => cl.Project.InDB(pr => pr.Mixin<ProjectCommunicationLetterMixin>().CommunicationLetterEmailTemplate == null) ? CommunicationLetterMessage.ProjectCommunicationLetterEmailTemplateIsNotConfigured.NiceToString() : null,
 
                 Execute = (cl, args) =>
                 {
                     var user = UserEntity.Current.Retrieve();
                     if (user.Email == null)
-                        throw new ApplicationException(ProtocolMessage.CurrentUserEmailIsEmpty.NiceToString());
+                        throw new ApplicationException(ProjectMessage.CurrentUserEmailIsEmpty.NiceToString());
 
                     var model = args.GetArg<StakeholderEmailRecipientsModel>();
 
@@ -91,7 +91,7 @@ public static class CommunicationLetterLogic
                         recipients.ForEach(r =>
                         {
                             var emailModel = new CommunicationLetterEmailModel(cl, r);
-                            var template = cl.Project.InDB(sr => sr.EmailTemplate!.CommunicationLetterEmailTemplate!);
+                            var template = cl.Project.InDB(sr => sr.Mixin<ProjectCommunicationLetterMixin>().CommunicationLetterEmailTemplate!);
                             var email = EmailTemplateLogic.CreateEmailMessage(template, cl, emailModel, CultureInfo.GetCultureInfo("de-DE")).SingleEx();
                             email.Attachments.AddRange(cl.Items.Select(cli => new EmailAttachmentEmbedded
                             {

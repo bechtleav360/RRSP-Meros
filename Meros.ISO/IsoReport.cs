@@ -164,6 +164,10 @@ public enum ISOReportMessage
 
     [Description("052_Risikomanagement")]
     RiskManagement,
+
+    NoComment,
+    Previous,
+    Next
 }
 
 [Description("ISO 9001 Settings")]

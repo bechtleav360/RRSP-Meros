@@ -1,4 +1,3 @@
-using Agile360.ProMT;
 using Signum.Authorization;
 using System.IO;
 using Microsoft.AspNetCore.Mvc;
@@ -7,9 +6,9 @@ using Signum.Engine.Sync;
 using Signum.API;
 using Meros.Project;
 
-namespace Agile360.App.Development;
+namespace Meros.ISO;
 
-public class ProMTController : ControllerBase
+public class IsoController : ControllerBase
 {
     [HttpPost("api/promt/exportDocumentQMToExcel")]
     public FileStreamResult ExportDocumentQMToExcel([FromBody, Required] Lite<ProjectEntity> project)
