@@ -69,15 +69,13 @@ public static class StakeholderLogic
                     e.Responsible,
                 });
 
-            ProjectLogic.getEmailRecepients += project => {
-                Database.Query<StakeholderEntity>().Where(s => s.Project.Is(project) && s.Email.HasText())
+            ProjectLogic.getEmailRecepients += project => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(project) && s.Email.HasText())
                     .Select(s => new ProjectEmailRecipientEmbedded
                     {
                         Name = s.Name,
                         Email = s.Email!,
                         Source = s.ToLite(),
-                    }).ToList();
-            };
+                    }).ToList();            
 
             QueryLogic.Expressions.Register((ProjectEntity p) => p.HasStakeholderAccess(), StakeholderMessage.HasStakeHolderAccess);
 

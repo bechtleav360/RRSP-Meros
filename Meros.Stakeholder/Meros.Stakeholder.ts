@@ -49,14 +49,6 @@ export type StakeholderDegreeOfAffectedness =
   "High" |
   "VeryHigh";
 
-export const StakeholderEmailRecipientsModel = new Type<StakeholderEmailRecipientsModel>("StakeholderEmailRecipientsModel");
-export interface StakeholderEmailRecipientsModel extends Entities.ModelEntity {
-  Type: "StakeholderEmailRecipientsModel";
-  project: Entities.Lite<Project.ProjectEntity>;
-  stakeholders: Entities.MList<Project.ProjectEmailRecipientEmbedded>;
-  accessToken: string;
-}
-
 export const StakeholderEntity = new Type<StakeholderEntity>("Stakeholder");
 export interface StakeholderEntity extends Entities.Entity {
   Type: "Stakeholder";

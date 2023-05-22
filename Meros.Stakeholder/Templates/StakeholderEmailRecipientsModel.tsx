@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
-import { StakeholderEmailRecipientsModel, StakeholderEntity, StakeholderMessage } from '../Meros.Stakeholder';
+import { StakeholderEntity, StakeholderMessage } from '../Meros.Stakeholder';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/AzureAD/AzureAD';
-import { ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { ProjectMessage, StakeholderEmailRecipientsModel } from '../../Meros.Project/Meros.Project';
 import { API } from '../StakeholderClient';
 
 
