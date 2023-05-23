@@ -18,7 +18,7 @@ import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextElli
 import { BillableDayModel, BillableDayRequestModel, WorkDayRequestModel, WorkLogEntity } from '../Meros.WorkLogs'
 import { defaultGray } from '../WorkLogsClient'
 import * as WorkLogsClient from '../WorkLogsClient'
-import { UserBillingMixin } from '../Meros.WorkLogs'
+import { UserWorkLogMixin } from '../Meros.WorkLogs'
 import { HourBlock, getOrderPositionTypeToColor, minMaxHours } from '../Templates/WorkLog'
 
 function getUser(userId: string, onLoaded: () => void): Lite<UserEntity> {
@@ -143,7 +143,7 @@ function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEn
   if (user == null || workingHours == null)
     return null;
 
-  const typicalDay = getMixin(user, UserBillingMixin).typicalDay;
+  const typicalDay = getMixin(user, UserWorkLogMixin).typicalDay;
 
   var { maxHour, minHour } = minMaxHours(marginHours, [
     typicalDay && { startTime: typicalDay.startWorkTime, endTime: typicalDay.endWorkTime },

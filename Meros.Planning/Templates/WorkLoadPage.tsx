@@ -21,7 +21,7 @@ import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Sched
 import { DayPlanEntity, PlanningGroupEntity, ResourcePlanMessage, ResourcePlanViewType, UserWorkLoadModel } from '../Meros.Planning'
 import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
-import { UserBillingMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
+import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 
 interface PlanPack {
   dictionary: {
@@ -549,7 +549,7 @@ async function getUsers(users: Lite<UserEntity>[]): Promise<UserInfo[]> {
     ],
     columnOptionsMode: "ReplaceAll",
     columnOptions: [
-      { token: UserEntity.token(a => a.entity).mixin(UserBillingMixin).append(u => u.contract?.entity?.averageWorkDay) },
+      { token: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(u => u.contract?.entity?.averageWorkDay) },
     ],
   });
   var result = (await rows).rows.map(r => softCast<UserInfo>({ user: r.entity! as Lite<UserEntity>, contract: r.columns[0] as number }));

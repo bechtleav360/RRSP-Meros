@@ -3,9 +3,9 @@ using Meros.WorkLogs.Documents;
 
 namespace Meros.WorkLogs;
 
-public class UserBillingMixin : MixinEntity
+public class UserWorkLogMixin : MixinEntity
 {
-    UserBillingMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    UserWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

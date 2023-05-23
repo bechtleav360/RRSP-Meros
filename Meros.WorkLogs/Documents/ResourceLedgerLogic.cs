@@ -26,7 +26,7 @@ public static class ResourceLedgerLogic
 
     [AutoExpressionField]
     public static int ResourceNumber(this ResourceLedgerEntity e) => As.Expression(() => e.TargetResource == null ? 0 : e.TargetResource is Lite<UserEntity> ? 
-        (e.TargetResource as Lite<UserEntity>)!.Entity.Mixin<UserBillingMixin>().ResourceNumber ?? 0 : 
+        (e.TargetResource as Lite<UserEntity>)!.Entity.Mixin<UserWorkLogMixin>().ResourceNumber ?? 0 : 
         (e.TargetResource as Lite<SpecialResourceEntity>)!.Entity.ResourceNumber);
 
     [AutoExpressionField]
@@ -82,7 +82,7 @@ public static class ResourceLedgerLogic
                     {
                         BillingDocument = doc.ToLite(),
                         User = user.ToLite(),
-                        TargetResource = (Lite<Entity>?)user.Mixin<UserBillingMixin>().SpecialResource ?? user.ToLite(),
+                        TargetResource = (Lite<Entity>?)user.Mixin<UserWorkLogMixin>().SpecialResource ?? user.ToLite(),
                         Date = Clock.Now.ToDateOnly(),
                         OrderPosition = Database.Query<OrderPositionEntity>().Where(a => a.Order.Is(doc.Order) && a.State == OrderPositionState.Active).Only()?.ToLite()!
                     };

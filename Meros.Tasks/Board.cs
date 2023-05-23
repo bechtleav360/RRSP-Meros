@@ -78,12 +78,3 @@ public enum BoardMessage
     BillableTasks,
     NotBillableTasks,
 }
-
-[AllowUnathenticated]
-public enum Agile360Message
-{
-    [Description("Welcome to Agile 360")]
-    WelcomeToAgile360,
-    [Description("A 360° solution to manage the development of software")]
-    A360SolutionToManageTheDevelopmentOfSoftware,
-}

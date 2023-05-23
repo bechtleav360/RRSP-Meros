@@ -43,7 +43,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
         <div className="col-sm-6">
           <ValueLine ctx={ctxBasic.subCtx(p => p.name)} />
         </div>
-        <div className="col-sm-6">
+        <div className="col-sm-3">
           <ValueLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
         </div>
       </div>

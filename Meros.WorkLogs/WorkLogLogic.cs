@@ -292,12 +292,12 @@ public static class WorkLogLogic
 
             QueryLogic.Queries.Register(BillingQuery.LogsByUserAndDate, () => DynamicQueryCore.Auto(
                 from u in Database.Query<UserEntity>()
-                where u.Mixin<UserBillingMixin>().Contract != null
+                where u.Mixin<UserWorkLogMixin>().Contract != null
                 from cd in Database.Query<CalendarDayEntity>()
                 let wls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date).Sum(a => a.Duration)
                 let bls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date && a.Billable != null).Sum(a => a.Duration)
                 let isWeekend = cd.Date.DayOfWeek == DayOfWeek.Saturday || cd.Date.DayOfWeek == DayOfWeek.Sunday
-                let shouldWork = isWeekend ? 0 : u.Mixin<UserBillingMixin>().Contract!.Entity.AverageWorkDay
+                let shouldWork = isWeekend ? 0 : u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay
                 let workLocation = Database.Query<WorkLocationLogEntity>().SingleOrDefault(a => a.User.Is(u) && a.Date == cd.Date)
                 select new
                 {
@@ -469,7 +469,7 @@ public static class WorkLogLogic
 
         var userDays = Database.Query<WorkLogEntity>().Where(wl => holidays.Any(h => h.Date == wl.Date) && wl.Task.Is(task)).Select(wl => new { date = wl.Date, user = wl.User }).ToHashSet();
 
-        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserBillingMixin>().Contract != null && u.Mixin<UserBillingMixin>().Contract!.Entity.AverageWorkDay > 0
+        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserWorkLogMixin>().Contract != null && u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay > 0
                                                         && u.State == UserState.Active)
                 .SelectMany(u => holidays.Select(h => new WorkLogEntity
                 {

@@ -131,13 +131,13 @@ public static class DayPlanLogic
 
         var disabledUsers = Database.Query<UserEntity>().Where(a => a.DisabledOn != null).Select(u => KeyValuePair.Create(u.ToLite(), u.DisabledOn!.Value)).ToDictionaryEx();
 
-        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserBillingMixin>().Contract != null && u.State == UserState.Active && (user != null ? u.Is(user) : true))
+        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserWorkLogMixin>().Contract != null && u.State == UserState.Active && (user != null ? u.Is(user) : true))
             .SelectMany(u => holidays.Select(h => new DayPlanEntity
             {
                 User = u.ToLite(),
                 Date = h,
                 IsHolidayFromCalendar = true,
-                AvailableTime = u.Mixin<UserBillingMixin>().Contract!.Entity.AverageWorkDay,
+                AvailableTime = u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay,
             })).ToList();
 
         using (Transaction tr = new Transaction())
@@ -181,7 +181,7 @@ public static class DayPlanLogic
         var events = await MicrosoftGraphCalendar.SyncOutlookVacations(reqToken, token);
         var user = UserEntity.Current.Retrieve();
 
-        var averageWorkDay = user.Mixin<UserBillingMixin>().Contract!.Retrieve().AverageWorkDay;
+        var averageWorkDay = user.Mixin<UserWorkLogMixin>().Contract!.Retrieve().AverageWorkDay;
 
         using (AuthLogic.Disable())
         using (Transaction tr = new Transaction())

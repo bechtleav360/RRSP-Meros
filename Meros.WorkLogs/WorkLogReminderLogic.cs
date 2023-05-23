@@ -48,7 +48,7 @@ public static class WorkLogReminderLogic
             {
                 CanExecute = u =>
                 u.State.InState(UserState.Active) ??
-                (u.Mixin<UserBillingMixin>().Contract == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName((UserBillingMixin um) => um.Contract)) :
+                (u.Mixin<UserWorkLogMixin>().Contract == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName((UserWorkLogMixin um) => um.Contract)) :
                 null),
                 Execute = (e, _) =>
                 {
@@ -62,8 +62,8 @@ public static class WorkLogReminderLogic
             SimpleTaskLogic.Register(WorkLogReminderTask.CheckWorkLogs, (ctx) =>
             {
                 var actualworklogs = Database.Query<UserEntity>().Where(user =>
-                user.Mixin<UserBillingMixin>().Contract != null &&
-                user.Mixin<UserBillingMixin>().Contract!.Entity.AverageWorkDay > 0 &&
+                user.Mixin<UserWorkLogMixin>().Contract != null &&
+                user.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay > 0 &&
                 user.State == UserState.Active)
                 .ToList();
 
@@ -84,7 +84,7 @@ public static class WorkLogReminderLogic
         {
             new ConstructFrom<UserEntity>(WorkLogReminderOperation.CreateWorkLogReminderFromUser)
             {
-                CanConstruct = user => user.Mixin<UserBillingMixin>().Contract == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName((UserBillingMixin um) => um.Contract)) : null,
+                CanConstruct = user => user.Mixin<UserWorkLogMixin>().Contract == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName((UserWorkLogMixin um) => um.Contract)) : null,
                 Construct = (user, _) => new WorkLogReminderEntity()
                 {
                     User = user.ToLite(),
@@ -171,7 +171,7 @@ public static class WorkLogReminderLogic
             return;
         }
 
-        decimal awd = wlrc.User!.InDB(u => u.Mixin<UserBillingMixin>().Contract!.InDB(c => c.AverageWorkDay));
+        decimal awd = wlrc.User!.InDB(u => u.Mixin<UserWorkLogMixin>().Contract!.InDB(c => c.AverageWorkDay));
 
         var maxDate = Clock.Today.AddDays(-wlrc.CheckDistance);
         DateOnly firstMonday = wlrc.StartDate.WeekStart(DayOfWeek.Monday);

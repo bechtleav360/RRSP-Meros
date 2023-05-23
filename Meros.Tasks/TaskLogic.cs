@@ -416,7 +416,7 @@ public static class TaskLogic
         return t;
     }
 
-    internal static SqlHierarchyId LastChild(SqlHierarchyId node, Lite<ProjectEntity> project)
+    public static SqlHierarchyId LastChild(SqlHierarchyId node, Lite<ProjectEntity> project)
     {
         using (ExecutionMode.Global())
             return Database.Query<TaskEntity>()

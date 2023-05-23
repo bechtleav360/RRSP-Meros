@@ -109,7 +109,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
-              {Options.RiskLink(ctx.value)}
+              {Options.RiskLink(ctx)}
             </span>}
             columns={EntityTable.typedColumns<RiskOrIssueEmbedded>([
               {
@@ -134,7 +134,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.recentMilestones)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.recentMilestones)}
-              {Options.MilestoneLink(ctx.value) }              
+              {Options.MilestoneLink(ctx) }              
             </span>}
 
             columns={EntityTable.typedColumns<MilestoneEmbedded>([
@@ -179,7 +179,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.nextImportantActivities)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
-              {Options.NextActivitiesLink(ctx.value)}
+              {Options.NextActivitiesLink(ctx)}
             </span>}
             columns={EntityTable.typedColumns<NextActivityEmbedded>([
               {
@@ -200,7 +200,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
       <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
         label={<span>
           {ProjectStatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
-          {Options.PendingDecsisionLink(ctx.value)}
+          {Options.PendingDecsisionLink(ctx)}
         </span>}
         columns={EntityTable.typedColumns<PendingDecisionEmbedded>([
           {
@@ -514,8 +514,8 @@ async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IProj
 
 
 export namespace Options {
-  export let RiskLink: (p : ProjectStatusReportEntity) => React.ReactNode;
-  export let MilestoneLink: (p: ProjectStatusReportEntity) => React.ReactNode;
-  export let NextActivitiesLink: (p: ProjectStatusReportEntity) => React.ReactNode;
-  export let PendingDecsisionLink: (p: ProjectStatusReportEntity) => React.ReactNode;
+  export let RiskLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement;
+  export let MilestoneLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement;
+  export let NextActivitiesLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement;
+  export let PendingDecsisionLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement;
 }

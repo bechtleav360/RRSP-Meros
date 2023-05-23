@@ -35,7 +35,7 @@ import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage 
 import { MS_API, TFSGitCommit, TFSProjects, TFS_API, getTaskAutocompleteConfig } from '../../Meros.Tasks/TasksClient'
 import { API, WorkLogProject } from '../WorkLogsClient'
 import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts'
-import { UserBillingMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
+import { UserWorkLogMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
 import { FilterGroupOption } from '@framework/FindOptions'
 import { OrderPositionInfo } from './OrderPositionInfo'
 import { OrderEntity, OrderPositionEntity, OrderPositionType, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
@@ -368,9 +368,9 @@ export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size,
     otherContent: splitContent ? '*' : 0
   }, p.size.width - 20);
 
-  const typicalDay = getMixin(p.user, UserBillingMixin).typicalDay;
+  const typicalDay = getMixin(p.user, UserWorkLogMixin).typicalDay;
 
-  var typicalOtherDay = otherUser && getMixin(otherUser, UserBillingMixin).typicalDay;
+  var typicalOtherDay = otherUser && getMixin(otherUser, UserWorkLogMixin).typicalDay;
 
   var { maxHour, minHour } = minMaxHours(marginHours, [
     typicalDay && { startTime: typicalDay.startWorkTime, endTime: typicalDay.endWorkTime },

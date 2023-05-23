@@ -136,17 +136,6 @@ export interface TypicalDayEmbedded extends Entities.EmbeddedEntity {
   endWorkTime: string /*TimeSpan*/;
 }
 
-export const UserBillingMixin = new Type<UserBillingMixin>("UserBillingMixin");
-export interface UserBillingMixin extends Entities.MixinEntity {
-  Type: "UserBillingMixin";
-  contract: Entities.Lite<UserContractEntity> | null;
-  resourceNumber: number | null;
-  position: string | null;
-  specialResource: Entities.Lite<Documents.SpecialResourceEntity> | null;
-  dLNName: string | null;
-  typicalDay: TypicalDayEmbedded;
-}
-
 export const UserContractEntity = new Type<UserContractEntity>("UserContract");
 export interface UserContractEntity extends Entities.Entity {
   Type: "UserContract";
@@ -157,6 +146,17 @@ export interface UserContractEntity extends Entities.Entity {
 export module UserContractOperation {
   export const Save : Operations.ExecuteSymbol<UserContractEntity> = registerSymbol("Operation", "UserContractOperation.Save");
   export const Delete : Operations.DeleteSymbol<UserContractEntity> = registerSymbol("Operation", "UserContractOperation.Delete");
+}
+
+export const UserWorkLogMixin = new Type<UserWorkLogMixin>("UserWorkLogMixin");
+export interface UserWorkLogMixin extends Entities.MixinEntity {
+  Type: "UserWorkLogMixin";
+  contract: Entities.Lite<UserContractEntity> | null;
+  resourceNumber: number | null;
+  position: string | null;
+  specialResource: Entities.Lite<Documents.SpecialResourceEntity> | null;
+  dLNName: string | null;
+  typicalDay: TypicalDayEmbedded;
 }
 
 export const WorkDayModel = new Type<WorkDayModel>("WorkDayModel");

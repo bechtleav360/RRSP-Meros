@@ -7,8 +7,8 @@ namespace Meros.Stakeholder;
 
 public static class StakeholderLogic
 {
-    static Func<Lite<WordTemplateEntity>> getContactTemplate = null!;
-    public static Lite<WordTemplateEntity> ContactTemplate
+    static Func<Lite<WordTemplateEntity>?> getContactTemplate = null!;
+    public static Lite<WordTemplateEntity>? ContactTemplate
     {
         get { return getContactTemplate(); }
     }
@@ -33,7 +33,7 @@ public static class StakeholderLogic
     public static IQueryable<StakeholderEntity> Stakeholders(this ProjectEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(a => a.Project.Is(e)));
 
-    public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>> getContactTemplateConfig)
+    public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>?> getContactTemplateConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {

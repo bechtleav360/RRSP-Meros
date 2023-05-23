@@ -14,7 +14,7 @@ namespace Meros.WorkLogs.Documents;
 public static class BillingDocumentLogic
 {
     [AutoExpressionField]
-    public static string BillingName(this UserEntity u) => As.Expression(() => u.Mixin<UserBillingMixin>().DLNName ?? $"{u.Mixin<UserProjectMixin>().LastName}, {u.Mixin<UserProjectMixin>().FirstName}");
+    public static string BillingName(this UserEntity u) => As.Expression(() => u.Mixin<UserWorkLogMixin>().DLNName ?? $"{u.Mixin<UserProjectMixin>().LastName}, {u.Mixin<UserProjectMixin>().FirstName}");
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> BillableWorkLogs(this BillingDocumentEntity bd) =>
@@ -215,7 +215,7 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
                 }
 
                 var groupQuery = bd.BillableWorkLogs()
-                    .GroupBy(bl => new { bl.Billable!.OrderPosition, bl.User, bl.User.Entity.Mixin<UserBillingMixin>().SpecialResource });
+                    .GroupBy(bl => new { bl.Billable!.OrderPosition, bl.User, bl.User.Entity.Mixin<UserWorkLogMixin>().SpecialResource });
 
                 var files = groupQuery.Select(gr => new BillingDocumentFileEntity()
                 {

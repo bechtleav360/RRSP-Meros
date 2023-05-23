@@ -30,7 +30,7 @@ import { API } from '../PlanningClient'
 import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Tasks'
 import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperation, RemoveProjectFromUser, ProjectMessage } from '../../Meros.Project/Meros.Project'
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
-import { UserBillingMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
+import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { billableLeftColor } from '../../Meros.WorkLogs/Templates/WorkLog'
 
 interface PlanPack {
@@ -1901,7 +1901,7 @@ async function getContracts(users: Lite<UserEntity>[]): Promise<{ [userKey: stri
     ],
     columnOptionsMode: "ReplaceAll",
     columnOptions: [
-      { token: UserEntity.token(a => a.entity).mixin(UserBillingMixin).append(u => u.contract?.entity?.averageWorkDay) },
+      { token: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(u => u.contract?.entity?.averageWorkDay) },
     ],
   });
   var result = (await rows).rows.toObject(r => liteKey(r.entity!), r => r.columns[0]);

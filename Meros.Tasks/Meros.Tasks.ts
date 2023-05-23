@@ -21,11 +21,6 @@ export module AccessTokenTask {
   export const JIRA : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.JIRA");
 }
 
-export module Agile360Message {
-  export const WelcomeToAgile360 = new MessageKey("Agile360Message", "WelcomeToAgile360");
-  export const A360SolutionToManageTheDevelopmentOfSoftware = new MessageKey("Agile360Message", "A360SolutionToManageTheDevelopmentOfSoftware");
-}
-
 export module AttachmentAlert {
   export const AttachmentCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AttachmentAlert.AttachmentCreated");
   export const AttachmentDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AttachmentAlert.AttachmentDeleted");

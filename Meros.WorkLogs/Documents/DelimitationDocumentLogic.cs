@@ -28,7 +28,7 @@ public static class DelimitationDocumentLogic
 
     [AutoExpressionField]
     public static int? CostCenter(this DelimitationLineEntity e) => 
-        As.Expression(() => e.User.InDB(u => u.Mixin<UserBillingMixin>().SpecialResource) != null ? 376 : (int?)null);
+        As.Expression(() => e.User.InDB(u => u.Mixin<UserWorkLogMixin>().SpecialResource) != null ? 376 : (int?)null);
 
     [AutoExpressionField]
     public static string? Unit(this DelimitationLineEntity e) => As.Expression(() => "Std.");
