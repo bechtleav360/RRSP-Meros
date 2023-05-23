@@ -1,8 +1,6 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, ValueLine } from '@framework/Lines'
-import { EventEntity } from '../Agile360.ProMT'
-
-
+import { EventEntity } from '../Meros.Roadmap';
 
 export default function Event(p: { ctx: TypeContext<EventEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

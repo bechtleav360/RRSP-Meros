@@ -1,7 +1,8 @@
 import * as React from 'react'
 import { EntityLine, EntityStrip, TypeContext, ValueLine } from '@framework/Lines'
-import { MilestoneEntity, RoadmapEntity, RoadmapTopicEntity } from '../Agile360.ProMT'
 import { useInDB } from '@framework/Finder';
+import { MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../Meros.Roadmap';
+import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 
 export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -24,7 +25,7 @@ export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }
           queryName: MilestoneEntity,
           filterOptions: [
             { token: MilestoneEntity.token(m => m.project), value: project },
-            { token: MilestoneEntity.token(m => m.entity.roadmapTopic), value: null},
+            { token: MilestoneEntity.token(m => m.entity).mixin(MilestoneRoadmapMixin).append(m => m.roadmapTopic), value: null},
           ]
         }}
       />

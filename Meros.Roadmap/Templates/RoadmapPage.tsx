@@ -8,18 +8,19 @@ import { fetchEntities, fetchLites, getResultTableTyped, inDBMany, useInDBMany }
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import "./RoadmapPage.css"
-import { EventEntity, MilestoneEntity, ProtocolPointEntity, RoadmapEntity, RoadmapMessage, RoadmapModel, RoadmapOperation, RoadmapTopicEntity } from '../Agile360.ProMT'
+import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapMessage, RoadmapModel, RoadmapOperation, RoadmapTopicEntity } from '../Meros.Roadmap'
 import { newLite } from '@framework/Reflection'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as Navigator from '@framework/Navigator'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { softCast } from '@framework/Globals'
-import { stripHtml } from '../ProMTClient'
 import { Color } from '@framework/Basics/Color'
 import { QueryString } from '@framework/QueryString'
 import { TypeContext, ValueLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
 import * as Operations from '@framework/Operations'
+import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol'
+import { stripHtml } from '../RoadmapClient'
 
 
 interface PlanDay {
@@ -91,7 +92,7 @@ export default function Roadmap() {
 
   var protocolPoints = useAPI(signal => roadmap == null ? Promise.resolve(null) : getResultTableTyped({
     queryName: ProtocolPointEntity,
-    filterOptions: [{ token: ProtocolPointEntity.token(pp => pp.entity.milestone?.entity?.roadmapTopic?.entity?.roadmap), value: roadmap }]
+    filterOptions: [{ token: ProtocolPointEntity.token(pp => pp.entity.milestone?.entity).mixin(MilestoneRoadmapMixin).append(m => m.roadmapTopic?.entity?.roadmap), value: roadmap }]
   }, {
     milestone: ProtocolPointEntity.token(pp => pp.entity.milestone!),
     protocolPoint: ProtocolPointEntity.token(pp => pp.entity),

@@ -24,6 +24,8 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
+import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapMessage, RoadmapTopicEntity } from './Meros.Roadmap'
+import { MilestoneEntity } from '../Meros.Protocol/Meros.Protocol'
 
 export function start(options: { routes: RouteObject[] }) {
 
@@ -35,7 +37,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
     vr.insertAfterLine(a => a.responsible, ctx => [
-      <EntityCombo ctx={ctx.subCtx(m => m.roadmapTopic)}
+      <EntityCombo ctx={ctx.subCtx(MilestoneRoadmapMixin).subCtx(m => m.roadmapTopic)}
         findOptions={{
           queryName: RoadmapTopicEntity,
           filterOptions: [{ token: RoadmapTopicEntity.token(t => t.roadmap.entity?.project), value: ctx.value.project }]
@@ -43,13 +45,11 @@ export function start(options: { routes: RouteObject[] }) {
       />]);
 
     vr.replaceFindOptions((fo, e) => fo.queryName == MilestoneEntity && e.type == EntityCombo, fo => {
-      fo.filterOptions?.push({ token: MilestoneEntity.token(m => m.entity.roadmapTopic), operation: 'DistinctTo', value: null })
+      fo.filterOptions?.push({ token: MilestoneEntity.token(m => m.entity).mixin(MilestoneRoadmapMixin).append(m => m.roadmapTopic), operation: 'DistinctTo', value: null
+    })
     });
 
   })
-
-
-
 
   Finder.addSettings({
     queryName: RoadmapEntity,
@@ -60,3 +60,8 @@ export function start(options: { routes: RouteObject[] }) {
 
 }
 
+export function stripHtml(html: string) {
+  let tmp = document.createElement("DIV");
+  tmp.innerHTML = html;
+  return tmp.textContent || tmp.innerText || "";
+}

@@ -1,7 +1,7 @@
-using Agile360.ProMT;
-using static Signum.Operations.Graph<T, S>;
+using Meros.Protocol;
 
-namespace Agile360.ProMT;
+namespace Meros.Roadmap;
+
 public static class RoadmapLogic
 {
     [AutoExpressionField]
@@ -35,9 +35,9 @@ public static class RoadmapLogic
             QueryLogic.Expressions.Register((RoadmapEntity r) => r.RoadmapChart(), RoadmapMessage.RoadmapChart);
 
             sb.Include<RoadmapTopicEntity>()
-                .WithVirtualMList(e => e.Milestones, m => m.RoadmapTopic,
+                .WithVirtualMList(e => e.Milestones, m => m.Mixin<MilestoneRoadmapMixin>().RoadmapTopic,
                 onSave: (m, t) => m.Execute(MilestoneOperation.Save),
-                onRemove: (m, t) => m.Execute(MilestoneOperation.ClearRoadmapTopic))
+                onRemove: (m, t) => m.Execute(RoadmapTopicOperation.ClearRoadmapTopic))
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -45,6 +45,16 @@ public static class RoadmapLogic
                     e.Name,
                     e.Roadmap
                 });
+
+
+            new Graph<MilestoneEntity>.Execute(RoadmapTopicOperation.ClearRoadmapTopic)
+            {
+                Execute = (e, _) =>
+                {
+                    e.Mixin<MilestoneRoadmapMixin>().RoadmapTopic = null;
+                    e.Save();
+                },
+            }.Register();
 
             RoadmapTopicGraph.Register();
         }
@@ -63,15 +73,6 @@ public static class RoadmapLogic
                 Execute = (e, _) => {
                     using(OperationLogic.AllowSave<MilestoneEntity>())
                         e.Save();
-                },
-            }.Register();
-
-            new Execute(RoadmapTopicOperation.ClearRoadmapTopic)
-            {
-                Execute = (e, _) =>
-                {
-                    e.RoadmapTopic = null;
-                    e.Save();
                 },
             }.Register();
 

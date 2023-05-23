@@ -1,4 +1,4 @@
-namespace Agile360.ProMT;
+namespace Meros.Roadmap;
 public static class EventLogic
 {    
     public static void Start(SchemaBuilder sb)

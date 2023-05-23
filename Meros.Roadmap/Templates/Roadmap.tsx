@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { EntityLine, EntityStrip, TypeContext, ValueLine } from '@framework/Lines'
-import { RoadmapEntity, RoadmapMessage, RoadmapTopicEntity } from '../Agile360.ProMT'
 import * as AppContext from "@framework/AppContext"
 import { SearchControl } from '@framework/Search';
+import { RoadmapEntity, RoadmapMessage, RoadmapTopicEntity } from '../Meros.Roadmap';
 
 
 export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {

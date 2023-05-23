@@ -507,12 +507,6 @@ export function ShowFormattedDescription(p: {
   </div>);
 }
 
-export function stripHtml(html: string) {
-  let tmp = document.createElement("DIV");
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || "";
-}
-
 export interface MissingMemberRequest {
   meetings?: Array<Lite<MeetingProtocolEntity>>;
   points?: Array<Lite<ProtocolPointEntity>>;

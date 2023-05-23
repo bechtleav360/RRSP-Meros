@@ -227,3 +227,4 @@ export interface OutlookEvent {
   isCancelled: boolean | null;
   attendees: { emailAddress: string, name: string }[];
 }
+
