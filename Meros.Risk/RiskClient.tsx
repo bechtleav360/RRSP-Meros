@@ -26,11 +26,14 @@ import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
 import * as MeetingProtocol from '../Meros.Protocol/Templates/MeetingProtocol'
 import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProtocolRiskMixin, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
-import { MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
+import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { getOtherProject, getProject } from '../Meros.Project/ProjectClient'
 import { getMissingMembers } from '../Meros.Protocol/ProtocolClient'
 import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
+import { EntityTableProps } from '@framework/Lines/EntityTable'
+import { getLambdaMembers } from '@framework/Reflection'
+import ProtocolPoint from '../Meros.Protocol/Templates/ProtocolPoint'
 
 export function start(options: { routes: RouteObject[] }) {
 
@@ -41,12 +44,22 @@ export function start(options: { routes: RouteObject[] }) {
 
   Navigator.addSettings(new EntitySettings(RiskCategoryTableEntity, b => import('./Templates/RiskCategoryTable')));
 
-  // ask Olmo
-  //MeetingProtocol.Options.RiskColumn = {
-  //  property: p => p.mixins?.[ProtocolRiskMixin.typeName].risk,
-  //  template: (ectx) => <ValueLine ctx={ectx.subCtx(ProtocolRiskMixin).(p => p.risk)} />,
-  //  headerHtmlAttributes: { style: { width: "5%" } },
-  //};
+  Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
+    vr.replaceLine(a => a.protocolPoints, et => {
+
+      var columns = (et.props as EntityTableProps).columns!;
+
+      var index = columns.findIndex(a => typeof a.property == "function" && getLambdaMembers(a.property).last(a => a.name == "print"));
+
+      columns.insertAt(index + 1, {
+        property: p => (p.mixins!["ProtocolRisk"] as ProtocolRiskMixin).risk,
+        template: (ectx) => <ValueLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
+        headerHtmlAttributes: { style: { width: "5%" } },
+      });
+
+      return [et];
+    });
+  });
 
   Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
     vr.insertAfterLine(m => m.color, ctx => [<ValueLine ctx={ctx.subCtx(MilestoneRiskMixin).subCtx(m => m.addToRisk)} />]);
