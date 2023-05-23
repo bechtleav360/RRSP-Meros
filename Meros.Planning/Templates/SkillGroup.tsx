@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, ValueLine } from '@framework/Lines'
-import { SkillGroupEntity } from '../Agile360.ProMT';
+import { SkillGroupEntity } from '../Meros.Planning';
 
 export default function SkillGroup(p: { ctx: TypeContext<SkillGroupEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

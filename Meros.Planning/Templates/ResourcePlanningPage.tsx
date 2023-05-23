@@ -7,14 +7,9 @@ import { useAPI, useForceUpdate } from '@framework/Hooks'
 import {
   DayPlanEntity, PlanningGroupEntity, PlanningGroupOperation, ProjectPlanEmbedded, ResourcePlanModel, ResourcePlanMessage,
   ResourcePlanValueType, ResourcePlanViewType, ResourcePlanRequest, DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanOperation
-} from '../Agile360.ProMT'
-import * as ProMTClient from './../ProMTClient'
+} from '../Meros.Planning'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { Entity, getToString, is, isLite, Lite, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
-import {
-  LabelEntity, LabelKind, LabelState, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, 
-  ProjectState, RemoveProjectFromUser, WorkLogEntity
-} from '../../Working/Agile360.Working'
 import { isDecimal, isNumber, NumericTextBox, OptionItem } from '@framework/Lines/ValueLine'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import * as Navigator from '@framework/Navigator'
@@ -31,9 +26,12 @@ import { Color, Gradient } from '@framework/Basics/Color'
 import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { OrderPositionEntity, OrderPositionType } from '../../Billing/Agile360.Billing'
-import { billableLeftColor } from '../../Working/Templates/WorkLog'
-import { UserMixin } from '../../Global/Agile360.Global'
+import { API } from '../PlanningClient'
+import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Tasks'
+import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperation, RemoveProjectFromUser, ProjectMessage } from '../../Meros.Project/Meros.Project'
+import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { UserBillingMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
+import { billableLeftColor } from '../../Meros.WorkLogs/Templates/WorkLog'
 
 interface PlanPack {
   lastVersion: string;
@@ -85,7 +83,7 @@ export default function ResourcePlanningPage() {
   var contracts = useAPI(() => users == null ? Promise.resolve(null) : getContracts(users), [model.userOrGroup]);
 
   const dayPlans = useAPI<PlanPack | null>((signal, oldData) => model.userOrGroup == null ? Promise.resolve(null) :
-    ProMTClient.API.usersPlans(ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType })).then(array => {
+    API.usersPlans(ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType })).then(array => {
       var result: PlanPack = {
         lastVersion: lastVersion,
         userOrGroup: model.userOrGroup!,
@@ -109,7 +107,7 @@ export default function ResourcePlanningPage() {
 
     var plans = Object.values(dayPlans!.dictionary).flatMap(dic => Object.values(dic));
 
-    ProMTClient.API.savePlans({
+    API.savePlans({
       model: ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType }),
       plans: plans.filter(a => clearAsNull(a)).notNull()
     })
@@ -120,7 +118,7 @@ export default function ResourcePlanningPage() {
 
     var plans = Object.values(dayPlans!.dictionary).flatMap(dic => Object.values(dic));
 
-    ProMTClient.API.exportPlansToExcel({
+    API.exportPlansToExcel({
       model: ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType }),
       plans: plans.filter(a => clearAsNull(a)).notNull()
     });
@@ -1903,7 +1901,7 @@ async function getContracts(users: Lite<UserEntity>[]): Promise<{ [userKey: stri
     ],
     columnOptionsMode: "ReplaceAll",
     columnOptions: [
-      { token: UserEntity.token(a => a.entity).mixin(UserMixin).append(u => u.contract?.entity?.averageWorkDay) },
+      { token: UserEntity.token(a => a.entity).mixin(UserBillingMixin).append(u => u.contract?.entity?.averageWorkDay) },
     ],
   });
   var result = (await rows).rows.toObject(r => liteKey(r.entity!), r => r.columns[0]);

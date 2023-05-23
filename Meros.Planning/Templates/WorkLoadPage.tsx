@@ -4,15 +4,8 @@ import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
-import {
-  DayPlanEntity, PlanningGroupEntity, ResourcePlanMessage,
-  ResourcePlanViewType, UserWorkLoadModel
-} from '../Agile360.ProMT'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
-import {
-  LabelEntity, LabelKind, ProjectEntity
-  } from '../../Working/Agile360.Working'
 import { OptionItem } from '@framework/Lines/ValueLine'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import * as Navigator from '@framework/Navigator'
@@ -25,7 +18,10 @@ import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
 import "./Planning.css"
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
-import { UserMixin } from '../../Global/Agile360.Global'
+import { DayPlanEntity, PlanningGroupEntity, ResourcePlanMessage, ResourcePlanViewType, UserWorkLoadModel } from '../Meros.Planning'
+import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { UserBillingMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 
 interface PlanPack {
   dictionary: {
@@ -553,7 +549,7 @@ async function getUsers(users: Lite<UserEntity>[]): Promise<UserInfo[]> {
     ],
     columnOptionsMode: "ReplaceAll",
     columnOptions: [
-      { token: UserEntity.token(a => a.entity).mixin(UserMixin).append(u => u.contract?.entity?.averageWorkDay) },
+      { token: UserEntity.token(a => a.entity).mixin(UserBillingMixin).append(u => u.contract?.entity?.averageWorkDay) },
     ],
   });
   var result = (await rows).rows.map(r => softCast<UserInfo>({ user: r.entity! as Lite<UserEntity>, contract: r.columns[0] as number }));

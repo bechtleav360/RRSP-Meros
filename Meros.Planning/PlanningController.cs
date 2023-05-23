@@ -1,21 +1,13 @@
-using Agile360.ProMT;
-using Agile360.Working;
 using Signum.Authorization;
-using Signum.Word;
-using Signum.Files;
 using System.IO;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using Signum.Engine.Sync;
-using Signum.Entities.Reflection;
-using Signum.API;
-using Meros.Planning;
 
-namespace Agile360.App.Development;
+namespace Meros.Planning;
 
 public class ProMTController : ControllerBase
 {
-
     [HttpPost("api/promt/usersPlans")]
     public List<DayPlanEntity> UsersPlans([FromBody, Required] ResourcePlanRequest model)
     {

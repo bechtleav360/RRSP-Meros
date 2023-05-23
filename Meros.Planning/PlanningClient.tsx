@@ -2,28 +2,15 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { EntitySettings } from '@framework/Navigator'
 import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import { EntityOperationSettings } from '@framework/Operations'
-import * as Operations from '@framework/Operations'
-import * as AppContext from "@framework/AppContext"
-import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin } from '@framework/Signum.Entities'
+import { getToString } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
-import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
-import { classes, softCast } from '@framework/Globals';
-import SelectorModal from '@framework/SelectorModal';
-import { FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
-import { OverlayTrigger } from 'react-bootstrap'
-import { Popover } from 'react-bootstrap'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { onWidgets } from '@framework/Frames/Widgets'
-import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
-import MessageModal from '@framework/Modals/MessageModal'
+import { classes } from '@framework/Globals';
+import { FindOptionsAutocompleteConfig } from '@framework/Lines';
+import { ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
-import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { useAPI } from '@framework/Hooks'
+import { DayPlanEntity, PlanningGroupEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
+import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/AzureAD/AzureAD';
 
 export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });

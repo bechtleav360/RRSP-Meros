@@ -1,7 +1,7 @@
-using Agile360.Working;
+using Meros.Project;
 using Signum.Authorization;
 
-namespace Agile360.ProMT;
+namespace Meros.Planning;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlanningGroupEntity : Entity
 {

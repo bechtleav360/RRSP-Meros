@@ -1,9 +1,9 @@
 using Signum.Files;
 
-namespace Agile360.ProMT;
+namespace Meros.Planning;
 public static class SkillLogic
 {
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -44,7 +44,6 @@ public static class SkillLogic
                       e.Level
                   });
 
-        FileTypeLogic.Register(SkillCertificateFileType.Certificate, Starter.GetFileTypeAlgorithm(c => c.SkillCertificateFolder));
-
+        FileTypeLogic.Register(SkillCertificateFileType.Certificate, skillCertificateFolder);
     }
 }

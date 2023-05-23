@@ -1,0 +1,240 @@
+//////////////////////////////////
+//Auto-generated. Do NOT modify!//
+//////////////////////////////////
+
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
+import * as Entities from '../../Framework/Signum/React/Signum.Entities'
+import * as Operations from '../../Framework/Signum/React/Signum.Operations'
+import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Project from '../Meros.Project/Meros.Project'
+import * as Tasks from '../Meros.Tasks/Meros.Tasks'
+import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
+
+
+export const DayPlanEntity = new Type<DayPlanEntity>("DayPlan");
+export interface DayPlanEntity extends Entities.Entity {
+  Type: "DayPlan";
+  date: string /*DateOnly*/;
+  user: Entities.Lite<Authorization.UserEntity>;
+  availableTime: number;
+  projectPlans: Entities.MList<ProjectPlanEmbedded>;
+  isHolidayFromCalendar: boolean;
+  outlookAbsenceTime: number;
+  otherAbsenceTime: number;
+  remainingTime: number;
+}
+
+export module DayPlanOperation {
+  export const Save : Operations.ExecuteSymbol<DayPlanEntity> = registerSymbol("Operation", "DayPlanOperation.Save");
+  export const SyncPlans : Operations.ExecuteSymbol<Scheduler.HolidayCalendarEntity> = registerSymbol("Operation", "DayPlanOperation.SyncPlans");
+  export const AddPublicHolidays : Operations.ExecuteSymbol<Scheduler.HolidayCalendarEntity> = registerSymbol("Operation", "DayPlanOperation.AddPublicHolidays");
+  export const Delete : Operations.DeleteSymbol<DayPlanEntity> = registerSymbol("Operation", "DayPlanOperation.Delete");
+}
+
+export const DefaultWeeklyProjectPlanEntity = new Type<DefaultWeeklyProjectPlanEntity>("DefaultWeeklyProjectPlan");
+export interface DefaultWeeklyProjectPlanEntity extends Entities.Entity {
+  Type: "DefaultWeeklyProjectPlan";
+  user: Entities.Lite<Authorization.UserEntity>;
+  project: Entities.Lite<Project.ProjectEntity>;
+  label: Entities.Lite<Tasks.LabelEntity> | null;
+  time: number;
+}
+
+export module DefaultWeeklyProjectPlanOperation {
+  export const Save : Operations.ExecuteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Save");
+  export const Delete : Operations.DeleteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Delete");
+}
+
+export const PlanningGroupEntity = new Type<PlanningGroupEntity>("PlanningGroup");
+export interface PlanningGroupEntity extends Entities.Entity {
+  Type: "PlanningGroup";
+  name: string;
+  projects: Entities.MList<Entities.Lite<Project.ProjectEntity>>;
+  users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+}
+
+export module PlanningGroupOperation {
+  export const Save : Operations.ExecuteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Delete");
+}
+
+export const ProjectPlanEmbedded = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
+export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
+  Type: "ProjectPlanEmbedded";
+  time: number;
+  project: Entities.Lite<Project.ProjectEntity>;
+  label: Entities.Lite<Tasks.LabelEntity> | null;
+}
+
+export module ResourcePlanMessage {
+  export const ApplyFilters = new MessageKey("ResourcePlanMessage", "ApplyFilters");
+  export const GetDefault = new MessageKey("ResourcePlanMessage", "GetDefault");
+  export const SavePlans = new MessageKey("ResourcePlanMessage", "SavePlans");
+  export const UnsavedPlans = new MessageKey("ResourcePlanMessage", "UnsavedPlans");
+  export const ThereAreSomeUnsavedPlansContinueAnyway = new MessageKey("ResourcePlanMessage", "ThereAreSomeUnsavedPlansContinueAnyway");
+  export const LoseChangesAndContinue = new MessageKey("ResourcePlanMessage", "LoseChangesAndContinue");
+  export const AddProjects = new MessageKey("ResourcePlanMessage", "AddProjects");
+  export const RemoveProject = new MessageKey("ResourcePlanMessage", "RemoveProject");
+  export const ShowUsers = new MessageKey("ResourcePlanMessage", "ShowUsers");
+  export const HideUsers = new MessageKey("ResourcePlanMessage", "HideUsers");
+  export const OtherProjects = new MessageKey("ResourcePlanMessage", "OtherProjects");
+  export const RemoveProjectFromGroup = new MessageKey("ResourcePlanMessage", "RemoveProjectFromGroup");
+  export const AreYouSureYouWantToRemove0ProjectFrom1Group = new MessageKey("ResourcePlanMessage", "AreYouSureYouWantToRemove0ProjectFrom1Group");
+  export const ProjectsCanNotHavePlannedTimeOnHolidays = new MessageKey("ResourcePlanMessage", "ProjectsCanNotHavePlannedTimeOnHolidays");
+  export const OtherAbsenceTimeCanNotSetOnHolidays = new MessageKey("ResourcePlanMessage", "OtherAbsenceTimeCanNotSetOnHolidays");
+  export const OutlookVacationsAreSyncedWithYourPlan = new MessageKey("ResourcePlanMessage", "OutlookVacationsAreSyncedWithYourPlan");
+  export const SyncOutlookVacations = new MessageKey("ResourcePlanMessage", "SyncOutlookVacations");
+  export const HolidayAndAbsences = new MessageKey("ResourcePlanMessage", "HolidayAndAbsences");
+  export const ExportToExcel = new MessageKey("ResourcePlanMessage", "ExportToExcel");
+  export const From0To1 = new MessageKey("ResourcePlanMessage", "From0To1");
+  export const SumInHours = new MessageKey("ResourcePlanMessage", "SumInHours");
+  export const SumInDays = new MessageKey("ResourcePlanMessage", "SumInDays");
+  export const PDInDays = new MessageKey("ResourcePlanMessage", "PDInDays");
+  export const TimePerWeek = new MessageKey("ResourcePlanMessage", "TimePerWeek");
+  export const ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay = new MessageKey("ResourcePlanMessage", "ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay");
+  export const AverageDailyRateIsNotDefined = new MessageKey("ResourcePlanMessage", "AverageDailyRateIsNotDefined");
+  export const AverageDailyRateIs0 = new MessageKey("ResourcePlanMessage", "AverageDailyRateIs0");
+  export const ResourcePlanning = new MessageKey("ResourcePlanMessage", "ResourcePlanning");
+  export const WorkLoads = new MessageKey("ResourcePlanMessage", "WorkLoads");
+}
+
+export const ResourcePlanModel = new Type<ResourcePlanModel>("ResourcePlanModel");
+export interface ResourcePlanModel extends Entities.ModelEntity {
+  Type: "ResourcePlanModel";
+  userOrGroup: Entities.Lite<Entities.Entity>;
+  viewType: string;
+  valueType: ResourcePlanValueType;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+  showWorkLog: boolean;
+  showBillable: boolean;
+}
+
+export const ResourcePlanRequest = new Type<ResourcePlanRequest>("ResourcePlanRequest");
+export interface ResourcePlanRequest extends Entities.ModelEntity {
+  Type: "ResourcePlanRequest";
+  userOrGroup: Entities.Lite<Entities.Entity>;
+  valueType: ResourcePlanValueType;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
+
+export const ResourcePlanValueType = new EnumType<ResourcePlanValueType>("ResourcePlanValueType");
+export type ResourcePlanValueType =
+  "TotalHours" |
+  "TotalDays" |
+  "TypicalDay";
+
+export const ResourcePlanViewType = new EnumType<ResourcePlanViewType>("ResourcePlanViewType");
+export type ResourcePlanViewType =
+  "Daily" |
+  "Weekly" |
+  "Monthly";
+
+export module SkillCertificateFileType {
+  export const Certificate : Files.FileTypeSymbol = registerSymbol("FileType", "SkillCertificateFileType.Certificate");
+}
+
+export const SkillGroupEntity = new Type<SkillGroupEntity>("SkillGroup");
+export interface SkillGroupEntity extends Entities.Entity {
+  Type: "SkillGroup";
+  name: string;
+}
+
+export module SkillGroupOperation {
+  export const Save : Operations.ExecuteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Delete");
+}
+
+export const SkillLevel = new EnumType<SkillLevel>("SkillLevel");
+export type SkillLevel =
+  "Beginner" |
+  "Intermediate" |
+  "Advanced" |
+  "Professional" |
+  "Master";
+
+export const SkillMatrixModel = new Type<SkillMatrixModel>("SkillMatrixModel");
+export interface SkillMatrixModel extends Entities.ModelEntity {
+  Type: "SkillMatrixModel";
+  user: Entities.Lite<Authorization.UserEntity> | null;
+  skillGroup: Entities.Lite<SkillGroupEntity> | null;
+  skillSubGroup: Entities.Lite<SkillSubGroupEntity> | null;
+  level: SkillLevel | null;
+  title: string | null;
+}
+
+export const SkillSubGroupEntity = new Type<SkillSubGroupEntity>("SkillSubGroup");
+export interface SkillSubGroupEntity extends Entities.Entity {
+  Type: "SkillSubGroup";
+  group: Entities.Lite<SkillGroupEntity>;
+  name: string;
+  description: string | null;
+}
+
+export module SkillSubGroupOperation {
+  export const Save : Operations.ExecuteSymbol<SkillSubGroupEntity> = registerSymbol("Operation", "SkillSubGroupOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SkillSubGroupEntity> = registerSymbol("Operation", "SkillSubGroupOperation.Delete");
+}
+
+export const UserSkillCertificateEmbedded = new Type<UserSkillCertificateEmbedded>("UserSkillCertificateEmbedded");
+export interface UserSkillCertificateEmbedded extends Entities.EmbeddedEntity {
+  Type: "UserSkillCertificateEmbedded";
+  title: string;
+  issuer: string | null;
+  date: string /*DateOnly*/ | null;
+  expireDate: string /*DateOnly*/ | null;
+  certificateFile: Files.FilePathEmbedded | null;
+}
+
+export const UserSkillEntity = new Type<UserSkillEntity>("UserSkill");
+export interface UserSkillEntity extends Entities.Entity {
+  Type: "UserSkill";
+  user: Entities.Lite<Authorization.UserEntity>;
+  skillSubGroup: SkillSubGroupEntity;
+  title: string;
+  level: SkillLevel;
+  certificates: Entities.MList<UserSkillCertificateEmbedded>;
+  experiences: Entities.MList<UserSkillExperienceEmbedded>;
+  trainings: Entities.MList<UserSkillTrainingEmbedded>;
+}
+
+export const UserSkillExperienceEmbedded = new Type<UserSkillExperienceEmbedded>("UserSkillExperienceEmbedded");
+export interface UserSkillExperienceEmbedded extends Entities.EmbeddedEntity {
+  Type: "UserSkillExperienceEmbedded";
+  title: string;
+  company: string | null;
+  from: string /*DateOnly*/ | null;
+  to: string /*DateOnly*/ | null;
+}
+
+export module UserSkillMessage {
+  export const Optional = new MessageKey("UserSkillMessage", "Optional");
+  export const SkillMatrix = new MessageKey("UserSkillMessage", "SkillMatrix");
+  export const MySkills = new MessageKey("UserSkillMessage", "MySkills");
+}
+
+export module UserSkillOperation {
+  export const Save : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Save");
+  export const Delete : Operations.DeleteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Delete");
+}
+
+export const UserSkillTrainingEmbedded = new Type<UserSkillTrainingEmbedded>("UserSkillTrainingEmbedded");
+export interface UserSkillTrainingEmbedded extends Entities.EmbeddedEntity {
+  Type: "UserSkillTrainingEmbedded";
+  title: string;
+  institue: string | null;
+  date: string /*DateOnly*/ | null;
+  duration: number | null;
+}
+
+export const UserWorkLoadModel = new Type<UserWorkLoadModel>("UserWorkLoadModel");
+export interface UserWorkLoadModel extends Entities.ModelEntity {
+  Type: "UserWorkLoadModel";
+  userOrGroup: Entities.Lite<Entities.Entity> | null;
+  viewType: string;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
+

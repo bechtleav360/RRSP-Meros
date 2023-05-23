@@ -2,10 +2,6 @@ import * as React from 'react'
 import { useLocation } from 'react-router'
 import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
-import {
-  
-  SkillMatrixModel, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity, SkillLevel, UserSkillMessage
-} from '../Agile360.ProMT'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
 import * as Finder from '@framework/Finder'
@@ -17,6 +13,7 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { Color, Gradient } from '@framework/Basics/Color'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { SkillGroupEntity, SkillLevel, SkillMatrixModel, SkillSubGroupEntity, UserSkillEntity, UserSkillMessage } from '../Meros.Planning'
 
 interface UserSkillInfo {
   user : Lite<UserEntity>;

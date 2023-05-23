@@ -1,7 +1,7 @@
 using Signum.Authorization;
 using Signum.Files;
 
-namespace Agile360.ProMT;
+namespace Meros.Planning;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class SkillGroupEntity : Entity

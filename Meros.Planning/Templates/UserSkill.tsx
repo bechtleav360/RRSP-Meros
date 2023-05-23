@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityLine, EntityTable, TypeContext, ValueLine } from '@framework/Lines'
-import { UserSkillCertificateEmbedded, UserSkillEntity, UserSkillMessage } from '../Agile360.ProMT';
+import { UserSkillCertificateEmbedded, UserSkillEntity, UserSkillMessage } from '../Meros.Planning';
 
 export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 3 });

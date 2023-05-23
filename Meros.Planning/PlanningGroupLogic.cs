@@ -1,6 +1,6 @@
 using Signum.Authorization;
 
-namespace Agile360.ProMT;
+namespace Meros.Planning;
 
 
 public static class PlanningGroupLogic

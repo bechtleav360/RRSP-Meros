@@ -1,5 +1,4 @@
 using Spreadsheet = DocumentFormat.OpenXml.Spreadsheet;
-using Agile360.Working;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Signum.Authorization;
@@ -8,9 +7,11 @@ using Signum.Scheduler;
 using System.IO;
 using DocumentFormat.OpenXml;
 using Signum.Engine.Sync;
-using Agile360.Global;
+using Meros.WorkLogs;
+using Meros.Tasks;
+using Meros.Project;
 
-namespace Agile360.ProMT;
+namespace Meros.Planning;
 public static class DayPlanLogic
 {
     public static void Start(SchemaBuilder sb)
@@ -130,13 +131,13 @@ public static class DayPlanLogic
 
         var disabledUsers = Database.Query<UserEntity>().Where(a => a.DisabledOn != null).Select(u => KeyValuePair.Create(u.ToLite(), u.DisabledOn!.Value)).ToDictionaryEx();
 
-        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserMixin>().Contract != null && u.State == UserState.Active && (user != null ? u.Is(user) : true))
+        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserBillingMixin>().Contract != null && u.State == UserState.Active && (user != null ? u.Is(user) : true))
             .SelectMany(u => holidays.Select(h => new DayPlanEntity
             {
                 User = u.ToLite(),
                 Date = h,
                 IsHolidayFromCalendar = true,
-                AvailableTime = u.Mixin<UserMixin>().Contract!.Entity.AverageWorkDay,
+                AvailableTime = u.Mixin<UserBillingMixin>().Contract!.Entity.AverageWorkDay,
             })).ToList();
 
         using (Transaction tr = new Transaction())
@@ -180,7 +181,7 @@ public static class DayPlanLogic
         var events = await MicrosoftGraphCalendar.SyncOutlookVacations(reqToken, token);
         var user = UserEntity.Current.Retrieve();
 
-        var averageWorkDay = user.Mixin<UserMixin>().Contract!.Retrieve().AverageWorkDay;
+        var averageWorkDay = user.Mixin<UserBillingMixin>().Contract!.Retrieve().AverageWorkDay;
 
         using (AuthLogic.Disable())
         using (Transaction tr = new Transaction())
