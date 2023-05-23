@@ -2,15 +2,12 @@ import * as React from 'react'
 import { useLocation, useParams, Link } from 'react-router-dom'
 import { EntityLine, TypeContext } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
-import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, ProtocolPointEntity, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../Agile360.ProMT';
 import { SearchControl, SearchValue } from '@framework/Search';
 import { fetchEntities } from '@framework/Finder';
-import { ProjectEntity, TaskMessage } from '../../Working/Agile360.Working';
 import { RiskCategoryTableViewer } from './RiskCategoryTable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { auto } from '@popperjs/core';
 import * as WordClient from '@extensions/Signum.Word/WordClient'
-import { API} from '../ProMTClient'
 import { saveFile } from '@framework/Services';
 import { Button } from 'react-bootstrap';
 import { AutoFocus } from '@framework/Components/AutoFocus';
@@ -21,6 +18,10 @@ import * as Operations from '@framework/Operations'
 import ProjectRisk from './ProjectRisk';
 import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
+import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../Meros.Risk';
+import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { API } from '../RiskClient';
+import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 
 export default function RiskManagementPage() {
   const params = useParams() as { projectId: string | undefined};
@@ -89,7 +90,7 @@ export default function RiskManagementPage() {
               filterOptions: [
                 { token: ProjectRiskEntity.token(a => a.project), value: ctx.value.project, frozen: true },
                 {
-                  pinned: { label: TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", row: 1, column: 4 },
+                  pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", row: 1, column: 4 },
                   token: ProjectRiskEntity.token(a => a.status),
                   operation: 'DistinctTo',
                   value: RiskStatusType.value("Inactive"),

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, ValueLine } from '@framework/Lines';
-import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage } from '../Agile360.ProMT';
 import { SearchValueLine } from '@framework/Search';
+import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage } from '../Meros.Risk';
 
 export default function ProjectRiskMeasure(p: { ctx: TypeContext<ProjectRiskMeasureEmbedded>, riskCtx: TypeContext<ProjectRiskEntity>, isPreventive: boolean }) {
   var ctx = p.ctx;

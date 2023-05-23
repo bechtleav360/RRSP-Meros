@@ -1,9 +1,7 @@
 import * as React from 'react'
 import { Binding, EntityDetail, EntityLine, EntityTable, FetchAndRemember, TypeContext, ValueLine } from '@framework/Lines';
-import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, ProtocolPointEntity, MilestoneEntity } from '../Agile360.ProMT';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as Finder from '@framework/Finder';
-import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Working/Agile360.Working';
 import { EntityLink, SearchValueLine } from '@framework/Search';
 import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -14,6 +12,9 @@ import { is } from '@framework/Signum.Entities'
 import { addAdditionalTabs } from '@framework/Frames/WidgetEmbedded';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import ProjectRiskMeasure from './ProjectRiskMeasure';
+import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
+import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 
 export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) {
   const forceUpdate = useForceUpdate();

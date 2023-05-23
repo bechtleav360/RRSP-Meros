@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, ValueLine } from '@framework/Lines';
-import { RiskCategoryEntity } from '../Agile360.ProMT';
+import { RiskCategoryEntity } from '../Meros.Risk';
 
 export default function RiskCategory(p: { ctx: TypeContext<RiskCategoryEntity> }) {
   var ctx = p.ctx;

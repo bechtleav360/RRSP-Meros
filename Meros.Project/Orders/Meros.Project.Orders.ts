@@ -170,9 +170,3 @@ export interface OrderTimeCategoryEntity extends Entities.Entity {
   order: Entities.Lite<OrderEntity>;
 }
 
-export const ProjectBillingMixin = new Type<ProjectBillingMixin>("ProjectBillingMixin");
-export interface ProjectBillingMixin extends Entities.MixinEntity {
-  Type: "ProjectBillingMixin";
-  averageDailyRate: number;
-}
-

@@ -25,6 +25,12 @@ import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
 import * as MeetingProtocol from '../Meros.Protocol/Templates/MeetingProtocol'
+import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProtocolRiskMixin, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
+import { MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
+import { getOtherProject, getProject } from '../Meros.Project/ProjectClient'
+import { getMissingMembers } from '../Meros.Protocol/ProtocolClient'
+import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
+import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 
 export function start(options: { routes: RouteObject[] }) {
 
@@ -35,19 +41,20 @@ export function start(options: { routes: RouteObject[] }) {
 
   Navigator.addSettings(new EntitySettings(RiskCategoryTableEntity, b => import('./Templates/RiskCategoryTable')));
 
-  MeetingProtocol.Options.RiskColumn = {
-    property: p => p.mixins(ProtocolRiskMixin).append(p => p.risk),
-    template: (ectx) => <ValueLine ctx={ectx.subCtx(ProtocolRiskMixin).(p => p.risk)} />,
-    headerHtmlAttributes: { style: { width: "5%" } },
-  };
+  // ask Olmo
+  //MeetingProtocol.Options.RiskColumn = {
+  //  property: p => p.mixins?.[ProtocolRiskMixin.typeName].risk,
+  //  template: (ectx) => <ValueLine ctx={ectx.subCtx(ProtocolRiskMixin).(p => p.risk)} />,
+  //  headerHtmlAttributes: { style: { width: "5%" } },
+  //};
 
+  Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
+    vr.insertAfterLine(m => m.color, ctx => [<ValueLine ctx={ctx.subCtx(MilestoneRiskMixin).subCtx(m => m.addToRisk)} />]);
+  });
 
-  // override milestone
-  <ValueLine ctx={ctx.subCtx(m => m.addToRisk)} />
-
-  // override protocol point
-  <ValueLine ctx={ctx4.subCtx(w => w.risk)} inlineCheckbox />
-
+  Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
+    vr.insertAfterLine(pp => pp.print, ctx => [<ValueLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
+  });
 
   Constructor.registerConstructor(ProjectRiskEntity, async props => {
     var proj = props?.project ?? await getProject()
@@ -75,7 +82,7 @@ export function start(options: { routes: RouteObject[] }) {
         if (project == null)
           return;
 
-        var model = await getMissingMembers({ risks: coc.context.lites, project: project });
+        var model = await API.getRiskMissingMembers({ risks: coc.context.lites, project: project });
         if (model == null)
           return;
 
@@ -91,7 +98,7 @@ export function start(options: { routes: RouteObject[] }) {
         if (project == null)
           return;
 
-        var model = await getMissingMembers({ risks: coc.context.lites, project: project });
+        var model = await API.getRiskMissingMembers({ risks: coc.context.lites, project: project });
         if (model == null)
           return;
 
@@ -109,4 +116,13 @@ export namespace API {
   export function getRiskTemplate(onlyPercent: boolean): Promise<Lite<WordTemplateEntity> | null> {
     return ajaxGet({ url: "/api/promt/getRiskTemplate/" + onlyPercent });
   }
+
+  export function getRiskMissingMembers(request: RiskMissingMemberRequest): Promise<MissingMembersModel> {
+    return ajaxPost({ url: "/api/promt/getRiskMissingMembers" }, request);
+  }
+}
+
+export interface RiskMissingMemberRequest {
+  risks?: Array<Lite<ProjectRiskEntity>>
+  project: Lite<ProjectEntity>;
 }

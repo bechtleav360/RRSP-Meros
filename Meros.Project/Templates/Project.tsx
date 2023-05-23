@@ -58,6 +58,9 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
         <div className="col-sm-3">
           <ValueLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
         </div>
+        <div className="col-sm-3">
+          <ValueLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />
+        </div>
       </div>
 
       <Tabs id="appTabs">

@@ -1,4 +1,4 @@
-namespace Agile360.ProMT;
+namespace Meros.Risk;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class RiskCategoryTableEntity : Entity

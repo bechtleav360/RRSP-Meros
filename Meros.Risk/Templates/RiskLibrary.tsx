@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, ValueLine } from '@framework/Lines';
-import { RiskLibraryEntity } from '../Agile360.ProMT';
+import { RiskLibraryEntity } from '../Meros.Risk';
 
 export default function RiskTemplate(p: { ctx: TypeContext<RiskLibraryEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

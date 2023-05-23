@@ -135,6 +135,7 @@ export interface ProjectEntity extends Entities.Entity {
   state: ProjectState;
   plannedStartDate: string /*DateOnly*/ | null;
   plannedEndDate: string /*DateOnly*/ | null;
+  averageDailyRate: number;
 }
 
 export const ProjectMemberEntity = new Type<ProjectMemberEntity>("ProjectMember");

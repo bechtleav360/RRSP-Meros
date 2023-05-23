@@ -1,7 +1,7 @@
-using Agile360.ProMT;
-using Agile360.Working;
 
-namespace Agile360.ProMT;
+using Meros.Project;
+
+namespace Meros.Risk;
 public static class RiskLibraryLogic
 {
 

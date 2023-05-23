@@ -1,11 +1,11 @@
 import * as React from 'react'
 import { EntityTable, TypeContext, ValueLine } from '@framework/Lines';
-import { ProjectRiskMessage, RiskCategoryEntity, RiskCategoryTableEntity, RiskCategoryTableMessage, RiskCellEmbedded, RiskRangeEmbedded } from '../Agile360.ProMT';
 import { useForceUpdate } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { MList, MListElement, newMListElement } from '@framework/Signum.Entities';
 import { toNumberFormat } from '@framework/Reflection';
 import { roundTwoDecimals } from '@framework/Globals';
+import { RiskCategoryEntity, RiskCategoryTableEntity, RiskCategoryTableMessage, RiskCellEmbedded, RiskRangeEmbedded } from '../Meros.Risk';
 
 export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTableEntity> }) {
   const forceUpdate = useForceUpdate();

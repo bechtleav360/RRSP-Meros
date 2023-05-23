@@ -1,20 +1,19 @@
-using Agile360.ProMT;
-using Agile360.Working;
+using Meros.Project;
 
-namespace Agile360.ProMT;
+namespace Meros.Risk;
 public static class RiskCategoryTableLogic
 {
     [AutoExpressionField]
     public static bool IsUsed(this RiskCategoryTableEntity e) => As.Expression(() => !e.IsNew &&
-        Database.Query<ProjectEntity>().Any(p => p.RiskManagement!.RiskCategoryTable.Is(e)));
+        Database.Query<ProjectEntity>().Any(p => p.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> ProjectsAsRisk(this RiskCategoryTableEntity e) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.RiskManagement!.RiskCategoryTable.Is(e)));
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
     
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> ProjectsAsChance(this RiskCategoryTableEntity e) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.RiskManagement!.ChanceCategoryTable.Is(e)));
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable.Is(e)));
 
     static ResetLazy<Dictionary<Lite<RiskCategoryTableEntity>, RiskCategoryTableEntity>> RiskCategoryTableCache = null!;
     public static RiskCategoryTableEntity RetrieveFromCache(this Lite<RiskCategoryTableEntity> rct)

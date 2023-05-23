@@ -1,23 +1,62 @@
-using Agile360.ProMT;
-using Agile360.Working;
-using Signum.Authorization;
 using Signum.Word;
-using Signum.Files;
-using System.IO;
 using Microsoft.AspNetCore.Mvc;
+using Meros.Project;
+using Meros.Protocol;
 using System.ComponentModel.DataAnnotations;
-using Signum.Engine.Sync;
-using Signum.Entities.Reflection;
-using Signum.API;
 
-namespace Agile360.App.Development;
+namespace Meros.Risk;
 
 public class ProMTController : ControllerBase
 {
-
     [HttpGet("api/promt/getRiskTemplate/{onlyPercent}")]
     public Lite<WordTemplateEntity>? GetRiskTemplate(bool onlyPercent)
     {
-        return onlyPercent ? Starter.Configuration.Value.RiskManagementPercentReportTemplate : Starter.Configuration.Value.RiskManagementReportTemplate;
+        return onlyPercent ? ProjectRiskLogic.RiskManagementPercentReportTemplate : ProjectRiskLogic.RiskManagementReportTemplate;
+    }
+
+    [HttpPost("api/promt/getRiskMissingMembers")]
+    public MissingMembersModel GetRiskMissingMembers([FromBody, Required] RiskMissingMemberRequest request)
+    {
+        Expression<Func<IProjectMember, bool>> Already = ipm =>
+        ipm is ProjectMemberEntity ? Database.Query<ProjectMemberEntity>().Any(pm => pm.Project.Is(request.project) && pm.User.Is(((ProjectMemberEntity)ipm)!.User)) :
+        ipm is ExternalProjectMemberEntity ? Database.Query<ExternalProjectMemberEntity>().Any(epm => epm.Project.Is(request.project) && epm.SimilarTo((ExternalProjectMemberEntity)ipm)) :
+        false;
+
+        if (request.risks.HasItems())
+        {
+            var reporters = Database.Query<ProjectRiskEntity>()
+                .Where(pr => request.risks.Contains(pr.ToLite()))
+                .Where(pr => pr.RiskReporter != null && !Already.Evaluate(pr.RiskReporter.Entity))
+                .Select(pp => pp.RiskReporter!)
+                .ToList();
+
+            var owners = Database.Query<ProjectRiskEntity>()
+                .Where(pr => request.risks.Contains(pr.ToLite()))
+                .Where(pr => pr.RiskOwner != null && !Already.Evaluate(pr.RiskOwner.Entity))
+                .Select(pp => pp.RiskOwner!)
+                .ToList();
+
+            var combination = reporters.Union(owners).Distinct().ToList();
+
+            return new MissingMembersModel
+            {
+                Members = combination.OfType<Lite<ProjectMemberEntity>>().ToMList(),
+                ExternalMembers = combination.OfType<Lite<ExternalProjectMemberEntity>>().ToMList()
+            };
+        }
+
+        throw new Exception("Unexpected points and meetings");
     }
 }
+
+#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+public class RiskMissingMemberRequest
+{
+    public Lite<ProjectRiskEntity>[]? risks;
+    public Lite<ProjectEntity>? project;
+}
+
+#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+
+
+

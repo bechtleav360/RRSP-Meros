@@ -20,6 +20,9 @@ public class ProjectEntity : Entity
     public DateOnly? PlannedStartDate { get; set; }
     public DateOnly? PlannedEndDate { get; set; }
 
+    [Unit("€")]
+    public decimal AverageDailyRate { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 

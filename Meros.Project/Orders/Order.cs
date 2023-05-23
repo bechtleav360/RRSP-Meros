@@ -162,18 +162,6 @@ public static class OrderFileType
     public static readonly FileTypeSymbol Attachment;
 }
 
-
-public class ProjectBillingMixin : MixinEntity
-{
-    ProjectBillingMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    [Unit("€")]
-    public decimal AverageDailyRate { get; set; }
-}
-
 [AutoInit]
 public static class OrderAttachmentFileType
 {

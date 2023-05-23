@@ -1,8 +1,10 @@
-using Agile360.Billing;
-using Agile360.Working;
+using Meros.Project;
+using Meros.Project.Customers;
+using Meros.Protocol;
 using Signum.Authorization;
 
-namespace Agile360.ProMT;
+namespace Meros.Risk;
+
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectRiskEntity : Entity
 {
@@ -102,7 +104,6 @@ public static class ProjectRiskOperation
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<MilestoneEntity> CreateRiskFromMilestone;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectRiskEntity> CopyToAnotherProject;
     public static readonly ExecuteSymbol<ProjectRiskEntity> Save;
-    public static readonly ExecuteSymbol<ProjectRiskEntity> AddToProjectStatusReport;
     public static readonly DeleteSymbol<ProjectRiskEntity> Delete;
 }
 
