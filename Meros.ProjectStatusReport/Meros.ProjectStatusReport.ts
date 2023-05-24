@@ -79,7 +79,7 @@ export interface ProjectProgressStatusEmbedded extends Entities.EmbeddedEntity {
 export const ProjectProjectStatusReportMixin = new Type<ProjectProjectStatusReportMixin>("ProjectProjectStatusReportMixin");
 export interface ProjectProjectStatusReportMixin extends Entities.MixinEntity {
   Type: "ProjectProjectStatusReportMixin";
-  statusReportEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity>;
+  statusReportEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
 }
 
 export const ProjectStatusReportEntity = new Type<ProjectStatusReportEntity>("ProjectStatusReport");

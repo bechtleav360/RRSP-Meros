@@ -1,2 +1,2 @@
-﻿[assembly: DefaultAssemblyCulture("en")]
-[assembly: AssemblySchemaName("notes")]
+[assembly: DefaultAssemblyCulture("en")]
+[assembly: AssemblySchemaName("protocol")]

@@ -131,6 +131,8 @@ public static class ProjectRiskLogic
             getRiskManagementPercentReportTemplate = getRiskManagementPercentReportTemplateConfig;
             getRiskManagementReportTemplate = getRiskManagementReportTemplateConfig;
 
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectRiskMixin));
+
             MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
             MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
 

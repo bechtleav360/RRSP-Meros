@@ -6,6 +6,7 @@ using Signum.Authorization.ActiveDirectory;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
+using Signum.UserQueries;
 using Signum.Word;
 using System.Globalization;
 
@@ -42,6 +43,10 @@ public static class ProjectStatusReportLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectProjectStatusReportMixin));
+            
+            MixinDeclarations.AssertDeclared(typeof(UserQueryEntity), typeof(UserQueryMixin));
+
             sb.Include<ProjectStatusReportEntity>()
                 .WithUniqueIndex(a => new { a.Project, a.Customer, a.ReportDate })
                 .WithUniqueIndex(a => new { a.Project, a.Customer }, a => a.IsLast == true)

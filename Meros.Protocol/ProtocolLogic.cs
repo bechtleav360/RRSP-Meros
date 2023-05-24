@@ -88,6 +88,8 @@ public static class ProtocolLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectProtocolMixin));
+
             getExcelTemplate = getExcelTemplateConfig;
             getActiveDirectory = getActiveDirectoryConfig;
 

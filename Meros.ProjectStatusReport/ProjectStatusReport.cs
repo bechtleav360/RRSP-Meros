@@ -266,5 +266,5 @@ public class ProjectProjectStatusReportMixin : MixinEntity
     {
     }
 
-    public Lite<EmailTemplateEntity> StatusReportEmailTemplate { get; set; }
+    public Lite<EmailTemplateEntity>? StatusReportEmailTemplate { get; set; }
 }

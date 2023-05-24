@@ -13,6 +13,8 @@ public static class ISOReportLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectIsoMixin));
+
             sb.Include<ISOReportEntity>()
                 .WithDelete(ISOReportOperation.Delete)
                 .WithUniqueIndex(e => new {e.Project, e.ReportDate })

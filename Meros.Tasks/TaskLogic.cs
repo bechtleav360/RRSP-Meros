@@ -126,10 +126,6 @@ public static class TaskLogic
         }
     }
 
-
-
-
-
     [AutoExpressionField]
     public static TaskTransitionInfo ToTaskTransitionInfo(this TaskTransitionEntity tt) => As.Expression(() => new TaskTransitionInfo
     {

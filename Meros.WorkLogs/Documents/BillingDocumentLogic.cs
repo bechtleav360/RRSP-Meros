@@ -8,6 +8,7 @@ using Signum.Mailing;
 using Signum.Word;
 using System.IO;
 using Meros.WorkLogs;
+using Meros.Tasks;
 
 namespace Meros.WorkLogs.Documents;
 
@@ -48,6 +49,8 @@ public static class BillingDocumentLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(WordTemplateEntity), typeof(OrderTemplateMixin));
+
             sb.Include<BillingDocumentEntity>()
                 .WithExpressionTo(bd => bd.BillableWorkLogs())
                 .WithVirtualMList(bd => bd.GeneratedFiles, f => f.BillingDocument)

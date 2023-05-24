@@ -9,6 +9,7 @@ using Signum.Calendar;
 using Signum.Scheduler;
 using Signum.Utilities.DataStructures;
 using Meros.Project.Orders;
+using Meros.Project;
 
 namespace Meros.WorkLogs;
 
@@ -87,6 +88,8 @@ public static class WorkLogLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
+
             sb.Include<WorkLogEntity>()
                 .WithExpressionFrom((TaskEntity t) => t.WorkLogs())
                 .WithExpressionFrom((UserEntity t) => t.WorkLogs())
@@ -346,6 +349,7 @@ public static class WorkLogLogic
             Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Project));
             Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
 
+            WorkLogGraph.Register();
         }
     }
 
