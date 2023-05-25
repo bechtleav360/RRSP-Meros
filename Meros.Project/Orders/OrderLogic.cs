@@ -143,9 +143,6 @@ public static class OrderLogic
             throw new InvalidOperationException(OrderMessage.TheOrder0HasNoDefaultTimeCategory.NiceToString(order)); ;
     }
 
-
-
-
     public static void Start(SchemaBuilder sb, 
         Func<Lite<UserEntity>> getDefaultAccountReceiverConfig, 
         IFileTypeAlgorithm orderAttachmentsFolder,

@@ -335,6 +335,7 @@ public class ProjectEmailRecipientEmbedded : EmbeddedEntity
 
     public bool Selected { get; set; }
 
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
     public Lite<Entity> Source { get; set; }
 }
 

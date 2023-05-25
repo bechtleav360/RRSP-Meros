@@ -47,6 +47,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
               <MultiFileLine ctx={ctx4.subCtx(o => o.attachments)} />
             </div>
             <div className="col-sm-6">
+              <div id="WordTemplateReplacer"/>
               {!ctx4.value.isNew && <div>
                 <ValueLine ctx={ctx4.subCtx(b => b.creationDate)} labelColumns={4} readOnly />
                 <ValueLine ctx={ctx4.subCtx(b => b.state)} readOnly />

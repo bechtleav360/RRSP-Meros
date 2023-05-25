@@ -18,7 +18,7 @@ import { classes, ifError } from '@framework/Globals';
 import { andClose, andNew } from '@framework/Operations/EntityOperations';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { EntityLink, FilterOption, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
+import { EntityLink, FilterOption, SearchControl, SearchControlLoaded, SearchValueLine, SearchValueLineProps } from '@framework/Search';
 import { green, red, yellow } from '../Meros.Project/ProjectClient'
 import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, SyncWorkPlanModel, TypicalDayEmbedded, WorkDayRequestModel, WorkLocationLogEntity, WorkLogAlert, WorkLogBillingType, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
@@ -35,6 +35,7 @@ import { CurrentBillableRulePickUser } from './Templates/WorkLog';
 import { OrderEntity, OrderPositionEntity, OrderPositionState, OrderPositionType } from '../Meros.Project/Orders/Meros.Project.Orders';
 import { findProjectOrderPosition } from '../Meros.Project/Orders/OrdersClient';
 import { BillingDocumentEntity } from './Documents/Meros.WorkLogs.Documents';
+import * as DocumentsClient from './Documents/DocumentsClient';
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers';
 import * as OrderPosition from '../Meros.Project/Orders/Templates/OrderPosition';
 
@@ -57,48 +58,41 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
 
   Navigator.getSettings(OrderEntity)!.overrideView((rep) => {
-    rep.insertTabAfter("order", <Tab eventKey="logs" title={WorkLogEntity.niceName()}>
-      <h3>{WorkLogEntity.nicePluralName()}</h3>
-      <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
-        queryName: WorkLogEntity,
-        filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.order), value: rep.ctx.value }]
-      }} />
-    </Tab>);
-
     if (rep.ctx.value.state != "Draft")
-      rep.insertTabAfter("order", <Tab eventKey="docs" title={BillingDocumentEntity.niceName()}>
+      rep.addTab("appTabs", <Tab eventKey="docs" title={BillingDocumentEntity.niceName()}>
         <h3>{BillingDocumentEntity.nicePluralName()}</h3>
         <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
           queryName: BillingDocumentEntity,
           filterOptions: [{ token: BillingDocumentEntity.token(a => a.order), value: rep.ctx.value }]
         }} />
       </Tab>);
+
+    rep.addTab("appTabs", <Tab eventKey="logs" title={WorkLogEntity.niceName()}>
+      <h3>{WorkLogEntity.nicePluralName()}</h3>
+      <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
+        queryName: WorkLogEntity,
+        filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.order), value: rep.ctx.value }]
+      }} />
+    </Tab>);
   });
 
+  OrderPosition.Options.internalBilledOnClick = ctx => Finder.explore(
+    {
+      queryName: WorkLogEntity,
+      filterOptions: [
+        { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), operation: 'EqualTo', value: ctx.value, frozen: true },
+        { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null, frozen: true },
+      ],
+      columnOptionsMode: 'ReplaceOrAdd',
+      columnOptions: [
+        {
+          token: WorkLogEntity.token(a => a.duration),
+          summaryToken: WorkLogEntity.token(a => a.duration).sum()
+        },
+      ]
+    });
 
-  // order position stacked progress bar internal billed
-  /*
-  
-              forgroundOnClick: () => Finder.explore(
-                {
-                queryName: WorkLogEntity,
-                filterOptions: [
-                  { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), operation: 'EqualTo', value: ctx.value, frozen: true },
-                  { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null, frozen: true },
-                ],
-                columnOptionsMode: 'ReplaceOrAdd',
-                columnOptions: [
-                  {
-                    token: WorkLogEntity.token(a => a.duration),
-                    summaryToken: WorkLogEntity.token(a => a.duration).sum()
-                  },
-                ]
-                }),
-  */
-
-  // order position stacked progress bar internal consumed
-  /*
-  backgroundOnClick: () => Finder.explore({
+  OrderPosition.Options.internalConsumedOnClick = ctx => Finder.explore({
     queryName: WorkLogEntity,
     filterOptions: [
       { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), operation: 'EqualTo', value: ctx.value, frozen: true }
@@ -110,65 +104,42 @@ export function start(options: { routes: RouteObject[] }) {
         summaryToken: WorkLogEntity.token(a => a.duration).sum()
       },
     ]
-  }),
-
-  // order position override
-  Navigator.getSettings(OrderPositionEntity)!.overrideView((rep) => {
-    rep.insertAfterElement(op => op.type, ctx => [<SearchValueLine
-      ctx={ctx}
-      deps={[ctx.value.ticks, ctx.frame?.refreshCount]}
-      valueToken={WorkLogEntity.token(a => a.entity).expression<number>("RemainingTime")}
-      customStyle={{ fontWeight: "bold" }}
-    />]);
   });
 
-          <div className="col-sm-4">
-            <SearchValueLine
-              ctx={ctxBasic}
-              deps={[ctx.value.ticks, refreshKey]}
-              valueToken={WorkLogEntity.token(a => a.entity).expression<number>("ConsumedPercentage")}
-              customStyle={{ fontWeight: "bold" }}
-            />
-          </div>
+  Navigator.getSettings(OrderPositionEntity)!.overrideView((rep) => {
+    var ctx = rep.ctx;
+    rep.replaceElement(a => a.props.id == "WorkLogReplacer", d => {
+      return [<div className="mt-4">
+        <h3>{WorkLogEntity.nicePluralName()}</h3>
+        <SearchControl
+          onSearch={(fo, dataChanged) => dataChanged && ctx.frame?.frameComponent.forceUpdate()}
+          onNavigated={() => ctx.frame?.frameComponent.forceUpdate()}
+          deps={[ctx.value.ticks, ctx.frame?.refreshCount]}
+          findOptions={{
+            queryName: WorkLogEntity,
+            filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: ctx.value }]
+          }}
+        />
+      </div>];
+    });
+  });
 
-  {
-    !ctx.value.isNew &&
-    <div className="mt-4">
-      <h3>{WorkLogEntity.nicePluralName()}</h3>
-      <SearchControl
-        onSearch={(fo, dataChanged) => dataChanged && setRefreshKey(a => a + 1)}
-        onNavigated={() => setRefreshKey(a => a + 1)}
-        deps={[ctx.value.ticks, refreshKey]}
-        findOptions={{
-          queryName: WorkLogEntity,
-          filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: ctx.value }]
-        }}
-      />
-    </div>
-  }
-  // order position override
-
-  // Billable Modal
-  <SearchValueLine
+  OrderPosition.Options.getWorkLogSearchControl = p => <SearchValueLine
     label={WorkLogEntity.nicePluralName()}
-    ctx={ctx}
-    onExplored={() => {
-      setRefreshKey(a => a + 1);
-    }}
-    deps={[refreshKey]}
+    ctx={p.ctx}
+    onExplored={() => p.ctx.frame?.frameComponent.forceUpdate()}
+    deps={[p.ctx.frame?.refreshCount]}
     findOptions={{
       queryName: WorkLogEntity,
       filterOptions: [
-        isOrder ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: ctx.value } : { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: ctx.value },
+        p.ctx.value.Type == "Order" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } :
+          { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
         p.billed ? { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null } : undefined
       ]
     }}
     valueToken={p.isTime ? WorkLogEntity.token(a => a.duration).sum() : WorkLogEntity.token(a => a.entity).expression("Cost").sum()}
     customStyle={{ fontWeight: "bold" }}
-  />
-  // Billable Modal
-
-  */
+  />;
 
   OrderPosition.Options.showBillablieItemOnClick = p =>
     Finder.explore({
@@ -788,6 +759,8 @@ export function start(options: { routes: RouteObject[] }) {
       <li title={WorkLogEntity.nicePluralName()} >
         <FontAwesomeIcon icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workHours)}</span>
       </li >);
+
+  DocumentsClient.start();
 }
 
 declare module '../Meros.Tasks/TasksClient' {

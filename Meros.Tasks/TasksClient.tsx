@@ -437,8 +437,6 @@ export function start(options: { routes: RouteObject[] }) {
     formatter: qt => new Finder.CellFormatter((cell, ctx) => cell == null ? "" : <span style={{ whiteSpace: "nowrap" }}>{cell}</span>, false)
   });
 
-  var migrateGroup: Operations.EntityOperationGroup = { key: "Migrate", text: () => TaskMessage.Migrate.niceToString() };
-
   Operations.addSettings(new EntityOperationSettings(TaskOperation.Reactivate, {
     hideOnCanExecute: true,
     color: "warning",
@@ -449,7 +447,6 @@ export function start(options: { routes: RouteObject[] }) {
         .then(c => c && coc.defaultClick(c))
     }
   }));
-
 
   Operations.addSettings(new EntityOperationSettings(ProjectWorkingOperation.Sync, {
     isVisible: eoc => false,

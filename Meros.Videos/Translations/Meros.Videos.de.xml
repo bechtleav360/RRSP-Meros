@@ -1,29 +1,2654 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="NoteEntity" Description="Notiz" PluralDescription="Notizen" Gender="f">
-    <Member Name="CreatedBy" Description="Erstellt von" />
-    <Member Name="CreationDate" Description="Erstellungsdatum" />
-    <Member Name="NoteType" Description="Notiztyp" />
-    <Member Name="Target" Description="Ziel" />
-    <Member Name="Text" Description="Text" />
-    <Member Name="Title" Description="Titel" />
-  </Type>
-  <Type Name="NoteMessage">
-    <Member Name="_note" Description="Notiz" />
-    <Member Name="_notes" Description="Notizen" />
-    <Member Name="CreateNote" Description="Notiz erstellen" />
-    <Member Name="NewNote" Description="Neue Notiz" />
-    <Member Name="Note" Description="Notiz:" />
-    <Member Name="NoteCreated" Description="Notiz erstellt" />
-    <Member Name="Notes" Description="Notizen" />
-    <Member Name="ViewNotes" Description="Notizen anzeigen" />
-  </Type>
-  <Type Name="NoteOperation">
-    <Member Name="CreateNoteFromEntity" Description="Notiz aus Entität erstellen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="NoteTypeOperation">
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="NoteTypeSymbol" Description="Notiztyp" />
+	<Type Name="AccessTokenEntity" Description="Zugriffstoken" Gender="n">
+		<Member Name="AccessTokenType" Description="Zugriffstoken-Typ" />
+		<Member Name="Email" Description="E-Mail" />
+		<Member Name="PersonalAccessToken" Description="Persönliches Zugriffstoken" />
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="AccessTokenOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="AccessTokenType" Description="Zugriffstoken-Typ">
+		<Member Name="Confluence" Description="Confluence" />
+		<Member Name="JIRA" Description="JIRA" />
+		<Member Name="TFS" Description="TFS" />
+	</Type>
+	<Type Name="AccountingEmbedded" Description="Buchhaltung">
+		<Member Name="DelimitationDocumentUserQuery" Description="Abgrenzung Dokument Benutzerabfrage" />
+	</Type>
+	<Type Name="AgendaPointEmbedded" Description="Agendapunkt">
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Index" Description="Index" />
+	</Type>
+	<Type Name="Agile360Condition">
+		<Member Name="AllowedRole" Description="Erlaubte Rolle" />
+		<Member Name="Billed" Description="Fakturiert" />
+		<Member Name="Confidential" Description="Vertraulich" />
+		<Member Name="CurrentUser" Description="Aktueller Benutzer" />
+		<Member Name="CurrentUserLastTwoWeeks" Description="Aktueller Benutzer letzte zwei Wochen" />
+		<Member Name="Ficticious" Description="Fiktiv" />
+		<Member Name="FullSynchronization" Description="Full synchronization" />
+		<Member Name="IsoReportCreator" Description="Iso-Bericht-Ersteller" />
+		<Member Name="ProjectMember" Description="Project member" />
+		<Member Name="ProjectMemberAdmin" Description="ProjectMember Admin" />
+		<Member Name="ProjectMemberSharingWorkLogs" Description="Project member sharing work logs" />
+		<Member Name="ProjectMemberWithBilling" Description="Projektmitglied mit Fakturierung" />
+		<Member Name="ProjectMemberWrite" Description="ProjectMember Write" />
+		<Member Name="Published" Description="Veröffentlicht" />
+		<Member Name="ReadProtocol" Description="Protokoll lesen" />
+		<Member Name="RoleEntities" Description="Rollenentitäten" />
+		<Member Name="SupervisedUsers" Description="Beaufsichtigte Benutzer" />
+		<Member Name="UserEntities" Description="Benutzerentitäten" />
+		<Member Name="WriteProtocol" Description="Protokoll schreiben" />
+	</Type>
+	<Type Name="Agile360Message">
+		<Member Name="A360SolutionToManageTheDevelopmentOfSoftware" Description="Eine 360°-Lösung zur Verwaltung der Entwicklung von Software" />
+		<Member Name="WelcomeToAgile360" Description="Willkommen bei Agile 360" />
+	</Type>
+	<Type Name="Agile360WordConverter">
+		<Member Name="AsposeToPdf" Description="&#x9;Aspose to pdf" />
+		<Member Name="AsposeToPdfWithAttachments" Description="Aspose to pdf mit Anhängen" />
+	</Type>
+	<Type Name="Agile360WordTransformer">
+		<Member Name="InsertRiskCategoryTable" Description="Tabelle der Risikokategorien einfügen" />
+		<Member Name="UpdateProjectStatusReport" Description="Projektstatusbericht aktualisieren" />
+	</Type>
+	<Type Name="ApplicationConfigurationEntity" Description="Anwendungskonfiguration">
+		<Member Name="Accounting" Description="Buchhaltung" />
+		<Member Name="ActiveDirectory" Description="Active directory" />
+		<Member Name="AuthTokens" Description="Auth-Token" />
+		<Member Name="ContactPersonReportTemplate" Description="Vorlage für den Kontaktpersonenbericht" />
+		<Member Name="DatabaseName" Description="Datenbankname" />
+		<Member Name="DefaultAccountingReceiver" Description="Standard-Buchhaltungsempfänger" />
+		<Member Name="DefaultIsoReportCreator" Description="Standard-Iso-Bericht-Ersteller" />
+		<Member Name="Email" Description="E-Mail" />
+		<Member Name="EmailSender" Description="E-Mail-Absender" />
+		<Member Name="Environment" Description="Umgebung" />
+		<Member Name="Folders" Description="Ordner" />
+		<Member Name="MeetingProtocolExcelTemplate" Description="Besprechungsprotokoll Excel-Vorlage" />
+		<Member Name="RiskManagementPercentReportTemplate" Description="Risikomanagement Prozent Bericht Vorlage" />
+		<Member Name="RiskManagementReportTemplate" Description="Vorlage für einen Risikomanagementbericht" />
+		<Member Name="Task" Description="Aufgabe" />
+		<Member Name="Translation" Description="Übersetzung" />
+		<Member Name="WorkLogReminder" Description="Erinnerung an das Arbeitsprotokoll" />
+	</Type>
+	<Type Name="ApplicationConfigurationOperation">
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="AttachmentAlert">
+		<Member Name="AttachmentCreated" Description="Anhang erstellt" />
+		<Member Name="AttachmentDeleted" Description="Anhang gelöscht" />
+	</Type>
+	<Type Name="AttachmentAlertMessage">
+		<Member Name="AttachmentTarget0DeletedIn1" Description="Anlage [Target:{0}] in {1} gelöscht" />
+		<Member Name="NewAttachmentTargetCreatedIn0" Description="Neuer Anhang [Target] in {0} erstellt" />
+	</Type>
+	<Type Name="AttachmentEntity" Description="Anlage">
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="File" Description="Datei" />
+		<Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
+		<Member Name="Task" Description="Aufgabe" />
+		<Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
+		<Member Name="Type" Description="Typ" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="AttachmentFileType">
+		<Member Name="Attachment" Description="Anhang" />
+	</Type>
+	<Type Name="AttachmentOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="AttachmentType" Description="Anlagentyp">
+		<Member Name="File" Description="Datei" />
+		<Member Name="Image" Description="Bild" />
+		<Member Name="InlineImage" Description="Inline-Bild" />
+	</Type>
+	<Type Name="BannedWordListEntity" Description="Liste verbotener Wörter" Gender="f">
+		<Member Name="BannedWords" Description="Verbotene Wörter" />
+		<Member Name="ExeptTheWords" Description="Mit Ausnahme der Worte" />
+		<Member Name="IncludeAllUserNames" Description="Alle Benutzernamen einschließen" />
+		<Member Name="ListName" Description="Listenname" />
+	</Type>
+	<Type Name="BannedWordListOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="BigStringFileType">
+		<Member Name="EmailMessage" Description="E-Mail Nachricht" />
+		<Member Name="Exceptions" Description="Ausnahmen" />
+		<Member Name="OperationLog" Description="Operationenprotokoll" />
+		<Member Name="ViewLog" Description="Anzeigeprotokoll" />
+	</Type>
+	<Type Name="BillableBehaviour" Description="Fakturierbares Verhalten">
+		<Member Name="Billable" Description="Fakturierbar" />
+		<Member Name="NotBillable" Description="Nicht fakturierbar" />
+		<Member Name="NotWorkable" Description="Nicht arbeitsfähig" />
+	</Type>
+	<Type Name="BillableChangeBehaviour" Description="Fakturierbar Änderungs-Verhalten">
+		<Member Name="Ask" Description="Fragen" />
+		<Member Name="KeepWorkLogsUntouched" Description="Arbeits-Protokolle unverändert lassen" />
+		<Member Name="ModifyEveryWorkLogs" Description="Ändern aller Arbeits-Protokolle" />
+		<Member Name="ModifyOnlyOpenWorkLogs" Description="Nur offene Arbeits-Protokolle ändern (blockiert bleiben)" />
+		<Member Name="ModifyWorkLogsNotAlreadyBilled" Description="Ändern alle Arbeits-Protokolle, die noch nicht fakturiert wurden (Fakturierbares Protokoll hat kein Dokument)" />
+	</Type>
+	<Type Name="BillableChangeMessage">
+		<Member Name="None" Description="- Keine - " />
+		<Member Name="TheTaskWas0ButNowIs1WhatDoYouWantToDo" Description="Die Aufgabe war: {0}&#xA;aber jetzt ist: {1}&#xA;Was möchten Sie tun?" />
+	</Type>
+	<Type Name="BillableDayModel" Description="Fakturierbarer Tag">
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Orders" Description="Aufträge" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="BillableDayRequestModel" Description="Fakturierbarer Tag Anfrage">
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Order" Description="Auftrag" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="BillableEmbedded" Description="Fakturierbar">
+		<Member Name="DelimitationDocument" Description="Abgrenzungsdokument" />
+		<Member Name="Document" Description="Dokument" />
+		<Member Name="Order" Description="Bestellung" />
+		<Member Name="OrderPosition" Description="Auftragsposition" />
+		<Member Name="TimeCategory" Description="Zeitkategorie" />
+	</Type>
+	<Type Name="BillableUserGroupEntity" Description="Fakturierbare Benutzergruppe">
+		<Member Name="Name" Description="Name" />
+		<Member Name="Users" Description="Benutzer" />
+	</Type>
+	<Type Name="BillableUserGroupOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="BillingDocumentEntity" Description="Fakturierbaresdokument" PluralDescription="Fakturierbaredokumente" Gender="f">
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="EndTime" Description="Endzeit" />
+		<Member Name="EndTimeMinusOneDay" Description="Endzeit minus einen Tag" />
+		<Member Name="GeneratedFiles" Description="Generierte Dateien" />
+		<Member Name="GeneratedOn" Description="Generiert am" />
+		<Member Name="IsMultiMonth" Description="Ist mehrmonatig" />
+		<Member Name="LastActionDate" Description="Datum der letzten Aktion" />
+		<Member Name="LegacyId" Description="Legacy-ID" />
+		<Member Name="Order" Description="Bestellung" />
+		<Member Name="SentToAccountingOn" Description="Gesendet an die Buchhaltung am" />
+		<Member Name="SignatureDate" Description="Datum der Unterschrift" />
+		<Member Name="SignatureRequestedOn" Description="Unterschrift erbeten am" />
+		<Member Name="SignedFiles" Description="Signierte Dateien" />
+		<Member Name="SignedOn" Description="Unterzeichnet am" />
+		<Member Name="StartTime" Description="Startzeit" />
+		<Member Name="State" Description="Staat" />
+	</Type>
+	<Type Name="BillingDocumentFileEntity" Description="Fakturierbaresdokument Datei">
+		<Member Name="BillingDocument" Description="Faktura" />
+		<Member Name="File" Description="Datei" />
+		<Member Name="OrderPosition" Description="Auftragsposition" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="BillingDocumentFileType">
+		<Member Name="BillingDocument" Description="Fakturierbaresdokument" />
+		<Member Name="BillingDocumentWeak" Description="Fakturierbaresdokument schwach" />
+	</Type>
+	<Type Name="BillingDocumentMessage">
+		<Member Name="GenerateAndCombinePDFs" Description="PDFs generieren und kombinieren" />
+	</Type>
+	<Type Name="BillingDocumentOperation">
+		<Member Name="CreateBillingDocument" Description="Fakturierbaresdokument erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Generate" Description="Generieren" />
+		<Member Name="RequestSignature" Description="Unterschrift anfordern" />
+		<Member Name="Rollback" Description="Zurücknehmen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="SendToAccounting" Description="An die Buchhaltung senden" />
+		<Member Name="Sign" Description="Unterschrift" />
+	</Type>
+	<Type Name="BillingDocumentState" Description="Fakturierbaresdokument Status">
+		<Member Name="Draft" Description="Entwurf " />
+		<Member Name="Generated" Description="Generiert" />
+		<Member Name="SentToAccounting" Description="An die Buchhaltung geschickt" />
+		<Member Name="SignatureRequested" Description="Unterschrift erbeten" />
+		<Member Name="Signed" Description="Gezeichnet" />
+	</Type>
+	<Type Name="BillingMessage">
+		<Member Name="CreateBillableWorkLog" Description="Abrechenbares Arbeitsprotokoll erstellen" />
+		<Member Name="SomeBillableWorkLogsAreAlreadyConnectedToABillingDocument" Description="Einige abrechenbare Arbeitsprotokolle sind bereits mit einer Faktura verbunden" />
+		<Member Name="SumBillableWorkLogsDuration" Description="Summe abrechenbare Arbeitsprotokolle Dauer" />
+		<Member Name="SumBillableWorkLogsDurationDays" Description="Summe abrechenbare Arbeitsprotokolle Dauer Tage" />
+		<Member Name="TotalCost" Description="Gesamtkosten" />
+		<Member Name="UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0" Description="Das abrechenbare Arbeitsprotokoll kann nicht erstellt werden, da der Kommentar gesperrte Wörter enthalten würde: {0}" />
+	</Type>
+	<Type Name="BillingQuery">
+		<Member Name="BillableWorkLogDelimitation" Description="Abgrenzung des abrechenbaren Arbeitsprotokolls" />
+		<Member Name="LogsByUserAndDate" Description="Protokolle nach Benutzer und Datum" />
+	</Type>
+	<Type Name="BillingRuleAction" Description="Aktion der Abrechnungsregel">
+		<Member Name="Ignore" Description="Ignorieren" />
+		<Member Name="Move" Description="Bewegen" />
+	</Type>
+	<Type Name="BillingRuleActionEmbedded" Description="Aktion der Abrechnungsregel">
+		<Member Name="Action" Description="Aktion" />
+		<Member Name="Rule" Description="Regel" />
+	</Type>
+	<Type Name="BillingRuleEntity" Description="Abrechnungsregel" PluralDescription="Regeln für die Rechnungsstellung" Gender="f">
+		<Member Name="BillingScript" Description="Abrechnungsskript" />
+		<Member Name="IfLabels" Description="if Labels" />
+		<Member Name="IfTask" Description="wenn Aufgabe" />
+		<Member Name="IfTaskRoute" Description="Wenn Task-Route" />
+		<Member Name="IfUserGroup" Description="wenn Benutzergruppe" />
+		<Member Name="Order" Description="Bestellung" />
+		<Member Name="ThenBehaviour" Description="dann Verhalten" />
+		<Member Name="ThenOrderPosition" Description="dann Auftragsposition" />
+	</Type>
+	<Type Name="BillingRuleEvalEmbedded" Description="Bewertung der Abrechnungsregel">
+		<Member Name="Task" Description="Aufgabe" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="BillingRuleEvalModel" Description="Bewertung der Abrechnungsregel">
+		<Member Name="Test" Description="Test" />
+	</Type>
+	<Type Name="BillingRuleMessage">
+		<Member Name="AllTheNotNullConditionsShouldBeSatisfiedByAWorkLogAND" Description="Alle Nicht-Null-Bedingungen sollten von einem WorkLog erfüllt werden (AND)" />
+		<Member Name="ApplicableToConditionsAndPriority" Description="Anwendbar auf (Bedingungen und Priorität)" />
+		<Member Name="ApplicableToOnlyConditions" Description="Anwendbar auf (nur Bedingungen)" />
+		<Member Name="Candidates" Description="Kandidaten" />
+		<Member Name="Conditions" Description="Bedingungen" />
+		<Member Name="NoRuleFound" Description="Keine Regel gefunden" />
+		<Member Name="Result" Description="Ergebnis" />
+		<Member Name="SaveChangesFirst" Description="Erst Änderungen speichern" />
+	</Type>
+	<Type Name="BillingScriptEntity" Description="Abrechnungsskript" PluralDescription="Abrechnungsskripts" Gender="n">
+		<Member Name="BillingRules" Description="Regeln für die Rechnungsstellung" />
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="BillingScriptMessage">
+		<Member Name="_0DoesNotMatch" Description="{0} stimmt nicht überein" />
+		<Member Name="_0Matches" Description="{0} Übereinstimmungen" />
+		<Member Name="_0MatchesBecauseOfAncestor" Description="{0} Übereinstimmungen wegen Vorfahren" />
+		<Member Name="BelongingUserGroups" Description="Zugehörige Benutzergruppen" />
+		<Member Name="CandidateWorklogs" Description="Arbeitsprotokolle für Kandidaten" />
+		<Member Name="DoesNotMatch" Description="Passt nicht" />
+		<Member Name="InheritedLabels" Description="Vererbte labels" />
+		<Member Name="LabelDoesNotMatch" Description="Label stimmt nicht überein" />
+		<Member Name="Matches" Description="Streichhölzer" />
+		<Member Name="MatchesBecauseOfAncestor" Description="Übereinstimmungen wegen Vorfahren" />
+		<Member Name="ScriptMode" Description="Skriptmodus" />
+		<Member Name="TableMode" Description="Tabellenmodus" />
+		<Member Name="TaskAncestors" Description="Aufgabenvorfahren" />
+		<Member Name="TaskDoesNotMatch" Description="Aufgabe stimmt nicht überein" />
+		<Member Name="ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue" Description="Diese Regel ist nicht erreichbar, da eine vorherige Regel immer wahr ist" />
+		<Member Name="UserGroupDoesNotMatch" Description="Benutzergruppe stimmt nicht überein" />
+	</Type>
+	<Type Name="BillingScriptOperation">
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="BoardEntity" Description="Board" Gender="n">
+		<Member Name="Columns" Description="Spalten" />
+		<Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="State" Description="Status" />
+		<Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
+	</Type>
+	<Type Name="BoardFilterModel" Description="Board filter">
+		<Member Name="AssignedTo" Description="Zugewiesen an" />
+		<Member Name="Labels" Description="Label" />
+		<Member Name="ParentTask" Description="Parent Aufgabe" />
+		<Member Name="ParentTaskRoute" Description="Parent Aufgabenroute" />
+		<Member Name="Search" Description="Suche" />
+	</Type>
+	<Type Name="BoardMessage">
+		<Member Name="AllTasks" Description="Alle Aufgaben" />
+		<Member Name="ArchivedAfter0Days" Description="nach {0} Tagen archiviert" />
+		<Member Name="BillableTasks" Description="Fakturierbare Aufgaben" />
+		<Member Name="CreateTaskWithMeAsOwner" Description="Aufgabe mit mir als Besitzer erstellen" />
+		<Member Name="MachingTheFilters" Description=", die den Filtern entsprechen," />
+		<Member Name="NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1" Description="Keine Boards? Vielleicht wird die {0} verworfen, oder Sie sind nicht Mitglied der {1}." />
+		<Member Name="None" Description="Keine" />
+		<Member Name="NoOne" Description="Keine" />
+		<Member Name="NotBillableTasks" Description="Nicht fakturierbare Aufgaben" />
+		<Member Name="ShowOnlyBillableTasks" Description="Nur fakturierbare Aufgaben anzeigen" />
+		<Member Name="ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23" Description="Es gibt {0} als erledigt archivierte Aufgaben und {1} als verworfen archivierte Aufgaben{2} in {3}." />
+	</Type>
+	<Type Name="BoardOperation">
+		<Member Name="ArchiveTasksAndDeleteAll" Description="Aufgaben archivieren und alle" />
+		<Member Name="CreateBoardFromProject" Description="Board aus Projekt erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Discard" Description="Verwerfen" />
+		<Member Name="Reactivate" Description="Reaktivieren" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="BoardState" Description="Board-Zustand">
+		<Member Name="Active" Description="Aktiv" />
+		<Member Name="Discarded" Description="Verworfen" />
+	</Type>
+	<Type Name="CalendarModelEntiy" Description="Kalendermodell entiy">
+		<Member Name="CurrentMonth" Description="Aktueller Monat" />
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="ColumnAction" Description="Spaltenaktion">
+		<Member Name="Copy" Description="Kopie" />
+		<Member Name="Ignore" Description="Ignorieren" />
+		<Member Name="Move" Description="Verschieben" />
+		<Member Name="Replace" Description="Ersetzen" />
+	</Type>
+	<Type Name="ColumnActionEmbedded" Description="Spaltenaktion">
+		<Member Name="Action" Description="Aktion" />
+		<Member Name="Column" Description="Spalte" />
+		<Member Name="TargetColumn" Description="Zielspalte" />
+	</Type>
+	<Type Name="ColumnEntity" Description="Spalte">
+		<Member Name="ArchiveTasksOlderThan" Description="Archivieren (erledigte) Aufgaben älter als" />
+		<Member Name="AssignedToMandatory" Description="Zugewiesen an obligatorisch" />
+		<Member Name="AutomaticallyAssignTo" Description="Automatische Zuweisung an" />
+		<Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
+		<Member Name="LegacyWorkItemType" Description="Legacy-WorkItemType" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
+	</Type>
+	<Type Name="ColumnOperation">
+		<Member Name="ArchiveAllTasks" Description="Archivieren aller Aufgaben" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="CommentAlert">
+		<Member Name="CommentCreated" Description="Kommentar erstellt" />
+		<Member Name="CommentDeleted" Description="Kommentar gelöscht" />
+		<Member Name="CommentModified" Description="Kommentar geändert" />
+	</Type>
+	<Type Name="CommentAlertMessage">
+		<Member Name="CommentTarget0DeletedIn1" Description="Kommentar [Target:{0}] in {1} gelöscht" />
+		<Member Name="CommentTargetModifiedIn0" Description="Kommentar [Target] in {0} geändert" />
+		<Member Name="NewCommentTargetCreatedIn0" Description="Neuer Kommentar [Target] in {0} erstellt" />
+	</Type>
+	<Type Name="CommentEntity" Description="Kommentar" Gender="m">
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="LegacyId" Description="Legacy-ID" />
+		<Member Name="Task" Description="Aufgabe" />
+		<Member Name="Text" Description="Text" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="CommentOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="CommunicationLetterEntity" Description="Kommunikationsbrief" PluralDescription="Kommunikationsbriefe" Gender="m">
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Items" Description="Punkte" />
+		<Member Name="LetterType" Description="Buchstabentyp" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Title" Description="Titel" />
+	</Type>
+	<Type Name="CommunicationLetterFileType">
+		<Member Name="Attachment" Description="Anhang" />
+	</Type>
+	<Type Name="CommunicationLetterItemEmbedded" Description="Kommunikationsbrief-Element">
+		<Member Name="Attachment" Description="Anhang" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="ExternalLink" Description="Externer Link" />
+		<Member Name="InternalLink" Description="Interner Link" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="CommunicationLetterOperation">
+		<Member Name="CreateCommunicationLetterFromProject" Description="Kommunikationsbrief aus Projekt erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="SendEmail" Description="E-Mail senden" />
+	</Type>
+	<Type Name="CommunicationLetterTypeEntity" Description="Kommunikationsbriefstyp" PluralDescription="Kommunikationsbriefstypen">
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="CommunicationLetterTypeOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="CompanyEntity" Description="Unternehmen" Gender="n">
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="CompanyOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="CompletedActivityEmbedded" Description="Abgeschlossene Aktivität">
+		<Member Name="Activity" Description="Aktivität" />
+		<Member Name="CompletedOn" Description="Abgeschlossen am" />
+	</Type>
+	<Type Name="ConsumedCostStatisticsEmbedded" Description="Statistik der verbrauchten Kosten">
+		<Member Name="BilledCost" Description="Fakturierte Kosten" />
+		<Member Name="ConsumedCost" Description="Verbrauchte Kosten" />
+		<Member Name="MaxCost" Description="Maximale Kosten" />
+	</Type>
+	<Type Name="ConsumedTimeStatisticsEmbedded" Description="Statistiken zur verbrauchten Zeit">
+		<Member Name="BilledTime" Description="Fakturierte Zeit" />
+		<Member Name="ConsumedTime" Description="Verbrauchte Zeit" />
+		<Member Name="MaxTime" Description="Maximale Zeit" />
+	</Type>
+	<Type Name="CustomerEntity" Description="Kunde">
+		<Member Name="BannedWordsInComments" Description="Verbotene Wörter in Kommentaren" />
+		<Member Name="FromSystemHouse" Description="Vom Systemhaus" />
+		<Member Name="Groups" Description="Gruppen" />
+		<Member Name="InternalName" Description="Interner Name" />
+		<Member Name="NameForBilling" Description="Name für die Abrechnung" />
+	</Type>
+	<Type Name="CustomerGroupEntity" Description="Kundengruppe">
+		<Member Name="IsDummy" Description="Ist Dummy" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="CustomerGroupOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="CustomerOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="CustomerProjectEntity" Description="Kundenprojekt" PluralDescription="Kundenprojekte" Gender="n">
+		<Member Name="Customer" Description="Kunde" />
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="DayLogWarning" Description="Tagesprotokoll Warnung">
+		<Member Name="ExceedsConsecutiveTimeLimit" Description="Überschreitung des Konsekutivarbeitsgrenze" />
+		<Member Name="ExceedsCustomerLimitPerDay" Description="Überschreitet das Kundenlimit pro Tag" />
+		<Member Name="Overlaping" Description="Überlappend" />
+	</Type>
+	<Type Name="DayPlanEntity" Description="Tagesplan" PluralDescription="Tag plen" Gender="m">
+		<Member Name="AvailableTime" Description="Verfügbare Zeit" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="IsHolidayFromCalendar" Description="Ist Urlaub vom Kalender" />
+		<Member Name="OtherAbsenceTime" Description="Sonstige Abwesenheitszeiten" />
+		<Member Name="OutlookAbsenceTime" Description="Outlook-Abwesenheitszeit" />
+		<Member Name="ProjectPlans" Description="Projektpläne" />
+		<Member Name="RemainingTime" Description="Verbleibende Zeit" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="DayPlanOperation">
+		<Member Name="AddPublicHolidays" Description="Feiertage hinzufügen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="SyncPlans" Description="Synchronisationspläne" />
+	</Type>
+	<Type Name="DefaultWeeklyProjectPlanEntity" Description="Standard-Wochenplan für Projekte" PluralDescription="Standard-Wochenprojektplan" Gender="m">
+		<Member Name="Label" Description="Etikett" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Time" Description="Zeit" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="DefaultWeeklyProjectPlanOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="DelimitationDocumentEntity" Description="Abgrenzungsdokument">
+		<Member Name="CreatedBy" Description="Erstellt von" />
+		<Member Name="ExcelAttachment" Description="Excel-Anlage" />
+		<Member Name="GeneratedOn" Description="Generiert am" />
+		<Member Name="Month" Description="Monat" />
+		<Member Name="State" Description="Status" />
+	</Type>
+	<Type Name="DelimitationDocumentFileType">
+		<Member Name="DelimitationDocument" Description="Abgrenzungsdokument" />
+	</Type>
+	<Type Name="DelimitationDocumentMessage">
+		<Member Name="AddBillableWorkLogs" Description="Hinzufügen abrechenbarer Arbeitsprotokolle" />
+		<Member Name="BillableWorkLogMonth" Description="Abrechenbarer Arbeitsprotokollmonat" />
+		<Member Name="DelimitationUserQueryIsNotDefinedInApplicationConfiguration" Description="Benutzerabfrage zur Abgrenzung ist in der Anwendungskonfiguration nicht definiert" />
+		<Member Name="RemoveBillableWorkLogs" Description="Entfernen abrechenbarer Arbeitsprotokolle" />
+		<Member Name="SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument" Description="Einige abrechenbare Arbeitsprotokolle sind bereits mit einem Abgrenzungsbeleg verbunden" />
+		<Member Name="SomeWorkLogsAreNotBillable" Description="Einige Arbeitsprotokolle sind nicht abrechenbar" />
+		<Member Name="ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines" Description="Es gibt kein abrechenbares Arbeitsprotokoll zum Generieren von Abgrenzungszeilen" />
+	</Type>
+	<Type Name="DelimitationDocumentOperation">
+		<Member Name="CreateDelimitaionDocument" Description="Abgrenzungsdokument erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Generate" Description="Generieren" />
+		<Member Name="Rollback" Description="Zurücknehmen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="Send" Description="Senden" />
+	</Type>
+	<Type Name="DelimitationDocumentState" Description="Abgrenzungsdokumentstatus">
+		<Member Name="Draft" Description="Entwurf " />
+		<Member Name="Generated" Description="Generiert" />
+		<Member Name="Sent" Description="Gesendet" />
+	</Type>
+	<Type Name="DelimitationLineEntity" Description="Abgrenzungslinie">
+		<Member Name="DelimitationDocument" Description="Abgrenzungsdokument" />
+		<Member Name="OrderPosition" Description="Auftragsposition" />
+		<Member Name="State" Description="Status" />
+		<Member Name="SumHours" Description="Summe Stunden" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="DelimitationLineOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Resolve" Description="Lösen Sie  auf." />
+		<Member Name="Rollback" Description="Zurücknehmen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="Send" Description="Senden" />
+	</Type>
+	<Type Name="DelimitationLineState" Description="Abgrenzungslinienstatus">
+		<Member Name="Draft" Description="Entwurf " />
+		<Member Name="Resolved" Description="Aufgelöst" />
+		<Member Name="Sent" Description="Gesendet" />
+	</Type>
+	<Type Name="DelimitationMessage">
+		<Member Name="RealTimeSumHours" Description="Summe Stunden in Echtzeit" />
+	</Type>
+	<Type Name="DevelopmentProcess">
+		<Member Name="ArchiveTasks" Description="Aufgaben archivieren" />
+		<Member Name="SyncProjects" Description="Sync-Projekte" />
+	</Type>
+	<Type Name="DevelopmentTask">
+		<Member Name="ArchiveTasks" Description="Aufgaben archivieren" />
+		<Member Name="SyncProjects" Description="Sync-Projekte" />
+	</Type>
+	<Type Name="DocumentQMCommentEntity" Description="Dokument QM-Kommentar" PluralDescription="QM-Kommentare dokumentieren" Gender="n">
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Document" Description="Dokument" />
+		<Member Name="Text" Description="Text" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="DocumentQMCommentOperation">
+		<Member Name="Create" Description="Erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="DocumentQMCriteriaEntity" Description="Dokument-QM-Kriterien" Gender="n">
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="DocumentType" Description="Dokumenttyp" />
+		<Member Name="Link" Description="Link" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="DocumentQMCriteriaOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="DocumentQMEntity" Description="Dokument-QM" PluralDescription="Dokumenten-QMs" Gender="n">
+		<Member Name="ContentStatus" Description="Inhaltlicher Status" />
+		<Member Name="Criterias" Description="Kriterien" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Link" Description="Link" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="QMStatus" Description="QM-Status" />
+		<Member Name="ResponsibleForAcceptance" Description="Verantwortlich für die Abnahme" />
+		<Member Name="ResponsibleForDelivering" Description="Verantwortlich für die Lieferung" />
+		<Member Name="Type" Description="Typ" />
+		<Member Name="Version" Description="Version" />
+	</Type>
+	<Type Name="DocumentQMMessage">
+		<Member Name="Comments" Description="Kommentare" />
+		<Member Name="OpenLink" Description="Link öffnen" />
+	</Type>
+	<Type Name="DocumentQMOperation">
+		<Member Name="CreateDocumentQMFromProject" Description="Dokument QM aus Projekt anlegen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="DocumentQMStatus" Description="QM-Status dokumentieren">
+		<Member Name="Accepted" Description="Angenommen" />
+		<Member Name="Draft" Description="Entwurf " />
+		<Member Name="Escalation" Description="Eskalation" />
+		<Member Name="ForAcceptance" Description="Zur Abnahme" />
+		<Member Name="RejectedI" Description="Abgelehnt i" />
+		<Member Name="RejectedII" Description="Abgelehnt II" />
+	</Type>
+	<Type Name="DocumentTypeEntity" Description="Dokumenttyp">
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="DocumentTypeOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="DueDateState" Description="Fälligkeitsdatum Status">
+		<Member Name="Danger" Description="Gefahr" />
+		<Member Name="OnTime" Description="Pünktlich" />
+		<Member Name="Overdue" Description="Überfällig" />
+		<Member Name="Warning" Description="Warnung" />
+	</Type>
+	<Type Name="DynamicTaskScriptEntity" Description="Dynamisches Aufgabenskript" Gender="n">
+		<Member Name="Eval" Description="Eval" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Order" Description="Reihenfolge" />
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="DynamicTaskScriptEval" Description="Dynamisches Aufgabenskript eval" />
+	<Type Name="DynamicTaskScriptOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="EventEntity" Description="Veranstaltung">
+		<Member Name="Color" Description="Farbe" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="EventOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ExternalBillableConceptEntity" Description="externe abrechenbare Konzept" PluralDescription="Externe abrechenbare Konzepte" Gender="n">
+		<Member Name="Attachment" Description="Anhang" />
+		<Member Name="BilledOn" Description="Abgerechnet am" />
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="OrderPosition" Description="Auftragsposition" />
+		<Member Name="Resource" Description="Ressource" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="TotalHours" Description="Stunden insgesamt" />
+	</Type>
+	<Type Name="ExternalBillableConceptFileType">
+		<Member Name="Attachment" Description="Anhang" />
+	</Type>
+	<Type Name="ExternalBillableConceptOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ExternalProjectMemberEntity" Description="externe Projektmitglied" PluralDescription="Externe Projektmitglieder" Gender="n">
+		<Member Name="Abbreviation" Description="Anrede" />
+		<Member Name="Company" Description="Firma" />
+		<Member Name="Deleted" Description="Gelöscht" />
+		<Member Name="Email" Description="E-Mail" />
+		<Member Name="FirstName" Description="Vorname" />
+		<Member Name="ImplicitlyAddedAsParticipant" Description="Implizit als Teilnehmer hinzugefügt" />
+		<Member Name="LastName" Description="Nachname" />
+		<Member Name="Position" Description="Position" />
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="ExternalProjectMemberOperation">
+		<Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="FoldersConfigurationEmbedded" Description="Ordnerkonfiguration">
+		<Member Name="AttachmentsFolder" Description="Anhängeordner" />
+		<Member Name="BillingDocumentFolder" Description="Ordner für Fakturierbaredokumente" />
+		<Member Name="CachedQueryFolder" Description="Cache-Abfrage-Ordner" />
+		<Member Name="CommunicationLetterFolder" Description="Ordner für Kommunikationsbriefe" />
+		<Member Name="DelimitationDocumentFolder" Description="Ordner Abgrenzungsdokumente" />
+		<Member Name="EmailMessageFolder" Description="E-Mail-Nachrichten-Ordner" />
+		<Member Name="ExceptionsFolder" Description="Ausnahmen-Ordner" />
+		<Member Name="ExternalBillableAttachmentFolder" Description="Ordner für Externer abrechenbare Anlagen" />
+		<Member Name="LicenseInvestFileFolder" Description="Lizenzinvest-Ordner" />
+		<Member Name="LicenseKeyFolder" Description="Lizenzschlüssel-Ordner" />
+		<Member Name="OperationLogFolder" Description="Operationsprotokoll-Ordner" />
+		<Member Name="ProjectStatusReportFolder" Description="Projektstatusberichte-Ordner" />
+		<Member Name="ProtocolReportFolder" Description="Protokollberichts-Ordner" />
+		<Member Name="SkillCertificateFolder" Description="Skill-Zertifikate-Ordner" />
+		<Member Name="VideosFolder" Description="Videos-Ordner" />
+		<Member Name="VideoThumbnailsFolder" Description="Video-Miniaturansichten-Ordner" />
+		<Member Name="ViewLogFolder" Description="Anzeige-Protokol-Ordner" />
+		<Member Name="WhatsNewDocumentFolder" Description="Neuichkeit-Dokument-Ordner" />
+		<Member Name="WhatsNewPreviewFolder" Description="Neuichkeit-Vorschau-Ordner" />
+	</Type>
+	<Type Name="IProjectMember">
+		<Member Name="Abbreviation" Description="Abkürzung" />
+		<Member Name="Company" Description="Firma" />
+	</Type>
+	<Type Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp">
+		<Member Name="ISO9001UseBFP" Description="ISO 9001 Anwendung BFP" />
+		<Member Name="ISO9001UseSEF" Description="ISO 9001 Anwendung SEF" />
+		<Member Name="NoISO9001Project" Description="Kein ISO 9001 Projekt" />
+	</Type>
+	<Type Name="ISO9001SettingsEmbedded" Description="ISO 9001 Einstellungen">
+		<Member Name="HasMoreThanTwoMembers" Description="Hat mehr als zwei Mitglieder" />
+		<Member Name="IsAgile" Description="Ist Agile" />
+		<Member Name="IsMoreThan40KService" Description="Ist mehr als 40k € Service" />
+		<Member Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp" />
+		<Member Name="IsoReportCreator" Description="Iso-Bericht-Ersteller" />
+	</Type>
+	<Type Name="ISODocumentEmbedded" Description="ISO-Dokument">
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="LastStatus" Description="Letzter Status" />
+		<Member Name="Status" Description="Status" />
+	</Type>
+	<Type Name="ISODocumentSettingEntity" Description="ISO-Dokumenteinstellung">
+		<Member Name="Documents" Description="Dokumente" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="ISODocumentSettingOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ISODocumentTypeEmbedded" Description="ISO-Dokumenttyp">
+		<Member Name="Name" Description="Name" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="ISOReportEntity" Description="ISO-Bericht" PluralDescription="ISO-Berichte" Gender="m">
+		<Member Name="BacklogReference" Description="05: Backlogverweis" />
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="ConfigurationGroupFolder" Description="Ordner der Konfigurationsgruppe" />
+		<Member Name="CreatedBy" Description="Erstellt von" />
+		<Member Name="FileLocationLink" Description="Link zum Dateispeicherort" />
+		<Member Name="IsLast" Description="Ist zuletzt" />
+		<Member Name="ISOCompliant" Description="ISO-konform" />
+		<Member Name="IsoDocuments" Description="ISO-Dokumente" />
+		<Member Name="IsoFolder" Description="ISO-Ordner" />
+		<Member Name="KickOffOrInitialSprintPlanning" Description="022: Kick-Off oder initiale Sprintplanung" />
+		<Member Name="ListOfContactPersons" Description="051: Liste der Ansprechpartner" />
+		<Member Name="LogisticGroupFolder" Description="Ordner der Logistikgruppe" />
+		<Member Name="NavisionNumber" Description="Navision-Nummer" />
+		<Member Name="OfferingGroupFolder" Description="Angebotsgruppenordner" />
+		<Member Name="OfferOrCalculation" Description="011: Angebot oder Kalkulation" />
+		<Member Name="Order" Description="012: Auftrag" />
+		<Member Name="PlanningGroupFolder" Description="Ordner der Planungsgruppe" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="ProofOfPerformance" Description="021: Leistungsnachweis" />
+		<Member Name="ReportDate" Description="Berichtsdatum" />
+		<Member Name="ReportingGroupFolder" Description="Berichtsgruppenordner" />
+		<Member Name="Sample2ChangeProcedure" Description="0121: Muster 2 Änderungsverfahren" />
+	</Type>
+	<Type Name="ISOReportMessage">
+		<Member Name="ChangeContracts" Description="0121_Änderungsverträge" />
+		<Member Name="Concepts" Description="041_Konzepte" />
+		<Member Name="ConfigurationAndChangeManagement" Description="03_Konfigurations-_und_Änderungsmanagement" />
+		<Member Name="Contracts" Description="012_Vertragswesen" />
+		<Member Name="Documentation" Description="042_Dokumentationen" />
+		<Member Name="ISODocuments" Description="ISO-Dokumente" />
+		<Member Name="ISOMandatoryFolders" Description="ISO-Pflichtordner" />
+		<Member Name="LogisticsElements" Description="04_Logistikelemente" />
+		<Member Name="OfferingAndContracting" Description="01_Angebots-_und_Vertragswesen" />
+		<Member Name="OfferingAndContractManagement" Description="011_Angebotswesen" />
+		<Member Name="OpenFileLocation" Description="Dateispeicherort öffnen" />
+		<Member Name="Organization" Description="051_Organisation" />
+		<Member Name="PerformanceRecords" Description="021_Leistungsnachweise" />
+		<Member Name="PlanningAndControl" Description="05_Planung_und_Steuerung" />
+		<Member Name="PreparationChangeProcedures" Description="031_Vorbereitung_Änderungsverfahren" />
+		<Member Name="Protocols" Description="022_Protokolle" />
+		<Member Name="Reporting" Description="02_Berichtswesen" />
+		<Member Name="RiskManagement" Description="052_Risikomanagement" />
+		<Member Name="StatusReports" Description="023_Statusberichte" />
+	</Type>
+	<Type Name="ISOReportOperation">
+		<Member Name="Clone" Description="Klonen" />
+		<Member Name="CreateIsoReportFromProject" Description="ISO-Bericht aus Projekt erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ITextWithImagesEntity">
+		<Member Name="TextWithImages" Description="Text mit Bildern" />
+	</Type>
+	<Type Name="LabelAction" Description="Label-Aktion">
+		<Member Name="Copy" Description="Kopie" />
+		<Member Name="Ignore" Description="Ignorieren" />
+		<Member Name="Move" Description="Verschieben" />
+		<Member Name="Replace" Description="Ersetzen" />
+	</Type>
+	<Type Name="LabelActionEmbedded" Description="Label-Aktion">
+		<Member Name="Action" Description="Aktion" />
+		<Member Name="Label" Description="Label" />
+		<Member Name="TargetLabel" Description="Zielbezeichnung" />
+	</Type>
+	<Type Name="LabelEntity" Description="Label" Gender="n">
+		<Member Name="Color" Description="Farbe" />
+		<Member Name="ForPlanning" Description="Für Planung" />
+		<Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="SprintEnd" Description="Sprint-Ende" />
+		<Member Name="SprintStart" Description="Sprint-Start" />
+		<Member Name="State" Description="Status" />
+		<Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="LabelKind" Description="Label-Art">
+		<Member Name="Billable" Description="Fakturierbar" />
+		<Member Name="Iteration" Description="Iteration" />
+		<Member Name="TaskType" Description="Aufgabentyp" />
+		<Member Name="Team" Description="Team" />
+	</Type>
+	<Type Name="LabelLiteModel" Description="Label lite">
+		<Member Name="Color" Description="Farbe" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="LabelMessage">
+		<Member Name="ControlsTheDropDownListsThatWillBeShownInATaskBoard" Description="Steuert die DropDownList, die in der Aufgaben-/Board-Liste angezeigt wird" />
+		<Member Name="SettingTheTypeGroupsLabelsTogetherInADropDownList" Description="Einstellen des Typs gruppiert Beschriftungen in einer DropDownList" />
+		<Member Name="WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration" Description="Warnung! Keine DropDownList für {0} in der Aufgabe / Tafel, da nicht in der Projektkonfiguration eingestellt" />
+	</Type>
+	<Type Name="LabelOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="DeleteWithAlternative" Description="Löschen mit Alternative" />
+		<Member Name="Discard" Description="Verwerfen" />
+		<Member Name="Reactivate" Description="Reaktivieren" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="LabelState" Description="Labelstatus">
+		<Member Name="Active" Description="Aktiv" />
+		<Member Name="Discarded" Description="Verworfen" />
+	</Type>
+	<Type Name="LabelTypeEntity" Description="Labeltyp">
+		<Member Name="Kind" Description="Art" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="LabelTypeOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="LicenseAlert">
+		<Member Name="LicenseAboutToExpire" Description="Lizenz läuft bald ab" />
+		<Member Name="LicenseAboutToRenew" Description="Lizenz kurz vor der Verlängerung" />
+		<Member Name="LicenseAutomaticallyRenewed" Description="Lizenz automatisch verlängert" />
+		<Member Name="LicenseCreated" Description="Lizenz erstellt" />
+		<Member Name="LicenseDeactivated" Description="Lizenz deaktiviert" />
+		<Member Name="LicenseExpired" Description="Lizenz abgelaufen" />
+		<Member Name="LicenseManuallyRenewed" Description="Lizenz manuell verlängert" />
+		<Member Name="LicenseReactivated" Description="Lizenz reaktiviert" />
+		<Member Name="RemovedUserFromLicense" Description="Benutzer aus Lizenz entfernt" />
+	</Type>
+	<Type Name="LicenseAlertMessage">
+		<Member Name="License0HasBeeAutomaticallyRenewed" Description="Lizenz {0} wurde automatisch verlängert" />
+		<Member Name="License0HasBeenManuallyRenewed" Description="Die Lizenz {0} wurde manuell verlängert" />
+		<Member Name="License0HasExpiredOn1" Description="Lizenz {0} ist am {1} abgelaufen" />
+		<Member Name="License0WasCreated" Description="Lizenz {0} wurde erstellt" />
+		<Member Name="License0WasDeactivated" Description="Lizenz-{0} wurde deaktiviert" />
+		<Member Name="License0WasReactivated" Description="Lizenz {0} wurde reaktiviert" />
+		<Member Name="License0WillBeAutomaticallyRenewedOn1" Description="Die {0} wird am {1} automatisch verlängert" />
+		<Member Name="License0WillExpireOn1" Description="Lizenz {0} wird am {1} ablaufen" />
+		<Member Name="YouHaveBeenRemovedFromLicense0" Description="Sie wurden aus der Lizenz {0} entfernt." />
+	</Type>
+	<Type Name="LicenseEntity" Description="Lizenz">
+		<Member Name="DoNotNotify" Description="Nicht benachrichtigen" />
+		<Member Name="ExpirationDate" Description="Verfallsdatum" />
+		<Member Name="InvestmentRequest" Description="Investitionsanfrage" />
+		<Member Name="IsPricePerUser" Description="Ist der Preis pro Nutzer" />
+		<Member Name="Issuer" Description="Emittent" />
+		<Member Name="LicenseKeyFile" Description="Lizenzschlüssel-Datei" />
+		<Member Name="LicenseKeyValue" Description="Lizenzschlüssel-Wert" />
+		<Member Name="LicenseType" Description="Lizenztyp" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="NextInvoicePrice" Description="Nächster Rechnungspreis" />
+		<Member Name="NextPaymentMode" Description="Nächste Zahlungsart" />
+		<Member Name="OptionalData" Description="Optionale Daten" />
+		<Member Name="OrderDate" Description="Bestelldatum" />
+		<Member Name="PersonInCharge" Description="Verantwortlicher" />
+		<Member Name="Products" Description="Produkte" />
+		<Member Name="RenewIn" Description="Erneuern in" />
+		<Member Name="RenewInvoiceDate" Description="Rechnungsdatum erneuern" />
+		<Member Name="RenewType" Description="Erneuerungstyp" />
+		<Member Name="Status" Description="Status" />
+	</Type>
+	<Type Name="LicenseFileType">
+		<Member Name="LicenseInvestFileType" Description="Lizenz investieren Dateityp" />
+		<Member Name="LicenseKeyFileType" Description="Lizenzschlüssel-Dateityp" />
+	</Type>
+	<Type Name="LicenseInvoiceEntity" Description="Lizenzrechnung">
+		<Member Name="InvoiceDate" Description="Rechnungsdatum" />
+		<Member Name="InvoicePrice" Description="Rechnungspreis" />
+		<Member Name="License" Description="Lizenz" />
+		<Member Name="PaymentMode" Description="Zahlungsmodus" />
+		<Member Name="Status" Description="Status" />
+	</Type>
+	<Type Name="LicenseInvoiceOperation">
+		<Member Name="BackToDraft" Description="Zurück zum Entwurf" />
+		<Member Name="CreateInvoiceFromLicense" Description="Rechnung aus Lizenz erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="Validate" Description="Validieren" />
+	</Type>
+	<Type Name="LicenseInvoiceStatus" Description="Status der Lizenzrechnung">
+		<Member Name="Draft" Description="Entwurf " />
+		<Member Name="Validated" Description="Validiert" />
+	</Type>
+	<Type Name="LicenseIssuerEntity" Description="Lizenzgeber" Gender="m">
+		<Member Name="Address" Description="Adresse" />
+		<Member Name="Email" Description="E-Mail" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Telefonnumber" Description="Telefonnummer" />
+		<Member Name="Website" Description="Website" />
+	</Type>
+	<Type Name="LicenseIssuerOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="LicensekeyForUserEmbedded" Description="Lizenzschlüssel für Benutzer">
+		<Member Name="Licensekey" Description="Lizenzschlüssel" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="LicenseMessage">
+		<Member Name="CreateNewInvoice" Description="Neue Rechnung erstellen" />
+		<Member Name="DoYouWantToCreateANewInvoiceWithTheCurrentExpirationDateAsInvoiceDate" Description="Möchten Sie eine neue Rechnung mit dem aktuellen Verfallsdatum als Rechnungsdatum erstellen?" />
+		<Member Name="InUsage" Description="Im Einsatz" />
+		<Member Name="Invoices" Description="Rechnungen" />
+		<Member Name="Licensing" Description="Lizenzvergabe" />
+		<Member Name="PersonInCharge" Description="Verantwortlicher" />
+		<Member Name="TheLicenseTypeCanBeUsedByAllUsers" Description="Der Lizenztyp kann von allen Benutzern verwendet werden" />
+		<Member Name="ThereIsCurrentlyNoInvestmentRequestToShow" Description="Es gibt derzeit keine Investitionsanfrage zu zeigen" />
+		<Member Name="YouMustUploadAKeyFileOrAKeyValue" Description="Sie müssen eine Schlüsseldatei oder einen Schlüsselwert hochladen" />
+	</Type>
+	<Type Name="LicenseOperation">
+		<Member Name="AutomaticRenew" Description="Automatische Verlängerung" />
+		<Member Name="Deactivate" Description="Deaktivieren" />
+		<Member Name="ManualRenew" Description="Manuelle Erneuerung" />
+		<Member Name="MarkAsAboutToExpire" Description="Als demnächst ablaufend markieren" />
+		<Member Name="MarkAsExpired" Description="Als abgelaufen markieren" />
+		<Member Name="Reactivate" Description="Reaktivieren" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="LicenseProcessAlgorithm">
+		<Member Name="ExpireOrRenewLicenses" Description="Lizenzen auslaufen oder erneuern" />
+	</Type>
+	<Type Name="LicenseProductEntity" Description="Lizenzprodukt" PluralDescription="Lizenzprodukte" Gender="n">
+		<Member Name="License" Description="Lizenz" />
+		<Member Name="LicensekeyForUsers" Description="Lizenzschlüssel für Benutzer" />
+		<Member Name="Link" Description="Link" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Projects" Description="Projekte" />
+		<Member Name="Quantity" Description="Menge" />
+	</Type>
+	<Type Name="LicenseRenewType" Description="Typ der Lizenzverlängerung">
+		<Member Name="AutomaticRenew" Description="Automatische Verlängerung" />
+		<Member Name="LifetimeLicense" Description="Lebenslange Lizenz" />
+		<Member Name="LifetimeWithLimitMaintenance" Description="Lebensdauer mit begrenzter Wartung" />
+		<Member Name="ManualRenew" Description="Manuelle Verlängerung" />
+	</Type>
+	<Type Name="LicenseStatus" Description="Lizenzstatus">
+		<Member Name="AboutToExpire" Description="Demnächst ablaufend" />
+		<Member Name="Active" Description="Aktiv" />
+		<Member Name="Deactivated" Description="Deaktiviert" />
+		<Member Name="Expired" Description="Abgelaufen" />
+	</Type>
+	<Type Name="LicenseTask">
+		<Member Name="ExpireOrRenewLicenses" Description="Lizenzen ablaufen oder erneuern" />
+	</Type>
+	<Type Name="LicenseTypeEntity" Description="Lizenztyp">
+		<Member Name="Designation" Description="Bezeichnung" />
+		<Member Name="HasMultipleKeys" Description="Hat mehrere Schlüssel" />
+		<Member Name="IsForAllUsers" Description="Ist für alle Benutzer" />
+	</Type>
+	<Type Name="LicenseTypeOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="LicenseUseCaseEntity" Description="Lizenz Anwendungsfall" PluralDescription="Lizenz Anwendungsfälle" Gender="m">
+		<Member Name="Designation" Description="Bezeichnung" />
+	</Type>
+	<Type Name="LicenseUsecaseOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="LoginPermission">
+		<Member Name="ChangePassword" Description="Passwort ändern" />
+	</Type>
+	<Type Name="MeetingProtocolEmailTemplateType" Description="E-Mail-Vorlagentyp für Besprechungsprotokolle">
+		<Member Name="Exteranl" Description="Exteranl" />
+		<Member Name="Internal" Description="Intern" />
+	</Type>
+	<Type Name="MeetingProtocolEntity" Description="Besprechungsprotokoll" Gender="n">
+		<Member Name="Agenda" Description="Tagesordnung" />
+		<Member Name="Attachments" Description="Anhänge" />
+		<Member Name="ConfluenceId" Description="Konfluenz-ID" />
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="Customer" Description="Kunde" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="EndTime" Description="Endzeit" />
+		<Member Name="GeneratedFile" Description="Generierte Datei" />
+		<Member Name="Index" Description="Index" />
+		<Member Name="IsConfidential" Description="Ist vertraulich" />
+		<Member Name="Participants" Description="Teilnehmer" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="ProtocolPoints" Description="Protokollpunkte" />
+		<Member Name="StartTime" Description="Startzeit" />
+		<Member Name="Title" Description="Titel" />
+		<Member Name="Type" Description="Typ" />
+		<Member Name="Version" Description="Version" />
+	</Type>
+	<Type Name="MeetingProtocolFileType">
+		<Member Name="ReportFile" Description="Berichtsdatei" />
+	</Type>
+	<Type Name="MeetingProtocolOperation">
+		<Member Name="AutoSave" Description="Automatisch speichern" />
+		<Member Name="CreateMeetingProtocolFromProject" Description="Besprechungsprotokoll aus Projekt erstellen" />
+		<Member Name="CreateNextFromMeetingProtocol" Description="Weiteres aus Besprechungsprotokoll erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Generate" Description="Generieren" />
+		<Member Name="MigrateToAnotherProject" Description="Migrieren zu einem anderen Projekt" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="SendEmail" Description="E-Mail senden" />
+		<Member Name="SendToConfluence" Description="Senden an confluence" />
+	</Type>
+	<Type Name="MilestoneEmbedded" Description="Meilenstein">
+		<Member Name="ActualDate" Description="Aktuelles Datum" />
+		<Member Name="Milestone" Description="Meilenstein" />
+		<Member Name="TargetDate" Description="Zieldatum" />
+	</Type>
+	<Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
+		<Member Name="AddToRisk" Description="Zusätzlich zum Risiko" />
+		<Member Name="Color" Description="Farbe" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Order" Description="Bestellung" />
+		<Member Name="PrerequisiteMilestone" Description="Meilenstein der Voraussetzungen" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Responsible" Description="Verantwortlich" />
+		<Member Name="RoadmapTopic" Description="Roadmap topic" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="TargetDate" Description="Zieldatum" />
+	</Type>
+	<Type Name="MilestoneMessage">
+		<Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
+	</Type>
+	<Type Name="MilestoneOperation">
+		<Member Name="AddToProjectStatusReport" Description="Zum Projektstatusbericht hinzufügen" />
+		<Member Name="ClearRoadMapTopic" Description="Roadmap-Topic löschen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="MissingMembersModel" Description="Fehlende Mitglieder">
+		<Member Name="ExternalMembers" Description="Externe Mitglieder" />
+		<Member Name="Members" Description="Mitglieder" />
+	</Type>
+	<Type Name="NewBoardEmbedded" Description="Neuer Auftrag">
+		<Member Name="Columns" Description="Spalten" />
+	</Type>
+	<Type Name="NewColumnEmbedded" Description="Neue Spalte">
+		<Member Name="ArchiveTasksOlderThan" Description="Archivieren (erledigte) Aufgaben älter als" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="NewOrderEmbedded" Description="Neuer Auftrag">
+		<Member Name="Order" Description="Auftrag" />
+		<Member Name="OrderPositions" Description="Auftragspositionen" />
+	</Type>
+	<Type Name="NewOrderPositionEmbedded" Description="Neue Auftragsposition">
+		<Member Name="CreateTaskAndRule" Description="Aufgabe und Fakturierbare Regel erstellen" />
+		<Member Name="OrderReference" Description="Bestellreferenz" />
+		<Member Name="PricePerHour" Description="Preis pro Stunde" />
+		<Member Name="Role" Description="Rolle" />
+		<Member Name="TotalMaxTime" Description="Maximale Gesamtzeit" />
+	</Type>
+	<Type Name="NewProjectModel" Description="Neues Projekt">
+		<Member Name="CreateNewBoard" Description="Neues Board erstellen" />
+		<Member Name="CreateNewOrderPositions" Description="Neue Auftragspositionen erstellen" />
+		<Member Name="ISO9001Settings" Description="ISO9001 Einstellungen" />
+		<Member Name="Members" Description="Mitglieder" />
+		<Member Name="ProjectManager" Description="Projektleiter" />
+		<Member Name="ProjectName" Description="Projektname" />
+		<Member Name="ProjectPrefix" Description="Projektpräfix" />
+	</Type>
+	<Type Name="NextActivityEmbedded" Description="Nächste Aktivität">
+		<Member Name="Activity" Description="Aktivität" />
+		<Member Name="TargetDate" Description="Zieldatum" />
+	</Type>
+	<Type Name="NotificationConfigEntity" Description="Benachrichtigungskonfiguration">
+		<Member Name="ReceiveNotifications" Description="Benachrichtigungen erhalten" />
+		<Member Name="Target" Description="Ziel" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="NotificationConfigMessage">
+		<Member Name="Activated" Description="Aktiviert" />
+		<Member Name="Deactivated" Description="Deaktiviert" />
+		<Member Name="Overriden" Description="Überschrieben" />
+	</Type>
+	<Type Name="NotificationConfigOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="NotificationType" Description="Benachrichtigungstyp">
+		<Member Name="Attached" Description="Angehängt" />
+		<Member Name="Commented" Description="Kommentiert" />
+		<Member Name="Created" Description="Erstellt" />
+		<Member Name="Discarded" Description="Verworfen" />
+		<Member Name="Done" Description="Abgeschlossen" />
+		<Member Name="Modified" Description="Geändert" />
+		<Member Name="Moved" Description="Bewegt" />
+		<Member Name="Unarchived" Description="Unarchiviert" />
+	</Type>
+	<Type Name="OptionalLicenseDataEmbedded" Description="Optionale Lizenzdaten">
+		<Member Name="AccountPassword" Description="Konto-kennwort" />
+		<Member Name="AccountUser" Description="Konto-benutzer " />
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Justification" Description="Rechtfertigung" />
+		<Member Name="Link" Description="Link" />
+		<Member Name="Requirement" Description="Anforderung" />
+		<Member Name="UseCase" Description="Anwendungsfall" />
+	</Type>
+	<Type Name="OrderBudgetModel" Description="Auftrag Budget">
+		<Member Name="BilledCost" Description="Fakturierte Kosten" />
+		<Member Name="ConsumedCost" Description="Verbrauchte Kosten" />
+		<Member Name="MaxCost" Description="Maximale Kosten" />
+	</Type>
+	<Type Name="OrderEntity" Description="Auftrag" PluralDescription="Aufträge" Gender="m">
+		<Member Name="AvoidBookingOverLimit" Description="Überbuchungen vermeiden" />
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="Customer" Description="Kunde" />
+		<Member Name="MaxCost" Description="Maximale Kosten" />
+		<Member Name="NavisionOrderNumber" Description="Navision-Auftragsnummer" />
+		<Member Name="OrderDesignation" Description="Auftragsbezeichnung" />
+		<Member Name="OverrideAccountingEmailReceiver" Description="Überschreiben Buchhaltungs-E-Mail-Empfänger" />
+		<Member Name="SignatureEmailReceiver" Description="Signatur-E-Mail-Empfänger" />
+		<Member Name="State" Description="Status" />
+		<Member Name="TimeCategories" Description="Zeitkategorien" />
+		<Member Name="WordTemplate" Description="Word-Vorlage" />
+	</Type>
+	<Type Name="OrderMessage">
+		<Member Name="AtLeastOneDefaultTimeCategoryIsNeeded" Description="Mindestens eine Standard Zeitkategorie ist erforderlich" />
+		<Member Name="BillableTime" Description="Fakturierbare Zeit" />
+		<Member Name="BilledCost" Description="Fakturierte Kosten" />
+		<Member Name="BilledTime" Description="Fakturierte Zeit" />
+		<Member Name="BudgetOverview" Description="Budgetübersicht" />
+		<Member Name="CalculatedMaxCost" Description="Berechnete maximale Kosten" />
+		<Member Name="ConsumedCost" Description="Verbrauchte Kosten" />
+		<Member Name="ConsumedPercentage" Description="Verbrauchter Prozentsatz" />
+		<Member Name="ConsumedTime" Description="Verbrauchte Zeit" />
+		<Member Name="Cost" Description="Kosten" />
+		<Member Name="Customer0HasNoNameForBilling" Description="Kunde {0} keinen Namen für die Abrechnung hat" />
+		<Member Name="Difference" Description="Unterschied" />
+		<Member Name="ExternalBilledTime" Description="Extern abgerechnete Zeit" />
+		<Member Name="ExternalConsumedTime" Description="Extern verbrauchte Zeit" />
+		<Member Name="InternalBilledTime" Description="Intern abgerechnete Zeit" />
+		<Member Name="InternalConsumedTime" Description="Intern verbrauchte Zeit" />
+		<Member Name="IsComplex" Description="Ist komplex" />
+		<Member Name="LastBillableWorkLog" Description="Letztes abrechenbares Arbeitsprotokoll" />
+		<Member Name="MaxTime" Description="Maximale Zeit" />
+		<Member Name="Order0DoesNotAllowToBookOverTheCostLimitContact1" Description="Auftrag {0} erlaubt es nicht, über das Kostenlimit zu buchen. Kontakt {1}" />
+		<Member Name="OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1" Description="Auftragsposition {0} erlaubt es nicht, über das Zeitlimit zu buchen. Kontakt {1}" />
+		<Member Name="PricePerDay" Description="Preis pro Tag" />
+		<Member Name="RemainingCost" Description="Verbleibende Kosten" />
+		<Member Name="RemainingTime" Description="Verbleibende Zeit" />
+		<Member Name="TheOrder0IsNotActiveYet" Description="Der Auftrag {0} in noch nicht aktiv" />
+		<Member Name="ThisWill0AllTheOrderPositionsFromThisOrderContinue" Description="Dadurch werden alle Auftragspositionen aus diesem Auftrag {0}. Weiter?" />
+		<Member Name="TotalPrice" Description="Gesamtpreis" />
+		<Member Name="TotalPriceIsCalculatedBasedOn0" Description="Der Gesamtpreis wird auf der Grundlage von {0} €/Std. berechnet." />
+	</Type>
+	<Type Name="OrderOperation">
+		<Member Name="Activate" Description="Aktivieren" />
+		<Member Name="BackToDraft" Description="Zurück zum Entwurf" />
+		<Member Name="Close" Description="Schließen" />
+		<Member Name="Create" Description="Erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Reactivate" Description="Reaktivieren" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="OrderPositionAction" Description="Auftragsposition Aktion">
+		<Member Name="Copy" Description="Kopieren" />
+		<Member Name="Ignore" Description="Ignorieren" />
+		<Member Name="Move" Description="Verschieben" />
+	</Type>
+	<Type Name="OrderPositionActionEmbedded" Description="Auftragsposition Aktion">
+		<Member Name="Action" Description="Aktion" />
+		<Member Name="OrderPosition" Description="Auftragsposition" />
+	</Type>
+	<Type Name="OrderPositionBudgetModel" Description="Budget der Auftragsposition">
+		<Member Name="ExternalBilledTime" Description="Extern abgerechnete Zeit" />
+		<Member Name="ExternalConsumedTime" Description="Extern verbrauchte Zeit" />
+		<Member Name="InternalBilledTime" Description="Intern abgerechnete Zeit" />
+		<Member Name="InternalConsumedTime" Description="Intern verbrauchte Zeit" />
+		<Member Name="TotalMaxTime" Description="Maximale Gesamtzeit" />
+	</Type>
+	<Type Name="OrderPositionEntity" Description="Auftragsposition">
+		<Member Name="AvoidBookingOverLimit" Description="Überbuchungen vermeiden" />
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="IsNotBillable" Description="Ist nicht abrechenbar" />
+		<Member Name="LegacyId" Description="Legacy-ID" />
+		<Member Name="Order" Description="Auftrag" />
+		<Member Name="OrderReference" Description="Bestellreferenz" />
+		<Member Name="PricePerHour" Description="Preis pro Stunde" />
+		<Member Name="Projects" Description="Projekte" />
+		<Member Name="Remarks" Description="Bemerkungen" />
+		<Member Name="Role" Description="Rolle" />
+		<Member Name="State" Description="Status" />
+		<Member Name="Successor" Description="Nachfolger" />
+		<Member Name="TotalMaxTime" Description="Maximale Gesamtzeit" />
+		<Member Name="TotalPrice" Description="Gesamtpreis" />
+	</Type>
+	<Type Name="OrderPositionOperation">
+		<Member Name="Close" Description="Schließen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Reactivate" Description="Reaktivieren" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="OrderPositionState" Description="Auftragspositionsstatus">
+		<Member Name="Active" Description="Aktiv" />
+		<Member Name="Closed" Description="Geschlossen" />
+	</Type>
+	<Type Name="OrderState" Description="Auftragszustand">
+		<Member Name="Active" Description="Aktiv" />
+		<Member Name="Closed" Description="Geschlossen" />
+		<Member Name="Draft" Description="Entwurf " />
+	</Type>
+	<Type Name="OrderTemplateMixin">
+		<Member Name="AccountingKeyword" Description="Stichwort Buchhaltung" />
+		<Member Name="ColorForBilling" Description="Farbe für die Abrechnung" />
+	</Type>
+	<Type Name="OrderTimeCategoryEntity" Description="Auftrag Zeitkategorie">
+		<Member Name="IsDefault" Description="Ist Standard" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Order" Description="Auftrag" />
+	</Type>
+	<Type Name="OulookEventInfoEmbedded" Description="Oulook Ereignis-Info">
+		<Member Name="EventID" Description="Ereignis-ID" />
+		<Member Name="EventSeriesMasterID" Description="Master-ID der Veranstaltungsreihe" />
+		<Member Name="ICalUId" Description="iCalUId" />
+		<Member Name="Subject" Description="Betreff" />
+		<Member Name="WebUrl" Description="Web-URL" />
+	</Type>
+	<Type Name="OutlookEventSelectorMessage">
+		<Member Name="OutlookEvents" Description="Outlook-Ereignisse" />
+		<Member Name="PleaseSelectAnEvent" Description="Bitte wählen Sie eine Veranstaltung" />
+	</Type>
+	<Type Name="ParticipantEmbedded" Description="Teilnehmer">
+		<Member Name="Member" Description="Mitglied" />
+		<Member Name="Position" Description="Position" />
+		<Member Name="State" Description="Status" />
+	</Type>
+	<Type Name="ParticupantState" Description="Particupantstatus">
+		<Member Name="Notified" Description="Verteiler" />
+		<Member Name="Present" Description="Anwesend" />
+	</Type>
+	<Type Name="PaymentModeEntity" Description="Zahlungsmodus" PluralDescription="Zahlungsarten" Gender="m">
+		<Member Name="Designation" Description="Bezeichnung" />
+	</Type>
+	<Type Name="PaymentModeOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="PendingDecisionEmbedded" Description="Ausstehende Entscheidung">
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Responsible" Description="Verantwortlich" />
+	</Type>
+	<Type Name="PESTELCategoryType" Description="PESTEL-Kategorie Typ">
+		<Member Name="Ecological" Description="Ökologisch" />
+		<Member Name="Econimical" Description="Wirtschaftlich" />
+		<Member Name="Legal" Description="Rechtlich" />
+		<Member Name="Political" Description="Politisch" />
+		<Member Name="Social" Description="Sozial" />
+		<Member Name="Technical" Description="Technisch" />
+	</Type>
+	<Type Name="PlanningGroupEntity" Description="Planungsgruppe">
+		<Member Name="Name" Description="Name" />
+		<Member Name="Projects" Description="Projekte" />
+		<Member Name="Users" Description="Benutzer" />
+	</Type>
+	<Type Name="PlanningGroupOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProjectAccessType" Description="Projektzugriffstyp">
+		<Member Name="Admin" Description="Admin" />
+		<Member Name="Read" Description="Lesen" />
+		<Member Name="Write" Description="Schreiben" />
+	</Type>
+	<Type Name="ProjectAlert">
+		<Member Name="AddedAsMemberOfProject" Description="Als Projektmitglied hinzugefügt" />
+		<Member Name="NewProjectMember" Description="Neues Projektmitglied" />
+		<Member Name="ProjectMemberRemoved" Description="Projektmitglied entfernt" />
+		<Member Name="RemovedAsMemberOfProject" Description="Als Projektmitglied entfernt" />
+	</Type>
+	<Type Name="ProjectAlertMessage">
+		<Member Name="_0HaveBeenAddedAsMemberOfTarget" Description="{0} wurden als Mitglieder von [Target] hinzugefügt." />
+		<Member Name="_0HaveBeenRemovedAsMemberOfTarget" Description="{0} wurden als Mitglieder von [Target] entfernt." />
+		<Member Name="YouHaveBeenAddedAsMemberOfTarget" Description="Sie wurden als Mitglieder von [Target] hinzugefügt" />
+		<Member Name="YouHaveBeenRemovedAsMemberOfTarget" Description="Sie wurden als Mitglieder von [Target] entfernt" />
+	</Type>
+	<Type Name="ProjectCompanyEntity" Description="Projektgesellschaft">
+		<Member Name="Name" Description="Name" />
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="ProjectCompanyOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProjectEmailRecipientEmbedded" Description="Projekt E-Mail-Empfänger">
+		<Member Name="Email" Description="E-Mail" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Selected" Description="Ausgewählt" />
+	</Type>
+	<Type Name="ProjectEmailTemplateEmbedded" Description="Projekt-E-Mail-Vorlage">
+		<Member Name="CommunicationLetterEmailTemplate" Description="Kommunikationsbrief E-Mail-Vorlage" />
+		<Member Name="MeetingProtocolExternalEmailTemplate" Description="Besprechungsprotokoll externe E-Mail-Vorlage" />
+		<Member Name="MeetingProtocolInternalEmailTemplate" Description="Besprechungsprotokoll interne E-Mail-Vorlage" />
+		<Member Name="StatusReportEmailTemplate" Description="E-Mail-Vorlage für Statusberichte" />
+	</Type>
+	<Type Name="ProjectEntity" Description="Projekt" Gender="n">
+		<Member Name="AddNewUsersAutomatically" Description="Neue Benutzer automatisch hinzufügen" />
+		<Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Richten Sie neue WorkLogs an Slots von 15 Minuten aus" />
+		<Member Name="ComplexTaskCreate" Description="Komplexe Aufgabe erstellen" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="DontShowInMyProjectsDropDownMenu" Description="Nicht im Dropdown-Menü &quot;Meine Projekte&quot; anzeigen" />
+		<Member Name="DueDateDanger" Description="Gefahr Fälligkeitsdatum" />
+		<Member Name="DueDateWarning" Description="Warnung Fälligkeitsdatum" />
+		<Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
+		<Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
+		<Member Name="EncryptMeetingProtocols" Description="Verschlüsseln von Besprechungsprotokollen" />
+		<Member Name="HidePriority" Description="Priorität ausblenden" />
+		<Member Name="ISO9001Settings" Description="ISO 9001 Einstellungen" />
+		<Member Name="LabelTypes" Description="Labeltypen" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
+		<Member Name="PlannedStartDate" Description="Geplanter Startdatum" />
+		<Member Name="ProjectManager" Description="Projektleiter" />
+		<Member Name="ProjectPrefix" Description="Projektpräfix" />
+		<Member Name="PushConfluence" Description="Push-Konfluenz" />
+		<Member Name="RiskManagement" Description="Risikomanagement" />
+		<Member Name="ShareWorkLogsBetweenMembers" Description="Arbeitsprotokolle zwischen Mitgliedern austauschen" />
+		<Member Name="StakeholderStrategies" Description="Stakeholder Strategien" />
+		<Member Name="State" Description="Zustand" />
+		<Member Name="SyncIntegration" Description="Sync-Integration" />
+		<Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
+		<Member Name="TrackTaskAssignedLogs" Description="Aufgabenzuweisungsprotokoll erfassen" />
+		<Member Name="WorkLogCommentMandatory" Description="Arbeitsprotokoll Kommentar obligatorisch" />
+	</Type>
+	<Type Name="ProjectMemberEntity" Description="Projektmitglied" Gender="n">
+		<Member Name="Abbreviation" Description="Abkürzung" />
+		<Member Name="Company" Description="Firma" />
+		<Member Name="Deleted" Description="Gelöscht" />
+		<Member Name="HasBillingAccess" Description="Hat Fakturierung Zugriff " />
+		<Member Name="OnlyForAccess" Description="Nur für Zugriff" />
+		<Member Name="Position" Description="Position" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="ProjectAccess" Description="Projektzugang" />
+		<Member Name="ProtocolAccess" Description="Protokollzugriff" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="ProjectMemberOperation">
+		<Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProjectMessage">
+		<Member Name="_0DoesNotExistAsExternalProjectMemberInThe1Project" Description="{0} existiert nicht als externes Projektmitglied im {1} Projekt." />
+		<Member Name="_0DoesNotExistAsProjectMemberInThe1Project" Description="{0} existiert nicht als Projektmitglied im {1} Projekt." />
+		<Member Name="ActiveProjects" Description="Aktive Projekte" />
+		<Member Name="AdminUsers" Description="Admin-Benutzer" />
+		<Member Name="AnErrorInChangePasswordProcessOccuredPleaseTryAgain" Description="Beim Ändern des Passworts ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut." />
+		<Member Name="AreYouSureYouWantToArchiveTheProject0" Description="Sind Sie sicher, dass Sie das Projekt {0} archivieren wollen?" />
+		<Member Name="Billing" Description="Abrechnung" />
+		<Member Name="BillingUsers" Description="Abrechnende Benutzer" />
+		<Member Name="ChangeEncryptionPassword" Description="Verschlüsselungspasswort ändern" />
+		<Member Name="CheckPassword" Description="Passwort prüfen" />
+		<Member Name="ControlsAccessTo0" Description="Kontrolliert den Zugriff auf {0}" />
+		<Member Name="DataEncryptionPassword" Description="Passwort zur Datenverschlüsselung" />
+		<Member Name="DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain" Description="Möchten Sie das gespeicherte Passwort entfernen und Inhalte wieder sperren?" />
+		<Member Name="ExternalProjectMembersForMeetingProtocols" Description="Externe Projektmitglieder für Besprechungsprotokolle" />
+		<Member Name="HasStakeHolderAccess" Description="Hat Zugang zum Stakeholder" />
+		<Member Name="IncorrectPassword" Description="Falsches Passwort" />
+		<Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
+		<Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
+		<Member Name="MyProjects" Description="Meine Projekte" />
+		<Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
+		<Member Name="OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling" Description="Wird nur wirksam, wenn die Benutzerrolle Standardbenutzer mit Abrechnung ist" />
+		<Member Name="PasswordSuccessfullyChanged" Description="Passwort erfolgreich geändert" />
+		<Member Name="PleaseEnterCurrentEncryptionPassword" Description="Bitte aktuelles Verschlüsselungspasswort eingeben" />
+		<Member Name="PleaseEnterYourDataEncryptionPassword" Description="Bitte geben Sie Ihr Passwort für die Datenverschlüsselung ein" />
+		<Member Name="ProjectDurationIsFrom0To1" Description="Die Projektdauer ist von {0} bis {1}" />
+		<Member Name="ProjectHasNotEncryptionPassword" Description="Projekt hat kein Verschlüsselungspasswort" />
+		<Member Name="ProjectProgressHistory" Description="Verlauf des Projektfortschritts" />
+		<Member Name="RemovePasswordAndLockAgain" Description="Passwort entfernen und wieder sperren" />
+		<Member Name="SelectHowToRemoveTheProjectMember" Description="Wählen Sie aus, wie das Projektmitglied entfernt werden soll" />
+		<Member Name="ThePasswordIsNotCorrectPleaseTryAgain" Description="Das Passwort ist nicht korrekt, bitte versuchen Sie es erneut" />
+		<Member Name="TheProjectWontBeShownInYourBoardsListOrForPlanning" Description="Das Projekt wird nicht in Ihrer Boards-Liste oder für die Planung angezeigt." />
+		<Member Name="UsersWithProtocolAccess" Description="Benutzer mit Protokollzugriff" />
+		<Member Name="UsersWithProtocolAccessWrite" Description="Benutzer mit Protokollzugriff schreiben" />
+		<Member Name="Working" Description="Arbeiten" />
+		<Member Name="WorklogsNotBillable" Description="Arbeitsprotokolle (nicht abrechenbar)" />
+		<Member Name="YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols" Description="Sie können die Verschlüsselung nicht aktivieren, da bereits unverschlüsselte Meeting-Protokolle vorhanden sind" />
+		<Member Name="YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols" Description="Sie können die Verschlüsselung nicht deaktivieren, da bereits verschlüsselte Besprechungsprotokolle vorhanden sind" />
+	</Type>
+	<Type Name="ProjectOperation">
+		<Member Name="Archive" Description="Archiv" />
+		<Member Name="ChangeEncryptionPassword" Description="Verschlüsselungskennwort ändern" />
+		<Member Name="Create" Description="Erstellen" />
+		<Member Name="CreateISODocuments" Description="ISO-Dokumente erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Reactivate" Description="Reaktivieren" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="Split" Description="Aufteilen" />
+		<Member Name="Sync" Description="Sync" />
+	</Type>
+	<Type Name="ProjectOverallProgressEmbedded" Description="Gesamtfortschritt des Projekts">
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="Progress" Description="Fortschritt" />
+		<Member Name="Status" Description="Status" />
+	</Type>
+	<Type Name="ProjectPlanEmbedded" Description="Projektplan">
+		<Member Name="Label" Description="Label" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Time" Description="Zeit" />
+	</Type>
+	<Type Name="ProjectPositionEntity" Description="Projektposition">
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="ProjectPositionOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProjectProgressStatusEmbedded" Description="Status des Projektfortschritts">
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="LastStatus" Description="Letzter Status" />
+		<Member Name="Status" Description="Status" />
+	</Type>
+	<Type Name="ProjectProgressType" Description="Projektfortschrittstyp">
+		<Member Name="Danger" Description="Gefahr" />
+		<Member Name="Ok" Description="Ok" />
+		<Member Name="Warning" Description="Warnung" />
+	</Type>
+	<Type Name="ProjectRiskEntity" Description="Projektrisiko" PluralDescription="Projektrisiken" Gender="n">
+		<Member Name="AssessmentHistory" Description="Beurteilungshistorie" />
+		<Member Name="Category" Description="Kategorie" />
+		<Member Name="CauseDescription" Description="Beschreibung der Ursache" />
+		<Member Name="Corrective" Description="Korrektiv" />
+		<Member Name="Customer" Description="Kunde" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Impact" Description="Auswirkungen" />
+		<Member Name="ImpactDescription" Description="Beschreibung der Auswirkungen" />
+		<Member Name="ImpactOnBudget" Description="Auswirkungen auf budget" />
+		<Member Name="ImpactOnQuality" Description="Auswirkungen auf die Qualität" />
+		<Member Name="ImpactOnTime" Description="Auswirkungen auf die Zeit" />
+		<Member Name="MeasuredImpact" Description="Gemessene Auswirkungen" />
+		<Member Name="MeasuredProbability" Description="Gemessene Wahrscheinlichkeit" />
+		<Member Name="Milestone" Description="Meilenstein" />
+		<Member Name="PESTELCategory" Description="PESTEL Kategorie" />
+		<Member Name="Preventive" Description="Präventiv" />
+		<Member Name="Priority" Description="Priorität" />
+		<Member Name="Probability" Description="Eintrittswahrscheinlichkeit" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="ProtocolPoint" Description="Protokollpunkt" />
+		<Member Name="RiskDescription" Description="Beschreibung des Risikos" />
+		<Member Name="RiskLibrary" Description="Risikobibliothek" />
+		<Member Name="RiskNumber" Description="Risikonummer" />
+		<Member Name="RiskOwner" Description="Eigentümer des Risikos" />
+		<Member Name="RiskReporter" Description="Risikoreporter" />
+		<Member Name="SelectedMeasure" Description="Ausgewählte Maßnahme" />
+		<Member Name="Status" Description="Status" />
+		<Member Name="Title" Description="Titel" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="ProjectRiskMeasureEmbedded" Description="Projektrisikomaßnahme">
+		<Member Name="CostsInPD" Description="Kosten in PT" />
+		<Member Name="MeasureDescription" Description="Beschreibung der Maßnahme" />
+		<Member Name="ReducedRiskValue" Description="Reduzierter Risikowert" />
+	</Type>
+	<Type Name="ProjectRiskMessage">
+		<Member Name="ActiveChances" Description="Aktive Chancen" />
+		<Member Name="ActiveRisks" Description="Aktive Risiken" />
+		<Member Name="Chances" Description="Chancen" />
+		<Member Name="CorrectiveMeasureCost" Description="Kosten der Abhilfemaßnahmen" />
+		<Member Name="CorrectiveReducedRiskValuePercent" Description="Korrektiv reduzierter Risikowert in Prozent" />
+		<Member Name="CorrectiveTotalValue" Description="Korrektiver Gesamtwert" />
+		<Member Name="CostOfMeasure" Description="Kosten der Maßnahme" />
+		<Member Name="CostOfMeasurePercent" Description="Kosten der Maßnahme in Prozent" />
+		<Member Name="EvaluationBeforeMeasurments" Description="Bewertung vor Maßnahmen" />
+		<Member Name="EvaluationByMeasuers" Description="Bewertung nach Maßnahmen" />
+		<Member Name="ExportOnlyPercentToPdf" Description="Nur Prozent als pdf exportieren" />
+		<Member Name="ExportToPdf" Description="Exportieren in pdf" />
+		<Member Name="GetRiskFromLibrary" Description="Risiko aus der Bibliothek holen" />
+		<Member Name="ImpactValue" Description="Auswirkungen" />
+		<Member Name="ImportFromLibrary" Description="Aus Bibliothek importieren" />
+		<Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
+		<Member Name="InvalidDocumentFormat" Description="Ungültiges Dokumentformat" />
+		<Member Name="InvalidProejctRiskDocumentFile" Description="Ungültige Projektrisikodokumentdatei" />
+		<Member Name="MeasureDescription" Description="Beschreibung der Maßnahme" />
+		<Member Name="MeasuredImpactValue" Description="Gemessener Wert der Auswirkungen" />
+		<Member Name="MeasuredRiskValue" Description="Gemessener Risikowert" />
+		<Member Name="MeasuredRiskValuePercent" Description="Gemessener Risikowert in Prozent" />
+		<Member Name="MeasureEvaluation" Description="Maßnahmen Bewertung" />
+		<Member Name="MeasureIsNotDefined" Description="Maßnahme ist nicht definiert" />
+		<Member Name="PD" Description="PT" />
+		<Member Name="PlanningOfMeasures" Description="Planung von Maßnahmen" />
+		<Member Name="PreventiveMeasureCost" Description="Kosten für Präventivmaßnahmen" />
+		<Member Name="PreventiveReducedRiskValuePercent" Description="Präventiv reduzierter Risikowert Prozent" />
+		<Member Name="PreventiveTotalValue" Description="Präventiver Gesamtwert" />
+		<Member Name="ReducedRiskPercent" Description="Reduziertes Risiko Prozent" />
+		<Member Name="ReducedRiskValue" Description="Reduzierter Risikowert" />
+		<Member Name="RiskAssessment" Description="Risikobewertung" />
+		<Member Name="RiskIdentification" Description="Risikoidentifikation" />
+		<Member Name="RiskManagement" Description="RISIKO-Management" />
+		<Member Name="RiskManagementSettingsIsEmpty" Description="Die Risikomanagement-Einstellungen sind leer, bitte vervollständigen Sie die Risikomanagement-Einstellungen im Projekt." />
+		<Member Name="RiskRegister" Description="Risikoregister" />
+		<Member Name="Risks" Description="Risiken" />
+		<Member Name="RisksAndChances" Description="Risiken und Chancen" />
+		<Member Name="RiskValue" Description="Risikowert" />
+		<Member Name="RiskValuePercent" Description="Risikowert in Prozent" />
+		<Member Name="ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer" Description="Es gibt keinen Projektstatusbericht für dieses Projekt und diesen Kunden" />
+		<Member Name="TotalChanceValue" Description="Gesamter Chancewert" />
+		<Member Name="TotalMeasuredChanceValue" Description="Gesamter gemessener Zufallswert" />
+		<Member Name="TotalMeasuredRiskValue" Description="Gemessener Gesamtrisikowert" />
+		<Member Name="TotalRiskValue" Description="Gesamter Risikowert" />
+	</Type>
+	<Type Name="ProjectRiskModel" Description="Projektrisiko">
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="ProjectRiskOperation">
+		<Member Name="AddToProjectStatusReport" Description="Zum Projektstatusbericht hinzufügen" />
+		<Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
+		<Member Name="CreateProjectRiskFromProject" Description="Projektrisiko aus Projekt erstellen" />
+		<Member Name="CreateRiskFromMilestone" Description="Risiko aus Meilenstein schaffen" />
+		<Member Name="CreateRiskFromProtocolPoint" Description="Risiko vom Protokollpunkt aus erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProjectSecretKeyModel" Description="Geheimer Projektschlüssel">
+		<Member Name="NewKey" Description="Neuer Schlüssel" />
+		<Member Name="OldKey" Description="Alter Schlüssel" />
+	</Type>
+	<Type Name="ProjectSplitModel" Description="Projektaufteilung">
+		<Member Name="BillingRules" Description="Abrechnungsregeln" />
+		<Member Name="Columns" Description="Spalten" />
+		<Member Name="Labels" Description="Labels" />
+		<Member Name="OrderPositions" Description="Auftragspositionen" />
+		<Member Name="SourceProject" Description="Quellprojekt" />
+		<Member Name="TargetProject" Description="Zielprojekt" />
+		<Member Name="Tasks" Description="Aufgaben" />
+	</Type>
+	<Type Name="ProjectState" Description="Projektstatus">
+		<Member Name="Active" Description="Aktiv" />
+		<Member Name="Archived" Description="Archiviert" />
+	</Type>
+	<Type Name="ProjectStatusReportEntity" Description="Projektstatusbericht" Gender="m">
+		<Member Name="AddOrderPositionsToReport" Description="Auftragspositionen zum Bericht hinzufügen" />
+		<Member Name="Budget" Description="Budget" />
+		<Member Name="ConsumedCost" Description="Verbrauchte Kosten" />
+		<Member Name="ConsumedTime" Description="Verbrauchte Zeit" />
+		<Member Name="Customer" Description="Kunde" />
+		<Member Name="Dependencies" Description="Abhängigkeiten" />
+		<Member Name="GeneratedFile" Description="Generierte Datei" />
+		<Member Name="IncludeNonBillableOrderPositions" Description="Nicht fakturierbare Auftragspositionen einbeziehen" />
+		<Member Name="IsLast" Description="Ist zuletzt" />
+		<Member Name="LastImportantActivities" Description="Letzte wichtige Aktivitäten" />
+		<Member Name="LastOverallProgress" Description="Letzter Gesamtfortschritt" />
+		<Member Name="NextImportantActivities" Description="Nächste wichtige Aktivitäten" />
+		<Member Name="OverallProgress" Description="Gesamtfortschritt" />
+		<Member Name="PendingDecisions" Description="Ausstehende Entscheidungen" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="RecentMilestones" Description="Aktuelle Meilensteine" />
+		<Member Name="ReportDate" Description="Berichtsdatum" />
+		<Member Name="Resources" Description="Ressourcen" />
+		<Member Name="RisksAndIssues" Description="Risiken und Probleme" />
+		<Member Name="Scope" Description="Umfang" />
+		<Member Name="TimeLine" Description="Zeitleiste" />
+		<Member Name="TopRisksAndIssues" Description="Die wichtigsten Risiken und Probleme" />
+	</Type>
+	<Type Name="ProjectStatusReportFileType">
+		<Member Name="ProjectStatusReport" Description="Projektstatusbericht" />
+	</Type>
+	<Type Name="ProjectStatusReportMessage">
+		<Member Name="AlternativeTextFor0IsNotSet" Description="Alternativtext für {0} ist nicht gesetzt!" />
+		<Member Name="FirstAssignATemplateToThisProject" Description="Weisen Sie diesem Projekt zunächst eine Vorlage zu" />
+		<Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten in der letzten Woche" />
+		<Member Name="ImportantActivitiesInTheNextTwoWeeks" Description="Wichtige Aktivitäten in dieser Woche" />
+		<Member Name="ImportFromMilestones" Description="Import aus Meilensteinen" />
+		<Member Name="ImportFromProjectRisks" Description="Import aus Projektrisiken" />
+		<Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
+		<Member Name="InvalidPresentationFormat" Description="Ungültiges Präsentationsformat" />
+		<Member Name="KeyIndicator" Description="Kennzahl" />
+		<Member Name="KeyProjectIndicators" Description="Wichtige Projektkennzahlen" />
+		<Member Name="LastProjectStatusReport" Description="Letzter Projektstatusbericht" />
+		<Member Name="Next" Description="Nächster" />
+		<Member Name="NoComment" Description="kein Kommentar" />
+		<Member Name="PendingDecisionsOpenItemsInformation" Description="Anstehende Entscheidungen / Offene Punkte / Informationen" />
+		<Member Name="PleaseSelectTheEmailRecipientsFromStakeholdersList" Description="Bitte wählen Sie die E-Mail-Empfänger aus der Stakeholder-Liste aus." />
+		<Member Name="Previous" Description="Vorherige" />
+		<Member Name="ProgressFromLast" Description="Fortschritt vom letzten" />
+		<Member Name="ProjectStatusOverview" Description="Übersicht Projektstatus" />
+		<Member Name="RecentMilestones" Description="Aktuelle Meilensteine" />
+		<Member Name="ReportDate" Description="Berichtsdatum" />
+		<Member Name="ReportTemplate" Description="Berichtsvorlage" />
+		<Member Name="ThereIsNotAnyStakeholdersForThisProject" Description="Es gibt keine Stakeholder für dieses Projekt" />
+		<Member Name="TopRisksAndIssues" Description="Aktuelle Risiken und Issue’s" />
+	</Type>
+	<Type Name="ProjectStatusReportOperation">
+		<Member Name="Clone" Description="Klon" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Generate" Description="Generieren" />
+		<Member Name="NewStatusReportFromProject" Description="Neuer Statusbericht des Projekts" />
+		<Member Name="RecalculateTimeAndCost" Description="Zeit und Kosten neu berechnen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="SendEmail" Description="E-Mail senden" />
+	</Type>
+	<Type Name="ProjectStatusReportTemplateEntity" Description="Vorlage für Projektstatusberichte">
+		<Member Name="Customer" Description="Kunde" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Template" Description="Vorlage" />
+	</Type>
+	<Type Name="ProjectStatusReportTemplateOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProjectSynchronizationType" Description="Projektsynchronisierungstyp">
+		<Member Name="JIRA" Description="Jira" />
+		<Member Name="TFS" Description="Tfs" />
+	</Type>
+	<Type Name="ProtocolAccess" Description="Protokollzugriff">
+		<Member Name="None" Description="Keine" />
+		<Member Name="Read" Description="Lesen" />
+		<Member Name="Write" Description="Schreiben" />
+	</Type>
+	<Type Name="ProtocolEmailRecipientsModel" Description="Protokoll-E-Mail-Empfänger">
+		<Member Name="AccessToken" Description="Zugriffstoken" />
+		<Member Name="EmailTemplateType" Description="E-Mail-Vorlagentyp" />
+		<Member Name="Participants" Description="Teilnehmer" />
+		<Member Name="Protocol" Description="Protokoll" />
+		<Member Name="Stakeholders" Description="Stakeholders" />
+	</Type>
+	<Type Name="ProtocolExcelImportModel" Description="Protokoll-Excel-Import">
+		<Member Name="File" Description="Datei" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="ProtocolMessage">
+		<Member Name="AddMembers" Description="Mitglieder hinzufügen" />
+		<Member Name="AgendaDescription" Description="Agenda-Beschreibung" />
+		<Member Name="AllParticipants" Description="Alle Teilnehmer" />
+		<Member Name="At0" Description="bei {0}" />
+		<Member Name="AutosavedSuccessfully0" Description="Automatisches Speichern erfolgreich {0}" />
+		<Member Name="AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors" Description="Automatisch gespeichert mit Fehlern {0}. Bitte manuell speichern, um Fehler zu entdecken." />
+		<Member Name="AutoSortByAgendaIndex" Description="Automatische Sortierung nach Agenda-Index" />
+		<Member Name="CurrentUserEmailIsEmpty" Description="Aktuelle Benutzer-E-Mail-Adresse ist leer" />
+		<Member Name="CurrentUserHasNotAnyAzureId" Description="Aktueller Benutzer hat keine Azure-ID" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="DownloadTemplate" Description="Vorlage herunterladen" />
+		<Member Name="DoYouWantToIncludeTheAgendaItemToo" Description="Möchten Sie auch den folgenden Agenda punkte aufnehmen:" />
+		<Member Name="ErrorWhenAutosaving0PleaseSaveManually" Description="Fehler beim automatischen Speichern {0}. Bitte manuell speichern." />
+		<Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
+		<Member Name="ExpandAgenda" Description="Agenda erweitern" />
+		<Member Name="FixIndexes" Description="Indizes korrigieren" />
+		<Member Name="Following" Description="Folgende" />
+		<Member Name="From" Description="Von" />
+		<Member Name="Import" Description="Importieren" />
+		<Member Name="ImportFromOutlookEvent" Description="Importieren von Outlook-Ereignissen" />
+		<Member Name="IsAlreadyBeingWatched" Description="Wird bereits überwacht" />
+		<Member Name="IsNotBeingWatched" Description="Wird nicht überwacht" />
+		<Member Name="IsWatched" Description="Wird überwacht" />
+		<Member Name="LastTime" Description="letztes Mal" />
+		<Member Name="MeetingProtocolEmailRecipients" Description="E-Mail-Empfänger des Besprechungsprotokolls" />
+		<Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
+		<Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
+		<Member Name="Participants" Description="Teilnehmer" />
+		<Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
+		<Member Name="PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists" Description="Bitte wählen Sie die E-Mail-Empfänger aus den Teilnehmer- und Stakeholder-Listen aus." />
+		<Member Name="ProjectConfluenceSettingIsNotConfigured" Description="Projektkonfluenz-Einstellung ist nicht konfiguriert" />
+		<Member Name="ProjectEmailTemplateIsNotConfigured" Description="Projekt-E-Mail-Vorlage ist nicht konfiguriert" />
+		<Member Name="ProtocolDetails" Description="Protokolldetails" />
+		<Member Name="ProtocolPointRisk" Description="Protokollpunkt Risiko" />
+		<Member Name="ProtocolPointWithFollowers" Description="Protokollpunkt mit Anhängern" />
+		<Member Name="ReportTemplate" Description="Berichtsvorlage" />
+		<Member Name="ResponsibleName" Description="Verantwortlicher Name" />
+		<Member Name="SelectAll" Description="Alle auswählen" />
+		<Member Name="SendEmails" Description="E-Mails senden" />
+		<Member Name="ShowOnlyActive" Description="Nur aktiv anzeigen" />
+		<Member Name="Stakeholders" Description="Stakeholders" />
+		<Member Name="The0IsNotDefinedAsInternalOrExternalProjectMember" Description="Der {0} ist nicht als internes oder externes Projektmitglied definiert." />
+		<Member Name="TheProtocolPointCanNotBeRemovedBecauseItHasFollowers" Description="Der Protokollpunkt kann nicht entfernt werden, da er Nachfolger hat:" />
+		<Member Name="ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject" Description="Es gibt einige fehlende Projektmitglieder, möchten Sie sie zum Zielprojekt hinzufügen?" />
+		<Member Name="ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol" Description="Es gibt keine Teilnehmer oder Stakeholders für dieses Protokoll" />
+		<Member Name="ThereIsNotAnyReportTemplateForProtocol" Description="Es gibt keine Berichtsvorlage für das Protokoll" />
+		<Member Name="ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny" Description="Dieses Besprechungsprotokoll wurde automatisch mit Fehlern gespeichert, bitte speichern Sie die Entität und beheben Sie die Fehler, falls vorhanden" />
+		<Member Name="Title" Description="Titel" />
+		<Member Name="To" Description="An" />
+		<Member Name="UnSelectAll" Description="Auswahl aufheben" />
+		<Member Name="YouCanNotGenerateFileForEncryptedProtocol" Description="Sie können keine Datei für verschlüsseltes Protokoll generieren" />
+		<Member Name="YouCanNotMigrateFromEncryptedProtocol" Description="Sie können nicht vom verschlüsselten Protokoll migrieren" />
+		<Member Name="YouCanNotMigrateToEncryptedProject" Description="Sie können nicht zu einem verschlüsselten Projekt migrieren" />
+	</Type>
+	<Type Name="ProtocolPointAlert">
+		<Member Name="FollowupProtocolPointHasBeenCreated" Description="Followup-Protokollpunkt wurde erstellt" />
+		<Member Name="NewProtocolPointAssignedToYou" Description="Neuer Protokollpunkt, der Ihnen zugewiesen ist" />
+		<Member Name="NoLongerAssignedToProtocolPoint" Description="Dem Protokollpunkt nicht mehr zugewiesen" />
+		<Member Name="ProtocolPointHasBeenModified" Description="Protokollpunkt wurde geändert" />
+	</Type>
+	<Type Name="ProtocolPointAlertMessage">
+		<Member Name="FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated" Description="Follow-up-Protokollpunkt [Ziel] für vorherigen Überwachungsprotokollpunkt wurde erstellt" />
+		<Member Name="YouAreNoLongerAssignedToTarget" Description="Sie sind nicht mehr dem [Target] zugewiesen." />
+		<Member Name="YouHaveBeenAssignedToTarget" Description="Sie wurden [Target] zugewiesen" />
+		<Member Name="YourWatchingProtocolPointHasBeenModified" Description="Ihr Überwachungsprotokollpunkt [Ziel] wurde geändert" />
+	</Type>
+	<Type Name="ProtocolPointDeadlineRange" Description="Protokollpunkt-Fristbereich">
+		<Member Name="NextDays" Description="Nächste Tage" />
+		<Member Name="NextWeeks" Description="Nächste Wochen" />
+		<Member Name="Overdue" Description="Überfällig" />
+		<Member Name="Today" Description="Heute" />
+		<Member Name="Unscheduler" Description="Ungeplant" />
+	</Type>
+	<Type Name="ProtocolPointDecisionEntity" Description="Protokollpunktentscheidung">
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="ProtocolPointDecisionOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProtocolPointEntity" Description="Protokollpunkt" PluralDescription="Protokollpunkte" Gender="m">
+		<Member Name="AgendaIndex" Description="Agenda-Index" />
+		<Member Name="Confluence" Description="Confluence" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Deadline" Description="Erledigen bis" />
+		<Member Name="Decision" Description="Entscheidung" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="DoneOn" Description="Erledigt am" />
+		<Member Name="IsAll" Description="Ist alles" />
+		<Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
+		<Member Name="Milestone" Description="Meilenstein" />
+		<Member Name="Order" Description="Reinfolge" />
+		<Member Name="PointType" Description="Punkttyp" />
+		<Member Name="Previous" Description="Vorherige" />
+		<Member Name="Print" Description="Drucken" />
+		<Member Name="Priority" Description="Priorität" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Responsible" Description="Verantwortlich" />
+		<Member Name="Risk" Description="Risiko" />
+		<Member Name="State" Description="Status" />
+		<Member Name="SubIndex" Description="Teilindex" />
+		<Member Name="Subject" Description="Betreff" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="ProtocolPointFilterModel" Description="Protokollpunktfilter">
+		<Member Name="OnlyAllParticipantsTask" Description="Nur alle Teilnehmer Aufgabe" />
+		<Member Name="OnlyMyTask" Description="Nur meine Aufgabe" />
+		<Member Name="Range" Description="Bereich" />
+	</Type>
+	<Type Name="ProtocolPointOperation">
+		<Member Name="CreateNextFromProtocolPoint" Description="Vom Protokollpunkt aus den nächsten erstellen" />
+		<Member Name="CreateProtocolPointFromProject" Description="Protokollpunkt aus Projekt erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="MigrateToAnotherProject" Description="Migrieren zu einem anderen Projekt" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="Unwatch" Description="Nicht überwachen" />
+		<Member Name="Watch" Description="Überwachen" />
+	</Type>
+	<Type Name="ProtocolPointState" Description="Protokollpunktstatus">
+		<Member Name="Done" Description="Erledigt" />
+		<Member Name="InProgress" Description="In Bearbeitung" />
+		<Member Name="OnHold" Description="Zurückgestellt" />
+		<Member Name="Open" Description="Offen" />
+	</Type>
+	<Type Name="ProtocolPointSubjectEntity" Description="Protokollpunkt-Betreff" Gender="m">
+		<Member Name="Abbreviation" Description="Abkürzung" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="ProtocolPointSubjectOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProtocolPointTypeEntity" Description="Protokollpunkttyp" PluralDescription="Protokollpunkttypen">
+		<Member Name="Abbreviation" Description="Abkürzung" />
+		<Member Name="IsDefault" Description="Ist Standard" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="RequiresDate" Description="Erfordert Datum" />
+	</Type>
+	<Type Name="ProtocolPointTypeOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="ProtocolTypeEntity" Description="Protokolltyp" PluralDescription="Protokolltypen">
+		<Member Name="ForProtocolPoint" Description="Für Protokollpunkt" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="ProtocolTypeOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="PublicHolidays">
+		<Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
+		<Member Name="AllSaintsDay" Description="Allerheiligen" />
+		<Member Name="AscensionDay" Description="Christi Himmelfahrt" />
+		<Member Name="ChristmasDay" Description="Weihnachtstag" />
+		<Member Name="CorpusChristi" Description="Fronleichnam" />
+		<Member Name="DayOfGermanUnity" Description="Tag der deutschen Einheit" />
+		<Member Name="EasterMonday" Description="Ostermontag" />
+		<Member Name="GoodFriday" Description="Karfreitag" />
+		<Member Name="LabourDay" Description="Tag der Arbeit" />
+		<Member Name="NewYearsDay" Description="Neujahr" />
+		<Member Name="WhitMonday" Description="Pfingstmontag" />
+	</Type>
+	<Type Name="PushConfluenceEmbedded" Description="Push-Konfluenz">
+		<Member Name="ParentPageId" Description="ID der übergeordneten Seite" />
+		<Member Name="SpaceKey" Description="Raum Bezeichnung" />
+		<Member Name="Url" Description="URL" />
+	</Type>
+	<Type Name="RemoveProjectFromUser">
+		<Member Name="DeleteProjectMember" Description="Projektmitglied löschen" />
+		<Member Name="HideProjectForPlanningOnly" Description="Projekt nur zur Planung ausblenden" />
+	</Type>
+	<Type Name="ResourceLedgerEntity" Description="Ressourcen-Buch" Gender="n">
+		<Member Name="BillingDocument" Description="Faktura" />
+		<Member Name="CostCenter" Description="Kostenstelle" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="OrderPosition" Description="Auftragsposition" />
+		<Member Name="State" Description="Zustand" />
+		<Member Name="TargetResource" Description="Zielressource" />
+		<Member Name="TotalDays" Description="Tage insgesamt" />
+		<Member Name="TotalHours" Description="Stunden insgesamt" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="ResourceLedgerMoveHourModel" Description="Ressource Buch Stunde verschieben">
+		<Member Name="Hour" Description="Stunde" />
+		<Member Name="SourceResourceLedger" Description="Quellressourcen-Ledger" />
+		<Member Name="TargetResource" Description="Zielressource" />
+	</Type>
+	<Type Name="ResourceLedgerOperation">
+		<Member Name="CreateResourceLedgerFromBillingDocument" Description="Ressourcen-Ledger aus Fakturierbaresdokument anlegen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="MoveHours" Description="Stunden verschieben" />
+		<Member Name="Rollback" Description="Zurücknehmen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="Send" Description="Senden" />
+	</Type>
+	<Type Name="ResourceLedgerState" Description="Status des Ressourcenbuch">
+		<Member Name="Draft" Description="Entwurf " />
+		<Member Name="Sent" Description="Gesendet" />
+	</Type>
+	<Type Name="ResourcePlanMessage">
+		<Member Name="AddProjects" Description="Projekte hinzufügen" />
+		<Member Name="ApplyFilters" Description="Filter anwenden" />
+		<Member Name="AreYouSureYouWantToRemove0ProjectFrom1Group" Description="Sind Sie sicher, dass Sie das Projekt {0} aus der Gruppe {1} entfernen möchten?" />
+		<Member Name="AverageDailyRateIs0" Description="Durchschnittlicher Tagessatz beträgt {0} €" />
+		<Member Name="AverageDailyRateIsNotDefined" Description="Durchschnittlicher Tagessatz ist nicht definiert" />
+		<Member Name="ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay" Description="Der Export ist nur möglich, wenn der Ansichtstyp monatlich ist und der Werttyp kein typischer Tag ist" />
+		<Member Name="ExportToExcel" Description="Exportieren nach Excel" />
+		<Member Name="From0To1" Description="Von {0} bis {1}" />
+		<Member Name="GetDefault" Description="Default übernehmen" />
+		<Member Name="HideUsers" Description="Benutzer ausblenden" />
+		<Member Name="HolidayAndAbsences" Description="Urlaub und Abwesenheiten" />
+		<Member Name="LoseChangesAndContinue" Description="Änderungen verlieren und fortfahren" />
+		<Member Name="OtherAbsenceTimeCanNotSetOnHolidays" Description="Andere Abwesenheitszeiten können an Feiertagen nicht eingestellt werden" />
+		<Member Name="OtherProjects" Description="Andere Projekte" />
+		<Member Name="OutlookVacationsAreSyncedWithYourPlan" Description="Outlook-Ferien werden mit Ihrem Plan synchronisiert" />
+		<Member Name="PDInDays" Description="PD in Tagen" />
+		<Member Name="ProjectsCanNotHavePlannedTimeOnHolidays" Description="Projekte können keine geplante Zeit an Feiertagen haben" />
+		<Member Name="RemoveProject" Description="Projekt entfernen" />
+		<Member Name="RemoveProjectFromGroup" Description="Projekt aus der Gruppe entfernen" />
+		<Member Name="ResourcePlanning" Description="Ressourcenplanung" />
+		<Member Name="SavePlans" Description="Pläne speichern" />
+		<Member Name="ShowUsers" Description="Benutzer anzeigen" />
+		<Member Name="SumInDays" Description="Summe in Tagen" />
+		<Member Name="SumInHours" Description="Summe in Stunden" />
+		<Member Name="SyncOutlookVacations" Description="Synchronisieren von Outlook-Ferien" />
+		<Member Name="ThereAreSomeUnsavedPlansContinueAnyway" Description="Es gibt einige nicht gespeicherte Pläne, fahren Sie trotzdem fort?" />
+		<Member Name="TimePerWeek" Description="Zeit pro Woche" />
+		<Member Name="UnsavedPlans" Description="Nicht gespeicherte Pläne" />
+		<Member Name="WorkLoads" Description="Arbeitsbelastung" />
+	</Type>
+	<Type Name="ResourcePlanModel" Description="Ressourcenplan">
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="ShowBillable" Description="Abrechenbar anzeigen" />
+		<Member Name="ShowWorkLog" Description="Arbeitsprotokoll anzeigen" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />
+		<Member Name="ValueType" Description="Wertetyp" />
+		<Member Name="ViewType" Description="Ansichtstyp" />
+	</Type>
+	<Type Name="ResourcePlanRequest" Description="Ressourcenplan-Request">
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />
+		<Member Name="ValueType" Description="Wertetyp" />
+	</Type>
+	<Type Name="ResourcePlanValueType" Description="Ressourcenplan-Werttyp">
+		<Member Name="TotalDays" Description="Tage insgesamt (TotalHours / 8)" />
+		<Member Name="TotalHours" Description="Stunden insgesamt" />
+		<Member Name="TypicalDay" Description="Typischer Tag (Gesamtstunden / (Personen * Tage))" />
+	</Type>
+	<Type Name="ResourcePlanViewType" Description="Ressourcenplan-Ansichtstyp ">
+		<Member Name="Daily" Description="Täglich" />
+		<Member Name="Monthly" Description="Monatlich" />
+		<Member Name="Weekly" Description="Wöchentlich" />
+	</Type>
+	<Type Name="RiskAssessmentHistoryEmbedded" Description="Historie der Risikobewertung">
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Impact" Description="Auswirkungen" />
+		<Member Name="Probability" Description="Wahrscheinlichkeit" />
+	</Type>
+	<Type Name="RiskCategoryEntity" Description="Risikokategorie">
+		<Member Name="Color" Description="Farbe" />
+		<Member Name="FontColor" Description="Schriftfarbe" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Order" Description="Reihenfolge" />
+		<Member Name="Table" Description="Tabelle" />
+	</Type>
+	<Type Name="RiskCategoryLiteModel" Description="Risikokategorie lite">
+		<Member Name="Color" Description="Farbe" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="RiskCategoryOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="RiskCategoryTableEntity" Description="Risikokategorie Tabelle">
+		<Member Name="Categories" Description="Kategorien" />
+		<Member Name="Cells" Description="Zellen" />
+		<Member Name="ImpactRanges" Description="Wirkungsbereiche" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="ProbabilityRanges" Description="Wahrscheinlichkeitsbereiche" />
+	</Type>
+	<Type Name="RiskCategoryTableMessage">
+		<Member Name="AtLeastOneImpactRangeIsRequired" Description="Mindestens ein Schlagbereich ist erforderlich" />
+		<Member Name="AtLeastOneProbabilityRangeIsRequired" Description="Mindestens ein Wahrscheinlichkeitsbereich ist erforderlich" />
+		<Member Name="AtLeastOneRiskCategoryIsRequired" Description="Mindestens eine Risikokategorie ist erforderlich" />
+		<Member Name="CalculateCategories" Description="Kategorien auswerten" />
+		<Member Name="Impact" Description="Auswirkungen" />
+		<Member Name="MaxValueCannotBeSmallerThanMinValue" Description="Maximalwert kann nicht kleiner als Minimalwert sein" />
+		<Member Name="ModifyingUsedRiskCategoryTableIsNotAllowed" Description="Änderung der verwendeten Risikokategorien Tabelle ist nicht erlaubt" />
+		<Member Name="Probability" Description="Wahrscheinlichkeit" />
+		<Member Name="TheMaxValueOfLastRangeShouldBeOneHundred" Description="Der maximale Wert des letzten Bereichs sollte 100 sein." />
+		<Member Name="TheMinValueOfFirstRangeShouldBeZero" Description="Der Mindestwert des ersten Bereichs sollte 0 sein." />
+		<Member Name="TheMinValueShouldBeEqualToTheMaxValueOfPreviousRangePlusOne" Description="Der Min-Wert sollte gleich dem Maximalwert des vorherigen Bereichs plus eins sein." />
+	</Type>
+	<Type Name="RiskCategoryTableOperation">
+		<Member Name="Clone" Description="Klonen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="RiskCellEmbedded" Description="Risikozelle">
+		<Member Name="Category" Description="Kategorie" />
+		<Member Name="Impact" Description="Auswirkungen" />
+		<Member Name="Probability" Description="Wahrscheinlichkeit" />
+	</Type>
+	<Type Name="RiskLibraryEntity" Description="Risikobibliothek" Gender="f">
+		<Member Name="CauseDescription" Description="Beschreibung der Ursache" />
+		<Member Name="CorrectiveMeasureDescription" Description="Beschreibung der Abhilfemaßnahme" />
+		<Member Name="ImpactDescription" Description="Beschreibung der Auswirkungen" />
+		<Member Name="ImpactOnBudget" Description="Auswirkungen auf das Budget" />
+		<Member Name="ImpactOnQuality" Description="Auswirkungen auf die Qualität" />
+		<Member Name="ImpactOnTime" Description="Auswirkungen auf die Zeit" />
+		<Member Name="PESTELCategory" Description="PESTEL Kategorie" />
+		<Member Name="PreventiveMeasureDescription" Description="Beschreibung der Vorbeugungsmaßnahme" />
+		<Member Name="RiskDescription" Description="Beschreibung des Risikos" />
+		<Member Name="Title" Description="Titel" />
+	</Type>
+	<Type Name="RiskLibraryOperation">
+		<Member Name="CreateRiskLibraryFromProjectRisk" Description="Risikobibliothek aus Projektrisiko erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="RiskManagementEmbedded" Description="Risikomanagement">
+		<Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+		<Member Name="ChanceCategoryTable" Description="Tabelle der Chancenkategorien" />
+		<Member Name="ProjectOverallValue" Description="Gesamtwert des Projekts" />
+		<Member Name="RiskCategoryTable" Description="Risikokategorie Tabelle" />
+		<Member Name="RiskManager" Description="Risikomanager" />
+	</Type>
+	<Type Name="RiskMeasureType" Description="Art der Risikomaßnahme">
+		<Member Name="Corrective" Description="Korrektiv" />
+		<Member Name="Preventive" Description="Präventiv" />
+	</Type>
+	<Type Name="RiskOrIssueEmbedded" Description="Risiko oder Problem">
+		<Member Name="MitigationMeasure" Description="Minderungsmaßnahmen" />
+		<Member Name="RiskOrIssue" Description="Risiko oder Problem" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="RiskOrIssueType" Description="Risiko oder Problemtyp">
+		<Member Name="Issue" Description="Problem" />
+		<Member Name="Risk" Description="Risiko" />
+	</Type>
+	<Type Name="RiskPriorityType" Description="Art der Risikopriorität">
+		<Member Name="High" Description="Hoch" />
+		<Member Name="Low" Description="Niedrig" />
+		<Member Name="Medium" Description="Mittel" />
+		<Member Name="VeryHigh" Description="Sehr hoch" />
+	</Type>
+	<Type Name="RiskRangeEmbedded" Description="Risikobereich">
+		<Member Name="MaxValue" Description="Max Wert" />
+		<Member Name="MinValue" Description="Min Wert" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="RiskStatusType" Description="Art des Risikostatus">
+		<Member Name="Active" Description="Aktiv" />
+		<Member Name="Draft" Description="Entwurf " />
+		<Member Name="Inactive" Description="Inaktiv" />
+	</Type>
+	<Type Name="RiskType" Description="Art des Risikos">
+		<Member Name="Chance" Description="Chance" />
+		<Member Name="Risk" Description="Risiko" />
+	</Type>
+	<Type Name="RoadmapEntity" Description="Roadmap" PluralDescription="Roadmaps" Gender="f">
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="Events" Description="Ereignisse" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="StartDate" Description="Startdatum" />
+	</Type>
+	<Type Name="RoadmapMessage">
+		<Member Name="DownloadChart" Description="Diagramm herunterladen" />
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="NewEvent" Description="Neue Veranstaltung" />
+		<Member Name="NewMilestone" Description="Neuer Meilenstein" />
+		<Member Name="NewTopic" Description="Neues Thema" />
+		<Member Name="RoadmapChart" Description="Roadmap-Diagramm" />
+		<Member Name="StartDate" Description="Startdatum" />
+	</Type>
+	<Type Name="RoadmapModel" Description="Roadmap">
+		<Member Name="HideLines" Description="Linien ausblenden" />
+	</Type>
+	<Type Name="RoadmapOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="RoadmapTopicEntity" Description="Roadmap-Topic" Gender="n">
+		<Member Name="Color" Description="Farbe" />
+		<Member Name="Milestones" Description="Meilensteine" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Roadmap" Description="Roadmap" />
+	</Type>
+	<Type Name="RoadmapTopicOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="RoleMixin">
+		<Member Name="AdministeratedByBillingUser" Description="Verwaltet vom Billing User" />
+	</Type>
+	<Type Name="SkillCertificateFileType">
+		<Member Name="Certificate" Description="Zertifikat" />
+	</Type>
+	<Type Name="SkillGroupEntity" Description="Skill-Gruppe">
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="SkillGroupOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="SkillLevel" Description="Skillniveau">
+		<Member Name="Advanced" Description="Zertifiziert mit Erfahrung" />
+		<Member Name="Beginner" Description="Einsteiger" />
+		<Member Name="Intermediate" Description="Fortgeschritten" />
+		<Member Name="Master" Description="Trainer" />
+		<Member Name="Professional" Description="Experte" />
+	</Type>
+	<Type Name="SkillMatrixModel" Description="Skill-Matrix">
+		<Member Name="Level" Description="Level" />
+		<Member Name="SkillGroup" Description="Skill-Gruppe" />
+		<Member Name="SkillSubGroup" Description="Skill-Untergruppe" />
+		<Member Name="Title" Description="Titel" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="SkillSubGroupEntity" Description="Skill-Untergruppe">
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Group" Description="Gruppe" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="SkillSubGroupOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="SortTasksBy">
+		<Member Name="SortByMyLastTaskChanges" Description="Sortieren nach meinen letzten Aufgabenänderungen" />
+		<Member Name="SortByMyLastWorkLogs" Description="Sortieren nach meinen letzten Arbeitsprotokollen" />
+	</Type>
+	<Type Name="SpecialResourceEntity" Description="Spezialressource" PluralDescription="Spezielle Ressourcen">
+		<Member Name="AccountName" Description="Kontenbezeichnung" />
+		<Member Name="ResourceNumber" Description="Ressourcennummer" />
+	</Type>
+	<Type Name="SpecialResourceOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="SpecialUserQueryPermission">
+		<Member Name="ChangeSpecialUserQuery" Description="Spezielle Benutzerabfrage ändern" />
+	</Type>
+	<Type Name="SpecialUserQueryType" Description="Spezieller Benutzerabfragetyp">
+		<Member Name="ProjectStatusReport" Description="Projektstatusbericht" />
+	</Type>
+	<Type Name="StakeholderAffectednessType" Description="Art der Betroffenheit der Stakeholder">
+		<Member Name="Negative" Description="Negativ" />
+		<Member Name="Positive" Description="Positiv" />
+	</Type>
+	<Type Name="StakeholderBehavioralStrategy" Description="Verhaltensstrategie für Stakeholder">
+		<Member Name="CloselyManaged" Description="Eng managen" />
+		<Member Name="Informed" Description="Informiert halten" />
+		<Member Name="Observed" Description="Beobachten" />
+		<Member Name="Satisfied" Description="Zufrieden stellen" />
+	</Type>
+	<Type Name="StakeholderConfilictLevel" Description="Konfliktpotenzial">
+		<Member Name="High" Description="Hoch" />
+		<Member Name="Low" Description="Niedrig" />
+		<Member Name="Medium" Description="Mittel" />
+	</Type>
+	<Type Name="StakeholderContactGroup" Description="Kontaktgruppe der Interessenträger">
+		<Member Name="Bechtle" Description="Bechtle" />
+		<Member Name="Customer" Description="Kunde" />
+		<Member Name="Supplier" Description="Lieferant" />
+	</Type>
+	<Type Name="StakeholderDegreeOfAffectedness" Description="Grad der Betroffenheit der Stakeholder">
+		<Member Name="High" Description="Hoch" />
+		<Member Name="Low" Description="Niedrig" />
+		<Member Name="Medium" Description="Mittel" />
+		<Member Name="Neutral" Description="Neutral" />
+		<Member Name="VeryHigh" Description="Sehr hoch" />
+		<Member Name="VeryLow" Description="Sehr niedrig" />
+	</Type>
+	<Type Name="StakeholderEmailRecipientsModel" Description="E-Mail-Empfänger von Stakeholdern">
+		<Member Name="AccessToken" Description="Zugriffstoken" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Stakeholders" Description="Stakeholders" />
+	</Type>
+	<Type Name="StakeholderEntity" Description="Stakeholder" Gender="m">
+		<Member Name="BehavioralStrategy" Description="Verhaltensstrategie" />
+		<Member Name="ContactGroup" Description="Kontaktgruppe" />
+		<Member Name="DegreeOfAffectedness" Description="Grad der Betroffenheit" />
+		<Member Name="DegreeOfInfluenceOrPower" Description="Grad des Einflusses / der Macht" />
+		<Member Name="Email" Description="E-Mail" />
+		<Member Name="Expectations" Description="Erwartungshaltung" />
+		<Member Name="ListeningReactiveMeasure" Description="Anhörend reaktive Maßnahme" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="PartnershipInclusionMeasure" Description="Partnerschaftliche Einbindungsmaßnahme" />
+		<Member Name="Phone" Description="Telefon" />
+		<Member Name="PotentialForConflict" Description="Konfliktpotenzial" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="ProjectMember" Description="Projektmitglied" />
+		<Member Name="Responsible" Description="Verantwortlich" />
+		<Member Name="RestrictiveListeningMeasure" Description="restriktiert anhörende Maßnahme" />
+		<Member Name="Role" Description="Rolle" />
+		<Member Name="TypeOfAffectedness" Description="Art der Betroffenheit" />
+	</Type>
+	<Type Name="StakeholderLogEntity" Description="Stakeholder-Protokoll" PluralDescription="Stakeholder-Protokolle" Gender="n">
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Stakeholder" Description="Stakeholder" />
+	</Type>
+	<Type Name="StakeholderLogOperation">
+		<Member Name="Create" Description="Erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="StakeholderMessage">
+		<Member Name="AffectednessLevel" Description="Grad der Betroffenheit" />
+		<Member Name="BechtleContacts" Description="Bechtle Kontakte" />
+		<Member Name="CustomerContacts" Description="Kundenkontakte" />
+		<Member Name="ExportContactList" Description="Kontaktliste exportieren" />
+		<Member Name="Identification" Description="Identifizierung" />
+		<Member Name="InfluenceLevel" Description="Grad des Einflusses" />
+		<Member Name="MeasurePlanning" Description="Maßnahmenplanung" />
+		<Member Name="NegativeStakeholders" Description="Negative Stakeholder" />
+		<Member Name="PositiveStakeholders" Description="Positive Stakeholder" />
+		<Member Name="StakeholderManagement" Description="Stakeholder-Management" />
+		<Member Name="StrategyDescription" Description="Strategiebeschreibung" />
+		<Member Name="SupplierContacts" Description="Lieferantenkontakte" />
+	</Type>
+	<Type Name="StakeholderModel" Description="Stakeholder">
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="StakeholderOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="StakeholderPermission">
+		<Member Name="AccessToStakeholder" Description="Zugang zu Stakeholdern" />
+	</Type>
+	<Type Name="StakeholderStrategyEmbedded" Description="Stakeholder Strategie">
+		<Member Name="CloselyManaged" Description="Eng managen" />
+		<Member Name="Informed" Description="Informiert halten" />
+		<Member Name="Observed" Description="Beobachten" />
+		<Member Name="Satisfied" Description="Zufrieden stellen" />
+	</Type>
+	<Type Name="SupervisedUserEntity" Description="überwachte Benutzer" PluralDescription="Beaufsichtigte Benutzer" Gender="m">
+		<Member Name="Supervisor" Description="Betreuer" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="SupervisedUserOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="SynchronizationEntity" Description="Synchronisierung">
+		<Member Name="MaxDate" Description="Max Datum" />
+		<Member Name="NumChanges" Description="Zahl Änderungen" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="TransactionStart" Description="Transaktionsstart" />
+	</Type>
+	<Type Name="SyncIntegrationEmbedded" Description="Sync-Integration">
+		<Member Name="ProjectName" Description="Projektname" />
+		<Member Name="SynchronizationType" Description="Synchronisierungstyp" />
+		<Member Name="Url" Description="URL" />
+	</Type>
+	<Type Name="SyncWorkPlanModel" Description="Arbeitsplan synchronisieren">
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="MinDate" Description="Min Datum" />
+		<Member Name="Task" Description="Aufgabe" />
+	</Type>
+	<Type Name="TaskActionEmbedded" Description="Aufgabenaktion">
+		<Member Name="Task" Description="Aufgabe" />
+	</Type>
+	<Type Name="TaskAlert">
+		<Member Name="NewTaskAssignedToYou" Description="Neue Aufgabe wird Ihnen zugewiesen" />
+		<Member Name="NewTaskCreated" Description="Neue Aufgabe erstellt" />
+		<Member Name="NewTaskCreatedForYou" Description="Neue Aufgabe für Sie erstellt" />
+		<Member Name="NoLongerAssignedToTask" Description="Nicht mehr der Aufgabe zugeordnet" />
+		<Member Name="TaskAssignedToChanged" Description="Aufgabe zugewiesen geändert" />
+		<Member Name="TaskHasBeenDeleted" Description="Aufgabe wurde gelöscht" />
+		<Member Name="TaskHasBeenDeletedWithAlternative" Description="Aufgabe wurde mit Alternative gelöscht" />
+		<Member Name="TaskHasBeenDiscarded" Description="Aufgabe wurde verworfen" />
+		<Member Name="TaskHasBeenModified" Description="Aufgabe wurde geändert" />
+		<Member Name="TaskHasBeenMoved" Description="Aufgabe wurde verschoben" />
+		<Member Name="TaskHasBeenReactivated" Description="Aufgabe wurde reaktiviert" />
+		<Member Name="TaskPriorityChanged" Description="Aufgabenpriorität geändert" />
+		<Member Name="YourTaskHasBeenDeleted" Description="Ihre Aufgabe wurde gelöscht" />
+		<Member Name="YourTaskHasBeenDeletedWithAlternative" Description="Ihre Aufgabe wurde mit Alternative gelöscht" />
+		<Member Name="YourTaskHasBeenDiscarded" Description="Ihre Aufgabe wurde verworfen" />
+		<Member Name="YourTaskHasBeenModified" Description="Ihre Aufgabe wurde geändert" />
+		<Member Name="YourTaskHasBeenMoved" Description="Ihre Aufgabe wurde verschoben" />
+		<Member Name="YourTaskHasBeenReactivated" Description="Ihre Aufgabe wurde reaktiviert" />
+		<Member Name="YourTaskPriorityChanged" Description="Die Priorität Ihrer Aufgabe hat sich geändert" />
+	</Type>
+	<Type Name="TaskAlertMessage">
+		<Member Name="Target0HasBeenDeleted" Description="[Target:{0}] wurde gelöscht" />
+		<Member Name="Target0HasBeenDeletedWith1AsAlternative" Description="[Target:{0}] wurde mit {1} als Alternative gelöscht" />
+		<Member Name="TargetHasBeenAssignedTo0Was1" Description="[Target] wurde {0} zugewiesen (war {1})" />
+		<Member Name="TargetHasBeenCreated" Description="[Target] wurde erstellt" />
+		<Member Name="TargetHasBeenCreatedForYou" Description="[Target] wurde für Sie erstellt" />
+		<Member Name="TargetHasBeenDiscarded" Description="[Target] wurde verworfen" />
+		<Member Name="TargetHasBeenModified" Description="[Target] wurde geändert" />
+		<Member Name="TargetHasBeenMovedTo0" Description="[Target] wurde nach {0} verschoben" />
+		<Member Name="TargetHasBeenReactivated" Description="[Target] wurde reaktiviert" />
+		<Member Name="ThePriorityOfTargetHasChangedFrom0To1" Description="Die Priorität von [Target] hat sich von {0} in {1} geändert" />
+		<Member Name="ThePriorityOfYourTaskTargetHasChangedFrom0To1" Description="Die Priorität Ihrer Aufgabe [Ziel] hat sich von {0} in {1} geändert" />
+		<Member Name="YouAreNoLongerAssignedToTarget" Description="Sie sind nicht mehr dem [Target] zugewiesen." />
+		<Member Name="YouHaveBeenAssignedToTarget" Description="Sie wurden [Target] zugewiesen" />
+		<Member Name="YourTaskTarget0HasBeenDeleted" Description="Ihre Aufgabe [Target:{0}] wurde gelöscht" />
+		<Member Name="YourTaskTarget0HasBeenDeletedWith1AsAlternative" Description="Ihre Aufgabe [Target:{0}] wurde mit {1} als Alternative gelöscht" />
+		<Member Name="YourTaskTargetHasBeenDiscarded" Description="Ihre Aufgabe [Target] wurde verworfen" />
+		<Member Name="YourTaskTargetHasBeenModified" Description="Ihre Aufgabe [Target] wurde geändert" />
+		<Member Name="YourTaskTargetHasBeenMovedTo0" Description="Ihre Aufgabe [Target] wurde in {0} verschoben" />
+		<Member Name="YourTaskTargetHasBeenReactivated" Description="Ihre Aufgabe [Target] wurde reaktiviert" />
+	</Type>
+	<Type Name="TaskAssignedLogEntity" Description="Aufgabenzuweisungsprotokoll" Gender="n">
+		<Member Name="AssignedTo" Description="Zugewiesen an" />
+		<Member Name="Duration" Description="Dauer" />
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="Task" Description="Aufgabe" />
+	</Type>
+	<Type Name="TaskConfigEmbedded" Description="Aufgabenkonfiguration">
+		<Member Name="CacheReposAndTeams" Description="Cache-Repos und Teams" />
+		<Member Name="MinTaskNumber" Description="Min-Task-Nummer" />
+		<Member Name="TFSAccessToken" Description="TFS access token" />
+		<Member Name="TFSGitUrl" Description="TFS git url" />
+	</Type>
+	<Type Name="TaskEntity" Description="Aufgabe">
+		<Member Name="AlwaysOnTop" Description="Immer an der Spitze" />
+		<Member Name="ArchivedOn" Description="Archiviert auf" />
+		<Member Name="AssignedTo" Description="Zugewiesen an" />
+		<Member Name="AvoidConsecutiveWorkLimit" Description="Konsekutivarbeitsgrenze vermeiden" />
+		<Member Name="Column" Description="Spalte" />
+		<Member Name="CreatedBy" Description="Erstellt von" />
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="DueDate" Description="Fälligkeitsdatum" />
+		<Member Name="DueDateState" Description="Fälligkeitsdatums Status" />
+		<Member Name="Effort" Description="Aufwand" />
+		<Member Name="FromTask" Description="Von der Aufgabe" />
+		<Member Name="FromTaskRelationship" Description="Von der Aufgabenbeziehung" />
+		<Member Name="Labels" Description="Labels" />
+		<Member Name="Order" Description="Reihenfolge" />
+		<Member Name="Priority" Description="Priorität" />
+		<Member Name="Project" Description="Projekt" />
+		<Member Name="Route" Description="Route" />
+		<Member Name="State" Description="Status" />
+		<Member Name="TaskCode" Description="Aufgabencode" />
+		<Member Name="TaskNumber" Description="Aufgabennummer" />
+		<Member Name="Title" Description="Titel" />
+	</Type>
+	<Type Name="TaskMessage">
+		<Member Name="AllTheSelectedEntitiesHaveBeenSucesfullyMigrated" Description="Alle ausgewählten Entitäten wurden erfolgreich migriert" />
+		<Member Name="AncestorsBillableLabels" Description="Vorfahren Billable Label" />
+		<Member Name="AncestorTasks" Description="Vorfahren Aufgaben" />
+		<Member Name="AreYouSureYouWantoToArchiveAllTheTasksIn0" Description="Möchten Sie wirklich alle Aufgaben in {0} archivieren?" />
+		<Member Name="BilledTask" Description="Fakturierte Aufgabe" />
+		<Member Name="Change" Description="Veränderung" />
+		<Member Name="ChangeTheLabelInAzureDevOpsWotkItem" Description="Ändern der Label in Azure DevOps WorkItem" />
+		<Member Name="ChangeTheLabelInTheLocalTask" Description="Ändern der Label in der lokalen Aufgabe" />
+		<Member Name="ChildTasks" Description="Untergeordnete Aufgaben" />
+		<Member Name="Column0ArchivesTasksAsDiscarded" Description="Spalte {0} archiviert Aufgaben als verworfen" />
+		<Member Name="Column0ArchivesTasksAsDone" Description="Spalte {0} archiviert Aufgaben als erledigt" />
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="Create" Description="Erstellen" />
+		<Member Name="CreateTask" Description="Aufgabe erstellen..." />
+		<Member Name="DescendantTasks" Description="Descendant Aufgaben" />
+		<Member Name="DoYouWantToOpenTheTargetProject0" Description="Möchten Sie das Zielprojekt ({0}) öffnen?" />
+		<Member Name="DropHere" Description="Datei hier ablegen" />
+		<Member Name="Include0" Description="{0} einschließen" />
+		<Member Name="InheritedLabelsWithoutType" Description="Vererbte Labels ohne Typ" />
+		<Member Name="InheritedLabelsWithType" Description="Vererbte Label mit Typ" />
+		<Member Name="Migrate" Description="Migrieren..." />
+		<Member Name="OnlyActive" Description="Nur aktive" />
+		<Member Name="OnlyApplicable" Description="Nur anwendbar" />
+		<Member Name="OnlyFrom0" Description="Nur aus {0}" />
+		<Member Name="ParentTask" Description="Übergeordnete Aufgabe" />
+		<Member Name="PleaseSelectALabelForTask0" Description="Bitte wählen Sie das neue Label für Aufgabe {0}:" />
+		<Member Name="PleaseSelectTheProjectForTheNewTask" Description="Bitte wählen Sie das Projekt für die neue Aufgabe aus" />
+		<Member Name="Project0HasNoLabelsWithTypeBillable" Description="Project {0} hat keine Etiketten mit dem Typ Fakturierbar" />
+		<Member Name="ProjectForNewTask" Description="Projekt für neue Aufgabe" />
+		<Member Name="ProjectSplitSuccesfullyExecuted" Description="Projektsplit erfolgreich ausgeführt" />
+		<Member Name="RegenerateBillableWorkLogsForAllTheSelectedWorkLogs" Description="Regenerieren von BillableWorkLogs für alle ausgewählten WorkLogs" />
+		<Member Name="Relationships" Description="Links" />
+		<Member Name="SelectNewBillableLabel" Description="Neues Billable Label auswählen" />
+		<Member Name="TheWorkLogsBelongToDifferentTasks0" Description="Die Arbeitsprotokolle gehören zu verschiedenen Aufgaben: {0}" />
+		<Member Name="ThisRuleWillApplyToNewWorkLogs" Description="Diese Regel gilt für neue WorkLogs" />
+		<Member Name="ThisRuleWillApplyToNewWorkLogsFrom01" Description="Diese Regel gilt für neue WorkLogs von {0} ({1})" />
+		<Member Name="ToStr" Description="Zu String" />
+		<Member Name="Uploading" Description="Hochladen" />
+		<Member Name="ViewAllApplicableRules" Description="Alle anwendbaren Regeln anzeigen" />
+	</Type>
+	<Type Name="TaskMoveOptionsModel" Description="Aufgabenverschiebungsoptionen">
+		<Member Name="Column" Description="Spalte" />
+		<Member Name="Next" Description="Nächste" />
+		<Member Name="Previous" Description="Vorherige" />
+	</Type>
+	<Type Name="TaskMoveProjectOptionsModel" Description="Projektoptionen für aufgabenverschieben">
+		<Member Name="Project" Description="Projekt" />
+	</Type>
+	<Type Name="TaskOperation">
+		<Member Name="ArchiveDiscard" Description="Archiv (verworfen)" />
+		<Member Name="ArchiveDone" Description="Archiv (erledigt)" />
+		<Member Name="ChangeAssignedTo" Description="Änderung zugewiesen an" />
+		<Member Name="ChangePriority" Description="Priorität ändern" />
+		<Member Name="CreateTaskFromColumn" Description="Aufgabe aus Spalte erstellen" />
+		<Member Name="CreateTaskFromTask" Description="Aufgabe aus Aufgabe erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="DeleteWithAlternative" Description="Löschen mit Alternative" />
+		<Member Name="MigrateToExistingProject" Description="Migrieren zu einem vorhandenen Projekt" />
+		<Member Name="MigrateToNewProject" Description="Migrieren zu einem neuen Projekt" />
+		<Member Name="Move" Description="Verschieben" />
+		<Member Name="Reactivate" Description="Reaktivieren" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="SetBillableLabelAndRecalculate" Description="Abrechenbare Bezeichnung festlegen und neu berechnen" />
+	</Type>
+	<Type Name="TaskPriority" Description="Priorität der Aufgabe">
+		<Member Name="High" Description="Hoch" />
+		<Member Name="Highest" Description="Höchsten" />
+		<Member Name="Low" Description="Niedrig" />
+		<Member Name="Lowest" Description="Niedrigsten" />
+		<Member Name="Medium" Description="Mittel" />
+	</Type>
+	<Type Name="TaskRelationshipEntity" Description="Aufgabenbeziehung">
+		<Member Name="FromTask" Description="Von der Aufgabe" />
+		<Member Name="ToTask" Description="Zur Aufgabe" />
+		<Member Name="Type" Description="Typ" />
+	</Type>
+	<Type Name="TaskRelationshipOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="TaskRelationshipType" Description="Aufgabenbeziehungstyp">
+		<Member Name="Child" Description="Untergeordnete" />
+		<Member Name="Next" Description="Nächste" />
+		<Member Name="Parent" Description="Übergeordnete" />
+		<Member Name="Previous" Description="Vorherige" />
+	</Type>
+	<Type Name="TaskState" Description="Aufgabenstatus">
+		<Member Name="Active" Description="Aktiv" />
+		<Member Name="ArchivedDiscarded" Description="Archiviert (verworfen)" />
+		<Member Name="ArchivedDone" Description="Archiviert (erledigt)" />
+	</Type>
+	<Type Name="TaskTransitionEntity" Description="Aufgabenübergang" Gender="m">
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="From" Description="Von" />
+		<Member Name="FromPosition" Description="Von der Position" />
+		<Member Name="NotificationType" Description="Benachrichtigungstyp" />
+		<Member Name="Task" Description="Aufgabe" />
+		<Member Name="To" Description="Zu" />
+		<Member Name="ToPosition" Description="Zur Position" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="TeamMemberEntity" Description="Teammitglied" PluralDescription="Teammitglieder" Gender="f">
+		<Member Name="Team" Description="Team" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="TeamMemberOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="TranslationConfigurationEmbedded" Description="Übersetzungskonfiguration">
+		<Member Name="AzureCognitiveServicesAPIKey" Description="Azure Cognitive Service-API-Key" />
+		<Member Name="AzureCognitiveServicesRegion" Description="Azure Cognitive Service-Region" />
+		<Member Name="DeepLAPIKey" Description="DeepL-API-Schlüssel" />
+	</Type>
+	<Type Name="TypicalDayEmbedded" Description="Typischer Tag">
+		<Member Name="EndLunchTime" Description="Ende der Mittagspause" />
+		<Member Name="EndWorkTime" Description="Ende der Arbeitszeit" />
+		<Member Name="StartLunchTime" Description="Beginnen der Mittagspause" />
+		<Member Name="StartWorkTime" Description="Beginn der Arbeitszeit" />
+	</Type>
+	<Type Name="UserContractEntity" Description="Benutzervertrag" Gender="m">
+		<Member Name="AverageWorkDay" Description="Durchschnittlicher Arbeitstag" />
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="UserContractOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="UserExpandedOperation">
+		<Member Name="DeleteWithAlternative" Description="Löschen mit Alternative" />
+	</Type>
+	<Type Name="UserMixin">
+		<Member Name="BillingName" Description="Name für Abrechnung" />
+		<Member Name="Contract" Description="Vertrag" />
+		<Member Name="DLNName" Description="DLN-Name" />
+		<Member Name="EmailSignatureComment" Description="Kommentar zur E-Mail-Signatur" />
+		<Member Name="FirstName" Description="Vorname" />
+		<Member Name="LastName" Description="Nachname" />
+		<Member Name="LastNameFirstName" Description="Nachname Vorname " />
+		<Member Name="LegacyIds" Description="LegacyIds" />
+		<Member Name="PhoneNumber" Description="Telefonnummer" />
+		<Member Name="Position" Description="Position" />
+		<Member Name="ResourceNumber" Description="Ressourcennummer" />
+		<Member Name="SpecialResource" Description="Spezielle Ressource" />
+		<Member Name="TypicalDay" Description="Typischer Tag" />
+	</Type>
+	<Type Name="UserQueryMixin">
+		<Member Name="SpecialUserQuery" Description="Spezielle Benutzerabfrage" />
+	</Type>
+	<Type Name="UserSkillCertificateEmbedded" Description="Benutzer-Skill-Zertifikat ">
+		<Member Name="CertificateFile" Description="Zertifikatsdatei" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="ExpireDate" Description="Ablaufdatum" />
+		<Member Name="Issuer" Description="Aussteller" />
+		<Member Name="Title" Description="Titel" />
+	</Type>
+	<Type Name="UserSkillEntity" Description="Benutzer Skill" Gender="m">
+		<Member Name="Certificates" Description="Bescheinigungen" />
+		<Member Name="Experiences" Description="Erfahrung" />
+		<Member Name="Level" Description="Level" />
+		<Member Name="SkillSubGroup" Description="Skill-Untergruppe" />
+		<Member Name="Title" Description="Titel" />
+		<Member Name="Trainings" Description="Schulungen" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="UserSkillExperienceEmbedded" Description="Benutzer-Skill-Erfahrung">
+		<Member Name="Company" Description="Firma" />
+		<Member Name="From" Description="Von" />
+		<Member Name="Title" Description="Titel" />
+		<Member Name="To" Description="An" />
+	</Type>
+	<Type Name="UserSkillMessage">
+		<Member Name="MySkills" Description="Meine Fähigkeiten" />
+		<Member Name="Optional" Description="Optional" />
+		<Member Name="SkillMatrix" Description="Skill-Matrix" />
+	</Type>
+	<Type Name="UserSkillOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="UserSkillTrainingEmbedded" Description="Schulung der Benutzerfähigkeiten">
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Duration" Description="Dauer" />
+		<Member Name="Institue" Description="Institut" />
+		<Member Name="Title" Description="Titel" />
+	</Type>
+	<Type Name="UserWorkLoadModel" Description="Arbeitsauslastung der Benutzer">
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />
+		<Member Name="ViewType" Description="Ansichtstyp" />
+	</Type>
+	<Type Name="VacationChange">
+		<Member Name="Deleted" Description="Gelöscht" />
+		<Member Name="Inserted" Description="Eingefügt" />
+		<Member Name="NoChange" Description="Keine Änderung" />
+		<Member Name="Updated" Description="Aktualisierte" />
+	</Type>
+	<Type Name="VideoCategoryEntity" Description="Videokategorie">
+		<Member Name="Name" Description="Name" />
+	</Type>
+	<Type Name="VideoCategoryOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="VideoEntity" Description="Video" Gender="n">
+		<Member Name="Category" Description="Kategorie" />
+		<Member Name="Description" Description="Beschreibung" />
+		<Member Name="Duration" Description="Dauer" />
+		<Member Name="Name" Description="Name" />
+		<Member Name="Order" Description="Reihenfolge" />
+		<Member Name="ShortDescription" Description="Kurzbeschreibung" />
+		<Member Name="Thumbnail" Description="Miniaturansicht" />
+		<Member Name="Video" Description="Video" />
+	</Type>
+	<Type Name="VideoFileType">
+		<Member Name="Videos" Description="Videos" />
+		<Member Name="VideoThumbnails" Description="Video-Miniaturansichten" />
+	</Type>
+	<Type Name="VideoOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="VideoViewLogEntity" Description="Videoansicht-Protokoll" PluralDescription="Videoansicht-Protokolle" Gender="n">
+		<Member Name="Duration" Description="Dauer" />
+		<Member Name="EndDate" Description="Enddatum" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="User" Description="Benutzer" />
+		<Member Name="Video" Description="Video" />
+	</Type>
+	<Type Name="WatchedProtocolPointEntity" Description="Überwachte Protokollpunkt" PluralDescription="Überwachte Protokollpunkte" Gender="m">
+		<Member Name="ProtocolPoint" Description="Protokollpunkt" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="WorkDayModel" Description="Arbeitstag">
+		<Member Name="CompareWithUser" Description="Vergleichen mit Benutzer" />
+		<Member Name="ShowEvents" Description="Ereignisse anzeigen" />
+		<Member Name="ShowGitCommits" Description="Git-Übergaben anzeigen" />
+	</Type>
+	<Type Name="WorkDayRequestModel" Description="Arbeitstagsanforderung">
+		<Member Name="Date" Description="Datum" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="WorkLocationLogEntity" Description="Arbeitsortprotokoll" PluralDescription="Arbeitsortprotokolle" Gender="n">
+		<Member Name="Date" Description="Datum" />
+		<Member Name="InOffice" Description="Im Büro" />
+		<Member Name="LastChange" Description="Letzte Änderung" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="WorkLocationLogMessage">
+		<Member Name="AtHome" Description="Zu Hause" />
+		<Member Name="AtTheOffice" Description="Im Büro" />
+		<Member Name="WhereDidYouWork0" Description="Wo hast du am {0} gearbeitet?" />
+		<Member Name="WhereDoYouWorkToday" Description="Wo arbeitest du heute?" />
+		<Member Name="WhereWillYouBeWorking0" Description="Wo wirst du am {0} arbeiten?" />
+		<Member Name="WorkLocation" Description="Arbeitsort" />
+		<Member Name="WorkLocations" Description="Arbeitsorte" />
+	</Type>
+	<Type Name="WorkLocationLogOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="WorkLogAlert">
+		<Member Name="WorkLogCreatedForYour" Description="Arbeitsprotokoll erstellt für Ihr" />
+		<Member Name="WorkLogDeletedForYour" Description="Arbeitsprotokoll gelöscht für Ihr" />
+		<Member Name="WorkLogModifiedForYour" Description="Arbeitsprotokoll geändert für Ihr" />
+	</Type>
+	<Type Name="WorkLogAlertMessage">
+		<Member Name="Target0HasBeenDeletedForYour" Description="[Target:{0}] wurde für Sie gelöscht" />
+		<Member Name="TargetHasBeenCreatedForYour" Description="[Target] wurde für Sie erstellt" />
+	</Type>
+	<Type Name="WorkLogBillingType">
+		<Member Name="Billable" Description="Fakturierbar" />
+		<Member Name="NotBillable" Description="Nicht fakturierbar" />
+	</Type>
+	<Type Name="WorkLogEntity" Description="Arbeitsprotokoll" PluralDescription="Arbeitsprotokolle" Gender="n">
+		<Member Name="Align15Mins" Description="Ausrichten 15 Minuten" />
+		<Member Name="Billable" Description="Fakturierbar" />
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="CommentOriginal" Description="Original-Kommentar" />
+		<Member Name="CreationDate" Description="Erstellungsdatum" />
+		<Member Name="Date" Description="Datum" />
+		<Member Name="Duration" Description="Dauer" />
+		<Member Name="DurationMinutes" Description="Dauer Minuten" />
+		<Member Name="EndTime" Description="Endzeit" />
+		<Member Name="EventInfo" Description="Ereignis info" />
+		<Member Name="FicticiousFrom" Description="Fiktiv von" />
+		<Member Name="IsFicticious" Description="Ist fiktiv" />
+		<Member Name="LegacyId" Description="Legacy-ID" />
+		<Member Name="StartTime" Description="Startzeit" />
+		<Member Name="Task" Description="Aufgabe" />
+		<Member Name="User" Description="Benutzer" />
+		<Member Name="Warning" Description="Warnung" />
+	</Type>
+	<Type Name="WorkLogMessage">
+		<Member Name="_0AndClone" Description="{0} &amp; Clone (gleiche Aufgabe und Kommentar)" />
+		<Member Name="_0ShouldBeAliginedBy15Mins" Description="{0} sollte um 15 Minuten ausgerichtet sein" />
+		<Member Name="ChangingWorkLogOlderThan0IsNotAllowed" Description="Das Ändern von Arbeitsprotokollen, die älter als {0} sind, ist nicht erlaubt" />
+		<Member Name="ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed" Description="Das Ändern des Arbeitsprotokolls mit generierter Fakturierbaresdokument ist nicht erlaubt" />
+		<Member Name="ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed" Description="Ändern des Arbeitsprotokolls mit generiertem Abgrenzungsdokument ist nicht erlaubt" />
+		<Member Name="CommentIsMandatoryIn0" Description="Kommentar ist obligatorisch in {0}" />
+		<Member Name="Consumed0" Description="Verbraucht {0}hs" />
+		<Member Name="Consumed0From12Remaining" Description="Verbraucht {0}hs/{1}hs ({2}hs verbleibend)" />
+		<Member Name="IsNotBillable" Description="Das Arbeitsprotokoll ist nicht fakturierbar" />
+		<Member Name="IsOverlapping" Description="Ist Überlappung" />
+		<Member Name="MoreThanOneTaskAlreadyAssociatedToThisEvent" Description="Mehr als eine Aufgabe ist bereits mit diesem Ereignis verbunden" />
+		<Member Name="NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick" Description="HINWEIS: Sie können das Arbeitsprotokoll in einem neuen Modal öffnen, indem Sie Strg-Klick drücken." />
+		<Member Name="OrderConsumed0Percent" Description="Auftrag verbraucht {0}" />
+		<Member Name="OrderConsumption" Description="Auftragsverbrauch" />
+		<Member Name="TheOrder0HasNoDefaultTimeCategory" Description="Der Auftrag {0} hat keine standard Zeitkategorie." />
+		<Member Name="TheTask0IsNotBillableCheckLabelsOrProjectBillingRules" Description="Die Aufgabe {0} ist nicht abrechenbar. Überprüfen Sie die Beschriftungen oder die abrechenbaren Projektregeln" />
+		<Member Name="TheWorkLogsBelongToDifferentProjects" Description="Die Arbeitszeiten gehören zu verschiedenen Projekten" />
+		<Member Name="TranslateToGerman" Description="Übersetzen in Deutsch" />
+		<Member Name="WorkedHours" Description="Arbeitszeiten" />
+		<Member Name="WorkedHoursRecursive" Description="Arbeitsstunden rekursiv" />
+		<Member Name="WorkLogsRecursive" Description="Arbeitsprotokolle rekursiv" />
+	</Type>
+	<Type Name="WorkLogOperation">
+		<Member Name="AddToDelimitationDocument" Description="Zum Abgrenzungsdokument hinzufügen" />
+		<Member Name="CloneAsFicticious" Description="Klon als fiktiv" />
+		<Member Name="CloneForDates" Description="Klonen für Daten" />
+		<Member Name="CloneForUsers" Description="Klonen für Benutzer" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="RecalculateBillable" Description="Abrechenbar neu berechnen" />
+		<Member Name="RemoveFromDelimitationDocument" Description="Aus Abgrenzungsdokument entfernen" />
+		<Member Name="Save" Description="Speichern" />
+		<Member Name="SetOrderPosition" Description="Auftragsposition festlegen" />
+		<Member Name="SyncWorkPlans" Description="Arbeitspläne synchronisieren" />
+	</Type>
+	<Type Name="WorklogPermission">
+		<Member Name="ChangeOldWorkLogs" Description="Ändern alter Arbeitsprotokolle" />
+	</Type>
+	<Type Name="WorkLogReminderChangeEntity" Description="Arbeitsprotokollerinnerung Änderung">
+		<Member Name="Comment" Description="Kommentar" />
+		<Member Name="Configuration" Description="Konfiguration" />
+		<Member Name="NewStartDate" Description="Neues Startdatum" />
+		<Member Name="PreviousStartDate" Description="Vorheriges Startdatum" />
+	</Type>
+	<Type Name="WorkLogReminderChangeOperation">
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="WorkLogReminderEmbedded" Description="Konfiguration der Arbeitsprotokollerinnerung">
+		<Member Name="MinimumContractPercantage" Description="Mindestvertragsdauer" />
+	</Type>
+	<Type Name="WorkLogReminderEntity" Description="Konfiguration der Arbeitsprotokollerinnerung" PluralDescription="Konfigurationen für Arbeitsprotokollerinnerungen">
+		<Member Name="CheckDistance" Description="Kontrollstrecke" />
+		<Member Name="MinimumContractPercantage" Description="Mindestvertragsdauer" />
+		<Member Name="ReminderLevel" Description="Erinnerungsstufe" />
+		<Member Name="StartDate" Description="Startdatum" />
+		<Member Name="User" Description="Benutzer" />
+	</Type>
+	<Type Name="WorkLogReminderOperation">
+		<Member Name="CheckWorkLogs" Description="Arbeitsprotokollen Überprüfen" />
+		<Member Name="CreateWorkLogReminderFromUser" Description="Arbeitsprotokoll-Erinnerung aus Benutzer erstellen" />
+		<Member Name="Delete" Description="Löschen" />
+		<Member Name="Save" Description="Speichern" />
+	</Type>
+	<Type Name="WorkLogReminderProcessAlgorithm">
+		<Member Name="CheckWorkLogs" Description="Arbeitsprotokollen Überprüfen" />
+	</Type>
+	<Type Name="WorkLogReminderTask">
+		<Member Name="CheckWorkLogs" Description="Arbeitsprotokollen Überprüfen" />
+	</Type>
+	<Type Name="WorkLogUserOperation">
+		<Member Name="CheckWorkLogs" Description="Arbeitsprotokollen Überprüfen" />
+	</Type>
 </Translations>

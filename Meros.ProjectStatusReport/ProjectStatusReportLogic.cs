@@ -287,7 +287,7 @@ public static class ProjectStatusReportLogic
                         var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
                         var emailModel = new ProjectStatusReportEmailModel(sr, recipients);
                         var template = sr.Project.InDB(sr => sr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate);
-                        var emails = EmailTemplateLogic.CreateEmailMessage(template, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
+                        var emails = EmailTemplateLogic.CreateEmailMessage(template!, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                         emails.ForEach(email => {
                             email.Attachments.AddRange(new EmailAttachmentEmbedded
                             {

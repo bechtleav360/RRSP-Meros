@@ -23,7 +23,7 @@ import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Cust
 import { EntityCombo, EntityLine } from '@framework/Lines'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 
-export function start(options: { routes: RouteObject[] }) {
+export function start() {
   Navigator.addSettings(new EntitySettings(BillingDocumentEntity, t => import('./Templates/BillingDocument'), { isCreable: 'Never' }));
   Navigator.addSettings(new EntitySettings(ResourceLedgerEntity, t => import('./Templates/ResourceLedger'),));
   Navigator.addSettings(new EntitySettings(ResourceLedgerMoveHourModel, t => import('./Templates/ResourceLedgerMoveHour'),));
@@ -35,8 +35,9 @@ export function start(options: { routes: RouteObject[] }) {
   });
 
   Navigator.getSettings(OrderEntity)?.overrideView(rep => {
+    var ctx = rep.ctx;
     if (WordTemplateEntity.tryTypeInfo() != null)
-      rep.insertBeforeLine(o => o.creationDate, ctx => [<EntityCombo ctx={ctx.subCtx(b => b.wordTemplate)} view
+      rep.replaceElement(a => a.props.id == "WordTemplateReplacer", d => [<EntityCombo ctx={ctx.subCtx(b => b.wordTemplate)} view
         findOptions={{
           queryName: WordTemplateEntity,
           filterOptions: [{ token: WordTemplateEntity.token(a => a.query.key), value: BillingDocumentFileEntity.typeName }]

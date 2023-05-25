@@ -117,8 +117,10 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
               color: "#2780e3",
               forgroundValue: internalBilled,
               forgroundTitle: `${OrderMessage.InternalBilledTime.niceToString()} : ${internalBilled} hrs`,
+              forgroundOnClick: () => Options.internalBilledOnClick(ctx),
               backgroundValue: internalConsumed,
               backgroundTitle: `${OrderMessage.InternalConsumedTime.niceToString()} : ${internalConsumed} hrs`,
+              backgroundOnClick: () => Options.internalConsumedOnClick(ctx)
             }
           ]}
         />}
@@ -169,7 +171,22 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
                 onRefresh={() => setRefreshKey(a => a + 1)} />}
               customStyle={{ fontWeight: "bold" }}
             />            
+
+            <SearchValueLine
+              ctx={ctxBasic}
+              deps={[ctx.value.ticks, ctx.frame?.refreshCount]}
+              valueToken={OrderPositionEntity.token(a => a.entity).expression<number>("RemainingTime")}
+              customStyle={{ fontWeight: "bold" }}
+            />
             
+          </div>
+          <div className="col-sm-4">
+            <SearchValueLine
+              ctx={ctxBasic}
+              deps={[ctx.value.ticks, refreshKey]}
+              valueToken={OrderPositionEntity.token(a => a.entity).expression<number>("ConsumedPercentage")}
+              customStyle={{ fontWeight: "bold" }}
+            />
           </div>
           {ctx.value.pricePerHour != null && <div className="col-sm-4">
 
@@ -212,7 +229,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
           }
         </div>
       }
-
+      {!ctx.value.isNew && <div id="WorkLogReplacer" />}
       {!ctx.value.isNew &&
         <div className="mt-4">
           <h3>{ExternalBillableConceptEntity.nicePluralName()}</h3>
@@ -285,6 +302,7 @@ function BillableModal(p: BillableModalProps) {
     </div>
     <div className="modal-body">
       <div>
+        {Options.getWorkLogSearchControl?.(p)}
         <SearchValueLine
           label={ExternalBillableConceptEntity.nicePluralName()}
           ctx={ctx}
@@ -315,4 +333,7 @@ BillableModal.show = (p: BillableModalProps): Promise<undefined> => {
 
 export namespace Options {
   export let showBillablieItemOnClick: (p: ShowBillableItemsProps) => void;
+  export let internalBilledOnClick: (ctx: TypeContext<OrderPositionEntity>) => void;
+  export let internalConsumedOnClick: (ctx: TypeContext<OrderPositionEntity>) => void;
+  export let getWorkLogSearchControl: (p: BillableModalProps) => React.ReactElement;
 }

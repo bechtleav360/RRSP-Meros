@@ -41,20 +41,21 @@ export function ProjectTaskOption(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx = p.ctx;
   var taskMixin = getMixin(ctx.value, ProjectTaskMixin);
 
-  return (<>
-    <div className="col-sm-2">
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateDanger)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateDanger / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateWarning)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateWarning / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.hidePriority)} inlineCheckbox="block" />
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.complexTaskCreate)} inlineCheckbox="block" />
-
+  return (
+    <div className="row">
+      <div className="col-sm-3">
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateDanger)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateDanger / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateWarning)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateWarning / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.hidePriority)} inlineCheckbox="block" />
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.complexTaskCreate)} inlineCheckbox="block" />
+      </div>
+      <div className="col-sm-6 offset-sm-2">
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.trackTaskAssignedLogs)} inlineCheckbox="block" />
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.shareWorkLogsBetweenMembers)} inlineCheckbox="block" />
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dontShowInMyProjectsDropDownMenu)} inlineCheckbox="block" />
+      </div>
     </div>
-    <div className="col-sm-3 offset-sm-2">
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.trackTaskAssignedLogs)} inlineCheckbox="block" />
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.shareWorkLogsBetweenMembers)} inlineCheckbox="block" />
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
-      <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dontShowInMyProjectsDropDownMenu)} inlineCheckbox="block" />
-    </div>
-  </>);
+  );
 }

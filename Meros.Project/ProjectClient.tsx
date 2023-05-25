@@ -32,6 +32,8 @@ import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { EntitySettings } from '@framework/Navigator';
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
+import * as CustomersClient from './Customers/CustomersClient';
+import * as OrdersClient from './Orders/OrdersClient';
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -44,7 +46,7 @@ export function start() {
 
   Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
 
-  Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project')));
+  Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), { modalSize: 'xl' }));
   Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
   Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
   Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
@@ -158,8 +160,10 @@ export function start() {
         value: ProjectState.value("Active"),
       }
     ]
-  })
+  });
 
+  OrdersClient.start();
+  CustomersClient.start();
 }
 
 export function getUserAbbreviation(firstName: string, lastName: string) {

@@ -1,5 +1,4 @@
 import React from 'react'
-import { RouteObject } from 'react-router'
 import { EntitySettings } from '@framework/Navigator'
 import * as Navigator from '@framework/Navigator'
 import * as Operations from '@framework/Operations'
@@ -7,15 +6,12 @@ import { EntityOperationSettings } from '@framework/Operations'
 import * as Finder from '@framework/Finder'
 import { ExternalBillableConceptEntity, OrderBudgetModel, OrderEntity, OrderMessage, OrderOperation, OrderPositionBudgetModel, OrderPositionEntity, OrderPositionOperation, OrderPositionState, OrderState } from './Meros.Project.Orders';
 import { ifError } from '@framework/Globals'
-import { ValidationError, ajaxPost } from '@framework/Services'
+import { ValidationError } from '@framework/Services'
 import { Lite, SearchMessage } from '@framework/Signum.Entities'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project'
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar'
-import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
-import SelectorModal from '@framework/SelectorModal'
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 
-export function start(options: { routes: RouteObject[] }) {
+export function start() {
   Navigator.addSettings(new EntitySettings(OrderEntity, a => import('./Templates/Order')));
   Navigator.addSettings(new EntitySettings(OrderPositionEntity, a => import('./Templates/OrderPosition')));
   Navigator.addSettings(new EntitySettings(ExternalBillableConceptEntity, a => import('./Templates/ExternalBillableConcept')));

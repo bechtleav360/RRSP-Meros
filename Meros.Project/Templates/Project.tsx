@@ -34,8 +34,6 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
 
   const forceUpdate = useForceUpdate();
 
-  const [refreshCount, setRefressCount] = React.useState<number>(0);
-  var rc = p.ctx.frame!.refreshCount + refreshCount;
 
   return (
     <div>
@@ -43,7 +41,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
         <div className="col-sm-6">
           <ValueLine ctx={ctxBasic.subCtx(p => p.name)} />
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-6">
           <ValueLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
         </div>
       </div>

@@ -22,8 +22,8 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
               queryName: MilestoneEntity,
               filterOptions: [
                 { token: MilestoneEntity.token(m => m.project), value: ctx.value.project },
-                { token: MilestoneEntity.token(m => m.entity), operation: 'DistinctTo', value: ctx.value},
-                { token: MilestoneEntity.token(m => m.entity.prerequisiteMilestone), operation: 'DistinctTo', value: ctx.value }
+                ctx.value.isNew ? undefined : { token: MilestoneEntity.token(m => m.entity), operation: 'DistinctTo', value: ctx.value },
+                ctx.value.isNew ? undefined : { token: MilestoneEntity.token(m => m.entity.prerequisiteMilestone), operation: 'DistinctTo', value: ctx.value }
               ]
             }}
           />
