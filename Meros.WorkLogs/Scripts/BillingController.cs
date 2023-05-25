@@ -54,11 +54,9 @@ public class BillingController : ControllerBase
                     ConsumedTime = req.ConsumedTime(),
                     State = req.State,
                     Order = req.Order,
-                    OrderConsumedPercentage = req.Order.Entity.MaxCost, //will be divided
+                    OrderConsumedPercentage = req.Order.Entity.MaxCost == null || req.Order.Entity.MaxCost <= 0 ? null :
+                    (req.Order.Entity.ConsumedCost() / req.Order.Entity.MaxCost),
                 });
-
-                if (opi.OrderConsumedPercentage.HasValue)
-                    opi.OrderConsumedPercentage = req.OrderPosition.InDB(op => op.Order.Entity.ConsumedCost()) / opi.OrderConsumedPercentage;
 
                 return new OrderPositionInfoResponse
                 {
@@ -102,12 +100,10 @@ public class BillingController : ControllerBase
                 ConsumedTime = req.ConsumedTime(),
                 State = req.State,
                 Order = req.Order,
-                OrderConsumedPercentage = req.Order.Entity.MaxCost,
+                OrderConsumedPercentage = req.Order.Entity.MaxCost == null || req.Order.Entity.MaxCost <= 0 ? null :
+                    (req.Order.Entity.ConsumedCost() / req.Order.Entity.MaxCost),
             }
         });
-
-        if (op.Element.OrderConsumedPercentage.HasValue)
-            op.Element.OrderConsumedPercentage = orderPosition.InDB(op => op.Order.Entity.ConsumedCost()) / op.Element.OrderConsumedPercentage.Value;
 
         if(op.Successor == null)
         {

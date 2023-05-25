@@ -498,12 +498,12 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             template: (ectx) => <EntityCombo ctx={ectx.subCtx(p => p.responsible)} data={[...responsibles, allParticipants]}
               mandatory={ectx.value.isAll ? false : ectx.value.print ? true : "warning"} toStringFromData
               onChange={() => {
-                if (is(ectx.value.responsible, allParticipants)) {
+                if (is(ectx.value.responsible, allParticipants)) 
                   ectx.value.responsible = null;
-                  ectx.value.isAll = true;
-                  ectx.value.modified = true;
-                  forceUpdate();
-                }
+
+                ectx.value.isAll = ectx.value.responsible == null;
+                ectx.value.modified = true;
+                forceUpdate();                
               }}
               overrideSelectedLite={() => ectx.value.isAll ? allParticipants : ectx.value.responsible}
             />,

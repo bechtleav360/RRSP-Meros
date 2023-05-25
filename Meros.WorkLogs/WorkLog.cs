@@ -34,10 +34,10 @@ public class WorkLogEntity : Entity
     [TimePrecisionValidator(DateTimePrecision.Minutes)]
     public TimeOnly EndTime { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 500)]
     public string Comment { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 500)]
     public string? CommentOriginal { get; set; }
 
     public OulookEventInfoEmbedded? EventInfo { get; set; }
