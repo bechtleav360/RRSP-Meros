@@ -172,6 +172,7 @@ public static class ProjectLogic
             ProjectMemberGraph.Register();
             ExternalProjectMemberGraph.Register();
             ProjectGraph.Register();
+            AccessTokenLogic.Start(sb);
         }
     }
 

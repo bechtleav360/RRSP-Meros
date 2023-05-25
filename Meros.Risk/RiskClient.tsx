@@ -52,7 +52,7 @@ export function start(options: { routes: RouteObject[] }) {
       var index = columns.findIndex(a => typeof a.property == "function" && getLambdaMembers(a.property).last(a => a.name == "print"));
 
       columns.insertAt(index + 1, {
-        property: p => (p.mixins!["ProtocolRisk"] as ProtocolRiskMixin).risk,
+        property: p => MeetingProtocolEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk),
         template: (ectx) => <ValueLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
         headerHtmlAttributes: { style: { width: "5%" } },
       });

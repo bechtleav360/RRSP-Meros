@@ -1,32 +1,15 @@
 import * as React from 'react'
-import { RouteObject } from 'react-router'
-import { DateTime } from 'luxon'
-import { ajaxPost, ajaxGet, ValidationError, ServiceError } from '@framework/Services';
+import { ajaxPost } from '@framework/Services';
 import * as Navigator from '@framework/Navigator'
 import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import { AlternativeOperationSetting, EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
+import { EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
-import { Lite, Entity, toLite, getToString, SearchMessage, newMListElement, EntityPack, is } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
-import * as QuickLinks from '@framework/QuickLinks';
-import SelectorModal from '@framework/SelectorModal';
-import MessageModal from '@framework/Modals/MessageModal';
-import { newLite, PropertyRoute, symbolNiceName } from '@framework/Reflection';
-import ErrorModal from '@framework/Modals/ErrorModal';
-import { QueryString } from '@framework/QueryString';
-import { classes, ifError } from '@framework/Globals';
-import { ITaskOperation } from '@extensions/Signum.Scheduler/Signum.Scheduler';
-import { andClose, andNew } from '@framework/Operations/EntityOperations';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { FindOptionsAutocompleteConfig } from '@framework/Lines';
-import { EntityLink, FilterOption, FindOptions, SearchControlLoaded } from '@framework/Search';
-import { Color } from '@framework/Basics/Color';
 import * as Widgets from '@framework/Frames/Widgets';
-import { findIconDefinition } from '@fortawesome/fontawesome-svg-core';
-import ValueLineModal from '@framework/ValueLineModal';
 import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPositionEntity, ProjectState } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
