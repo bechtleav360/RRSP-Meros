@@ -46,13 +46,12 @@ export function start(options: { routes: RouteObject[] }) {
 
   Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
     vr.replaceLine(a => a.protocolPoints, et => {
-
       var columns = (et.props as EntityTableProps).columns!;
 
-      var index = columns.findIndex(a => typeof a.property == "function" && getLambdaMembers(a.property).last(a => a.name == "print"));
+      var index = columns.findIndex(a => typeof a.property == "function" && getLambdaMembers(a.property).last().name == "print");
 
       columns.insertAt(index + 1, {
-        property: p => MeetingProtocolEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk),
+        header: ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk),
         template: (ectx) => <ValueLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
         headerHtmlAttributes: { style: { width: "5%" } },
       });
@@ -64,7 +63,7 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
     vr.insertAfterLine(m => m.color, ctx => [<ValueLine ctx={ctx.subCtx(MilestoneRiskMixin).subCtx(m => m.addToRisk)} />]);
   });
-
+  
   Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
     vr.insertAfterLine(pp => pp.print, ctx => [<ValueLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
   });
