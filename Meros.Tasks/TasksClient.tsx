@@ -34,7 +34,7 @@ import { TaskHtmlViewer } from './Templates/TaskHtmlEditor';
 import * as Widgets from '@framework/Frames/Widgets';
 import WorkingNotificationConfigWidget from './Templates/WorkingNotificationConfigWidget';
 import { findIconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { OutlookEvent, green, red, violet, yellow } from '../Meros.Project/ProjectClient'
+import { OutlookEvent, SyncTypeIcon, green, red, violet, yellow } from '../Meros.Project/ProjectClient'
 import { AccessTokenEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { ProgressModal } from './Templates/ProgressModal';
 import * as Project from '../Meros.Project/Templates/Project'
@@ -569,15 +569,6 @@ export function getTaskAutocompleteConfig(fo: FindOptions | null | undefined, mi
       <small className="badge bg-info">{hl.highlight(getToString(row.columns[0] as Lite<ProjectEntity>))}</small>
     </span>,
   })
-}
-
-export function SyncTypeIcon(p: { syncType: string }) {
-  switch (p.syncType) {
-    case 'Confluence': return (<FontAwesomeIcon icon={["fab", 'confluence']} color='#146ce2' title="Confluence" />);
-    case 'JIRA': return (<FontAwesomeIcon icon={["fab", 'jira']} color="#2580f7" title="Jira" />);
-    case 'TFS': return (<FontAwesomeIcon icon='cloud' color="#0071ca" title="Azure DevOps" />);
-    default: return (<FontAwesomeIcon icon='question' />);
-  }
 }
 
 export function getBoardUrl(b: Lite<BoardEntity>) {

@@ -186,6 +186,15 @@ export function getProjectCustomers(proj: Lite<ProjectEntity>) {
   });
 }
 
+export function SyncTypeIcon(p: { syncType: string }) {
+  switch (p.syncType) {
+    case 'Confluence': return (<FontAwesomeIcon icon={["fab", 'confluence']} color='#146ce2' title="Confluence" />);
+    case 'JIRA': return (<FontAwesomeIcon icon={["fab", 'jira']} color="#2580f7" title="Jira" />);
+    case 'TFS': return (<FontAwesomeIcon icon='cloud' color="#0071ca" title="Azure DevOps" />);
+    default: return (<FontAwesomeIcon icon='question' />);
+  }
+}
+
 export module API {
   export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
     return ajaxPost({ url: `/api/notificationConfig` }, target);
