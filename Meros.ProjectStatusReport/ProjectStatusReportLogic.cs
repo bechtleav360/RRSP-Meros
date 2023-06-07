@@ -282,7 +282,7 @@ public static class ProjectStatusReportLogic
                     var model = args.GetArg<StakeholderEmailRecipientsModel>();
 
                     using (AuthLogic.Disable())
-                    using (AuthenticationProviderUtils.OverrideAuthenticationProvider(model.AccessToken))
+                    using (SignumTokenCredentials.OverrideAuthenticationProvider(model.AccessToken))
                     {
                         var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
                         var emailModel = new ProjectStatusReportEmailModel(sr, recipients);

@@ -25,6 +25,7 @@ using Signum.Word;
 using Signum.Excel;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
+using Filter = Signum.DynamicQuery.Filter; 
 
 namespace Meros.Protocol;
 
@@ -45,7 +46,7 @@ public static class ProtocolLogic
     }
 
     static readonly Lazy<TextTemplateParser.BlockNode> ProtocolTemplate = new Lazy<TextTemplateParser.BlockNode>(() => TextTemplateParser.Parse(
-                        Encoding.UTF8.GetString(typeof(ProtocolLogic).Assembly.GetManifestResourceStream("Agile360.ProMT.Protocol.html")!.ReadAllBytes()),
+                        Encoding.UTF8.GetString(typeof(ProtocolLogic).Assembly.GetManifestResourceStream("Meros.Protocol.Protocol.html")!.ReadAllBytes()),
                         QueryLogic.Queries.QueryDescription(typeof(MeetingProtocolEntity)),
                         typeof(MeetingProtocolHtmlModel)));
 
@@ -698,7 +699,7 @@ public static class ProtocolLogic
 
                         var model = args.GetArg<ProtocolEmailRecipientsModel>();
                     using (AuthLogic.Disable())
-                    using (AuthenticationProviderUtils.OverrideAuthenticationProvider(model.AccessToken))
+                    using (SignumTokenCredentials.OverrideAuthenticationProvider(model.AccessToken))
                     {
                         var recipients = model.Participants.Where(p => p.Selected).ToList().Concat(model.Stakeholders.Where(s => s.Selected).ToList()).ToList();
                         var emailModel = new MeetingProtocolEmailModel(pr, recipients);
