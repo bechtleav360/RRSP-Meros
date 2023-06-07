@@ -287,6 +287,13 @@ public enum ProjectMessage
     ThereIsNotAnyProjectStatusReportForThisProject,
     ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer,
     CurrentUserEmailIsEmpty,
+
+    ProjectSplitSuccesfullyExecuted,
+    [Description("All the selected entities habe been sucessfully migrated")]
+    AllTheSelectedEntitiesHaveBeenSucesfullyMigrated,
+    [Description("Do you want to open the target project ({0})?")]
+    DoYouWantToOpenTheTargetProject0,
+
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

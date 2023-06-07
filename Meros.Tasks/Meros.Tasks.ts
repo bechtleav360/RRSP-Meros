@@ -432,9 +432,6 @@ export module TaskMessage {
   export const AncestorTasks = new MessageKey("TaskMessage", "AncestorTasks");
   export const BilledTask = new MessageKey("TaskMessage", "BilledTask");
   export const Include0 = new MessageKey("TaskMessage", "Include0");
-  export const ProjectSplitSuccesfullyExecuted = new MessageKey("TaskMessage", "ProjectSplitSuccesfullyExecuted");
-  export const AllTheSelectedEntitiesHaveBeenSucesfullyMigrated = new MessageKey("TaskMessage", "AllTheSelectedEntitiesHaveBeenSucesfullyMigrated");
-  export const DoYouWantToOpenTheTargetProject0 = new MessageKey("TaskMessage", "DoYouWantToOpenTheTargetProject0");
   export const Migrate = new MessageKey("TaskMessage", "Migrate");
   export const AreYouSureYouWantoToArchiveAllTheTasksIn0 = new MessageKey("TaskMessage", "AreYouSureYouWantoToArchiveAllTheTasksIn0");
   export const OnlyApplicable = new MessageKey("TaskMessage", "OnlyApplicable");

@@ -327,11 +327,6 @@ public enum TaskMessage
     BilledTask,
     [Description("Include {0}")]
     Include0,
-    ProjectSplitSuccesfullyExecuted,
-    [Description("All the selected entities habe been sucessfully migrated")]
-    AllTheSelectedEntitiesHaveBeenSucesfullyMigrated,
-    [Description("Do you want to open the target project ({0})?")]
-    DoYouWantToOpenTheTargetProject0,
     [Description("Migrate")]
     Migrate,
     [Description("Are you sure you want to archive all the tasks in {0}?")]

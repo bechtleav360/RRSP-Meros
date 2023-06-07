@@ -192,6 +192,9 @@ export module ProjectMessage {
   export const ThereIsNotAnyProjectStatusReportForThisProject = new MessageKey("ProjectMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
   export const ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer = new MessageKey("ProjectMessage", "ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer");
   export const CurrentUserEmailIsEmpty = new MessageKey("ProjectMessage", "CurrentUserEmailIsEmpty");
+  export const ProjectSplitSuccesfullyExecuted = new MessageKey("ProjectMessage", "ProjectSplitSuccesfullyExecuted");
+  export const AllTheSelectedEntitiesHaveBeenSucesfullyMigrated = new MessageKey("ProjectMessage", "AllTheSelectedEntitiesHaveBeenSucesfullyMigrated");
+  export const DoYouWantToOpenTheTargetProject0 = new MessageKey("ProjectMessage", "DoYouWantToOpenTheTargetProject0");
 }
 
 export module ProjectOperation {
