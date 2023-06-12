@@ -378,8 +378,8 @@ export function start(options: { routes: RouteObject[] }) {
         orderPosition = op;
       }
       return oc.defaultClick(orderPosition).then(() => {
-        if (oc instanceof Operations.ContextualOperationContext<WorkLogEntity>)
-          (oc as Operations.ContextualOperationContext<WorkLogEntity>).context.markRows({})
+        if (oc instanceof Operations.ContextualOperationContext)
+          oc.context.markRows({})
       });
     }
   }));
