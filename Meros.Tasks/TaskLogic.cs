@@ -394,6 +394,9 @@ public static class TaskLogic
 
             TaskRelationshipGraph.Register();
             TaskGraph.Register();
+
+            if (sb.WebServerBuilder != null)
+                ProjectServer.Start(sb.WebServerBuilder.WebApplication);
         }
     }
 
