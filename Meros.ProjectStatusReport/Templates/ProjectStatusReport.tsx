@@ -109,7 +109,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
-              {Options.RiskLink(ctx)}
+              {Options.RiskLink?.(ctx)}
             </span>}
             columns={EntityTable.typedColumns<RiskOrIssueEmbedded>([
               {
@@ -134,7 +134,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.recentMilestones)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.recentMilestones)}
-              {Options.MilestoneLink(ctx) }              
+              {Options.MilestoneLink?.(ctx) }              
             </span>}
 
             columns={EntityTable.typedColumns<MilestoneEmbedded>([
@@ -179,7 +179,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <EntityTable ctx={ctx.subCtx(p => p.nextImportantActivities)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
-              {Options.NextActivitiesLink(ctx)}
+              {Options.NextActivitiesLink?.(ctx)}
             </span>}
             columns={EntityTable.typedColumns<NextActivityEmbedded>([
               {
@@ -200,7 +200,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
       <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
         label={<span>
           {ProjectStatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
-          {Options.PendingDecsisionLink(ctx)}
+          {Options.PendingDecsisionLink?.(ctx)}
         </span>}
         columns={EntityTable.typedColumns<PendingDecisionEmbedded>([
           {
