@@ -210,7 +210,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           },
           {
             property: p => p.responsible,
-            template: (ectx, row) => <EntityCombo ctx={ectx.subCtx(p => p.responsible)} data={responsibles} toStringFromData />,
+            template: (ectx, row) => <EntityCombo ctx={ectx.subCtx(p => p.responsible)} data={responsibles ?? []} toStringFromData />,
             headerHtmlAttributes: { style: { width: "20%" } },
           },
           {
