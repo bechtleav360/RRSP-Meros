@@ -8,6 +8,7 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Orders from '../../Meros.Project/Orders/Meros.Project.Orders'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as UserQueries from '../../../Framework/Extensions/Signum.UserQueries/Signum.UserQueries'
 import * as WorkLogs from '../Meros.WorkLogs'
 
@@ -138,6 +139,12 @@ export type DelimitationLineState =
 
 export module DelimitationMessage {
   export const RealTimeSumHours = new MessageKey("DelimitationMessage", "RealTimeSumHours");
+}
+
+export const OrderDocumentMixin = new Type<OrderDocumentMixin>("OrderDocumentMixin");
+export interface OrderDocumentMixin extends Entities.MixinEntity {
+  Type: "OrderDocumentMixin";
+  wordTemplate: Entities.Lite<Word.WordTemplateEntity> | null;
 }
 
 export const OrderTemplateMixin = new Type<OrderTemplateMixin>("OrderTemplateMixin");

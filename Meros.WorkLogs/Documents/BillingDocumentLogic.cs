@@ -50,6 +50,7 @@ public static class BillingDocumentLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(WordTemplateEntity), typeof(OrderTemplateMixin));
+            MixinDeclarations.AssertDeclared(typeof(OrderEntity), typeof(OrderDocumentMixin));
 
             sb.Include<BillingDocumentEntity>()
                 .WithExpressionTo(bd => bd.BillableWorkLogs())
@@ -250,7 +251,7 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
 
                 foreach (var bdf in bd.GeneratedFiles)
                 {
-                    var file = order.WordTemplate!.CreateReportFileContent(bdf);
+                    var file = order.Mixin<OrderDocumentMixin>().WordTemplate!.CreateReportFileContent(bdf);
                     bdf.File = new FilePathEmbedded(BillingDocumentFileType.BillingDocument, file.FileName, file.Bytes);
                 }
 

@@ -6,7 +6,6 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Customers from '../Customers/Meros.Project.Customers'
 import * as Project from '../Meros.Project'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
@@ -55,7 +54,6 @@ export interface OrderEntity extends Entities.Entity {
   orderDesignation: string | null;
   signatureEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
   overrideAccountingEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
-  wordTemplate: Entities.Lite<Word.WordTemplateEntity> | null;
   customer: Entities.Lite<Customers.CustomerEntity>;
   timeCategories: Entities.MList<OrderTimeCategoryEntity>;
   avoidBookingOverLimit: boolean;

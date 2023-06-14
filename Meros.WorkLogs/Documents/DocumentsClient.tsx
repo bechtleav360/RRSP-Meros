@@ -9,6 +9,7 @@ import * as Finder from '@framework/Finder'
 import * as QuickLinks from '@framework/QuickLinks';
 import {
   BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentMessage, BillingDocumentOperation, BillingDocumentState, DelimitationDocumentEntity, DelimitationDocumentOperation, DelimitationLineEntity,
+  OrderDocumentMixin,
   OrderTemplateMixin,
   ResourceLedgerEntity, ResourceLedgerMoveHourModel, ResourceLedgerOperation
 } from './Meros.WorkLogs.Documents';
@@ -37,7 +38,7 @@ export function start() {
   Navigator.getSettings(OrderEntity)?.overrideView(rep => {
     var ctx = rep.ctx;
     if (WordTemplateEntity.tryTypeInfo() != null)
-      rep.replaceElement(a => a.props.id == "WordTemplateReplacer", d => [<EntityCombo ctx={ctx.subCtx(b => b.wordTemplate)} view
+      rep.replaceElement(a => a.props.id == "WordTemplateReplacer", d => [<EntityCombo ctx={ctx.subCtx(OrderDocumentMixin).subCtx(b => b.wordTemplate)} view
         findOptions={{
           queryName: WordTemplateEntity,
           filterOptions: [{ token: WordTemplateEntity.token(a => a.query.key), value: BillingDocumentFileEntity.typeName }]

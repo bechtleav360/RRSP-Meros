@@ -29,8 +29,6 @@ public class OrderEntity : Entity
 
     public Lite<UserEntity>? OverrideAccountingEmailReceiver { get; set; }
 
-    public Lite<WordTemplateEntity>? WordTemplate { get; set; }
-
     public Lite<CustomerEntity> Customer { get; set; }
 
     [Ignore, QueryableProperty] //virtual Mlist
@@ -66,11 +64,11 @@ public class OrderEntity : Entity
     }
 
     static StateValidator<OrderEntity, OrderState> validator = new StateValidator<OrderEntity, OrderState>(
-m => m.State, m => m.WordTemplate, m => m.NavisionOrderNumber, m => m.SignatureEmailReceiver)
+m => m.State, m => m.NavisionOrderNumber, m => m.SignatureEmailReceiver)
         {
-{OrderState.Draft,      null,              null,                    null        },
-{OrderState.Active,     true,              true,                    true        },
-{OrderState.Closed,     null,              null,                    null        },
+{OrderState.Draft,      null,                    null        },
+{OrderState.Active,     true,                    true        },
+{OrderState.Closed,     null,                    null        },
         };
 }
 

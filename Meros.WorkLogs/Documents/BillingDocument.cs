@@ -168,3 +168,25 @@ public class OrderTemplateMixin : MixinEntity
         return base.PropertyValidation(pi);
     }
 }
+
+
+public class OrderDocumentMixin : MixinEntity
+{
+    OrderDocumentMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<WordTemplateEntity>? WordTemplate { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(WordTemplate) && this.MainEntity is OrderEntity &&
+            ((OrderEntity)this.MainEntity).State == OrderState.Active)
+        {
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+        }
+
+        return base.PropertyValidation(pi);
+    }
+}

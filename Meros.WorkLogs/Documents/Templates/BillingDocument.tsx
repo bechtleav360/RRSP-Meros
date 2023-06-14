@@ -7,7 +7,7 @@ import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as Finder from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
 import { is, toLite } from '@framework/Signum.Entities';
-import { BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentState, ResourceLedgerEntity } from '../Meros.WorkLogs.Documents';
+import { BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentState, OrderDocumentMixin, ResourceLedgerEntity } from '../Meros.WorkLogs.Documents';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
 import { OrderEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
@@ -36,7 +36,7 @@ export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEnt
         <div className="col-sm-6">
           <SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.customer)} />
           <EntityLine ctx={ctx.subCtx(w => w.order)} readOnly />
-          {WordTemplateEntity.tryTypeInfo() != null && < SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.entity.wordTemplate)} />}
+          {WordTemplateEntity.tryTypeInfo() != null && < SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.entity).mixin(OrderDocumentMixin).append(o => o.wordTemplate)} />}
           <SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.entity.signatureEmailReceiver)} />
           <ValueLine ctx={ctx.subCtx(w => w.startTime)} readOnly={true}/>
           <ValueLine ctx={ctx.subCtx(w => w.endTime)} readOnly={true}/>
