@@ -755,9 +755,9 @@ export function start(options: { routes: RouteObject[] }) {
 
   TasksClient.taskCardElements.insertAt(3,
     ti =>
-      ti.workHours > 0 &&
+      ti.workLogs > 0 &&
       <li title={WorkLogEntity.nicePluralName()} >
-        <FontAwesomeIcon icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workHours)}</span>
+        <FontAwesomeIcon icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workLogs)}</span>
       </li >);
 
   DocumentsClient.start();
@@ -766,7 +766,7 @@ export function start(options: { routes: RouteObject[] }) {
 declare module '../Meros.Tasks/TasksClient' {
 
   interface TaskInfo {
-    workHours: number;
+    workLogs: number;
   }
 }
 
