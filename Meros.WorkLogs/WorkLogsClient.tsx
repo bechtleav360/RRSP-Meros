@@ -166,13 +166,12 @@ export function start(options: { routes: RouteObject[] }) {
           </>
         ]);
       }
-        rep.insertAfterLine(u => u.dueDate, ctx => [<SearchValueLine ctx={ctx} create
-          findOptions={{ queryName: WorkLogEntity, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
-          valueToken={WorkLogEntity.token(a => a.duration).sum()}
-          label={() => WorkLogEntity.nicePluralName()}
-        />
-        ]);
-
+      rep.insertAfterLine(u => u.dueDate, ctx => [<SearchValueLine ctx={ctx} create
+        findOptions={{ queryName: WorkLogEntity, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
+        valueToken={WorkLogEntity.token(a => a.duration).sum()}
+        label={() => WorkLogEntity.nicePluralName()}
+      />
+      ]);
     }
   });
 
