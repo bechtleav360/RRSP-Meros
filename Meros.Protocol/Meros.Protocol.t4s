@@ -3,4 +3,3 @@ import { FilterOption } from '@framework/Search';
 export interface ProtocolPointFilterModel{
    extraFilterOptions: FilterOption[];
 }
-

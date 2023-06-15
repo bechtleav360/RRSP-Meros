@@ -80,11 +80,19 @@ public class ProtocolController : ControllerBase
                     Email = e.Element.Member is ProjectMemberEntity ? ((ProjectMemberEntity)e.Element.Member).User.Entity.Email! :
                         ((ExternalProjectMemberEntity)e.Element.Member).Email!,
                     Selected = true,
+                    Source = protocol.ToLite()
                 }).ToMList();
 
             model.Stakeholders = ProjectLogic.EmailRecepients(protocol.Project)
-                .Where(e => !(e is Lite<ProjectMemberEntity> || e is Lite<ExternalProjectMemberEntity>)).ToMList();
-            
+                .Where(e => !(e is Lite<ProjectMemberEntity> || e is Lite<ExternalProjectMemberEntity>))
+                .Select(e => new ProjectEmailRecipientEmbedded
+                {
+                    Name = e.Name,
+                    Email = e.Email,
+                    Selected = false,
+                    Source = protocol.ToLite()
+                }).ToMList();
+
             return model;
         }
     }
