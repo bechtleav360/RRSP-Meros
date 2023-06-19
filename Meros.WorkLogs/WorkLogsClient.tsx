@@ -36,6 +36,7 @@ import { OrderEntity, OrderPositionEntity, OrderPositionState, OrderPositionType
 import { findProjectOrderPosition } from '../Meros.Project/Orders/OrdersClient';
 import { BillingDocumentEntity } from './Documents/Meros.WorkLogs.Documents';
 import * as DocumentsClient from './Documents/DocumentsClient';
+import * as ScriptsClient from './Scripts/ScriptsClient';
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers';
 import * as OrderPosition from '../Meros.Project/Orders/Templates/OrderPosition';
 
@@ -760,6 +761,7 @@ export function start(options: { routes: RouteObject[] }) {
       </li >);
 
   DocumentsClient.start();
+  ScriptsClient.start();
 }
 
 declare module '../Meros.Tasks/TasksClient' {

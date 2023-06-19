@@ -13,7 +13,7 @@ import { OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Or
 import SelectorModal from '@framework/SelectorModal'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 
-export function start(options: { routes: RouteObject[] }) {
+export function start() {
 
   Navigator.addSettings(new EntitySettings(BillableUserGroupEntity, b => import('./Templates/BillableUserGroup')));
 
