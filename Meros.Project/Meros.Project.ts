@@ -9,7 +9,8 @@ import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
-﻿export interface IDynamicTaskScript {}
+export interface IDynamicTaskScript {
+}
 
 export const AccessTokenEntity = new Type<AccessTokenEntity>("AccessToken");
 export interface AccessTokenEntity extends Entities.Entity {

@@ -3,7 +3,7 @@ import { Calendar, luxonLocalizer, Views, Event, View } from 'react-big-calendar
 import { DateTime, Settings } from 'luxon'
 import "react-big-calendar/lib/css/react-big-calendar.css"
 import { useAPI } from '@framework/Hooks'
-import { getAccessToken } from '@extensions/Signum.Authorization.ActiveDirectory/AzureAD/AzureAD'
+import { getAccessToken } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { IModalProps, openModal } from '@framework/Modals'
 import { Modal } from 'react-bootstrap'
 import { BsSize } from '@framework/Components'

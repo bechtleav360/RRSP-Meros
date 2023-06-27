@@ -2,6 +2,7 @@ using Meros.Project;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
 using Signum.Authorization.ActiveDirectory;
+using Signum.Authorization.ActiveDirectory.Azure;
 
 namespace Meros.Tasks;
 

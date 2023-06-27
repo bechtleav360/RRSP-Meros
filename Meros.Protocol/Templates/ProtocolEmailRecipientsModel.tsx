@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, ValueLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { API } from '../ProtocolClient';
-import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/AzureAD/AzureAD';
+import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { ProtocolEmailRecipientsModel, ProtocolMessage } from '../Meros.Protocol';
 import { ProjectMessage } from '../../Meros.Project/Meros.Project';
 

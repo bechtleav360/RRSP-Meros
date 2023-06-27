@@ -21,7 +21,7 @@ import { Followers } from './ProtocolPoint';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { getDefaultKeyBinding } from 'draft-js';
-import { getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/AzureAD/AzureAD';
+import { getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { DecryptCtx, LockedContent } from '../Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';

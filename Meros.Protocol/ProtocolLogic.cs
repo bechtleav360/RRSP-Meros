@@ -25,7 +25,8 @@ using Signum.Word;
 using Signum.Excel;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
-using Filter = Signum.DynamicQuery.Filter; 
+using Filter = Signum.DynamicQuery.Filter;
+using Signum.Authorization.ActiveDirectory.Azure;
 
 namespace Meros.Protocol;
 

@@ -3,6 +3,7 @@ using Meros.Project.Customers;
 using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Authorization.ActiveDirectory;
+using Signum.Authorization.ActiveDirectory.Azure;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;

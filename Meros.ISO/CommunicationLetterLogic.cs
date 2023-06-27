@@ -8,6 +8,7 @@ using Signum.Templating;
 using Signum.Utilities.Reflection;
 using System.Globalization;
 using Meros.Project;
+using Signum.Authorization.ActiveDirectory.Azure;
 
 namespace Meros.ISO;
 
