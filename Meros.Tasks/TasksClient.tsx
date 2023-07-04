@@ -225,17 +225,10 @@ export function start(options: { routes: RouteObject[] }) {
     isVisible: ctx => false,
   }));
 
-
-  Operations.overrideEntitySettings(ITaskOperation.ExecuteAsync, {
-    isVisible: ctx => !ProjectEntity.isInstance(ctx.entity),
-    contextual: { isVisible: coc => !ProjectEntity.isLite(coc.context.lites[0]) }
-  });
-
   Operations.overrideEntitySettings(ITaskOperation.ExecuteSync, {
     isVisible: ctx => !ProjectEntity.isInstance(ctx.entity),
     contextual: { isVisible: coc => !ProjectEntity.isLite(coc.context.lites[0]) }
   });
-
 
   var groupDeleteLabel: Operations.EntityOperationGroup = { text: () => symbolNiceName(LabelOperation.Delete), key: "Delete", color: "danger" };
 
