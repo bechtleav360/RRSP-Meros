@@ -181,8 +181,8 @@ public class OrderDocumentMixin : MixinEntity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(WordTemplate) && this.MainEntity is OrderEntity &&
-            ((OrderEntity)this.MainEntity).State == OrderState.Active)
+        if (pi.Name == nameof(WordTemplate) && WordTemplate == null &&
+            (this.MainEntity as OrderEntity)?.State == OrderState.Active)
         {
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
         }
