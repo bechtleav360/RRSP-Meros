@@ -5,7 +5,7 @@ import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator';
 import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
-import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolPointSubjectEntity, ProtocolTypeEntity } from '../Meros.Protocol';
+import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolTypeEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
 import { HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
 import { DecryptCtx, LockedContent } from '../Cryptography';
@@ -19,11 +19,6 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
 
   var projectIsEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols), [ctx.value.project]);
-
-  var subjects = Finder.useFetchLites({
-    queryName: ProtocolPointSubjectEntity,
-    filterOptions: [{ token: ProtocolPointSubjectEntity.token(e => e.project), value: p.ctx.value.project }],
-  });
 
   const forceUpdate = useForceUpdate();
 
@@ -117,11 +112,8 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
       />}
 
       <div className="row mb-4">
-        <div className="col-sm-6">
+        <div className="col-sm-12">
           <EntityCombo ctx={ctx4.subCtx(w => w.type)} onChange={() => forceUpdate()} />
-        </div>
-        <div className="col-sm-6">
-          {subjects && subjects.length > 0 && <EntityCombo ctx={ctx4.subCtx(w => w.subject)} data={subjects} />}
         </div>
       </div>
 

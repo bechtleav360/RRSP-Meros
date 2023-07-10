@@ -3,7 +3,7 @@ import { TypeContext, EntityStrip, ValueLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage, ProtocolAccess } from '../../Meros.Project/Meros.Project';
 import { getMixin, toLite } from '@framework/Signum.Entities';
-import { MeetingProtocolEntity, MeetingProtocolOperation, ProjectProtocolMixin, ProtocolPointEntity, ProtocolPointSubjectEntity } from '../Meros.Protocol';
+import { MeetingProtocolEntity, MeetingProtocolOperation, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
 import { getEncryptedSecret } from '../Cryptography';
 import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext } from '@framework/Operations';
@@ -20,10 +20,6 @@ export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, pr
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create={p.protocolAccess == "Write"}
       findOptions={{ queryName: ProtocolPointEntity, filterOptions: [{ token: ProtocolPointEntity.token(a => a.project), value: ctx.value }] }}
-      onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
-    />
-    <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create={p.protocolAccess == "Write"}
-      findOptions={{ queryName: ProtocolPointSubjectEntity, filterOptions: [{ token: ProtocolPointSubjectEntity.token(a => a.project), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
   </>);

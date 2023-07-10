@@ -274,7 +274,6 @@ export interface ProtocolPointEntity extends Entities.Entity {
   subIndex: number;
   description: string;
   type: ProtocolPointTypeEntity;
-  subject: Entities.Lite<ProtocolPointSubjectEntity> | null;
   deadline: string /*DateOnly*/ | null;
   doneOn: string /*DateOnly*/ | null;
   priority: number | null;
@@ -312,19 +311,6 @@ export type ProtocolPointState =
   "InProgress" |
   "Done" |
   "OnHold";
-
-export const ProtocolPointSubjectEntity = new Type<ProtocolPointSubjectEntity>("ProtocolPointSubject");
-export interface ProtocolPointSubjectEntity extends Entities.Entity {
-  Type: "ProtocolPointSubject";
-  name: string;
-  abbreviation: string;
-  project: Entities.Lite<Project.ProjectEntity>;
-}
-
-export module ProtocolPointSubjectOperation {
-  export const Save : Operations.ExecuteSymbol<ProtocolPointSubjectEntity> = registerSymbol("Operation", "ProtocolPointSubjectOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProtocolPointSubjectEntity> = registerSymbol("Operation", "ProtocolPointSubjectOperation.Delete");
-}
 
 export const ProtocolPointTypeEntity = new Type<ProtocolPointTypeEntity>("ProtocolPointType");
 export interface ProtocolPointTypeEntity extends Entities.Entity {

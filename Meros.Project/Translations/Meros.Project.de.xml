@@ -1735,7 +1735,6 @@
 		<Member Name="Risk" Description="Risiko" />
 		<Member Name="State" Description="Status" />
 		<Member Name="SubIndex" Description="Teilindex" />
-		<Member Name="Subject" Description="Betreff" />
 		<Member Name="Type" Description="Typ" />
 	</Type>
 	<Type Name="ProtocolPointFilterModel" Description="Protokollpunktfilter">
@@ -1757,15 +1756,6 @@
 		<Member Name="InProgress" Description="In Bearbeitung" />
 		<Member Name="OnHold" Description="Zurückgestellt" />
 		<Member Name="Open" Description="Offen" />
-	</Type>
-	<Type Name="ProtocolPointSubjectEntity" Description="Protokollpunkt-Betreff" Gender="m">
-		<Member Name="Abbreviation" Description="Abkürzung" />
-		<Member Name="Name" Description="Name" />
-		<Member Name="Project" Description="Projekt" />
-	</Type>
-	<Type Name="ProtocolPointSubjectOperation">
-		<Member Name="Delete" Description="Löschen" />
-		<Member Name="Save" Description="Speichern" />
 	</Type>
 	<Type Name="ProtocolPointTypeEntity" Description="Protokollpunkttyp" PluralDescription="Protokollpunkttypen">
 		<Member Name="Abbreviation" Description="Abkürzung" />

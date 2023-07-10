@@ -7,7 +7,7 @@ import * as Navigator from '@framework/Navigator';
 import * as Finder from '@framework/Finder';
 import * as Operations from '@framework/Operations';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointSubjectEntity, ProtocolPointTypeEntity, ProtocolExcelImportModel, MeetingProtocolOperation, ProjectProtocolMixin } from '../Meros.Protocol';
+import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity, ProtocolExcelImportModel, MeetingProtocolOperation, ProjectProtocolMixin } from '../Meros.Protocol';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { EntityTableColumn, EntityTableController } from '@framework/Lines/EntityTable';
 import { getProtocolPointDefaultFilters, HTMLEditorHelp, API } from '../ProtocolClient';
@@ -62,11 +62,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   if (implicitExternalProjectMembers && implicitExternalProjectMembers.length > 0)
     responsibles.push(...implicitExternalProjectMembers);
   var decision = Finder.useFetchAllLite(ProtocolPointDecisionEntity);
-
-  var subjects = Finder.useFetchLites({
-    queryName: ProtocolPointSubjectEntity,
-    filterOptions: [{ token: ProtocolPointSubjectEntity.token(e => e.project), value: p.ctx.value.project }],
-  });
 
   var projectSetting = Finder.useInDBMany(ctx.value.project, {
     pushConfluence: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.pushConfluence),
@@ -141,7 +136,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
         responsible: pp.responsible,
         description: pp.description,
         type: pp.type,
-        subject: pp.subject,
         deadline: pp.deadline,
         doneOn: pp.doneOn,
         state: pp.state,
@@ -583,12 +577,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             property: p => p.type,
             template: (ectx, row) => <EntityCombo ctx={ectx.subCtx(p => p.type)} data={types?.map(t => toLite(t)) ?? []} onChange={() => row.forceUpdate()} />,
             headerHtmlAttributes: { style: { width: "5%" } },
-          },
-          subjects != null && subjects.length > 0 &&
-          {
-            property: p => p.subject,
-            template: (ectx) => <EntityCombo ctx={ectx.subCtx(p => p.subject)} data={subjects!.orderBy(a => getToString(a))} />,
-            headerHtmlAttributes: { style: { width: "8%" } },
           },
           {
             header: "Prio",

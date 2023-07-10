@@ -193,7 +193,6 @@ public static class ProtocolLogic
                       e.Description,
                       e.Responsible,
                       e.Type,
-                      e.Subject,
                       e.Project,
                       e.MeetingProtocol,
                       e.Deadline,
@@ -222,20 +221,6 @@ public static class ProtocolLogic
                       e.Name,
                       e.IsDefault,
                       e.RequiresDate,
-                  });
-
-            sb.Include<ProtocolPointSubjectEntity>()
-                  .WithUniqueIndex(a => new { a.Abbreviation, a.Project })
-                  .WithUniqueIndex(a => new { a.Name, a.Project })
-                  .WithSave(ProtocolPointSubjectOperation.Save)
-                  .WithDelete(ProtocolPointSubjectOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Abbreviation,
-                      e.Name,
-                      e.Project,
                   });
 
             sb.Include<ProtocolPointDecisionEntity>()
@@ -299,7 +284,6 @@ public static class ProtocolLogic
                     Responsible = pp.Responsible,
                     State = pp.State,
                     Type = pp.Type,
-                    Subject = pp.Subject,
                 },
             }.Register();
 
@@ -516,7 +500,6 @@ public static class ProtocolLogic
                         SubIndex = pp.SubIndex,
                         Description = pp.Description,
                         Type = pp.Type,
-                        Subject = pp.Subject,
                         Deadline = pp.Deadline,
                         Priority = pp.Priority,
                         State = pp.State,
@@ -1181,7 +1164,6 @@ public class MeetingProtocolWordModel : WordModel<MeetingProtocolEntity>
     public MeetingProtocolWordModel(MeetingProtocolEntity e) : base(e)
     {
         this.ProtocolPointTypesLegend = Database.Query<ProtocolPointTypeEntity>().OrderBy(a => a.Abbreviation).Select(a => $"{a.Abbreviation} = {a.Name}").ToList();
-        this.ProtocolSubjectsLegend = Database.Query<ProtocolPointSubjectEntity>().Where(a => a.Project.Is(e.Project)).OrderBy(a => a.Abbreviation).Select(a => a.Name).ToList();
     }
 
 

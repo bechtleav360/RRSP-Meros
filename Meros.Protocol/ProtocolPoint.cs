@@ -46,8 +46,6 @@ public class ProtocolPointEntity : Entity, ICanBeOrdered
 
     public ProtocolPointTypeEntity Type { get; set; }
 
-    public Lite<ProtocolPointSubjectEntity>? Subject { get; set; }
-
     public DateOnly? Deadline { get; set; }
 
     public DateOnly? DoneOn { get; set; }
@@ -164,30 +162,6 @@ public static class ProtocolPointTypeOperation
     public static readonly ExecuteSymbol<ProtocolPointTypeEntity> Save;
     public static readonly DeleteSymbol<ProtocolPointTypeEntity> Delete;
 }
-
-[EntityKind(EntityKind.String, EntityData.Master)]
-public class ProtocolPointSubjectEntity : Entity
-{
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
-    [StringLengthValidator(Max = 4)]
-    public string Abbreviation { get; set; }
-    
-    public Lite<ProjectEntity> Project { get; set; }
-
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Name}");
-}
-
-[AutoInit]
-public static class ProtocolPointSubjectOperation
-{
-    public static readonly ExecuteSymbol<ProtocolPointSubjectEntity> Save;
-    public static readonly DeleteSymbol<ProtocolPointSubjectEntity> Delete;
-}
-
 
 [EntityKind(EntityKind.String, EntityData.Master, IsLowPopulation = true)]
 public class ProtocolPointDecisionEntity : Entity
