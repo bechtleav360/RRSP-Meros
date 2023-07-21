@@ -9,8 +9,45 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
+
+export module AbsenceTimeAlert {
+  export const AbsenceTimeCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeCreated");
+  export const AbsenceTimeDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeDeleted");
+}
+
+export module AbsenceTimeAlertMessage {
+  export const UnplannedAbsenceTimeCreated = new MessageKey("AbsenceTimeAlertMessage", "UnplannedAbsenceTimeCreated");
+  export const UnplannedAbsenceTimeDeleted = new MessageKey("AbsenceTimeAlertMessage", "UnplannedAbsenceTimeDeleted");
+}
+
+export const AbsenceTimeEntity = new Type<AbsenceTimeEntity>("AbsenceTime");
+export interface AbsenceTimeEntity extends Entities.Entity {
+  Type: "AbsenceTime";
+  user: Entities.Lite<Authorization.UserEntity>;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+  illness: boolean;
+  state: AbsenceTimeState;
+}
+
+export module AbsenceTimeMessage {
+  export const IsOverlappingWithOtherAbsenceTime = new MessageKey("AbsenceTimeMessage", "IsOverlappingWithOtherAbsenceTime");
+}
+
+export module AbsenceTimeOperation {
+  export const Create : Operations.ConstructSymbol_Simple<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Create");
+  export const Save : Operations.ExecuteSymbol<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Save");
+  export const Delete : Operations.ExecuteSymbol<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Delete");
+}
+
+export const AbsenceTimeState = new EnumType<AbsenceTimeState>("AbsenceTimeState");
+export type AbsenceTimeState =
+  "New" |
+  "Saved" |
+  "Deleted";
 
 export const DayPlanEntity = new Type<DayPlanEntity>("DayPlan");
 export interface DayPlanEntity extends Entities.Entity {

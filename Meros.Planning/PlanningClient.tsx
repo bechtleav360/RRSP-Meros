@@ -2,6 +2,9 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { EntitySettings } from '@framework/Navigator'
 import * as Navigator from '@framework/Navigator'
+import * as Finder from '@framework/Finder'
+import * as Operations from '@framework/Operations'
+import * as Constructor from '@framework/Constructor'
 import { getToString } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { classes } from '@framework/Globals';
@@ -9,8 +12,10 @@ import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { DayPlanEntity, PlanningGroupEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
+import { AbsenceTimeEntity, AbsenceTimeOperation, DayPlanEntity, PlanningGroupEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
+import { EntityOperationSettings } from '@framework/Operations'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
@@ -21,6 +26,8 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Templates/SkillGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Templates/UserSkill'), { modalSize: "xl" }));
+  Navigator.addSettings(new EntitySettings(AbsenceTimeEntity, m => import('./Templates/AbsenceTime')));
+
 
   Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
 
@@ -42,6 +49,18 @@ export function start(options: { routes: RouteObject[] }) {
     return acc;
   }
 
+  Operations.addSettings(new EntityOperationSettings(AbsenceTimeOperation.Delete, {
+    color: "danger",
+    icon: "trash"
+  }));
+
+  Finder.formatRules.push({
+    name: "AbsenceTimeEntity",
+    isApplicable: qt => qt.type.name == AbsenceTimeEntity.typeName,
+    formatter: qt => {
+      return new Finder.CellFormatter((cell) => <span><FontAwesomeIcon icon={cell ? "user-xmark" : "check"} title={getToString(cell)} /></span>, false, "centered-cell");
+    }
+  });
 }
 
 export function syncOutlookEvents() {
