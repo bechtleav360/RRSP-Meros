@@ -126,12 +126,12 @@ public static class DayPlanLogic
             .Select(h => h.Date);
 
         var current = Database.Query<DayPlanEntity>()
-            .Where(dp => (holidays.Contains(dp.Date) || dp.IsHolidayFromCalendar) && (user != null ? dp.User.Is(user) : true))
+            .Where(dp => (holidays.Contains(dp.Date) || dp.IsHolidayFromCalendar) && (user == null || dp.User.Is(user)))
             .ToList();
 
         var disabledUsers = Database.Query<UserEntity>().Where(a => a.DisabledOn != null).Select(u => KeyValuePair.Create(u.ToLite(), u.DisabledOn!.Value)).ToDictionaryEx();
 
-        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserWorkLogMixin>().Contract != null && u.State == UserState.Active && (user != null ? u.Is(user) : true))
+        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserWorkLogMixin>().Contract != null && u.State == UserState.Active && (user == null || u.Is(user)))
             .SelectMany(u => holidays.Select(h => new DayPlanEntity
             {
                 User = u.ToLite(),

@@ -30,6 +30,9 @@ public class DayPlanEntity : Entity
 
     protected override void PreSaving(PreSavingContext ctx)
     {
+        if(IsHolidayFromCalendar || (OutlookAbsenceTime + OtherAbsenceTime) >= AvailableTime)
+            ProjectPlans.Clear();
+
         RemainingTime = AvailableTime
                 - (IsHolidayFromCalendar ? AvailableTime : 0)
                 - OutlookAbsenceTime
