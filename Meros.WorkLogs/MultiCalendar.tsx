@@ -7,7 +7,6 @@ import { IModalProps, openModal } from '@framework/Modals';
 import { useForceUpdate } from '@framework/Hooks';
 import { Modal } from 'react-bootstrap';
 import "./MultiCalendar.css"
-import { getOperationInfo } from '@framework/Operations';
 import { WorkLogEntity, WorkLogOperation } from './Meros.WorkLogs';
 
 interface CalendarModalProps extends IModalProps<string[] | undefined> {
@@ -40,7 +39,7 @@ export default function CalendarModal(p: CalendarModalProps,) {
   return (
     <Modal onHide={handleCancelClicked} show={show} className="kalendar-modal" onExited={handleOnExited}>
       <div className="modal-header">
-        <h5 className="modal-title">{getOperationInfo(WorkLogOperation.CloneForDates, WorkLogEntity).niceName}</h5>
+        <h5 className="modal-title">{WorkLogEntity.operationInfo(WorkLogOperation.CloneForDates).niceName}</h5>
         <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCancelClicked}/>
       </div>
       <div className="modal-body">
