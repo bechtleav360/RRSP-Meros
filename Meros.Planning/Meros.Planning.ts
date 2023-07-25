@@ -6,12 +6,21 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Tasks from '../Meros.Tasks/Meros.Tasks'
-import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
+
+export const AbsenceModel = new Type<AbsenceModel>("AbsenceModel");
+export interface AbsenceModel extends Entities.ModelEntity {
+  Type: "AbsenceModel";
+  principal: Entities.Lite<Authorization.UserEntity>;
+  attachment: Files.FileEntity | null;
+  note: string | null;
+  accessToken: string;
+}
 
 export module AbsenceTimeAlert {
   export const AbsenceTimeCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeCreated");
@@ -31,15 +40,22 @@ export interface AbsenceTimeEntity extends Entities.Entity {
   endDate: string /*DateOnly*/;
   illness: boolean;
   state: AbsenceTimeState;
+  hRSupervisor: Entities.Lite<Authorization.UserEntity> | null;
+  principal: Entities.Lite<Authorization.UserEntity> | null;
+  emailSentAt: string /*DateTime*/ | null;
 }
 
 export module AbsenceTimeMessage {
   export const IsOverlappingWithOtherAbsenceTime = new MessageKey("AbsenceTimeMessage", "IsOverlappingWithOtherAbsenceTime");
+  export const AbsenceEmailRequiredDataIsNotSet = new MessageKey("AbsenceTimeMessage", "AbsenceEmailRequiredDataIsNotSet");
+  export const Today = new MessageKey("AbsenceTimeMessage", "Today");
+  export const _0Days = new MessageKey("AbsenceTimeMessage", "_0Days");
 }
 
 export module AbsenceTimeOperation {
   export const Create : Operations.ConstructSymbol_Simple<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Create");
   export const Save : Operations.ExecuteSymbol<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Save");
+  export const SendEmail : Operations.ExecuteSymbol<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.SendEmail");
   export const Delete : Operations.ExecuteSymbol<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Delete");
 }
 
@@ -47,6 +63,7 @@ export const AbsenceTimeState = new EnumType<AbsenceTimeState>("AbsenceTimeState
 export type AbsenceTimeState =
   "New" |
   "Saved" |
+  "Sent" |
   "Deleted";
 
 export const DayPlanEntity = new Type<DayPlanEntity>("DayPlan");

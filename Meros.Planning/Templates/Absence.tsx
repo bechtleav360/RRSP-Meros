@@ -1,0 +1,42 @@
+import * as React from 'react'
+import { EntityLine, TypeContext, ValueLine } from '@framework/Lines'
+import { useAPI, useForceUpdate } from '@framework/Hooks';
+import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
+import { AbsenceModel } from '../Meros.Planning';
+import { ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { FileLine } from '@extensions/Signum.Files/Files';
+
+
+export default function Absence(p: { ctx: TypeContext<AbsenceModel> }) {
+  const forceUpdate = useForceUpdate();
+  var ctx = p.ctx;
+
+  useAPI(() => {
+    if (getMsalAccount() == null) {
+      ctx.value.accessToken = null!;
+      return Promise.resolve(null);
+    }
+    return getAccessToken()
+      .then(at => {
+        ctx.value.accessToken = at;
+        forceUpdate();
+      })
+  }, [ctx.value]);
+
+  return (
+    <div>
+      {ctx.value.accessToken === null ? <div className="text-danger">{ProjectMessage.CurrentUserHasNotAnyAzureId.niceToString()}</div> :
+        <>
+          <div className="row">
+            <div className="col-sm-6">
+              <EntityLine ctx={ctx.subCtx(a => a.principal)} />
+            </div>
+            <div className="col-sm-6">
+              <FileLine ctx={ctx.subCtx(a => a.attachment)} />
+            </div>
+          </div>
+          <ValueLine ctx={ctx.subCtx(a => a.note)} />
+        </>}
+    </div>
+  );
+}

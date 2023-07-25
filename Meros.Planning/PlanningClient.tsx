@@ -5,14 +5,14 @@ import * as Navigator from '@framework/Navigator'
 import * as Finder from '@framework/Finder'
 import * as Operations from '@framework/Operations'
 import * as Constructor from '@framework/Constructor'
-import { getToString } from '@framework/Signum.Entities'
+import { Lite, getToString } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { classes } from '@framework/Globals';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
-import { ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
+import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEntity, AbsenceTimeOperation, DayPlanEntity, PlanningGroupEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
+import { AbsenceModel, AbsenceTimeEntity, AbsenceTimeOperation, DayPlanEntity, PlanningGroupEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -27,6 +27,7 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Templates/UserSkill'), { modalSize: "xl" }));
   Navigator.addSettings(new EntitySettings(AbsenceTimeEntity, m => import('./Templates/AbsenceTime')));
+  Navigator.addSettings(new EntitySettings(AbsenceModel, m => import('./Templates/Absence')));
 
 
   Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
@@ -53,6 +54,27 @@ export function start(options: { routes: RouteObject[] }) {
     color: "danger",
     icon: "trash"
   }));
+
+  Operations.addSettings(new Operations.EntityOperationSettings(AbsenceTimeOperation.SendEmail, {
+    hideOnCanExecute: true,
+    icon: "envelope",
+    onClick: async eoc => {
+      Navigator.view(AbsenceModel.New())
+        .then(m => {
+          if (m && m.accessToken) {
+            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
+              .then(() => Operations.notifySuccess());
+          }
+        })
+    },
+    contextual: {
+      isVisible: () => false,
+    },
+    contextualFromMany: {
+      isVisible: () => false,
+    }
+  }));
+
 
   Finder.formatRules.push({
     name: "AbsenceTimeEntity",
@@ -94,7 +116,6 @@ export namespace API {
   export function syncOutlookVacations(token: string): Promise<string | null> {
     return ajaxPost({ url: `/api/promt/syncOutlookVacations` }, token);
   }
-
 }
 
 interface SavePlanRequest {

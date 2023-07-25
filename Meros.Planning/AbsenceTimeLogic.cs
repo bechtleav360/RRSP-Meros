@@ -1,24 +1,43 @@
 using Meros.Project;
+using Meros.Project.Orders;
 using Meros.WorkLogs;
+using Meros.WorkLogs.Documents;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory.Azure;
 using Signum.Engine.Sync;
-
+using Signum.Files;
+using Signum.Mailing;
+using Signum.Mailing.Templates;
+using Signum.UserAssets.Queries;
+using System.Globalization;
+using static Signum.Alerts.AlertLogic;
 
 namespace Meros.Planning;
 
 public static class AbsenceTimeLogic
 {
+    static Func<Lite<UserEntity>?> getHRSupervisor = null!;
+    public static Lite<UserEntity>? HRSupervisor
+    {
+        get { return getHRSupervisor(); }
+    }
 
     [AutoExpressionField]
     public static AbsenceTimeEntity? AbsenceTime(this ProjectMemberEntity e) =>
         As.Expression(() => Database.Query<AbsenceTimeEntity>().Where(a => a.User.Is(e.User) && a.State == AbsenceTimeState.Saved &&
             a.StartDate <= Clock.Now.ToDateOnly() && a.EndDate >= Clock.Now.ToDateOnly()).FirstOrDefault());
 
-    public static void Start(SchemaBuilder sb)
+    [AutoExpressionField]
+    public static string AbsenceDuration(this AbsenceTimeEntity e) =>
+        As.Expression(() => e.StartDate == e.EndDate ? AbsenceTimeMessage.Today.NiceToString() : AbsenceTimeMessage._0Days.NiceToString(e.EndDate.DayNumber - e.StartDate.DayNumber));
+
+    public static void Start(SchemaBuilder sb, Func<Lite<UserEntity>?> getHRSupervisorConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            getHRSupervisor = getHRSupervisorConfig;
+
             sb.Include<AbsenceTimeEntity>()
                 .WithExpressionFrom((ProjectMemberEntity m) => m.AbsenceTime())
                 .WithQuery(() => e => new
@@ -33,9 +52,29 @@ public static class AbsenceTimeLogic
 
             AbsenceTimeGraph.Register();
 
+            QueryLogic.Expressions.Register((AbsenceTimeEntity e) => e.AbsenceDuration());
+
             AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeCreated, AbsenceTimeAlertMessage.UnplannedAbsenceTimeCreated);
 
             AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeDeleted, AbsenceTimeAlertMessage.UnplannedAbsenceTimeDeleted);
+
+            EmailModelLogic.RegisterEmailModel<AbsenceEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Text = $@"
+<p>Sehr geehrte Damen und Herren,</p>
+<br />
+<p>aus gesundheitlichen Gründen muss ich mich für @[Entity.AbsenceDuration] leider krankmelden.</p>
+<br />
+<p>Liebe Grüße</p> 
+<br />
+@[g:Signature]",
+                    Subject = "Krankmeldung für @[StartDate] (Ressource number: @[User.ResourceNumber])",
+                }).ToMList()
+            });
         }
     }
 
@@ -74,6 +113,54 @@ public static class AbsenceTimeLogic
 
                     e.User.Retrieve().Projects().ToList().ForEach(project => e.CreateAlert(AbsenceTimeAlert.AbsenceTimeCreated,
                         recipient: project.ProjectManager, groupTarget: project.ToLite()));
+                },
+            }.Register();
+
+            new Execute(AbsenceTimeOperation.SendEmail)
+            {
+                FromStates = { AbsenceTimeState.Saved },
+                ToStates = { AbsenceTimeState.Sent},
+                Execute = (e, args) =>
+                {
+                    var model = args.GetArg<AbsenceModel>() ?? throw new InvalidOperationException(AbsenceTimeMessage.AbsenceEmailRequiredDataIsNotSet.NiceToString());
+
+                    using (AuthLogic.Disable())
+                    using (SignumTokenCredentials.OverrideAuthenticationProvider(model.AccessToken))
+                    {
+                        var emailModel = new AbsenceEmailModel(e);
+
+                        var emails = emailModel.CreateEmailMessage().ToList();
+                        var recepiants = new List<EmailRecipientEmbedded>();
+                        recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailAddress = "krankmeldung.bonn@bechtle.de" });
+                        recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor });
+                        recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = model.Principal});
+                        emails.ForEach(email =>
+                        {
+                            email.Recipients = recepiants.ToMList();
+
+                            if (model.Attachment != null)
+                                email.Attachments.AddRange(new EmailAttachmentEmbedded
+                                {
+                                    File = new FilePathEmbedded
+                                    {
+                                        FileName = model.Attachment.FileName,
+                                        BinaryFile = model.Attachment.BinaryFile
+                                    }
+                                });
+
+                            email.SendMail();
+                            email.Delete();
+                        });
+                    }
+
+                    e.State = AbsenceTimeState.Sent;
+
+                    e.HRSupervisor = HRSupervisor;
+                    e.Principal = model.Principal;
+
+                    e.EmailSentAt = Clock.Now;
+
+                    e.Save();
                 },
             }.Register();
 
@@ -143,5 +230,17 @@ public static class AbsenceTimeLogic
 
             tr.Commit();
         }
+    }
+}
+
+public class AbsenceEmailModel : EmailModel<AbsenceTimeEntity>
+{
+    public AbsenceEmailModel(AbsenceTimeEntity entity) : base(entity)
+    {
+    }
+
+    public override EmailOwnerData? GetFrom()
+    {
+        return UserEntity.Current.Retrieve().EmailOwnerData;
     }
 }
