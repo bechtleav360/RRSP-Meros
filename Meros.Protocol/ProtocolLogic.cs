@@ -1159,7 +1159,6 @@ public class MeetingProtocolEmailModel : EmailModel<MeetingProtocolEntity>
 public class MeetingProtocolWordModel : WordModel<MeetingProtocolEntity>
 {
     public List<string> ProtocolPointTypesLegend { get; }
-    public List<string> ProtocolSubjectsLegend { get; }
 
     public MeetingProtocolWordModel(MeetingProtocolEntity e) : base(e)
     {
