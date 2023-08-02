@@ -10,6 +10,7 @@ using Signum.Scheduler;
 using Signum.Utilities.DataStructures;
 using Meros.Project.Orders;
 using Meros.Project;
+using System;
 
 namespace Meros.WorkLogs;
 
@@ -82,6 +83,14 @@ public static class WorkLogLogic
     As.Expression(() => op.BillableWorkLogs().OrderByDescending(a => a.Date).ThenBy(a => a.StartTime).FirstOrDefault());
 
 
+    [AutoExpressionField]
+    public static bool Locked(this WorkLogEntity e) =>
+        As.Expression(() => Database.Query<UserDayStateEntity>().Any(ds => ds.User.Is(e.User) && ds.Date == e.Date && ds.Locked));
+
+    [AutoExpressionField]
+    public static UserDayStateEntity? DayState(this WorkLogEntity e) =>
+        As.Expression(() => Database.Query<UserDayStateEntity>().Where(ds => ds.User.Is(e.User) && ds.Date == e.Date).FirstOrDefault());
+
     public static ResetLazy<Dictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb)
@@ -95,6 +104,7 @@ public static class WorkLogLogic
                 .WithExpressionFrom((UserEntity t) => t.WorkLogs())
                 .WithExpressionFrom((OrderPositionEntity op) => op.BillableWorkLogs())
                 .WithExpressionFrom((OrderEntity op) => op.BillableWorkLogs())
+                .WithExpressionTo(wl => wl.DayState())
                 .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
                 .WithIndex(a => new { a.User, a.Date })
                 .WithIndex(a => new { a.EventInfo!.EventSeriesMasterID })
@@ -105,13 +115,15 @@ public static class WorkLogLogic
                     Entity = e,
                     e.Id,
                     e.Date,
+                    Locked = e.Locked(),
+                    e.State,
                     e.StartTime,
                     e.EndTime,
                     e.Duration,
                     e.User,
                     e.Task,
                     e.Task!.Entity.Project,
-                    e.Comment,
+                    e.Comment
                 });
 
             As.ReplaceExpression((OrderPositionEntity op) => op.ConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration) + op.ExternalConsumedTime());
@@ -256,6 +268,8 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
             
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
+            
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);
 
 
@@ -343,6 +357,19 @@ public static class WorkLogLogic
                   e.User,
                   e.Supervisor,
               });
+
+            sb.Include<UserDayStateEntity>()
+                  .WithSave(UserDayStateOperation.Save)
+                  .WithDelete(UserDayStateOperation.Delete)
+                  .WithUniqueIndex((UserDayStateEntity ds) => new {ds.User, ds.Date })
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.User,
+                      e.Date,
+                      e.Locked,
+                  });
 
             SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
 
@@ -536,6 +563,9 @@ public class WorkLogGraph : Graph<WorkLogEntity>
             {
                 using (AuthLogic.Disable())
                 {
+                    if(wl.User.Is(UserEntity.Current) && wl.Locked())
+                        throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
+                    
                     var isModified = GraphExplorer.IsGraphModified(wl);
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
@@ -685,6 +715,62 @@ Comment After: {wl.Comment}" : null,
             },
         }.Register();
 
+        new Execute(WorkLogOperation.Approve)
+        {
+            CanExecute = wl => CheckWorklogCanAssess(wl),
+
+            Execute = (e, args) =>
+            {
+                e.AssessedBy = UserEntity.Current;
+                e.RejectComment = null;
+                e.State = WorkLogState.Approved;
+
+                if(!e.User.InDB(u => u.WorkLogs().Any(wl => !wl.Is(e) && wl.Date == e.Date && wl.State != WorkLogState.Approved)))
+                    using (OperationLogic.AllowSave<UserDayStateEntity>())
+                    {                   
+                        if (e.DayState() == null)
+                        {
+                            new UserDayStateEntity
+                            {
+                                User = e.User,
+                                Date = e.Date,
+                                Locked = true,
+                            }.Save();
+                        }
+                        else if (!e.Locked())
+                        {                        
+                            e.DayState()!.Locked = true;
+                            e.DayState()!.Save();
+                        }
+                    }
+
+                e.Save();
+            },
+        }.Register();
+
+        new Execute(WorkLogOperation.Reject)
+        {
+            CanExecute = wl => CheckWorklogCanAssess(wl),
+
+            Execute = (e, args) =>
+            {
+                var model = args.GetArg<WorkLogAssessmentModel>();
+                e.RejectComment = model.RejectComment;
+                e.AssessedBy = UserEntity.Current;
+                e.State = WorkLogState.Rejected;
+                using (OperationLogic.AllowSave<UserDayStateEntity>())
+                {
+                    if (e.Locked())
+                    {
+                        e.DayState()!.Locked = false;
+                        e.DayState()!.Save();
+                    }
+                }
+
+                e.Save();
+            },
+        }.Register();
+
         new Execute(WorkLogOperation.RecalculateBillable)
         {
             CanExecute = wl => CheckWorklogCanModified(wl),
@@ -771,15 +857,29 @@ Comment After: {wl.Comment}" : null,
         }.Register();
     }
 
+    private static string? CheckWorklogCanAssess(WorkLogEntity wl)
+    {
+        if (wl.State == WorkLogState.Approved)
+            return WorkLogMessage.AlreadyApproved.NiceToString();
+
+        if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project.Entity.BillingUsers().Any(bu => bu.Is(UserEntity.Current))))                
+            return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
+
+        return null;
+    }
+
     private static string? CheckWorklogCanModified(WorkLogEntity wl)
     {
-        var limit = Clock.Today.MonthStart().AddMonths(-2);
-        if (wl.Date < limit && !WorklogPermission.ChangeOldWorkLogs.IsAuthorized())
-            return WorkLogMessage.ChangingWorkLogOlderThan0IsNotAllowed.NiceToString(limit.ToShortDateString());
-
-        if (!wl.IsNew)
+        using (AuthLogic.Disable())
         {
-            using (AuthLogic.Disable())
+            if (wl.User.Is(UserEntity.Current) && wl.Locked())
+                return WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString();
+
+            var limit = Clock.Today.MonthStart().AddMonths(-2);
+            if (wl.Date < limit && !WorklogPermission.ChangeOldWorkLogs.IsAuthorized())
+                return WorkLogMessage.ChangingWorkLogOlderThan0IsNotAllowed.NiceToString(limit.ToShortDateString());
+
+            if (!wl.IsNew)
             {
                 if (wl.Billable?.Document?.InDB(d => d.State >= BillingDocumentState.Generated) == true)
                     return WorkLogMessage.ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed.NiceToString();

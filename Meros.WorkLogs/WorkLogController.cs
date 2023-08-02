@@ -97,6 +97,23 @@ public class WorkLogController : ControllerBase
         return productiveLogs;
     }
 
+    [HttpPost("api/dayStates")]
+    public Dictionary<string /*DateOnly*/, DayState> GetDayStates([FromBody, Required] CalendarModelEntiy calendarModel)
+    {
+        var dayStates = Database.Query<WorkLogEntity>()
+            .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User))
+            .GroupBy(wl => wl.Date)
+            .Select(gr => KeyValuePair.Create(gr.Key.ToString("o"), new DayState
+            {
+                UserDayState = gr.First().DayState(),
+                State = gr.Any(wl => wl.State == WorkLogState.Rejected) ? WorkLogState.Rejected :
+                        gr.Any(wl => wl.State == WorkLogState.Draft) ? WorkLogState.Draft : WorkLogState.Approved
+            }))
+            .ToDictionaryEx();
+
+        return dayStates;
+    }
+
     [HttpPost("api/workLogs/projects")]
     public List<Lite<ProjectEntity>?> GetWorkingHoursProjects([FromBody, Required] List<Lite<WorkLogEntity>> workLogs)
     {
@@ -107,7 +124,6 @@ public class WorkLogController : ControllerBase
 
         return projects;
     }
-
 
     [HttpPost("api/workLogs/translateComment")]
     public string? TranslateComment([FromBody, Required] string comment)
@@ -151,5 +167,11 @@ public class WorkLogProject
     public WorkLogEntity WorkLog;
     public Lite<ProjectEntity>? Project;
     public OrderPositionType? OrderPositionType;
+}
+
+public class DayState
+{
+    public UserDayStateEntity? UserDayState;
+    public WorkLogState State;
 }
 #pragma warning restore CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.

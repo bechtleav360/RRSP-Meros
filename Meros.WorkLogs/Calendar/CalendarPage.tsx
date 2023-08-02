@@ -19,8 +19,8 @@ import * as Navigator from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
 import { getOrderPositionTypeToColor } from '../Templates/WorkLog'
-import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage } from '../Meros.WorkLogs'
-import { API } from '../WorkLogsClient'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation } from '../Meros.WorkLogs'
+import { API, DayState, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 
@@ -81,6 +81,7 @@ export default function CalendarPage() {
   var [workLocationLogs, reloadWLL] = useAPIWithReload(signal => API.workLocationLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   var [billingLogs, reloadBL] = useAPIWithReload(signal => API.billableWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   var [productiveLogs, reloadPL] = useAPIWithReload(signal => API.productiveWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [dayStates, reloadDS] = useAPIWithReload(signal => API.dayStates(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
 
 
   function fetchUser(orderType: OrderType, filterOperation?: FilterOperation, filterValue?: number | string) {
@@ -165,12 +166,14 @@ export default function CalendarPage() {
           workLocationLogs={workLocationLogs}
           billingLogs={billingLogs}
           productiveLogs={productiveLogs}
+          dayStates={dayStates}
           showProgressbar={progressbarMode}
           reload={() => {
             reloadWL();
             reloadWLL();
             reloadBL();
             reloadPL();
+            reloadDS();
           }} />
       }
     </div >
@@ -184,6 +187,7 @@ function CalendarTable(p: {
   workLocationLogs: { [date: string]: WorkLocationLogEntity } | undefined,
   billingLogs: { [date: string]: number } | undefined | null,
   productiveLogs: { [date: string]: number } | undefined | null,
+  dayStates: { [date: string]: DayState } | undefined | null,
   showProgressbar : boolean,
   reload: () => void
 }) {
@@ -280,6 +284,33 @@ function CalendarTable(p: {
     }    
   }
 
+  function handleLockDayClick(e: React.MouseEvent<any>, date: DateTime) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    setDaySelected(date);
+
+    if (p.dayStates == null)
+      return;
+
+    const formattedDay = date.toISODate();
+    const ds = p.dayStates[formattedDay]?.userDayState;
+
+    if (!ds) {
+      Constructor.construct(UserDayStateEntity, { date: date.toISODate(), user: p.calendarModel.user, locked: true })
+        .then((uds) => uds && Operations.API.executeEntity(uds, UserDayStateOperation.Save))
+        .then(() => {
+          p.reload();
+          searchControlRef.current?.doSearch({ dataChanged: true });
+        });
+    }
+    else {
+      ds.locked = true;
+      Operations.API.executeEntity(ds, UserDayStateOperation.Save)
+        .then(() => p.reload());
+    }
+  }
+
   function createWorkLog(date: DateTime) {
 
     Constructor.constructPack(WorkLogEntity, { date: date.toISODate(), user: p.calendarModel.user })
@@ -342,6 +373,18 @@ function CalendarTable(p: {
                             className={locationLogInOffice != null ? "" : "calendar-create-hour"}>
                             <FontAwesomeIcon icon={locationLogInOffice ? "building" : "house"} color={locationLogInOffice == null ? "#D5DBDB" : locationLogInOffice ? "#007400" : "#8f9aff"} />
                           </a>}
+                        </div>
+                        <div>
+                          {p.workingLogs?.[dayFormatted] && <span className="me-2">{p.dayStates?.[dayFormatted].userDayState?.locked ? <FontAwesomeIcon icon="lock" color="black"/> :
+                            <a href="#"
+                              title={WorkLogMessage.LockTheDay.niceToString()}
+                              onClick={e => handleLockDayClick(e, day)}
+                              onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
+                              style={{ width: "20px", display: "inline-block", textAlign: "center" }}
+                            >
+                              <FontAwesomeIcon icon="lock-open" color="orange"/>
+                            </a>}</span>}
+                          <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>
                         <div>
                           <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"}>
@@ -425,6 +468,8 @@ function CalendarTable(p: {
                           columnOptionsMode: hasBilling ? "ReplaceAll" : "Add",
                           columnOptions: hasBilling ? [
                             { token: WorkLogEntity.token(a => a.id) },
+                            { token: "Locked"},
+                            { token: WorkLogEntity.token(a => a.state) },
                             { token: WorkLogEntity.token(a => a.date) },
                             { token: WorkLogEntity.token(a => a.startTime) },
                             { token: WorkLogEntity.token(a => a.endTime) },
