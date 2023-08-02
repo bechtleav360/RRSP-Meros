@@ -29,11 +29,11 @@ import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
-import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayRequestModel, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
+import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayRequestModel, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectMemberEntity, ProjectState } from '../../Meros.Project/Meros.Project'
 import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
 import { MS_API, TFSGitCommit, TFSProjects, TFS_API, getTaskAutocompleteConfig } from '../../Meros.Tasks/TasksClient'
-import { API, WorkLogProject } from '../WorkLogsClient'
+import { API, RenderWorkLogState, WorkLogProject } from '../WorkLogsClient'
 import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts'
 import { UserWorkLogMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
 import { FilterGroupOption } from '@framework/FindOptions'
@@ -162,6 +162,16 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
   return (
     <div style={{ width: "fint-content" }} >
+      <div className="row">
+        <div className="col-sm-2">
+          {WorkLogEntity.nicePropertyName(w => w.state)}
+        </div>
+        <div className="col-sm-4">
+          <RenderWorkLogState state={ctx.value.state} />
+        </div>
+      </div>
+      {ctx.value.rejectComment && <div className="alert alert-warning mt-1 mb-0">{getToString(ctx.value.assessedBy)}: {ctx.value.rejectComment}</div>}
+
       <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={forceUpdate} extraButtonsAfter={() => eocCloneUsers &&
         <OperationButton eoc={eocCloneUsers} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
           <FontAwesomeIcon icon="clone" />

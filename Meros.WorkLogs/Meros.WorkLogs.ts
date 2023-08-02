@@ -148,6 +148,19 @@ export module UserContractOperation {
   export const Delete : Operations.DeleteSymbol<UserContractEntity> = registerSymbol("Operation", "UserContractOperation.Delete");
 }
 
+export const UserDayStateEntity = new Type<UserDayStateEntity>("UserDayState");
+export interface UserDayStateEntity extends Entities.Entity {
+  Type: "UserDayState";
+  user: Entities.Lite<Authorization.UserEntity>;
+  date: string /*DateOnly*/;
+  locked: boolean;
+}
+
+export module UserDayStateOperation {
+  export const Save : Operations.ExecuteSymbol<UserDayStateEntity> = registerSymbol("Operation", "UserDayStateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<UserDayStateEntity> = registerSymbol("Operation", "UserDayStateOperation.Delete");
+}
+
 export const UserWorkLogMixin = new Type<UserWorkLogMixin>("UserWorkLogMixin");
 export interface UserWorkLogMixin extends Entities.MixinEntity {
   Type: "UserWorkLogMixin";
@@ -209,6 +222,12 @@ export module WorkLogAlertMessage {
   export const Target0HasBeenDeletedForYour = new MessageKey("WorkLogAlertMessage", "Target0HasBeenDeletedForYour");
 }
 
+export const WorkLogAssessmentModel = new Type<WorkLogAssessmentModel>("WorkLogAssessmentModel");
+export interface WorkLogAssessmentModel extends Entities.ModelEntity {
+  Type: "WorkLogAssessmentModel";
+  rejectComment: string;
+}
+
 export const WorkLogBillingType = new EnumType<WorkLogBillingType>("WorkLogBillingType");
 export type WorkLogBillingType =
   "Billable" |
@@ -234,6 +253,9 @@ export interface WorkLogEntity extends Entities.Entity {
   billable: BillableEmbedded | null;
   isFicticious: boolean;
   ficticiousFrom: Entities.Lite<WorkLogEntity> | null;
+  state: WorkLogState;
+  assessedBy: Entities.Lite<Authorization.UserEntity> | null;
+  rejectComment: string | null;
 }
 
 export module WorkLogMessage {
@@ -262,11 +284,20 @@ export module WorkLogMessage {
   export const NotBillable = new MessageKey("WorkLogMessage", "NotBillable");
   export const Hours = new MessageKey("WorkLogMessage", "Hours");
   export const ProgressBar = new MessageKey("WorkLogMessage", "ProgressBar");
+  export const DayIsLockedSoYouCanNotManipulateAnyWorkLog = new MessageKey("WorkLogMessage", "DayIsLockedSoYouCanNotManipulateAnyWorkLog");
+  export const AlreadyApprovedByUser = new MessageKey("WorkLogMessage", "AlreadyApprovedByUser");
+  export const AlreadyApproved = new MessageKey("WorkLogMessage", "AlreadyApproved");
+  export const YouHaveNotBillingAccessInThisProject = new MessageKey("WorkLogMessage", "YouHaveNotBillingAccessInThisProject");
+  export const ApprovementState = new MessageKey("WorkLogMessage", "ApprovementState");
+  export const LockTheDay = new MessageKey("WorkLogMessage", "LockTheDay");
+  export const Locked = new MessageKey("WorkLogMessage", "Locked");
 }
 
 export module WorkLogOperation {
   export const CloneAsFicticious : Operations.ConstructSymbol_From<WorkLogEntity, WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.CloneAsFicticious");
   export const Save : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Save");
+  export const Approve : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Approve");
+  export const Reject : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Reject");
   export const CloneForUsers : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.CloneForUsers");
   export const CloneForDates : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.CloneForDates");
   export const RecalculateBillable : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.RecalculateBillable");
@@ -280,6 +311,7 @@ export module WorkLogOperation {
 
 export module WorklogPermission {
   export const ChangeOldWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.ChangeOldWorkLogs");
+  export const AssessAllWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.AssessAllWorkLogs");
 }
 
 export const WorkLogReminderChangeEntity = new Type<WorkLogReminderChangeEntity>("WorkLogReminderChange");
@@ -320,6 +352,12 @@ export module WorkLogReminderProcessAlgorithm {
 export module WorkLogReminderTask {
   export const CheckWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "WorkLogReminderTask.CheckWorkLogs");
 }
+
+export const WorkLogState = new EnumType<WorkLogState>("WorkLogState");
+export type WorkLogState =
+  "Draft" |
+  "Approved" |
+  "Rejected";
 
 export module WorkLogUserOperation {
   export const CheckWorkLogs : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "WorkLogUserOperation.CheckWorkLogs");

@@ -24,6 +24,8 @@ public class ProjectRiskEntity : Entity
 
     public RiskType Type { get; set; }
 
+    public RiskOrigin Origin { get; set; }
+
     [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
     public Lite<IProjectMember>? RiskReporter { get; set; }
 
@@ -272,4 +274,11 @@ public class ProtocolRiskMixin : MixinEntity
     }
 
     public bool Risk { get; set; }
+}
+
+public enum RiskOrigin 
+{
+    Internal,
+    External
+
 }

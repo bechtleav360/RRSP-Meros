@@ -14,6 +14,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
           <ValueLine ctx={ctx.subCtx(m => m.name)} />
           <ValueLine ctx={ctx.subCtx(m => m.startDate)} />
           <ValueLine ctx={ctx.subCtx(m => m.targetDate)} />
+          <ValueLine ctx={ctx.subCtx(m => m.uncertainity)} />
         </div>
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(m => m.responsible)} />

@@ -18,9 +18,10 @@ import { classes, ifError } from '@framework/Globals';
 import { andClose, andNew } from '@framework/Operations/EntityOperations';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterOption, SearchControl, SearchControlLoaded, SearchValueLine, SearchValueLineProps } from '@framework/Search';
 import { green, red, yellow } from '../Meros.Project/ProjectClient'
-import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, SyncWorkPlanModel, TypicalDayEmbedded, WorkDayRequestModel, WorkLocationLogEntity, WorkLogAlert, WorkLogBillingType, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity } from './Meros.WorkLogs';
+import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, SyncWorkPlanModel, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogBillingType, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
 import { LabelEntity, LabelKind, ProjectTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
@@ -493,6 +494,38 @@ export function start(options: { routes: RouteObject[] }) {
     }
   }));
 
+  Operations.addSettings(new EntityOperationSettings(WorkLogOperation.Approve, {
+    icon: "check",
+    hideOnCanExecute: true,
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(WorkLogOperation.Reject, {
+    icon: "xmark",
+    hideOnCanExecute: true,
+    onClick: async coc => {
+      var model = await Navigator.view(WorkLogAssessmentModel.New(), { modalSize: 'md' });
+      if (model == null)
+        return;
+      coc.defaultClick(model);
+    },
+    contextual: {
+      onClick: async coc => {
+        var model = await Navigator.view(WorkLogAssessmentModel.New(), { modalSize: 'md' });
+        if (model == null)
+          return;
+        coc.defaultClick(model);
+      }
+    },
+    contextualFromMany: {
+      onClick: async coc => {
+        var model = await Navigator.view(WorkLogAssessmentModel.New(), { modalSize: 'md' });
+        if (model == null)
+          return;
+        coc.defaultClick(model);
+      }
+    }
+  }));
+
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.RecalculateBillable, {
     icon: "gears",
     isVisible: (ctx) => false,
@@ -732,8 +765,19 @@ export function start(options: { routes: RouteObject[] }) {
     }],
     hiddenColumns: [ // Too Slow for now
       { token: "Entity.Warning" },
+      { token: "Entity.RejectComment" },
+      { token: "Entity.Locked" },
       WorkLogEntity.tryMemberInfo(a => a.isFicticious) ? { token: "Entity.IsFicticious" } : null
     ].notNull(),
+    formatters: {
+      "Locked": new Finder.CellFormatter((cell) => <RenderWorkLogLocked locked={cell } />, false, "centered-cell"),
+      "State": new Finder.CellFormatter((cell, ctx) => {
+        
+        var index = ctx.columns.indexOf("Entity.RejectComment");
+        var rejectComment = ctx.row.columns[index];
+        return <div className="text-center"> <RenderWorkLogState state={cell} title={rejectComment} /></div>;
+      }, true)
+    },
     rowAttributes: (row, columns) => {
       var index = columns.indexOf("Entity.Warning");
       var warning = row.columns[index] as DayLogWarning | undefined;
@@ -814,6 +858,10 @@ export module API {
     return ajaxPost({ url: "/api/productiveWorkLogs" }, calendarModel);
   }
 
+  export function dayStates(calendarModel: CalendarModelEntiy): Promise<{ [date: string]: DayState }> {
+    return ajaxPost({ url: "/api/dayStates" }, calendarModel);
+  }
+
   export function workDay(request: WorkDayRequestModel): Promise<Array<WorkLogProject>> {
     return ajaxPost({ url: "/api/workDay" }, request);
   }
@@ -831,6 +879,21 @@ export module API {
   }
 }
 
+export function RenderWorkLogState(p: { state?: WorkLogState, title?: string | undefined }) {
+  if (!p.state)
+    return null;
+
+  var icon: IconProp = p.state == WorkLogState.value('Draft') ? "question-circle" :
+    p.state == WorkLogState.value('Approved') ? "check" : "xmark";
+  var color = p.state == WorkLogState.value('Draft') ? "gray" :
+    p.state == WorkLogState.value('Approved') ? "green" : "red";
+
+  return (<FontAwesomeIcon icon={icon} color={color} title={p.title} />);
+}
+
+export function RenderWorkLogLocked(p: { locked?: boolean, title?: string | undefined }) {
+  return (<FontAwesomeIcon icon={p.locked ? "lock" : "lock-open"} color={p.locked ? "black" : "orange"} title={p.title} />);
+}
 
 export interface OrderPositionInfoResponse {
   behaviour: BillableBehaviour;
@@ -868,4 +931,9 @@ export interface BillableWorkLogDTO {
   order: Lite<OrderEntity>;
   customer: CustomerEntity;
   orderPositionType?: OrderPositionType;
+}
+
+export interface DayState {
+  userDayState?: UserDayStateEntity;
+  state: WorkLogState;
 }

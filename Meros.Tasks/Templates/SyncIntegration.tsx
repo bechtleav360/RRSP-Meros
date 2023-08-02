@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
-import { ProjectWorkingOperation, SynchronizationEntity, SyncIntegrationEmbedded } from '../Meros.Tasks'
+import { AccessTokenTask, ProjectWorkingOperation, SynchronizationEntity, SyncIntegrationEmbedded } from '../Meros.Tasks'
 import { TypeContext, ValueLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import * as Finder from '@framework/Finder'
@@ -32,7 +32,12 @@ export default function SyncIntegration(p: { ctx: TypeContext<SyncIntegrationEmb
                 { token: AccessTokenEntity.token(a => a.project), value: proj },
               ]
             },
-            { token: AccessTokenEntity.token(a => a.accessTokenType), operation: "EqualTo", value: ctx.value.synchronizationType }
+            {
+              token: AccessTokenEntity.token(a => a.accessTokenType),
+              operation: "EqualTo",
+              value: ctx.value.synchronizationType == "JIRA" ? AccessTokenTask.JIRA :
+                ctx.value.synchronizationType == "TFS" ? AccessTokenTask.TFS : null
+            }
           ],
       }} />
       <FullProject ctx={ctx} onRefresh={p.onRefresh} refreshCount={p.refreshCount} />

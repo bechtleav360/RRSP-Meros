@@ -58,6 +58,12 @@ public class WorkLogEntity : Entity
 
     public Lite<WorkLogEntity>? FicticiousFrom { get; set; }
 
+    public WorkLogState State { get; set; }
+
+    public Lite<UserEntity>? AssessedBy { get; set; }
+
+    [StringLengthValidator(Min=3, Max = 200, MultiLine = true)]
+    public string? RejectComment { get; set; }
 
     protected override void PreSaving(PreSavingContext ctx)
     {
@@ -89,7 +95,6 @@ public class WorkLogEntity : Entity
 
         if (pi.Name == nameof(FicticiousFrom) && !IsFicticious && FicticiousFrom != null)
             return ValidationMessage._0ShouldBeNullWhen1IsNotSet.NiceToString(pi.NiceName(), NicePropertyName(() => IsFicticious));
-
 
         return base.PropertyValidation(pi);
     }
@@ -192,7 +197,15 @@ public enum WorkLogMessage
     Productive,
     NotBillable,
     Hours,
-    ProgressBar
+    ProgressBar,
+    
+    DayIsLockedSoYouCanNotManipulateAnyWorkLog,
+    AlreadyApprovedByUser,
+    AlreadyApproved,
+    YouHaveNotBillingAccessInThisProject,
+    ApprovementState,
+    LockTheDay,
+    Locked
 }
 
 [AutoInit]
@@ -200,6 +213,8 @@ public static class WorkLogOperation
 {
     public static readonly ConstructSymbol<WorkLogEntity>.From<WorkLogEntity> CloneAsFicticious;
     public static readonly ExecuteSymbol<WorkLogEntity> Save;
+    public static readonly ExecuteSymbol<WorkLogEntity> Approve;
+    public static readonly ExecuteSymbol<WorkLogEntity> Reject;
     public static readonly ExecuteSymbol<WorkLogEntity> CloneForUsers;
     public static readonly ExecuteSymbol<WorkLogEntity> CloneForDates;
     public static readonly ExecuteSymbol<WorkLogEntity> RecalculateBillable;
@@ -250,6 +265,7 @@ public enum WorkLogBillingType
 public static class WorklogPermission
 {
     public static PermissionSymbol ChangeOldWorkLogs;
+    public static PermissionSymbol AssessAllWorkLogs;
 }
 
 public enum BillingMessage
@@ -298,4 +314,33 @@ public enum BillableChangeMessage
     TheTaskWas0ButNowIs1WhatDoYouWantToDo,
     [Description("- None - ")]
     None,
+}
+
+public enum WorkLogState
+{
+    Draft,
+    Approved,
+    Rejected
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class UserDayStateEntity : Entity
+{
+    public Lite<UserEntity> User { get; set; }
+    public DateOnly Date { get; set; }
+    public bool Locked { get; set; }
+}
+
+[AutoInit]
+public static class UserDayStateOperation
+{
+    public static readonly ExecuteSymbol<UserDayStateEntity> Save;
+    public static readonly DeleteSymbol<UserDayStateEntity> Delete;
+}
+
+
+public class WorkLogAssessmentModel : ModelEntity
+{
+    [StringLengthValidator(Min = 3, Max = 200, MultiLine = true)]
+    public string RejectComment { get; set; }
 }

@@ -115,6 +115,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
         <div className="col-sm-6">
           <ValueLine ctx={ctx.subCtx(b => b.title)} />
           <EntityLine ctx={ctx.subCtx(b => b.customer)} />
+          <ValueLine ctx={ctx.subCtx(b => b.origin)} />
           {ctx.value.protocolPoint &&
             <>
               <EntityDetail ctx={ctx.subCtx(b => b.protocolPoint)} readOnly getComponent={(ppctx: TypeContext<ProtocolPointEntity>) => {
