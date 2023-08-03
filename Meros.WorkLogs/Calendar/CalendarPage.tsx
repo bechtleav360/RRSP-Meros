@@ -219,6 +219,15 @@ function CalendarTable(p: {
     return result;
   }
 
+  function weekWorkingDays(monday: DateTime): string[] {
+    const result: string[] = [];
+    for (let wd = 1; wd <= 5; wd++) {
+      const day = monday.set({ weekday: wd });
+      result.push(day.toISODate())
+    }
+
+    return result;
+  }
   function cellStyle(date: DateTime): string {
     return classes("calendar-table-cell",
       month.month != date.month && "gray",
@@ -306,8 +315,12 @@ function CalendarTable(p: {
     }
     else {
       ds.locked = true;
+      ds.modified = true;
       Operations.API.executeEntity(ds, UserDayStateOperation.Save)
-        .then(() => p.reload());
+        .then(() => {
+          p.reload();
+          searchControlRef.current?.doSearch({ dataChanged: true });
+        });
     }
   }
 
@@ -375,7 +388,7 @@ function CalendarTable(p: {
                           </a>}
                         </div>
                         <div>
-                          {p.workingLogs?.[dayFormatted] && <span className="me-2">{p.dayStates?.[dayFormatted].userDayState?.locked ? <FontAwesomeIcon icon="lock" color="black"/> :
+                          {p.workingLogs?.[dayFormatted] && <span className="me-2">{p.dayStates?.[dayFormatted]?.userDayState?.locked ? <FontAwesomeIcon icon="lock" color="black"/> :
                             <a href="#"
                               title={WorkLogMessage.LockTheDay.niceToString()}
                               onClick={e => handleLockDayClick(e, day)}
@@ -387,9 +400,9 @@ function CalendarTable(p: {
                           <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>
                         <div>
-                          <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"}>
+                          {!p.dayStates?.[dayFormatted]?.userDayState?.locked && <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"}>
                             <FontAwesomeIcon icon="plus" />
-                          </a>
+                          </a>}
                         </div>
                       </div>
                       <div>
@@ -425,6 +438,7 @@ function CalendarTable(p: {
                   );
                 })}
                 <td className="calendar-table-cell-sum-week">
+                  {weekWorkingDays(monday).every(d => p.dayStates?.[d]?.state == 'Approved') && <RenderWorkLogState state={'Approved'} />}
                   <div className="log-hour-week">
                     {p.workingLogs && formatNumber(weekDays(monday).sum(d => p.workingLogs![d] ?? 0))}
                   </div>

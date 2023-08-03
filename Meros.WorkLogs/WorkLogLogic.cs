@@ -575,6 +575,8 @@ public class WorkLogGraph : Graph<WorkLogEntity>
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
 
+                    wl.State = WorkLogState.Draft;
+
                     if (isModified)
                     {
                         if (oldWL == null)
@@ -743,9 +745,10 @@ Comment After: {wl.Comment}" : null,
                             }.Save();
                         }
                         else if (!e.Locked())
-                        {                        
-                            e.DayState()!.Locked = true;
-                            e.DayState()!.Save();
+                        {
+                            var ds = e.DayState()!;
+                            ds.Locked = true;
+                            ds.Save();
                         }
                     }
 
@@ -767,8 +770,9 @@ Comment After: {wl.Comment}" : null,
                 {
                     if (e.Locked())
                     {
-                        e.DayState()!.Locked = false;
-                        e.DayState()!.Save();
+                        var ds = e.DayState()!;
+                        ds.Locked = false;
+                        ds.Save();
                     }
                 }
 
@@ -778,7 +782,7 @@ Comment After: {wl.Comment}" : null,
 
         new Execute(WorkLogOperation.RecalculateBillable)
         {
-            CanExecute = wl => CheckWorklogCanModified(wl),
+            CanExecute = wl => CheckWorklogCanModified(wl, true),
             Execute = (wl, args) =>
             {
                 var task = wl.Task.Retrieve();
@@ -802,7 +806,7 @@ Comment After: {wl.Comment}" : null,
 
         new Execute(WorkLogOperation.SetOrderPosition)
         {
-            CanExecute = wl => CheckWorklogCanModified(wl),
+            CanExecute = wl => CheckWorklogCanModified(wl, true),
             Execute = (e, args) =>
             {
                 var orderPosition = args.TryGetArgC<Lite<OrderPositionEntity>>();
@@ -873,11 +877,11 @@ Comment After: {wl.Comment}" : null,
         return null;
     }
 
-    private static string? CheckWorklogCanModified(WorkLogEntity wl)
+    private static string? CheckWorklogCanModified(WorkLogEntity wl, bool billingPart = false)
     {
         using (AuthLogic.Disable())
         {
-            if (wl.User.Is(UserEntity.Current) && wl.Locked())
+            if (!billingPart && wl.User.Is(UserEntity.Current) && wl.Locked())
                 return WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString();
 
             var limit = Clock.Today.MonthStart().AddMonths(-2);

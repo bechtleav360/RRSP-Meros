@@ -150,6 +150,9 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
                 var BillableWorkLogs = bhsLites.Chunk(100)
                 .SelectMany(c => Database.Query<WorkLogEntity>().Where(bh => c.Contains(bh.ToLite())).ToList()).ToList();
 
+                if (BillableWorkLogs.Any(bh => bh.State != WorkLogState.Approved))
+                    throw new InvalidOperationException(BillingMessage.SomeWorkLogsAreNotApproved.NiceToString());
+
                 if (BillableWorkLogs.Any(bh => bh.Billable!.Document != null))
                 {
                     var errors = BillableWorkLogs.Where(bh => bh.Billable!.Document != null)

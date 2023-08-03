@@ -76,6 +76,7 @@ export module BillingMessage {
   export const TotalCost = new MessageKey("BillingMessage", "TotalCost");
   export const UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0 = new MessageKey("BillingMessage", "UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0");
   export const BillingName = new MessageKey("BillingMessage", "BillingName");
+  export const SomeWorkLogsAreNotApproved = new MessageKey("BillingMessage", "SomeWorkLogsAreNotApproved");
 }
 
 export module BillingQuery {
