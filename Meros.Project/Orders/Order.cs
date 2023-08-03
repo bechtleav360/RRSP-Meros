@@ -118,6 +118,7 @@ public enum OrderMessage
 
     [Description("The order {0} has no default time category")]
     TheOrder0HasNoDefaultTimeCategory,
+    ProductiveTime,
 }
 
 [AutoInit]

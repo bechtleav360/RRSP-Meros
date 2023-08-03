@@ -95,6 +95,7 @@ export module OrderMessage {
   export const BudgetOverview = new MessageKey("OrderMessage", "BudgetOverview");
   export const CalculatedMaxCost = new MessageKey("OrderMessage", "CalculatedMaxCost");
   export const TheOrder0HasNoDefaultTimeCategory = new MessageKey("OrderMessage", "TheOrder0HasNoDefaultTimeCategory");
+  export const ProductiveTime = new MessageKey("OrderMessage", "ProductiveTime");
 }
 
 export module OrderOperation {
