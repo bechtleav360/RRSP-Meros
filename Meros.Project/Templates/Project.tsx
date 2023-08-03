@@ -19,8 +19,8 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx6 = ctx.subCtx({ labelColumns: 6 });
   var ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
 
-  var protocolAccess = useAPI(() =>
-    p.ctx.value.isNew ? Promise.resolve(ProtocolAccess.value("None")) :
+  var protocolAccess = useAPI(() => Options.GetProtocolAccess != null ? Options.GetProtocolAccess(ctx.value) :
+    p.ctx.value.isNew ? Promise.resolve(ProtocolAccess.value("None")) : 
       Finder.getResultTable({
         queryName: ProjectMemberEntity,
         filterOptions: [
@@ -33,7 +33,6 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
     [p.ctx.value]);
 
   const forceUpdate = useForceUpdate();
-
 
   return (
     <div>
@@ -119,4 +118,5 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
 
 export namespace Options {
   export let HasSyncIntegration = (p: ProjectEntity) => false;
+  export let GetProtocolAccess : (p: ProjectEntity) => Promise<ProtocolAccess>;
 }
