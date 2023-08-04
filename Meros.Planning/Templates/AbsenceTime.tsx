@@ -10,13 +10,13 @@ export default function AbsenceTime(p: { ctx: TypeContext<AbsenceTimeEntity> }) 
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly />
+          <ValueLine ctx={ctx.subCtx(s => s.type)} />
         </div>
         <div className="col-sm-6">
           <ValueLine ctx={ctx.subCtx(s => s.startDate)} />
           <ValueLine ctx={ctx.subCtx(s => s.endDate)} />
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(s => s.illness)} inlineCheckbox />
     </div>
   );
 }

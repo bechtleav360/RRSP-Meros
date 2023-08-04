@@ -16,9 +16,9 @@ import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.S
 export const AbsenceModel = new Type<AbsenceModel>("AbsenceModel");
 export interface AbsenceModel extends Entities.ModelEntity {
   Type: "AbsenceModel";
-  principal: Entities.Lite<Authorization.UserEntity>;
+  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   attachment: Files.FileEntity | null;
-  note: string | null;
+  additionalNote: string | null;
   accessToken: string;
 }
 
@@ -38,10 +38,10 @@ export interface AbsenceTimeEntity extends Entities.Entity {
   user: Entities.Lite<Authorization.UserEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
-  illness: boolean;
+  type: AbsenceTimeType;
   state: AbsenceTimeState;
   hRSupervisor: Entities.Lite<Authorization.UserEntity> | null;
-  principal: Entities.Lite<Authorization.UserEntity> | null;
+  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   emailSentAt: string /*DateTime*/ | null;
 }
 
@@ -50,6 +50,7 @@ export module AbsenceTimeMessage {
   export const AbsenceEmailRequiredDataIsNotSet = new MessageKey("AbsenceTimeMessage", "AbsenceEmailRequiredDataIsNotSet");
   export const Today = new MessageKey("AbsenceTimeMessage", "Today");
   export const _0Days = new MessageKey("AbsenceTimeMessage", "_0Days");
+  export const IllnessIsNotChecked = new MessageKey("AbsenceTimeMessage", "IllnessIsNotChecked");
 }
 
 export module AbsenceTimeOperation {
@@ -65,6 +66,12 @@ export type AbsenceTimeState =
   "Saved" |
   "Sent" |
   "Deleted";
+
+export const AbsenceTimeType = new EnumType<AbsenceTimeType>("AbsenceTimeType");
+export type AbsenceTimeType =
+  "Vacation" |
+  "Illness" |
+  "Other";
 
 export const DayPlanEntity = new Type<DayPlanEntity>("DayPlan");
 export interface DayPlanEntity extends Entities.Entity {

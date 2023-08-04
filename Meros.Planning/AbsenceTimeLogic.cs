@@ -25,7 +25,7 @@ public static class AbsenceTimeLogic
 
     [AutoExpressionField]
     public static AbsenceTimeEntity? AbsenceTime(this ProjectMemberEntity e) =>
-        As.Expression(() => Database.Query<AbsenceTimeEntity>().Where(a => a.User.Is(e.User) && a.State == AbsenceTimeState.Saved &&
+        As.Expression(() => Database.Query<AbsenceTimeEntity>().Where(a => a.User.Is(e.User) && a.State != AbsenceTimeState.Deleted &&
             a.StartDate <= Clock.Now.ToDateOnly() && a.EndDate >= Clock.Now.ToDateOnly()).FirstOrDefault());
 
     [AutoExpressionField]
@@ -120,6 +120,7 @@ public static class AbsenceTimeLogic
             {
                 FromStates = { AbsenceTimeState.Saved },
                 ToStates = { AbsenceTimeState.Sent},
+                CanExecute = e => e.Type == AbsenceTimeType.Illness ? null : AbsenceTimeMessage.IllnessIsNotChecked.NiceToString(),
                 Execute = (e, args) =>
                 {
                     var model = args.GetArg<AbsenceModel>() ?? throw new InvalidOperationException(AbsenceTimeMessage.AbsenceEmailRequiredDataIsNotSet.NiceToString());
@@ -130,10 +131,13 @@ public static class AbsenceTimeLogic
                         var emailModel = new AbsenceEmailModel(e);
 
                         var emails = emailModel.CreateEmailMessage().ToList();
-                        var recepiants = new List<EmailRecipientEmbedded>();
-                        recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailAddress = "krankmeldung.bonn@bechtle.de" });
-                        recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor });
-                        recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = model.Principal});
+                        var recepiants = new List<EmailRecipientEmbedded>
+                        {
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailAddress = "krankmeldung.bonn@bechtle.de" },
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor }
+                        };
+                        model.Principals.ForEach(p => recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p }));
+                        
                         emails.ForEach(email =>
                         {
                             email.Recipients = recepiants.ToMList();
@@ -156,7 +160,7 @@ public static class AbsenceTimeLogic
                     e.State = AbsenceTimeState.Sent;
 
                     e.HRSupervisor = HRSupervisor;
-                    e.Principal = model.Principal;
+                    e.Principals = model.Principals.ToMList();
 
                     e.EmailSentAt = Clock.Now;
 
