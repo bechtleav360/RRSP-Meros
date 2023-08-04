@@ -279,7 +279,8 @@ public enum BillingMessage
     [Description("Unable to create billable work log because the comment would contain banned words: {0}")]
     UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0,
     BillingName,
-    SomeWorkLogsAreNotApproved
+    SomeWorkLogsAreNotApproved,
+    LastActionDate
 }
 
 public enum BillingQuery
