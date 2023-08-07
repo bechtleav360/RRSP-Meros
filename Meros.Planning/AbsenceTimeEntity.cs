@@ -12,13 +12,14 @@ public class AbsenceTimeEntity : Entity
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
 
-    public bool Illness { get; set; }
+    public AbsenceTimeType Type { get; set; }
     
     public AbsenceTimeState State { get; set; }
 
     public Lite<UserEntity>? HRSupervisor { get; set; }
     
-    public Lite<UserEntity>? Principal { get; set; }
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<UserEntity>> Principals { get; set; } = new MList<Lite<UserEntity>>();
 
     public DateTime? EmailSentAt { get; set; }
 
@@ -54,13 +55,21 @@ public enum AbsenceTimeState
     Deleted
 }
 
+public enum AbsenceTimeType
+{
+    Vacation,
+    Illness,
+    Other,
+}
+
 public enum AbsenceTimeMessage
 {
     IsOverlappingWithOtherAbsenceTime,
     AbsenceEmailRequiredDataIsNotSet,
     Today,
     [Description("{0} days")]
-    _0Days
+    _0Days,
+    IllnessIsNotChecked
 }
 
 
@@ -82,12 +91,13 @@ public enum AbsenceTimeAlertMessage
 
 public class AbsenceModel : ModelEntity
 {
-    public Lite<UserEntity> Principal { get; set; }
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<UserEntity>> Principals { get; set; } = new MList<Lite<UserEntity>>();
 
     public FileEntity? Attachment { get; set; }
 
     [StringLengthValidator(MultiLine =true)]
-    public string? Note { get; set; }
+    public string? AdditionalNote { get; set; }
 
     public string AccessToken { get; set; }
 }

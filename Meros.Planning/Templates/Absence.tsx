@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityLine, EntityStrip, TypeContext, ValueLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { AbsenceModel } from '../Meros.Planning';
@@ -29,13 +29,13 @@ export default function Absence(p: { ctx: TypeContext<AbsenceModel> }) {
         <>
           <div className="row">
             <div className="col-sm-6">
-              <EntityLine ctx={ctx.subCtx(a => a.principal)} />
+              <EntityStrip ctx={ctx.subCtx(a => a.principals)} />
             </div>
             <div className="col-sm-6">
               <FileLine ctx={ctx.subCtx(a => a.attachment)} />
             </div>
           </div>
-          <ValueLine ctx={ctx.subCtx(a => a.note)} />
+          <ValueLine ctx={ctx.subCtx(a => a.additionalNote)} />
         </>}
     </div>
   );
