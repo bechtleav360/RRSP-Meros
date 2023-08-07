@@ -728,31 +728,34 @@ Comment After: {wl.Comment}" : null,
 
             Execute = (e, args) =>
             {
-                e.AssessedBy = UserEntity.Current;
-                e.RejectComment = null;
-                e.State = WorkLogState.Approved;
+                using (AuthLogic.Disable())
+                {
+                    e.AssessedBy = UserEntity.Current;
+                    e.RejectComment = null;
+                    e.State = WorkLogState.Approved;
 
-                if(!e.User.InDB(u => u.WorkLogs().Any(wl => !wl.Is(e) && wl.Date == e.Date && wl.State != WorkLogState.Approved)))
-                    using (OperationLogic.AllowSave<UserDayStateEntity>())
-                    {                   
-                        if (e.DayState() == null)
+                    if (!e.User.InDB(u => u.WorkLogs().Any(wl => !wl.Is(e) && wl.Date == e.Date && wl.State != WorkLogState.Approved)))
+                        using (OperationLogic.AllowSave<UserDayStateEntity>())
                         {
-                            new UserDayStateEntity
+                            if (e.DayState() == null)
                             {
-                                User = e.User,
-                                Date = e.Date,
-                                Locked = true,
-                            }.Save();
+                                new UserDayStateEntity
+                                {
+                                    User = e.User,
+                                    Date = e.Date,
+                                    Locked = true,
+                                }.Save();
+                            }
+                            else if (!e.Locked())
+                            {
+                                var ds = e.DayState()!;
+                                ds.Locked = true;
+                                ds.Save();
+                            }
                         }
-                        else if (!e.Locked())
-                        {
-                            var ds = e.DayState()!;
-                            ds.Locked = true;
-                            ds.Save();
-                        }
-                    }
 
-                e.Save();
+                    e.Save();
+                }
             },
         }.Register();
 
@@ -762,21 +765,24 @@ Comment After: {wl.Comment}" : null,
 
             Execute = (e, args) =>
             {
-                var model = args.GetArg<WorkLogAssessmentModel>();
-                e.RejectComment = model.RejectComment;
-                e.AssessedBy = UserEntity.Current;
-                e.State = WorkLogState.Rejected;
-                using (OperationLogic.AllowSave<UserDayStateEntity>())
+                using (AuthLogic.Disable())
                 {
-                    if (e.Locked())
+                    var model = args.GetArg<WorkLogAssessmentModel>();
+                    e.RejectComment = model.RejectComment;
+                    e.AssessedBy = UserEntity.Current;
+                    e.State = WorkLogState.Rejected;
+                    using (OperationLogic.AllowSave<UserDayStateEntity>())
                     {
-                        var ds = e.DayState()!;
-                        ds.Locked = false;
-                        ds.Save();
+                        if (e.Locked())
+                        {
+                            var ds = e.DayState()!;
+                            ds.Locked = false;
+                            ds.Save();
+                        }
                     }
-                }
 
-                e.Save();
+                    e.Save();
+                }
             },
         }.Register();
 
