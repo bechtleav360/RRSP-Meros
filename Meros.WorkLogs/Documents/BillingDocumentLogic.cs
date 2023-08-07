@@ -16,6 +16,7 @@ public static class BillingDocumentLogic
 {
     [AutoExpressionField]
     public static DateTime? LastActionDate(this BillingDocumentEntity bd) => As.Expression(() =>  
+        bd == null ? null :
         bd.State == BillingDocumentState.Draft ? bd.CreationDate :
         bd.State == BillingDocumentState.Generated ? bd.GeneratedOn : 
         bd.State == BillingDocumentState.SignatureRequested ? bd.SignatureRequestedOn :
