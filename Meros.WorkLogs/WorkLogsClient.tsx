@@ -765,17 +765,7 @@ export function start(options: { routes: RouteObject[] }) {
         token: WorkLogEntity.token(bl => bl.date),
         operation: "LessThanOrEqual",
         pinned: { label: "To", column: 1, active: "WhenHasValue" }
-      },
-      {
-        token: WorkLogEntity.token(wl => wl.state),
-        value: WorkLogState.value('Draft'),
-        pinned: { column: 2, active: "WhenHasValue" }
-      },
-      {
-        token: "Locked",
-        value: false,
-        pinned: { column: 2, active: "WhenHasValue" }
-      },
+      }
     ],
     defaultAggregates: [{
       token: WorkLogEntity.token(a => a.duration).sum(),
