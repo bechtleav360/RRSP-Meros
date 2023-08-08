@@ -488,7 +488,7 @@ public static class ProtocolLogic
                     Type = prot.Type,
                     Version = "1.0",
                     Customer = prot.Customer,
-                    Participants = prot.Participants.Select(p => new ParticipantEmbedded { Member = p.Member, Position = p.Position, State = null }).ToMList(),
+                    Participants = prot.Participants.Select(p => new ParticipantEmbedded { Member = p.Member, Position = p.Position, State = ParticupantState.Present }).ToMList(),
                     Agenda = prot.Agenda.Select(a => new AgendaPointEmbedded { Index = a.Index, Description = a.Description }).ToMList(),
                     ProtocolPoints = prot.ProtocolPoints.Where(pp => pp.State == ProtocolPointState.InProgress || pp.State == ProtocolPointState.Open)
                     .Where(pp => !Database.Query<ProtocolPointEntity>().Any(pp2 => pp2.Previous.Is(pp)))
@@ -1159,7 +1159,6 @@ public class MeetingProtocolEmailModel : EmailModel<MeetingProtocolEntity>
 public class MeetingProtocolWordModel : WordModel<MeetingProtocolEntity>
 {
     public List<string> ProtocolPointTypesLegend { get; }
-    public List<string> ProtocolSubjectsLegend { get; }
 
     public MeetingProtocolWordModel(MeetingProtocolEntity e) : base(e)
     {

@@ -45,7 +45,7 @@ export function start() {
   Operations.addSettings(new EntityOperationSettings(OrderOperation.Close, {
     hideOnCanExecute: true,
     color: "warning",
-    confirmMessage: eoc => OrderMessage.ThisWill0AllTheOrderPositionsFromThisOrderContinue.niceToString(Operations.getOperationInfo(OrderPositionOperation.Close, OrderPositionEntity).niceName),
+    confirmMessage: eoc => OrderMessage.ThisWill0AllTheOrderPositionsFromThisOrderContinue.niceToString(OrderPositionEntity.operationInfo(OrderPositionOperation.Close).niceName),
   }));
 
   Operations.addSettings(new EntityOperationSettings(OrderOperation.Activate, {
@@ -56,7 +56,7 @@ export function start() {
   Operations.addSettings(new EntityOperationSettings(OrderOperation.Reactivate, {
     hideOnCanExecute: true,
     color: "warning",
-    confirmMessage: eoc => OrderMessage.ThisWill0AllTheOrderPositionsFromThisOrderContinue.niceToString(Operations.getOperationInfo(OrderPositionOperation.Reactivate, OrderPositionEntity).niceName),
+    confirmMessage: eoc => OrderMessage.ThisWill0AllTheOrderPositionsFromThisOrderContinue.niceToString(OrderPositionEntity.operationInfo(OrderPositionOperation.Reactivate).niceName),
   }));
 
   Operations.addSettings(new EntityOperationSettings(OrderOperation.BackToDraft, {

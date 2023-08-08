@@ -145,6 +145,7 @@ public static class ProjectRiskLogic
                     Entity = e,
                     e.Id,
                     e.Type,
+                    e.Origin,
                     e.Project,
                     e.Customer,
                     e.RiskNumber,

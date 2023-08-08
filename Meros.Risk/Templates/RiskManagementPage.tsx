@@ -100,6 +100,7 @@ export default function RiskManagementPage() {
               columnOptions: [
                 { token: ProjectRiskEntity.token(r => r.id) },
                 { token: ProjectRiskEntity.token(r => r.type) },
+                { token: ProjectRiskEntity.token(r => r.origin) },
                 { token: ProjectRiskEntity.token(r => r.customer) },
                 { token: ProjectRiskEntity.token(r => r.riskNumber) },
                 { token: ProjectRiskEntity.token(r => r.date) },

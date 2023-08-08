@@ -278,8 +278,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 { token: ProjectMemberEntity.token(e => e.entity.user.entity?.email), operation: "IsIn", value: event.attendees.map(a => a.emailAddress) },
               ],
             });
-            if (internalAttendies) {
-              internalAttendies.forEach(a => ctx.value.participants.push(newMListElement<ParticipantEmbedded>(ParticipantEmbedded.New({ member: a, }))));
+              if (internalAttendies) {
+                internalAttendies.forEach(a => ctx.value.participants.push(newMListElement<ParticipantEmbedded>(ParticipantEmbedded.New({ member: a, state: 'Present' }))));
             }
             var externalAttendies = await Finder.fetchEntities({
               queryName: ExternalProjectMemberEntity,
@@ -293,8 +293,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 { token: ExternalProjectMemberEntity.token(e => e.entity.email), operation: "IsIn", value: event.attendees.map(a => a.emailAddress) },
               ],
             });
-            if (externalAttendies) {
-              externalAttendies.forEach(a => ctx.value.participants.push(newMListElement<ParticipantEmbedded>(ParticipantEmbedded.New({ member: a, }))));
+              if (externalAttendies) {
+                externalAttendies.forEach(a => ctx.value.participants.push(newMListElement<ParticipantEmbedded>(ParticipantEmbedded.New({ member: a, state: 'Present' }))));
             }
             ctx.value.modified = true;
             forceUpdate();
@@ -390,6 +390,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           property: p => p.state,
         },
       ])}
+        onCreate={() => Promise.resolve(ParticipantEmbedded.New({ state: 'Present' }))}
       />
 
       <EntityTable ctx={ctx.subCtx(p => p.agenda)}

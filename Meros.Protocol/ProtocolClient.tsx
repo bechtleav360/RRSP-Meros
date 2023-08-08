@@ -15,6 +15,7 @@ import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
 import ProtocolPointFilter from './Templates/ProtocolPointFilter';
 import { FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
+import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
 import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -29,9 +30,10 @@ import { ChangeEncryptionPassModal, decryptData, LockedContent, useCryptoKey } f
 import { useAPI } from '@framework/Hooks'
 import { MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolMixin, ProtocolEmailRecipientsModel, ProtocolExcelImportModel, ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
-import { ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, ProjectEntity, ProjectMemberEntity } from '../Meros.Project/Meros.Project'
+import { ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, ProjectEntity, ProjectMemberEntity, ProtocolAccess } from '../Meros.Project/Meros.Project'
 import { OutlookEvent, getProject, getProjectCustomers } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
+import { Options } from '../Meros.Project/Templates/Project'
 
 export function start(options: { routes: RouteObject[] }) { 
 
@@ -295,6 +297,21 @@ export function start(options: { routes: RouteObject[] }) {
         return <ProtocolPointFilter ctx={TypeContext.root(model)} onChange={sfbc.search} scl={sfbc.searchControl!} />
     }
   });
+
+  Options.GetProtocolAccess = p => 
+    p.isNew ? Promise.resolve(ProtocolAccess.value("None")) :
+      MeetingProtocolEntity.tryTypeInfo() == null ? Promise.resolve(ProtocolAccess.value("None")) :
+        MeetingProtocolEntity.typeInfo().minTypeAllowed == "Write" ? Promise.resolve(ProtocolAccess.value("Write")) :
+          MeetingProtocolEntity.typeInfo().maxTypeAllowed == "Read" ? Promise.resolve(ProtocolAccess.value("Read")) :
+            Finder.getResultTable({
+              queryName: ProjectMemberEntity,
+              filterOptions: [
+                { token: ProjectMemberEntity.token(a => a.project), value: p},
+                { token: ProjectMemberEntity.token(a => a.user), value: AppContext.currentUser }
+              ],
+              columnOptions: [{ token: ProjectMemberEntity.token(a => a.entity.protocolAccess) }],
+              columnOptionsMode: "ReplaceAll"
+            }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None"));
 
 }
 

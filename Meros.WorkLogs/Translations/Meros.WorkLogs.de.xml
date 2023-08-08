@@ -171,7 +171,7 @@
 		<Member Name="GeneratedFiles" Description="Generierte Dateien" />
 		<Member Name="GeneratedOn" Description="Generiert am" />
 		<Member Name="IsMultiMonth" Description="Ist mehrmonatig" />
-		<Member Name="LastActionDate" Description="Datum der letzten Aktion" />
+		<Member Name="LastActionDate" Description="Letztes Aktionsdatu" />
 		<Member Name="LegacyId" Description="Legacy-ID" />
 		<Member Name="Order" Description="Bestellung" />
 		<Member Name="SentToAccountingOn" Description="Gesendet an die Buchhaltung am" />
@@ -180,7 +180,7 @@
 		<Member Name="SignedFiles" Description="Signierte Dateien" />
 		<Member Name="SignedOn" Description="Unterzeichnet am" />
 		<Member Name="StartTime" Description="Startzeit" />
-		<Member Name="State" Description="Staat" />
+		<Member Name="State" Description="Status" />
 	</Type>
 	<Type Name="BillingDocumentFileEntity" Description="Fakturierbaresdokument Datei">
 		<Member Name="BillingDocument" Description="Faktura" />

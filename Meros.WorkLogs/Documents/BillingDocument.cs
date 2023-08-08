@@ -78,18 +78,7 @@ public class BillingDocumentEntity : Entity
             return (pi, SentToAccountingOn).IsSetOnlyWhen(State >= BillingDocumentState.SentToAccounting);
 
         return base.PropertyValidation(pi); 
-    }
-
-    [AutoExpressionField]
-    public DateTime? LastActionDate => As.Expression(() => 
-    this == null ? (DateTime?)null :
-    State == BillingDocumentState.Draft ? CreationDate :
-    State == BillingDocumentState.Generated ? GeneratedOn :
-    State == BillingDocumentState.SignatureRequested ? SignatureRequestedOn :
-    State == BillingDocumentState.Signed ? SignedOn :
-    State == BillingDocumentState.SentToAccounting ? SentToAccountingOn :
-    (DateTime?)null
-    );
+    }    
 }
 
 

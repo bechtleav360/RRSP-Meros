@@ -18,7 +18,7 @@ public static class WorkLogReminderLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            EmailModelLogic.RegisterEmailModel<WorkLogReminderEmailModelWeek>(() => CreateStandardMailTemplate("Agile360.Working.WorkLogReminderEmailByWeek.html"));
+            EmailModelLogic.RegisterEmailModel<WorkLogReminderEmailModelWeek>(() => CreateStandardMailTemplate("Meros.WorkLogs.WorkLogReminderEmailByWeek.html"));
 
             sb.Include<WorkLogReminderEntity>()
                 .WithExpressionFrom((UserEntity u) => u.WorkLogReminder())
@@ -171,7 +171,7 @@ public static class WorkLogReminderLogic
             return;
         }
 
-        decimal awd = wlrc.User!.InDB(u => u.Mixin<UserWorkLogMixin>().Contract!.InDB(c => c.AverageWorkDay));
+        decimal awd = wlrc.User!.InDB(u => u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay);
 
         var maxDate = Clock.Today.AddDays(-wlrc.CheckDistance);
         DateOnly firstMonday = wlrc.StartDate.WeekStart(DayOfWeek.Monday);
@@ -208,7 +208,14 @@ public static class WorkLogReminderLogic
         wlrc.Save();
         if (incompleteWorkingWeeks.Any() && wlrc.ReminderLevel != oldReminderLevel)
         {
-            new WorkLogReminderEmailModelWeek(wlrc, incompleteWorkingWeeks).SendMailAsync();
+            var missingWeeks = incompleteWorkingWeeks.GroupBy(a => a.Week).Select(gr => new MissingWeek
+            {
+                Week = gr.Key,
+                WeekDuration = gr.Sum(a => a.Duration),
+                Contract = gr.Count() * awd,
+                Dates = gr.ToList(),
+            }).ToList();
+            new WorkLogReminderEmailModelWeek(wlrc, missingWeeks).SendMailAsync();
         }
     }
     static int CalculateReminderLevel(int daysBetween)
@@ -255,13 +262,25 @@ public class DateDuration
 
     public override string ToString() => $"{Date.ToIsoString()} => {Duration:0.00}";
 }
+
+public class MissingWeek 
+{
+    public int Week { get; set; }
+    
+    public decimal WeekDuration { get; set; }
+    
+    public decimal Contract { get; set; }
+
+    public List<DateDuration> Dates { get; set; }
+}
+
 public class WorkLogReminderEmailModelWeek : EmailModel<WorkLogReminderEntity>
 {
-    public List<DateDuration> MissingTime { get; set; }
+    public List<MissingWeek> MissingWeeks { get; set; }
     public decimal Percent { get; set; }
-    public WorkLogReminderEmailModelWeek(WorkLogReminderEntity entity, List<DateDuration> missingTime) : base(entity)
+    public WorkLogReminderEmailModelWeek(WorkLogReminderEntity entity, List<MissingWeek> missingWeeks) : base(entity)
     {
-        MissingTime = missingTime;
+        MissingWeeks = missingWeeks;
         Percent = (decimal)(entity.MinimumContractPercantage! * 100);
     }
 }

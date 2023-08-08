@@ -63,7 +63,11 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static decimal BillableTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable ? wl.Duration : 0);
+
+    [AutoExpressionField]
+    public static decimal ProductiveTime(this WorkLogEntity wl) =>
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderPositionEntity op) =>
@@ -253,6 +257,7 @@ public static class WorkLogLogic
             AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogDeletedForYour, WorkLogAlertMessage.Target0HasBeenDeletedForYour);
 
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillableTime(), OrderMessage.BillableTime).ForceUnit = "hrs";
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.ProductiveTime(), OrderMessage.ProductiveTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
             

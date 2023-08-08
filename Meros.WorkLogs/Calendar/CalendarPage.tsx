@@ -430,6 +430,7 @@ function CalendarTable(p: {
                             { token: WorkLogEntity.token(a => a.endTime) },
                             { token: WorkLogEntity.token(a => a.duration) },
                             { token: WorkLogEntity.token(a => a.entity).expression<number>("BillableTime") },
+                            { token: WorkLogEntity.token(a => a.entity).expression<number>("ProductiveTime") },
                             { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderEntity.niceName() },
                             { token: WorkLogEntity.token(a => a.task) },
                             { token: WorkLogEntity.token(a => a.task.entity!.project) },

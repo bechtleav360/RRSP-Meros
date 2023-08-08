@@ -478,14 +478,21 @@ function RoadmapChart(p: {
                   let protocolPointCurrentY = MilestoneHeight + MilestoneMargin;
 
                   return milestonesInRow.map((m, i) => {
+                    debugger;
+                    let sDate = DateTime.fromISO(m.startDate);
+                    let tDate = DateTime.fromISO(m.targetDate);
                     let startMargin = i > 0 ? 4 : 0;
                     let key = liteKey(toLite(m));
-                    var ppCount = p.protocolPoints[key]?.length;
+                    let uncertainty = tDate.diff(sDate, 'days').days * (m.uncertainity ?? 0);
+
+                    let ppCount = p.protocolPoints[key]?.length;
                     let buttonWidth = ppCount ? 20 : 0;
-                    let mPosX = posX(DateTime.fromISO(m.startDate)) + startMargin;
+                    let mPosX = posX(sDate) + startMargin;
                     let milestoneStartX = mPosX - xOffset;
-                    let milestoneEndX = posX(DateTime.fromISO(m.targetDate).plus({ day: 1 })) - xOffset;
+                    let milestoneEndX = posX(tDate.plus({ day: 1 })) - xOffset;
                     let milestoneWidth = milestoneEndX - milestoneStartX - buttonWidth + 1;
+                    let milestoneUncertaintyEndX = posX(tDate.plus({ day: 1 + uncertainty })) - xOffset;
+                    let milestoneUncertaintyWidth = milestoneUncertaintyEndX - milestoneEndX + 1;
                     let milestoneTextX = posX(viewStartDate) > mPosX ? (posX(viewStartDate) - Math.max(mPosX, 0)) : 0;
 
                     let detail = Boolean(buttonWidth) && showDetail.some(l => is(l, toLite(m)));
@@ -498,7 +505,7 @@ function RoadmapChart(p: {
                     }
 
                     p.dependencies.filter(d => is(d.from.lite, toLite(m))).forEach(d => {
-                      d.from.x = milestoneEndX;
+                      d.from.x = milestoneUncertaintyEndX;
                       d.from.y = topicStartY + milestoneStartY + (MilestoneHeight / 2);
                     });
 
@@ -559,6 +566,18 @@ function RoadmapChart(p: {
                           <title>
                             {m.name}
                           </title>
+                          {m.uncertainity && <rect
+                            className="animated-rect"
+                            transform={translate(milestoneWidth, 0)}
+                            style={{ borderLeft: 0 }}
+                            width={milestoneUncertaintyWidth}
+                            height={MilestoneHeight}
+                            strokeWidth="1"
+                            stroke="gray"
+                            fill={newShade(milestoneColor, 30)}
+                            cursor={mouseCursor}
+                            onClick={e => handleClick(e, m)}
+                          />}
                         </g>
                         {detail && <g transform={translate(buttonWidth, MilestoneHeight)}>
                           <rect

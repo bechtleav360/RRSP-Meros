@@ -15,6 +15,16 @@ namespace Meros.WorkLogs.Documents;
 public static class BillingDocumentLogic
 {
     [AutoExpressionField]
+    public static DateTime? LastActionDate(this BillingDocumentEntity bd) => As.Expression(() =>  
+        bd == null ? null :
+        bd.State == BillingDocumentState.Draft ? bd.CreationDate :
+        bd.State == BillingDocumentState.Generated ? bd.GeneratedOn : 
+        bd.State == BillingDocumentState.SignatureRequested ? bd.SignatureRequestedOn :
+        bd.State == BillingDocumentState.Signed ? bd.SignedOn :
+        bd.State == BillingDocumentState.SentToAccounting ? bd.SentToAccountingOn :
+        (DateTime?)null);
+
+    [AutoExpressionField]
     public static string BillingName(this UserEntity u) => As.Expression(() => u.Mixin<UserWorkLogMixin>().DLNName ?? $"{u.Mixin<UserProjectMixin>().LastName}, {u.Mixin<UserProjectMixin>().FirstName}");
 
     [AutoExpressionField]
@@ -55,17 +65,19 @@ public static class BillingDocumentLogic
             sb.Include<BillingDocumentEntity>()
                 .WithExpressionTo(bd => bd.BillableWorkLogs())
                 .WithVirtualMList(bd => bd.GeneratedFiles, f => f.BillingDocument)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.StartTime,
-                    e.EndTime,
-                    e.State,
-                    e.LastActionDate,
-                    e.Order,
-                    e.Order.Entity.Customer,
-                });
+                .WithQuery(() => DynamicQueryCore.Auto(
+                    from e in Database.Query<BillingDocumentEntity>()
+                    select new
+                    {
+                        Entity = e,
+                        e.Id,
+                        e.StartTime,
+                        e.EndTime,
+                        e.State,
+                        LastActionDate = e.LastActionDate(),
+                        e.Order,
+                        e.Order.Entity.Customer,
+                    }).ColumnDisplayName(a => a.LastActionDate, () => BillingMessage.LastActionDate.NiceToString()));
 
             sb.Include<BillingDocumentFileEntity>()
               .WithExpressionTo(bdf => bdf.BillableWorkLogs())
@@ -84,6 +96,7 @@ public static class BillingDocumentLogic
             QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.SumBillableWorkLogsDuration(), BillingMessage.SumBillableWorkLogsDuration);
             QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.SumBillableWorkLogsDurationDays(), BillingMessage.SumBillableWorkLogsDurationDays).ForceFormat = "0.00000";
             QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.TotalCost(), BillingMessage.TotalCost);
+            QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.LastActionDate(), BillingMessage.LastActionDate);
             BillingDocumentGraph.Register();
             FileTypeLogic.Register(BillingDocumentFileType.BillingDocument, billingDocumentFolder);
             FileTypeLogic.Register(BillingDocumentFileType.BillingDocumentWeak, billingDocumentWeak);

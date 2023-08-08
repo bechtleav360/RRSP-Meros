@@ -15,6 +15,9 @@ public class MilestoneEntity : Entity, ICanBeOrdered
 
     public DateOnly TargetDate { get; set; }
 
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal? Uncertainity { get; set; }
+
     [StringLengthValidator(MultiLine =true)]
     public string? Description { get; set; }
 

@@ -81,6 +81,7 @@ export interface MilestoneEntity extends Entities.Entity {
   name: string;
   startDate: string /*DateOnly*/;
   targetDate: string /*DateOnly*/;
+  uncertainity: number | null;
   description: string | null;
   responsible: Entities.Lite<Authorization.UserEntity>;
   prerequisiteMilestone: Entities.Lite<MilestoneEntity> | null;

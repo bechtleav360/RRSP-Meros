@@ -36,6 +36,7 @@ export interface ProjectRiskEntity extends Entities.Entity {
   riskNumber: number | null;
   title: string;
   type: RiskType;
+  origin: RiskOrigin;
   riskReporter: Entities.Lite<Project.IProjectMember> | null;
   pESTELCategory: PESTELCategoryType;
   riskDescription: string | null;
@@ -244,6 +245,11 @@ export const RiskMeasureType = new EnumType<RiskMeasureType>("RiskMeasureType");
 export type RiskMeasureType =
   "Preventive" |
   "Corrective";
+
+export const RiskOrigin = new EnumType<RiskOrigin>("RiskOrigin");
+export type RiskOrigin =
+  "Internal" |
+  "External";
 
 export const RiskPriorityType = new EnumType<RiskPriorityType>("RiskPriorityType");
 export type RiskPriorityType =

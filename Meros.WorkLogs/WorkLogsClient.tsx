@@ -31,7 +31,7 @@ import ValueLineModal from '@framework/ValueLineModal';
 import { Color } from '@framework/Basics/Color';
 import * as TasksClient from '../Meros.Tasks/TasksClient'
 import { BillableBehaviour, BillingRuleEntity } from './Scripts/Meros.WorkLogs.Scripts';
-import { CurrentBillableRulePickUser } from './Templates/WorkLog';
+import { CurrentBillableRulePickUser, billableLeftColor, productiveLeftColor } from './Templates/WorkLog';
 import { OrderEntity, OrderPositionEntity, OrderPositionState, OrderPositionType } from '../Meros.Project/Orders/Meros.Project.Orders';
 import { findProjectOrderPosition } from '../Meros.Project/Orders/OrdersClient';
 import { BillingDocumentEntity } from './Documents/Meros.WorkLogs.Documents';
@@ -207,9 +207,9 @@ export function start(options: { routes: RouteObject[] }) {
 
       const numberFormat = toNumberFormat(qt.format);
 
-      var index = sc?.state.resultTable?.columns.indexOf("Entity.Duration.Sum");
+      var index = sc?.state.resultTable?.columns.indexOf("Entity.BillableTime.Sum");
       if (index == -1)
-        index = sc?.state.resultTable?.columns.indexOf("Duration.Sum");
+        index = sc?.state.resultTable?.columns.indexOf("BillableTime.Sum");
 
       return new Finder.CellFormatter((cell: number, ctx) => {
 
@@ -218,7 +218,41 @@ export function start(options: { routes: RouteObject[] }) {
         return cell == undefined ? "" :
           cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
 
-            <span className={classes("try-no-wrap", worked != undefined && worked != cell ? "text-warning" : undefined)} >
+            <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? billableLeftColor : undefined }} >
+              {numberFormat.format(cell) + "\u00a0" + qt.unit}
+            </span>;
+
+      }, false, "numeric-cell");
+    }
+  });
+
+  Finder.formatRules.push({
+    name: "Productive Time Aggregate",
+    isApplicable: (qt, scl) => {
+      if (qt == null)
+        return false;
+
+      if (scl == null || scl.props.queryDescription.queryKey != getQueryKey(WorkLogEntity))
+        return false;
+
+      return startsWithToken(qt, "Entity.ProductiveTime");
+    },
+    formatter: (qt, sc) => {
+
+      const numberFormat = toNumberFormat(qt.format);
+
+      var index = sc?.state.resultTable?.columns.indexOf("Entity.ProductiveTime.Sum");
+      if (index == -1)
+        index = sc?.state.resultTable?.columns.indexOf("ProductiveTime.Sum");
+
+      return new Finder.CellFormatter((cell: number, ctx) => {
+
+        var worked = index != null && index != -1 ? ctx.row.columns[index] : undefined;
+
+        return cell == undefined ? "" :
+          cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
+
+            <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? productiveLeftColor : undefined }} >
               {numberFormat.format(cell) + "\u00a0" + qt.unit}
             </span>;
 
@@ -284,7 +318,7 @@ export function start(options: { routes: RouteObject[] }) {
   Finder.formatRules.push({
     name: "HoursDuration",
     isApplicable: qt => qt.filterType == "Decimal" && qt.unit != null && qt.fullKey.endsWith("Duration") && qt.propertyRoute != null && isDuration(qt.propertyRoute) ||
-      qt.fullKey.endsWith("BillableTime")
+      qt.fullKey.endsWith("BillableTime") || qt.fullKey.endsWith("ProductiveTime")
     ,
     formatter: qt => {
       return new Finder.CellFormatter((cell: number | undefined) => cell == undefined ? "" : <span className="try-no-wrap">{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
@@ -295,10 +329,17 @@ export function start(options: { routes: RouteObject[] }) {
     name: "HoursDuration",
     isApplicable: qt => qt.fullKey.endsWith("BillableTime"),
     formatter: qt => {
-      return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="text-warning try-no-wrap">{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+      return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: billableLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
     }
   });
 
+  Finder.formatRules.push({
+    name: "HoursDuration",
+    isApplicable: qt => qt.fullKey.endsWith("ProductiveTime"),
+    formatter: qt => {
+      return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: productiveLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+    }
+  });
   Constructor.registerConstructor(WorkLogEntity, async props => {
     var comment = !props?.task ? null :
       await Finder.inDB(props.task, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
@@ -714,17 +755,27 @@ export function start(options: { routes: RouteObject[] }) {
         token: WorkLogEntity.token(wl => wl.task),
         pinned: { column: 2, active: "WhenHasValue" }
       },
+      ...orderPositionFilters,
       {
         token: WorkLogEntity.token(bl => bl.date),
         operation: "GreaterThanOrEqual",
-        pinned: { label: "From", column: 0, row: 1, active: "WhenHasValue" }
+        pinned: { label: "From", column: 0, active: "WhenHasValue" }
       },
       {
         token: WorkLogEntity.token(bl => bl.date),
         operation: "LessThanOrEqual",
-        pinned: { label: "To", column: 1, row: 1, active: "WhenHasValue" }
+        pinned: { label: "To", column: 1, active: "WhenHasValue" }
       },
-      ...orderPositionFilters
+      {
+        token: WorkLogEntity.token(wl => wl.state),
+        value: WorkLogState.value('Draft'),
+        pinned: { column: 2, active: "WhenHasValue" }
+      },
+      {
+        token: "Locked",
+        value: false,
+        pinned: { column: 2, active: "WhenHasValue" }
+      },
     ],
     defaultAggregates: [{
       token: WorkLogEntity.token(a => a.duration).sum(),
