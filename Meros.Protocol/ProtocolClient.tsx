@@ -298,21 +298,32 @@ export function start(options: { routes: RouteObject[] }) {
     }
   });
 
-  Options.GetProtocolAccess = p => 
-    p.isNew ? Promise.resolve(ProtocolAccess.value("None")) :
-      MeetingProtocolEntity.tryTypeInfo() == null ? Promise.resolve(ProtocolAccess.value("None")) :
-        MeetingProtocolEntity.typeInfo().minTypeAllowed == "Write" ? Promise.resolve(ProtocolAccess.value("Write")) :
-          MeetingProtocolEntity.typeInfo().maxTypeAllowed == "Read" ? Promise.resolve(ProtocolAccess.value("Read")) :
-            Finder.getResultTable({
-              queryName: ProjectMemberEntity,
-              filterOptions: [
-                { token: ProjectMemberEntity.token(a => a.project), value: p},
-                { token: ProjectMemberEntity.token(a => a.user), value: AppContext.currentUser }
-              ],
-              columnOptions: [{ token: ProjectMemberEntity.token(a => a.entity.protocolAccess) }],
-              columnOptionsMode: "ReplaceAll"
-            }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None"));
+  Options.GetProtocolAccess = p => {
 
+    if (p.isNew)
+      return Promise.resolve(ProtocolAccess.value("None"));
+
+    var ti = MeetingProtocolEntity.tryTypeInfo();
+    if (!ti)
+      return Promise.resolve(ProtocolAccess.value("None"));
+
+    if (ti.maxTypeAllowed == "Write")
+      return Promise.resolve(ProtocolAccess.value("Write"));
+
+    if (ti.maxTypeAllowed == "Read")
+      return Promise.resolve(ProtocolAccess.value("Read"));
+
+    return Finder.getResultTable({
+            queryName: ProjectMemberEntity,
+            filterOptions: [
+              { token: ProjectMemberEntity.token(a => a.project), value: p },
+              { token: ProjectMemberEntity.token(a => a.user), value: AppContext.currentUser }
+            ],
+            columnOptions: [{ token: ProjectMemberEntity.token(a => a.entity.protocolAccess) }],
+            columnOptionsMode: "ReplaceAll"
+          }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None"));
+  };
+      
 }
 
 export function selectProtocolType(proj: Lite<ProjectEntity>) {
