@@ -19,7 +19,7 @@ public class ProjectRiskEntity : Entity
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public int? RiskNumber { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 300)]
     public string Title { get; set; }
 
     public RiskType Type { get; set; }
