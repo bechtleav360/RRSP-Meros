@@ -1,7 +1,6 @@
-using Meros.Project;
 using Signum.Authorization;
 
-namespace Meros.Planning;
+namespace Meros.Project;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlanningGroupEntity : Entity
 {

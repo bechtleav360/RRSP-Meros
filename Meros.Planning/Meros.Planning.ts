@@ -107,19 +107,6 @@ export module DefaultWeeklyProjectPlanOperation {
   export const Delete : Operations.DeleteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Delete");
 }
 
-export const PlanningGroupEntity = new Type<PlanningGroupEntity>("PlanningGroup");
-export interface PlanningGroupEntity extends Entities.Entity {
-  Type: "PlanningGroup";
-  name: string;
-  projects: Entities.MList<Entities.Lite<Project.ProjectEntity>>;
-  users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
-}
-
-export module PlanningGroupOperation {
-  export const Save : Operations.ExecuteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Save");
-  export const Delete : Operations.DeleteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Delete");
-}
-
 export const ProjectPlanEmbedded = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
 export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectPlanEmbedded";

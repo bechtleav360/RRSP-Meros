@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityStrip, TypeContext, ValueLine } from '@framework/Lines';
-import { PlanningGroupEntity } from '../Meros.Planning';
+import { PlanningGroupEntity } from '../Meros.Project';
 
 export default function PlanningGroup(p: { ctx: TypeContext<PlanningGroupEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
