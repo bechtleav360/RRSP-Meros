@@ -100,14 +100,21 @@ public class WorkLogController : ControllerBase
     [HttpPost("api/dayStates")]
     public Dictionary<string /*DateOnly*/, DayState> GetDayStates([FromBody, Required] CalendarModelEntiy calendarModel)
     {
-        var dayStates = Database.Query<WorkLogEntity>()
-            .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User))
-            .GroupBy(wl => wl.Date)
-            .Select(gr => KeyValuePair.Create(gr.Key.ToString("o"), new DayState
+        var workLogs = Database.Query<WorkLogEntity>().Where(wl => wl.User.Is(calendarModel.User) &&
+            calendarModel.StartDate <= wl.Date && wl.Date <= calendarModel.EndDate).GroupToDictionary(wl => wl.Date);
+
+        var userDayStates = Database.Query<UserDayStateEntity>()
+            .Where(uds => calendarModel.StartDate <= uds.Date && uds.Date < calendarModel.EndDate && uds.User.Is(calendarModel.User)).ToDictionary(uds => uds.Date);
+
+        var dayStates = calendarModel.StartDate.To(calendarModel.EndDate)
+            .Select(d => KeyValuePair.Create(d.ToString("o"), new DayState
             {
-                UserDayState = gr.First().DayState(),
-                State = gr.Any(wl => wl.State == WorkLogState.Rejected) ? WorkLogState.Rejected :
-                        gr.Any(wl => wl.State == WorkLogState.Draft) ? WorkLogState.Draft : WorkLogState.Approved
+                UserDayState = userDayStates.TryGetC(d),
+                State = workLogs.TryGetC(d) == null ? null :
+                    workLogs[d].Any(wl => wl.State == WorkLogState.Rejected) ? WorkLogState.Rejected :
+                    workLogs[d].Any(wl => wl.State == WorkLogState.Draft) ? WorkLogState.Draft :
+                    WorkLogState.Approved,
+                ExceedsConsecutiveTime = workLogs.TryGetC(d)?.Any(wl => wl.Warning == DayLogWarning.ExceedsConsecutiveTimeLimit) ?? false
             }))
             .ToDictionaryEx();
 
@@ -172,6 +179,7 @@ public class WorkLogProject
 public class DayState
 {
     public UserDayStateEntity? UserDayState;
-    public WorkLogState State;
+    public WorkLogState? State;
+    public bool ExceedsConsecutiveTime;
 }
 #pragma warning restore CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.

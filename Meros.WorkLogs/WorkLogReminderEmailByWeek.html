@@ -15,19 +15,30 @@
     <!--@foreach[m:MissingWeeks] as $w-->
     <p>
         <h4>KW @[$w.Week]</h4>
+      
     <p>Gesamt Eingetragene Zeit is @[$w.WeekDuration] aber laut Vertrag sollte @[$w.Contract] sein</p>
-        <table cellpadding="8" cellspacing="0">
-            <tr>
-                <th style='border:1px solid black'>Datum</th>
-                <th style='border:1px solid black'>Eingetragene Zeit</th>
-            </tr>
-            <!--@foreach[$w.Dates] as $date-->
-            <tr>
-                <td style='border:1px solid black'>@[$date.Date]</td>
-                <td style='border:1px solid black'>@[$date.Duration]</td>
-            </tr>
-            <!--@endforeach-->
-        </table>
+    
+    <!--@if[$w.NotLocked = 1]-->
+        <p>Es gibt 1 Tag, der noch nicht in Ihrem Kalender gesperrt ist.</p>
+    <!--@endif-->
+    <!--@if[$w.NotLocked > 1]-->
+        <p>Es gibt @[$w.NotLocked] Tage, die noch nicht in Ihrem Kalender gesperrt sind.</p>
+    <!--@endif-->
+
+    <table cellpadding="8" cellspacing="0">
+        <tr>
+            <th style='border:1px solid black'>Datum</th>
+            <th style='border:1px solid black'>Eingetragene Zeit</th>
+            <th style='border:1px solid black'>Gesperrt</th>
+        </tr>
+        <!--@foreach[$w.Dates] as $date-->
+        <tr>
+            <td style='border:1px solid black'>@[$date.Date]</td>
+            <td style='border:1px solid black'>@[$date.Duration]</td>
+            <td style='border:1px solid black'><!--@if[$date.NotLocked]-->nicht gesperrt<!--@endif--></td>
+        </tr>
+        <!--@endforeach-->
+    </table>
     </p>
     <!--@endforeach-->
     <p>

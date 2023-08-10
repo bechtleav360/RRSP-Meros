@@ -95,6 +95,11 @@ public static class WorkLogLogic
     public static UserDayStateEntity? DayState(this WorkLogEntity e) =>
         As.Expression(() => Database.Query<UserDayStateEntity>().Where(ds => ds.User.Is(e.User) && ds.Date == e.Date).FirstOrDefault());
 
+
+    [AutoExpressionField]
+    public static IQueryable<WorkLogEntity> WorkLogs(this UserDayStateEntity e) =>
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(a => a.User.Is(e.User) && a.Date == e.Date));
+
     public static ResetLazy<Dictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb)
@@ -108,6 +113,7 @@ public static class WorkLogLogic
                 .WithExpressionFrom((UserEntity t) => t.WorkLogs())
                 .WithExpressionFrom((OrderPositionEntity op) => op.BillableWorkLogs())
                 .WithExpressionFrom((OrderEntity op) => op.BillableWorkLogs())
+                .WithExpressionFrom((UserDayStateEntity uds) => uds.WorkLogs())
                 .WithExpressionTo(wl => wl.DayState())
                 .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
                 .WithIndex(a => new { a.User, a.Date })
@@ -382,6 +388,8 @@ public static class WorkLogLogic
             Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
 
             WorkLogGraph.Register();
+
+            QueryAuthLogic.SetMaxAutomaticUpgrade(typeof(UserDayStateEntity), QueryAllowed.EmbeddedOnly);
         }
     }
 
