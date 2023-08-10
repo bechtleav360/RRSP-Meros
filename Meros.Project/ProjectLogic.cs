@@ -68,6 +68,7 @@ public static class ProjectLogic
             sb.Include<ProjectEntity>()
               .WithExpressionFrom((UserEntity u) => u.Projects())
               .WithExpressionTo(p => p.Users())
+              .WithExpressionTo(p => p.MyProjectMember())
               .WithQuery(() => p => new
               {
                   Entity = p,

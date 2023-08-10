@@ -736,10 +736,11 @@ function ResourcePlanner(p: {
   }
 
   function recalculateAllRemaining() {
-    Object.values(p.dayPlans.dictionary).notNull().forEach(plan => {
-      plan.remainingTime = plan.availableTime - plan.projectPlans.sum(a => a.element.time);
-      plan.modified = true;
-    });
+    if (p.dayPlans.dictionary)
+      Object.values(p.dayPlans.dictionary).notNull().forEach(plan => {
+        plan.remainingTime = plan.availableTime - plan.projectPlans.sum(a => a.element.time);
+        plan.modified = true;
+      });
   }
 
   function getRangePlans(range: PlanRange) {
@@ -879,6 +880,7 @@ function ResourcePlanner(p: {
       }
       else if (s == "HideProjectForPlanningOnly") {
         pm.onlyForAccess = true;
+        pm.hideInMyProject = true;
         pm.modified = true;
         await Operations.API.executeEntity(pm, ProjectMemberOperation.Save);
         Operations.notifySuccess();

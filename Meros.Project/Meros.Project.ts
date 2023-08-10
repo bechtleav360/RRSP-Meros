@@ -164,6 +164,7 @@ export interface ProjectMemberEntity extends Entities.Entity, IProjectMember {
   hasBillingAccess: boolean;
   projectAccess: ProjectAccessType;
   onlyForAccess: boolean;
+  hideInMyProject: boolean;
   deleted: boolean;
 }
 
