@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import {
-  DayPlanEntity, PlanningGroupEntity, PlanningGroupOperation, ProjectPlanEmbedded, ResourcePlanModel, ResourcePlanMessage,
+  DayPlanEntity, ProjectPlanEmbedded, ResourcePlanModel, ResourcePlanMessage,
   ResourcePlanValueType, ResourcePlanViewType, ResourcePlanRequest, DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanOperation
 } from '../Meros.Planning'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
@@ -28,7 +28,7 @@ import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { API } from '../PlanningClient'
 import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperation, RemoveProjectFromUser, ProjectMessage } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation } from '../../Meros.Project/Meros.Project'
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { billableLeftColor } from '../../Meros.WorkLogs/Templates/WorkLog'
@@ -736,10 +736,11 @@ function ResourcePlanner(p: {
   }
 
   function recalculateAllRemaining() {
-    Object.values(p.dayPlans.dictionary).notNull().forEach(plan => {
-      plan.remainingTime = plan.availableTime - plan.projectPlans.sum(a => a.element.time);
-      plan.modified = true;
-    });
+    if (p.dayPlans.dictionary)
+      Object.values(p.dayPlans.dictionary).notNull().forEach(plan => {
+        plan.remainingTime = plan.availableTime - plan.projectPlans.sum(a => a.element.time);
+        plan.modified = true;
+      });
   }
 
   function getRangePlans(range: PlanRange) {
@@ -879,6 +880,7 @@ function ResourcePlanner(p: {
       }
       else if (s == "HideProjectForPlanningOnly") {
         pm.onlyForAccess = true;
+        pm.hideInMyProject = true;
         pm.modified = true;
         await Operations.API.executeEntity(pm, ProjectMemberOperation.Save);
         Operations.notifySuccess();

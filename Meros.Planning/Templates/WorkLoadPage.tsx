@@ -18,9 +18,9 @@ import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
 import "./Planning.css"
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
-import { DayPlanEntity, PlanningGroupEntity, ResourcePlanMessage, ResourcePlanViewType, UserWorkLoadModel } from '../Meros.Planning'
+import { DayPlanEntity, ResourcePlanMessage, ResourcePlanViewType, UserWorkLoadModel } from '../Meros.Planning'
 import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, PlanningGroupEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 
 interface PlanPack {

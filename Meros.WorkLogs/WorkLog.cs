@@ -205,7 +205,9 @@ public enum WorkLogMessage
     YouHaveNotBillingAccessInThisProject,
     ApprovementState,
     LockTheDay,
-    Locked
+    UnlockTheDay,
+    Locked,
+    DayIsLockedAndApproved
 }
 
 [AutoInit]

@@ -1,6 +1,6 @@
 using Signum.Authorization;
 
-namespace Meros.Planning;
+namespace Meros.Project;
 
 
 public static class PlanningGroupLogic

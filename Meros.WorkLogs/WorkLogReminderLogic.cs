@@ -178,7 +178,7 @@ public static class WorkLogReminderLogic
         var workLogs = Database.Query<WorkLogEntity>()
                 .Where(wl => firstMonday <= wl.Date && wl.Date <= maxDate && wl.User.Is(wlrc.User))
                 .GroupBy(wl => wl.Date)
-                .Select(gr => KeyValuePair.Create(gr.Key, gr.Sum(a => a.Duration)))
+                .Select(gr => KeyValuePair.Create(gr.Key, new { duration = gr.Sum(a => a.Duration), locked = gr.First().Locked() }))
                 .ToDictionaryEx();
 
         List<DateDuration> incompleteWorkingWeeks = new List<DateDuration>();
@@ -190,7 +190,7 @@ public static class WorkLogReminderLogic
 
             var week = monday.WeekNumber();
             var days = monday.To(endWeek.AddDays(1))
-                        .Select(d => new DateDuration { Date = d, Duration = workLogs.TryGet(d, 0), Week = week })
+                        .Select(d => new DateDuration { Date = d, Duration = workLogs.TryGetC(d)?.duration ?? 0, Week = week, NotLocked = !(workLogs.TryGetC(d)?.locked ?? false)})
                         .ToList();
 
             if (days.Where(a => a.Date.DayOfWeek.IsWeekend()).All(a => a.Duration == 0))
@@ -199,7 +199,7 @@ public static class WorkLogReminderLogic
             var numDays = days.Count(a => !a.Date.DayOfWeek.IsWeekend());
 
             var avgWorkOnDays = days.Sum(a => a.Duration) / numDays;
-            if (avgWorkOnDays < awd * percentage)
+            if (avgWorkOnDays < awd * percentage || days.Any(d => d.NotLocked))
                 incompleteWorkingWeeks.AddRange(days);
         }
         wlrc.StartDate = incompleteWorkingWeeks.Any() ? incompleteWorkingWeeks.Min(dd => dd.Date) : maxDate/*.WeekStart(DayOfWeek.Monday)*/;
@@ -214,6 +214,7 @@ public static class WorkLogReminderLogic
                 WeekDuration = gr.Sum(a => a.Duration),
                 Contract = gr.Count() * awd,
                 Dates = gr.ToList(),
+                NotLocked = gr.Count(a => a.NotLocked)
             }).ToList();
             new WorkLogReminderEmailModelWeek(wlrc, missingWeeks).SendMailAsync();
         }
@@ -259,6 +260,7 @@ public class DateDuration
     public decimal Duration { get; set; }
     public DateOnly Date { get; set; }
     public int Week { get; set; }
+    public bool NotLocked { get; set; }
 
     public override string ToString() => $"{Date.ToIsoString()} => {Duration:0.00}";
 }
@@ -270,6 +272,8 @@ public class MissingWeek
     public decimal WeekDuration { get; set; }
     
     public decimal Contract { get; set; }
+    
+    public int NotLocked { get; set; }
 
     public List<DateDuration> Dates { get; set; }
 }

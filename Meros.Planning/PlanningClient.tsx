@@ -12,17 +12,17 @@ import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceModel, AbsenceTimeEntity, AbsenceTimeOperation, DayPlanEntity, PlanningGroupEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
+import { AbsenceModel, AbsenceTimeEntity, AbsenceTimeOperation, DayPlanEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { PlanningGroupEntity } from '../Meros.Project/Meros.Project'
 
 export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
   options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Templates/SkillMatrixPage")} /> });
   options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
 
-  Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
   Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Templates/SkillGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Templates/UserSkill'), { modalSize: "xl" }));

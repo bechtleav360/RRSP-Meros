@@ -121,7 +121,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
               <EntityDetail ctx={ctx.subCtx(b => b.protocolPoint)} readOnly getComponent={(ppctx: TypeContext<ProtocolPointEntity>) => {
                 return (
                   <div >
-                    <EntityLink lite={ctx.value.protocolPoint!} />
+                    <EntityLink lite={ctx.value.protocolPoint!} style={{ whiteSpace: 'break-spaces' }} />
                     <br/>
                     <label className="label-sm">{ProtocolPointEntity.nicePropertyName(pp => pp.description)}</label>
                     <HtmlEditorLine

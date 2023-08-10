@@ -98,6 +98,19 @@ export module OutlookEventSelectorMessage {
   export const PleaseSelectAnEvent = new MessageKey("OutlookEventSelectorMessage", "PleaseSelectAnEvent");
 }
 
+export const PlanningGroupEntity = new Type<PlanningGroupEntity>("PlanningGroup");
+export interface PlanningGroupEntity extends Entities.Entity {
+  Type: "PlanningGroup";
+  name: string;
+  projects: Entities.MList<Entities.Lite<ProjectEntity>>;
+  users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+}
+
+export module PlanningGroupOperation {
+  export const Save : Operations.ExecuteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Delete");
+}
+
 export const ProjectAccessType = new EnumType<ProjectAccessType>("ProjectAccessType");
 export type ProjectAccessType =
   "Read" |
@@ -151,6 +164,7 @@ export interface ProjectMemberEntity extends Entities.Entity, IProjectMember {
   hasBillingAccess: boolean;
   projectAccess: ProjectAccessType;
   onlyForAccess: boolean;
+  hideInMyProject: boolean;
   deleted: boolean;
 }
 

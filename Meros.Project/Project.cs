@@ -72,6 +72,8 @@ public class ProjectMemberEntity : Entity, IProjectMember
     public ProjectAccessType ProjectAccess { get; set; }
 
     public bool OnlyForAccess { get; set; }
+    
+    public bool HideInMyProject { get; set; }
 
     public bool Deleted { get; set; }
 

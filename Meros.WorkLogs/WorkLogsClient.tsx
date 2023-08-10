@@ -781,12 +781,16 @@ export function start(options: { routes: RouteObject[] }) {
         pinned: { column: 0, active: "WhenHasValue" }
       },
       {
-        token: WorkLogEntity.token(wl => wl.entity.task!.entity!.project),
+        token: WorkLogEntity.token(wl => wl.user).expression("PlanningGroups").any(),
         pinned: { column: 1, active: "WhenHasValue" }
       },
       {
-        token: WorkLogEntity.token(wl => wl.task),
+        token: WorkLogEntity.token(wl => wl.entity.task!.entity!.project),
         pinned: { column: 2, active: "WhenHasValue" }
+      },
+      {
+        token: WorkLogEntity.token(wl => wl.task),
+        pinned: { column: 3, active: "WhenHasValue" }
       },
       ...orderPositionFilters,
       {
@@ -986,5 +990,6 @@ export interface BillableWorkLogDTO {
 
 export interface DayState {
   userDayState?: UserDayStateEntity;
-  state: WorkLogState;
+  state?: WorkLogState;
+  exceedsConsecutiveTime: boolean;
 }

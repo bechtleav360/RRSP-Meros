@@ -70,6 +70,7 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
 
           <ValueLine ctx={ctx.subCtx(w => w.deleted)} />
           <ValueLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
+          <ValueLine ctx={ctx.subCtx(w => w.hideInMyProject)} />
 
         </div>
       </div>

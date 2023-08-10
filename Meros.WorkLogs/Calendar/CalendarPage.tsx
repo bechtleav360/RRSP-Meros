@@ -19,7 +19,7 @@ import * as Navigator from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
 import { getOrderPositionTypeToColor } from '../Templates/WorkLog'
-import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation } from '../Meros.WorkLogs'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning } from '../Meros.WorkLogs'
 import { API, DayState, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
@@ -269,7 +269,7 @@ function CalendarTable(p: {
     e.preventDefault();
     e.stopPropagation();
 
-    setDaySelected(date);
+    //setDaySelected(date);
 
     if (p.workLocationLogs == null)
       return;
@@ -306,7 +306,7 @@ function CalendarTable(p: {
     const ds = p.dayStates[formattedDay]?.userDayState;
 
     if (!ds) {
-      Constructor.construct(UserDayStateEntity, { date: date.toISODate(), user: p.calendarModel.user, locked: true })
+      Constructor.construct(UserDayStateEntity, { date: date.toISODate(), user: p.calendarModel.user, locked: date.weekday < 6 })
         .then((uds) => uds && Operations.API.executeEntity(uds, UserDayStateOperation.Save))
         .then(() => {
           p.reload();
@@ -314,7 +314,7 @@ function CalendarTable(p: {
         });
     }
     else {
-      ds.locked = true;
+      ds.locked = !ds.locked;
       ds.modified = true;
       Operations.API.executeEntity(ds, UserDayStateOperation.Save)
         .then(() => {
@@ -347,6 +347,8 @@ function CalendarTable(p: {
     return formatter.format(num);
   }
 
+  console.log(p.dayStates);
+
   return (
     <div>
       <table className="calendar-table" ref={tableRef}>
@@ -371,7 +373,7 @@ function CalendarTable(p: {
                   var dayFormatted = day.toISODate();
                   var locationLogInOffice = p.workLocationLogs?.[dayFormatted]?.inOffice;
                   var canNotSetOlderThanTwoWeek = WorkLocationLogEntity.typeInfo().minTypeAllowed == "None" && day < DateTime.now().startOf('day').plus({ day: -13 });
-
+                  var dayState = p.dayStates?.[dayFormatted];
                   return (
                     <td className={cellStyle(day)} data-day={dayFormatted}
                       onClick={() => setDaySelected(day)} onDoubleClick={() => handleDoubleClick(day)} key={monday.weekNumber.toString() + "_" + wd.toString()} >
@@ -387,22 +389,28 @@ function CalendarTable(p: {
                             <FontAwesomeIcon icon={locationLogInOffice ? "building" : "house"} color={locationLogInOffice == null ? "#D5DBDB" : locationLogInOffice ? "#007400" : "#8f9aff"} />
                           </a>}
                         </div>
-                        <div>
-                          {p.workingLogs?.[dayFormatted] && <span className="me-2">{p.dayStates?.[dayFormatted]?.userDayState?.locked ? <FontAwesomeIcon icon="lock" color="black"/> :
+                        <div style={{ minWidth:60 }}>
+                          {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' ? <FontAwesomeIcon icon="lock" color="black" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
                             <a href="#"
-                              title={WorkLogMessage.LockTheDay.niceToString()}
-                              onClick={e => handleLockDayClick(e, day)}
+                              title={dayState?.exceedsConsecutiveTime ? DayLogWarning.niceToString('ExceedsConsecutiveTimeLimit') :
+                                dayState?.userDayState == null && day.weekday >= 6 ? WorkLogMessage.UnlockTheDay.niceToString() :
+                                  dayState?.userDayState?.locked ? WorkLogMessage.UnlockTheDay.niceToString() : WorkLogMessage.LockTheDay.niceToString()}
+
+                              onClick={dayState?.exceedsConsecutiveTime ? undefined :  e => handleLockDayClick(e, day)}
                               onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
                               style={{ width: "20px", display: "inline-block", textAlign: "center" }}
                             >
-                              <FontAwesomeIcon icon="lock-open" color="orange"/>
+                              <FontAwesomeIcon icon={(dayState?.userDayState == null && day.weekday >= 6) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
+                                color={(dayState?.userDayState == null && day.weekday >= 6) || dayState?.userDayState?.locked ? "black" : "orange"} />
                             </a>}</span>}
                           <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>
                         <div>
-                          {!p.dayStates?.[dayFormatted]?.userDayState?.locked && <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"}>
-                            <FontAwesomeIcon icon="plus" />
-                          </a>}
+                          <div style={{ minWidth:26 }}>
+                            {!dayState?.userDayState?.locked && <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
+                              <FontAwesomeIcon icon="plus" />
+                            </a>}
+                          </div>
                         </div>
                       </div>
                       <div>

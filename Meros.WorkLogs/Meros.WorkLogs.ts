@@ -292,7 +292,9 @@ export module WorkLogMessage {
   export const YouHaveNotBillingAccessInThisProject = new MessageKey("WorkLogMessage", "YouHaveNotBillingAccessInThisProject");
   export const ApprovementState = new MessageKey("WorkLogMessage", "ApprovementState");
   export const LockTheDay = new MessageKey("WorkLogMessage", "LockTheDay");
+  export const UnlockTheDay = new MessageKey("WorkLogMessage", "UnlockTheDay");
   export const Locked = new MessageKey("WorkLogMessage", "Locked");
+  export const DayIsLockedAndApproved = new MessageKey("WorkLogMessage", "DayIsLockedAndApproved");
 }
 
 export module WorkLogOperation {
