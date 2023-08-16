@@ -10,9 +10,21 @@ namespace Meros.StatementOfWork;
 
 public class StatementOfWorkController : ControllerBase
 {
-    [HttpPost("api/meros/getPropertyRoute")]
-    public PropertyRouteEntity? GetPropertyRoute([FromBody, Required] PropertyRoute propertyRoute)
+    static object lockKey = new object();
+
+    [HttpGet("api/sow/propertyRoute")]
+    public PropertyRouteEntity? GetPropertyRoute(string typeName, string propertyPath)
     {
-        return PropertyRouteLogic.ToPropertyRouteEntity(propertyRoute);
+        var pr = PropertyRoute.Parse(TypeLogic.GetType(typeName), propertyPath);
+
+        lock (lockKey)
+        {
+            var prEntity = pr.ToPropertyRouteEntity();
+
+            if (prEntity.IsNew)
+                prEntity.Save();
+
+            return prEntity;
+        }
     }
 }

@@ -1,2 +1,2 @@
 [assembly: DefaultAssemblyCulture("en")]
-[assembly: AssemblySchemaName("videos")]
+[assembly: AssemblySchemaName("sow")]
