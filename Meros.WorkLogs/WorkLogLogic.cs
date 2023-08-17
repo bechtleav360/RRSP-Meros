@@ -583,7 +583,8 @@ public class WorkLogGraph : Graph<WorkLogEntity>
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
 
-                    wl.State = WorkLogState.Draft;
+                    if((WorklogPermission.AssessAllWorkLogs.IsAuthorized() && wl.State != WorkLogState.Approved) || !WorklogPermission.AssessAllWorkLogs.IsAuthorized())
+                        wl.State = WorkLogState.Draft;
 
                     if (isModified)
                     {
@@ -803,7 +804,9 @@ Comment After: {wl.Comment}" : null,
 
                 var position = WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position;
 
-                if (position != null)
+                if (position == null)
+                    wl.Billable = null;
+                else 
                 {
                     var order = position.InDB(p => p.Order);
 
@@ -813,8 +816,9 @@ Comment After: {wl.Comment}" : null,
                         OrderPosition = position,
                         TimeCategory = order.DefaultOrderTimeCategory().ToLite(),
                     };
-                    wl.Save();
                 }
+
+                wl.Save();
             }
         }.Register();
 
