@@ -441,7 +441,8 @@ function RoadmapChart(p: {
               viewStartDate > roadMapStartDate ? posX(viewStartDate) - posX(roadMapStartDate) : 0;
             let topicStartY = topicsCurrentY;
             let milestoneCurrentY = TopicHeight + TopicMargin;
-            topicsCurrentY += (TopicHeight + TopicMargin);
+            let milestoneRowCurrentY = TopicHeight + TopicMargin;
+            topicsCurrentY += (TopicHeight + TopicMargin);            
             let topicColor = t.topicColor ? t.topicColor : "lightBlue";
             return (
               <g key={"topic" + t.topic.id} transform={translate(topicStartX, topicStartY)} className="animated-rect" >
@@ -475,10 +476,9 @@ function RoadmapChart(p: {
                   topicsCurrentY += (MilestoneHeight + MilestoneMargin);
                   milestoneCurrentY += (MilestoneHeight + MilestoneMargin);
 
-                  let protocolPointCurrentY = MilestoneHeight + MilestoneMargin;
 
                   return milestonesInRow.map((m, i) => {
-                    debugger;
+                    let protocolPointCurrentY = MilestoneHeight + MilestoneMargin;
                     let sDate = DateTime.fromISO(m.startDate);
                     let tDate = DateTime.fromISO(m.targetDate);
                     let startMargin = i > 0 ? 4 : 0;
@@ -500,8 +500,11 @@ function RoadmapChart(p: {
 
                     let arrowY = MilestoneHeight / (detail ? 2 : 2.5);
                     if (detail) {
-                      topicsCurrentY += ppHeight;
-                      milestoneCurrentY += ppHeight;
+                      if (milestonesInRow.filter(rm => !is(m, rm)).every(rm => !showDetail.some(l => is(l, toLite(rm))) ||
+                        (showDetail.some(l => is(l, toLite(rm))) && p.protocolPoints[liteKey(toLite(rm))].length < ppCount))) {
+                          topicsCurrentY += ppHeight;
+                          milestoneCurrentY += ppHeight;
+                        }
                     }
 
                     p.dependencies.filter(d => is(d.from.lite, toLite(m))).forEach(d => {
@@ -566,18 +569,26 @@ function RoadmapChart(p: {
                           <title>
                             {m.name}
                           </title>
-                          {m.uncertainity && <rect
-                            className="animated-rect"
-                            transform={translate(milestoneWidth, 0)}
-                            style={{ borderLeft: 0 }}
-                            width={milestoneUncertaintyWidth}
-                            height={MilestoneHeight}
-                            strokeWidth="1"
-                            stroke="gray"
-                            fill={newShade(milestoneColor, 30)}
-                            cursor={mouseCursor}
-                            onClick={e => handleClick(e, m)}
-                          />}
+                          {m.uncertainity && <g transform={translate(milestoneWidth, 0)}>
+                            <defs>
+                              <pattern id="lines" height="10" width="10" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
+                                <rect width="10" height="10" fill={newShade(milestoneColor, 50)} />
+                                <line x1="0" y1="4" x2="5" y2="4" stroke-width="2" stroke={milestoneColor} />
+                              </pattern>
+                            </defs>
+                            <rect
+                              className="animated-rect"
+                              transform={translate(0, 0)}
+                              style={{ borderLeft: 0 }}
+                              width={milestoneUncertaintyWidth}
+                              height={MilestoneHeight}
+                              strokeWidth="1"
+                              stroke="gray"
+                              fill={"url(#lines) "}
+                              cursor={mouseCursor}
+                              onClick={e => handleClick(e, m)}
+                            />
+                          </g>}
                         </g>
                         {detail && <g transform={translate(buttonWidth, MilestoneHeight)}>
                           <rect
@@ -592,7 +603,6 @@ function RoadmapChart(p: {
                           />
                         </g>}
                         {detail && p.protocolPoints[key].map(pp => {
-
                           let ppWidth = pp.deadline ? posX(DateTime.fromISO(pp.deadline).plus({ day: 1 })) - xOffset - milestoneStartX - buttonWidth + 1 :
                             milestoneWidth;
 
