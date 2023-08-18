@@ -28,7 +28,7 @@ public class OrderPositionEntity : Entity
     
     public Lite<OrderPositionEntity>? Successor { get; set; }
 
-    [DecimalsValidator(4), Unit("€/hr")]
+    [DecimalsValidator, Unit("€/hr")]
     public decimal? PricePerHour { get; set; }
 
     [DecimalsValidator, Unit("€")]
