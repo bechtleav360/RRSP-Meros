@@ -113,6 +113,8 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
               <ValueLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.createdBy)} readOnly />
+              <ValueLine ctx={ctx4.subCtx(t => t.selectWorkLogCommentFromList)} inlineCheckbox="block" />
+              <ValueLine ctx={ctx4.subCtx(t => t.commentList)} />
               <ValueLine ctx={ctx4.subCtx(t => t.effort)} />
               <ValueLine ctx={ctx4.subCtx(t => t.avoidConsecutiveWorkLimit)} inlineCheckbox="block" />
               <ValueLine ctx={ctx4.subCtx(t => t.alwaysOnTop)} inlineCheckbox="block" />

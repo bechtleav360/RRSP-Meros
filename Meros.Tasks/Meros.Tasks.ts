@@ -415,6 +415,8 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   fromTaskRelationship: TaskRelationshipType | null;
   avoidConsecutiveWorkLimit: boolean;
   alwaysOnTop: boolean;
+  selectWorkLogCommentFromList: boolean;
+  commentList: string | null;
 }
 
 export module TaskMessage {

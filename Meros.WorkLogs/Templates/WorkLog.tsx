@@ -45,8 +45,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
   const [refreshCount, setRefreshCount] = React.useState<number>(0)
 
-  var ctx = p.ctx.subCtx({ labelColumns: 3, readOnly: Boolean(p.ctx.frame!.pack.canExecute[WorkLogOperation.Save.key]) });
-  var ctx2 = ctx.subCtx({ labelColumns: 6 })
+  var ctx = p.ctx.subCtx({ labelColumns: 2, readOnly: Boolean(p.ctx.frame!.pack.canExecute[WorkLogOperation.Save.key]) });
+  var ctx2 = ctx.subCtx({ labelColumns: 4 })
   const forceUpdate = useForceUpdate();
 
   const task = Navigator.useFetchInState(ctx.value.task);
@@ -57,7 +57,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
   function handleUpdateDuration() {
     var bh = ctx.value;
-    ctx2.subCtx(w => w.durationMinutes).value = (bh.startTime == null || bh.endTime == null) ? null! :
+    ctx.subCtx(w => w.durationMinutes).value = (bh.startTime == null || bh.endTime == null) ? null! :
       from0To24(Duration.fromISOTime(bh.endTime)).minus(Duration.fromISOTime(bh.startTime)).as("minutes");
     forceUpdate();
     }
@@ -65,7 +65,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
   function handleUpdateEndDate() {
     var bh = ctx.value;
-    ctx2.subCtx(w => w.endTime).value = (bh.startTime == null || bh.durationMinutes == null) ? null! :
+    ctx.subCtx(w => w.endTime).value = (bh.startTime == null || bh.durationMinutes == null) ? null! :
       from24To0(Duration.fromISOTime(bh.startTime).plus({ minute: bh.durationMinutes })).shiftTo("hours", "minutes", "seconds").set({ seconds: 0 }).toISOTime();
     forceUpdate();
   }
@@ -176,7 +176,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         <OperationButton eoc={eocCloneUsers} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
           <FontAwesomeIcon icon="clone" />
         </OperationButton>} />
-      <EntityLine ctx={ctx.subCtx(w => w.task)} 
+      <EntityLine ctx={ctx.subCtx(w => w.task)}
         onChange={async (e) => {
 
           var info = !ctx.value.task ? null : await Finder.inDBMany(ctx.value.task, {
@@ -186,7 +186,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
           });
 
           ctx.value.align15Mins = Boolean(info?.align15Mins);
-         
+
           if (!ctx.value.eventInfo) {
             var me = e.originalEvent as MouseEvent | undefined;
             ctx.value.comment =
@@ -222,10 +222,16 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
             </div>
             <OrderPositionInfo task={ctx.value.task} user={ctx.value.user} deps={[ctx.value.ticks]} />
           </>} />
-      <ValueLine ctx={ctx.subCtx(w => w.date)} onChange={forceUpdate} extraButtons={() => eocCloneDates &&
-        <OperationButton eoc={eocCloneDates} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
-          <FontAwesomeIcon icon="clone" />
-        </OperationButton>} />
+
+      <div className="row">
+        <div className="col-sm-6">
+          <ValueLine ctx={ctx2.subCtx(w => w.date)} onChange={forceUpdate} extraButtons={() => eocCloneDates &&
+            <OperationButton eoc={eocCloneDates} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
+              <FontAwesomeIcon icon="clone" />
+            </OperationButton>} />
+        </div>
+      </div>
+
       <div className="row">
         <div className="col-sm-6">
           <ValueLine ctx={ctx2.subCtx(w => w.startTime)} onChange={handleUpdateEndDate} />
@@ -240,16 +246,33 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
           <DurationLine ctx={ctx2.subCtx(w => w.durationMinutes)} label={ctx2.niceName(a => a.duration)} onChange={handleUpdateEndDate} />
         </div>
         <div className="col-sm-6">
-
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate} extraButtons={() =>
-        <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
-          <FontAwesomeIcon icon={"language"} /> 
-        </button>}
-        helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
+      <ValueLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate} readOnly={task?.selectWorkLogCommentFromList || undefined}
+        extraButtons={() =>
+          <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
+            <FontAwesomeIcon icon={"language"} />
+          </button>}
+        helpText=<div className="row md-2">
+          <div className="col-sm-6">
+            {workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
+          </div>
+          <div className="col-sm-6">
+            {task?.selectWorkLogCommentFromList && <div className="d-flex">
+              <DropdownButton id={ctx.getUniqueId("selectComment")} variant="" size="sm" style={{ margin: "-4px", marginLeft: "auto", height: "22px" }} title={TaskEntity.nicePropertyName(t => t.selectWorkLogCommentFromList)}>
+                {task.commentList?.split("\n").map((c, i) => <Dropdown.Item key={i}
+                  onClick={() => {
+                    ctx.value.comment = c;
+                    ctx.value.modified = true;
+                    forceUpdate();
+                  }}>{c}</Dropdown.Item>)}
+              </DropdownButton>
+            </div>}
+          </div>
+        </div>
       />
-      {ctx.value.commentOriginal &&  <ValueLine ctx={ctx.subCtx(w => w.commentOriginal)} />}
+
+      {ctx.value.commentOriginal && <ValueLine ctx={ctx.subCtx(w => w.commentOriginal)} />}
       {ctx.value.eventInfo && <FormGroup ctx={ctx.subCtx(a => a.eventInfo)}>
         {inputId => <div className={p.ctx.inputGroupClass}>
           <FormControlReadonly id={inputId} ctx={ctx.subCtx(a => a.eventInfo)}>
@@ -266,8 +289,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
       </FormGroup>
       }
       <ValueLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlaping" ? "text-danger" : "text-warning" }} readOnly />
-      {task && BillingRuleEntity.tryTypeInfo() && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 4 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
-      {(ctx.value.billable || !ctx.value.isNew) && OrderPositionEntity.tryTypeInfo() && 
+      {task && BillingRuleEntity.tryTypeInfo() && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
+      {(ctx.value.billable || !ctx.value.isNew) && OrderPositionEntity.tryTypeInfo() &&
         <EntityDetail ctx={ctx.subCtx(wl => wl.billable, { formGroupStyle: 'Basic', formSize: 'xs' })}
           create={false}
           remove={false}
@@ -290,7 +313,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
                   <EntityLine ctx={ectx.subCtx(b => b.document)} readOnly hideIfNull />
                 </div>
                 <div className="col-sm-6">
-                  <EntityLine ctx={ectx.subCtx(b => b.delimitationDocument)} readOnly hideIfNull/>
+                  <EntityLine ctx={ectx.subCtx(b => b.delimitationDocument)} readOnly hideIfNull />
                 </div>
               </div>
             </>
@@ -304,11 +327,11 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
       {OrderPositionEntity.tryTypeInfo() && ctx.value.isFicticious &&
         <fieldset>
-          <legend className="lead text-info"> <ValueLine ctx={ctx.subCtx(w => w.isFicticious)} inlineCheckbox readOnly formSize="md"/></legend>
+          <legend className="lead text-info"> <ValueLine ctx={ctx.subCtx(w => w.isFicticious)} inlineCheckbox readOnly formSize="md" /></legend>
           <EntityLine ctx={ctx.subCtx(w => w.ficticiousFrom)} />
         </fieldset>
       }
-        
+
 
       <div ref={setContainer} style={{ minHeight: 12 * hourHeight }}>
         {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ?? undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} />}

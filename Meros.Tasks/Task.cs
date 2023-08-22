@@ -2,6 +2,7 @@ using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Utilities.Reflection;
 
 namespace Meros.Tasks;
 
@@ -77,6 +78,11 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     public bool AvoidConsecutiveWorkLimit { get; set; }
 
     public bool AlwaysOnTop { get; set; }
+    
+    public bool SelectWorkLogCommentFromList { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? CommentList { get; set; }
 
     public override void SetSelfModified()
     {
@@ -121,6 +127,13 @@ public class TaskEntity : Entity, ITextWithImagesEntity
         {
             if (AssignedTo == null && Column != null && Column.AssignedToMandatory && !Validator.InModelBinder)
                 return ValidationMessage._0IsNecessaryOnState1.NiceToString(pi.NiceName(), Column);
+        }
+
+        if(pi.Name == nameof(CommentList))
+        {
+            if (SelectWorkLogCommentFromList && !CommentList.HasText())
+                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), 
+                    ReflectionTools.GetPropertyInfo((TaskEntity t) => t.SelectWorkLogCommentFromList).NiceName());
         }
 
         return base.PropertyValidation(pi);
