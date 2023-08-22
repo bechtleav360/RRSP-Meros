@@ -116,6 +116,10 @@ export namespace API {
   export function syncOutlookVacations(token: string): Promise<string | null> {
     return ajaxPost({ url: `/api/promt/syncOutlookVacations` }, token);
   }
+
+  export function getAbsenceEmailRecipients(): Promise<string[] | null> {
+    return ajaxGet({ url: "/api/promt/getAbsenceEmailRecipients/" });
+  }
 }
 
 interface SavePlanRequest {

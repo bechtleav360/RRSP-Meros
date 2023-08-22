@@ -9,20 +9,21 @@
 <body>
     Guten Tag Frau/Herr @[Entity.User],
     <br />
-    Leider wurde das Minimum von @[m:Percent]% nicht erreicht. Daher wurden folgende Fehlzeiten bei Ihnen festgestellt:
+    Es gibt einige Wochen mit unvollständiger Zeiterfassung:
     <br />
     <h5>Fehlende Zeiten</h5>
     <!--@foreach[m:MissingWeeks] as $w-->
     <p>
         <h4>KW @[$w.Week]</h4>
-      
+
+    <!--@if[$w.DurationHasProblem]-->
     <p>Gesamt Eingetragene Zeit is @[$w.WeekDuration] aber laut Vertrag sollte @[$w.Contract] sein</p>
-    
+    <!--@endif-->    
     <!--@if[$w.NotLocked = 1]-->
-        <p>Es gibt 1 Tag, der noch nicht in Ihrem Kalender gesperrt ist.</p>
-    <!--@endif-->
+    <p>Es gibt 1 Tag, der noch nicht in Ihrem Kalender gesperrt ist.</p>
+    <!--@endif-->    
     <!--@if[$w.NotLocked > 1]-->
-        <p>Es gibt @[$w.NotLocked] Tage, die noch nicht in Ihrem Kalender gesperrt sind.</p>
+    <p>Es gibt @[$w.NotLocked] Tage, die noch nicht in Ihrem Kalender gesperrt sind.</p>
     <!--@endif-->
 
     <table cellpadding="8" cellspacing="0">

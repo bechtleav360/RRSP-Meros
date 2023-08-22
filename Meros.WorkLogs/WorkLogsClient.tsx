@@ -771,7 +771,6 @@ export function start(options: { routes: RouteObject[] }) {
       pinned: { column: 1, active: "WhenHasValue" }
     }];
 
-
   Finder.addSettings({
     queryName: WorkLogEntity,
     showContextMenu: fp => true,
@@ -850,6 +849,16 @@ export function start(options: { routes: RouteObject[] }) {
         title: warning == undefined ? undefined : DayLogWarning.niceToString(warning),
       };
     }
+  });
+
+  Finder.addSettings({
+    queryName: WorkLogReminderEntity,
+    defaultFilters: [
+      {
+        token: WorkLogReminderEntity.token(wlr => wlr.user),
+        pinned: { column: 0, active: "WhenHasValue" }
+      }
+    ]
   });
 
   TasksClient.taskCardElements.insertAt(3,

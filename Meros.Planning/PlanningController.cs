@@ -136,4 +136,16 @@ public class ProMTController : ControllerBase
     {
         return DayPlanLogic.SyncOutlookEvents(reqToken, token);
     }
+
+    [HttpGet("api/promt/getAbsenceEmailRecipients")]
+    public List<string> GetAbsenceEmailRecipients()
+    {
+        var list = new List<string>
+        {
+            $"to: {AbsenceTimeLogic.AbsenceEmailAddress ?? AbsenceTimeMessage.AbsenceEmailAddressIsNotConfigured.NiceToString()}",
+            $"cc: {AbsenceTimeLogic.HRSupervisor?.Retrieve().Email ?? AbsenceTimeMessage.HRSupervisorEmailIsNotConfigured.NiceToString()}",            
+        };
+
+        return list;
+    }
 }

@@ -217,11 +217,13 @@ export module WorkLogAlert {
   export const WorkLogCreatedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogCreatedForYour");
   export const WorkLogModifiedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogModifiedForYour");
   export const WorkLogDeletedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogDeletedForYour");
+  export const WorkLogRejected : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogRejected");
 }
 
 export module WorkLogAlertMessage {
   export const TargetHasBeenCreatedForYour = new MessageKey("WorkLogAlertMessage", "TargetHasBeenCreatedForYour");
   export const Target0HasBeenDeletedForYour = new MessageKey("WorkLogAlertMessage", "Target0HasBeenDeletedForYour");
+  export const TargetHasBeenRejected = new MessageKey("WorkLogAlertMessage", "TargetHasBeenRejected");
 }
 
 export const WorkLogAssessmentModel = new Type<WorkLogAssessmentModel>("WorkLogAssessmentModel");

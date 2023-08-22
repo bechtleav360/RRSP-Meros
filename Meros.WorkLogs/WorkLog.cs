@@ -238,6 +238,7 @@ public static class WorkLogAlert
     public static readonly AlertTypeSymbol WorkLogCreatedForYour;
     public static readonly AlertTypeSymbol WorkLogModifiedForYour;
     public static readonly AlertTypeSymbol WorkLogDeletedForYour;
+    public static readonly AlertTypeSymbol WorkLogRejected;
 }
 
 [DescriptionOptions(DescriptionOptions.Members), InTypeScript(true)]
@@ -254,6 +255,9 @@ public enum WorkLogAlertMessage
 
     [Description("[Target:{0}] has been deleted for you")]
     Target0HasBeenDeletedForYour,
+
+    [Description("[Target] has been rejected")]
+    TargetHasBeenRejected,
 }
 
 [DescriptionOptions(DescriptionOptions.Members), InTypeScript(true)]

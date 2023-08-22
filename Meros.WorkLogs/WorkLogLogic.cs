@@ -273,6 +273,7 @@ public static class WorkLogLogic
             AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogCreatedForYour, WorkLogAlertMessage.TargetHasBeenCreatedForYour);
             AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogModifiedForYour);
             AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogDeletedForYour, WorkLogAlertMessage.Target0HasBeenDeletedForYour);
+            AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogRejected, WorkLogAlertMessage.TargetHasBeenRejected);
 
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillableTime(), OrderMessage.BillableTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.ProductiveTime(), OrderMessage.ProductiveTime).ForceUnit = "hrs";
@@ -791,6 +792,7 @@ Comment After: {wl.Comment}" : null,
                     }
 
                     e.Save();
+                    e.CreateAlert(WorkLogAlert.WorkLogRejected, recipient: e.User);
                 }
             },
         }.Register();

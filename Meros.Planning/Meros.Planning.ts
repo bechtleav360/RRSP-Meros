@@ -38,7 +38,7 @@ export interface AbsenceTimeEntity extends Entities.Entity {
   user: Entities.Lite<Authorization.UserEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
-  type: AbsenceTimeType;
+  type: AbsenceTimeType | null;
   state: AbsenceTimeState;
   hRSupervisor: Entities.Lite<Authorization.UserEntity> | null;
   principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
@@ -51,6 +51,10 @@ export module AbsenceTimeMessage {
   export const Today = new MessageKey("AbsenceTimeMessage", "Today");
   export const _0Days = new MessageKey("AbsenceTimeMessage", "_0Days");
   export const IllnessIsNotChecked = new MessageKey("AbsenceTimeMessage", "IllnessIsNotChecked");
+  export const AbsenceEmailAddressIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceEmailAddressIsNotConfigured");
+  export const HRSupervisorEmailIsNotConfigured = new MessageKey("AbsenceTimeMessage", "HRSupervisorEmailIsNotConfigured");
+  export const DefaultEmailRecipients = new MessageKey("AbsenceTimeMessage", "DefaultEmailRecipients");
+  export const InNormalCasesDontWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription = new MessageKey("AbsenceTimeMessage", "InNormalCasesDontWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription");
 }
 
 export module AbsenceTimeOperation {

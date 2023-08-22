@@ -213,6 +213,7 @@ public static class WorkLogReminderLogic
                 Week = gr.Key,
                 WeekDuration = gr.Sum(a => a.Duration),
                 Contract = gr.Count() * awd,
+                DurationHasProblem = gr.Sum(a => a.Duration) < gr.Count() * awd * percentage,
                 Dates = gr.ToList(),
                 NotLocked = gr.Count(a => a.NotLocked)
             }).ToList();
@@ -272,7 +273,9 @@ public class MissingWeek
     public decimal WeekDuration { get; set; }
     
     public decimal Contract { get; set; }
-    
+
+    public bool DurationHasProblem { get; set; }
+
     public int NotLocked { get; set; }
 
     public List<DateDuration> Dates { get; set; }

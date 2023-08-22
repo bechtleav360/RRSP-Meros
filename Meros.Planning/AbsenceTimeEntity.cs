@@ -12,7 +12,8 @@ public class AbsenceTimeEntity : Entity
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
 
-    public AbsenceTimeType Type { get; set; }
+    [NotNullValidator, ForceNotNullable]
+    public AbsenceTimeType? Type { get; set; }
     
     public AbsenceTimeState State { get; set; }
 
@@ -69,7 +70,12 @@ public enum AbsenceTimeMessage
     Today,
     [Description("{0} days")]
     _0Days,
-    IllnessIsNotChecked
+    IllnessIsNotChecked,
+    AbsenceEmailAddressIsNotConfigured,
+    HRSupervisorEmailIsNotConfigured,
+    DefaultEmailRecipients,
+    [Description("In normal cases don't write anything here Only use if you want to give additional description.")]
+    InNormalCasesDontWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription
 }
 
 

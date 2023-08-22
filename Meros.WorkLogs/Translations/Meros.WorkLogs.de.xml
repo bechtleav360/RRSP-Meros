@@ -456,7 +456,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="WorkLogReminderEntity" Description="Konfiguration der Arbeitsprotokollerinnerung" PluralDescription="Konfigurationen für Arbeitsprotokollerinnerungen">
+  <Type Name="WorkLogReminderEntity" Description="Konfiguration der Arbeitsprotokollerinnerung" PluralDescription="Arbeitsprotokollerinnerungen Konfiguration">
     <Member Name="CheckDistance" Description="Kontrollstrecke" />
     <Member Name="MinimumContractPercantage" Description="Mindestvertragsdauer" />
     <Member Name="ReminderLevel" Description="Erinnerungsstufe" />
