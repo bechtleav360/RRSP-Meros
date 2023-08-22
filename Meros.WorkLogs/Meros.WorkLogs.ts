@@ -116,6 +116,12 @@ export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
   webUrl: string;
 }
 
+export const ProductionUnit = new EnumType<ProductionUnit>("ProductionUnit");
+export type ProductionUnit =
+  "OPS" |
+  "DEV" |
+  "BIZ";
+
 export const SortTasksBy = new EnumType<SortTasksBy>("SortTasksBy");
 export type SortTasksBy =
   "SortByMyLastWorkLogs" |
@@ -172,6 +178,9 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   specialResource: Entities.Lite<Documents.SpecialResourceEntity> | null;
   dLNName: string | null;
   typicalDay: TypicalDayEmbedded;
+  principal: Entities.Lite<Authorization.UserEntity> | null;
+  productionUnit: ProductionUnit | null;
+  yearlyTarget: number;
 }
 
 export const WorkDayModel = new Type<WorkDayModel>("WorkDayModel");
@@ -297,6 +306,7 @@ export module WorkLogMessage {
   export const UnlockTheDay = new MessageKey("WorkLogMessage", "UnlockTheDay");
   export const Locked = new MessageKey("WorkLogMessage", "Locked");
   export const DayIsLockedAndApproved = new MessageKey("WorkLogMessage", "DayIsLockedAndApproved");
+  export const YearlyTargetEqualsBillablePlusProductiveDividedByContract = new MessageKey("WorkLogMessage", "YearlyTargetEqualsBillablePlusProductiveDividedByContract");
 }
 
 export module WorkLogOperation {

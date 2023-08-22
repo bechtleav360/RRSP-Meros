@@ -100,6 +100,18 @@ public static class WorkLogLogic
     public static IQueryable<WorkLogEntity> WorkLogs(this UserDayStateEntity e) =>
         As.Expression(() => Database.Query<WorkLogEntity>().Where(a => a.User.Is(e.User) && a.Date == e.Date));
 
+    [AutoExpressionField]
+    public static decimal ThisYearBillableAndProductive(this UserEntity e) =>
+        As.Expression(() => e.WorkLogs().Where(wl => wl.Date.YearStart() == Clock.Now.ToDateOnly().YearStart() && wl.Billable != null 
+        && (wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive))
+        .Sum(wl => wl.Duration));
+
+    [AutoExpressionField]
+    public static decimal CurrentProgress(this UserEntity e) =>
+        As.Expression(() => e.Mixin<UserWorkLogMixin>().Contract != null && e.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay > 0 ? 
+            e.ThisYearBillableAndProductive() / (5 * Clock.Now.WeekNumber() * e.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay) 
+            : 0);
+
     public static ResetLazy<Dictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb)
@@ -280,6 +292,9 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
             
+            QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs"; 
+            QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
+
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
             
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);

@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Wordprocessing;
 using Meros.WorkLogs.Documents;
+using Signum.Authorization;
 
 namespace Meros.WorkLogs;
 
@@ -23,6 +24,13 @@ public class UserWorkLogMixin : MixinEntity
     public string? DLNName { get; set; }
 
     public TypicalDayEmbedded TypicalDay { get; set; } = new TypicalDayEmbedded();
+
+    public Lite<UserEntity>? Principal { get; set; }
+
+    public ProductionUnit? ProductionUnit { get; set; }
+
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal YearlyTarget { get; set; }
 }
 
 public class TypicalDayEmbedded : EmbeddedEntity
@@ -60,3 +68,11 @@ public static class UserContractOperation
     public static readonly ExecuteSymbol<UserContractEntity> Save;
     public static readonly DeleteSymbol<UserContractEntity> Delete;
 }
+
+public enum ProductionUnit
+{
+    OPS,
+    DEV,
+    BIZ
+}
+

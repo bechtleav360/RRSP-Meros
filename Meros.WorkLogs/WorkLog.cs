@@ -207,7 +207,7 @@ public enum WorkLogMessage
     LockTheDay,
     UnlockTheDay,
     Locked,
-    DayIsLockedAndApproved
+    DayIsLockedAndApproved,
 }
 
 [AutoInit]
