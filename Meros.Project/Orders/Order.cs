@@ -28,6 +28,8 @@ public class OrderEntity : Entity
     public Lite<UserEntity>? SignatureEmailReceiver { get; set; }
 
     public Lite<UserEntity>? OverrideAccountingEmailReceiver { get; set; }
+    
+    public Lite<UserEntity>? OrderResponsible { get; set; }
 
     public Lite<CustomerEntity> Customer { get; set; }
 

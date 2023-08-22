@@ -54,6 +54,7 @@ export interface OrderEntity extends Entities.Entity {
   orderDesignation: string | null;
   signatureEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
   overrideAccountingEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
+  orderResponsible: Entities.Lite<Authorization.UserEntity> | null;
   customer: Entities.Lite<Customers.CustomerEntity>;
   timeCategories: Entities.MList<OrderTimeCategoryEntity>;
   avoidBookingOverLimit: boolean;

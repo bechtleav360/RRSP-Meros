@@ -162,6 +162,7 @@ public static class OrderLogic
                     e.Id,
                     e.NavisionOrderNumber,
                     e.Customer,
+                    e.OrderResponsible,
                     e.State,
                     e.MaxCost,
                     BudgetOverview = new OrderBudgetModel
