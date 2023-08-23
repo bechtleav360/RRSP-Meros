@@ -17,6 +17,7 @@ import { EntitySettings } from '@framework/Navigator';
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import * as CustomersClient from './Customers/CustomersClient';
 import * as OrdersClient from './Orders/OrdersClient';
+import ProjectMember from './Templates/ProjectMember';
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -175,7 +176,7 @@ export function getProject() {
     queryName: ProjectEntity,
     filterOptions: [{
       token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("UsersWithProtocolAccessWrite").any(), value: AuthClient.currentUser(),
-      pinned: { column: 3, row: 0, label: "Only for me", active: "Checkbox_Checked" }
+      pinned: { column: 3, row: 0, label: ProjectMessage.OnlyForMe.niceToString(), active: "Checkbox_Checked" }
     }]
   });
 }

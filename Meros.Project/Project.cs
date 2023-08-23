@@ -295,7 +295,9 @@ public enum ProjectMessage
     AllTheSelectedEntitiesHaveBeenSucesfullyMigrated,
     [Description("Do you want to open the target project ({0})?")]
     DoYouWantToOpenTheTargetProject0,
-
+    Options,
+    AccessControl,
+    OnlyForMe,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

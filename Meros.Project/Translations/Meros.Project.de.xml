@@ -112,6 +112,7 @@
     <Member Name="MaxCost" Description="Maximale Kosten" />
     <Member Name="NavisionOrderNumber" Description="Navision-Auftragsnummer" />
     <Member Name="OrderDesignation" Description="Auftragsbezeichnung" />
+    <Member Name="OrderResponsible" Description="Verantwortliche" />
     <Member Name="OverrideAccountingEmailReceiver" Description="Überschreiben Buchhaltungs-E-Mail-Empfänger" />
     <Member Name="SignatureEmailReceiver" Description="Signatur-E-Mail-Empfänger" />
     <Member Name="State" Description="Status" />
@@ -250,7 +251,7 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Name" Description="Name" />
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
-    <Member Name="PlannedStartDate" Description="Geplanter Startdatum" />
+    <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="ProjectManager" Description="Projektleiter" />
     <Member Name="State" Description="Zustand" />
   </Type>
@@ -275,6 +276,7 @@
   <Type Name="ProjectMessage">
     <Member Name="_0DoesNotExistAsExternalProjectMemberInThe1Project" Description="{0} existiert nicht als externes Projektmitglied im {1} Projekt." />
     <Member Name="_0DoesNotExistAsProjectMemberInThe1Project" Description="{0} existiert nicht als Projektmitglied im {1} Projekt." />
+    <Member Name="AccessControl" Description="Zugangskontrolle" />
     <Member Name="ActiveProjects" Description="Aktive Projekte" />
     <Member Name="AdminUsers" Description="Admin-Benutzer" />
     <Member Name="AllTheSelectedEntitiesHaveBeenSucesfullyMigrated" Description="Alle ausgewählten Einheiten wurden erfolgreich migriert" />
@@ -291,8 +293,10 @@
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
     <Member Name="MyProjects" Description="Meine Projekte" />
     <Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
-    <Member Name="OnlyActive" Description="Nur aktive" />
+	<Member Name="OnlyActive" Description="Nur aktive" />
+	<Member Name="OnlyForMe" Description="Nur für mich" />
     <Member Name="OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling" Description="Wird nur wirksam, wenn die Benutzerrolle Standardbenutzer mit Abrechnung ist" />
+    <Member Name="Options" Description="Optionen" />
     <Member Name="ProjectDurationIsFrom0To1" Description="Die Projektdauer ist von {0} bis {1}" />
     <Member Name="ProjectProgressHistory" Description="Verlauf des Projektfortschritts" />
     <Member Name="ProjectSplitSuccesfullyExecuted" Description="Projektsplit erfolgreich durchgeführt" />

@@ -165,7 +165,7 @@
     <Member Name="ThereIsNotAnyReportTemplateForProtocol" Description="Es gibt keine Berichtsvorlage für das Protokoll" />
     <Member Name="ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny" Description="Dieses Besprechungsprotokoll wurde automatisch mit Fehlern gespeichert, bitte speichern Sie die Entität und beheben Sie die Fehler, falls vorhanden" />
     <Member Name="Title" Description="Titel" />
-    <Member Name="To" Description="An" />
+    <Member Name="To" Description="Bis" />
     <Member Name="YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols" Description="Sie können die Verschlüsselung nicht aktivieren, da bereits unverschlüsselte Besprechungsprotokolle vorhanden sind" />
     <Member Name="YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols" Description="Sie können die Verschlüsselung nicht deaktivieren, da bereits verschlüsselte Besprechungsprotokolle vorhanden sind" />
     <Member Name="YouCanNotGenerateFileForEncryptedProtocol" Description="Sie können keine Datei für verschlüsseltes Protokoll generieren" />
