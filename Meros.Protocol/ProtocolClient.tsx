@@ -34,6 +34,7 @@ import { ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, Proje
 import { OutlookEvent, getProject, getProjectCustomers } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { Options } from '../Meros.Project/Templates/Project'
+import ProtocolPoint from './Templates/ProtocolPoint'
 
 export function start(options: { routes: RouteObject[] }) { 
 
@@ -346,7 +347,7 @@ export function getProtocolPointDefaultFilters(showProject: boolean): FilterOpti
   return softCast<(FilterOption | boolean)[]>([
     {
       groupOperation: "Or",
-      pinned: { label: "Description", splitValue: true, active: "WhenHasValue", column: 0 },
+      pinned: { label: ProtocolPointEntity.nicePropertyName(p => p.description), splitValue: true, active: "WhenHasValue", row:0, column: 0 },
       filters: [
         { token: "AgendaDescription", operation: "Contains" },
         { token: "Description", operation: "Contains" },
@@ -354,25 +355,25 @@ export function getProtocolPointDefaultFilters(showProject: boolean): FilterOpti
     },
     {
       token: ProtocolPointEntity.token(a => a.pointType),
-      pinned: { active: "WhenHasValue", column: 1 },
+      pinned: { active: "WhenHasValue", row:0, column: 1 },
     },
     {
       token: ProtocolPointEntity.token(a => a.responsible),
-      pinned: { active: "WhenHasValue", column: 2 },
+      pinned: { active: "WhenHasValue", row: 0, column: 2 },
     },
     showProject && {
       token: ProtocolPointEntity.token(a => a.project),
-      pinned: { active: "WhenHasValue", column: 3 },
+      pinned: { active: "WhenHasValue", row: 0, column: 3 },
     },
     {
       token: ProtocolPointEntity.token(a => a.date),
       operation: "GreaterThanOrEqual",
-      pinned: { active: "WhenHasValue", column: 0, row: 1, label: "From" },
+      pinned: { active: "WhenHasValue", column: 0, row: 1, label: ProtocolMessage.From.niceToString() },
     },
     {
       token: ProtocolPointEntity.token(a => a.date),
       operation: "LessThanOrEqual",
-      pinned: { active: "WhenHasValue", column: 1, row: 2, label: "To" },
+      pinned: { active: "WhenHasValue", column: 1, row: 1, label: ProtocolMessage.To.niceToString() },
     },
   ]).filter(a => a) as FilterOption[];
 }

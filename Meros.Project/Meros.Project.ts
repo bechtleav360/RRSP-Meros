@@ -210,6 +210,9 @@ export module ProjectMessage {
   export const ProjectSplitSuccesfullyExecuted = new MessageKey("ProjectMessage", "ProjectSplitSuccesfullyExecuted");
   export const AllTheSelectedEntitiesHaveBeenSucesfullyMigrated = new MessageKey("ProjectMessage", "AllTheSelectedEntitiesHaveBeenSucesfullyMigrated");
   export const DoYouWantToOpenTheTargetProject0 = new MessageKey("ProjectMessage", "DoYouWantToOpenTheTargetProject0");
+  export const Options = new MessageKey("ProjectMessage", "Options");
+  export const AccessControl = new MessageKey("ProjectMessage", "AccessControl");
+  export const OnlyForMe = new MessageKey("ProjectMessage", "OnlyForMe");
 }
 
 export module ProjectOperation {
