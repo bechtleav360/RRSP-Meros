@@ -79,6 +79,8 @@ public class ResourcePlanModel : ModelEntity
     public bool ShowWorkLog { get; set; }
     
     public bool ShowBillable { get; set; }
+    
+    public bool ShowForecast { get; set; }
 }
 
 public class ResourcePlanRequest : ModelEntity

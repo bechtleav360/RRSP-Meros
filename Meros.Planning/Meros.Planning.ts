@@ -161,6 +161,7 @@ export interface ResourcePlanModel extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
   showWorkLog: boolean;
   showBillable: boolean;
+  showForecast: boolean;
 }
 
 export const ResourcePlanRequest = new Type<ResourcePlanRequest>("ResourcePlanRequest");

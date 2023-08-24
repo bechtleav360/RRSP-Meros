@@ -284,6 +284,7 @@ public static class ProtocolLogic
                     Responsible = pp.Responsible,
                     State = pp.State,
                     Type = pp.Type,
+                    IsAll = pp.IsAll,
                 },
             }.Register();
 
@@ -505,6 +506,7 @@ public static class ProtocolLogic
                         State = pp.State,
                         Print = pp.Print,
                         Confluence = pp.Confluence,
+                        IsAll = pp.IsAll,
                         Previous = pp.ToLite(),
                     }).ToMList()
                 },
