@@ -248,28 +248,14 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         <div className="col-sm-6">
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate} readOnly={task?.selectWorkLogCommentFromList || undefined}
+      <ValueLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate} 
+        valueLineType={task?.selectWorkLogCommentFromList ? "DropDownList" : "TextBox"}
+        optionItems={task?.commentList?.split('\n').map(l => l)}
         extraButtons={() =>
           <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
             <FontAwesomeIcon icon={"language"} />
           </button>}
-        helpText=<div className="row md-2">
-          <div className="col-sm-6">
-            {workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
-          </div>
-          <div className="col-sm-6">
-            {task?.selectWorkLogCommentFromList && <div className="d-flex">
-              <DropdownButton id={ctx.getUniqueId("selectComment")} variant="" size="sm" style={{ margin: "-4px", marginLeft: "auto", height: "22px" }} title={TaskEntity.nicePropertyName(t => t.selectWorkLogCommentFromList)}>
-                {task.commentList?.split("\n").map((c, i) => <Dropdown.Item key={i}
-                  onClick={() => {
-                    ctx.value.comment = c;
-                    ctx.value.modified = true;
-                    forceUpdate();
-                  }}>{c}</Dropdown.Item>)}
-              </DropdownButton>
-            </div>}
-          </div>
-        </div>
+        helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
       />
 
       {ctx.value.commentOriginal && <ValueLine ctx={ctx.subCtx(w => w.commentOriginal)} />}
