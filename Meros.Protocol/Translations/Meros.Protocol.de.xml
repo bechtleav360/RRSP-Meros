@@ -14,7 +14,7 @@
   <Type Name="MeetingProtocolEntity" Description="Besprechungsprotokoll" Gender="n">
     <Member Name="Agenda" Description="Tagesordnung" />
     <Member Name="Attachments" Description="Anhänge" />
-    <Member Name="ConfluenceId" Description="Konfluenz-ID" />
+    <Member Name="ConfluenceId" Description="Confluence-ID" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Date" Description="Datum" />
@@ -44,7 +44,7 @@
     <Member Name="MigrateToAnotherProject" Description="Migrieren zu einem anderen Projekt" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SendEmail" Description="E-Mail senden" />
-    <Member Name="SendToConfluence" Description="Senden an confluence" />
+    <Member Name="SendToConfluence" Description="Senden an Confluence" />
   </Type>
   <Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
     <Member Name="Color" Description="Farbe" />
@@ -87,7 +87,7 @@
     <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
     <Member Name="EncryptMeetingProtocols" Description="Verschlüsseln von Besprechungsprotokollen" />
-    <Member Name="PushConfluence" Description="Push-Konfluenz" />
+    <Member Name="PushConfluence" Description="Push-Confluence" />
   </Type>
   <Type Name="ProjectSecretKeyModel" Description="Geheimer Projektschlüssel">
     <Member Name="NewKey" Description="Neuer Schlüssel" />
@@ -145,7 +145,7 @@
     <Member Name="PleaseEnterYourDataEncryptionPassword" Description="Bitte geben Sie Ihr Passwort für die Datenverschlüsselung ein" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
     <Member Name="PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists" Description="Bitte wählen Sie die E-Mail-Empfänger aus den Teilnehmer- und Stakeholder-Listen aus." />
-    <Member Name="ProjectConfluenceSettingIsNotConfigured" Description="Projektkonfluenz-Einstellung ist nicht konfiguriert" />
+    <Member Name="ProjectConfluenceSettingIsNotConfigured" Description="ProjektConfluence-Einstellung ist nicht konfiguriert" />
     <Member Name="ProjectEmailTemplateIsNotConfigured" Description="Projekt-E-Mail-Vorlage ist nicht konfiguriert" />
     <Member Name="ProjectHasNotEncryptionPassword" Description="Projekt hat kein Verschlüsselungspasswort" />
     <Member Name="ProtocolDetails" Description="Protokolldetails" />
@@ -260,7 +260,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="PushConfluenceEmbedded" Description="Push-Konfluenz">
+  <Type Name="PushConfluenceEmbedded" Description="Push-Confluence">
     <Member Name="ParentPageId" Description="ID der übergeordneten Seite" />
     <Member Name="SpaceKey" Description="Raum Bezeichnung" />
     <Member Name="Url" Description="URL" />
