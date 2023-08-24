@@ -13,15 +13,6 @@ import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 
-export const AbsenceModel = new Type<AbsenceModel>("AbsenceModel");
-export interface AbsenceModel extends Entities.ModelEntity {
-  Type: "AbsenceModel";
-  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
-  attachment: Files.FileEntity | null;
-  additionalNote: string | null;
-  accessToken: string;
-}
-
 export module AbsenceTimeAlert {
   export const AbsenceTimeCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeCreated");
   export const AbsenceTimeDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeDeleted");
@@ -30,6 +21,16 @@ export module AbsenceTimeAlert {
 export module AbsenceTimeAlertMessage {
   export const UnplannedAbsenceTimeCreated = new MessageKey("AbsenceTimeAlertMessage", "UnplannedAbsenceTimeCreated");
   export const UnplannedAbsenceTimeDeleted = new MessageKey("AbsenceTimeAlertMessage", "UnplannedAbsenceTimeDeleted");
+}
+
+export const AbsenceTimeEmailModel = new Type<AbsenceTimeEmailModel>("AbsenceTimeEmailModel");
+export interface AbsenceTimeEmailModel extends Entities.ModelEntity {
+  Type: "AbsenceTimeEmailModel";
+  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+  endDate: string /*DateOnly*/;
+  attachment: Files.FileEntity | null;
+  additionalNote: string | null;
+  accessToken: string;
 }
 
 export const AbsenceTimeEntity = new Type<AbsenceTimeEntity>("AbsenceTime");
@@ -54,7 +55,7 @@ export module AbsenceTimeMessage {
   export const AbsenceEmailAddressIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceEmailAddressIsNotConfigured");
   export const HRSupervisorEmailIsNotConfigured = new MessageKey("AbsenceTimeMessage", "HRSupervisorEmailIsNotConfigured");
   export const DefaultEmailRecipients = new MessageKey("AbsenceTimeMessage", "DefaultEmailRecipients");
-  export const InNormalCasesDontWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription = new MessageKey("AbsenceTimeMessage", "InNormalCasesDontWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription");
+  export const InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription = new MessageKey("AbsenceTimeMessage", "InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription");
 }
 
 export module AbsenceTimeOperation {

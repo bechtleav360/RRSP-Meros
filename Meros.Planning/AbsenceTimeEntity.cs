@@ -74,8 +74,8 @@ public enum AbsenceTimeMessage
     AbsenceEmailAddressIsNotConfigured,
     HRSupervisorEmailIsNotConfigured,
     DefaultEmailRecipients,
-    [Description("In normal cases don't write anything here Only use if you want to give additional description.")]
-    InNormalCasesDontWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription
+    [Description("In normal cases doesn't require to write anything here Only use if you want to give additional description.")]
+    InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription
 }
 
 
@@ -95,10 +95,12 @@ public enum AbsenceTimeAlertMessage
     UnplannedAbsenceTimeDeleted,
 }
 
-public class AbsenceModel : ModelEntity
+public class AbsenceTimeEmailModel : ModelEntity
 {
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<UserEntity>> Principals { get; set; } = new MList<Lite<UserEntity>>();
+
+    public DateOnly EndDate { get; set; }
 
     public FileEntity? Attachment { get; set; }
 
