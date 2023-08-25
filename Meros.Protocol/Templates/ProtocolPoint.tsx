@@ -140,7 +140,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
           <Followers pp={ctx.value} />
         </div>
         <div className="col-sm-3">
-          <ValueLine ctx={ctx4.subCtx(w => w.deadline)} mandatory={ctx4.value.type.requiresDate ? "warning" : undefined} />
+          <ValueLine ctx={ctx4.subCtx(w => w.deadline)} mandatory={ctx4.value.type?.requiresDate ? "warning" : undefined} />
         </div>
 
         <div className="col-sm-3">
