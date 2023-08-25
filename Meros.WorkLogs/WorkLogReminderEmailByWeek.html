@@ -1,5 +1,4 @@
-﻿﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -16,8 +15,9 @@
     <p>
     <h4>KW @[$w.Week]</h4>
 
-    <p>Gesamt Eingetragene Zeit is @[$w.WeekDuration] aber laut Vertrag sollte @[$w.Contract] sein.</p>
-
+    <!--@if[$w.DurationHasProblem]-->
+    <p>Gesamt Eingetragene Zeit is @[$w.WeekDuration] aber laut Vertrag sollte @[$w.Contract] sein</p>
+    <!--@endif-->
     <!--@if[$w.NotLocked= 1]-->
     <p>Es gibt 1 Tag, der noch nicht in Ihrem Kalender gesperrt ist.</p>
     <!--@endif-->
