@@ -91,18 +91,18 @@ export function start(options: { routes: RouteObject[] }) {
     eval: DynamicTaskScriptEval.New(),
   }));
 
-  QuickLinks.registerQuickLink(BoardEntity, ctx => new QuickLinks.QuickLinkLink("Viewboard", () => "View Board", getBoardUrl(ctx.lite), { icon: "border-all", group: null, iconColor: "violet", color: "info" }));
-  QuickLinks.registerQuickLink(TaskEntity, ctx => {
-    return Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration))
-      .then(si => {
-        if (si != null && si.synchronizationType == "TFS") {
-          return new QuickLinks.QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem",
-            si.url + "/" + si.projectName + "/_workitems/edit/" + getToString(ctx.lite)?.between("-", " - "),
-            { icon: "square-up-right", group: null, iconColor: "rgba(0, 120, 212, 1)", color: "primary", openInAnotherTab: true });
-        }
-        return undefined;
-      })
-  });
+  QuickLinks.registerQuickLink(BoardEntity, new QuickLinks.QuickLinkLink("Viewboard", () => "View Board", ctx => getBoardUrl(ctx.lite), { icon: "border-all", group: null, iconColor: "violet", color: "info" }));
+  QuickLinks.registerQuickLink(TaskEntity, new QuickLinks.QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>
+    Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration))
+      .then(si => si!.url + "/" + si!.projectName + "/_workitems/edit/" + getToString(ctx.lite)?.between("-", " - ")),
+    {
+      isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration)).then(si => si != null),
+      icon: "square-up-right",
+      group: null,
+      iconColor: "rgba(0, 120, 212, 1)",
+      color: "primary",
+      openInAnotherTab: true
+    }));
 
   AlertToast.icons[TaskAlert.NewTaskAssignedToYou.key!] = <FontAwesomeIcon icon="user-tag" color={green} />
   AlertToast.icons[TaskAlert.NewTaskCreatedForYou.key!] = <FontAwesomeIcon icon="list-check" color={green} />
@@ -162,17 +162,17 @@ export function start(options: { routes: RouteObject[] }) {
     text: links => "View Boards " + links.length,
   };
 
-  QuickLinks.registerQuickLink(ProjectEntity, ctx => {
+  QuickLinks.registerDynamicQuickLink(ProjectEntity, ctx => {
 
     return Finder.fetchLites({
       queryName: BoardEntity,
       filterOptions: [{ token: BoardEntity.token(a => a.project), value: ctx.lite }],
     })
-      .then(boards => boards.map(b => new QuickLinks.QuickLinkLink("Viewboard", () => getToString(b), getBoardUrl(b),
+      .then(boards => boards.map(b => new QuickLinks.QuickLinkLink("Viewboard", () => getToString(b), ctx => getBoardUrl(b),
         { icon: "border-all", group: boards.length == 1 ? null : boardGroup, iconColor: "violet", color: "info", })));
   });
 
-  QuickLinks.registerQuickLink(TaskEntity, ctx => {
+  QuickLinks.registerDynamicQuickLink(TaskEntity, ctx => {
 
     var columnPromise = ctx.widgetContext ?
       Promise.resolve(ctx.widgetContext.ctx.value.column) :
@@ -182,7 +182,7 @@ export function start(options: { routes: RouteObject[] }) {
       queryName: BoardEntity,
       filterOptions: [{ token: BoardEntity.token(a => a.entity.columns).any(), value: c }],
     })
-      .then(boards => boards.map(b => new QuickLinks.QuickLinkLink("Viewboard", () => getToString(b), getBoardUrl(b),
+      .then(boards => boards.map(b => new QuickLinks.QuickLinkLink("Viewboard", () => getToString(b), ()=> getBoardUrl(b),
         { icon: "border-all", group: boards.length == 1 ? null : boardGroup, iconColor: "violet", color: "info", }))));
   });
 
