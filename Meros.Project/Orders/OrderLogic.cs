@@ -156,22 +156,24 @@ public static class OrderLogic
                 .WithVirtualMList((OrderEntity o) => o.TimeCategories, cat => cat.Order)
                 .WithExpressionFrom((CustomerEntity e) => e.Orders())
                 .WithExpressionTo(o => o.Projects())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.NavisionOrderNumber,
-                    e.Customer,
-                    e.OrderResponsible,
-                    e.State,
-                    e.MaxCost,
-                    BudgetOverview = new OrderBudgetModel
+                .WithQuery(() => DynamicQueryCore.Auto(
+                    from e in Database.Query<OrderEntity>()
+                    select new
                     {
-                        MaxCost = e.MaxCost,
-                        ConsumedCost = e.ConsumedCost(),
-                        BilledCost = e.BilledCost(),
-                    },
-                });
+                        Entity = e,
+                        e.Id,
+                        e.NavisionOrderNumber,
+                        e.Customer,
+                        e.OrderResponsible,
+                        e.State,
+                        e.MaxCost,
+                        BudgetOverview = new OrderBudgetModel
+                        {
+                            MaxCost = e.MaxCost,
+                            ConsumedCost = e.ConsumedCost(),
+                            BilledCost = e.BilledCost(),
+                        },
+                    }).ColumnDisplayName(o => o.BudgetOverview, () => OrderMessage.BudgetOverview.NiceToString()));
 
             OrderGraph.Register();
 
