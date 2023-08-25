@@ -270,5 +270,6 @@ export interface UserProjectMixin extends Entities.MixinEntity {
   lastName: string;
   phoneNumber: string | null;
   emailSignatureComment: string | null;
+  isPrincipal: boolean;
 }
 

@@ -1,7 +1,7 @@
+using Aspose.Pdf.Operators;
 using Meros.Project;
 using Meros.Project.Orders;
 using Meros.WorkLogs;
-using Meros.WorkLogs.Documents;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.ActiveDirectory.Azure;
@@ -73,18 +73,20 @@ public static class AbsenceTimeLogic
                 Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
                 {
                     Text = $@"
-<p>Sehr geehrte Damen und Herren,</p>
+<p>Guten Tag,</p>
 <br />
-<p>aus gesundheitlichen Gründen muss ich mich für @[Entity.AbsenceDuration] leider krankmelden.</p>
+<p>hiermit melde ich mich bis einschließlich @[EndDate] krank.</p>
+<p>Name: \t@[User]</p>
+<p>Personalnummer: \t@[User.ResourceNumber]</p>
 <br />
 <!--@if[m:AdditionalNote!=null]--> 
 <p>Bemerkung: @[m:AdditionalNote]</p>
 <!--@endif-->
 <br />
-<p>Liebe Grüße</p> 
+<p>Mit freundlichen Grüßen</p> 
 <br />
 @[g:Signature]",
-                    Subject = "Krankmeldung für @[StartDate] (Ressource number: @[User.ResourceNumber])",
+                    Subject = "Krankmeldung @[User] PersNr. @[User.ResourceNumber]",
                 }).ToMList()
             });
         }
@@ -135,7 +137,7 @@ public static class AbsenceTimeLogic
                 CanExecute = e => e.Type == AbsenceTimeType.Illness ? null : AbsenceTimeMessage.IllnessIsNotChecked.NiceToString(),
                 Execute = (e, args) =>
                 {
-                    var model = args.GetArg<AbsenceModel>() ?? throw new InvalidOperationException(AbsenceTimeMessage.AbsenceEmailRequiredDataIsNotSet.NiceToString());
+                    var model = args.GetArg<AbsenceTimeEmailModel>() ?? throw new InvalidOperationException(AbsenceTimeMessage.AbsenceEmailRequiredDataIsNotSet.NiceToString());
 
                     if (AbsenceEmailAddress == null)
                         throw new ApplicationException(AbsenceTimeMessage.AbsenceEmailAddressIsNotConfigured.NiceToString());
