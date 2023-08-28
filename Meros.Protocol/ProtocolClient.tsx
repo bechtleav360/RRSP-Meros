@@ -347,7 +347,7 @@ export function getProtocolPointDefaultFilters(showProject: boolean): FilterOpti
   return softCast<(FilterOption | boolean)[]>([
     {
       groupOperation: "Or",
-      pinned: { label: ProtocolPointEntity.nicePropertyName(p => p.description), splitValue: true, active: "WhenHasValue", row:0, column: 0 },
+      pinned: { label: () => ProtocolPointEntity.nicePropertyName(p => p.description), splitValue: true, active: "WhenHasValue", row:0, column: 0 },
       filters: [
         { token: "AgendaDescription", operation: "Contains" },
         { token: "Description", operation: "Contains" },
@@ -368,12 +368,12 @@ export function getProtocolPointDefaultFilters(showProject: boolean): FilterOpti
     {
       token: ProtocolPointEntity.token(a => a.date),
       operation: "GreaterThanOrEqual",
-      pinned: { active: "WhenHasValue", column: 0, row: 1, label: ProtocolMessage.From.niceToString() },
+      pinned: { active: "WhenHasValue", column: 0, row: 1, label: () => ProtocolMessage.From.niceToString() },
     },
     {
       token: ProtocolPointEntity.token(a => a.date),
       operation: "LessThanOrEqual",
-      pinned: { active: "WhenHasValue", column: 1, row: 1, label: ProtocolMessage.To.niceToString() },
+      pinned: { active: "WhenHasValue", column: 1, row: 1, label: () => ProtocolMessage.To.niceToString() },
     },
   ]).filter(a => a) as FilterOption[];
 }

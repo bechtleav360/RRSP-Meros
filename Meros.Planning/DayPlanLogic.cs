@@ -188,17 +188,17 @@ public static class DayPlanLogic
         {
             var vacations = events.Where(e => e.IsFullDay).Distinct().ToList();
 
-            var vaccationDates = vacations.Select(a => a.Start.ToDateOnly()).ToList();
+            var vacationDates = vacations.SelectMany(a => a.Start.ToDateOnly().To(a.End.ToDateOnly()).Where(d => d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday)).ToList();
 
             var current = Database.Query<DayPlanEntity>()
-                .Where(dp => dp.User.Is(user) && (dp.OutlookAbsenceTime > 0 || vaccationDates.Contains(dp.Date)))
+                .Where(dp => dp.User.Is(user) && (dp.OutlookAbsenceTime > 0 || vacationDates.Contains(dp.Date)))
                 .ToList();
 
-            var should = vacations.GroupBy(a => a.Start.ToDateOnly()).Select(gr => new DayPlanEntity
+            var should = vacationDates.Select(d => new DayPlanEntity
             {
                 User = user.ToLite(),
-                Date = gr.Key,
-                OutlookAbsenceTime = Math.Min(gr.Sum(v => (decimal)(v.End - v.Start).TotalHours), averageWorkDay),
+                Date = d,
+                OutlookAbsenceTime = averageWorkDay,
                 AvailableTime = averageWorkDay,
             }).ToList();
 
