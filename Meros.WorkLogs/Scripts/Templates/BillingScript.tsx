@@ -253,6 +253,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   ctx={ectx}
                   findOptions={{
                     queryName: WorkLogEntity,
+                    includeDefaultFilters: false,
                     filterOptions: [
                       { token: WorkLogEntity.token(a => a.entity.task!.entity!.project), value: ctx.value.project },
                       ectx.value.ifUserGroup && { token: WorkLogEntity.token(a => a.entity.user).expression<BillableUserGroupEntity[]>("BillableUserGroups").any(), value: ectx.value.ifUserGroup },

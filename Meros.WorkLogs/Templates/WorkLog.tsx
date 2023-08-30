@@ -504,6 +504,7 @@ export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size,
 
     return Finder.getResultTableTyped({
       queryName: WorkLogEntity,
+      includeDefaultFilters: false,
       filterOptions: [{ token: token, value }],
       orderOptions: [{ token: WorkLogEntity.token(a => a.date), orderType: "Descending" }],
       pagination: { mode: "Firsts", elementsPerPage: 1 },

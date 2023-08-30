@@ -480,6 +480,7 @@ function CalendarTable(p: {
                         onSearch={(fop, dataChange) => dataChange && p.reload()}
                         findOptions={{
                           queryName: WorkLogEntity,
+                          includeDefaultFilters: false,
                           filterOptions: [
                             { token: WorkLogEntity.token(a => a.user), value: p.calendarModel.user },
                             { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate() },

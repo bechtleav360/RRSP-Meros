@@ -73,6 +73,7 @@ export function start(options: { routes: RouteObject[] }) {
       <h3>{WorkLogEntity.nicePluralName()}</h3>
       <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
         queryName: WorkLogEntity,
+        includeDefaultFilters: false,
         filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.order), value: rep.ctx.value }]
       }} />
     </Tab>);
@@ -81,6 +82,7 @@ export function start(options: { routes: RouteObject[] }) {
   OrderPosition.Options.internalBilledOnClick = ctx => Finder.explore(
     {
       queryName: WorkLogEntity,
+      includeDefaultFilters: false,
       filterOptions: [
         { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), operation: 'EqualTo', value: ctx.value, frozen: true },
         { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null, frozen: true },
@@ -96,6 +98,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   OrderPosition.Options.internalConsumedOnClick = ctx => Finder.explore({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [
       { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), operation: 'EqualTo', value: ctx.value, frozen: true }
     ],
@@ -119,6 +122,7 @@ export function start(options: { routes: RouteObject[] }) {
           deps={[ctx.value.ticks, ctx.frame?.refreshCount]}
           findOptions={{
             queryName: WorkLogEntity,
+            includeDefaultFilters: false,
             filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: ctx.value }]
           }}
         />
@@ -133,6 +137,7 @@ export function start(options: { routes: RouteObject[] }) {
     deps={[p.ctx.frame?.refreshCount]}
     findOptions={{
       queryName: WorkLogEntity,
+      includeDefaultFilters: false,
       filterOptions: [
         p.ctx.value.Type == "Order" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } :
           { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
@@ -146,6 +151,7 @@ export function start(options: { routes: RouteObject[] }) {
   OrderPosition.Options.showBillablieItemOnClick = p =>
     Finder.explore({
       queryName: WorkLogEntity,
+      includeDefaultFilters: false,
       filterOptions: [
         p.ctx.value.Type == "Order" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } : { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
         p.billed ? { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null } : undefined
@@ -169,7 +175,7 @@ export function start(options: { routes: RouteObject[] }) {
         ]);
       }
       rep.insertAfterLine(u => u.dueDate, ctx => [<SearchValueLine ctx={ctx} create
-        findOptions={{ queryName: WorkLogEntity, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
+        findOptions={{ queryName: WorkLogEntity, includeDefaultFilters: false, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
         valueToken={WorkLogEntity.token(a => a.duration).sum()}
         label={() => WorkLogEntity.nicePluralName()}
       />
@@ -386,7 +392,8 @@ export function start(options: { routes: RouteObject[] }) {
 
   function showCloneUsersResults(creationDate: string) {
     return Finder.explore({
-      queryName: WorkLogEntity, filterOptions: [
+      queryName: WorkLogEntity,
+      filterOptions: [
         { token: WorkLogEntity.token(wl => wl.entity.creationDate), value: creationDate },
       ],
       includeDefaultFilters: false,
@@ -882,6 +889,7 @@ declare module '../Meros.Tasks/TasksClient' {
 export async function findOrderPositionForLites(entities: Lite<WorkLogEntity>[]): Promise<Lite<OrderPositionEntity> | undefined> {
   const tables = await Promise.all(entities.groupsOf(100).map(a => Finder.getResultTable({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [{ token: WorkLogEntity.token(a => a.entity), operation: "IsIn", value: entities }],
     groupResults: true,
     columnOptions: [{

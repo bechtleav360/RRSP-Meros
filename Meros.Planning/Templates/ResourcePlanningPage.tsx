@@ -1848,6 +1848,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
 
   var rows = Finder.getResultTable({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [
       {
         token: WorkLogEntity.token(a => a.user),
@@ -1871,6 +1872,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
 
   var rowsLabel = Finder.getResultTable({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [
       {
         token: WorkLogEntity.token(a => a.user),

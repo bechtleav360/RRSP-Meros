@@ -25,6 +25,7 @@ export default function DelimitationDocument(p: { ctx: TypeContext<DelimitationD
           showGroupButton
           findOptions={{
             queryName: WorkLogEntity,
+            includeDefaultFilters: false,
             filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.delimitationDocument), value: ctx.value }],
             groupResults: true,
             columnOptions: [
@@ -62,6 +63,7 @@ async function addBillableWorkLogs(sc: SearchControlLoaded, entity: Delimitation
 
   var billableLogs = await Finder.findMany<WorkLogEntity>({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [
       { token: WorkLogEntity.token(a => a.entity.billable), operation: "DistinctTo", value: null, frozen: true },
       { token: WorkLogEntity.token(a => a.entity.billable!.delimitationDocument), value: null, frozen: true },

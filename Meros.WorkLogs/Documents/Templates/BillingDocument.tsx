@@ -52,7 +52,11 @@ export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEnt
 
           {!ctx.value.isNew && <SearchValueLine ctx={ctx}
             deps={[refreshCount]}
-            findOptions={{ queryName: WorkLogEntity, filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.document), value: ctx.value }] }}
+            findOptions={{
+              queryName: WorkLogEntity,
+              includeDefaultFilters: false,
+              filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.document), value: ctx.value }]
+            }}
           />}
         </div>
       </div>
