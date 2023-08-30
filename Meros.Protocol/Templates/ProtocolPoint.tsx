@@ -134,7 +134,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         </div>
         <div className="col-sm-3">
           <ValueLine ctx={ctx4.subCtx(w => w.state)} onChange={() => {
-            ctx.value.doneOn = ctx.value.state == "Done" ? DateTime.now().toISODate() : null;
+            ctx.value.doneOn = ctx.value.state == "Done" ? DateTime.now().toISODate()! : null;
             forceUpdate();
           }} />
           <Followers pp={ctx.value} />

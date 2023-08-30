@@ -92,7 +92,7 @@ export default function License(p: { ctx: TypeContext<LicenseEntity> }) {
               <div className="row">
                 <div className="col-sm-3">
                   <ValueLine ctx={ctxBasic.subCtx(a => a.renewIn)} mandatory onChange={() => {
-                    ctxBasic.value.expirationDate = ctxBasic.value.renewIn == null ? null : DateTime.now().startOf("day").plus({ month: ctxBasic.value.renewIn }).toISODate();
+                    ctxBasic.value.expirationDate = ctxBasic.value.renewIn == null ? null : DateTime.now().startOf("day").plus({ month: ctxBasic.value.renewIn }).toISODate()!;
                     ctxBasic.value.modified = true;
                     forceUpdate();
                   }} />

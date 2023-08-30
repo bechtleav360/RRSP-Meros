@@ -263,7 +263,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               return;
 
             ctx.value.title = event.subject;
-            ctx.value.date = DateTime.fromISO(event.start).toISODate();
+            ctx.value.date = DateTime.fromISO(event.start).toISODate()!;
             ctx.value.startTime = DateTime.fromISO(event.start).toFormat("HH:mm:ss");
             ctx.value.endTime = DateTime.fromISO(event.end).toFormat("HH:mm:ss");
             var internalAttendies = await Finder.fetchEntities({
@@ -600,7 +600,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             template: (ectx, row) => <div>
               <ValueLine ctx={ectx.subCtx(p => p.state)}
                 onChange={() => {
-                  ectx.value.doneOn = ectx.value.state == "Done" ? DateTime.now().toISODate() : null;
+                  ectx.value.doneOn = ectx.value.state == "Done" ? DateTime.now().toISODate()! : null;
                   row.forceUpdate();
                 }} />
               <Followers pp={ectx.value} />

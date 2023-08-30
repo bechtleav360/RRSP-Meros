@@ -159,7 +159,7 @@ export default function RiskManagementPage() {
                       libraries.map(async rl => {
                         var risk = ProjectRiskEntity.New({
                           project: ctx.value.project,
-                          date: DateTime.now().toISODate(),
+                          date: DateTime.now().toISODate()!,
                           riskLibrary: toLite(rl),
                           status: 'Draft',
                           title: rl.title,

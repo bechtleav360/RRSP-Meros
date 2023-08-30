@@ -352,7 +352,7 @@ export function start(options: { routes: RouteObject[] }) {
       await Finder.inDB(props.task, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
 
     return WorkLogEntity.New({
-      date: DateTime.local().startOf("day").toISODate(),
+      date: DateTime.local().startOf("day").toISODate()!,
       user: toLite(AuthClient.currentUser()),
       comment: comment!,
       ...props
@@ -605,7 +605,7 @@ export function start(options: { routes: RouteObject[] }) {
       if (task == undefined)
         return;
 
-      var date = await ValueLineModal.show({ type: { name: "DateOnly" }, valueLineType: "DateTime", message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate() });
+      var date = await ValueLineModal.show({ type: { name: "DateOnly" }, valueLineType: "DateTime", message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate()! });
 
       if (date == undefined)
         return;

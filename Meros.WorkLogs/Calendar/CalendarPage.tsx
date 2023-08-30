@@ -240,7 +240,7 @@ function CalendarTable(p: {
       queryName: WorkLogEntity,
       filterOptions: [
         { token: WorkLogEntity.token(a => a.user), value: p.calendarModel.user },
-        { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate() },
+        { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate()! },
       ],
       orderOptions: [
         { token: WorkLogEntity.token(a => a.startTime), orderType: "Ascending" }
@@ -333,7 +333,7 @@ function CalendarTable(p: {
 
   const handleOnClickBillableHour = (e: React.MouseEvent<any>, day: DateTime) => {
 
-    var url = AppContext.toAbsoluteUrl(`/billableDay/${p.calendarModel.user.id}/${day.toISODate()}`);
+    var url = AppContext.toAbsoluteUrl(`/billableDay/${p.calendarModel.user.id}/${day.toISODate()!}`);
 
     window.open(url);
   }
@@ -483,7 +483,7 @@ function CalendarTable(p: {
                           includeDefaultFilters: false,
                           filterOptions: [
                             { token: WorkLogEntity.token(a => a.user), value: p.calendarModel.user },
-                            { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate() },
+                            { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate()! },
                           ],
                           orderOptions: [
                             { token: WorkLogEntity.token(a => a.startTime), orderType: "Ascending" }

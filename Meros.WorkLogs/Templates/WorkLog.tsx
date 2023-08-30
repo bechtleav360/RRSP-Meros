@@ -66,7 +66,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
   function handleUpdateEndDate() {
     var bh = ctx.value;
     ctx.subCtx(w => w.endTime).value = (bh.startTime == null || bh.durationMinutes == null) ? null! :
-      from24To0(Duration.fromISOTime(bh.startTime).plus({ minute: bh.durationMinutes })).shiftTo("hours", "minutes", "seconds").set({ seconds: 0 }).toISOTime();
+      from24To0(Duration.fromISOTime(bh.startTime).plus({ minute: bh.durationMinutes })).shiftTo("hours", "minutes", "seconds").set({ seconds: 0 }).toISOTime()!;
     forceUpdate();
   }
 

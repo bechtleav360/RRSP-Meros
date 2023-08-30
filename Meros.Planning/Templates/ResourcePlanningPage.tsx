@@ -152,13 +152,13 @@ export default function ResourcePlanningPage() {
     var newValue: string;
     switch (ctx.value.viewType) {
       case 'Daily':
-        newValue = day.plus({ day: 1 }).toISODate();
+        newValue = day.plus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
-        newValue = day.plus({ week: 1 }).startOf('week').toISODate();
+        newValue = day.plus({ week: 1 }).startOf('week').toISODate()!;
         break;
       case 'Monthly':
-        newValue = day.plus({ month: 1 }).startOf('month').toISODate();
+        newValue = day.plus({ month: 1 }).startOf('month').toISODate()!;
         break;
       default:
         newValue = !currentSprints!.some(s => s.sprintStart <= model.startDate && s.sprintEnd >= model.startDate) ? // model.start is before first sprint in range
@@ -180,13 +180,13 @@ export default function ResourcePlanningPage() {
     var newValue : string;
     switch (ctx.value.viewType) {
       case 'Daily':      
-        newValue = day.minus({ day: 1 }).toISODate();
+        newValue = day.minus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
-        newValue = day.equals(day.startOf('week').startOf('day')) ? day.minus({ week: 1 }).toISODate() : day.startOf('week').toISODate();
+        newValue = day.equals(day.startOf('week').startOf('day')) ? day.minus({ week: 1 }).toISODate()! : day.startOf('week').toISODate()!;
         break;
       case 'Monthly':
-        newValue = day.equals(day.startOf('month').startOf('day')) ? day.minus({ month: 1 }).toISODate() : day.startOf('month').toISODate();
+        newValue = day.equals(day.startOf('month').startOf('day')) ? day.minus({ month: 1 }).toISODate()! : day.startOf('month').toISODate()!;
         break;
       default:
         newValue = currentSprints!.filter(s => s.sprintStart < model.startDate).last().sprintStart;
@@ -206,13 +206,13 @@ export default function ResourcePlanningPage() {
     var newValue = ctx.value.endDate;
     switch (ctx.value.viewType) {
       case 'Daily':
-        newValue = day.plus({ day: 1 }).toISODate();
+        newValue = day.plus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
-        newValue = day.equals(day.endOf('week').startOf('day')) ? day.plus({ week: 1 }).toISODate() : day.endOf('week').toISODate();
+        newValue = day.equals(day.endOf('week').startOf('day')) ? day.plus({ week: 1 }).toISODate()! : day.endOf('week').toISODate()!;
         break;
       case 'Monthly':
-        newValue = day.equals(day.endOf('month').startOf('day')) ? day.startOf("month").plus({ month: 1 }).endOf("month").toISODate() : day.endOf('month').toISODate();
+        newValue = day.equals(day.endOf('month').startOf('day')) ? day.startOf("month").plus({ month: 1 }).endOf("month").toISODate()! : day.endOf('month').toISODate()!;
         break;
       default:
         newValue = currentSprints!.filter(s => s.sprintEnd > model.endDate).first().sprintEnd;
@@ -232,13 +232,13 @@ export default function ResourcePlanningPage() {
     var newValue: string;
     switch (ctx.value.viewType) {
       case 'Daily':
-        newValue = day.minus({ day: 1 }).toISODate();
+        newValue = day.minus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
-        newValue = day.minus({ week: 1 }).endOf('week').toISODate();
+        newValue = day.minus({ week: 1 }).endOf('week').toISODate()!;
         break;
       case 'Monthly':
-        newValue = day.minus({ month: 1 }).endOf('month').toISODate();
+        newValue = day.minus({ month: 1 }).endOf('month').toISODate()!;
         break;
       default:
         newValue = !currentSprints!.some(s => s.sprintStart <= model.endDate && s.sprintEnd >= model.endDate) ? // model.end is after last sprint in range
@@ -436,7 +436,7 @@ function allDays(startDate: string, endDate: string): string[] {
   const numDays = Interval.fromDateTimes(start, end).length('day');
   const days: Array<string> = [];
   for (let i = 0; i <= numDays; i++) {
-    days.push(start.plus({ day: i }).toISODate());
+    days.push(start.plus({ day: i }).toISODate()!);
   }
   return days;
 }
@@ -467,7 +467,7 @@ function ResourcePlanner(p: {
   const ranges = days
     .groupBy(a => {
       if (ResourcePlanViewType.isDefined(viewType))
-        return DateTime.fromISO(a).startOf(viewType == 'Daily' ? 'day' : viewType == 'Weekly' ? 'week' : 'month').toISODate();
+        return DateTime.fromISO(a).startOf(viewType == 'Daily' ? 'day' : viewType == 'Weekly' ? 'week' : 'month').toISODate()!;
 
       var result = p.currentSprints?.singleOrNull(s => s.sprintStart <= a && a <= s.sprintEnd);
       if (result != null)
@@ -1990,8 +1990,8 @@ function getModelFromSearch(search: string): ResourcePlanModel {
   var showForecast = window.localStorage.getItem("PlanningShowForecast");
 
   var model = ResourcePlanModel.New({
-    startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate(),
-    endDate: p.endDate ?? DateTime.now().endOf("month").toISODate(),
+    startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate()!,
+    endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
     viewType: p.viewType as ResourcePlanViewType ?? (viewType || "Monthly"),
     valueType: p.valueType as ResourcePlanValueType ?? (valueType || "TotalHours"),
     showWorkLog: p.showWorkLog != null ? Boolean(p.showWorkLog == "true") : Boolean(showWorkLog),

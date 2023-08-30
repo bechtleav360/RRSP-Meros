@@ -726,10 +726,10 @@ function allDays(startDate: DateTime, endDate: DateTime): PlanDay[] {
     var d = startDate.plus({ day: i });
     days.push({
       isSaturday: d.weekday == 6,
-      day: startDate.plus({ day: i }).toISODate(),
-      weekStart: d.startOf('week').toISODate(),
-      monthStart: d.startOf('month').toISODate(),
-      yearStart: d.startOf('year').toISODate(),
+      day: startDate.plus({ day: i }).toISODate()!,
+      weekStart: d.startOf('week').toISODate()!,
+      monthStart: d.startOf('month').toISODate()!,
+      yearStart: d.startOf('year').toISODate()!,
     });
   }
   return days;

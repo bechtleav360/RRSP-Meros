@@ -59,21 +59,21 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
 
     if (status == "Overdue")
       return [
-        { token: ProtocolPointEntity.token(a => a.deadline), operation: "LessThan", value: today.toISODate() }
+        { token: ProtocolPointEntity.token(a => a.deadline), operation: "LessThan", value: today.toISODate()! }
       ];
     else if (status == "Today")
       return [
-        { token: ProtocolPointEntity.token(a => a.deadline), operation: "EqualTo", value: today.toISODate() }
+        { token: ProtocolPointEntity.token(a => a.deadline), operation: "EqualTo", value: today.toISODate()! }
       ];
     else if (status == "NextDays")
       return [
-        { token: ProtocolPointEntity.token(a => a.deadline), operation: "GreaterThan", value: today.toISODate() },
-        { token: ProtocolPointEntity.token(a => a.deadline), operation: "LessThanOrEqual", value: today.plus({ day: 7 }).toISODate() },
+        { token: ProtocolPointEntity.token(a => a.deadline), operation: "GreaterThan", value: today.toISODate()! },
+        { token: ProtocolPointEntity.token(a => a.deadline), operation: "LessThanOrEqual", value: today.plus({ day: 7 }).toISODate()! },
       ];
     else if (status == "NextWeeks")
       return [
         { token: ProtocolPointEntity.token(a => a.deadline), operation: "GreaterThan", value: today.plus({ day: 7 }) },
-        { token: ProtocolPointEntity.token(a => a.deadline), operation: "LessThanOrEqual", value: today.plus({ day: 21 }).toISODate() },
+        { token: ProtocolPointEntity.token(a => a.deadline), operation: "LessThanOrEqual", value: today.plus({ day: 21 }).toISODate()! },
       ];
     else if (status == "Unscheduler")
       return [
@@ -88,7 +88,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
 
     var statusFilter = extractFilter(filters, ProtocolPointEntity.token(f => f.deadline), op => op == "EqualTo");
 
-    if (statusFilter == null || statusFilter.value != DateTime.now().startOf("day").toISODate())
+    if (statusFilter == null || statusFilter.value != DateTime.now().startOf("day").toISODate()!)
       return null;
 
     return ProtocolPointFilterModel.New({

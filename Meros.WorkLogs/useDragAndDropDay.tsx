@@ -54,7 +54,7 @@ export function useDayDragAndDrop(p: {
   }
 
   function hoursToTime(hours: number): string {
-    return Duration.fromObject({ hours: Math.floor(hours * 4) / 4 }).toISOTime();
+    return Duration.fromObject({ hours: Math.floor(hours * 4) / 4 }).toISOTime()!;
   }
 
   function fixDuration(startTime: string, endTime: string) {
