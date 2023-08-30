@@ -70,7 +70,7 @@ export default function ResourcePlanningPage() {
       AppContext.navigate("/ResourcePlanning?" + getSearchFromModel(model), { replace: true });
   }, [model.startDate, model.endDate, model.viewType, model.valueType, model.showWorkLog, model.showForecast, model.userOrGroup]);
 
-  const [lastVersion, setLastVersion] = React.useState(DateTime.now().toISO());
+  const [lastVersion, setLastVersion] = React.useState(DateTime.now().toISO()!);
 
   const [group, reloadGroup] = Navigator.useFetchInStateWithReload(PlanningGroupEntity.isLite(model.userOrGroup) ? model.userOrGroup : null);
 
@@ -112,7 +112,7 @@ export default function ResourcePlanningPage() {
       model: ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType }),
       plans: plans.filter(a => clearAsNull(a)).notNull()
     })
-      .then(() => setLastVersion(DateTime.now().toISO()));
+      .then(() => setLastVersion(DateTime.now().toISO()!));
   }
 
   function handleExportPlanToExcel() {

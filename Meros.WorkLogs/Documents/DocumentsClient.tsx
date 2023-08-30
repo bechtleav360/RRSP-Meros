@@ -73,7 +73,7 @@ export function start() {
     isVisible: coc => coc.context.queryDescription.queryKey == WorkLogEntity.typeName,
     icon: "file-invoice-dollar",
     onClick: coc => {
-      var creationDate = DateTime.local().toISO();
+      var creationDate = DateTime.local().toISO()!;
       return Operations.API.constructFromMany(coc.context.lites, coc.operationInfo.key, creationDate)
         .then((pack => {
           Operations.notifySuccess();
@@ -96,7 +96,7 @@ export function start() {
     isVisible: coc => coc.context.queryDescription.queryKey == BillingQuery.BillableWorkLogDelimitation.name,
     icon: "file-invoice",
     onClick: coc => {
-      var creationDate = DateTime.local().toISO();
+      var creationDate = DateTime.local().toISO()!;
       return Operations.API.constructFromMany(coc.context.lites, coc.operationInfo.key, creationDate)
         .then((pack => {
           Operations.notifySuccess();

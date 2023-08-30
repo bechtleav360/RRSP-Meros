@@ -461,7 +461,7 @@ export function start(options: { routes: RouteObject[] }) {
       .then(task => findUsers(task, eoc.entity.user))
       .then(c => {
         if (c) {
-          var creationDate = DateTime.local().toISO();
+          var creationDate = DateTime.local().toISO()!;
           eoc.onExecuteSuccess = async pack => {
             showCloneUsersResults(creationDate);
           };
@@ -475,7 +475,7 @@ export function start(options: { routes: RouteObject[] }) {
           .then(task => findUsers(task, wh.user))
           .then(c => {
             if (c) {
-              var creationDate = DateTime.local().toISO();
+              var creationDate = DateTime.local().toISO()!;
               coc.onContextualSuccess = report => {
                 showCloneUsersResults(creationDate)
                   .then(() => coc.context.markRows(report.errors));
@@ -502,7 +502,7 @@ export function start(options: { routes: RouteObject[] }) {
     onClick: eoc => CalendarModal.show(eoc.entity.date)
       .then(dates => {
         if (dates) {
-          var creationDate = DateTime.local().toISO();
+          var creationDate = DateTime.local().toISO()!;
           eoc.onExecuteSuccess = pack => {
             showCloneDatesResults(creationDate);
             return Promise.resolve();
@@ -516,7 +516,7 @@ export function start(options: { routes: RouteObject[] }) {
         .then(wh => CalendarModal.show(wh.date)
           .then(dates => {
             if (dates) {
-              var creationDate = DateTime.local().toISO();
+              var creationDate = DateTime.local().toISO()!;
               coc.onContextualSuccess = report => {
                 showCloneDatesResults(creationDate)
                   .then(() => coc.context.markRows(report.errors));
@@ -531,7 +531,7 @@ export function start(options: { routes: RouteObject[] }) {
         .then(wh => CalendarModal.show(wh.date)
           .then(dates => {
             if (dates) {
-              var creationDate = DateTime.local().toISO();
+              var creationDate = DateTime.local().toISO()!;
               coc.onContextualSuccess = report => {
                 showCloneDatesResults(creationDate)
                   .then(() => coc.context.markRows(report.errors));
@@ -612,7 +612,7 @@ export function start(options: { routes: RouteObject[] }) {
 
       var plan = SyncWorkPlanModel.New({
         task: task,
-        creationDate: DateTime.local().toISO(),
+        creationDate: DateTime.local().toISO()!,
         minDate: date,
       });
 
@@ -811,7 +811,6 @@ export function start(options: { routes: RouteObject[] }) {
       },
       {
         token: WorkLogEntity.token(wl => wl.state),
-        value: WorkLogState.value('Draft'),
         pinned: { column: 2, active: "WhenHasValue" }
       },
       {
