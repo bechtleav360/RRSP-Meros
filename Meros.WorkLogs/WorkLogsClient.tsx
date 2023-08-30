@@ -815,7 +815,6 @@ export function start(options: { routes: RouteObject[] }) {
       },
       {
         token: "Locked",
-        value: false,
         pinned: { column: 2, active: "WhenHasValue" }
       },
     ],
