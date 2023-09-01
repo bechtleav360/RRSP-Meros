@@ -1,3 +1,4 @@
+using Meros.WorkLogs;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
@@ -24,6 +25,10 @@ public class AbsenceTimeEntity : Entity
 
     public DateTime? EmailSentAt { get; set; }
 
+    public bool IsHalfDay { get; set; }
+
+    public HalfDayType? HalfDay { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{User} from {StartDate.ToShortDateString()} to {EndDate.ToShortDateString()}");
 
@@ -34,6 +39,12 @@ public class AbsenceTimeEntity : Entity
 
         if (pi.Name == nameof(EndDate) && StartDate > EndDate)
             return ValidationMessage._0ShouldBeGreaterThanOrEqual1.NiceToString(pi.NiceName(), NicePropertyName(() => StartDate));
+
+        if (pi.Name == nameof(IsHalfDay) && IsHalfDay && StartDate != EndDate)
+            return AbsenceTimeMessage.HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual.NiceToString();
+
+        if (pi.Name == nameof(HalfDay) && IsHalfDay && HalfDay == null)
+            return AbsenceTimeMessage.HalfDayTypeIsNotSelected.NiceToString();
 
         return base.PropertyValidation(pi);
     }
@@ -63,6 +74,12 @@ public enum AbsenceTimeType
     Other,
 }
 
+public enum HalfDayType
+{
+    Morning,
+    Afternoon
+}
+
 public enum AbsenceTimeMessage
 {
     IsOverlappingWithOtherAbsenceTime,
@@ -75,7 +92,12 @@ public enum AbsenceTimeMessage
     HRSupervisorEmailIsNotConfigured,
     DefaultEmailRecipients,
     [Description("In normal cases doesn't require to write anything here Only use if you want to give additional description.")]
-    InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription
+    InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription,
+    HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual,
+    HalfDayTypeIsNotSelected,
+    [Description("This Email will not saved in Database and you can find it in Outlook in your Sent Emails.")]
+    ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails,
+    AbsenceTimeTaskIsNotConfigured
 }
 
 

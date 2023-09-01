@@ -269,6 +269,7 @@ export interface WorkLogEntity extends Entities.Entity {
   state: WorkLogState;
   assessedBy: Entities.Lite<Authorization.UserEntity> | null;
   rejectComment: string | null;
+  createdByAbsenceTime: boolean;
 }
 
 export module WorkLogMessage {

@@ -52,6 +52,7 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
           </div>
           <ValueLine ctx={ctx.subCtx(a => a.additionalNote)} labelColumns={2} onChange={forceUpdate}
             helpText={AbsenceTimeMessage.InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription.niceToString()} />
+          <div className="alert alert-warning">{AbsenceTimeMessage.ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails.niceToString()}</div>
           <div className="alert alert-secondary my-2">
             <p><strong>To: </strong> {emailRecipients.first()}</p>
             <p><strong>CC: </strong>{`${emailRecipients[1]}, ${ctx.value.principals.map(p => getToString(p.element)).joinComma(', ')}`}</p>

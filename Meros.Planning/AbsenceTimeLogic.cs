@@ -1,6 +1,7 @@
 using Aspose.Pdf.Operators;
 using Meros.Project;
 using Meros.Project.Orders;
+using Meros.Tasks;
 using Meros.WorkLogs;
 using Signum.Alerts;
 using Signum.Authorization;
@@ -29,6 +30,12 @@ public static class AbsenceTimeLogic
         get { return getAbsenceEmailAddress(); }
     }
 
+    static Func<Lite<TaskEntity>?> getAbsenceTimeTask = null!;
+    public static Lite<TaskEntity>? AbsenceTimeTask
+    {
+        get { return getAbsenceTimeTask(); }
+    }
+
     [AutoExpressionField]
     public static AbsenceTimeEntity? AbsenceTime(this ProjectMemberEntity e) =>
         As.Expression(() => Database.Query<AbsenceTimeEntity>().Where(a => a.User.Is(e.User) && a.State != AbsenceTimeState.Deleted &&
@@ -38,11 +45,16 @@ public static class AbsenceTimeLogic
     public static string AbsenceDuration(this AbsenceTimeEntity e) =>
         As.Expression(() => e.StartDate == e.EndDate ? AbsenceTimeMessage.Today.NiceToString() : AbsenceTimeMessage._0Days.NiceToString(e.EndDate.DayNumber - e.StartDate.DayNumber));
 
-    public static void Start(SchemaBuilder sb, Func<Lite<UserEntity>?> getHRSupervisorConfig, Func<string?> getAbsenceEmailAddressConfig)
+    public static void Start(SchemaBuilder sb, 
+        Func<Lite<UserEntity>?> getHRSupervisorConfig,
+        Func<Lite<TaskEntity>?> getAbsenceTimeTaskConfig, 
+        Func<string?> getAbsenceEmailAddressConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             getHRSupervisor = getHRSupervisorConfig;
+
+            getAbsenceTimeTask = getAbsenceTimeTaskConfig;
 
             getAbsenceEmailAddress = getAbsenceEmailAddressConfig;
 
@@ -55,7 +67,7 @@ public static class AbsenceTimeLogic
                     e.User,
                     e.StartDate,
                     e.EndDate,
-                    e.State
+                    e.State,
                 });
 
             AbsenceTimeGraph.Register();
@@ -77,7 +89,7 @@ public static class AbsenceTimeLogic
 <br />
 <p>hiermit melde ich mich bis einschließlich @[EndDate] krank.</p>
 <p>Name: \t@[User]</p>
-<p>Personalnummer: \t@[User.ResourceNumber]</p>
+<p>Personalnummer: \t@[User.PersonnelNumber]</p>
 <br />
 <!--@if[m:AdditionalNote!=null]--> 
 <p>Bemerkung: @[m:AdditionalNote]</p>
@@ -86,7 +98,7 @@ public static class AbsenceTimeLogic
 <p>Mit freundlichen Grüßen</p> 
 <br />
 @[g:Signature]",
-                    Subject = "Krankmeldung @[User] PersNr. @[User.ResourceNumber]",
+                    Subject = "Krankmeldung @[User] PersNr. @[User.PersonnelNumber]",
                 }).ToMList()
             });
         }
@@ -121,8 +133,34 @@ public static class AbsenceTimeLogic
                     if(Database.Query<AbsenceTimeEntity>().Any(a => a.User.Is(e.User) && a.State == AbsenceTimeState.Saved && a.StartDate <= e.EndDate && a.EndDate >= e.StartDate))
                         throw new InvalidOperationException(AbsenceTimeMessage.IsOverlappingWithOtherAbsenceTime.NiceToString());
 
+                    if(AbsenceTimeTask == null)
+                        throw new InvalidOperationException(AbsenceTimeMessage.AbsenceTimeTaskIsNotConfigured.NiceToString());
+
                     e.State = AbsenceTimeState.Saved;
                     e.Save();
+
+                    var workLogs = Database.Query<WorkLogEntity>()
+                        .Where(wl => wl.User.Is(e.User) && wl.Date >= e.StartDate && wl.Date <= e.EndDate && wl.Task.Is(AbsenceTimeTask))
+                        .ToList();
+
+                    e.StartDate.To(e.EndDate.AddDays(1)).Where(d => d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday).ToList().ForEach(d =>
+                    {
+                        if (!workLogs.Any(wl => wl.Date == d))
+                        {
+                            new WorkLogEntity
+                            {
+                                User = e.User,
+                                CreationDate = Clock.Now,
+                                Task = AbsenceTimeTask,
+                                Date = d,
+                                StartTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Afternoon ? "12:00" : "8:00"),
+                                EndTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Morning ? "12:00" : "16:00"),
+                                Comment = e.Type!.NiceToString(),
+                                CreatedByAbsenceTime = true,
+                            }.Execute(WorkLogOperation.Save);
+                        }
+                    });
+
                     SyncPlans(e);
 
                     e.User.Retrieve().Projects().ToList().ForEach(project => e.CreateAlert(AbsenceTimeAlert.AbsenceTimeCreated,
@@ -193,6 +231,10 @@ public static class AbsenceTimeLogic
                 {
                     e.State = AbsenceTimeState.Deleted;
                     e.Save();
+                    
+                    Database.Query<WorkLogEntity>()
+                        .Where(wl => wl.User.Is(e.User) && wl.Date >= e.StartDate && wl.Date <= e.EndDate && wl.CreatedByAbsenceTime)
+                        .UnsafeDelete();
 
                     Database.Query<DayPlanEntity>()
                     .Where(dp => dp.User.Is(e.User) && dp.Date >= e.StartDate && dp.Date <= e.EndDate)

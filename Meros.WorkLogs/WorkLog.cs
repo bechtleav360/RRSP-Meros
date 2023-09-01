@@ -65,6 +65,8 @@ public class WorkLogEntity : Entity
     [StringLengthValidator(Min=3, Max = 200, MultiLine = true)]
     public string? RejectComment { get; set; }
 
+    public bool CreatedByAbsenceTime { get; set; }
+
     protected override void PreSaving(PreSavingContext ctx)
     {
         base.PreSaving(ctx);

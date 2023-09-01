@@ -20,8 +20,9 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
 import { DayPlanEntity, ResourcePlanMessage, ResourcePlanViewType, UserWorkLoadModel } from '../Meros.Planning'
 import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, PlanningGroupEntity } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, PlanningGroupEntity, UserProjectMixin } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
+import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
 
 interface PlanPack {
   dictionary: {
@@ -365,7 +366,7 @@ function WorkLoad(p: {
   function renderPlannedPercent() {
     return (
       <>
-        {p.users.map(ui => <tr key={ui.user.id} className="table-light" >
+        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <tr key={ui.user.id} className="table-light" >
           <td className="ps-5">
             <a className="d-flex align-items-center" href="#" onClick={e => {
               e.preventDefault();

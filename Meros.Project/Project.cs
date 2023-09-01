@@ -338,6 +338,9 @@ public class UserProjectMixin : MixinEntity
     public string? EmailSignatureComment { get; set; }
 
     public bool IsPrincipal { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? PersonnelNumber { get; set; }
 }
 
 public class ProjectEmailRecipientEmbedded : EmbeddedEntity

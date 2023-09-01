@@ -31,7 +31,7 @@ import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization
 import { useDoubleTap } from '../useDoubleTap'
 import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayRequestModel, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectMemberEntity, ProjectState } from '../../Meros.Project/Meros.Project'
-import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
+import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskState } from '../../Meros.Tasks/Meros.Tasks'
 import { MS_API, TFSGitCommit, TFSProjects, TFS_API, getTaskAutocompleteConfig } from '../../Meros.Tasks/TasksClient'
 import { API, RenderWorkLogState, WorkLogProject } from '../WorkLogsClient'
 import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts'
@@ -148,7 +148,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
     queryName: TaskEntity,
     filterOptions: [
-      { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") }
+      { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") },
+      { token: TaskEntity.token(a => a.entity.state), value: TaskState.value("Active") }
     ],
     orderOptions: ([
       p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
@@ -176,7 +177,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         <OperationButton eoc={eocCloneUsers} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
           <FontAwesomeIcon icon="clone" />
         </OperationButton>} />
-      <EntityLine ctx={ctx.subCtx(w => w.task)}
+      <EntityLine ctx={ctx.subCtx(w => w.task)}        
         onChange={async (e) => {
 
           var info = !ctx.value.task ? null : await Finder.inDBMany(ctx.value.task, {

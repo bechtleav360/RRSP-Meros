@@ -44,6 +44,8 @@ export interface AbsenceTimeEntity extends Entities.Entity {
   hRSupervisor: Entities.Lite<Authorization.UserEntity> | null;
   principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   emailSentAt: string /*DateTime*/ | null;
+  isHalfDay: boolean;
+  halfDay: HalfDayType | null;
 }
 
 export module AbsenceTimeMessage {
@@ -56,6 +58,10 @@ export module AbsenceTimeMessage {
   export const HRSupervisorEmailIsNotConfigured = new MessageKey("AbsenceTimeMessage", "HRSupervisorEmailIsNotConfigured");
   export const DefaultEmailRecipients = new MessageKey("AbsenceTimeMessage", "DefaultEmailRecipients");
   export const InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription = new MessageKey("AbsenceTimeMessage", "InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription");
+  export const HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual = new MessageKey("AbsenceTimeMessage", "HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual");
+  export const HalfDayTypeIsNotSelected = new MessageKey("AbsenceTimeMessage", "HalfDayTypeIsNotSelected");
+  export const ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails = new MessageKey("AbsenceTimeMessage", "ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails");
+  export const AbsenceTimeTaskIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceTimeTaskIsNotConfigured");
 }
 
 export module AbsenceTimeOperation {
@@ -111,6 +117,11 @@ export module DefaultWeeklyProjectPlanOperation {
   export const Save : Operations.ExecuteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Save");
   export const Delete : Operations.DeleteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Delete");
 }
+
+export const HalfDayType = new EnumType<HalfDayType>("HalfDayType");
+export type HalfDayType =
+  "Morning" |
+  "Afternoon";
 
 export const ProjectPlanEmbedded = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
 export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
