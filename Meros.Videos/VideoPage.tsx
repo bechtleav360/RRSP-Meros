@@ -34,18 +34,18 @@ export default function VideoPage() {
         <Link to="/" >Videos</Link> &gt; {mainVideo === null ? ` Not Found!` : mainVideo === undefined ? JavascriptMessage.loading.niceToString() : mainVideo.name}
       </h1>
 
-
-      <div className="row">
+      {mainVideo && mainVideo.video.fileName.toLowerCase().endsWith("pdf") && <PdfViewer doc={mainVideo} />}
+      {mainVideo && mainVideo.video.fileName.toLowerCase().endsWith("pdf") == false && <div className="row">
         <div className="col-sm-8">
-          {mainVideo && <VideoViewer video={mainVideo} refresh={reloadLogViews} />}
+          <VideoViewer video={mainVideo} refresh={reloadLogViews} />
         </div>
         <div className="col-sm-4">
           {videos &&
             <div style={{ maxHeight: "1000px", overflowY: "auto", scrollBehavior: "smooth" }} id="thumbContainer">
               {
                 videos.groupBy(vi => vi.category, c => c.id!.toString())
-                .map(gr =>
-                  <div key={gr.key.id} className="mb-3">
+                  .map(gr =>
+                    <div key={gr.key.id} className="mb-3">
                       <h5>{getToString(gr.key)}</h5>
                       {gr.elements.map(vi => <VideoThumbnail key={vi.id} video={vi}
                         selected={vi.id == params.videoId}
@@ -56,7 +56,7 @@ export default function VideoPage() {
             </div>
           }
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -66,7 +66,7 @@ export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean, selected
 
   const vi = p.video;
 
-  var duration = Duration.fromISOTime(vi.duration);
+  var duration = vi.duration ? Duration.fromISOTime(vi.duration) : null;
 
   const size = vi.video.fileLength / 1024 / 1024;
   const divRef = React.useRef<HTMLDivElement>(null);
@@ -85,14 +85,14 @@ export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean, selected
 
   return (
     <div ref={divRef} key={vi.id}
-      className={classes("video-shadow", "p-3 my-2 mx-3", p.selected && "selected")}
+      className={classes("card video-shadow", "p-3 my-2 mx-3", p.selected && "selected")}
       style={{ display: "flex", position: "relative", cursor: "pointer" }}
       onClick={() => handleClickVideo(vi)}>
       <img src={AppContext.toAbsoluteUrl("/api/videothumbnail/" + vi.id)} style={{ width: "160px", height: "90px" }} />
       <div className="px-2">
         <h5>{vi.name}</h5>
         <small>{vi.shortDescription}</small>
-        <div className="video-stats">{duration.toFormat("mm:ss") + "    -   " + (size).toString().substr(0, size.toString().lastIndexOf(".") + 3) + " MB"}</div>
+        {vi.duration && <div className="video-stats">{duration!.toFormat("mm:ss") + "    -   " + (size).toString().substr(0, size.toString().lastIndexOf(".") + 3) + " MB"}</div>}
       </div>
       {p.isNew && <span className="notify-badge" style={{ right: "0", top: "0" }}>NEW</span>}
     </div>
@@ -138,4 +138,16 @@ export function VideoViewer(p: {
       </div>
     </div>
   );
+}
+
+export function PdfViewer(p: {doc: VideoEntity}) {
+
+  var url = AppContext.toAbsoluteUrl("/api/video/" + p.doc.id);
+
+  return (
+    <object data={url} type="application/pdf" className="w-100 h-100">
+      <embed src={url} type="application/pdf" />
+    </object>
+  );
+
 }

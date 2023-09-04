@@ -30,7 +30,7 @@ export interface VideoEntity extends Entities.Entity {
   category: Entities.Lite<VideoCategoryEntity>;
   description: string;
   order: number;
-  duration: string /*TimeSpan*/;
+  duration: string /*TimeSpan*/ | null;
 }
 
 export module VideoFileType {

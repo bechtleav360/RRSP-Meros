@@ -27,7 +27,7 @@ public class VideoEntity : Entity
 
     public int Order { get; set; }
 
-    public TimeSpan Duration { get; set; }
+    public TimeSpan? Duration { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

@@ -36,7 +36,7 @@ public class VideoController : ControllerBase
         {
             var video = Database.Retrieve<VideoEntity>(videoId);
 
-            return GetFileStreamResult(video.Video.OpenRead(), video.Video.FileName);
+            return GetFileStreamResult(video.Video.OpenRead(), video.Video.FileName, !video.Video.FileName.ToLower().EndsWith("pdf"));
         }
     }
 
