@@ -11,8 +11,6 @@ import { IModalProps, openModal } from "@framework/Modals";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
 import { getToString, JavascriptMessage, toLite } from "@framework/Signum.Entities";
-import { number } from "prop-types";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { DateTime, Duration } from "luxon";
 import "./Videos.css"
 import { classes } from "@framework/Globals";
@@ -26,6 +24,7 @@ export default function VideoPage() {
   var [videoLogViews, reloadLogViews] = useAPIWithReload(signal => API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), [params.videoId], { avoidReset: true });
 
   var mainVideo = videos && videos.singleOrNull(a => a.id?.toString() == params.videoId);
+
   AppContext.useExpand();
 
   return (
@@ -34,8 +33,8 @@ export default function VideoPage() {
         <Link to="/" >Videos</Link> &gt; {mainVideo === null ? ` Not Found!` : mainVideo === undefined ? JavascriptMessage.loading.niceToString() : mainVideo.name}
       </h1>
 
-      {mainVideo && mainVideo.video.fileName.toLowerCase().endsWith("pdf") && <PdfViewer doc={mainVideo} />}
-      {mainVideo && mainVideo.video.fileName.toLowerCase().endsWith("pdf") == false && <div className="row">
+      {mainVideo == null ? null : mainVideo.video.fileName.toLowerCase().endsWith("pdf") ? <PdfViewer doc={mainVideo} /> :
+        <div className="row">
         <div className="col-sm-8">
           <VideoViewer video={mainVideo} refresh={reloadLogViews} />
         </div>
