@@ -304,6 +304,7 @@
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="AvoidConsecutiveWorkLimit" Description="Konsekutivarbeitsgrenze vermeiden" />
     <Member Name="Column" Description="Spalte" />
+    <Member Name="CommentList" Description="Kommentarliste" />
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Description" Description="Beschreibung" />
@@ -317,6 +318,7 @@
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
+    <Member Name="SelectWorkLogCommentFromList" Description="Arbeitsprotokollkommentar aus Liste auswählen" />
     <Member Name="State" Description="Status" />
     <Member Name="TaskCode" Description="Aufgabencode" />
     <Member Name="TaskNumber" Description="Aufgabennummer" />

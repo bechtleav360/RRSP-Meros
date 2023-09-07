@@ -1,11 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="AbsenceModel" Description="Abwesenheit">
-    <Member Name="AccessToken" Description="Zugriffstoken" />
-    <Member Name="AdditionalNote" Description="Zusätzlicher Hinweis" />
-    <Member Name="Attachment" Description="Anhang" />
-    <Member Name="Principals" Description="Principals" />
-  </Type>
   <Type Name="AbsenceTimeAlert">
     <Member Name="AbsenceTimeCreated" Description="Abwesenheitszeit erstellt" />
     <Member Name="AbsenceTimeDeleted" Description="Abwesenheitszeit gelöscht" />
@@ -14,10 +8,19 @@
     <Member Name="UnplannedAbsenceTimeCreated" Description="Geschaffene ungeplante Abwesenheitszeit [Target]" />
     <Member Name="UnplannedAbsenceTimeDeleted" Description="Ungeplante Abwesenheitszeit gelöscht [Target]" />
   </Type>
+  <Type Name="AbsenceTimeEmailModel" Description="Abwesenheitszeit E-Mail">
+    <Member Name="AccessToken" Description="Zugriffstoken" />
+    <Member Name="AdditionalNote" Description="Zusätzlicher Hinweis" />
+    <Member Name="Attachment" Description="Anhang" />
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="Principals" Description="Principals" />
+  </Type>
   <Type Name="AbsenceTimeEntity" Description="Abwesenheitszeit" PluralDescription="Abwesenheitszeiten" Gender="f">
     <Member Name="EmailSentAt" Description="E-Mail gesendet am" />
     <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="HalfDay" Description="Halber Tag" />
     <Member Name="HRSupervisor" Description="HR-Supervisor" />
+    <Member Name="IsHalfDay" Description="Ist halbtags" />
     <Member Name="Principals" Description="Principals" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="State" Description="Status" />
@@ -26,9 +29,17 @@
   </Type>
   <Type Name="AbsenceTimeMessage">
     <Member Name="_0Days" Description="{0} Tage" />
+    <Member Name="AbsenceEmailAddressIsNotConfigured" Description="Abwesenheits-E-Mail-Adresse ist nicht konfiguriert" />
     <Member Name="AbsenceEmailRequiredDataIsNotSet" Description="Abwesenheits-E-Mail erforderliche Daten sind nicht eingestellt" />
+    <Member Name="AbsenceTimeTaskIsNotConfigured" Description="Abwesenheitszeitaufgabe ist nicht konfiguriert" />
+    <Member Name="DefaultEmailRecipients" Description="Standard-E-Mail-Empfänger" />
+    <Member Name="HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual" Description="Eine halbtägige Abwesenheit ist nicht möglich, da Startdatum und Enddatum nicht gleich sind" />
+    <Member Name="HalfDayTypeIsNotSelected" Description="Halbtagstyp ist nicht ausgewählt" />
+    <Member Name="HRSupervisorEmailIsNotConfigured" Description="HR Supervisor E-Mail ist nicht konfiguriert" />
     <Member Name="IllnessIsNotChecked" Description="Krankheit wird nicht kontrolliert" />
+    <Member Name="InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription" Description="Im Normalfall ist es nicht erforderlich, hier etwas zu schreiben. Verwenden Sie es nur, wenn Sie eine zusätzliche Beschreibung geben wollen." />
     <Member Name="IsOverlappingWithOtherAbsenceTime" Description="Überschneidet sich mit anderen Abwesenheitszeiten" />
+    <Member Name="ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails" Description="Diese E-Mail wird nicht in der Datenbank gespeichert und Sie können sie in Outlook in Ihren gesendeten E-Mails finden." />
     <Member Name="Today" Description="Heute" />
   </Type>
   <Type Name="AbsenceTimeOperation">
@@ -73,6 +84,10 @@
   <Type Name="DefaultWeeklyProjectPlanOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="HalfDayType" Description="Halbtags-Typ">
+    <Member Name="Afternoon" Description="Nachmittag" />
+    <Member Name="Morning" Description="Morgen" />
   </Type>
   <Type Name="ProjectPlanEmbedded" Description="Projektplan">
     <Member Name="Label" Description="Label" />
@@ -126,6 +141,7 @@
   <Type Name="ResourcePlanModel" Description="Ressourcenplan">
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="ShowBillable" Description="Abrechenbar anzeigen" />
+    <Member Name="ShowForecast" Description="Prognose anzeigen" />
     <Member Name="ShowWorkLog" Description="Arbeitsprotokoll anzeigen" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />

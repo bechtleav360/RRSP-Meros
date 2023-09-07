@@ -249,6 +249,11 @@
     <Member Name="Subject" Description="Betreff" />
     <Member Name="WebUrl" Description="Web-URL" />
   </Type>
+  <Type Name="ProductionUnit" Description="Produktionseinheit">
+    <Member Name="BIZ" Description="BIZ" />
+    <Member Name="DEV" Description="DEV" />
+    <Member Name="OPS" Description="OPS" />
+  </Type>
   <Type Name="ResourceLedgerEntity" Description="Ressourcen-Buch" Gender="n">
     <Member Name="BillingDocument" Description="Faktura" />
     <Member Name="CostCenter" Description="Kostenstelle" />
@@ -321,9 +326,12 @@
     <Member Name="Contract" Description="Vertrag" />
     <Member Name="DLNName" Description="DLN-Name" />
     <Member Name="Position" Description="Position" />
+    <Member Name="Principal" Description="Principal" />
+    <Member Name="ProductionUnit" Description="Produktionseinheit" />
     <Member Name="ResourceNumber" Description="Ressourcennummer" />
     <Member Name="SpecialResource" Description="Spezialressource" />
     <Member Name="TypicalDay" Description="Typischer Tag" />
+    <Member Name="YearlyTarget" Description="Jährliches Ziel" />
   </Type>
   <Type Name="WorkDayModel" Description="Arbeitstag">
     <Member Name="CompareWithUser" Description="Vergleichen mit Benutzer" />
@@ -357,6 +365,7 @@
     <Member Name="WorkLogCreatedForYour" Description="Arbeitsprotokoll erstellt für Ihr" />
     <Member Name="WorkLogDeletedForYour" Description="Arbeitsprotokoll gelöscht für Ihr" />
     <Member Name="WorkLogModifiedForYour" Description="Arbeitsprotokoll geändert für Ihr" />
+    <Member Name="WorkLogRejected" Description="Arbeitsprotokoll abgelehnt" />
   </Type>
   <Type Name="WorkLogAlertMessage">
     <Member Name="Target0HasBeenDeletedForYour" Description="[Target:{0}] wurde für Sie gelöscht" />
@@ -375,6 +384,7 @@
     <Member Name="Billable" Description="Fakturierbar" />
     <Member Name="Comment" Description="Kommentar" />
     <Member Name="CommentOriginal" Description="Original-Kommentar" />
+    <Member Name="CreatedByAbsenceTime" Description="Erstellt durch Abwesenheitszeit" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Date" Description="Datum" />
     <Member Name="Duration" Description="Dauer" />
