@@ -47,7 +47,7 @@ public static class ProjectServer
     
     public static void NotifyOnCommit(params Lite<ProjectEntity>[] recipients)
     {
-        var hs = (HashSet<Lite<ProjectEntity>>)Transaction.UserData.GetOrCreate("ChangedProjects", new HashSet<Lite<ProjectEntity>>());
+        var hs = (HashSet<Lite<ProjectEntity>>)Transaction.UserData.GetOrCreate("ChangedProjects", () => new HashSet<Lite<ProjectEntity>>());
         hs.AddRange(recipients);
 
         Transaction.PostRealCommit -= Transaction_PostRealCommit;

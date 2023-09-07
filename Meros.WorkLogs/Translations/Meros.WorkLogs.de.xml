@@ -370,6 +370,7 @@
   <Type Name="WorkLogAlertMessage">
     <Member Name="Target0HasBeenDeletedForYour" Description="[Target:{0}] wurde für Sie gelöscht" />
     <Member Name="TargetHasBeenCreatedForYour" Description="[Target] wurde für Sie erstellt" />
+    <Member Name="TargetHasBeenRejected" Description="[Target] wurde abgelehnt" />
   </Type>
   <Type Name="WorkLogAssessmentModel" Description="Bewertung des Arbeitsprotokolls">
     <Member Name="RejectComment" Description="Kommentar ablehnen" />

@@ -352,6 +352,7 @@
   <Type Name="UserProjectMixin">
     <Member Name="EmailSignatureComment" Description="Kommentar zur E-Mail-Signatur" />
     <Member Name="FirstName" Description="Vorname" />
+    <Member Name="IsPrincipal" Description="Ist Principal" />
     <Member Name="LastName" Description="Nachname" />
     <Member Name="LastNameFirstName" Description="Nachname Vorname" />
     <Member Name="PersonnelNumber" Description="Personalnummer" />
