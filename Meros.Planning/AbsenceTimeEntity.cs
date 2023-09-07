@@ -119,6 +119,8 @@ public enum AbsenceTimeAlertMessage
 
 public class AbsenceTimeEmailModel : ModelEntity
 {
+    public Lite<UserEntity> User { get; set; }
+
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<UserEntity>> Principals { get; set; } = new MList<Lite<UserEntity>>();
 

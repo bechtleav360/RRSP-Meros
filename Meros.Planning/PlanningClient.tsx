@@ -60,7 +60,7 @@ export function start(options: { routes: RouteObject[] }) {
     icon: "envelope",
     onClick: async eoc => {
       var entity = await eoc.getEntity();
-      Navigator.view(AbsenceTimeEmailModel.New({ endDate: entity.endDate }))
+      Navigator.view(AbsenceTimeEmailModel.New({ user: entity.user, endDate: entity.endDate }))
         .then(m => {
           if (m && m.accessToken) {
             Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
