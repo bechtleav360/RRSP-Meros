@@ -162,6 +162,8 @@ export module ResourcePlanMessage {
   export const AverageDailyRateIs0 = new MessageKey("ResourcePlanMessage", "AverageDailyRateIs0");
   export const ResourcePlanning = new MessageKey("ResourcePlanMessage", "ResourcePlanning");
   export const WorkLoads = new MessageKey("ResourcePlanMessage", "WorkLoads");
+  export const ShowFilter = new MessageKey("ResourcePlanMessage", "ShowFilter");
+  export const HideFilter = new MessageKey("ResourcePlanMessage", "HideFilter");
 }
 
 export const ResourcePlanModel = new Type<ResourcePlanModel>("ResourcePlanModel");

@@ -184,7 +184,9 @@ public enum ResourcePlanMessage
     [Description("Average daily rate is {0} €")]
     AverageDailyRateIs0,
     ResourcePlanning,
-    WorkLoads
+    WorkLoads,
+    ShowFilter,
+    HideFilter,
 }
 
 
