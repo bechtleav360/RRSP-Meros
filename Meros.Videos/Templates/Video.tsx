@@ -1,0 +1,29 @@
+import * as React from 'react'
+import { EntityLine, TypeContext, ValueLine } from '@framework/Lines'
+import { FileLine } from '@extensions/Signum.Files/Files';
+import { DocumentationImageEntity, VideoEntity } from '../Meros.Videos';
+import { CustomHtmlEditor } from './CustomHtmlEditor';
+
+export default function Documentation(p: { ctx: TypeContext<VideoEntity> }) {
+
+  var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
+  return (
+    <div>
+      <div className="row">
+        <div className="col-sm-6">
+          <ValueLine ctx={ctx.subCtx(s => s.name)} />
+          <ValueLine ctx={ctx.subCtx(s => s.description)} />
+          <FileLine ctx={ctx.subCtx(s => s.thumbnail)} accept="image/*" helpText="Recommended size: 238px x 134px" />
+        </div>
+        <div className="col-sm-6">
+          <ValueLine ctx={ctx.subCtx(s => s.shortDescription)} />
+          <EntityLine ctx={ctx.subCtx(s => s.category)} />
+          <FileLine ctx={ctx.subCtx(s => s.video)} accept="video/*,application/pdf" />
+          <ValueLine ctx={ctx.subCtx(s => s.duration)} valueHtmlAttributes={{ placeholder: "hh:mm:ss" }} />
+        </div>
+      </div>
+      <hr />
+      <CustomHtmlEditor ctx={ctx.subCtx(t => t.content)} imagePr={DocumentationImageEntity.propertyRouteAssert(a => a.file)} />
+    </div>
+  );
+}

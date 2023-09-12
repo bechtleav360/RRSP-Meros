@@ -30,12 +30,13 @@ public class VideoController : ControllerBase
     }
 
     [HttpGet("api/video/{videoId}"), SignumAllowAnonymous]
-    public FileStreamResult GetVideo(int videoId)
+    public FileStreamResult? GetVideo(int videoId)
     {
         using (AuthLogic.Disable())
         {
             var video = Database.Retrieve<VideoEntity>(videoId);
-
+            if (video.Video == null)
+                return null;
             return GetFileStreamResult(video.Video.OpenRead(), video.Video.FileName, !video.Video.FileName.ToLower().EndsWith("pdf"));
         }
     }

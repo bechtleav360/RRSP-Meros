@@ -9,6 +9,18 @@ import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
+export const DocumentationImageEntity = new Type<DocumentationImageEntity>("DocumentationImage");
+export interface DocumentationImageEntity extends Entities.Entity {
+  Type: "DocumentationImage";
+  creationDate: string /*DateTime*/;
+  target: Entities.Lite<VideoEntity>;
+  file: Files.FilePathEmbedded;
+}
+
+export interface ITextWithImagesEntity extends Entities.Entity {
+  textWithImages: string | null;
+}
+
 export const VideoCategoryEntity = new Type<VideoCategoryEntity>("VideoCategory");
 export interface VideoCategoryEntity extends Entities.Entity {
   Type: "VideoCategory";
@@ -21,14 +33,15 @@ export module VideoCategoryOperation {
 }
 
 export const VideoEntity = new Type<VideoEntity>("Video");
-export interface VideoEntity extends Entities.Entity {
+export interface VideoEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Video";
   name: string;
   thumbnail: Files.FilePathEmbedded;
-  video: Files.FilePathEmbedded;
+  video: Files.FilePathEmbedded | null;
   shortDescription: string;
   category: Entities.Lite<VideoCategoryEntity>;
   description: string;
+  content: string | null;
   order: number;
   duration: string /*TimeSpan*/ | null;
 }
@@ -36,6 +49,12 @@ export interface VideoEntity extends Entities.Entity {
 export module VideoFileType {
   export const VideoThumbnails : Files.FileTypeSymbol = registerSymbol("FileType", "VideoFileType.VideoThumbnails");
   export const Videos : Files.FileTypeSymbol = registerSymbol("FileType", "VideoFileType.Videos");
+  export const InlineImages : Files.FileTypeSymbol = registerSymbol("FileType", "VideoFileType.InlineImages");
+}
+
+export module VideoMessage {
+  export const TrainingVideos = new MessageKey("VideoMessage", "TrainingVideos");
+  export const WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut = new MessageKey("VideoMessage", "WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut");
 }
 
 export module VideoOperation {

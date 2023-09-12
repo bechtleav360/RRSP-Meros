@@ -1,8 +1,8 @@
 import React from "react";
 import { useAPIWithReload, useForceUpdate } from "@framework/Hooks";
-import { VideoEntity } from "./Meros.Videos";
+import { VideoEntity, VideoMessage } from "../Meros.Videos";
 import * as AppContext from "@framework/AppContext"
-import { API } from "./VideoClient";
+import { API } from "../VideoClient";
 import { FileImage } from "@extensions/Signum.Files/Files";
 import Modal from "react-bootstrap/Modal";
 import { IModalProps, openModal } from "@framework/Modals";
@@ -20,10 +20,10 @@ export default function VideoBoard() {
 
   return (
     <div>
-      <h2>Training Videos {countVideos && <span className="notify-badge" style={{ marginTop: "6px", marginLeft: "3px", fontSize: "12px" }}>{countVideos} NEW</span>}
+      <h2>{VideoMessage.TrainingVideos.niceToString()} {countVideos && <span className="notify-badge" style={{ marginTop: "6px", marginLeft: "3px", fontSize: "12px" }}>{countVideos} NEW</span>}
       </h2>
       <p>
-        We have prepared a few videos highlighting the most important features of Agile 360. Check them out!
+        {VideoMessage.WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut.niceToString()}
       </p>
       { videos && videos.groupBy(vi => vi.category, c => c.id!.toString())
         .map(gr =>
@@ -44,7 +44,7 @@ export function VideoBoardThumbnail(p: { video: VideoEntity, isNew: boolean }) {
 
   var duration = vi.duration ? Duration.fromISOTime(vi.duration) : null;
 
-  var size = vi.video.fileLength / 1024 / 1024;
+  var size = vi.video?.fileLength ?? 0 / 1024 / 1024;
 
   function handleClickVideo(video: VideoEntity) {
     AppContext.navigate("/video/" + p.video.id);
@@ -57,7 +57,7 @@ export function VideoBoardThumbnail(p: { video: VideoEntity, isNew: boolean }) {
         <div className={"card-body pt-2"}>
           <h5 className={"card-title"}>{vi.name}</h5>
           <small className={"card-text"}>{vi.shortDescription}</small>
-          {vi.duration && <div className="video-stats">{duration!.toFormat("mm:ss") + "    -   " + (size).toString().substr(0, size.toString().lastIndexOf(".") + 3) + " MB"}</div>}
+          {vi.duration && <div className="video-stats">Video: {duration!.toFormat("mm:ss") + "    -   " + (size).toString().substr(0, size.toString().lastIndexOf(".") + 3) + " MB"}</div>}
         </div>
       </div>
       {p.isNew && <span className="notify-badge" style={{ right: "0", top: "0" }}>NEW</span>}

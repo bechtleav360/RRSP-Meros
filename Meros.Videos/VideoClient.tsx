@@ -8,9 +8,9 @@ import { ajaxGet, ajaxPost } from "@framework/Services";
 import { VideoEntity, VideoViewLogEntity } from "./Meros.Videos";
 
 export function start(options: { routes: RouteObject[] }) {
-  /* Navigator.addSettings(new EntitySettings(VideoEntity, v => import('./Templates/Video')));*/
 
-  options.routes.push({ path: "/video/:videoId", element: <ImportComponent onImport={() => import("./VideoPage")} /> });
+  options.routes.push({ path: "/video/:videoId", element: <ImportComponent onImport={() => import("./Templates/VideoPage")} /> });
+  Navigator.addSettings(new EntitySettings(VideoEntity, v => import('./Templates/Video')));
 }
 
 export module API {

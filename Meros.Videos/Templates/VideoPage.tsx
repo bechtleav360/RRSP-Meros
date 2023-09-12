@@ -3,9 +3,9 @@ import { useLocation, useParams } from "react-router";
 import { Link } from "react-router-dom";
 import { useAPIWithReload, useForceUpdate } from "@framework/Hooks";
 import { TypeContext } from "@framework/Lines";
-import { VideoEntity } from "./Meros.Videos";
+import { DocumentationImageEntity, VideoEntity } from "../Meros.Videos";
 import * as AppContext from "@framework/AppContext"
-import { API } from "./VideoClient";
+import { API } from "../VideoClient";
 import Modal from "react-bootstrap/Modal";
 import { IModalProps, openModal } from "@framework/Modals";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
@@ -15,6 +15,7 @@ import { DateTime, Duration } from "luxon";
 import "./Videos.css"
 import { classes } from "@framework/Globals";
 import { useEffect } from "react";
+import { CustomHtmlViewer } from "./CustomHtmlEditor";
 
 /*{videos.then(v => v ? v.map(vi => vi.name) : null)}*/
 export default function VideoPage() {
@@ -30,10 +31,12 @@ export default function VideoPage() {
   return (
     <div>
       <h1 className="mb-3">
-        <Link to="/" >Videos</Link> &gt; {mainVideo === null ? ` Not Found!` : mainVideo === undefined ? JavascriptMessage.loading.niceToString() : mainVideo.name}
+        {mainVideo === null ? ` Not Found!` : mainVideo === undefined ? JavascriptMessage.loading.niceToString() : mainVideo.name}
       </h1>
 
-      {mainVideo == null ? null : mainVideo.video.fileName.toLowerCase().endsWith("pdf") ? <PdfViewer doc={mainVideo} /> :
+      {mainVideo == null ? null : mainVideo.content ? <div className="mt-4">
+        <CustomHtmlViewer text={mainVideo.content} imagePr={DocumentationImageEntity.propertyRouteAssert(a => a.file)} />
+        </div> : mainVideo.video?.fileName.toLowerCase().endsWith("pdf") ? <PdfViewer doc={mainVideo} /> :        
         <div className="row">
         <div className="col-sm-8">
           <VideoViewer video={mainVideo} refresh={reloadLogViews} />
@@ -67,7 +70,7 @@ export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean, selected
 
   var duration = vi.duration ? Duration.fromISOTime(vi.duration) : null;
 
-  const size = vi.video.fileLength / 1024 / 1024;
+  const size = vi.video?.fileLength ?? 0 / 1024 / 1024;
   const divRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {

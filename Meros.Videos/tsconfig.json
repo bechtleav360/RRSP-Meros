@@ -10,6 +10,7 @@
   "references": [
     { "path": "../../Framework/Signum" },
     { "path": "../../Framework/Extensions/Signum.Files" },
+    { "path": "../../Framework/Extensions/Signum.HtmlEditor" },
     { "path": "../../Framework/Extensions/Signum.Authorization" }
   ]
 }
