@@ -173,6 +173,14 @@ public static class WorkLogLogic
                 return t => true; ;
             };
 
+            TaskLogic.BudgetExceeds = t => 
+            {
+                if (t.Budget == null)
+                    return false;
+
+                return t.WorkLogs().Sum(w => w.Duration) > t.Budget.Hours;            
+            };
+
             TaskLogic.BillableChange = (t, args) =>
             {
                 var bcb = args.TryGetArgS<BillableChangeBehaviour>();
@@ -598,6 +606,29 @@ public class WorkLogGraph : Graph<WorkLogEntity>
                     var isModified = GraphExplorer.IsGraphModified(wl);
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
+
+                    if (task.Budget != null)
+                    {
+
+                        if (task.Budget?.LimitWorkLogsToBudget == true)
+                        {
+                            var consumedBudget = task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration) + wl.DurationMinutes / 60;
+                            if (consumedBudget > task.Budget.Hours)
+                            {
+                                using (var tr = Transaction.ForceNew())
+                                {
+                                    task.CreateAlert(TaskAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                                    tr.Commit();
+                                }
+                                throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                            }
+
+                            if((consumedBudget / task.Budget.Hours) >= 0.8m)
+                            {
+                                task.CreateAlert(TaskAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), task.Budget.Hours.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                            }
+                        }
+                    }
 
                     if((WorklogPermission.AssessAllWorkLogs.IsAuthorized() && wl.State != WorkLogState.Approved) || !WorklogPermission.AssessAllWorkLogs.IsAuthorized())
                         wl.State = WorkLogState.Draft;

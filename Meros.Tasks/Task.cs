@@ -84,6 +84,8 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     [StringLengthValidator(MultiLine = true)]
     public string? CommentList { get; set; }
 
+    public TaskBudgetEmbedded? Budget { get; set; }
+
     public override void SetSelfModified()
     {
         base.SetSelfModified();
@@ -180,6 +182,16 @@ public static class TaskOperation
     public static readonly ExecuteSymbol<TaskEntity> MigrateToNewProject;
 }
 
+public class TaskBudgetEmbedded : EmbeddedEntity
+{
+    [NotNullValidator(Disabled =true)]
+    public Lite<UserEntity> Creator { get; set; }
+
+    [Unit("Hrs")]
+    public int Hours { get; set; }
+
+    public bool LimitWorkLogsToBudget { get; set; }
+}
 
 [AutoInit]
 public static class TaskAlert
@@ -207,7 +219,9 @@ public static class TaskAlert
 
     public static readonly AlertTypeSymbol YourTaskPriorityChanged;
     public static readonly AlertTypeSymbol TaskPriorityChanged;
-
+    
+    public static readonly AlertTypeSymbol TaskBudgetWarning;
+    public static readonly AlertTypeSymbol TaskBudgetExceedsLimit;
 }
 
 public enum TaskAlertMessage
@@ -268,6 +282,12 @@ public enum TaskAlertMessage
 
     [Description("The priority of your task [Target] has changed from {0} to {1}")]
     ThePriorityOfYourTaskTargetHasChangedFrom0To1,
+
+    [Description("Consumed {0} hours of {1} hours that assigned to [Target]")]
+    Consumed0HoursOf1HoursThatAssignedToTarget,
+
+    [Description("{0} can not create new Work Log for [Target], because exceeds task budget limit.")]
+    _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit,
 }
 
 public class TaskMoveOptionsModel : ModelEntity
@@ -376,6 +396,10 @@ public enum TaskMessage
     [Description("This rule will apply to new WorkLogs from {0} ({1})")]
     ThisRuleWillApplyToNewWorkLogsFrom01,
     InheritedLabelsWithoutType,
+    
+    AssignedWorkLogsDuraitonIsMoreThanBudget,
+    [Description("Consumed {0} hours of {1} hours task budget ({2} hours remaining)")]    
+    Consumed0Of1TaskBudget2Rmaining,        
 }
 
 public enum NotificationType

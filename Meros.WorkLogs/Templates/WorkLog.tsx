@@ -50,6 +50,9 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
   const forceUpdate = useForceUpdate();
 
   const task = Navigator.useFetchInState(ctx.value.task);
+
+  const workedHours = useInDB(ctx.value.task, TaskEntity.token(t => t.entity).expression<number>("WorkedHours"), [ctx.value.task]);
+
   const project = task?.project;
   const workLogCommentMandatory = useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
 
@@ -221,6 +224,9 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
                   }}>{SortTasksBy.niceToString(stb)}</Dropdown.Item>)}
               </DropdownButton>
             </div>
+            {task?.budget && <div style={{ color: (workedHours ?? 0) / task.budget.hours >= 0.8 ? "orange" : "green" }}>
+              {TaskMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, task.budget.hours, task.budget.hours - (workedHours ?? 0))}
+            </div>}
             <OrderPositionInfo task={ctx.value.task} user={ctx.value.user} deps={[ctx.value.ticks]} />
           </>} />
 

@@ -97,7 +97,7 @@ public class WorkLogEntity : Entity
 
         if (pi.Name == nameof(FicticiousFrom) && !IsFicticious && FicticiousFrom != null)
             return ValidationMessage._0ShouldBeNullWhen1IsNotSet.NiceToString(pi.NiceName(), NicePropertyName(() => IsFicticious));
-
+        
         return base.PropertyValidation(pi);
     }
 
