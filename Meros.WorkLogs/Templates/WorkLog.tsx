@@ -19,7 +19,7 @@ import * as RegularSVG from '@fortawesome/free-regular-svg-icons'
 import './WorkLog.css'
 import { EntityOperationContext } from '@framework/Operations'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { GraphExplorer, QueryTokenString } from '@framework/Reflection'
+import { GraphExplorer, QueryTokenString, toNumberFormat } from '@framework/Reflection'
 import MessageModal from '@framework/Modals/MessageModal'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { classes, Dic, softCast } from '@framework/Globals'
@@ -164,6 +164,10 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
     ] as (OrderOption | undefined)[]).notNull(),
   });
 
+    function toNumberFor(arg0: string) {
+        throw new Error('Function not implemented.')
+    }
+
   return (
     <div style={{ width: "fint-content" }} >
       <div className="row">
@@ -224,8 +228,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
                   }}>{SortTasksBy.niceToString(stb)}</Dropdown.Item>)}
               </DropdownButton>
             </div>
-            {task?.budget && <div style={{ color: (workedHours ?? 0) / task.budget.hours >= 0.8 ? "orange" : "green" }}>
-              {TaskMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, task.budget.hours, task.budget.hours - (workedHours ?? 0))}
+            {task?.budget && workedHours != null && <div style={{ color: workedHours / task.budget.hours >= 0.8 ? "orange" : "green" }}>
+              {TaskMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, task.budget.hours, toNumberFormat("0.00").format(task.budget.hours - (workedHours ?? 0)))}
             </div>}
             <OrderPositionInfo task={ctx.value.task} user={ctx.value.user} deps={[ctx.value.ticks]} />
           </>} />

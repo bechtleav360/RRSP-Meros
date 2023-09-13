@@ -136,6 +136,7 @@ export interface OrderPositionEntity extends Entities.Entity {
   remarks: string | null;
   state: OrderPositionState;
   type: OrderPositionType;
+  isLegacy: boolean;
 }
 
 export module OrderPositionOperation {

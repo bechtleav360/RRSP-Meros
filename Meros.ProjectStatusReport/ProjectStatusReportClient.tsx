@@ -16,7 +16,7 @@ import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
 import { FindOptionsAutocompleteConfig, TypeContext, ValueLine } from '@framework/Lines';
 import { ColorCircle, ConsumedCostCell, ConsumedTimeCell, KeyIndicatorCell, OverallProgressCell } from './Templates/ProjectStatusReport';
-import { toAbsoluteUrl } from '@framework/AppContext';
+import { isPermissionAuthorized, toAbsoluteUrl } from '@framework/AppContext';
 import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'

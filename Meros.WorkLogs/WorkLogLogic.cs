@@ -612,7 +612,7 @@ public class WorkLogGraph : Graph<WorkLogEntity>
 
                         if (task.Budget?.LimitWorkLogsToBudget == true)
                         {
-                            var consumedBudget = task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration) + wl.DurationMinutes / 60;
+                            var consumedBudget = task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration) + wl.DurationMinutes / 60m;
                             if (consumedBudget > task.Budget.Hours)
                             {
                                 using (var tr = Transaction.ForceNew())
