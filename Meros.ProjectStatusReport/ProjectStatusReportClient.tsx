@@ -42,7 +42,7 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.getSettings(UserQueryEntity)!.overrideView((rep) => {
     rep.insertAfterLine(u => u.includeDefaultFilters, ctx => [
       <ValueLine ctx={ctx.subCtx(UserQueryMixin).subCtx(uqm => uqm.specialUserQuery)}
-        readOnly={ctx.readOnly || !AuthClient.isPermissionAuthorized(SpecialUserQueryPermission.ChangeSpecialUserQuery)} />,
+        readOnly={ctx.readOnly || !isPermissionAuthorized(SpecialUserQueryPermission.ChangeSpecialUserQuery)} />,
     ]);
   });
 
