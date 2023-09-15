@@ -29,8 +29,6 @@ public class OrderEntity : Entity
 
     public Lite<UserEntity>? OverrideAccountingEmailReceiver { get; set; }
     
-    public Lite<UserEntity>? OrderResponsible { get; set; }
-
     public Lite<CustomerEntity> Customer { get; set; }
 
     [Ignore, QueryableProperty] //virtual Mlist
@@ -132,6 +130,7 @@ public static class OrderOperation
     public static readonly ExecuteSymbol<OrderEntity> Reactivate;
     public static readonly ExecuteSymbol<OrderEntity> BackToDraft;
     public static readonly ExecuteSymbol<OrderEntity> Close;
+    public static readonly ExecuteSymbol<OrderEntity> SetOrderPositionResponsible;
     public static readonly DeleteSymbol<OrderEntity> Delete;
 }
 

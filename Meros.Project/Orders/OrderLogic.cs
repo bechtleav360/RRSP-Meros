@@ -47,8 +47,6 @@ public static class OrderLogic
     public static decimal ExternalBilledTime(this OrderPositionEntity op) =>
         As.Expression(() => op.ExternalBillableConcepts().Where(ebc => ebc.BilledOn.HasValue).Sum(bh => bh.TotalHours));
 
-
-
     [AutoExpressionField]
     public static decimal ConsumedTime(this OrderPositionEntity op) =>
         As.Expression(() =>/* op.BillableWorkLogs().Sum(bh => bh.Duration) +*/ op.ExternalConsumedTime());
@@ -164,7 +162,6 @@ public static class OrderLogic
                         e.Id,
                         e.NavisionOrderNumber,
                         e.Customer,
-                        e.OrderResponsible,
                         e.State,
                         e.MaxCost,
                         BudgetOverview = new OrderBudgetModel
@@ -193,6 +190,7 @@ public static class OrderLogic
                     e.Type,
                     e.PricePerHour,
                     e.TotalMaxTime,
+                    e.Responsible,
                     BudgetOverview = new OrderPositionBudgetModel
                     {
                         TotalMaxTime = e.TotalMaxTime, 
@@ -372,6 +370,18 @@ public class OrderGraph : Graph<OrderEntity, OrderState>
                 {
                     op.Execute(OrderPositionOperation.Close);
                 }
+            },
+        }.Register();
+
+        new Execute(OrderOperation.SetOrderPositionResponsible)
+        {
+            FromStates = { OrderState.Active },
+            ToStates = { OrderState.Active},
+            Execute = (e, args) =>
+            {
+                var user = args.GetArg<Lite<UserEntity>>();
+
+                e.OrderPositions().Where(op => op.State == OrderPositionState.Active).UnsafeUpdate(op => op.Responsible, op => user);
             },
         }.Register();
 

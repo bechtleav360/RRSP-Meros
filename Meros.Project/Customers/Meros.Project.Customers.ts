@@ -31,6 +31,7 @@ export module CustomerGroupOperation {
 
 export module CustomerOperation {
   export const Save : Operations.ExecuteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.Save");
+  export const SetOrderPositionResponsible : Operations.ExecuteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.SetOrderPositionResponsible");
   export const Delete : Operations.DeleteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.Delete");
   export const DeleteWithAlternative : Operations.DeleteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.DeleteWithAlternative");
 }

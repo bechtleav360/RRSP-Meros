@@ -1,3 +1,4 @@
+using Signum.Authorization;
 using Signum.Files;
 
 namespace Meros.Project.Orders;
@@ -42,6 +43,8 @@ public class OrderPositionEntity : Entity
     public OrderPositionType Type { get; set; }
 
     public bool IsLegacy { get; set; }
+
+    public Lite<UserEntity>? Responsible { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Role} - {Order}");

@@ -1,3 +1,6 @@
+using Meros.Project.Orders;
+using Signum.Authorization;
+
 namespace Meros.Project.Customers;
 
 public static class CustomerLogic
@@ -53,6 +56,15 @@ public class CustomerGraph : Graph<CustomerEntity>
                         IsDummy = true,
                     }.Execute(CustomerGroupOperation.Save));
                 }
+            },
+        }.Register();
+
+        new Execute(CustomerOperation.SetOrderPositionResponsible)
+        {
+            Execute = (e, args) =>
+            {
+                var user = args.GetArg<Lite<UserEntity>>();
+                Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Customer.Is(e) && op.State == OrderPositionState.Active).UnsafeUpdate(op => op.Responsible, op => user);
             },
         }.Register();
 

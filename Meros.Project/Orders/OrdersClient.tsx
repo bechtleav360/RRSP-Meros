@@ -10,6 +10,7 @@ import { ValidationError } from '@framework/Services'
 import { Lite, SearchMessage } from '@framework/Signum.Entities'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project'
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar'
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 
 export function start() {
   Navigator.addSettings(new EntitySettings(OrderEntity, a => import('./Templates/Order')));
@@ -62,6 +63,17 @@ export function start() {
   Operations.addSettings(new EntityOperationSettings(OrderOperation.BackToDraft, {
     hideOnCanExecute: true,
     color: "warning",
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(OrderOperation.SetOrderPositionResponsible, {
+    commonOnClick: async oc => {
+      var user = await Finder.find({
+        queryName: UserEntity,
+        includeDefaultFilters: true,
+      });
+      if (user != null)
+        await oc.defaultClick(user);
+    }
   }));
 
   Finder.addSettings({
