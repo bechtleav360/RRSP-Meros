@@ -25,6 +25,7 @@ export const VideoCategoryEntity = new Type<VideoCategoryEntity>("VideoCategory"
 export interface VideoCategoryEntity extends Entities.Entity {
   Type: "VideoCategory";
   name: string;
+  description: string | null;
 }
 
 export module VideoCategoryOperation {

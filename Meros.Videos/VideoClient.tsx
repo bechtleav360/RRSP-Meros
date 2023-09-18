@@ -5,17 +5,22 @@ import { ImportComponent } from '@framework/ImportComponent'
 import * as Navigator from "@framework/Navigator";
 import { EntitySettings } from "@framework/Navigator";
 import { ajaxGet, ajaxPost } from "@framework/Services";
-import { VideoEntity, VideoViewLogEntity } from "./Meros.Videos";
+import { VideoCategoryEntity, VideoEntity, VideoViewLogEntity } from "./Meros.Videos";
 
 export function start(options: { routes: RouteObject[] }) {
 
   options.routes.push({ path: "/video/:videoId", element: <ImportComponent onImport={() => import("./Templates/VideoPage")} /> });
+  options.routes.push({ path: "/video/category/:categoryId", element: <ImportComponent onImport={() => import("./Templates/CategoryPage")} /> });
   Navigator.addSettings(new EntitySettings(VideoEntity, v => import('./Templates/Video')));
 }
 
 export module API {
   export function getAllVideos(): Promise<Array<VideoEntity>> {
     return ajaxGet({ url: `/api/videos/all`});
+  }
+
+  export function getVideosInCategory(categoryId: string): Promise<Array<VideoEntity>> {
+    return ajaxGet({ url: `/api/videos/${categoryId}`});
   }
 
   export function setVideoStarted(request: Lite<VideoEntity>): Promise<void> {

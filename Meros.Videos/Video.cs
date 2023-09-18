@@ -49,12 +49,15 @@ public static class VideoOperation
     public static readonly DeleteSymbol<VideoEntity> Delete;
 }
 
-[EntityKind(EntityKind.String, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class VideoCategoryEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
