@@ -16,7 +16,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
   var filterOption = StatementOfWorkTemplateEntity.isLite(ctx.value.parent) ?
     { token: "Entity." + ctx.value.property.path, value: ctx.value } : { token: "Entity.Services.Any." + ctx.value.property.path, value: ctx.value };
 
-  var sowCount = useAPI(signal => Finder.getResultTable({
+  var sowCount = useAPI(signal => ctx.value.isNew ? Promise.resolve(null) : Finder.getResultTable({
     queryName: StatementOfWorkEntity,
     filterOptions: [filterOption],
     groupResults: true,
@@ -24,7 +24,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
     columnOptions: [{ token: "Count" }]
   }), [ctx.value], { avoidReset: true })?.rows.first().columns[0] as number;
 
-  var sowTemplateCount = useAPI(signal => Finder.getResultTable({
+  var sowTemplateCount = useAPI(signal => ctx.value.isNew ? Promise.resolve(null) : Finder.getResultTable({
     queryName: StatementOfWorkTemplateEntity,
     filterOptions: [filterOption],
     groupResults: true,
@@ -37,6 +37,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
 
   return (
     <div>
+      {sowCount > 0 && <div className="alert alert-warning">{StatementOfWorkMessage.ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere.niceToString()}</div>}
       <div className="row mb-2">
         <div className="col-sm-6">
           <ValueLine ctx={ctx.subCtx(t => t.name)} readOnly />

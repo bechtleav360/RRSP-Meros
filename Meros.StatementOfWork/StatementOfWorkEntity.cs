@@ -238,4 +238,5 @@ public enum StatementOfWorkMessage
     ThisTemplateIsUsed,
     CloneAndEdit,
     NewStatementOfWorkName,
+    ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere
 }

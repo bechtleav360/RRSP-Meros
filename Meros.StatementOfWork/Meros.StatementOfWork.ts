@@ -30,6 +30,7 @@ export module StatementOfWorkMessage {
   export const ThisTemplateIsUsed = new MessageKey("StatementOfWorkMessage", "ThisTemplateIsUsed");
   export const CloneAndEdit = new MessageKey("StatementOfWorkMessage", "CloneAndEdit");
   export const NewStatementOfWorkName = new MessageKey("StatementOfWorkMessage", "NewStatementOfWorkName");
+  export const ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere = new MessageKey("StatementOfWorkMessage", "ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere");
 }
 
 export module StatementOfWorkOperation {
