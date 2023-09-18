@@ -187,6 +187,8 @@ public enum ResourcePlanMessage
     WorkLoads,
     ShowFilter,
     HideFilter,
+    [Description("Public Holidays {0}")]
+    PublicHolidays0
 }
 
 
@@ -215,4 +217,10 @@ public enum PublicHolidays
     ChristmasDay,
     [Description("2nd Day Of Christmas")]
     _2ndDayOfChristmas,
+}
+
+[AutoInit]
+public static class PublicHolidayTask
+{
+    public static SimpleTaskSymbol SyncWorkLogs;
 }

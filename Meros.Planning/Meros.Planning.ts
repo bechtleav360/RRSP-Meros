@@ -132,6 +132,10 @@ export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   label: Entities.Lite<Tasks.LabelEntity> | null;
 }
 
+export module PublicHolidayTask {
+  export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
+}
+
 export module ResourcePlanMessage {
   export const ApplyFilters = new MessageKey("ResourcePlanMessage", "ApplyFilters");
   export const GetDefault = new MessageKey("ResourcePlanMessage", "GetDefault");
@@ -164,6 +168,7 @@ export module ResourcePlanMessage {
   export const WorkLoads = new MessageKey("ResourcePlanMessage", "WorkLoads");
   export const ShowFilter = new MessageKey("ResourcePlanMessage", "ShowFilter");
   export const HideFilter = new MessageKey("ResourcePlanMessage", "HideFilter");
+  export const PublicHolidays0 = new MessageKey("ResourcePlanMessage", "PublicHolidays0");
 }
 
 export const ResourcePlanModel = new Type<ResourcePlanModel>("ResourcePlanModel");

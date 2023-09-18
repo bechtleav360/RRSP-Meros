@@ -14,6 +14,7 @@
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="Principals" Description="Principals" />
+    <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="AbsenceTimeEntity" Description="Abwesenheitszeit" PluralDescription="Abwesenheitszeiten" Gender="f">
     <Member Name="EmailSentAt" Description="E-Mail gesendet am" />
@@ -107,6 +108,9 @@
     <Member Name="NewYearsDay" Description="Neujahr" />
     <Member Name="WhitMonday" Description="Pfingstmontag" />
   </Type>
+  <Type Name="PublicHolidayTask">
+    <Member Name="SyncWorkLogs" Description="Arbeitsprotokolle synchronisieren" />
+  </Type>
   <Type Name="ResourcePlanMessage">
     <Member Name="AddProjects" Description="Projekte hinzufügen" />
     <Member Name="ApplyFilters" Description="Filter anwenden" />
@@ -117,6 +121,7 @@
     <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
     <Member Name="From0To1" Description="Von {0} bis {1}" />
     <Member Name="GetDefault" Description="Default übernehmen" />
+    <Member Name="HideFilter" Description="Filter ausblenden" />
     <Member Name="HideUsers" Description="Benutzer ausblenden" />
     <Member Name="HolidayAndAbsences" Description="Urlaub und Abwesenheiten" />
     <Member Name="LoseChangesAndContinue" Description="Änderungen verlieren und fortfahren" />
@@ -125,10 +130,12 @@
     <Member Name="OutlookVacationsAreSyncedWithYourPlan" Description="Outlook-Ferien werden mit Ihrem Plan synchronisiert" />
     <Member Name="PDInDays" Description="PD in Tagen" />
     <Member Name="ProjectsCanNotHavePlannedTimeOnHolidays" Description="Projekte können keine geplante Zeit an Feiertagen haben" />
+    <Member Name="PublicHolidays0" Description="Gesetzliche Feiertage {0}" />
     <Member Name="RemoveProject" Description="Projekt entfernen" />
     <Member Name="RemoveProjectFromGroup" Description="Projekt aus der Gruppe entfernen" />
     <Member Name="ResourcePlanning" Description="Ressourcenplanung" />
     <Member Name="SavePlans" Description="Pläne speichern" />
+    <Member Name="ShowFilter" Description="Filter anzeigen" />
     <Member Name="ShowUsers" Description="Benutzer anzeigen" />
     <Member Name="SumInDays" Description="Summe in Tagen" />
     <Member Name="SumInHours" Description="Summe in Stunden" />

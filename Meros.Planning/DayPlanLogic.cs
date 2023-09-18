@@ -14,10 +14,18 @@ using Meros.Project;
 namespace Meros.Planning;
 public static class DayPlanLogic
 {
-    public static void Start(SchemaBuilder sb)
+    static Func<Lite<TaskEntity>?> getHolidayTask = null!;
+    public static Lite<TaskEntity>? HolidayTask
+    {
+        get { return getHolidayTask(); }
+    }
+
+    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            getHolidayTask = getHolidyTaskConfig;
+
             sb.Include<DayPlanEntity>()
                 .WithUniqueIndex(dp => new { dp.User, dp.Date })
                 .WithUniqueIndexMList(dp => dp.ProjectPlans, mle => new { mle.Parent, mle.Element.Project, mle.Element.Label })
@@ -49,6 +57,31 @@ public static class DayPlanLogic
                     AddYearPublicHolidays(e, Clock.Now.AddMonths(6).Year);
                 },
             }.Register();
+
+            SimpleTaskLogic.Register(PublicHolidayTask.SyncWorkLogs, stc =>
+            {
+                var year = Clock.Now.Year;
+                var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.Holidays.First().Date.Year == year);
+                
+                if(yearCalendar == null)
+                {
+                    yearCalendar = new HolidayCalendarEntity
+                    {
+                        Name = ResourcePlanMessage.PublicHolidays0.NiceToString(year)
+                    };
+
+                    yearCalendar.Execute(HolidayCalendarOperation.Save);
+
+                    AddYearPublicHolidays(yearCalendar, year);                    
+                }
+
+                SyncPlans(yearCalendar);
+
+                if(HolidayTask != null)
+                    WorkLogLogic.SyncWorkLog(yearCalendar, HolidayTask, Clock.Now, Clock.Now.YearStart().ToDateOnly());
+                
+                return null;
+            });
 
             sb.Include<DefaultWeeklyProjectPlanEntity>()
                   .WithUniqueIndex(e => new {e.User, e.Project, e.Label})

@@ -36,6 +36,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="DeleteWithAlternative" Description="Löschen mit Alternative" />
     <Member Name="Save" Description="Speichern" />
+    <Member Name="SetOrderPositionResponsible" Description="Verantwortliche Auftragsposition festlegen" />
   </Type>
   <Type Name="CustomerProjectEntity" Description="Kundenprojekt" PluralDescription="Kundenprojekte" Gender="n">
     <Member Name="Customer" Description="Kunde" />
@@ -112,7 +113,6 @@
     <Member Name="MaxCost" Description="Maximale Kosten" />
     <Member Name="NavisionOrderNumber" Description="Navision-Auftragsnummer" />
     <Member Name="OrderDesignation" Description="Auftragsbezeichnung" />
-    <Member Name="OrderResponsible" Description="Verantwortliche" />
     <Member Name="OverrideAccountingEmailReceiver" Description="Überschreiben Buchhaltungs-E-Mail-Empfänger" />
     <Member Name="SignatureEmailReceiver" Description="Signatur-E-Mail-Empfänger" />
     <Member Name="State" Description="Status" />
@@ -161,6 +161,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
+    <Member Name="SetOrderPositionResponsible" Description="Verantwortliche Auftragsposition festlegen" />
   </Type>
   <Type Name="OrderPositionBudgetModel" Description="Budget der Auftragsposition">
     <Member Name="ExternalBilledTime" Description="Extern abgerechnete Zeit" />
@@ -172,12 +173,14 @@
   <Type Name="OrderPositionEntity" Description="Auftragsposition">
     <Member Name="AvoidBookingOverLimit" Description="Überbuchungen vermeiden" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
+    <Member Name="IsLegacy" Description="Ist Vermächtnis" />
     <Member Name="LegacyId" Description="Legacy-ID" />
     <Member Name="Order" Description="Auftrag" />
     <Member Name="OrderReference" Description="Bestellreferenz" />
     <Member Name="PricePerHour" Description="Preis pro Stunde" />
     <Member Name="Projects" Description="Projekte" />
     <Member Name="Remarks" Description="Bemerkungen" />
+    <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="Role" Description="Rolle" />
     <Member Name="State" Description="Status" />
     <Member Name="Successor" Description="Nachfolger" />

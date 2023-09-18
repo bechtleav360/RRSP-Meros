@@ -249,6 +249,8 @@
     <Member Name="NewTaskCreatedForYou" Description="Neue Aufgabe für Sie erstellt" />
     <Member Name="NoLongerAssignedToTask" Description="Nicht mehr der Aufgabe zugeordnet" />
     <Member Name="TaskAssignedToChanged" Description="Aufgabe zugewiesen geändert" />
+    <Member Name="TaskBudgetExceedsLimit" Description="Aufgabenbudget überschreitet Grenze" />
+    <Member Name="TaskBudgetWarning" Description="Warnung zum Aufgabenbudget" />
     <Member Name="TaskHasBeenDeleted" Description="Aufgabe wurde gelöscht" />
     <Member Name="TaskHasBeenDeletedWithAlternative" Description="Aufgabe wurde mit Alternative gelöscht" />
     <Member Name="TaskHasBeenDiscarded" Description="Aufgabe wurde verworfen" />
@@ -265,6 +267,8 @@
     <Member Name="YourTaskPriorityChanged" Description="Die Priorität Ihrer Aufgabe hat sich geändert" />
   </Type>
   <Type Name="TaskAlertMessage">
+    <Member Name="_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit" Description="{0} können kein neues Arbeitsprotokoll für [Target] erstellen, da das Aufgabenbudgetlimit überschritten wird." />
+    <Member Name="Consumed0HoursOf1HoursThatAssignedToTarget" Description="Verbraucht {0} Stunden von {1} Stunden, die [Target] zugewiesen wurden" />
     <Member Name="Target0HasBeenDeleted" Description="[Target:{0}] wurde gelöscht" />
     <Member Name="Target0HasBeenDeletedWith1AsAlternative" Description="[Target:{0}] wurde mit {1} als Alternative gelöscht" />
     <Member Name="TargetHasBeenAssignedTo0Was1" Description="[Target] wurde {0} zugewiesen (war {1})" />
@@ -292,6 +296,11 @@
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
+  <Type Name="TaskBudgetEmbedded" Description="Aufgabenbudget">
+    <Member Name="Creator" Description="Schöpfer" />
+    <Member Name="Hours" Description="Stunden" />
+    <Member Name="LimitWorkLogsToBudget" Description="Arbeitsprotokolle auf das Budget beschränken" />
+  </Type>
   <Type Name="TaskConfigEmbedded" Description="Aufgabenkonfiguration">
     <Member Name="CacheReposAndTeams" Description="Cache-Repos und Teams" />
     <Member Name="MinTaskNumber" Description="Min-Task-Nummer" />
@@ -303,6 +312,7 @@
     <Member Name="ArchivedOn" Description="Archiviert auf" />
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="AvoidConsecutiveWorkLimit" Description="Konsekutivarbeitsgrenze vermeiden" />
+    <Member Name="Budget" Description="Budget" />
     <Member Name="Column" Description="Spalte" />
     <Member Name="CommentList" Description="Kommentarliste" />
     <Member Name="CreatedBy" Description="Erstellt von" />
@@ -328,6 +338,7 @@
     <Member Name="AncestorsBillableLabels" Description="Vorfahren Billable Label" />
     <Member Name="AncestorTasks" Description="Vorfahren Aufgaben" />
     <Member Name="AreYouSureYouWantoToArchiveAllTheTasksIn0" Description="Möchten Sie wirklich alle Aufgaben in {0} archivieren?" />
+    <Member Name="AssignedWorkLogsDuraitonIsMoreThanBudget" Description="Zugewiesene Arbeitsprotokolle duraiton ist mehr als das Budget" />
     <Member Name="BilledTask" Description="Fakturierte Aufgabe" />
     <Member Name="Change" Description="Veränderung" />
     <Member Name="ChangeTheLabelInAzureDevOpsWotkItem" Description="Ändern der Label in Azure DevOps WorkItem" />
@@ -336,6 +347,7 @@
     <Member Name="Column0ArchivesTasksAsDiscarded" Description="Spalte {0} archiviert Aufgaben als verworfen" />
     <Member Name="Column0ArchivesTasksAsDone" Description="Spalte {0} archiviert Aufgaben als erledigt" />
     <Member Name="Comment" Description="Kommentar" />
+    <Member Name="Consumed0Of1TaskBudget2Rmaining" Description="Verbraucht {0} Stunden {1} Stunden Aufgabenbudget ({2} verbleibende Stunden)" />
     <Member Name="Create" Description="Erstellen" />
     <Member Name="CreateTask" Description="Aufgabe erstellen..." />
     <Member Name="DescendantTasks" Description="Descendant Aufgaben" />
