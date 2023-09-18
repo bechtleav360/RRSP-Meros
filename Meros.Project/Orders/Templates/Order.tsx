@@ -43,7 +43,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
             <div className="col-sm-6">
               <EntityLine ctx={ctx4.subCtx(b => b.customer)} />
               <ValueLine ctx={ctx4.subCtx(b => b.navisionOrderNumber)} />
-              <ValueLine ctx={ctx4.subCtx(b => b.orderDesignation)} />
+              <ValueLine ctx={ctx4.subCtx(b => b.orderDesignation)} />              
               <MultiFileLine ctx={ctx4.subCtx(o => o.attachments)} />
             </div>
             <div className="col-sm-6">

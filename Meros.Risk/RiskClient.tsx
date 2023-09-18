@@ -51,9 +51,9 @@ export function start(options: { routes: RouteObject[] }) {
       var index = columns.findIndex(a => typeof a.property == "function" && getLambdaMembers(a.property).last().name == "print");
 
       columns.insertAt(index + 1, {
-        header: ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk),
+        header: ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0],
         template: (ectx) => <ValueLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
-        headerHtmlAttributes: { style: { width: "5%" } },
+        headerHtmlAttributes: { style: { width: "2%" } },
       });
 
       return [et];

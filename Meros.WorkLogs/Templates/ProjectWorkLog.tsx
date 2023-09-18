@@ -30,7 +30,11 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }) {
       />
     }
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-      findOptions={{ queryName: WorkLogEntity, filterOptions: [{ token: WorkLogEntity.token(a => a.task!.entity!.project), value: ctx.value }] }}
+      findOptions={{
+        queryName: WorkLogEntity,
+        includeDefaultFilters: false,
+        filterOptions: [{ token: WorkLogEntity.token(a => a.task!.entity!.project), value: ctx.value }]
+      }}
       valueToken={WorkLogEntity.token(a => a.duration).sum()}
       label={WorkLogEntity.tryTypeInfo()?.nicePluralName}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
@@ -38,6 +42,7 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }) {
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{
         queryName: WorkLogEntity,
+        includeDefaultFilters: false,
         filterOptions: [
           { token: WorkLogEntity.token(a => a.task!.entity!.project), value: ctx.value },
           { token: WorkLogEntity.token(a => a.entity.billable), operation: "DistinctTo", value: null },
@@ -50,6 +55,7 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }) {
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{
         queryName: WorkLogEntity,
+        includeDefaultFilters: false,
         filterOptions: [
           { token: WorkLogEntity.token(a => a.task!.entity!.project), value: ctx.value },
           { token: WorkLogEntity.token(a => a.entity.billable), value: null },

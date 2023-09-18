@@ -116,6 +116,12 @@ export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
   webUrl: string;
 }
 
+export const ProductionUnit = new EnumType<ProductionUnit>("ProductionUnit");
+export type ProductionUnit =
+  "OPS" |
+  "DEV" |
+  "BIZ";
+
 export const SortTasksBy = new EnumType<SortTasksBy>("SortTasksBy");
 export type SortTasksBy =
   "SortByMyLastWorkLogs" |
@@ -172,6 +178,9 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   specialResource: Entities.Lite<Documents.SpecialResourceEntity> | null;
   dLNName: string | null;
   typicalDay: TypicalDayEmbedded;
+  principal: Entities.Lite<Authorization.UserEntity> | null;
+  productionUnit: ProductionUnit | null;
+  yearlyTarget: number;
 }
 
 export const WorkDayModel = new Type<WorkDayModel>("WorkDayModel");
@@ -217,11 +226,13 @@ export module WorkLogAlert {
   export const WorkLogCreatedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogCreatedForYour");
   export const WorkLogModifiedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogModifiedForYour");
   export const WorkLogDeletedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogDeletedForYour");
+  export const WorkLogRejected : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogRejected");
 }
 
 export module WorkLogAlertMessage {
   export const TargetHasBeenCreatedForYour = new MessageKey("WorkLogAlertMessage", "TargetHasBeenCreatedForYour");
   export const Target0HasBeenDeletedForYour = new MessageKey("WorkLogAlertMessage", "Target0HasBeenDeletedForYour");
+  export const TargetHasBeenRejected = new MessageKey("WorkLogAlertMessage", "TargetHasBeenRejected");
 }
 
 export const WorkLogAssessmentModel = new Type<WorkLogAssessmentModel>("WorkLogAssessmentModel");
@@ -258,6 +269,7 @@ export interface WorkLogEntity extends Entities.Entity {
   state: WorkLogState;
   assessedBy: Entities.Lite<Authorization.UserEntity> | null;
   rejectComment: string | null;
+  createdByAbsenceTime: boolean;
 }
 
 export module WorkLogMessage {

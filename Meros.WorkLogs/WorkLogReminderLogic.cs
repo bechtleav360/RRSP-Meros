@@ -187,9 +187,11 @@ public static class WorkLogReminderLogic
             DateOnly endWeek = monday.AddDays(6);
             if (maxDate < endWeek)
                 endWeek = maxDate;
+            
+            var weekStart = monday < wlrc.StartDate ? wlrc.StartDate : monday;
 
-            var week = monday.WeekNumber();
-            var days = monday.To(endWeek.AddDays(1))
+            var week = weekStart.WeekNumber();
+            var days = weekStart.To(endWeek.AddDays(1))
                         .Select(d => new DateDuration { Date = d, Duration = workLogs.TryGetC(d)?.duration ?? 0, Week = week, NotLocked = !(workLogs.TryGetC(d)?.locked ?? false)})
                         .ToList();
 
@@ -213,6 +215,7 @@ public static class WorkLogReminderLogic
                 Week = gr.Key,
                 WeekDuration = gr.Sum(a => a.Duration),
                 Contract = gr.Count() * awd,
+                DurationHasProblem = gr.Sum(a => a.Duration) < gr.Count() * awd * percentage,
                 Dates = gr.ToList(),
                 NotLocked = gr.Count(a => a.NotLocked)
             }).ToList();
@@ -272,7 +275,9 @@ public class MissingWeek
     public decimal WeekDuration { get; set; }
     
     public decimal Contract { get; set; }
-    
+
+    public bool DurationHasProblem { get; set; }
+
     public int NotLocked { get; set; }
 
     public List<DateDuration> Dates { get; set; }

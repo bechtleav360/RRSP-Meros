@@ -263,7 +263,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               return;
 
             ctx.value.title = event.subject;
-            ctx.value.date = DateTime.fromISO(event.start).toISODate();
+            ctx.value.date = DateTime.fromISO(event.start).toISODate()!;
             ctx.value.startTime = DateTime.fromISO(event.start).toFormat("HH:mm:ss");
             ctx.value.endTime = DateTime.fromISO(event.end).toFormat("HH:mm:ss");
             var internalAttendies = await Finder.fetchEntities({
@@ -502,7 +502,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               }}
               overrideSelectedLite={() => ectx.value.isAll ? allParticipants : ectx.value.responsible}
             />,
-            headerHtmlAttributes: { style: { width: "8%" } },
+            headerHtmlAttributes: { style: { width: "6%" } },
           },
           {
             header: <span>{ctx.niceName(a => a.agenda[0].element.index)}
@@ -535,7 +535,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 </div>
                 {ectx.value.previous && <EntityLink lite={ectx.value.previous}>{ectx.niceName(a => a.previous)}</EntityLink>}
               </div>,
-            headerHtmlAttributes: { style: { width: "6%" } },
+            headerHtmlAttributes: { style: { width: "4%" } },
           },
           {
             property: p => p.description,
@@ -571,7 +571,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                   />}
                 </div>);
               }} />,
-            headerHtmlAttributes: { style: { width: "30%" } },
+            headerHtmlAttributes: { style: { width: "50%" } },
             header: <span>{ctx.niceName(a => a.protocolPoints[0].element.description)} <HTMLEditorHelp /> </span>
           },
           {
@@ -588,24 +588,24 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           {
             property: p => p.deadline,
             template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.deadline)} mandatory={ectx.value.type?.requiresDate ? "warning" : undefined} />,
-            headerHtmlAttributes: { style: { width: "10%" } },
+            headerHtmlAttributes: { style: { width: "8%" } },
           },
           {
             property: p => p.doneOn,
             template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.doneOn)} />,
-            headerHtmlAttributes: { style: { width: "10%" } },
+            headerHtmlAttributes: { style: { width: "8%" } },
           },
           {
             property: p => p.state,
             template: (ectx, row) => <div>
               <ValueLine ctx={ectx.subCtx(p => p.state)}
                 onChange={() => {
-                  ectx.value.doneOn = ectx.value.state == "Done" ? DateTime.now().toISODate() : null;
+                  ectx.value.doneOn = ectx.value.state == "Done" ? DateTime.now().toISODate()! : null;
                   row.forceUpdate();
                 }} />
               <Followers pp={ectx.value} />
             </div>,
-            headerHtmlAttributes: { style: { width: "10%" } },
+            headerHtmlAttributes: { style: { width: "5%" } },
           },
           {
             property: p => p.print,
@@ -613,21 +613,20 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               var checked = ctx.value.protocolPoints.every(a => a.element.print);
               ctx.value.protocolPoints.forEach(a => { a.element.print = !checked; a.element.modified = true; });
               forceUpdate();
-            }} /> {ctx.niceName(a => a.protocolPoints[0].element.print)} </label>,
+            }} /> {ctx.niceName(a => a.protocolPoints[0].element.print).firstUpper()[0]} </label>,
 
             template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.print)} onChange={forceUpdate} />,
-            headerHtmlAttributes: { style: { width: "5%" } },
+            headerHtmlAttributes: { style: { width: "2%" } },
           },
-          Options.RiskColumn,
           projectSetting?.pushConfluence ? {
             property: p => p.confluence,
             header: <label style={{ whiteSpace: "nowrap" }}><input type="checkbox" checked={ctx.value.protocolPoints.every(a => a.element.confluence)} className="form-check-input" onChange={() => {
               var checked = ctx.value.protocolPoints.every(a => a.element.confluence);
               ctx.value.protocolPoints.forEach(a => { a.element.confluence = !checked; a.element.modified = true; });
               forceUpdate();
-            }} /> {ctx.niceName(a => a.protocolPoints[0].element.confluence)} </label>,
+            }} /> {ctx.niceName(a => a.protocolPoints[0].element.confluence).firstUpper()[0]} </label>,
             template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.confluence)} />,
-            headerHtmlAttributes: { style: { width: "5%" } },
+            headerHtmlAttributes: { style: { width: "2%" } },
           } : undefined,
         ])}
       />
@@ -671,8 +670,4 @@ async function handleProtocolPointRemove(e: ProtocolPointEntity): Promise<boolea
   }
   else
     return true;
-}
-
-export namespace Options {
-  export let RiskColumn: EntityTableColumn<ProtocolPointEntity> | undefined;
 }

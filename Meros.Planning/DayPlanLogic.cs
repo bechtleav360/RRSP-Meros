@@ -14,10 +14,18 @@ using Meros.Project;
 namespace Meros.Planning;
 public static class DayPlanLogic
 {
-    public static void Start(SchemaBuilder sb)
+    static Func<Lite<TaskEntity>?> getHolidayTask = null!;
+    public static Lite<TaskEntity>? HolidayTask
+    {
+        get { return getHolidayTask(); }
+    }
+
+    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            getHolidayTask = getHolidyTaskConfig;
+
             sb.Include<DayPlanEntity>()
                 .WithUniqueIndex(dp => new { dp.User, dp.Date })
                 .WithUniqueIndexMList(dp => dp.ProjectPlans, mle => new { mle.Parent, mle.Element.Project, mle.Element.Label })
@@ -49,6 +57,31 @@ public static class DayPlanLogic
                     AddYearPublicHolidays(e, Clock.Now.AddMonths(6).Year);
                 },
             }.Register();
+
+            SimpleTaskLogic.Register(PublicHolidayTask.SyncWorkLogs, stc =>
+            {
+                var year = Clock.Now.Year;
+                var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.Holidays.First().Date.Year == year);
+                
+                if(yearCalendar == null)
+                {
+                    yearCalendar = new HolidayCalendarEntity
+                    {
+                        Name = ResourcePlanMessage.PublicHolidays0.NiceToString(year)
+                    };
+
+                    yearCalendar.Execute(HolidayCalendarOperation.Save);
+
+                    AddYearPublicHolidays(yearCalendar, year);                    
+                }
+
+                SyncPlans(yearCalendar);
+
+                if(HolidayTask != null)
+                    WorkLogLogic.SyncWorkLog(yearCalendar, HolidayTask, Clock.Now, Clock.Now.YearStart().ToDateOnly());
+                
+                return null;
+            });
 
             sb.Include<DefaultWeeklyProjectPlanEntity>()
                   .WithUniqueIndex(e => new {e.User, e.Project, e.Label})
@@ -188,17 +221,17 @@ public static class DayPlanLogic
         {
             var vacations = events.Where(e => e.IsFullDay).Distinct().ToList();
 
-            var vaccationDates = vacations.Select(a => a.Start.ToDateOnly()).ToList();
+            var vacationDates = vacations.SelectMany(a => a.Start.ToDateOnly().To(a.End.ToDateOnly()).Where(d => d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday)).ToList();
 
             var current = Database.Query<DayPlanEntity>()
-                .Where(dp => dp.User.Is(user) && (dp.OutlookAbsenceTime > 0 || vaccationDates.Contains(dp.Date)))
+                .Where(dp => dp.User.Is(user) && (dp.OutlookAbsenceTime > 0 || vacationDates.Contains(dp.Date)))
                 .ToList();
 
-            var should = vacations.GroupBy(a => a.Start.ToDateOnly()).Select(gr => new DayPlanEntity
+            var should = vacationDates.Select(d => new DayPlanEntity
             {
                 User = user.ToLite(),
-                Date = gr.Key,
-                OutlookAbsenceTime = Math.Min(gr.Sum(v => (decimal)(v.End - v.Start).TotalHours), averageWorkDay),
+                Date = d,
+                OutlookAbsenceTime = averageWorkDay,
                 AvailableTime = averageWorkDay,
             }).ToList();
 

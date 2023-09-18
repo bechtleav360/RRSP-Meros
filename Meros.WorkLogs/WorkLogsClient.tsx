@@ -73,6 +73,7 @@ export function start(options: { routes: RouteObject[] }) {
       <h3>{WorkLogEntity.nicePluralName()}</h3>
       <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
         queryName: WorkLogEntity,
+        includeDefaultFilters: false,
         filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.order), value: rep.ctx.value }]
       }} />
     </Tab>);
@@ -81,6 +82,7 @@ export function start(options: { routes: RouteObject[] }) {
   OrderPosition.Options.internalBilledOnClick = ctx => Finder.explore(
     {
       queryName: WorkLogEntity,
+      includeDefaultFilters: false,
       filterOptions: [
         { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), operation: 'EqualTo', value: ctx.value, frozen: true },
         { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null, frozen: true },
@@ -96,6 +98,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   OrderPosition.Options.internalConsumedOnClick = ctx => Finder.explore({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [
       { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), operation: 'EqualTo', value: ctx.value, frozen: true }
     ],
@@ -119,6 +122,7 @@ export function start(options: { routes: RouteObject[] }) {
           deps={[ctx.value.ticks, ctx.frame?.refreshCount]}
           findOptions={{
             queryName: WorkLogEntity,
+            includeDefaultFilters: false,
             filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: ctx.value }]
           }}
         />
@@ -133,6 +137,7 @@ export function start(options: { routes: RouteObject[] }) {
     deps={[p.ctx.frame?.refreshCount]}
     findOptions={{
       queryName: WorkLogEntity,
+      includeDefaultFilters: false,
       filterOptions: [
         p.ctx.value.Type == "Order" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } :
           { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
@@ -146,6 +151,7 @@ export function start(options: { routes: RouteObject[] }) {
   OrderPosition.Options.showBillablieItemOnClick = p =>
     Finder.explore({
       queryName: WorkLogEntity,
+      includeDefaultFilters: false,
       filterOptions: [
         p.ctx.value.Type == "Order" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } : { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
         p.billed ? { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null } : undefined
@@ -169,7 +175,7 @@ export function start(options: { routes: RouteObject[] }) {
         ]);
       }
       rep.insertAfterLine(u => u.dueDate, ctx => [<SearchValueLine ctx={ctx} create
-        findOptions={{ queryName: WorkLogEntity, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
+        findOptions={{ queryName: WorkLogEntity, includeDefaultFilters: false, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
         valueToken={WorkLogEntity.token(a => a.duration).sum()}
         label={() => WorkLogEntity.nicePluralName()}
       />
@@ -346,7 +352,7 @@ export function start(options: { routes: RouteObject[] }) {
       await Finder.inDB(props.task, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
 
     return WorkLogEntity.New({
-      date: DateTime.local().startOf("day").toISODate(),
+      date: DateTime.local().startOf("day").toISODate()!,
       user: toLite(AuthClient.currentUser()),
       comment: comment!,
       ...props
@@ -386,7 +392,8 @@ export function start(options: { routes: RouteObject[] }) {
 
   function showCloneUsersResults(creationDate: string) {
     return Finder.explore({
-      queryName: WorkLogEntity, filterOptions: [
+      queryName: WorkLogEntity,
+      filterOptions: [
         { token: WorkLogEntity.token(wl => wl.entity.creationDate), value: creationDate },
       ],
       includeDefaultFilters: false,
@@ -454,7 +461,7 @@ export function start(options: { routes: RouteObject[] }) {
       .then(task => findUsers(task, eoc.entity.user))
       .then(c => {
         if (c) {
-          var creationDate = DateTime.local().toISO();
+          var creationDate = DateTime.local().toISO()!;
           eoc.onExecuteSuccess = async pack => {
             showCloneUsersResults(creationDate);
           };
@@ -468,7 +475,7 @@ export function start(options: { routes: RouteObject[] }) {
           .then(task => findUsers(task, wh.user))
           .then(c => {
             if (c) {
-              var creationDate = DateTime.local().toISO();
+              var creationDate = DateTime.local().toISO()!;
               coc.onContextualSuccess = report => {
                 showCloneUsersResults(creationDate)
                   .then(() => coc.context.markRows(report.errors));
@@ -495,7 +502,7 @@ export function start(options: { routes: RouteObject[] }) {
     onClick: eoc => CalendarModal.show(eoc.entity.date)
       .then(dates => {
         if (dates) {
-          var creationDate = DateTime.local().toISO();
+          var creationDate = DateTime.local().toISO()!;
           eoc.onExecuteSuccess = pack => {
             showCloneDatesResults(creationDate);
             return Promise.resolve();
@@ -509,7 +516,7 @@ export function start(options: { routes: RouteObject[] }) {
         .then(wh => CalendarModal.show(wh.date)
           .then(dates => {
             if (dates) {
-              var creationDate = DateTime.local().toISO();
+              var creationDate = DateTime.local().toISO()!;
               coc.onContextualSuccess = report => {
                 showCloneDatesResults(creationDate)
                   .then(() => coc.context.markRows(report.errors));
@@ -524,7 +531,7 @@ export function start(options: { routes: RouteObject[] }) {
         .then(wh => CalendarModal.show(wh.date)
           .then(dates => {
             if (dates) {
-              var creationDate = DateTime.local().toISO();
+              var creationDate = DateTime.local().toISO()!;
               coc.onContextualSuccess = report => {
                 showCloneDatesResults(creationDate)
                   .then(() => coc.context.markRows(report.errors));
@@ -598,14 +605,14 @@ export function start(options: { routes: RouteObject[] }) {
       if (task == undefined)
         return;
 
-      var date = await ValueLineModal.show({ type: { name: "DateOnly" }, valueLineType: "DateTime", message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate() });
+      var date = await ValueLineModal.show({ type: { name: "DateOnly" }, valueLineType: "DateTime", message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate()! });
 
       if (date == undefined)
         return;
 
       var plan = SyncWorkPlanModel.New({
         task: task,
-        creationDate: DateTime.local().toISO(),
+        creationDate: DateTime.local().toISO()!,
         minDate: date,
       });
 
@@ -771,7 +778,6 @@ export function start(options: { routes: RouteObject[] }) {
       pinned: { column: 1, active: "WhenHasValue" }
     }];
 
-
   Finder.addSettings({
     queryName: WorkLogEntity,
     showContextMenu: fp => true,
@@ -805,12 +811,10 @@ export function start(options: { routes: RouteObject[] }) {
       },
       {
         token: WorkLogEntity.token(wl => wl.state),
-        value: WorkLogState.value('Draft'),
         pinned: { column: 2, active: "WhenHasValue" }
       },
       {
         token: "Locked",
-        value: false,
         pinned: { column: 2, active: "WhenHasValue" }
       },
     ],
@@ -852,6 +856,16 @@ export function start(options: { routes: RouteObject[] }) {
     }
   });
 
+  Finder.addSettings({
+    queryName: WorkLogReminderEntity,
+    defaultFilters: [
+      {
+        token: WorkLogReminderEntity.token(wlr => wlr.user),
+        pinned: { column: 0, active: "WhenHasValue" }
+      }
+    ]
+  });
+
   TasksClient.taskCardElements.insertAt(3,
     ti =>
       ti.workLogs > 0 &&
@@ -873,6 +887,7 @@ declare module '../Meros.Tasks/TasksClient' {
 export async function findOrderPositionForLites(entities: Lite<WorkLogEntity>[]): Promise<Lite<OrderPositionEntity> | undefined> {
   const tables = await Promise.all(entities.groupsOf(100).map(a => Finder.getResultTable({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [{ token: WorkLogEntity.token(a => a.entity), operation: "IsIn", value: entities }],
     groupResults: true,
     columnOptions: [{

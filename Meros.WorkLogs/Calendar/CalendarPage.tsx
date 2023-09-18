@@ -44,9 +44,9 @@ export default function CalendarPage() {
 
   function changeDate(m: CalendarModelEntiy, currentMonth: DateTime) {
 
-    m.currentMonth = currentMonth.toISODate();
-    m.startDate = startDateCalendar(currentMonth).toISODate();
-    m.endDate = endDateCalendar(currentMonth).toISODate();
+    m.currentMonth = currentMonth.toISODate()!;
+    m.startDate = startDateCalendar(currentMonth).toISODate()!;
+    m.endDate = endDateCalendar(currentMonth).toISODate()!;
 
     forceUpdate();
   }
@@ -213,7 +213,7 @@ function CalendarTable(p: {
     const result: string[] = [];
     for (let wd = 1; wd <= 7; wd++) {
       const day = monday.set({ weekday: wd });
-      result.push(day.toISODate())
+      result.push(day.toISODate()!)
     }
 
     return result;
@@ -223,7 +223,7 @@ function CalendarTable(p: {
     const result: string[] = [];
     for (let wd = 1; wd <= 5; wd++) {
       const day = monday.set({ weekday: wd });
-      result.push(day.toISODate())
+      result.push(day.toISODate()!)
     }
 
     return result;
@@ -240,7 +240,7 @@ function CalendarTable(p: {
       queryName: WorkLogEntity,
       filterOptions: [
         { token: WorkLogEntity.token(a => a.user), value: p.calendarModel.user },
-        { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate() },
+        { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate()! },
       ],
       orderOptions: [
         { token: WorkLogEntity.token(a => a.startTime), orderType: "Ascending" }
@@ -251,7 +251,7 @@ function CalendarTable(p: {
         if (lites.length == 0)
           createWorkLog(date);
         else
-          Navigator.view(lites[0], { createNew: () => Constructor.constructPack(WorkLogEntity, { date: date.toISODate(), user: p.calendarModel.user }) })
+          Navigator.view(lites[0], { createNew: () => Constructor.constructPack(WorkLogEntity, { date: date.toISODate()!, user: p.calendarModel.user }) })
             .then(() => { p.reload(); searchControlRef.current?.doSearch({ dataChanged: true }); });
 
       });
@@ -274,11 +274,11 @@ function CalendarTable(p: {
     if (p.workLocationLogs == null)
       return;
 
-    const formattedDay = date.toISODate();
+    const formattedDay = date.toISODate()!;
     const wl = p.workLocationLogs[formattedDay];
 
     if (!wl) {
-      Constructor.construct(WorkLocationLogEntity, { date: date.toISODate(), user: p.calendarModel.user, inOffice: false })
+      Constructor.construct(WorkLocationLogEntity, { date: date.toISODate()!, user: p.calendarModel.user, inOffice: false })
         .then((wll) => wll && Operations.API.executeEntity(wll, WorkLocationLogOperation.Save))
         .then(() => p.reload());
     }
@@ -302,11 +302,11 @@ function CalendarTable(p: {
     if (p.dayStates == null)
       return;
 
-    const formattedDay = date.toISODate();
+    const formattedDay = date.toISODate()!;
     const ds = p.dayStates[formattedDay]?.userDayState;
 
     if (!ds) {
-      Constructor.construct(UserDayStateEntity, { date: date.toISODate(), user: p.calendarModel.user, locked: date.weekday < 6 })
+      Constructor.construct(UserDayStateEntity, { date: date.toISODate()!, user: p.calendarModel.user, locked: date.weekday < 6 })
         .then((uds) => uds && Operations.API.executeEntity(uds, UserDayStateOperation.Save))
         .then(() => {
           p.reload();
@@ -326,14 +326,14 @@ function CalendarTable(p: {
 
   function createWorkLog(date: DateTime) {
 
-    Constructor.constructPack(WorkLogEntity, { date: date.toISODate(), user: p.calendarModel.user })
-      .then((ep) => Navigator.view(ep!, { createNew: () => Constructor.constructPack(WorkLogEntity, { date: date.toISODate(), user: p.calendarModel.user }) }))
+    Constructor.constructPack(WorkLogEntity, { date: date.toISODate()!, user: p.calendarModel.user })
+      .then((ep) => Navigator.view(ep!, { createNew: () => Constructor.constructPack(WorkLogEntity, { date: date.toISODate()!, user: p.calendarModel.user }) }))
       .then(() => { p.reload(); searchControlRef.current?.doSearch({ dataChanged: true }) });
   }
 
   const handleOnClickBillableHour = (e: React.MouseEvent<any>, day: DateTime) => {
 
-    var url = AppContext.toAbsoluteUrl(`/billableDay/${p.calendarModel.user.id}/${day.toISODate()}`);
+    var url = AppContext.toAbsoluteUrl(`/billableDay/${p.calendarModel.user.id}/${day.toISODate()!}`);
 
     window.open(url);
   }
@@ -364,13 +364,13 @@ function CalendarTable(p: {
         </thead>
         <tbody>
           {weekStarts(start, end).map(monday =>
-            <React.Fragment key={monday.toISO()}>
+            <React.Fragment key={monday.toISO()!}>
               <tr style={{ height: 120 }}>
                 <td className="calendar-table-cell-small">{monday.weekNumber}</td>
                 {Array.range(1, 8).map(wd => {
 
                   var day = monday.set({ weekday: wd });
-                  var dayFormatted = day.toISODate();
+                  var dayFormatted = day.toISODate()!;
                   var locationLogInOffice = p.workLocationLogs?.[dayFormatted]?.inOffice;
                   var canNotSetOlderThanTwoWeek = WorkLocationLogEntity.typeInfo().minTypeAllowed == "None" && day < DateTime.now().startOf('day').plus({ day: -13 });
                   var dayState = p.dayStates?.[dayFormatted];
@@ -480,9 +480,10 @@ function CalendarTable(p: {
                         onSearch={(fop, dataChange) => dataChange && p.reload()}
                         findOptions={{
                           queryName: WorkLogEntity,
+                          includeDefaultFilters: false,
                           filterOptions: [
                             { token: WorkLogEntity.token(a => a.user), value: p.calendarModel.user },
-                            { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate() },
+                            { token: WorkLogEntity.token(a => a.date), value: daySelected!.toISODate()! },
                           ],
                           orderOptions: [
                             { token: WorkLogEntity.token(a => a.startTime), orderType: "Ascending" }

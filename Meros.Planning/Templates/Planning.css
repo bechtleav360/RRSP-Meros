@@ -1,3 +1,23 @@
 ﻿.table.table-hover-soft tr:hover td{
     background: #f4f4f4 !important;
 }
+
+.fix-header-first-column tr>td:first-child
+{
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    
+}
+
+.fix-header-first-column thead th {
+    position: sticky;
+    top: 0px;
+    z-index: 1;
+}
+
+.fix-header-first-column thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+}

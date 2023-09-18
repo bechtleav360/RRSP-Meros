@@ -79,6 +79,8 @@ public class ResourcePlanModel : ModelEntity
     public bool ShowWorkLog { get; set; }
     
     public bool ShowBillable { get; set; }
+    
+    public bool ShowForecast { get; set; }
 }
 
 public class ResourcePlanRequest : ModelEntity
@@ -182,7 +184,11 @@ public enum ResourcePlanMessage
     [Description("Average daily rate is {0} €")]
     AverageDailyRateIs0,
     ResourcePlanning,
-    WorkLoads
+    WorkLoads,
+    ShowFilter,
+    HideFilter,
+    [Description("Public Holidays {0}")]
+    PublicHolidays0
 }
 
 
@@ -211,4 +217,10 @@ public enum PublicHolidays
     ChristmasDay,
     [Description("2nd Day Of Christmas")]
     _2ndDayOfChristmas,
+}
+
+[AutoInit]
+public static class PublicHolidayTask
+{
+    public static SimpleTaskSymbol SyncWorkLogs;
 }

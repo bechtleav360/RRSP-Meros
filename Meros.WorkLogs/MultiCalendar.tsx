@@ -17,14 +17,14 @@ export default function CalendarModal(p: CalendarModalProps,) {
 
   const [show, setShow] = React.useState<boolean>(true)
 
-  const dates = React.useMemo(() => [p.initialDate && DateTime.fromISO(p.initialDate).toISODate()].notNull(), []);
+  const dates = React.useMemo(() => [p.initialDate && DateTime.fromISO(p.initialDate).toISODate()!].notNull(), []);
 
   const answer = React.useRef<string[] | undefined>();
 
   const forceUpdate = useForceUpdate();
 
   function handleOkClicked() {
-    answer.current = dates.map(a => DateTime.fromISO(a).toISODate()).orderBy(a => a);
+    answer.current = dates.map(a => DateTime.fromISO(a).toISODate()!).orderBy(a => a);
     setShow(false);
   }
 
@@ -74,9 +74,9 @@ export function MultiCalendar(p: MultiCalendarProps) {
       <Calendar
         currentDate={currentDate} onCurrentDateChange={date => setCurrentDate(date)}
         renderDay={({ date, label }) => {
-          var dateStr = DateTime.fromJSDate(date).toISODate();
+          var dateStr = DateTime.fromJSDate(date).toISODate()!;
 
-          var today = dateStr == DateTime.local().toISODate();
+          var today = dateStr == DateTime.local().toISODate()!;
 
           var selected = p.dates.firstOrNull(date => date == dateStr);
 

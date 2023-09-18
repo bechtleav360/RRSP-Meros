@@ -351,6 +351,8 @@ export module TaskAlert {
   export const TaskHasBeenReactivated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskHasBeenReactivated");
   export const YourTaskPriorityChanged : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.YourTaskPriorityChanged");
   export const TaskPriorityChanged : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskPriorityChanged");
+  export const TaskBudgetWarning : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskBudgetWarning");
+  export const TaskBudgetExceedsLimit : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskBudgetExceedsLimit");
 }
 
 export module TaskAlertMessage {
@@ -373,6 +375,8 @@ export module TaskAlertMessage {
   export const TargetHasBeenReactivated = new MessageKey("TaskAlertMessage", "TargetHasBeenReactivated");
   export const ThePriorityOfTargetHasChangedFrom0To1 = new MessageKey("TaskAlertMessage", "ThePriorityOfTargetHasChangedFrom0To1");
   export const ThePriorityOfYourTaskTargetHasChangedFrom0To1 = new MessageKey("TaskAlertMessage", "ThePriorityOfYourTaskTargetHasChangedFrom0To1");
+  export const Consumed0HoursOf1HoursThatAssignedToTarget = new MessageKey("TaskAlertMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
+  export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit = new MessageKey("TaskAlertMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
 }
 
 export const TaskAssignedLogEntity = new Type<TaskAssignedLogEntity>("TaskAssignedLog");
@@ -382,6 +386,14 @@ export interface TaskAssignedLogEntity extends Entities.Entity {
   endDate: string /*DateTime*/ | null;
   assignedTo: Entities.Lite<Authorization.UserEntity>;
   task: Entities.Lite<TaskEntity>;
+}
+
+export const TaskBudgetEmbedded = new Type<TaskBudgetEmbedded>("TaskBudgetEmbedded");
+export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
+  Type: "TaskBudgetEmbedded";
+  creator: Entities.Lite<Authorization.UserEntity>;
+  hours: number;
+  limitWorkLogsToBudget: boolean;
 }
 
 export const TaskConfigEmbedded = new Type<TaskConfigEmbedded>("TaskConfigEmbedded");
@@ -415,6 +427,9 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   fromTaskRelationship: TaskRelationshipType | null;
   avoidConsecutiveWorkLimit: boolean;
   alwaysOnTop: boolean;
+  selectWorkLogCommentFromList: boolean;
+  commentList: string | null;
+  budget: TaskBudgetEmbedded | null;
 }
 
 export module TaskMessage {
@@ -453,6 +468,8 @@ export module TaskMessage {
   export const ThisRuleWillApplyToNewWorkLogs = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogs");
   export const ThisRuleWillApplyToNewWorkLogsFrom01 = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogsFrom01");
   export const InheritedLabelsWithoutType = new MessageKey("TaskMessage", "InheritedLabelsWithoutType");
+  export const AssignedWorkLogsDuraitonIsMoreThanBudget = new MessageKey("TaskMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
+  export const Consumed0Of1TaskBudget2Rmaining = new MessageKey("TaskMessage", "Consumed0Of1TaskBudget2Rmaining");
 }
 
 export const TaskMoveOptionsModel = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");

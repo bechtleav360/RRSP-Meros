@@ -9,7 +9,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.1.5">
+		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.2.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -21,6 +21,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization\Signum.Authorization.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Files\Signum.Files.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.HtmlEditor\Signum.HtmlEditor.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
 	</ItemGroup>

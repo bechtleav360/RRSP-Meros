@@ -34,6 +34,7 @@ public class CustomerEntity : Entity
 public static class CustomerOperation
 {
     public static readonly ExecuteSymbol<CustomerEntity> Save;
+    public static readonly ExecuteSymbol<CustomerEntity> SetOrderPositionResponsible;
     public static readonly DeleteSymbol<CustomerEntity> Delete;
     public static readonly DeleteSymbol<CustomerEntity> DeleteWithAlternative;
 }

@@ -13,15 +13,6 @@ import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 
-export const AbsenceModel = new Type<AbsenceModel>("AbsenceModel");
-export interface AbsenceModel extends Entities.ModelEntity {
-  Type: "AbsenceModel";
-  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
-  attachment: Files.FileEntity | null;
-  additionalNote: string | null;
-  accessToken: string;
-}
-
 export module AbsenceTimeAlert {
   export const AbsenceTimeCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeCreated");
   export const AbsenceTimeDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeDeleted");
@@ -32,17 +23,30 @@ export module AbsenceTimeAlertMessage {
   export const UnplannedAbsenceTimeDeleted = new MessageKey("AbsenceTimeAlertMessage", "UnplannedAbsenceTimeDeleted");
 }
 
+export const AbsenceTimeEmailModel = new Type<AbsenceTimeEmailModel>("AbsenceTimeEmailModel");
+export interface AbsenceTimeEmailModel extends Entities.ModelEntity {
+  Type: "AbsenceTimeEmailModel";
+  user: Entities.Lite<Authorization.UserEntity>;
+  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+  endDate: string /*DateOnly*/;
+  attachment: Files.FileEntity | null;
+  additionalNote: string | null;
+  accessToken: string;
+}
+
 export const AbsenceTimeEntity = new Type<AbsenceTimeEntity>("AbsenceTime");
 export interface AbsenceTimeEntity extends Entities.Entity {
   Type: "AbsenceTime";
   user: Entities.Lite<Authorization.UserEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
-  type: AbsenceTimeType;
+  type: AbsenceTimeType | null;
   state: AbsenceTimeState;
   hRSupervisor: Entities.Lite<Authorization.UserEntity> | null;
   principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   emailSentAt: string /*DateTime*/ | null;
+  isHalfDay: boolean;
+  halfDay: HalfDayType | null;
 }
 
 export module AbsenceTimeMessage {
@@ -51,6 +55,14 @@ export module AbsenceTimeMessage {
   export const Today = new MessageKey("AbsenceTimeMessage", "Today");
   export const _0Days = new MessageKey("AbsenceTimeMessage", "_0Days");
   export const IllnessIsNotChecked = new MessageKey("AbsenceTimeMessage", "IllnessIsNotChecked");
+  export const AbsenceEmailAddressIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceEmailAddressIsNotConfigured");
+  export const HRSupervisorEmailIsNotConfigured = new MessageKey("AbsenceTimeMessage", "HRSupervisorEmailIsNotConfigured");
+  export const DefaultEmailRecipients = new MessageKey("AbsenceTimeMessage", "DefaultEmailRecipients");
+  export const InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription = new MessageKey("AbsenceTimeMessage", "InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription");
+  export const HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual = new MessageKey("AbsenceTimeMessage", "HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual");
+  export const HalfDayTypeIsNotSelected = new MessageKey("AbsenceTimeMessage", "HalfDayTypeIsNotSelected");
+  export const ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails = new MessageKey("AbsenceTimeMessage", "ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails");
+  export const AbsenceTimeTaskIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceTimeTaskIsNotConfigured");
 }
 
 export module AbsenceTimeOperation {
@@ -107,12 +119,21 @@ export module DefaultWeeklyProjectPlanOperation {
   export const Delete : Operations.DeleteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Delete");
 }
 
+export const HalfDayType = new EnumType<HalfDayType>("HalfDayType");
+export type HalfDayType =
+  "Morning" |
+  "Afternoon";
+
 export const ProjectPlanEmbedded = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
 export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectPlanEmbedded";
   time: number;
   project: Entities.Lite<Project.ProjectEntity>;
   label: Entities.Lite<Tasks.LabelEntity> | null;
+}
+
+export module PublicHolidayTask {
+  export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
 
 export module ResourcePlanMessage {
@@ -145,6 +166,9 @@ export module ResourcePlanMessage {
   export const AverageDailyRateIs0 = new MessageKey("ResourcePlanMessage", "AverageDailyRateIs0");
   export const ResourcePlanning = new MessageKey("ResourcePlanMessage", "ResourcePlanning");
   export const WorkLoads = new MessageKey("ResourcePlanMessage", "WorkLoads");
+  export const ShowFilter = new MessageKey("ResourcePlanMessage", "ShowFilter");
+  export const HideFilter = new MessageKey("ResourcePlanMessage", "HideFilter");
+  export const PublicHolidays0 = new MessageKey("ResourcePlanMessage", "PublicHolidays0");
 }
 
 export const ResourcePlanModel = new Type<ResourcePlanModel>("ResourcePlanModel");
@@ -157,6 +181,7 @@ export interface ResourcePlanModel extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
   showWorkLog: boolean;
   showBillable: boolean;
+  showForecast: boolean;
 }
 
 export const ResourcePlanRequest = new Type<ResourcePlanRequest>("ResourcePlanRequest");

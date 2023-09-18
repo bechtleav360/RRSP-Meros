@@ -17,6 +17,14 @@ public class VideoController : ControllerBase
         return videoList;
     }
 
+    [HttpGet("api/videos/{categoryId}")]
+    public List<VideoEntity> GetVideosInCategory(int categoryId)
+    {
+        var videoList = Database.Query<VideoEntity>().Where(v => v.Category.Id == categoryId).ToList();
+
+        return videoList;
+    }
+
     [HttpGet("api/videoviewlog")]
     public List<Lite<VideoEntity>> GetVideoViewLogsByUser()
     {
@@ -30,13 +38,14 @@ public class VideoController : ControllerBase
     }
 
     [HttpGet("api/video/{videoId}"), SignumAllowAnonymous]
-    public FileStreamResult GetVideo(int videoId)
+    public FileStreamResult? GetVideo(int videoId)
     {
         using (AuthLogic.Disable())
         {
             var video = Database.Retrieve<VideoEntity>(videoId);
-
-            return GetFileStreamResult(video.Video.OpenRead(), video.Video.FileName);
+            if (video.Video == null)
+                return null;
+            return GetFileStreamResult(video.Video.OpenRead(), video.Video.FileName, !video.Video.FileName.ToLower().EndsWith("pdf"));
         }
     }
 

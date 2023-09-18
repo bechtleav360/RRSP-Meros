@@ -49,7 +49,7 @@ export default function ResourcePlanningPage() {
     return m; 
   }, []);
 
-  const [mode, setMode] = React.useState<"Planning" | "Workload">("Planning");
+  const [showFilter, setShowFilter] = React.useState(true);
 
   Navigator.useFillToString(model.userOrGroup);
 
@@ -64,12 +64,13 @@ export default function ResourcePlanningPage() {
       model.endDate != sm.endDate ||
       model.viewType != sm.viewType ||
       model.showWorkLog != sm.showWorkLog ||
+      model.showForecast != sm.showForecast ||
       !is(model.userOrGroup, sm.userOrGroup) ||
       model.valueType != sm.valueType)
       AppContext.navigate("/ResourcePlanning?" + getSearchFromModel(model), { replace: true });
-  }, [model.startDate, model.endDate, model.viewType, model.valueType, model.showWorkLog, model.userOrGroup]);
+  }, [model.startDate, model.endDate, model.viewType, model.valueType, model.showWorkLog, model.showForecast, model.userOrGroup]);
 
-  const [lastVersion, setLastVersion] = React.useState(DateTime.now().toISO());
+  const [lastVersion, setLastVersion] = React.useState(DateTime.now().toISO()!);
 
   const [group, reloadGroup] = Navigator.useFetchInStateWithReload(PlanningGroupEntity.isLite(model.userOrGroup) ? model.userOrGroup : null);
 
@@ -111,7 +112,7 @@ export default function ResourcePlanningPage() {
       model: ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType }),
       plans: plans.filter(a => clearAsNull(a)).notNull()
     })
-      .then(() => setLastVersion(DateTime.now().toISO()));
+      .then(() => setLastVersion(DateTime.now().toISO()!));
   }
 
   function handleExportPlanToExcel() {
@@ -151,13 +152,13 @@ export default function ResourcePlanningPage() {
     var newValue: string;
     switch (ctx.value.viewType) {
       case 'Daily':
-        newValue = day.plus({ day: 1 }).toISODate();
+        newValue = day.plus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
-        newValue = day.plus({ week: 1 }).startOf('week').toISODate();
+        newValue = day.plus({ week: 1 }).startOf('week').toISODate()!;
         break;
       case 'Monthly':
-        newValue = day.plus({ month: 1 }).startOf('month').toISODate();
+        newValue = day.plus({ month: 1 }).startOf('month').toISODate()!;
         break;
       default:
         newValue = !currentSprints!.some(s => s.sprintStart <= model.startDate && s.sprintEnd >= model.startDate) ? // model.start is before first sprint in range
@@ -179,13 +180,13 @@ export default function ResourcePlanningPage() {
     var newValue : string;
     switch (ctx.value.viewType) {
       case 'Daily':      
-        newValue = day.minus({ day: 1 }).toISODate();
+        newValue = day.minus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
-        newValue = day.equals(day.startOf('week').startOf('day')) ? day.minus({ week: 1 }).toISODate() : day.startOf('week').toISODate();
+        newValue = day.equals(day.startOf('week').startOf('day')) ? day.minus({ week: 1 }).toISODate()! : day.startOf('week').toISODate()!;
         break;
       case 'Monthly':
-        newValue = day.equals(day.startOf('month').startOf('day')) ? day.minus({ month: 1 }).toISODate() : day.startOf('month').toISODate();
+        newValue = day.equals(day.startOf('month').startOf('day')) ? day.minus({ month: 1 }).toISODate()! : day.startOf('month').toISODate()!;
         break;
       default:
         newValue = currentSprints!.filter(s => s.sprintStart < model.startDate).last().sprintStart;
@@ -205,13 +206,13 @@ export default function ResourcePlanningPage() {
     var newValue = ctx.value.endDate;
     switch (ctx.value.viewType) {
       case 'Daily':
-        newValue = day.plus({ day: 1 }).toISODate();
+        newValue = day.plus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
-        newValue = day.equals(day.endOf('week').startOf('day')) ? day.plus({ week: 1 }).toISODate() : day.endOf('week').toISODate();
+        newValue = day.equals(day.endOf('week').startOf('day')) ? day.plus({ week: 1 }).toISODate()! : day.endOf('week').toISODate()!;
         break;
       case 'Monthly':
-        newValue = day.equals(day.endOf('month').startOf('day')) ? day.startOf("month").plus({ month: 1 }).endOf("month").toISODate() : day.endOf('month').toISODate();
+        newValue = day.equals(day.endOf('month').startOf('day')) ? day.startOf("month").plus({ month: 1 }).endOf("month").toISODate()! : day.endOf('month').toISODate()!;
         break;
       default:
         newValue = currentSprints!.filter(s => s.sprintEnd > model.endDate).first().sprintEnd;
@@ -231,13 +232,13 @@ export default function ResourcePlanningPage() {
     var newValue: string;
     switch (ctx.value.viewType) {
       case 'Daily':
-        newValue = day.minus({ day: 1 }).toISODate();
+        newValue = day.minus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
-        newValue = day.minus({ week: 1 }).endOf('week').toISODate();
+        newValue = day.minus({ week: 1 }).endOf('week').toISODate()!;
         break;
       case 'Monthly':
-        newValue = day.minus({ month: 1 }).endOf('month').toISODate();
+        newValue = day.minus({ month: 1 }).endOf('month').toISODate()!;
         break;
       default:
         newValue = !currentSprints!.some(s => s.sprintStart <= model.endDate && s.sprintEnd >= model.endDate) ? // model.end is after last sprint in range
@@ -288,121 +289,134 @@ export default function ResourcePlanningPage() {
 
   return (
     <div>
-      <h3 className="my-2" style={{ color:"#373a3c"} }>{ResourcePlanMessage.ResourcePlanning.niceToString()}</h3>
-        <div className="row ">
-          <div className="col-sm-2">
-            <AutoFocus>
-              <EntityLine
-                ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()}
-                onChange={e => {
-                  confirmMakeChanges(ctx.value.startDate, ctx.value.endDate).then(r => {
-                    if (!r)
-                      ctx.value.userOrGroup = e.oldValue;
+      {showFilter && <h3 className="my-2" style={{ color: "#373a3c" }}>{ResourcePlanMessage.ResourcePlanning.niceToString()}</h3>}
+      {showFilter && <div className="row ">
+        <div className="col-sm-2">
+          <AutoFocus>
+            <EntityLine
+              ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()}
+              onChange={e => {
+                confirmMakeChanges(ctx.value.startDate, ctx.value.endDate).then(r => {
+                  if (!r)
+                    ctx.value.userOrGroup = e.oldValue;
 
-                    forceUpdate();
-                  })
-                }}
-              />
-            </AutoFocus>
-          </div>
-          <div className="col-sm-2">
-            <ValueLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
-              try {
-                window.localStorage.setItem("PlanningViewType", ResourcePlanViewType.isDefined(val.newValue) ? val.newValue : "Monthly");
-              } catch (e) { }
-
-              forceUpdate();
-            }} valueLineType="DropDownList" optionItems={[
-              ...ResourcePlanViewType.values().map(v => softCast<OptionItem>({ value: v, label: ResourcePlanViewType.niceToString(v) })),
-              ...sprintInfos?.map(v => softCast<OptionItem>({
-                value: liteKey(v.project) + "\\" + v.level,
-                label: "Sprints from " + getToString(v.project) + " level: " + v.level
-              })) ?? []
-            ]} />
-          </div>
-          <div className="col-sm-2">
-            <ValueLine ctx={ctx.subCtx(m => m.valueType)} onChange={(val) => {
-              try {
-                window.localStorage.setItem("PlanningValueType", val.newValue);
-              } catch (e) { }
-
-              forceUpdate();
-            }} />
-          </div>
-          <div className="col-sm-2">
-            <ValueLine ctx={ctx.subCtx(m => m.showWorkLog)}
-              onChange={(val) => {
-                try {
-                  window.localStorage.setItem("PlanningShowWorkLog", val.newValue);
-                } catch (e) { }
-
-                forceUpdate();
+                  forceUpdate();
+                })
               }}
-              inlineCheckbox={true}
-              formGroupStyle={'BasicDown'}
-              formGroupHtmlAttributes={{ style: { marginTop: '21px' } }}
-              helpText={ctx.value.showWorkLog && Navigator.isViewable(OrderPositionEntity) && <div className="ms-3">
-                <ValueLine ctx={ctx.subCtx(m => m.showBillable)} inlineCheckbox={true} onChange={forceUpdate} />
-              </div>}
             />
-          </div>
-          <div className="col-sm-2">
-            <div className="d-flex align-items-end">
-              <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
-                <FontAwesomeIcon icon="circle-arrow-left" />
-              </a>
+          </AutoFocus>
+        </div>
+        <div className="col-sm-2">
+          <ValueLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
+            try {
+              window.localStorage.setItem("PlanningViewType", ResourcePlanViewType.isDefined(val.newValue) ? val.newValue : "Monthly");
+            } catch (e) { }
 
-              <ValueLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
-                confirmMakeChanges(e.oldValue, e.newValue).then(r => {
-                  if (!r)
-                    ctx.value.startDate = e.oldValue;
-                  forceUpdate();
-                })
-              }} />
-              <a href="#" onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
-                <FontAwesomeIcon icon="circle-arrow-right" />
-              </a>
-            </div>
-          </div>
-          <div className="col-sm-2">
-            <div className="d-flex align-items-end">
-              <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
-                <FontAwesomeIcon icon="circle-arrow-left" />
-              </a>
-              <ValueLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
-                confirmMakeChanges(e.newValue, e.oldValue).then(r => {
-                  if (!r)
-                    ctx.value.endDate = e.oldValue;
-                  forceUpdate();
-                })
-              }} />
-              <a href="#" onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
-                <FontAwesomeIcon icon="circle-arrow-right" />
-              </a>
-            </div>
+            forceUpdate();
+          }} valueLineType="DropDownList" optionItems={[
+            ...ResourcePlanViewType.values().map(v => softCast<OptionItem>({ value: v, label: ResourcePlanViewType.niceToString(v) })),
+            ...sprintInfos?.map(v => softCast<OptionItem>({
+              value: liteKey(v.project) + "\\" + v.level,
+              label: "Sprints from " + getToString(v.project) + " level: " + v.level
+            })) ?? []
+          ]} />
+        </div>
+        <div className="col-sm-2">
+          <ValueLine ctx={ctx.subCtx(m => m.valueType)} onChange={(val) => {
+            try {
+              window.localStorage.setItem("PlanningValueType", val.newValue);
+            } catch (e) { }
+
+            forceUpdate();
+          }} />
+        </div>
+        <div className="col-sm-2">
+          <ValueLine ctx={ctx.subCtx(m => m.showForecast)}
+            onChange={(val) => {
+              try {
+                window.localStorage.setItem("PlanningShowForecast", val.newValue);
+              } catch (e) { }
+
+              forceUpdate();
+            }}
+            inlineCheckbox="block"
+            formGroupStyle={'BasicDown'}
+            formGroupHtmlAttributes={{ style: { marginTop: '21px' } }}
+          />
+          <ValueLine ctx={ctx.subCtx(m => m.showWorkLog)}
+            onChange={(val) => {
+              try {
+                window.localStorage.setItem("PlanningShowWorkLog", val.newValue);
+              } catch (e) { }
+
+              forceUpdate();
+            }}
+            inlineCheckbox="block"
+            formGroupStyle={'BasicDown'}
+            helpText={ctx.value.showWorkLog && Navigator.isViewable(OrderPositionEntity) && <div className="ms-3">
+              <ValueLine ctx={ctx.subCtx(m => m.showBillable)} inlineCheckbox={true} onChange={forceUpdate} />
+            </div>}
+          />
+        </div>
+        <div className="col-sm-2">
+          <div className="d-flex align-items-end">
+            <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
+              <FontAwesomeIcon icon="circle-arrow-left" />
+            </a>
+
+            <ValueLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
+              confirmMakeChanges(e.oldValue, e.newValue).then(r => {
+                if (!r)
+                  ctx.value.startDate = e.oldValue;
+                forceUpdate();
+              })
+            }} />
+            <a href="#" onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
+              <FontAwesomeIcon icon="circle-arrow-right" />
+            </a>
           </div>
         </div>
-        <div className="row align-items-end">
+        <div className="col-sm-2">
+          <div className="d-flex align-items-end">
+            <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
+              <FontAwesomeIcon icon="circle-arrow-left" />
+            </a>
+            <ValueLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
+              confirmMakeChanges(e.newValue, e.oldValue).then(r => {
+                if (!r)
+                  ctx.value.endDate = e.oldValue;
+                forceUpdate();
+              })
+            }} />
+            <a href="#" onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
+              <FontAwesomeIcon icon="circle-arrow-right" />
+            </a>
+          </div>
         </div>
-        {dayPlans && <div className="col-sm-9 my-2">
-          <button className="btn btn-primary me-2" onClick={handleSavePlan}> {ResourcePlanMessage.SavePlans.niceToString()} </button>
-          {canSeeOrders && <div className="d-inline-block"
-            title={(model.viewType != "Monthly" || model.valueType == 'TypicalDay') ? ResourcePlanMessage.ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay.niceToString() : undefined}>
-            <button className="btn btn-secondary mx-2" onClick={handleExportPlanToExcel} disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} >{ResourcePlanMessage.ExportToExcel.niceToString()} </button>
-          </div>}
-
+      </div>}
+      {dayPlans && <div className="my-2">
+        <button className="btn btn-primary me-2" onClick={handleSavePlan}> {ResourcePlanMessage.SavePlans.niceToString()} </button>
+        {canSeeOrders && <div className="d-inline-block"
+          title={(model.viewType != "Monthly" || model.valueType == 'TypicalDay') ? ResourcePlanMessage.ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay.niceToString() : undefined}>
+          <button className="btn btn-secondary mx-2" onClick={handleExportPlanToExcel} disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} >{ResourcePlanMessage.ExportToExcel.niceToString()} </button>
         </div>}
-        {dayPlans && contracts && <ResourcePlanner
-          model={model}
-          contracts={contracts!}
-          dayPlans={dayPlans!.dictionary}
-          showWorkLog={ctx.value.showWorkLog}
-          users={users}
-          group={group}
-          currentSprints={currentSprints}
-          reloadGroup={reloadGroup}
-        />}
-      </div>
+        <a style={{ float: 'right' }} href="#" onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }} >
+          <FontAwesomeIcon icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} />
+        </a>
+
+      </div>}
+      {dayPlans && contracts && <ResourcePlanner
+        model={model}
+        contracts={contracts!}
+        dayPlans={dayPlans!.dictionary}
+        showWorkLog={ctx.value.showWorkLog}
+        users={users}
+        group={group}
+        currentSprints={currentSprints}
+        reloadGroup={reloadGroup}
+        showFilter={showFilter}
+      />}
+    </div>
   );
 }
 
@@ -424,7 +438,7 @@ function allDays(startDate: string, endDate: string): string[] {
   const numDays = Interval.fromDateTimes(start, end).length('day');
   const days: Array<string> = [];
   for (let i = 0; i <= numDays; i++) {
-    days.push(start.plus({ day: i }).toISODate());
+    days.push(start.plus({ day: i }).toISODate()!);
   }
   return days;
 }
@@ -438,6 +452,7 @@ function ResourcePlanner(p: {
   currentSprints: SprintInfo[] | null;
   group: PlanningGroupEntity | null | undefined,
   reloadGroup: () => void,
+  showFilter: boolean;
 }) {
 
   const gradient = new Gradient([
@@ -455,7 +470,7 @@ function ResourcePlanner(p: {
   const ranges = days
     .groupBy(a => {
       if (ResourcePlanViewType.isDefined(viewType))
-        return DateTime.fromISO(a).startOf(viewType == 'Daily' ? 'day' : viewType == 'Weekly' ? 'week' : 'month').toISODate();
+        return DateTime.fromISO(a).startOf(viewType == 'Daily' ? 'day' : viewType == 'Weekly' ? 'week' : 'month').toISODate()!;
 
       var result = p.currentSprints?.singleOrNull(s => s.sprintStart <= a && a <= s.sprintEnd);
       if (result != null)
@@ -965,11 +980,13 @@ function ResourcePlanner(p: {
             valueToken={WorkLogEntity.token(a => a.entity).expression("Cost").sum()}
             isLink
             initialValue={worklogCost}
-            onRender={(val, controller) => <span className="sf-pointer ms-2" onClick={controller.handleClick} title={WorkLogEntity.nicePluralName()}
+            onRender={(val, controller) => <span className="sf-pointer me-1" onClick={controller.handleClick} title={WorkLogEntity.nicePluralName()}
               style={{
                 color: billableLeftColor,
                 padding: "0px 5px",
-                border: "1px solid lightgray"
+                whiteSpace: "nowrap",
+                border: "1px solid lightgray",
+                backgroundColor: 'white'                
               }}>
               <small>{val == null ? "…" : format.format(val)} €</small>
             </span>}
@@ -1033,11 +1050,29 @@ function ResourcePlanner(p: {
     );
   }
 
+  function getAbsenceDayBackground(dayPlans: DayPlanEntity[]) {
+
+    if (viewType != ResourcePlanViewType.value('Daily'))
+      return undefined;
+
+    if (dayPlans.length != 1)
+      return undefined;
+
+    var plan = dayPlans.first();
+
+    var hasrawHolidayTime = round2(dayPlans.sum(dp => (dp.isHolidayFromCalendar ? dp.availableTime : 0)));
+    var rawOutlookAbsenceTime = round2(dayPlans.sum(dp => (dp.outlookAbsenceTime ?? 0)));
+    var rawOtherAbsenceTime = round2(dayPlans.sum(dp => (dp.otherAbsenceTime ?? 0)));
+
+    return plan.isHolidayFromCalendar || plan.outlookAbsenceTime > 0 || plan.otherAbsenceTime > 0 ? '#ffb6c138' : undefined;
+  }
+
+
   function renderAvailableTime() {
     return (
       <>
         <tr>
-          <td>
+          <td >
             <div className="d-flex justify-content-between">
               <span>
                 {renderChevron("AvialableTime")}
@@ -1066,10 +1101,11 @@ function ResourcePlanner(p: {
             ranges.map(range => {
               var worklogDuration = range.days.flatMap(d => workLogs?.[d] ?? []).sum(w => w.duration);
               var worklogCost = range.days.flatMap(d => workLogs?.[d] ?? []).sum(w => w.cost);
-              var rawAvailableTime = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().sum(dp => dp.availableTime);
-
+              let plans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull();
+              var rawAvailableTime = plans.sum(dp => dp.availableTime);
+              
               return (
-                <td key={range.start} className="align-middle" style={{ padding: '2px' }} >
+                <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(plans) }} >
                   <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawAvailableTime, p.users.length, range.workingDays)}
@@ -1086,7 +1122,7 @@ function ResourcePlanner(p: {
         {
           showDetail['AvialableTime'] && p.group && p.users.map(u => 
               <tr key={u.id} className="table-light">
-              <td className="ps-5">
+              <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
 
@@ -1106,9 +1142,10 @@ function ResourcePlanner(p: {
               {ranges.map(range => {
                 var worklogDuration = range.days.flatMap(d => workLogs?.[d] ?? []).filter(w => is(w.user, u)).sum(w => w.duration);
                 var worklogCost = range.days.flatMap(d => workLogs?.[d] ?? []).filter(w => is(w.user, u)).sum(w => w.cost);
-                var rawAvailableTime = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(p => is(p.user, u)).sum(dp => dp.availableTime);
+                let userPlans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(p => is(p.user, u));
+                var rawAvailableTime = userPlans.sum(dp => dp.availableTime);
 
-                return (<td key={range.start} className="align-middle" style={{ padding: '2px' }} >
+                return (<td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlans) }} >
                   <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawAvailableTime, 1, range.workingDays)}
@@ -1128,7 +1165,7 @@ function ResourcePlanner(p: {
     return (
       <>
         <tr>
-          <td>
+          <td  >
             <div className="d-flex justify-content-between">
               <span>
                 {renderChevron("Holiday")}
@@ -1151,7 +1188,7 @@ function ResourcePlanner(p: {
               var rawHolidayAndAbscencesTime = rawHolidayTime + rawOutlookAbsenceTime + rawOtherAbsenceTime;
 
               return (
-                <td key={range.start} className="align-middle" style={{ padding: '2px' }} >
+                <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(dayPlans) }} >
                   <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawHolidayAndAbscencesTime, p.users.length, range.workingDays)}
@@ -1177,7 +1214,7 @@ function ResourcePlanner(p: {
         {
           showDetail['Holiday'] && p.group && p.users.map(u =>
             <tr key={u.id} className="table-light">
-              <td className="ps-5">
+              <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
               <td></td>
@@ -1194,7 +1231,7 @@ function ResourcePlanner(p: {
                 var rawOtherAbsenceTime = round2(dayPlans.sum(dp => (dp.otherAbsenceTime ?? 0)));
                 var rawHolidayAndAbscencesTime = rawHolidayTime + rawOutlookAbsenceTime + rawOtherAbsenceTime;
 
-                return (<td key={range.start} className="align-middle" style={{ padding: '2px' }} >
+                return (<td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(dayPlans) }} >
                   <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawHolidayAndAbscencesTime, 1, range.workingDays)}
@@ -1264,7 +1301,7 @@ function ResourcePlanner(p: {
           return (
             <React.Fragment key={projectLabelCaption}>
               < tr >
-                <td>
+                <td >
                   <div className="d-flex justify-content-between">
                     <span>
                       {renderChevron(projectLabelCaption)}
@@ -1312,17 +1349,7 @@ function ResourcePlanner(p: {
                   var rawPlannedTime = plans.flatMap(p => p.projectPlans).filter(a => is(a.element.project, projectLabel.project) &&
                     is(a.element.label, projectLabel.label)).sum(p => p.element.time);
 
-                  return (<td key={range.start} style={{ padding: '2px' }}>
-                    <div className={classes("d-flex align-middle", canSeeOrders ? "justify-content-between" : "justify-content-end")} >
-                    {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && <span className="px-1 me-2"
-                        style={{
-                          minWidth: 100,
-                          whiteSpace: "nowrap",
-                          color: "forestgreen",
-                        border: "1px solid lightgray"
-                        }}>
-                        <strong>{moneyFormat.format(rawPlannedTime / 8 * projectLabel.averageDailyRate)} €</strong>
-                    </span>}
+                  return (<td key={range.start} style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(plans) }}>
                     <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
                       format={format}
                       value={toValueType(rawPlannedTime, p.users.length, range.workingDays)}
@@ -1333,8 +1360,16 @@ function ResourcePlanner(p: {
                           opacity: range.isFullyAvailable ? undefined : 0,
                         }
                       }}
-                      />
-                    </div>
+                    />
+                    {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && < div className="px-1 mt-1"
+                      style={{
+                        textAlign: 'end',
+                          whiteSpace: "nowrap",
+                          color: "forestgreen",
+                        border: "1px solid lightgray"
+                        }}>
+                        <strong>{moneyFormat.format(rawPlannedTime / 8 * projectLabel.averageDailyRate)} €</strong>
+                    </div>}
                     {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, isAbsence: false })}
                   </td>);
                 })}
@@ -1342,7 +1377,7 @@ function ResourcePlanner(p: {
               {showDetail[projectLabelCaption] && p.group && p.users.map(u => {
                 var userDefualtPlan = projectDefaultPlans?.filter(dp => is(dp.user, u)).singleOrNull();
                 return (<tr key={u.id} className="table-light">
-                  <td className="ps-5">
+                  <td className="ps-5" >
                     <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                   </td>
 
@@ -1366,12 +1401,11 @@ function ResourcePlanner(p: {
                     var worklogCost = range.days.flatMap(d => workLogs?.[d] ?? [])
                       .filter(w => w.isAbsence == false && is(w.project, projectLabel.project) && is(w.label, projectLabel.label) && is(w.user, u)).sum(w => w.cost);
 
-                    var rawPlannedTime = getRangePlans(range).map(dp => clearAsNull(dp)).notNull()
-                      .filter(p => is(p.user, u))
-                      .flatMap(p => p.projectPlans).filter(a => is(a.element.project, projectLabel.project) &&
+                    var userPlans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(p => is(p.user, u));
+                    var rawPlannedTime = userPlans.flatMap(p => p.projectPlans).filter(a => is(a.element.project, projectLabel.project) &&
                         is(a.element.label, projectLabel.label)).sum(p => p.element.time);
                     return (
-                      <td key={range.start} className="align-middle" style={{ padding: '2px' }} >
+                      <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlans) }} >
                         <div className={classes("d-flex align-middle", canSeeOrders ? "justify-content-between" : "justify-content-end")} >
                           {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && <span className="px-1 me-2"
                             style={{
@@ -1457,7 +1491,7 @@ function ResourcePlanner(p: {
       <>
         {
           <tr>
-            <td>
+            <td >
               <div className="d-flex justify-content-between">
                 <span>
                   {renderChevron("OtherProjects")}
@@ -1502,7 +1536,7 @@ function ResourcePlanner(p: {
                 .filter(p => is(p.user, u))
                 .flatMap(p => p.projectPlans).filter(a => !projects!.some(p => is(a.element.project, p))).sum(p => p.element.time);
               return (
-                <td key={range.start} className="align-middle text-end" style={{ padding: "2px"}}>
+                <td key={range.start} className="align-middle text-end" style={{ padding: "2px"}} >
                   {renderOtherProjectsPlanSearchValue(range, planTime, u)}
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, isAbsence: false })}
                 </td>
@@ -1568,7 +1602,7 @@ function ResourcePlanner(p: {
           var userDefaultRemained = defaultAvailable - (defaultPlans?.filter(dp => is(dp.user, u)).sum(d => d.time) ?? 0);
 
           return (<tr key={u.id} className="table-light" >
-            <td className="ps-5">
+            <td className="ps-5" >
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
             <td className="align-middle text-end" style={{ padding: "2px" }}>
@@ -1605,11 +1639,11 @@ function ResourcePlanner(p: {
   }
 
   return (
-    <div className={classes("mt-3")} >
+    <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {ranges && ranges.length > 0 &&
-        <table className="table table-hover-soft" style={{ width: "initial" }}>
-          <thead className="align-middle text-center" style={{ position: 'sticky', top:55 }}>
-            <tr className="table-primary" >
+        <table className="table table-hover-soft fix-header-first-column" style={{ width: "initial"}}>
+          <thead className="align-middle text-center" >
+            <tr className="table-primary"  >
               <th style={{ minWidth: '250px' }} scope="col">{ProjectEntity.nicePluralName()}&nbsp;
                 <a href="#" onClick={e => {
                   e.preventDefault();
@@ -1619,7 +1653,7 @@ function ResourcePlanner(p: {
                   <FontAwesomeIcon icon="circle-plus" />
                 </a>
               </th>
-              <th scope="col">{ResourcePlanMessage.TimePerWeek.niceToString()}</th>
+              <th scope="col" >{ResourcePlanMessage.TimePerWeek.niceToString()}</th>
               {ranges.map(range => {
                 var caption =
                   viewType == ResourcePlanViewType.value('Daily') ? DateTime.fromISO(range.start).toFormat("EEE dd") :
@@ -1632,7 +1666,7 @@ function ResourcePlanner(p: {
 
                 return (
                   <th key={range.start} className={classes(isWeekend && "bg-light", isModified && "text-warning")}
-                    style={{ maxWidth: '150px!important' }} scope="col">
+                    style={{ maxWidth: '150px!important'}} scope="col">
 
                     {range.sprint && <>
                       {isLite(range.sprint) ? <EntityLink lite={range.sprint}>{getToString(range.sprint)!.etc(25)}</EntityLink> : <span className="text-muted">{range.sprint}</span>}
@@ -1817,6 +1851,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
 
   var rows = Finder.getResultTable({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [
       {
         token: WorkLogEntity.token(a => a.user),
@@ -1840,6 +1875,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
 
   var rowsLabel = Finder.getResultTable({
     queryName: WorkLogEntity,
+    includeDefaultFilters: false,
     filterOptions: [
       {
         token: WorkLogEntity.token(a => a.user),
@@ -1954,13 +1990,15 @@ function getModelFromSearch(search: string): ResourcePlanModel {
   var viewType = window.localStorage.getItem("PlanningViewType");
   var valueType = window.localStorage.getItem("PlanningValueType");
   var showWorkLog = window.localStorage.getItem("PlanningShowWorkLog");
+  var showForecast = window.localStorage.getItem("PlanningShowForecast");
 
   var model = ResourcePlanModel.New({
-    startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate(),
-    endDate: p.endDate ?? DateTime.now().endOf("month").toISODate(),
+    startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate()!,
+    endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
     viewType: p.viewType as ResourcePlanViewType ?? (viewType || "Monthly"),
     valueType: p.valueType as ResourcePlanValueType ?? (valueType || "TotalHours"),
     showWorkLog: p.showWorkLog != null ? Boolean(p.showWorkLog == "true") : Boolean(showWorkLog),
+    showForecast: p.showForecast != null ? Boolean(p.showForecast == "true") : Boolean(showForecast),
     userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(currentUser()) : undefined,
   });
 
@@ -1975,6 +2013,7 @@ function getSearchFromModel(model: ResourcePlanModel): string {
     viewType: model.viewType,
     valueType: model.valueType,
     showWorkLog: model.showWorkLog ? "true" : "false",
+    showForecast: model.showForecast ? "true" : "false",
   });
 }
 

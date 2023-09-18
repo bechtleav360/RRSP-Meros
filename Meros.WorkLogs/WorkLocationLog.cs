@@ -36,7 +36,7 @@ public enum WorkLocationLogMessage
     AtTheOffice,
     AtHome,
 
-    [Description("Where do you work tody?")]
+    [Description("Where do you work today?")]
     WhereDoYouWorkToday,
 
     [Description("Where did you work {0}?")]

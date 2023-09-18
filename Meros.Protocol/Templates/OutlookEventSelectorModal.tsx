@@ -83,7 +83,7 @@ export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: 
 
   const { getNow, localizer, scrollToTime } =
     useMemo(() => {
-      Settings.defaultZone = DateTime.local().zoneName;
+      Settings.defaultZone = DateTime.local().zoneName!;
       return {
         defaultDate: p.date.toJSDate(),
         getNow: () => DateTime.now().toJSDate(),
@@ -93,7 +93,7 @@ export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: 
     }, [p.date]);
 
   const events = useAPI(signal =>
-    getAccessToken().then(at => API.getRangeEvents({ start: DateTime.fromJSDate(rangeStart).toISODate(), end: DateTime.fromJSDate(rangeEnd).toISODate(), authToken: at }, signal)
+    getAccessToken().then(at => API.getRangeEvents({ start: DateTime.fromJSDate(rangeStart).toISODate()!, end: DateTime.fromJSDate(rangeEnd).toISODate()!, authToken: at }, signal)
       .then(events => events.map(e => outlookEventToCalendarEvent(e)))),
     [rangeStart, rangeEnd]);
 

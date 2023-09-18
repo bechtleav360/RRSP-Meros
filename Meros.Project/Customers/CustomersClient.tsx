@@ -4,6 +4,8 @@ import * as Navigator from '@framework/Navigator'
 import { CustomerEntity, CustomerOperation } from './Meros.Project.Customers';
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Finder from '@framework/Finder'
+import SelectorModal from '@framework/SelectorModal';
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 
 export function start() {
 
@@ -21,6 +23,17 @@ export function start() {
       });
       if (alternaive != null)
         await oc.defaultClick(alternaive);
+    }
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(CustomerOperation.SetOrderPositionResponsible, {
+    commonOnClick: async oc => {
+      var user = await Finder.find({
+        queryName: UserEntity,
+        includeDefaultFilters: true,
+      });
+      if (user != null)
+        await oc.defaultClick(user);
     }
   }));
 }

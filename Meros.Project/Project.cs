@@ -295,7 +295,9 @@ public enum ProjectMessage
     AllTheSelectedEntitiesHaveBeenSucesfullyMigrated,
     [Description("Do you want to open the target project ({0})?")]
     DoYouWantToOpenTheTargetProject0,
-
+    Options,
+    AccessControl,
+    OnlyForMe,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
@@ -334,6 +336,11 @@ public class UserProjectMixin : MixinEntity
 
     [StringLengthValidator(Max = 100)]
     public string? EmailSignatureComment { get; set; }
+
+    public bool IsPrincipal { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? PersonnelNumber { get; set; }
 }
 
 public class ProjectEmailRecipientEmbedded : EmbeddedEntity

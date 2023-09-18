@@ -105,6 +105,7 @@ export module OrderOperation {
   export const Reactivate : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Reactivate");
   export const BackToDraft : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.BackToDraft");
   export const Close : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Close");
+  export const SetOrderPositionResponsible : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.SetOrderPositionResponsible");
   export const Delete : Operations.DeleteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Delete");
 }
 
@@ -135,6 +136,8 @@ export interface OrderPositionEntity extends Entities.Entity {
   remarks: string | null;
   state: OrderPositionState;
   type: OrderPositionType;
+  isLegacy: boolean;
+  responsible: Entities.Lite<Authorization.UserEntity> | null;
 }
 
 export module OrderPositionOperation {

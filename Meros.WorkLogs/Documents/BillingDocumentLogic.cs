@@ -15,10 +15,10 @@ namespace Meros.WorkLogs.Documents;
 public static class BillingDocumentLogic
 {
     [AutoExpressionField]
-    public static DateTime? LastActionDate(this BillingDocumentEntity bd) => As.Expression(() =>  
+    public static DateTime? LastActionDate(this BillingDocumentEntity bd) => As.Expression(() =>
         bd == null ? null :
         bd.State == BillingDocumentState.Draft ? bd.CreationDate :
-        bd.State == BillingDocumentState.Generated ? bd.GeneratedOn : 
+        bd.State == BillingDocumentState.Generated ? bd.GeneratedOn :
         bd.State == BillingDocumentState.SignatureRequested ? bd.SignatureRequestedOn :
         bd.State == BillingDocumentState.Signed ? bd.SignedOn :
         bd.State == BillingDocumentState.SentToAccounting ? bd.SentToAccountingOn :
@@ -37,7 +37,7 @@ public static class BillingDocumentLogic
         .Where(wl => wl.Billable!.Document.Is(bdf.BillingDocument) && wl.Billable.OrderPosition.Is(bdf.OrderPosition) && wl.User.Is(bdf.User)));
 
     [AutoExpressionField]
-    public static decimal SumBillableWorkLogsDuration(this BillingDocumentFileEntity bd) => 
+    public static decimal SumBillableWorkLogsDuration(this BillingDocumentFileEntity bd) =>
         As.Expression(() => bd.BillableWorkLogs().Sum(bh => bh.Duration));
 
     [AutoExpressionField]
@@ -53,8 +53,8 @@ public static class BillingDocumentLogic
         .Where(a => a.BillingDocument.Is(e.BillingDocument) && a.OrderPosition.Is(e.OrderPosition) && a.User.Is(e.User)).FirstOrDefault());
 
 
-    public static void Start(SchemaBuilder sb, 
-        IFileTypeAlgorithm billingDocumentFolder, 
+    public static void Start(SchemaBuilder sb,
+        IFileTypeAlgorithm billingDocumentFolder,
         IFileTypeAlgorithm billingDocumentWeak)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -199,7 +199,7 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
 
                     result.Add(document);
                 }
-               
+
                 return result.Only();
             },
         }.Register();
@@ -260,7 +260,7 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
                         OrderPosition = gr.Key.OrderPosition,
                         Date = Clock.Now.ToDateOnly(),
                         BillingDocument = bd.ToLite(),
-                        TargetResource =  (Lite<Entity>?)gr.Key.SpecialResource ?? gr.Key.User,
+                        TargetResource = (Lite<Entity>?)gr.Key.SpecialResource ?? gr.Key.User,
                         TotalHours = gr.Sum(a => a.Duration),
                     }).SaveList();
                 }
@@ -299,8 +299,11 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
                         bd.SignedOn = null;
                         break;
                     case BillingDocumentState.SentToAccounting:
-                        bd.ResourceLedgers().Where(a => a.State == ResourceLedgerState.Sent).ToList().ForEach(sl => sl.Execute(ResourceLedgerOperation.Rollback));
-                        bd.DelimitationLines().Where(a => a.State == DelimitationLineState.Resolved).ToList().ForEach(dl => dl.Execute(DelimitationLineOperation.Rollback));
+                        using (AuthLogic.Disable())
+                        {
+                            bd.ResourceLedgers().Where(a => a.State == ResourceLedgerState.Sent).ToList().ForEach(sl => sl.Execute(ResourceLedgerOperation.Rollback));
+                            bd.DelimitationLines().Where(a => a.State == DelimitationLineState.Resolved).ToList().ForEach(dl => dl.Execute(DelimitationLineOperation.Rollback));
+                        }
                         bd.State = BillingDocumentState.Signed;
                         bd.SentToAccountingOn = null;
                         break;
@@ -316,7 +319,7 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
             FromStates = { BillingDocumentState.Generated },
             ToStates = { BillingDocumentState.SignatureRequested },
             CanBeModified = false,
-            Execute = (bd, args) => 
+            Execute = (bd, args) =>
             {
                 var email = new SignatureEmailModel(bd) { Remarks = args.TryGetArgC<string>() }.CreateEmailMessage().SingleEx();
                 email.Attachments.AddRange(bd.GeneratedFiles.Select(gf => new EmailAttachmentEmbedded
@@ -335,7 +338,7 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
             FromStates = { BillingDocumentState.Generated, BillingDocumentState.SignatureRequested },
             ToStates = { BillingDocumentState.Signed },
             CanBeModified = true,
-            Execute = (bd, _) => 
+            Execute = (bd, _) =>
             {
                 bd.SignedOn = Clock.Now;
                 bd.State = BillingDocumentState.Signed;
@@ -358,13 +361,15 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
 
                 bd.SentToAccountingOn = Clock.Now;
                 bd.State = BillingDocumentState.SentToAccounting;
-                
-                bd.ResourceLedgers().Where(a=>a.State == ResourceLedgerState.Draft).ToList().ForEach(sl => sl.Execute(ResourceLedgerOperation.Send));
+                using (AuthLogic.Disable())
+                {
+                    bd.ResourceLedgers().Where(a => a.State == ResourceLedgerState.Draft).ToList().ForEach(sl => sl.Execute(ResourceLedgerOperation.Send));
 
-                bd.DelimitationLines().Where(a => a.State == DelimitationLineState.Sent).ToList().ForEach(dl => dl.Execute(DelimitationLineOperation.Resolve));
+                    bd.DelimitationLines().Where(a => a.State == DelimitationLineState.Sent).ToList().ForEach(dl => dl.Execute(DelimitationLineOperation.Resolve));
+                }
             },
         }.Register();
-       
+
         new Delete(BillingDocumentOperation.Delete)
         {
             FromStates = { BillingDocumentState.Draft },

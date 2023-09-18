@@ -14,8 +14,8 @@ export default function Synchronization(p: { ctx: TypeContext<SynchronizationEnt
 
     var mo = DateTime.fromISO(ctx.value.transactionStart);
 
-    const startDate = mo.plus({ second: -10 }).toISO();
-    const endDate = mo.plus({ second: 10 }).toISO();
+    const startDate = mo.plus({ second: -10 }).toISO()!;
+    const endDate = mo.plus({ second: 10 }).toISO()!;
 
     var timeColumns = [
       { token: QueryTokenString.entity<Entity>().append(e => e.id) },

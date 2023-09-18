@@ -65,6 +65,8 @@ public class WorkLogEntity : Entity
     [StringLengthValidator(Min=3, Max = 200, MultiLine = true)]
     public string? RejectComment { get; set; }
 
+    public bool CreatedByAbsenceTime { get; set; }
+
     protected override void PreSaving(PreSavingContext ctx)
     {
         base.PreSaving(ctx);
@@ -95,7 +97,7 @@ public class WorkLogEntity : Entity
 
         if (pi.Name == nameof(FicticiousFrom) && !IsFicticious && FicticiousFrom != null)
             return ValidationMessage._0ShouldBeNullWhen1IsNotSet.NiceToString(pi.NiceName(), NicePropertyName(() => IsFicticious));
-
+        
         return base.PropertyValidation(pi);
     }
 
@@ -207,7 +209,7 @@ public enum WorkLogMessage
     LockTheDay,
     UnlockTheDay,
     Locked,
-    DayIsLockedAndApproved
+    DayIsLockedAndApproved,
 }
 
 [AutoInit]
@@ -238,6 +240,7 @@ public static class WorkLogAlert
     public static readonly AlertTypeSymbol WorkLogCreatedForYour;
     public static readonly AlertTypeSymbol WorkLogModifiedForYour;
     public static readonly AlertTypeSymbol WorkLogDeletedForYour;
+    public static readonly AlertTypeSymbol WorkLogRejected;
 }
 
 [DescriptionOptions(DescriptionOptions.Members), InTypeScript(true)]
@@ -254,6 +257,9 @@ public enum WorkLogAlertMessage
 
     [Description("[Target:{0}] has been deleted for you")]
     Target0HasBeenDeletedForYour,
+
+    [Description("[Target] has been rejected")]
+    TargetHasBeenRejected,
 }
 
 [DescriptionOptions(DescriptionOptions.Members), InTypeScript(true)]

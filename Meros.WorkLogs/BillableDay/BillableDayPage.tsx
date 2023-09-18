@@ -34,7 +34,7 @@ export default function BillableDayPage() {
 
   function handleDayClick(e: React.MouseEvent<HTMLAnchorElement>, dayDelta: number) {
     e.preventDefault();
-    model.date = DateTime.fromISO(model.date).plus({ days: dayDelta }).toISODate();
+    model.date = DateTime.fromISO(model.date).plus({ days: dayDelta }).toISODate()!;
     forceUpdate();
   }
 
@@ -43,7 +43,7 @@ export default function BillableDayPage() {
 
   var model = React.useMemo(() => {
     return BillableDayModel.New({
-      date: url.date ? DateTime.fromISO(url.date).toISODate() : DateTime.local().startOf("day").toISODate(),
+      date: url.date ? DateTime.fromISO(url.date).toISODate()! : DateTime.local().startOf("day").toISODate()!,
       user: url.userId ? getUser(url.userId, forceUpdate) : toLite(AuthClient.currentUser()),
     });
   }, [url.userId, url.date]);

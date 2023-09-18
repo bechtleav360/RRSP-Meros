@@ -4,7 +4,7 @@ using Signum.Files;
 namespace Meros.Videos;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class VideoEntity : Entity
+public class VideoEntity : Entity, ITextWithImagesEntity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
@@ -15,7 +15,7 @@ public class VideoEntity : Entity
 
 
     [DefaultFileType(nameof(VideoFileType.Videos), nameof(VideoFileType))]
-    public FilePathEmbedded Video { get; set; }
+    public FilePathEmbedded? Video { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string ShortDescription { get; set; }
@@ -25,9 +25,18 @@ public class VideoEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string Description { get; set; }
 
+    [StringLengthValidator(MultiLine = true)]
+    public string? Content { get; set; }
+
+    string? ITextWithImagesEntity.TextWithImages
+    {
+        get => Content;
+        set => Content = value;
+    }
+
     public int Order { get; set; }
 
-    public TimeSpan Duration { get; set; }
+    public TimeSpan? Duration { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -40,12 +49,15 @@ public static class VideoOperation
     public static readonly DeleteSymbol<VideoEntity> Delete;
 }
 
-[EntityKind(EntityKind.String, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class VideoCategoryEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -63,6 +75,7 @@ public static class VideoFileType
 {
     public static readonly FileTypeSymbol VideoThumbnails;
     public static readonly FileTypeSymbol Videos;
+    public static readonly FileTypeSymbol InlineImages;
 }
 
 [EntityKind(EntityKind.System, EntityData.Transactional)]
@@ -88,4 +101,31 @@ log => (double?)(log.EndDate - log.StartDate)!.Value.TotalMilliseconds;
     {
         return "{0} {1} {2:d}".FormatWith(Video, User, StartDate);
     }
+}
+
+public interface ITextWithImagesEntity : IEntity
+{
+    string? TextWithImages { get; set; }
+}
+
+[EntityKind(EntityKind.System, EntityData.Master)]
+public class DocumentationImageEntity : Entity
+{
+    public DateTime CreationDate { get; set; } = Clock.Now;
+
+    public Lite<VideoEntity> Target { get; set; }
+
+    [DefaultFileType(nameof(VideoFileType.InlineImages), nameof(VideoFileType))]
+    public FilePathEmbedded File { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => "{}");
+}
+
+public enum VideoMessage
+{
+    TrainingVideos,
+    [Description("We have prepared a few videos highlighting the most important features of Agile 360. Check them out!")]
+    WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut,
+
 }

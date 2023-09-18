@@ -12,7 +12,7 @@ import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceModel, AbsenceTimeEntity, AbsenceTimeOperation, DayPlanEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
+import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, DayPlanEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -27,7 +27,7 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Templates/UserSkill'), { modalSize: "xl" }));
   Navigator.addSettings(new EntitySettings(AbsenceTimeEntity, m => import('./Templates/AbsenceTime')));
-  Navigator.addSettings(new EntitySettings(AbsenceModel, m => import('./Templates/Absence')));
+  Navigator.addSettings(new EntitySettings(AbsenceTimeEmailModel, m => import('./Templates/AbsenceTimeEmail')));
 
 
   Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
@@ -59,7 +59,8 @@ export function start(options: { routes: RouteObject[] }) {
     hideOnCanExecute: true,
     icon: "envelope",
     onClick: async eoc => {
-      Navigator.view(AbsenceModel.New())
+      var entity = await eoc.getEntity();
+      Navigator.view(AbsenceTimeEmailModel.New({ user: entity.user, endDate: entity.endDate }))
         .then(m => {
           if (m && m.accessToken) {
             Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
@@ -115,6 +116,10 @@ export namespace API {
 
   export function syncOutlookVacations(token: string): Promise<string | null> {
     return ajaxPost({ url: `/api/promt/syncOutlookVacations` }, token);
+  }
+
+  export function getAbsenceEmailRecipients(): Promise<string[] | null> {
+    return ajaxGet({ url: "/api/promt/getAbsenceEmailRecipients/" });
   }
 }
 

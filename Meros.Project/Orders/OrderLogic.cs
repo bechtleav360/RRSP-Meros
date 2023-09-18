@@ -47,8 +47,6 @@ public static class OrderLogic
     public static decimal ExternalBilledTime(this OrderPositionEntity op) =>
         As.Expression(() => op.ExternalBillableConcepts().Where(ebc => ebc.BilledOn.HasValue).Sum(bh => bh.TotalHours));
 
-
-
     [AutoExpressionField]
     public static decimal ConsumedTime(this OrderPositionEntity op) =>
         As.Expression(() =>/* op.BillableWorkLogs().Sum(bh => bh.Duration) +*/ op.ExternalConsumedTime());
@@ -156,21 +154,23 @@ public static class OrderLogic
                 .WithVirtualMList((OrderEntity o) => o.TimeCategories, cat => cat.Order)
                 .WithExpressionFrom((CustomerEntity e) => e.Orders())
                 .WithExpressionTo(o => o.Projects())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.NavisionOrderNumber,
-                    e.Customer,
-                    e.State,
-                    e.MaxCost,
-                    BudgetOverview = new OrderBudgetModel
+                .WithQuery(() => DynamicQueryCore.Auto(
+                    from e in Database.Query<OrderEntity>()
+                    select new
                     {
-                        MaxCost = e.MaxCost,
-                        ConsumedCost = e.ConsumedCost(),
-                        BilledCost = e.BilledCost(),
-                    },
-                });
+                        Entity = e,
+                        e.Id,
+                        e.NavisionOrderNumber,
+                        e.Customer,
+                        e.State,
+                        e.MaxCost,
+                        BudgetOverview = new OrderBudgetModel
+                        {
+                            MaxCost = e.MaxCost,
+                            ConsumedCost = e.ConsumedCost(),
+                            BilledCost = e.BilledCost(),
+                        },
+                    }).ColumnDisplayName(o => o.BudgetOverview, () => OrderMessage.BudgetOverview.NiceToString()));
 
             OrderGraph.Register();
 
@@ -190,6 +190,7 @@ public static class OrderLogic
                     e.Type,
                     e.PricePerHour,
                     e.TotalMaxTime,
+                    e.Responsible,
                     BudgetOverview = new OrderPositionBudgetModel
                     {
                         TotalMaxTime = e.TotalMaxTime, 
@@ -369,6 +370,18 @@ public class OrderGraph : Graph<OrderEntity, OrderState>
                 {
                     op.Execute(OrderPositionOperation.Close);
                 }
+            },
+        }.Register();
+
+        new Execute(OrderOperation.SetOrderPositionResponsible)
+        {
+            FromStates = { OrderState.Active },
+            ToStates = { OrderState.Active},
+            Execute = (e, args) =>
+            {
+                var user = args.GetArg<Lite<UserEntity>>();
+
+                e.OrderPositions().Where(op => op.State == OrderPositionState.Active).UnsafeUpdate(op => op.Responsible, op => user);
             },
         }.Register();
 

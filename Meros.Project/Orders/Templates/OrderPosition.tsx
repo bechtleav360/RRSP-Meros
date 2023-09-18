@@ -44,23 +44,24 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
           <ValueLine ctx={ctx4.subCtx(b => b.role)} />
           <ValueLine ctx={ctx4.subCtx(b => b.orderReference)} />
         </div>
-        
-          <div className="col-sm-6">
-            <ValueLine ctx={ctx4.subCtx(b => b.creationDate)} readOnly />
-            <ValueLine ctx={ctx4.subCtx(b => b.state)} readOnly />
-            <ValueLine ctx={ctx4.subCtx(op => op.type)} onChange={forceUpdate} />
 
-            <EntityLine ctx={ctx4.subCtx(b => b.successor)}
-              findOptions={{
-                queryName: OrderPositionEntity,
-                filterOptions: [
-                  { token: OrderPositionEntity.token(a => a.entity.order!.entity!.customer), value: customer },
-                  {
-                    token: OrderPositionEntity.token(a => a.entity),
-                    operation: "DistinctTo",
-                    value: ctx.value,
-                  }]
-              }} />
+        <div className="col-sm-6">
+          <ValueLine ctx={ctx4.subCtx(b => b.creationDate)} readOnly />
+          <ValueLine ctx={ctx4.subCtx(b => b.state)} readOnly />
+          <EntityLine ctx={ctx4.subCtx(b => b.responsible)} />
+          <ValueLine ctx={ctx4.subCtx(op => op.type)} onChange={forceUpdate} />
+
+          <EntityLine ctx={ctx4.subCtx(b => b.successor)}
+            findOptions={{
+              queryName: OrderPositionEntity,
+              filterOptions: [
+                { token: OrderPositionEntity.token(a => a.entity.order!.entity!.customer), value: customer },
+                {
+                  token: OrderPositionEntity.token(a => a.entity),
+                  operation: "DistinctTo",
+                  value: ctx.value,
+                }]
+            }} />
           {!ctx.value.isNew && <SearchValueLine ctx={ctx4}
             findOptions={{
               queryName: OrderPositionEntity,
@@ -68,10 +69,10 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
                 { token: OrderPositionEntity.token(a => a.entity.successor), value: ctx.value },
               ]
             }} />}
-          </div>        
+        </div>
       </div>
 
-      <ValueLine ctx={ctxBasic.subCtx(b => b.remarks)} />     
+      <ValueLine ctx={ctxBasic.subCtx(b => b.remarks)} />
 
       {externalConsumed != undefined && externalBilled != undefined && internalConsumed != undefined && internalBilled != undefined &&
         <StackedProgressBar className="my-3"
@@ -170,7 +171,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
                 hasExternalBillableConcepts={externalConsumed != null && externalConsumed > 0}
                 onRefresh={() => setRefreshKey(a => a + 1)} />}
               customStyle={{ fontWeight: "bold" }}
-            />            
+            />
 
             <SearchValueLine
               ctx={ctxBasic}
@@ -178,7 +179,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
               valueToken={OrderPositionEntity.token(a => a.entity).expression<number>("RemainingTime")}
               customStyle={{ fontWeight: "bold" }}
             />
-            
+
           </div>
           <div className="col-sm-4">
             <SearchValueLine
@@ -204,7 +205,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
               }
               customStyle={{ fontWeight: "bold" }}
             />
-            
+
             <SearchValueLine
               ctx={ctxBasic}
               deps={[ctx.value.ticks, refreshKey]}
@@ -218,7 +219,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
                 onRefresh={() => setRefreshKey(a => a + 1)} />}
               customStyle={{ fontWeight: "bold" }}
             />
-            
+
             <SearchValueLine
               ctx={ctxBasic}
               deps={[ctx.value.ticks, refreshKey]}

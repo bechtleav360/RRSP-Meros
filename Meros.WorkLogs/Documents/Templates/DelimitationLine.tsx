@@ -18,6 +18,7 @@ export default function DelimitationLine(p: { ctx: TypeContext<DelimitationLineE
           valueToken={WorkLogEntity.token(a => a.entity.duration).sum()}
           findOptions={{
             queryName: WorkLogEntity,
+            includeDefaultFilters: false,
             filterOptions: [{ token: WorkLogEntity.token(a => a.entity).expression("DelimitationLine"), value: ctx.value }]
           }} />
       }

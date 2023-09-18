@@ -1,3 +1,4 @@
+using Signum.Authorization;
 using Signum.Files;
 
 namespace Meros.Project.Orders;
@@ -28,7 +29,7 @@ public class OrderPositionEntity : Entity
     
     public Lite<OrderPositionEntity>? Successor { get; set; }
 
-    [DecimalsValidator(4), Unit("€/hr")]
+    [DecimalsValidator, Unit("€/hr")]
     public decimal? PricePerHour { get; set; }
 
     [DecimalsValidator, Unit("€")]
@@ -41,14 +42,18 @@ public class OrderPositionEntity : Entity
 
     public OrderPositionType Type { get; set; }
 
+    public bool IsLegacy { get; set; }
+
+    public Lite<UserEntity>? Responsible { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Role} - {Order}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(PricePerHour) && Type == OrderPositionType.Billable && (PricePerHour == null || PricePerHour <= 0))
+        if (pi.Name == nameof(PricePerHour) && !IsLegacy && Type == OrderPositionType.Billable && (PricePerHour == null || PricePerHour <= 1))
         {
-            return ValidationMessage._0ShouldBeGreaterThan1.NiceToString(pi.NiceName(), 0);
+            return ValidationMessage._0ShouldBeGreaterThan1.NiceToString(pi.NiceName(), 1);
         }
 
         if (pi.Name == nameof(TotalMaxTime) && Type != OrderPositionType.Billable && (TotalMaxTime == null || TotalMaxTime <= 0))

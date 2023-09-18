@@ -104,6 +104,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
               ctx={ctx}
               findOptions={{
                 queryName: WorkLogEntity,
+                includeDefaultFilters: false,
                 filterOptions: [
                   { token: WorkLogEntity.token(a => a.entity.task!.entity!.project), value: project },
                   ctx.value.ifUserGroup && { token: WorkLogEntity.token(a => a.entity.user).expression<BillableUserGroupEntity[]>("BillableUserGroups").any(), value: ctx.value.ifUserGroup },

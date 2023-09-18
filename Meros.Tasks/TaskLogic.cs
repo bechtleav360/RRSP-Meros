@@ -23,6 +23,8 @@ public static class TaskLogic
     }
 
     public static Action<TaskEntity, object?[]?> BillableChange = null!;
+    
+    public static Func<TaskEntity, bool> BudgetExceeds = null!;
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
@@ -322,7 +324,9 @@ public static class TaskLogic
             AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenMoved, TaskAlertMessage.TargetHasBeenMovedTo0);
             AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDiscarded, TaskAlertMessage.TargetHasBeenDiscarded);
             AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenReactivated, TaskAlertMessage.TargetHasBeenReactivated);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskPriorityChanged, TaskAlertMessage.ThePriorityOfTargetHasChangedFrom0To1);
+            AlertLogic.RegisterAlertType(TaskAlert.TaskPriorityChanged, TaskAlertMessage.ThePriorityOfTargetHasChangedFrom0To1);           
+            AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetWarning, TaskAlertMessage.Consumed0HoursOf1HoursThatAssignedToTarget);
+            AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetExceedsLimit, TaskAlertMessage._0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit);
 
             sb.Include<TaskTransitionEntity>()
               .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
@@ -623,6 +627,14 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 }
                 else if (InlineImagesLogic.SynchronizeInlineImages(t) || GraphExplorer.IsGraphModified(t))
                 {
+                    if (t.Budget?.LimitWorkLogsToBudget == true)
+                    {
+                        if(TaskLogic.BudgetExceeds?.Invoke(t) == true)
+                        {
+                            throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                        }
+                    }
+
                     t.EnsureNotificationConfig();
                     var oldAssigned = t.InDB(a => a.AssignedTo);
 
@@ -645,8 +657,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                         ChangeAssignedToAlerts(t, oldAssigned);
                     }
 
-                    if (TaskLogic.BillableChange != null)
-                        TaskLogic.BillableChange(t, args);
+                    TaskLogic.BillableChange?.Invoke(t, args);
 
                     UpdateTaskAssignedLog(t);
                     var pos = Position(t);
@@ -661,6 +672,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                         NotificationType = NotificationType.Modified,
                     }.Save();
                 }
+
+                if (t.Budget != null && t.Budget.Creator == null)
+                    t.Budget.Creator = UserEntity.Current;
 
                 t.ExecuteDynamicScripts(TaskOperation.Save.Symbol);
             }

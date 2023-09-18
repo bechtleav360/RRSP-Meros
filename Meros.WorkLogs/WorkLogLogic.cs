@@ -100,6 +100,18 @@ public static class WorkLogLogic
     public static IQueryable<WorkLogEntity> WorkLogs(this UserDayStateEntity e) =>
         As.Expression(() => Database.Query<WorkLogEntity>().Where(a => a.User.Is(e.User) && a.Date == e.Date));
 
+    [AutoExpressionField]
+    public static decimal ThisYearBillableAndProductive(this UserEntity e) =>
+        As.Expression(() => e.WorkLogs().Where(wl => wl.Date.YearStart() == Clock.Now.ToDateOnly().YearStart() && wl.Billable != null 
+        && (wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive))
+        .Sum(wl => wl.Duration));
+
+    [AutoExpressionField]
+    public static decimal CurrentProgress(this UserEntity e) =>
+        As.Expression(() => e.Mixin<UserWorkLogMixin>().Contract != null && e.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay > 0 ? 
+            e.ThisYearBillableAndProductive() / (5 * Clock.Now.WeekNumber() * e.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay) 
+            : 0);
+
     public static ResetLazy<Dictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb)
@@ -159,6 +171,14 @@ public static class WorkLogLogic
                     return t => t.ApplicableRule(null)!.ThenOrderPosition == null;
 
                 return t => true; ;
+            };
+
+            TaskLogic.BudgetExceeds = t => 
+            {
+                if (t.Budget == null)
+                    return false;
+
+                return t.WorkLogs().Sum(w => w.Duration) > t.Budget.Hours;            
             };
 
             TaskLogic.BillableChange = (t, args) =>
@@ -273,12 +293,16 @@ public static class WorkLogLogic
             AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogCreatedForYour, WorkLogAlertMessage.TargetHasBeenCreatedForYour);
             AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogModifiedForYour);
             AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogDeletedForYour, WorkLogAlertMessage.Target0HasBeenDeletedForYour);
+            AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogRejected, WorkLogAlertMessage.TargetHasBeenRejected);
 
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillableTime(), OrderMessage.BillableTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.ProductiveTime(), OrderMessage.ProductiveTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
             
+            QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs"; 
+            QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
+
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
             
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);
@@ -583,7 +607,31 @@ public class WorkLogGraph : Graph<WorkLogEntity>
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
 
-                    wl.State = WorkLogState.Draft;
+                    if (task.Budget != null)
+                    {
+
+                        if (task.Budget?.LimitWorkLogsToBudget == true)
+                        {
+                            var consumedBudget = task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration) + wl.DurationMinutes / 60m;
+                            if (consumedBudget > task.Budget.Hours)
+                            {
+                                using (var tr = Transaction.ForceNew())
+                                {
+                                    task.CreateAlert(TaskAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                                    tr.Commit();
+                                }
+                                throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                            }
+
+                            if((consumedBudget / task.Budget.Hours) >= 0.8m)
+                            {
+                                task.CreateAlert(TaskAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), task.Budget.Hours.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                            }
+                        }
+                    }
+
+                    if((WorklogPermission.AssessAllWorkLogs.IsAuthorized() && wl.State != WorkLogState.Approved) || !WorklogPermission.AssessAllWorkLogs.IsAuthorized())
+                        wl.State = WorkLogState.Draft;
 
                     if (isModified)
                     {
@@ -790,6 +838,7 @@ Comment After: {wl.Comment}" : null,
                     }
 
                     e.Save();
+                    e.CreateAlert(WorkLogAlert.WorkLogRejected, recipient: e.User);
                 }
             },
         }.Register();
@@ -803,7 +852,9 @@ Comment After: {wl.Comment}" : null,
 
                 var position = WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position;
 
-                if (position != null)
+                if (position == null)
+                    wl.Billable = null;
+                else 
                 {
                     var order = position.InDB(p => p.Order);
 
@@ -813,8 +864,9 @@ Comment After: {wl.Comment}" : null,
                         OrderPosition = position,
                         TimeCategory = order.DefaultOrderTimeCategory().ToLite(),
                     };
-                    wl.Save();
                 }
+
+                wl.Save();
             }
         }.Register();
 

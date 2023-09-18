@@ -15,6 +15,7 @@
   </Type>
   <Type Name="BillableBehaviour" Description="Fakturierbares Verhalten">
     <Member Name="NotWorkable" Description="Nicht arbeitsfähig" />
+    <Member Name="Workable" Description="Praktikabel" />
   </Type>
   <Type Name="BillableChangeBehaviour" Description="Fakturierbar Änderungs-Verhalten">
     <Member Name="Ask" Description="Fragen" />
@@ -100,9 +101,11 @@
     <Member Name="Signed" Description="Gezeichnet" />
   </Type>
   <Type Name="BillingMessage">
+    <Member Name="BillingName" Description="Name der Rechnung" />
     <Member Name="CreateBillableWorkLog" Description="Abrechenbares Arbeitsprotokoll erstellen" />
     <Member Name="LastActionDate" Description="Letztes Aktionsdatu" />
     <Member Name="SomeBillableWorkLogsAreAlreadyConnectedToABillingDocument" Description="Einige abrechenbare Arbeitsprotokolle sind bereits mit einer Faktura verbunden" />
+    <Member Name="SomeWorkLogsAreNotApproved" Description="Einige Arbeitsprotokolle werden nicht genehmigt" />
     <Member Name="SumBillableWorkLogsDuration" Description="Summe abrechenbare Arbeitsprotokolle Dauer" />
     <Member Name="SumBillableWorkLogsDurationDays" Description="Summe abrechenbare Arbeitsprotokolle Dauer Tage" />
     <Member Name="TotalCost" Description="Gesamtkosten" />
@@ -149,6 +152,7 @@
     <Member Name="_0MatchesBecauseOfAncestor" Description="{0} Übereinstimmungen wegen Vorfahren" />
     <Member Name="BelongingUserGroups" Description="Zugehörige Benutzergruppen" />
     <Member Name="DoesNotMatch" Description="Passt nicht" />
+    <Member Name="FindCandidateWorklogs" Description="Kandidaten-Worklogs finden" />
     <Member Name="InheritedLabels" Description="Vererbte labels" />
     <Member Name="LabelDoesNotMatch" Description="Label stimmt nicht überein" />
     <Member Name="Matches" Description="Streichhölzer" />
@@ -168,6 +172,9 @@
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="CustomerMixin">
+    <Member Name="BannedWordsInComments" Description="Verbotene Wörter in Kommentaren" />
   </Type>
   <Type Name="DayLogWarning" Description="Tagesprotokoll Warnung">
     <Member Name="ExceedsConsecutiveTimeLimit" Description="Überschreitung des Konsekutivarbeitsgrenze" />
@@ -228,6 +235,9 @@
   <Type Name="DelimitationMessage">
     <Member Name="RealTimeSumHours" Description="Summe Stunden in Echtzeit" />
   </Type>
+  <Type Name="OrderDocumentMixin">
+    <Member Name="WordTemplate" Description="Word-Vorlage" />
+  </Type>
   <Type Name="OrderTemplateMixin">
     <Member Name="AccountingKeyword" Description="Stichwort Buchhaltung" />
     <Member Name="ColorForBilling" Description="Farbe für die Abrechnung" />
@@ -238,6 +248,11 @@
     <Member Name="ICalUId" Description="iCalUId" />
     <Member Name="Subject" Description="Betreff" />
     <Member Name="WebUrl" Description="Web-URL" />
+  </Type>
+  <Type Name="ProductionUnit" Description="Produktionseinheit">
+    <Member Name="BIZ" Description="BIZ" />
+    <Member Name="DEV" Description="DEV" />
+    <Member Name="OPS" Description="OPS" />
   </Type>
   <Type Name="ResourceLedgerEntity" Description="Ressourcen-Buch" Gender="n">
     <Member Name="BillingDocument" Description="Faktura" />
@@ -298,6 +313,26 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="UserDayStateEntity" Description="Status des Benutzertags" Gender="m">
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Locked" Description="Abgeschlossen" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="UserDayStateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="UserWorkLogMixin">
+    <Member Name="Contract" Description="Vertrag" />
+    <Member Name="DLNName" Description="DLN-Name" />
+    <Member Name="Position" Description="Position" />
+    <Member Name="Principal" Description="Principal" />
+    <Member Name="ProductionUnit" Description="Produktionseinheit" />
+    <Member Name="ResourceNumber" Description="Ressourcennummer" />
+    <Member Name="SpecialResource" Description="Spezialressource" />
+    <Member Name="TypicalDay" Description="Typischer Tag" />
+    <Member Name="YearlyTarget" Description="Jährliches Ziel" />
+  </Type>
   <Type Name="WorkDayModel" Description="Arbeitstag">
     <Member Name="CompareWithUser" Description="Vergleichen mit Benutzer" />
     <Member Name="ShowEvents" Description="Ereignisse anzeigen" />
@@ -330,10 +365,15 @@
     <Member Name="WorkLogCreatedForYour" Description="Arbeitsprotokoll erstellt für Ihr" />
     <Member Name="WorkLogDeletedForYour" Description="Arbeitsprotokoll gelöscht für Ihr" />
     <Member Name="WorkLogModifiedForYour" Description="Arbeitsprotokoll geändert für Ihr" />
+    <Member Name="WorkLogRejected" Description="Arbeitsprotokoll abgelehnt" />
   </Type>
   <Type Name="WorkLogAlertMessage">
     <Member Name="Target0HasBeenDeletedForYour" Description="[Target:{0}] wurde für Sie gelöscht" />
     <Member Name="TargetHasBeenCreatedForYour" Description="[Target] wurde für Sie erstellt" />
+    <Member Name="TargetHasBeenRejected" Description="[Target] wurde abgelehnt" />
+  </Type>
+  <Type Name="WorkLogAssessmentModel" Description="Bewertung des Arbeitsprotokolls">
+    <Member Name="RejectComment" Description="Kommentar ablehnen" />
   </Type>
   <Type Name="WorkLogBillingType">
     <Member Name="Billable" Description="Fakturierbar" />
@@ -341,9 +381,11 @@
   </Type>
   <Type Name="WorkLogEntity" Description="Arbeitsprotokoll" PluralDescription="Arbeitsprotokolle" Gender="n">
     <Member Name="Align15Mins" Description="Ausrichten 15 Minuten" />
+    <Member Name="AssessedBy" Description="Bewertet von" />
     <Member Name="Billable" Description="Fakturierbar" />
     <Member Name="Comment" Description="Kommentar" />
     <Member Name="CommentOriginal" Description="Original-Kommentar" />
+    <Member Name="CreatedByAbsenceTime" Description="Erstellt durch Abwesenheitszeit" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Date" Description="Datum" />
     <Member Name="Duration" Description="Dauer" />
@@ -353,7 +395,9 @@
     <Member Name="FicticiousFrom" Description="Fiktiv von" />
     <Member Name="IsFicticious" Description="Ist fiktiv" />
     <Member Name="LegacyId" Description="Legacy-ID" />
+    <Member Name="RejectComment" Description="Kommentar ablehnen" />
     <Member Name="StartTime" Description="Startzeit" />
+    <Member Name="State" Description="Status" />
     <Member Name="Task" Description="Aufgabe" />
     <Member Name="User" Description="Benutzer" />
     <Member Name="Warning" Description="Warnung" />
@@ -361,38 +405,56 @@
   <Type Name="WorkLogMessage">
     <Member Name="_0AndClone" Description="{0} &amp; Clone (gleiche Aufgabe und Kommentar)" />
     <Member Name="_0ShouldBeAliginedBy15Mins" Description="{0} sollte um 15 Minuten ausgerichtet sein" />
+    <Member Name="AlreadyApproved" Description="Bereits genehmigt" />
+    <Member Name="AlreadyApprovedByUser" Description="Bereits vom Benutzer genehmigt" />
+    <Member Name="ApprovementState" Description="Genehmigungsstatus" />
+    <Member Name="Billable" Description="Fakturierbar" />
     <Member Name="ChangingWorkLogOlderThan0IsNotAllowed" Description="Das Ändern von Arbeitsprotokollen, die älter als {0} sind, ist nicht erlaubt" />
     <Member Name="ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed" Description="Das Ändern des Arbeitsprotokolls mit generierter Fakturierbaresdokument ist nicht erlaubt" />
     <Member Name="ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed" Description="Ändern des Arbeitsprotokolls mit generiertem Abgrenzungsdokument ist nicht erlaubt" />
     <Member Name="CommentIsMandatoryIn0" Description="Kommentar ist obligatorisch in {0}" />
     <Member Name="Consumed0" Description="Verbraucht {0}hs" />
     <Member Name="Consumed0From12Remaining" Description="Verbraucht {0}hs/{1}hs ({2}hs verbleibend)" />
+    <Member Name="DayIsLockedAndApproved" Description="Tag ist abgeschlossen und genehmigt" />
+    <Member Name="DayIsLockedSoYouCanNotManipulateAnyWorkLog" Description="Der Tag ist gesperrt, sodass Sie kein Arbeitsprotokoll bearbeiten können" />
+    <Member Name="Hours" Description="Stunden" />
     <Member Name="IsNotBillable" Description="Das Arbeitsprotokoll ist nicht fakturierbar" />
     <Member Name="IsOverlapping" Description="Ist Überlappung" />
+    <Member Name="Locked" Description="Abgeschlossen" />
+    <Member Name="LockTheDay" Description="Den Tag abschließen" />
     <Member Name="MoreThanOneTaskAlreadyAssociatedToThisEvent" Description="Mehr als eine Aufgabe ist bereits mit diesem Ereignis verbunden" />
+    <Member Name="NotBillable" Description="Nicht fakturierbar" />
     <Member Name="NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick" Description="HINWEIS: Sie können das Arbeitsprotokoll in einem neuen Modal öffnen, indem Sie Strg-Klick drücken." />
     <Member Name="OrderConsumed0Percent" Description="Auftrag verbraucht {0}" />
     <Member Name="OrderConsumption" Description="Auftragsverbrauch" />
+    <Member Name="Productive" Description="Produktiv" />
+    <Member Name="ProgressBar" Description="Fortschrittsbalken" />
     <Member Name="TheTask0IsNotBillableCheckLabelsOrProjectBillingRules" Description="Die Aufgabe {0} ist nicht abrechenbar. Überprüfen Sie die Beschriftungen oder die abrechenbaren Projektregeln" />
     <Member Name="TheWorkLogsBelongToDifferentProjects" Description="Die Arbeitszeiten gehören zu verschiedenen Projekten" />
     <Member Name="TranslateToGerman" Description="Übersetzen in Deutsch" />
+    <Member Name="UnlockTheDay" Description="Den Tag freischalten" />
     <Member Name="WorkedHours" Description="Arbeitszeiten" />
     <Member Name="WorkedHoursRecursive" Description="Arbeitsstunden rekursiv" />
     <Member Name="WorkLogsRecursive" Description="Arbeitsprotokolle rekursiv" />
+    <Member Name="YouHaveNotBillingAccessInThisProject" Description="Sie haben keinen Abrechnungszugriff in diesem Projekt" />
   </Type>
   <Type Name="WorkLogOperation">
     <Member Name="AddToDelimitationDocument" Description="Zum Abgrenzungsdokument hinzufügen" />
+    <Member Name="Approve" Description="Genehmigen" />
     <Member Name="CloneAsFicticious" Description="Klon als fiktiv" />
     <Member Name="CloneForDates" Description="Klonen für Daten" />
     <Member Name="CloneForUsers" Description="Klonen für Benutzer" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="RecalculateBillable" Description="Abrechenbar neu berechnen" />
+    <Member Name="Reject" Description="Ablehnen" />
     <Member Name="RemoveFromDelimitationDocument" Description="Aus Abgrenzungsdokument entfernen" />
     <Member Name="Save" Description="Speichern" />
+    <Member Name="SetBillableLabelAndRecalculate" Description="Festlegen der abrechenbaren Bezeichnung und Neuberechnen" />
     <Member Name="SetOrderPosition" Description="Auftragsposition festlegen" />
     <Member Name="SyncWorkPlans" Description="Arbeitspläne synchronisieren" />
   </Type>
   <Type Name="WorklogPermission">
+    <Member Name="AssessAllWorkLogs" Description="Bewertung aller Arbeitsprotokolle" />
     <Member Name="ChangeOldWorkLogs" Description="Ändern alter Arbeitsprotokolle" />
   </Type>
   <Type Name="WorkLogReminderChangeEntity" Description="Arbeitsprotokollerinnerung Änderung">
@@ -405,7 +467,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="WorkLogReminderEntity" Description="Konfiguration der Arbeitsprotokollerinnerung" PluralDescription="Konfigurationen für Arbeitsprotokollerinnerungen">
+  <Type Name="WorkLogReminderEntity" Description="Konfiguration der Arbeitsprotokollerinnerung" PluralDescription="Arbeitsprotokollerinnerungen Konfiguration">
     <Member Name="CheckDistance" Description="Kontrollstrecke" />
     <Member Name="MinimumContractPercantage" Description="Mindestvertragsdauer" />
     <Member Name="ReminderLevel" Description="Erinnerungsstufe" />
@@ -423,6 +485,11 @@
   </Type>
   <Type Name="WorkLogReminderTask">
     <Member Name="CheckWorkLogs" Description="Arbeitsprotokollen Überprüfen" />
+  </Type>
+  <Type Name="WorkLogState" Description="Status des Arbeitsprotokolls">
+    <Member Name="Approved" Description="Genehmigt" />
+    <Member Name="Draft" Description="Entwurf " />
+    <Member Name="Rejected" Description="Abgelehnt" />
   </Type>
   <Type Name="WorkLogUserOperation">
     <Member Name="CheckWorkLogs" Description="Arbeitsprotokollen Überprüfen" />
