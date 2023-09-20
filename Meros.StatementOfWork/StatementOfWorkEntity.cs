@@ -6,7 +6,7 @@ namespace Meros.StatementOfWork;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StatementOfWorkEntity : Entity
 {
-    public Lite<CustomerEntity> Customer{ get; set; }
+    public Lite<CustomerEntity> Customer { get; set; }
 
     [StringLengthValidator(Max = 200)]
     public string Name { get; set; }
@@ -15,17 +15,23 @@ public class StatementOfWorkEntity : Entity
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public int Duration { get; set; } = 3;
 
-    public Lite<StatementOfWorkTemplateEntity> Template { get; set; }
-
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public int NumberOfUsers { get; set; }
 
     public TextBlockEntity? TargetGroup { get; set; }
     public TextBlockEntity? AreaOfApplication { get; set; }
     public TextBlockEntity? Confidentiality { get; set; }
+    public Lite<WordTemplateEntity>? WordTemplate { get; set; }
 
-    [PreserveOrder, NoRepeatValidator]
-    public MList<StatementOfWorkServiceEmbedded> Services { get; set; } = new MList<StatementOfWorkServiceEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
+    public MList<StatementOfWorkServiceEntity> Services { get; set; } = new MList<StatementOfWorkServiceEntity>();
+
+    [Unit("€")]
+    public decimal ContractValue { get; set; }
+    
+    [NotNullValidator(Disabled =true)]
+    public decimal PerDayPrice { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -34,13 +40,13 @@ public class StatementOfWorkEntity : Entity
     {
 
         if (pi.Name == nameof(TargetGroup))
-            return TargetGroup?.Validate(pi.NiceName(), (StatementOfWorkTemplateEntity sw) => sw.TargetGroup);
+            return TargetGroup?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.TargetGroup);
 
         if (pi.Name == nameof(AreaOfApplication))
-            return AreaOfApplication?.Validate(pi.NiceName(), (StatementOfWorkTemplateEntity sw) => sw.AreaOfApplication);
+            return AreaOfApplication?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.AreaOfApplication);
 
         if (pi.Name == nameof(Confidentiality))
-            return Confidentiality?.Validate(pi.NiceName(), (StatementOfWorkTemplateEntity sw) => sw.Confidentiality);
+            return Confidentiality?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.Confidentiality);
 
         return base.PropertyValidation(pi);
     }
@@ -49,14 +55,31 @@ public class StatementOfWorkEntity : Entity
 [AutoInit]
 public static class StatementOfWorkOperation
 {
-    public static readonly ConstructSymbol<StatementOfWorkEntity>.From<StatementOfWorkTemplateEntity> NewStatementOfWorkFromTemplate;
+    public static readonly ConstructSymbol<StatementOfWorkEntity>.Simple Create;
     public static readonly ConstructSymbol<StatementOfWorkEntity>.From<StatementOfWorkEntity> Clone;
     public static readonly ExecuteSymbol<StatementOfWorkEntity> Save;
     public static readonly DeleteSymbol<StatementOfWorkEntity> Delete;
 }
 
-public class StatementOfWorkServiceEmbedded : EmbeddedEntity
+public class StatementOfWorkModel : ModelEntity
 {
+    [StringLengthValidator(Min = 3, Max = 100)]
+    public string Name { get; set; }
+
+    public Lite<CustomerEntity> Customer { get; set; }
+
+    public int NumberOfUsers { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<StatementOfWorkServiceTemplateEntity>> RequiredServices { get; set; } = new MList<Lite<StatementOfWorkServiceTemplateEntity>>();
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class StatementOfWorkServiceEntity : Entity, ICanBeOrdered
+{
+    [NotNullValidator(Disabled =true)]
+    public Lite<StatementOfWorkEntity> Parent { get; set; }
+
     public Lite<StatementOfWorkServiceTemplateEntity> ServiceTemplate { get; set; }
 
     public TextBlockEntity? InitialSituation { get; set; }
@@ -67,86 +90,51 @@ public class StatementOfWorkServiceEmbedded : EmbeddedEntity
     public TextBlockEntity? Assumptions { get; set; }
 
     [Unit("€")]
-    public decimal Price { get; set; }
+    public decimal TicketPrice { get; set; }
 
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public int NumberOfUsers { get; set; }
 
+    public decimal RequiredStaff { get; set; }
+
+    public int Order { get; set; }
+
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(InitialSituation))
-            return InitialSituation?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.Services.Single().ServiceTemplate.Entity.InitialSituation);
+            return InitialSituation?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.InitialSituation);
 
         if (pi.Name == nameof(ScopeOfService))
-            return ScopeOfService?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.Services.Single().ServiceTemplate.Entity.ScopeOfService);
+            return ScopeOfService?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.ScopeOfService);
 
         if (pi.Name == nameof(Boundary))
-            return Boundary?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.Services.Single().ServiceTemplate.Entity.Boundary);
+            return Boundary?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.Boundary);
 
         if (pi.Name == nameof(Contribute))
-            return Contribute?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.Services.Single().ServiceTemplate.Entity.Contribute);
+            return Contribute?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.Contribute);
 
         if (pi.Name == nameof(Dependencies))
-            return Dependencies?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.Services.Single().ServiceTemplate.Entity.Dependencies);
+            return Dependencies?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.Dependencies);
 
         if (pi.Name == nameof(Assumptions))
-            return Assumptions?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.Services.Single().ServiceTemplate.Entity.Assumptions);
-
-        return base.PropertyValidation(pi);
-    }
-}
-
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class StatementOfWorkTemplateEntity : Entity
-{
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
-    public Lite<WordTemplateEntity> WordTemplate { get; set; }
-
-    public TextBlockEntity? TargetGroup { get; set; }
-    public TextBlockEntity? AreaOfApplication { get; set; }
-    public TextBlockEntity? Confidentiality { get; set; }
-
-    [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty, BindParent]
-    public MList<StatementOfWorkServiceTemplateEntity> Services { get; set; } = new MList<StatementOfWorkServiceTemplateEntity>();
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-
-        if (pi.Name == nameof(TargetGroup))
-            return TargetGroup?.Validate(pi.NiceName(), (StatementOfWorkTemplateEntity sw) => sw.TargetGroup);
-
-        if (pi.Name == nameof(AreaOfApplication))
-            return AreaOfApplication?.Validate(pi.NiceName(), (StatementOfWorkTemplateEntity sw) => sw.AreaOfApplication);
-
-        if (pi.Name == nameof(Confidentiality))
-            return Confidentiality?.Validate(pi.NiceName(), (StatementOfWorkTemplateEntity sw) => sw.Confidentiality);
+            return Assumptions?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.Assumptions);
 
         return base.PropertyValidation(pi);
     }
 }
 
 [AutoInit]
-public static class StatementOfWorkTemplateOperation
+public static class StatementOfWorkServiceOperation
 {
-    public static readonly ExecuteSymbol<StatementOfWorkTemplateEntity> Save;
-    public static readonly DeleteSymbol<StatementOfWorkTemplateEntity> Delete;
+    public static readonly ExecuteSymbol<StatementOfWorkServiceEntity> Save;
+    public static readonly DeleteSymbol<StatementOfWorkServiceEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class StatementOfWorkServiceTemplateEntity : Entity, ICanBeOrdered
+public class StatementOfWorkServiceTemplateEntity : Entity
 {
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
-
-    [NotNullValidator(Disabled = true)] 
-    public Lite<StatementOfWorkTemplateEntity> Parent { get; set; }
-    
-    public int Order { get; set; }
 
     public TextBlockEntity? InitialSituation { get; set; }   
     public TextBlockEntity? ScopeOfService { get; set; }
@@ -156,7 +144,7 @@ public class StatementOfWorkServiceTemplateEntity : Entity, ICanBeOrdered
     public TextBlockEntity? Assumptions { get; set; }
 
     [Unit("€")]
-    public decimal Price { get; set;}
+    public decimal TicketPrice { get; set;}
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -198,7 +186,7 @@ public class TextBlockEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    [ImplementedBy(typeof(StatementOfWorkTemplateEntity), typeof(StatementOfWorkServiceTemplateEntity))]
+    [ImplementedBy(typeof(StatementOfWorkEntity), typeof(StatementOfWorkServiceTemplateEntity))]
     public Lite<Entity>? Parent { get; set; }
 
     public PropertyRouteEntity Property { get; set; }
@@ -238,5 +226,14 @@ public enum StatementOfWorkMessage
     ThisTemplateIsUsed,
     CloneAndEdit,
     NewStatementOfWorkName,
-    ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere
+    ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere,
+    BasicValue,
+    MonthlyRate,
+    AnnualValue,
+    ContractValue,
+    StaffContractValue,
+    StaffAnnualValue,
+    StaffMonthlyRate,
+    StaffBasicValue,
+    PerDayPriceIsNotConfigured
 }

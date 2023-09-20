@@ -1,12 +1,50 @@
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Signum.Files;
+
 namespace Meros.StatementOfWork;
 
 public static class StatementOfWorkLogic
 {
-    public static void Start(SchemaBuilder sb)
+    static Func<decimal?> getPerDayPrice = null!;
+    public static decimal? PerDayPrice
+    {
+        get { return getPerDayPrice(); }
+    }
+
+    [AutoExpressionField]
+    public static decimal BasicValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.TicketPrice * e.NumberOfUsers);
+
+    [AutoExpressionField]
+    public static decimal MonthlyRate(this StatementOfWorkServiceEntity e) => As.Expression(() => e.BasicValue() * 1.2m);
+
+    [AutoExpressionField]
+    public static decimal AnnualValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.MonthlyRate() * 12);
+
+    [AutoExpressionField]
+    public static decimal ContractValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.AnnualValue() * e.Parent.Entity.Duration);
+
+    [AutoExpressionField]
+    public static decimal StaffBasicValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.Parent.Entity.PerDayPrice * e.RequiredStaff);
+
+    [AutoExpressionField]
+    public static decimal StaffMonthlyRate(this StatementOfWorkServiceEntity e) => As.Expression(() => e.StaffBasicValue() * 1.2m);
+
+    [AutoExpressionField]
+    public static decimal StaffAnnualValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.StaffMonthlyRate() * 12);
+
+    [AutoExpressionField]
+    public static decimal StaffContractValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.StaffAnnualValue() * e.Parent.Entity.Duration);
+
+    public static void Start(SchemaBuilder sb, Func<decimal?> getPerDayPriceConfig)
     {        
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            getPerDayPrice = getPerDayPriceConfig;
+
             sb.Include<StatementOfWorkEntity>()
+                .WithVirtualMList(e => e.Services, s => s.Parent, 
+                    onSave: (s, t) => s.Execute(StatementOfWorkServiceOperation.Save),
+                    onRemove: (s, t) => s.Delete(StatementOfWorkServiceOperation.Delete))
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -15,23 +53,34 @@ public static class StatementOfWorkLogic
                     e.Customer,
                     e.Duration,
                     e.NumberOfUsers,
-                    e.Template,
+                    e.WordTemplate,
                 });
 
             StatementOfWorkGraph.Register();
 
-            sb.Include<StatementOfWorkTemplateEntity>()
-                .WithVirtualMList(t => t.Services, s => s.Parent, 
-                    onSave: (s, t) => s.Execute(StatementOfWorkServiceTemplateOperation.Save),
-                    onRemove: (s, t) => s.Delete(StatementOfWorkServiceTemplateOperation.Delete))
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.WordTemplate,
-                });
-            StatementOfWorkTemplateGraph.Register();
+            sb.Include<StatementOfWorkServiceEntity>()
+                  .WithSave(StatementOfWorkServiceOperation.Save)
+                  .WithDelete(StatementOfWorkServiceOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.ServiceTemplate,
+                      e.TicketPrice,
+                      e.NumberOfUsers,
+                      e.RequiredStaff,
+                      e.Parent
+                  });
+
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.BasicValue(), StatementOfWorkMessage.BasicValue);
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate);
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.AnnualValue(), StatementOfWorkMessage.AnnualValue);
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.ContractValue(), StatementOfWorkMessage.ContractValue);
+
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffBasicValue(), StatementOfWorkMessage.StaffBasicValue);
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffMonthlyRate(), StatementOfWorkMessage.StaffMonthlyRate);
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffAnnualValue(), StatementOfWorkMessage.StaffAnnualValue);
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffContractValue(), StatementOfWorkMessage.StaffContractValue);
 
             sb.Include<StatementOfWorkServiceTemplateEntity>()
                       .WithQuery(() => e => new
@@ -39,6 +88,7 @@ public static class StatementOfWorkLogic
                           Entity = e,
                           e.Id,
                           e.Name,
+                          e.TicketPrice,
                           e.InitialSituation,
                           e.ScopeOfService,
                           e.Boundary,
@@ -66,28 +116,34 @@ public static class StatementOfWorkLogic
     {
         public static void Register()
         {
-            new ConstructFrom<StatementOfWorkTemplateEntity>(StatementOfWorkOperation.NewStatementOfWorkFromTemplate)
+            new Construct(StatementOfWorkOperation.Create)
             {
-                Construct = (template, args) =>
+                Construct = (args) =>
                 {
-                    var name = args.GetArg<string>();
+                    if (PerDayPrice == null)
+                        throw new ApplicationException(StatementOfWorkMessage.PerDayPriceIsNotConfigured.NiceToString());
 
+                    var model = args.GetArg<StatementOfWorkModel>();
                     return new StatementOfWorkEntity
                     {
-                        Template = template.ToLite(),
-                        Name = name,
-                        TargetGroup = template.TargetGroup,
-                        AreaOfApplication = template.AreaOfApplication,
-                        Confidentiality = template.Confidentiality,
-                        Services = template.Services.Select(s => new StatementOfWorkServiceEmbedded
-                        {
-                            ServiceTemplate = s.ToLite(),
-                            InitialSituation = s.InitialSituation,
-                            ScopeOfService = s.ScopeOfService,
-                            Boundary = s.Boundary,
-                            Contribute = s.Contribute,
-                            Dependencies = s.Dependencies,
-                            Assumptions = s.Assumptions
+                        Name = model.Name,
+                        Customer = model.Customer,
+                        NumberOfUsers = model.NumberOfUsers,
+                        PerDayPrice = PerDayPrice.Value,
+                        Services = model.RequiredServices.Select(s => {
+                            var service = s.Retrieve();
+                            return new StatementOfWorkServiceEntity
+                            {
+                                ServiceTemplate = s,
+                                TicketPrice = service.TicketPrice,
+                                NumberOfUsers = model.NumberOfUsers,
+                                InitialSituation = service.InitialSituation,
+                                ScopeOfService = service.ScopeOfService,
+                                Assumptions = service.Assumptions,
+                                Boundary = service.Boundary,
+                                Contribute = service.Contribute,
+                                Dependencies = service.Dependencies,
+                            };
                         }).ToMList(),
                     };
                 }
@@ -103,20 +159,24 @@ public static class StatementOfWorkLogic
                         Name = StatementOfWorkMessage.CloneOf0.NiceToString(sow.Name),
                         NumberOfUsers = sow.NumberOfUsers,
                         Duration = sow.Duration,
-                        Template = sow.Template,
+                        ContractValue = sow.ContractValue,
+                        PerDayPrice = sow.PerDayPrice,
+                        WordTemplate = sow.WordTemplate,
                         TargetGroup = sow.TargetGroup,
                         AreaOfApplication = sow.AreaOfApplication,
                         Confidentiality = sow.Confidentiality,
-                        Services = sow.Services.Select(s => new StatementOfWorkServiceEmbedded
+                        Services = sow.Services.Select(s => new StatementOfWorkServiceEntity
                         {
                             ServiceTemplate = s.ServiceTemplate,
+                            NumberOfUsers = s.NumberOfUsers,
+                            TicketPrice = s.TicketPrice,
+                            RequiredStaff = s.RequiredStaff,
                             InitialSituation = s.InitialSituation,
                             ScopeOfService = s.ScopeOfService,
                             Boundary = s.Boundary,
                             Contribute = s.Contribute,
-                            NumberOfUsers = s.NumberOfUsers,
                             Dependencies = s.Dependencies,
-                            Assumptions = s.Assumptions
+                            Assumptions = s.Assumptions,
                         }).ToMList(),
                     };
                 }
@@ -126,29 +186,9 @@ public static class StatementOfWorkLogic
             {
                 CanBeNew = true,
                 CanBeModified = true,
-                Execute = (e, _) => { },
-            }.Register();
-
-            new Delete(StatementOfWorkOperation.Delete)
-            {
-                Delete = (e, _) => { e.Delete(); },
-            }.Register();
-        }
-    }
-
-
-    public class StatementOfWorkTemplateGraph : Graph<StatementOfWorkTemplateEntity>
-    {
-        public static void Register()
-        {
-
-            new Execute(StatementOfWorkTemplateOperation.Save)
-            {
-                CanBeNew = true,
-                CanBeModified = true,
                 Execute = (e, _) => 
-                { 
-                    if(e.IsNew)
+                {
+                    if (e.IsNew)
                     {
                         e.Save();
                         if (e.TargetGroup != null)
@@ -164,9 +204,9 @@ public static class StatementOfWorkLogic
                     {
                         var oldName = e.InDB(s => s.Name);
 
-                        if(oldName != e.Name)
+                        if (oldName != e.Name)
                         {
-                            if(e.TargetGroup != null)
+                            if (e.TargetGroup != null)
                                 e.TargetGroup.Name = e.Name;
 
                             if (e.AreaOfApplication != null)
@@ -179,13 +219,10 @@ public static class StatementOfWorkLogic
                 },
             }.Register();
 
-            new Delete(StatementOfWorkTemplateOperation.Delete)
+            new Delete(StatementOfWorkOperation.Delete)
             {
                 Delete = (e, _) => 
                 {
-                    if (Database.Query<StatementOfWorkEntity>().Any(sow => sow.Template.Is(e)))
-                        throw new InvalidOperationException(StatementOfWorkMessage.ThisTemplateIsUsed.NiceToString());
-
                     var textBlocks = Database.Query<TextBlockEntity>().Where(t => t.Parent.Is(e)).ToList();
                     Database.Query<TextBlockEntity>().Where(t => t.Parent.Is(e)).UnsafeUpdate(t => t.Parent, t => null!);
                     e.Delete();
@@ -258,7 +295,7 @@ public static class StatementOfWorkLogic
             {
                 Delete = (e, _) => 
                 { 
-                    if(Database.Query<StatementOfWorkEntity>().Any(sow => sow.Services.Any(s => s.ServiceTemplate.Is(e))))
+                    if(Database.Query<StatementOfWorkServiceEntity>().Any(s => s.ServiceTemplate.Is(e)))
                         throw new InvalidOperationException(StatementOfWorkMessage.ThisServiceTemplateIsUsed.NiceToString());
                     
                     var textBlocks = Database.Query<TextBlockEntity>().Where(t => t.Parent.Is(e)).ToList();
@@ -269,5 +306,4 @@ public static class StatementOfWorkLogic
             }.Register();
         }
     }
-
 }

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityCombo, EntityLine, PropertyRoute, TypeContext, ValueLine, ValueLineProps } from '@framework/Lines'
-import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceTemplateEntity, StatementOfWorkTemplateEntity, TextBlockEntity } from '../Meros.StatementOfWork';
+import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceTemplateEntity, TextBlockEntity } from '../Meros.StatementOfWork';
 import { Entity, Lite } from '@framework/Signum.Entities';
 import { API } from '../StatementOfWorkClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -13,7 +13,7 @@ import { SearchValueLine } from '@framework/Search';
 export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 2 });
 
-  var filterOption = StatementOfWorkTemplateEntity.isLite(ctx.value.parent) ?
+  var filterOption = StatementOfWorkEntity.isLite(ctx.value.parent) ?
     { token: "Entity." + ctx.value.property.path, value: ctx.value } : { token: "Entity.Services.Any." + ctx.value.property.path, value: ctx.value };
 
   var sowCount = useAPI(signal => ctx.value.isNew ? Promise.resolve(null) : Finder.getResultTable({
@@ -24,15 +24,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
     columnOptions: [{ token: "Count" }]
   }), [ctx.value], { avoidReset: true })?.rows.first().columns[0] as number;
 
-  var sowTemplateCount = useAPI(signal => ctx.value.isNew ? Promise.resolve(null) : Finder.getResultTable({
-    queryName: StatementOfWorkTemplateEntity,
-    filterOptions: [filterOption],
-    groupResults: true,
-    columnOptionsMode: 'ReplaceAll',
-    columnOptions: [{ token: "Count" }]
-  }), [ctx.value], { avoidReset: true })?.rows.first().columns[0] as number;
-
-  if (sowCount === undefined || sowTemplateCount === undefined)
+  if (sowCount === undefined)
     return null;
 
   return (
@@ -46,12 +38,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
             <div className="col-sm-6">
               <SearchValueLine ctx={ctx.subCtx({ labelColumns: 6 })} findOptions={{ queryName: StatementOfWorkEntity, filterOptions: [filterOption] }} initialValue={sowCount} />
             </div>
-            <div className="col-sm-6">
-              <SearchValueLine ctx={ctx.subCtx({ labelColumns: 6 })} findOptions={{ queryName: StatementOfWorkTemplateEntity, filterOptions: [filterOption] }} initialValue={sowTemplateCount} />
-            </div>
           </div>
-
-
         </div>
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(t => t.parent)} readOnly />
