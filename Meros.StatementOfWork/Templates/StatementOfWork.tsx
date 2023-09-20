@@ -31,11 +31,11 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
       <div className="row">
         <div className="col-sm-3">
           <ValueLine ctx={ctx.subCtx(r => r.name)} />
-          <TextBlockLine ctx={ctx.subCtx(s => s.targetGroup)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.targetGroup)!} name={ctx.value.name} />
+        {/*  <TextBlockLine ctx={ctx.subCtx(s => s.targetGroup)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.targetGroup)!} name={ctx.value.name} />*/}
         </div>
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(r => r.customer)} create={false} />
-          <TextBlockLine ctx={ctx.subCtx(s => s.areaOfApplication)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.areaOfApplication)!} name={ctx.value.name} />
+        {/*  <TextBlockLine ctx={ctx.subCtx(s => s.areaOfApplication)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.areaOfApplication)!} name={ctx.value.name} />*/}
         </div>
         <div className="col-sm-3">
           <ValueLine ctx={ctx.subCtx(r => r.numberOfUsers)} onChange={val => {
@@ -45,7 +45,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
             });
             forceUpdate();
           }} />
-          <TextBlockLine ctx={ctx.subCtx(s => s.confidentiality)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.confidentiality)!} name={ctx.value.name} />
+        {/*  <TextBlockLine ctx={ctx.subCtx(s => s.confidentiality)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.confidentiality)!} name={ctx.value.name} />*/}
         </div>
         <div className="col-sm-3">
           <ValueLine ctx={ctx.subCtx(r => r.duration)} />
