@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Translations>
+  <Type Name="StatementOfWorkEntity" Description="Leistungsbeschreibung">
+    <Member Name="AreaOfApplication" Description="Anwendungsbereich" />
+    <Member Name="Confidentiality" Description="Vertraulichkeit" />
+    <Member Name="ContractValue" Description="Auftragswert" />
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Duration" Description="Dauer" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
+    <Member Name="PerDayPrice" Description="Preis pro Tag" />
+    <Member Name="Services" Description="Dienste" />
+    <Member Name="TargetGroup" Description="Zielgruppe" />
+    <Member Name="WordTemplate" Description="Word-Vorlage" />
+  </Type>
+  <Type Name="StatementOfWorkMessage">
+    <Member Name="AnnualValue" Description="Jährlicher Wert" />
+    <Member Name="BasicValue" Description="Grundwert" />
+    <Member Name="CloneAndEdit" Description="Klonen und bearbeiten" />
+    <Member Name="CloneOf0" Description="Klon von {0}" />
+    <Member Name="ContractValue" Description="Auftragswert" />
+    <Member Name="MonthlyRate" Description="Monatliche Rate" />
+    <Member Name="NewStatementOfWorkName" Description="Neuer Name der Leistungsbeschreibung" />
+    <Member Name="PerDayPriceIsNotConfigured" Description="Der Preis pro Tag ist nicht konfiguriert" />
+    <Member Name="StaffAnnualValue" Description="Jährlicher Wert der Mitarbeiter" />
+    <Member Name="StaffBasicValue" Description="Grundwert des Personals" />
+    <Member Name="StaffContractValue" Description="Wert des Personalvertrags" />
+    <Member Name="StaffMonthlyRate" Description="Monatliche Rate für Mitarbeiter" />
+    <Member Name="ThisServiceTemplateIsUsed" Description="Diese Servicevorlage wird verwendet" />
+    <Member Name="ThisTemplateIsUsed" Description="Diese Vorlage wird verwendet" />
+    <Member Name="ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in der Leistungsbeschreibung verwendet, wenn Sie ihn ändern, wird er überall geändert" />
+  </Type>
+  <Type Name="StatementOfWorkModel" Description="Leistungsbeschreibung">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
+    <Member Name="RequiredServices" Description="Erforderliche Dienstleistungen" />
+  </Type>
+  <Type Name="StatementOfWorkOperation">
+    <Member Name="Clone" Description="Klonen" />
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="StatementOfWorkServiceEntity" Description="Service der Leistungsbeschreibung" PluralDescription="Leistungsbeschreibung" Gender="m">
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="Boundary" Description="Grenze" />
+    <Member Name="Contribute" Description="Beitragen" />
+    <Member Name="Dependencies" Description="Abhängigkeiten" />
+    <Member Name="InitialSituation" Description="Ausgangslage" />
+    <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Parent" Description="Übergeordnete" />
+    <Member Name="RequiredStaff" Description="Benötigtes Personal" />
+    <Member Name="ScopeOfService" Description="Leistungsumfang" />
+    <Member Name="ServiceTemplate" Description="Service-Vorlage" />
+    <Member Name="TicketPrice" Description="Ticketpreis" />
+  </Type>
+  <Type Name="StatementOfWorkServiceOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="StatementOfWorkServiceTemplateEntity" Description="Vorlage für die Leistungsbeschreibung">
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="Boundary" Description="Grenze" />
+    <Member Name="Contribute" Description="Beitragen" />
+    <Member Name="Dependencies" Description="Abhängigkeiten" />
+    <Member Name="InitialSituation" Description="Ausgangslage" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="ScopeOfService" Description="Leistungsumfang" />
+    <Member Name="TicketPrice" Description="Ticketpreis" />
+  </Type>
+  <Type Name="StatementOfWorkServiceTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="TextBlockEntity" Description="Textblock" PluralDescription="Textbausteine" Gender="m">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Parent" Description="Übergeordnete" />
+    <Member Name="Property" Description="Eigenschaft" />
+    <Member Name="Text" Description="Text" />
+  </Type>
+</Translations>
