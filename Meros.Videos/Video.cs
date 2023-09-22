@@ -40,6 +40,17 @@ public class VideoEntity : Entity, ITextWithImagesEntity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Content) && !Content.HasText() && Video == null)
+            return VideoMessage.ContentShouldHaveValueWhenVideoIsNull.NiceToString();
+
+        if (pi.Name == nameof(Video) && Video == null && !Content.HasText())
+            return VideoMessage.VideoShouldHaveValueWhenContentIsNull.NiceToString();
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 [AutoInit]
@@ -127,5 +138,6 @@ public enum VideoMessage
     TrainingVideos,
     [Description("We have prepared a few videos highlighting the most important features of Agile 360. Check them out!")]
     WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut,
-
+    ContentShouldHaveValueWhenVideoIsNull,
+    VideoShouldHaveValueWhenContentIsNull,
 }

@@ -16,6 +16,7 @@ import "./Videos.css"
 import { classes } from "@framework/Globals";
 import { useEffect } from "react";
 import { CustomHtmlViewer } from "./CustomHtmlEditor";
+import { Expander } from "@framework/AppContext";
 
 /*{videos.then(v => v ? v.map(vi => vi.name) : null)}*/
 export default function VideoPage() {
@@ -26,7 +27,12 @@ export default function VideoPage() {
 
   var mainVideo = videos && videos.singleOrNull(a => a.id?.toString() == params.videoId);
 
-  AppContext.useExpand();
+  React.useEffect(() => {
+    if (mainVideo == null || mainVideo.video == null)
+      return;
+    const wasExpanded = Expander.setExpanded(true);
+    return () => { Expander.setExpanded(wasExpanded); }
+  }, [mainVideo]);
 
   return (
     <div>

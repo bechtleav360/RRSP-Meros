@@ -1064,7 +1064,7 @@ function ResourcePlanner(p: {
     var rawOutlookAbsenceTime = round2(dayPlans.sum(dp => (dp.outlookAbsenceTime ?? 0)));
     var rawOtherAbsenceTime = round2(dayPlans.sum(dp => (dp.otherAbsenceTime ?? 0)));
 
-    return plan.isHolidayFromCalendar || plan.outlookAbsenceTime > 0 || plan.otherAbsenceTime > 0 ? '#ffb6c138' : undefined;
+    return plan.isHolidayFromCalendar || plan.outlookAbsenceTime > 0 || plan.otherAbsenceTime > 0 ? '#ffb6c180' : undefined;
   }
 
 
@@ -1382,7 +1382,7 @@ function ResourcePlanner(p: {
                   </td>
 
                   {/* user default weekly plan */}
-                  <td className={"align-top"} style={{ padding: '2px' }} >
+                  <td className={"align-middle"} style={{ padding: '2px' }} >
                     <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
                       format={format}
                       value={toValueType(userDefualtPlan?.time ?? 0, 1, 5)}
@@ -1407,7 +1407,7 @@ function ResourcePlanner(p: {
                     return (
                       <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlans) }} >
                         <div className={classes("d-flex align-middle", canSeeOrders ? "justify-content-between" : "justify-content-end")} >
-                          {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && <span className="px-1 me-2"
+                          {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && <span className="px-1 me-2"
                             style={{
                               minWidth: 100,
                               whiteSpace: "nowrap",

@@ -56,6 +56,8 @@ export module VideoFileType {
 export module VideoMessage {
   export const TrainingVideos = new MessageKey("VideoMessage", "TrainingVideos");
   export const WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut = new MessageKey("VideoMessage", "WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut");
+  export const ContentShouldHaveValueWhenVideoIsNull = new MessageKey("VideoMessage", "ContentShouldHaveValueWhenVideoIsNull");
+  export const VideoShouldHaveValueWhenContentIsNull = new MessageKey("VideoMessage", "VideoShouldHaveValueWhenContentIsNull");
 }
 
 export module VideoOperation {

@@ -103,7 +103,7 @@ public static class OrderLogic
     [AutoExpressionField]
     public static decimal? CalculatedMaxCost(this OrderEntity o) =>
         As.Expression(() => o.OrderPositions().Any(op => op.TotalMaxTime == null) ? null : 
-            o.OrderPositions().Where(op => op.State == OrderPositionState.Active).Sum(op => op.TotalMaxTime * op.PricePerHour));
+            o.OrderPositions().Sum(op => op.TotalMaxTime * op.PricePerHour));
 
     [AutoExpressionField]
     public static decimal? PricePerDay(this OrderPositionEntity op) => 
