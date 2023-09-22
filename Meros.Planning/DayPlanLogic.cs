@@ -268,7 +268,12 @@ public static class DayPlanLogic
                       o.OutlookAbsenceTime = n.OutlookAbsenceTime;
                       if (o.IsGraphModified)
                       {
-                          if (oldValue == 0 && o.OutlookAbsenceTime > 0)
+                          if (o.IsHolidayFromCalendar)
+                          {
+                              o.OutlookAbsenceTime = 0;
+                              o.OtherAbsenceTime = 0;
+                          }
+                          else if (oldValue == 0 && o.OutlookAbsenceTime > 0)
                               changes.Add((n.Date, VacationChange.Inserted));
                           else if (oldValue > 0 && o.OutlookAbsenceTime == 0)
                               changes.Add((n.Date, VacationChange.Deleted));

@@ -11,15 +11,16 @@ import { ajaxGet, ajaxPost } from "@framework/Services";
 import { PropertyRoute } from "@framework/Lines";
 import ValueLineModal from "@framework/ValueLineModal";
 import { PropertyRouteEntity } from "@framework/Signum.Basics";
-import { StatementOfWorkModel, StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkOperation, TextBlockEntity, StatementOfWorkServiceTemplateEntity } from "./Meros.StatementOfWork";
+import { StatementOfWorkModel, StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkOperation, TextBlockEntity, StatementOfWorkServiceTemplateEntity, StatementOfWorkServiceEntity } from "./Meros.StatementOfWork";
 import { QueryString } from "@framework/QueryString";
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { EntityOperationSettings } from "@framework/Operations";
 
 export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(StatementOfWorkEntity, b => import('./Templates/StatementOfWork'), { modalSize: 'xl' }));
-  Navigator.addSettings(new EntitySettings(TextBlockEntity, b => import('./Templates/TextBlock'), { modalSize: 'xl' }));
+  Navigator.addSettings(new EntitySettings(StatementOfWorkServiceEntity, b => import('./Templates/StatementOfWorkService')));
   Navigator.addSettings(new EntitySettings(StatementOfWorkServiceTemplateEntity, b => import('./Templates/StatementOfWorkServiceTemplate')));
+  Navigator.addSettings(new EntitySettings(TextBlockEntity, b => import('./Templates/TextBlock'), { modalSize: 'xl' }));
   Navigator.addSettings(new EntitySettings(StatementOfWorkModel, b => import('./Templates/SOWModel')));
 
   Constructor.registerConstructor(StatementOfWorkEntity, async props => {

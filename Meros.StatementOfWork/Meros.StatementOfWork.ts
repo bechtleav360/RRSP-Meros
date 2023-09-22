@@ -44,6 +44,10 @@ export module StatementOfWorkMessage {
   export const PerDayPriceIsNotConfigured = new MessageKey("StatementOfWorkMessage", "PerDayPriceIsNotConfigured");
   export const StartingFee = new MessageKey("StatementOfWorkMessage", "StartingFee");
   export const ContractStartingFee = new MessageKey("StatementOfWorkMessage", "ContractStartingFee");
+  export const OriginPrice = new MessageKey("StatementOfWorkMessage", "OriginPrice");
+  export const CustomerMonthlyRate = new MessageKey("StatementOfWorkMessage", "CustomerMonthlyRate");
+  export const Calculations = new MessageKey("StatementOfWorkMessage", "Calculations");
+  export const Texts = new MessageKey("StatementOfWorkMessage", "Texts");
 }
 
 export const StatementOfWorkModel = new Type<StatementOfWorkModel>("StatementOfWorkModel");

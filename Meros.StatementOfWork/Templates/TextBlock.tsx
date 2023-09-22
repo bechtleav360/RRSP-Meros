@@ -13,7 +13,7 @@ import { SearchValueLine } from '@framework/Search';
 export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 2 });
 
-  var filterOption = StatementOfWorkEntity.isLite(ctx.value.parent) ?
+  var filterOption = StatementOfWorkEntity.isLite(ctx.value.parent) ? 
     { token: "Entity." + ctx.value.property.path, value: ctx.value } : { token: "Entity.Services.Any." + ctx.value.property.path, value: ctx.value };
 
   var sowCount = useAPI(signal => ctx.value.isNew ? Promise.resolve(null) : Finder.getResultTable({
@@ -22,10 +22,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
     groupResults: true,
     columnOptionsMode: 'ReplaceAll',
     columnOptions: [{ token: "Count" }]
-  }), [ctx.value], { avoidReset: true })?.rows.first().columns[0] as number;
-
-  if (sowCount === undefined)
-    return null;
+  }), [])?.rows.first().columns[0] as number;
 
   return (
     <div>
@@ -36,7 +33,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
 
           <div className="row">
             <div className="col-sm-6">
-              <SearchValueLine ctx={ctx.subCtx({ labelColumns: 6 })} findOptions={{ queryName: StatementOfWorkEntity, filterOptions: [filterOption] }} initialValue={sowCount} />
+              {!ctx.value.isNew && <SearchValueLine ctx={ctx.subCtx({ labelColumns: 6 })} findOptions={{ queryName: StatementOfWorkEntity, filterOptions: [filterOption] }} initialValue={sowCount} />}
             </div>
           </div>
         </div>

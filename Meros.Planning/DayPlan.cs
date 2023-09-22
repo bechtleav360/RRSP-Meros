@@ -33,6 +33,12 @@ public class DayPlanEntity : Entity
         if(IsHolidayFromCalendar || (OutlookAbsenceTime + OtherAbsenceTime) >= AvailableTime)
             ProjectPlans.Clear();
 
+        if(IsHolidayFromCalendar)
+        {
+            OutlookAbsenceTime = 0;
+            OtherAbsenceTime = 0;
+        }
+
         RemainingTime = AvailableTime
                 - (IsHolidayFromCalendar ? AvailableTime : 0)
                 - OutlookAbsenceTime

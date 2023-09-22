@@ -642,7 +642,7 @@ function ResourcePlanner(p: {
       range.days.forEach(d => {
         var dp = p.dayPlans[d]?.[key];
         if (dp) {
-          var holidayAndAbsenceTime = dp.isHolidayFromCalendar ? dp.remainingTime : 0 + (dp.outlookAbsenceTime ?? 0);
+          var holidayAndAbsenceTime = dp.isHolidayFromCalendar ? dp.remainingTime : (dp.outlookAbsenceTime ?? 0);
           if (dp.availableTime > 0) {
             dp.otherAbsenceTime = newDaily <= holidayAndAbsenceTime ? 0 : (newDaily - (holidayAndAbsenceTime ?? 0));
             recalculateRemaining(dp);
@@ -1361,7 +1361,7 @@ function ResourcePlanner(p: {
                         }
                       }}
                     />
-                    {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && < div className="px-1 mt-1"
+                    {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && <div className="px-1 mt-1"
                       style={{
                         textAlign: 'end',
                           whiteSpace: "nowrap",
@@ -1406,8 +1406,13 @@ function ResourcePlanner(p: {
                         is(a.element.label, projectLabel.label)).sum(p => p.element.time);
                     return (
                       <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlans) }} >
-                        <div className={classes("d-flex align-middle", canSeeOrders ? "justify-content-between" : "justify-content-end")} >
-                          {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && <span className="px-1 me-2"
+                          <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                            format={format}
+                            value={toValueType(rawPlannedTime, 1, range.workingDays)}
+                            onChange={val => handleChangeProjectTime(range, projectLabel.project, val ?? 0, projectLabel.label, u)}
+                            htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawPlannedTime / range.availableTime : 0).toString() } }}
+                          />
+                          {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && <div className="px-1 mt-1"
                             style={{
                               minWidth: 100,
                               whiteSpace: "nowrap",
@@ -1415,15 +1420,7 @@ function ResourcePlanner(p: {
                               border: "1px solid lightgray"
                             }}>
                             <strong>{moneyFormat.format(rawPlannedTime / 8 * projectLabel.averageDailyRate)} €</strong>
-                          </span>}
-                          <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
-                            format={format}
-                            value={toValueType(rawPlannedTime, 1, range.workingDays)}
-                            onChange={val => handleChangeProjectTime(range, projectLabel.project, val ?? 0, projectLabel.label, u)}
-                            htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawPlannedTime / range.availableTime : 0).toString() } }}
-                          />
-                        </div>
-
+                          </div>}
                         {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, user: u, isAbsence: false })}
                       </td>)
                   })}

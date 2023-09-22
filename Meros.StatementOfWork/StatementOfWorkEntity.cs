@@ -238,4 +238,8 @@ public enum StatementOfWorkMessage
     PerDayPriceIsNotConfigured,
     StartingFee,
     ContractStartingFee,
+    OriginPrice,
+    CustomerMonthlyRate,
+    Calculations,
+    Texts
 }
