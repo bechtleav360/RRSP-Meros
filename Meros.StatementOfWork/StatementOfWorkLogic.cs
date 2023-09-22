@@ -35,6 +35,9 @@ public static class StatementOfWorkLogic
     [AutoExpressionField]
     public static decimal StaffContractValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.StaffAnnualValue() * e.Parent.Entity.Duration);
 
+    [AutoExpressionField]
+    public static decimal StartingFee(this StatementOfWorkServiceEntity e) => As.Expression(() => e.BasicValue() * 2);
+
     public static void Start(SchemaBuilder sb, Func<decimal?> getPerDayPriceConfig)
     {        
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -81,6 +84,8 @@ public static class StatementOfWorkLogic
             QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffMonthlyRate(), StatementOfWorkMessage.StaffMonthlyRate);
             QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffAnnualValue(), StatementOfWorkMessage.StaffAnnualValue);
             QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffContractValue(), StatementOfWorkMessage.StaffContractValue);
+            
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee);
 
             sb.Include<StatementOfWorkServiceTemplateEntity>()
                       .WithQuery(() => e => new

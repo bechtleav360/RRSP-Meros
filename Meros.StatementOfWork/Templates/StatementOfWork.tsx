@@ -51,68 +51,94 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
           <ValueLine ctx={ctx.subCtx(r => r.duration)} />
           <EntityLine ctx={ctx.subCtx(r => r.wordTemplate)} />
         </div>
-        <EntityTable ctx={ctx.subCtx(s => s.services)} find={false} create
-          onCreate={pr => Promise.resolve(StatementOfWorkServiceEntity.New({ numberOfUsers: ctx.value.numberOfUsers }))}
-          columns={EntityTable.typedColumns<StatementOfWorkServiceEntity>([
-            {
-              property: s => s.serviceTemplate,
-              template: ectx => <EntityLine ctx={ectx.subCtx(s => s.serviceTemplate)}
-                findOptions={{
-                  queryName: StatementOfWorkServiceTemplateEntity,
-                  filterOptions: [{ token: StatementOfWorkServiceTemplateEntity.token(s => s.entity), operation: 'IsNotIn', value: ctx.value.services.map(s => s.element.serviceTemplate).notNull() }]
-                }}
-                onChange={async val => {
-                  var st = ectx.value.serviceTemplate;
-                  if (st) {
-                    var service = await Navigator.API.fetch(st);
-                    ectx.value.ticketPrice = service.ticketPrice;
-                    forceUpdate();
-                  }
-                }}
-              />,
-              headerHtmlAttributes: { style: { width: "20%" } },
-            },
-            {
-              property: s => s.ticketPrice,
-              template: ectx => <ValueLine ctx={ectx.subCtx(s => s.ticketPrice)} />,
-              headerHtmlAttributes: { style: { width: "10%" } },
-            },
-            {
-              property: s => s.numberOfUsers,
-              template: ectx => <ValueLine ctx={ectx.subCtx(s => s.numberOfUsers)} />,
-              headerHtmlAttributes: { style: { width: "10%" } },
-            },
-            {
-              property: s => s.requiredStaff,
-              template: ectx => <ValueLine ctx={ectx.subCtx(s => s.requiredStaff)} />,
-              headerHtmlAttributes: { style: { width: "10%" } },
-            },
-            {
-              header: <span>{StatementOfWorkMessage.BasicValue.niceToString()} €</span>,
-              template: (ectx, row) => renderNumber(ectx.value.ticketPrice * ectx.value.numberOfUsers),
-              headerHtmlAttributes: { style: { width: "10%" } },
-              footer: renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers), { style: { fontWeight: 'bold' } }),
-            },
-            {
-              header: <span>{StatementOfWorkMessage.MonthlyRate.niceToString()} €</span>,
-              template: (ectx, row) => renderNumber(ectx.value.ticketPrice * ectx.value.numberOfUsers * 1.2),
-              headerHtmlAttributes: { style: { width: "10%" } },
-              footer: renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 1.2), { style: { fontWeight: 'bold' } }),
-            },
-            {
-              header: <span>{StatementOfWorkMessage.AnnualValue.niceToString()} €</span>,
-              template: (ectx, row) => renderNumber(ectx.value.ticketPrice * ectx.value.numberOfUsers * 1.2 * 12),
-              headerHtmlAttributes: { style: { width: "10%" } },
-              footer: renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 1.2 * 12), { style: { fontWeight: 'bold' } }),
-            },
-            {
-              header: <span>{StatementOfWorkMessage.ContractValue.niceToString()} €</span>,
-              template: (ectx, row) => renderNumber(ectx.value.ticketPrice * ectx.value.numberOfUsers * 1.2 * 12 * ctx.value.duration),
-              headerHtmlAttributes: { style: { width: "10%" } },
-              footer: renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 1.2 * 12 * ctx.value.duration), { style: { fontWeight: 'bold' } }),
-            },
-          ])} />
       </div>
+      <EntityTable ctx={ctx.subCtx(s => s.services)} find={false} create
+        onCreate={pr => Promise.resolve(StatementOfWorkServiceEntity.New({ numberOfUsers: ctx.value.numberOfUsers }))}
+        columns={EntityTable.typedColumns<StatementOfWorkServiceEntity>([
+          {
+            property: s => s.serviceTemplate,
+            template: ectx => <EntityLine ctx={ectx.subCtx(s => s.serviceTemplate)}
+              findOptions={{
+                queryName: StatementOfWorkServiceTemplateEntity,
+                filterOptions: [{ token: StatementOfWorkServiceTemplateEntity.token(s => s.entity), operation: 'IsNotIn', value: ctx.value.services.map(s => s.element.serviceTemplate).notNull() }]
+              }}
+              onChange={async val => {
+                var st = ectx.value.serviceTemplate;
+                if (st) {
+                  var service = await Navigator.API.fetch(st);
+                  ectx.value.ticketPrice = service.ticketPrice;
+                  forceUpdate();
+                }
+              }}
+            />,
+            headerHtmlAttributes: { style: { width: "12%" } },
+          },
+          {
+            property: s => s.ticketPrice,
+            template: ectx => <ValueLine ctx={ectx.subCtx(s => s.ticketPrice)} onChange={forceUpdate} />,
+            headerHtmlAttributes: { style: { width: "8%" } },
+          },
+          {
+            property: s => s.numberOfUsers,
+            template: ectx => <ValueLine ctx={ectx.subCtx(s => s.numberOfUsers)} onChange={forceUpdate} />,
+            headerHtmlAttributes: { style: { width: "8%" } },
+          },
+          {
+            header: <span>{StatementOfWorkMessage.BasicValue.niceToString()} €</span>,
+            template: (ectx, row) => renderNumber(ectx.value.ticketPrice * ectx.value.numberOfUsers),
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers), { style: { fontWeight: 'bold' } }),
+          },
+          {
+            header: <span>{StatementOfWorkMessage.MonthlyRate.niceToString()} €</span>,
+            template: (ectx, row) => renderNumber(ectx.value.ticketPrice * ectx.value.numberOfUsers * 1.2),
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 1.2), { style: { fontWeight: 'bold' } }),
+          },
+          {
+            header: <span>{StatementOfWorkMessage.AnnualValue.niceToString()} €</span>,
+            template: (ectx, row) => renderNumber(ectx.value.ticketPrice * ectx.value.numberOfUsers * 1.2 * 12),
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 1.2 * 12), { style: { fontWeight: 'bold' } }),
+          },
+          {
+            header: <span>{StatementOfWorkMessage.ContractValue.niceToString()} €</span>,
+            template: (ectx, row) => renderNumber(ectx.value.ticketPrice * ectx.value.numberOfUsers * 1.2 * 12 * ctx.value.duration),
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 1.2 * 12 * ctx.value.duration), { style: { fontWeight: 'bold' } }),
+          },
+          {
+            property: s => s.requiredStaff,
+            template: ectx => <ValueLine ctx={ectx.subCtx(s => s.requiredStaff)} onChange={forceUpdate} />,
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff), { style: { fontWeight: 'bold' } }),
+          },
+          {
+            header: <span>{StatementOfWorkMessage.StaffBasicValue.niceToString()} €</span>,
+            template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice),
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice), { style: { fontWeight: 'bold' } }),
+          },
+          {
+            header: <span>{StatementOfWorkMessage.StaffMonthlyRate.niceToString()} €</span>,
+            template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice * 21),
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice * 21), { style: { fontWeight: 'bold' } }),
+          },
+          {
+            header: <span>{StatementOfWorkMessage.StaffAnnualValue.niceToString()} €</span>,
+            template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice * 21 * 12),
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice * 21 * 12), { style: { fontWeight: 'bold' } }),
+          },
+          {
+            header: <span>{StatementOfWorkMessage.StaffContractValue.niceToString()} €</span>,
+            template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice * 21 * 12 * ctx.value.duration),
+            headerHtmlAttributes: { style: { width: "8%" } },
+            footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice * 21 * 12 * ctx.value.duration), { style: { fontWeight: 'bold' } }),
+          },
+        ])} />
+      <div className="d-flex" style={{ float: 'right' }}><strong>{StatementOfWorkMessage.ContractStartingFee.niceToString()}</strong>&nbsp; {renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 2), { style: { fontWeight: 'bold' } })}</div>
 
     </div>
   );

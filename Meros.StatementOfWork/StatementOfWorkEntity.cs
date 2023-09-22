@@ -235,5 +235,7 @@ public enum StatementOfWorkMessage
     StaffAnnualValue,
     StaffMonthlyRate,
     StaffBasicValue,
-    PerDayPriceIsNotConfigured
+    PerDayPriceIsNotConfigured,
+    StartingFee,
+    ContractStartingFee,
 }
