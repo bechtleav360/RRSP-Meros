@@ -12,11 +12,11 @@ import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, DayPlanEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
+import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PlanningGroupEntity } from '../Meros.Project/Meros.Project'
+import { PlanningGroupEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
 
 export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
@@ -49,6 +49,18 @@ export function start(options: { routes: RouteObject[] }) {
     });
     return acc;
   }
+
+  Finder.addSettings({
+    queryName: AbsenceTimeEntity,
+    defaultFilters: [
+      {
+        pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 0 },
+        token: AbsenceTimeEntity.token(a => a.state),
+        operation: 'DistinctTo',
+        value: AbsenceTimeState.value("Deleted"),
+      }
+    ]
+  });
 
   Operations.addSettings(new EntityOperationSettings(AbsenceTimeOperation.Delete, {
     color: "danger",
