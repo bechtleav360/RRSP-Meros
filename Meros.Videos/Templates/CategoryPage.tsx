@@ -14,14 +14,13 @@ export default function CategoryPage() {
 
   return (
     <div className="container">
-      <h2>{category?.name}</h2>
-      <p style={{
-        whiteSpace: "pre-wrap",
-        background: "#f8f8f8",
-        padding: "10px"
-      }}>
-        {category?.description}
-      </p>
+      <div className="p-5 my-4 bg-light rounded-3">
+        <h1 className="display-5">{category?.name}</h1>
+        <br />
+        <p className="col-md-10 fs-4 lead">
+          {category?.description}
+        </p>
+      </div>
       {videos &&
         <div className="mt-3">
           <div style={{ display: "flex", flexFlow: "wrap" }}>
