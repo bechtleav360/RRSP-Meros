@@ -72,15 +72,21 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
                   }}
                   onChange={async val => {
                     var st = ectx.value.serviceTemplate;
-                    if (st) {
+                    if (val.oldValue == null) {
                       var service = await Navigator.API.fetch(st);
                       ectx.value.ticketPrice = service.ticketPrice;
-                      ectx.value.initialSituation = service.initialSituation;
-                      ectx.value.scopeOfService = service.scopeOfService;
-                      ectx.value.boundary = service.boundary;
-                      ectx.value.contribute = service.contribute;
-                      ectx.value.dependencies = service.dependencies;
-                      ectx.value.assumptions = service.assumptions;
+                      if (ectx.value.initialSituation == null)
+                        ectx.value.initialSituation = service.initialSituation;
+                      if (ectx.value.scopeOfService == null)
+                        ectx.value.scopeOfService = service.scopeOfService;
+                      if (ectx.value.boundary == null)
+                        ectx.value.boundary = service.boundary;
+                      if (ectx.value.contribute == null)
+                        ectx.value.contribute = service.contribute;
+                      if (ectx.value.dependencies == null)
+                        ectx.value.dependencies = service.dependencies;
+                      if (ectx.value.assumptions == null)
+                        ectx.value.assumptions = service.assumptions;
                       reload();
                       forceUpdate();
                     }
