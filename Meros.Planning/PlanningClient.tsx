@@ -16,7 +16,8 @@ import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, Absence
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PlanningGroupEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
+import { PlanningGroupEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
+import { getQueryKey } from '@framework/Reflection'
 
 export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
@@ -90,10 +91,19 @@ export function start(options: { routes: RouteObject[] }) {
 
 
   Finder.formatRules.push({
-    name: "AbsenceTimeEntity",
-    isApplicable: qt => qt.type.name == AbsenceTimeEntity.typeName,
+    name: "PresentStatus",
+
+    isApplicable: (qt, scl) => {
+      if (qt == null)
+        return false;
+
+      if (scl == null || scl.props.queryDescription.queryKey != getQueryKey(ProjectMemberEntity))
+        return false;
+
+      return qt.key == "Present";
+    },
     formatter: qt => {
-      return new Finder.CellFormatter((cell) => <span><FontAwesomeIcon icon={cell ? "user-xmark" : "check"} title={getToString(cell)} /></span>, false, "centered-cell");
+      return new Finder.CellFormatter((cell) => <span><FontAwesomeIcon icon={cell ? "user-xmark" : "check"} title={cell} /></span>, false, "centered-cell");
     }
   });
 }

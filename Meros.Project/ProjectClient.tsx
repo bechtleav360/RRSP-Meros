@@ -132,7 +132,7 @@ export function start() {
     defaultFilters: [
       {
         groupOperation: "Or",
-        pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
+        pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
         filters: [
           { token: "Entity.Id", operation: "EqualTo" },
           { token: "Entity.ToString", operation: "Contains" },
@@ -140,7 +140,7 @@ export function start() {
         ]
       },
       {
-        pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
+        pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
         token: ProjectEntity.token(a => a.state),
         value: ProjectState.value("Active"),
       }

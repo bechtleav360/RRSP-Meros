@@ -37,9 +37,9 @@ public static class AbsenceTimeLogic
     }
 
     [AutoExpressionField]
-    public static AbsenceTimeEntity? AbsenceTime(this ProjectMemberEntity e) =>
-        As.Expression(() => Database.Query<AbsenceTimeEntity>().Where(a => a.User.Is(e.User) && a.State != AbsenceTimeState.Deleted &&
-            a.StartDate <= Clock.Now.ToDateOnly() && a.EndDate >= Clock.Now.ToDateOnly()).FirstOrDefault());
+    public static string? AbsenceTime(this ProjectMemberEntity e) =>
+        As.Expression(() => Database.Query<AbsenceTimeEntity>().DisableQueryFilter().Where(a => a.User.Is(e.User) && a.State != AbsenceTimeState.Deleted &&
+            a.StartDate <= Clock.Now.ToDateOnly() && a.EndDate >= Clock.Now.ToDateOnly()).Select(a => a == null ? null : a.ToString()).FirstOrDefault());
 
     [AutoExpressionField]
     public static string AbsenceDuration(this AbsenceTimeEntity e) =>
@@ -59,7 +59,6 @@ public static class AbsenceTimeLogic
             getAbsenceEmailAddress = getAbsenceEmailAddressConfig;
 
             sb.Include<AbsenceTimeEntity>()
-                .WithExpressionFrom((ProjectMemberEntity m) => m.AbsenceTime())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -73,10 +72,11 @@ public static class AbsenceTimeLogic
             AbsenceTimeGraph.Register();
 
             QueryLogic.Expressions.Register((AbsenceTimeEntity e) => e.AbsenceDuration());
+            QueryLogic.Expressions.Register((ProjectMemberEntity e) => e.AbsenceTime());
 
-            AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeCreated, AbsenceTimeAlertMessage.UnplannedAbsenceTimeCreated);
+            AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeCreated, AbsenceTimeAlertMessage._0IsAbsenceFrom1To2);
 
-            AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeDeleted, AbsenceTimeAlertMessage.UnplannedAbsenceTimeDeleted);
+            AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeDeleted, AbsenceTimeAlertMessage._0DeletedTheAbsenceFrom1To2);
 
             EmailModelLogic.RegisterEmailModel<AbsenceEmailModel>(() => new EmailTemplateEntity
             {
@@ -163,7 +163,10 @@ public static class AbsenceTimeLogic
 
                     SyncPlans(e);
 
-                    e.User.Retrieve().Projects().ToList().ForEach(project => e.CreateAlert(AbsenceTimeAlert.AbsenceTimeCreated,
+                    var user = e.User.Retrieve();
+                    user.Projects().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeCreated,
+                        textArguments: new[] { e.User.ToString(), e.StartDate.ToString("D"), e.EndDate.ToString("D")},
+                        
                         recipient: project.ProjectManager, groupTarget: project.ToLite()));
                 },
             }.Register();
@@ -245,7 +248,9 @@ public static class AbsenceTimeLogic
                         dp.Execute(DayPlanOperation.Save);
                     });
 
-                    e.User.Retrieve().Projects().ToList().ForEach(project => e.CreateAlert(AbsenceTimeAlert.AbsenceTimeDeleted,
+                    var user = e.User.Retrieve();
+                    user.Projects().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeDeleted,
+                        textArguments: new[] { e.User.ToString(), e.StartDate.ToString("D"), e.EndDate.ToString("D") },
                         recipient: project.ProjectManager, groupTarget: project.ToLite()));
                 },
             }.Register();

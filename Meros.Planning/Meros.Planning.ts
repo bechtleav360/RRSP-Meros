@@ -19,8 +19,8 @@ export module AbsenceTimeAlert {
 }
 
 export module AbsenceTimeAlertMessage {
-  export const UnplannedAbsenceTimeCreated = new MessageKey("AbsenceTimeAlertMessage", "UnplannedAbsenceTimeCreated");
-  export const UnplannedAbsenceTimeDeleted = new MessageKey("AbsenceTimeAlertMessage", "UnplannedAbsenceTimeDeleted");
+  export const _0IsAbsenceFrom1To2 = new MessageKey("AbsenceTimeAlertMessage", "_0IsAbsenceFrom1To2");
+  export const _0DeletedTheAbsenceFrom1To2 = new MessageKey("AbsenceTimeAlertMessage", "_0DeletedTheAbsenceFrom1To2");
 }
 
 export const AbsenceTimeEmailModel = new Type<AbsenceTimeEmailModel>("AbsenceTimeEmailModel");

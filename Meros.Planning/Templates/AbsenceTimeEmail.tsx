@@ -12,6 +12,7 @@ import { currentUser } from '@extensions/Signum.Authorization/AuthClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getMixin, getToString } from '@framework/Signum.Entities';
 import { useInDB } from '@framework/Finder';
+import { DateTime } from 'luxon'
 
 
 export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailModel> }) {
@@ -61,7 +62,7 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
             <p><strong>Subject: </strong>{`Krankmeldung ${getToString(ctx.value.user)} PersNr. ${personnelNumber}`}</p>
             <br />
             <p>Guten Tag,</p>
-            <p>{`hiermit melde ich mich bis einschließlich ${ctx.value.endDate} krank.`}</p>
+            <p>{`hiermit melde ich mich bis einschließlich ${DateTime.fromISO(ctx.value.endDate).toFormat('dd.MM.y')} krank.`}</p>
             <p>{`Name: \t${getToString(ctx.value.user)}`}</p>
             <p>{`Personalnummer: \t${personnelNumber}`}</p>
             {ctx.value.additionalNote && <p>Bemerkung: {ctx.value.additionalNote}</p>}

@@ -110,11 +110,11 @@ public static class AbsenceTimeAlert
 
 public enum AbsenceTimeAlertMessage
 {
-    [Description("Unplanned absence time created [Target]")]
-    UnplannedAbsenceTimeCreated,
+    [Description("{0} is absence from {1} to {2}.")]
+    _0IsAbsenceFrom1To2,
 
-    [Description("Unplanned absence time deleted [Target]")]
-    UnplannedAbsenceTimeDeleted,
+    [Description("{0} deleted the absence from {1} to {2}.")]
+    _0DeletedTheAbsenceFrom1To2,
 }
 
 public class AbsenceTimeEmailModel : ModelEntity
