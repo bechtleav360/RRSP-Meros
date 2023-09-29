@@ -64,15 +64,18 @@ public static class ProjectServer
 
     private static void NotifySignalRClients(HashSet<Lite<ProjectEntity>> hashSet)
     {
-        foreach (var proj in hashSet)
+        if (ProjectHub != null)
         {
-            try
+            foreach (var proj in hashSet)
             {
-                ProjectHub.Clients.Group(proj.Id.ToString()).ProjectChanged();
-            }
-            catch (Exception ex)
-            {
-                ex.LogException();
+                try
+                {
+                    ProjectHub.Clients.Group(proj.Id.ToString()).ProjectChanged();
+                }
+                catch (Exception ex)
+                {
+                    ex.LogException();
+                }
             }
         }
     }
