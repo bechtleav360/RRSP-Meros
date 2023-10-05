@@ -1,5 +1,8 @@
 using Meros.Project;
+using Meros.Project.Orders;
+using Meros.WorkLogs;
 using Signum.Authorization;
+using Signum.Scheduler;
 
 namespace Meros.ISO;
 
@@ -47,7 +50,31 @@ public static class ISOReportLogic
                     }
                 });
             };
-            
+
+            SimpleTaskLogic.Register(ProjectIsoTask.SetIsoSetting, stc =>
+            {
+
+                Database.Query<ProjectEntity>().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => 
+                { 
+                    if(project.Mixin<ProjectIsoMixin>().ISO9001Settings == null)
+                    {
+                        project.Mixin<ProjectIsoMixin>().ISO9001Settings = new ISO9001SettingsEmbedded();
+                        project.Mixin<ProjectIsoMixin>().ISO9001Settings!.IsAgile = true;
+                    }
+                    
+                    project.Mixin<ProjectIsoMixin>().ISO9001Settings!.HasMoreThanTwoMembers = project.ProjectMembers()
+                        .Where(pm => !pm.Deleted && pm.User.Entity.WorkLogs().Any(wl => wl.Billable!.OrderPosition.Entity.Type == Project.Orders.OrderPositionType.Billable)).Count() > 2;
+                    
+                    project.Mixin<ProjectIsoMixin>().ISO9001Settings!.IsMoreThan40KService = project.OrdersPositions()
+                        .Where(op => op.Type == OrderPositionType.Billable).Sum(op => op.TotalPrice) > 40000;
+
+                    using (OperationLogic.AllowSave<ProjectEntity>())
+                        project.Save();
+                });
+                
+                return null;
+            });
+
             ISOReportGraph.Register();
         }
     }

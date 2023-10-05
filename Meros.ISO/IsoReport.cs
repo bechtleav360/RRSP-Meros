@@ -1,6 +1,7 @@
 
 using Meros.Project;
 using Signum.Authorization;
+using Signum.Scheduler;
 
 namespace Meros.ISO;
 
@@ -219,4 +220,10 @@ public enum ISO9001ProjectType
 
     [Description("No ISO 9001 project")]
     NoISO9001Project
+}
+
+[AutoInit]
+public static class ProjectIsoTask
+{
+    public static SimpleTaskSymbol SetIsoSetting;
 }

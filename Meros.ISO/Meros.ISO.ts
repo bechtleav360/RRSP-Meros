@@ -9,6 +9,7 @@ import * as Project from '../Meros.Project/Meros.Project'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 
 export const CommunicationLetterEntity = new Type<CommunicationLetterEntity>("CommunicationLetter");
@@ -245,5 +246,9 @@ export const ProjectIsoMixin = new Type<ProjectIsoMixin>("ProjectIsoMixin");
 export interface ProjectIsoMixin extends Entities.MixinEntity {
   Type: "ProjectIsoMixin";
   iSO9001Settings: ISO9001SettingsEmbedded | null;
+}
+
+export module ProjectIsoTask {
+  export const SetIsoSetting : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ProjectIsoTask.SetIsoSetting");
 }
 
