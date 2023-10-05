@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { EntityCombo, EntityLine, PropertyRoute, TypeContext, ValueLine, ValueLineProps } from '@framework/Lines'
-import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceTemplateEntity, TextBlockEntity } from '../Meros.StatementOfWork';
-import { Entity, Lite } from '@framework/Signum.Entities';
+import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceEntity, StatementOfWorkServiceTemplateEntity, TextBlockEntity } from '../Meros.StatementOfWork';
+import { Entity, Lite, is } from '@framework/Signum.Entities';
 import { API } from '../StatementOfWorkClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as Navigator from '@framework/Navigator'
@@ -13,10 +13,9 @@ import { SearchValueLine } from '@framework/Search';
 export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 2 });
 
-  var filterOption = StatementOfWorkEntity.isLite(ctx.value.parent) ? 
-    { token: "Entity." + ctx.value.property.path, value: ctx.value } : { token: "Entity.Services.Any." + ctx.value.property.path, value: ctx.value };
+  var filterOption = StatementOfWorkServiceEntity.isLite(p.ctx.value.origin) ? undefined : { token: "Entity.Services.Any." + ctx.value.property.path, value: ctx.value };
 
-  var sowCount = useAPI(signal => ctx.value.isNew ? Promise.resolve(null) : Finder.getResultTable({
+  var sowCount = useAPI(signal => ctx.value.isNew || filterOption == undefined ? Promise.resolve(null) : Finder.getResultTable({
     queryName: StatementOfWorkEntity,
     filterOptions: [filterOption],
     groupResults: true,
@@ -30,15 +29,14 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
       <div className="row mb-2">
         <div className="col-sm-6">
           <ValueLine ctx={ctx.subCtx(t => t.name)} readOnly />
-
           <div className="row">
             <div className="col-sm-6">
-              {!ctx.value.isNew && <SearchValueLine ctx={ctx.subCtx({ labelColumns: 6 })} findOptions={{ queryName: StatementOfWorkEntity, filterOptions: [filterOption] }} initialValue={sowCount} />}
+              {!ctx.value.isNew && filterOption && <SearchValueLine ctx={ctx.subCtx({ labelColumns: 6 })} findOptions={{ queryName: StatementOfWorkEntity, filterOptions: [filterOption] }} initialValue={sowCount} />}
             </div>
           </div>
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(t => t.parent)} readOnly />
+          <EntityLine ctx={ctx.subCtx(t => t.origin)} readOnly />
           <EntityLine ctx={ctx.subCtx(t => t.property)} readOnly />
         </div>
       </div>
@@ -51,35 +49,48 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
   );
 }
 
-export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, parent: Lite<Entity> | null, propertyRoute: PropertyRoute, name: string } & ValueLineProps) {
+export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, origin: Lite<StatementOfWorkServiceTemplateEntity | StatementOfWorkServiceEntity> | null, propertyRoute: PropertyRoute, name: string } & ValueLineProps) {
   const forceUpdate = useForceUpdate();
-
+  var btnDisabled = p.ctx?.value == null || is((p.ctx as TypeContext<TextBlockEntity>).value.origin, p.origin);
   return (
     <EntityCombo ctx={p.ctx} view readOnly={p.readOnly}
+      remove
       findOptions={{
         queryName: TextBlockEntity,
         filterOptions: [
           { token: TextBlockEntity.token(t => t.property.path), value: p.propertyRoute.member?.name },
-          { token: TextBlockEntity.token(t => t.property.rootType.cleanName), value: p.propertyRoute.parent?.rootType?.name },
-          { token: TextBlockEntity.token(t => t.parent), value: p.parent },
+          StatementOfWorkServiceTemplateEntity.isLite(p.origin) ? { token: TextBlockEntity.token(t => t.origin), value: p.origin } : { token: TextBlockEntity.token(t => t.origin), operation: 'DistinctTo', value: null},
         ]
+      }}
+      onChange={async e => {
+        if (e.newValue && !e.newValue.isNew) {
+          var textBlock = e.newValue as TextBlockEntity;
+          if (!textBlock)
+            return;
+          if (!is(textBlock.origin, p.origin) && StatementOfWorkServiceEntity.isLite(textBlock.origin)) {
+            p.ctx.value = TextBlockEntity.New({ origin: p.origin, property: textBlock.property, name: p.name, text: textBlock.text });
+            p.ctx.value.modified = true;
+          }
+          forceUpdate();
+        }
       }}
       create
       onCreate={() => {
         return API.getPropertyRoute(p.propertyRoute!).then(pr => {
           if (!pr)
             return;
-          return Promise.resolve(TextBlockEntity.New({ name: p.name, property: pr, parent: p.parent }));
+          return Promise.resolve(TextBlockEntity.New({ name: p.name, property: pr, origin: p.origin }));
         });
       }}
-      extraButtonsAfter={() => <button className="sf-line-button input-group-text" disabled={p.ctx.value == null}
+      extraButtonsAfter={ec => !StatementOfWorkServiceTemplateEntity.isLite(p.origin) && <button className="sf-line-button input-group-text" disabled={btnDisabled} style={{ opacity: btnDisabled ? 0.3 : undefined }}
         onClick={async e => {
           e.preventDefault();
 
-          var property = await API.getPropertyRoute(p.propertyRoute);
-          if (!property)
+          var entity = p.ctx.value;
+          if (!entity)
             return;
-          var textBlock = await Navigator.view(TextBlockEntity.New({ parent: p.parent, property: property, name: p.name }));
+
+          var textBlock = await Navigator.view(TextBlockEntity.New({ origin: p.origin, property: entity.property, name: p.name, text: entity.text }));
 
           if (!textBlock)
             return;
@@ -89,8 +100,9 @@ export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, par
         }}
         title={StatementOfWorkMessage.CloneAndEdit.niceToString()}>
         <span>
-          <FontAwesomeIcon icon={["far", "square"]} />
-          <FontAwesomeIcon icon={["fas", "pen-to-square"]} transform="left-9 up-4" />
+          {/*<FontAwesomeIcon icon={["far", "square"]} />*/}
+          {/*<FontAwesomeIcon icon={["fas", "pen-to-square"]} transform="left-9 up-4" enableBackground="white"/>*/}
+          <FontAwesomeIcon icon={["fas", "pen-to-square"]} />
         </span>
       </button>}
     />

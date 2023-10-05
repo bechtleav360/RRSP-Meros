@@ -8,7 +8,6 @@ import * as Navigator from '@framework/Navigator';
 import * as Finder from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
 import { NumericTextBox, isDecimal } from '@framework/Lines/ValueLine';
-import { inDB } from '@framework/Finder';
 import { Tabs, Tab } from 'react-bootstrap'
 
 export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEntity> }) {
@@ -62,6 +61,10 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
         <Tab eventKey="calculations" title={StatementOfWorkMessage.Calculations.niceToString()} >
           <EntityTable ctx={ctx.subCtx(s => s.services)} find={false} create avoidFieldSet
             onCreate={pr => Promise.resolve(StatementOfWorkServiceEntity.New({ numberOfUsers: ctx.value.numberOfUsers }))}
+            onRemove={pr => {
+              reload();
+              return Promise.resolve(true);
+            }}
             columns={EntityTable.typedColumns<StatementOfWorkServiceEntity>([
               {
                 property: s => s.serviceTemplate,
@@ -172,19 +175,8 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
           <br />
         </Tab>
         <Tab eventKey="texts" title={StatementOfWorkMessage.Texts.niceToString()}>
-          <div className="row">
-            <div className="col-sm-3">
-              <TextBlockLine ctx={ctx.subCtx(s => s.areaOfApplication)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.areaOfApplication)!} name={ctx.value.name} />
-            </div>
-            <div className="col-sm-3">
-              <TextBlockLine ctx={ctx.subCtx(s => s.targetGroup)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.targetGroup)!} name={ctx.value.name} />
-            </div>
-            <div className="col-sm-3">
-              <TextBlockLine ctx={ctx.subCtx(s => s.confidentiality)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkEntity.tryPropertyRoute(s => s.confidentiality)!} name={ctx.value.name} />
-            </div>
-          </div>
-
-          <EntityTable ctx={ctx.subCtx(s => s.services)} find={false} move={false} remove={false}
+          {ctx.value.services.some(s => s.rowId == null) && <div className="alert alert-warning">{StatementOfWorkMessage.ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList.niceToString()}</div>}
+          {!ctx.value.services.some(s => s.rowId == null) && <EntityTable ctx={ctx.subCtx(s => s.services)} find={false} move={false} remove={false}
             columns={EntityTable.typedColumns<StatementOfWorkServiceEntity>([
               {
                 property: s => s.serviceTemplate,
@@ -193,35 +185,35 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
               },
               {
                 property: s => s.initialSituation,
-                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.initialSituation)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.initialSituation)!} name={ctx.value.name} />,
+                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.initialSituation)} origin={toLite(ectx.value, ectx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.initialSituation)!} name={ctx.value.name} />,
                 headerHtmlAttributes: { style: { width: "14%" } },
               },
               {
                 property: s => s.scopeOfService,
-                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.scopeOfService)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.scopeOfService)!} name={ctx.value.name} />,
+                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.scopeOfService)} origin={toLite(ectx.value, ectx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.scopeOfService)!} name={ctx.value.name} />,
                 headerHtmlAttributes: { style: { width: "14%" } },
               },
               {
                 property: s => s.boundary,
-                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.boundary)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.boundary)!} name={ctx.value.name} />,
+                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.boundary)} origin={toLite(ectx.value, ectx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.boundary)!} name={ctx.value.name} />,
                 headerHtmlAttributes: { style: { width: "14%" } },
               },
               {
                 property: s => s.contribute,
-                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.contribute)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.contribute)!} name={ctx.value.name} />,
+                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.contribute)} origin={toLite(ectx.value, ectx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.contribute)!} name={ctx.value.name} />,
                 headerHtmlAttributes: { style: { width: "15%" } },
               },
               {
                 property: s => s.dependencies,
-                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.dependencies)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.dependencies)!} name={ctx.value.name} />,
+                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.dependencies)} origin={toLite(ectx.value, ectx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.dependencies)!} name={ctx.value.name} />,
                 headerHtmlAttributes: { style: { width: "14%" } },
               },
               {
                 property: s => s.assumptions,
-                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.assumptions)} parent={toLite(ctx.value, ctx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.assumptions)!} name={ctx.value.name} />,
+                template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.assumptions)} origin={toLite(ectx.value, ectx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.assumptions)!} name={ctx.value.name} />,
                 headerHtmlAttributes: { style: { width: "14%" } },
               },
-            ])} />
+            ])} />}
         </Tab>
       </Tabs>
 

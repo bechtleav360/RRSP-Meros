@@ -18,11 +18,7 @@ public class StatementOfWorkEntity : Entity
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public int NumberOfUsers { get; set; }
 
-    public TextBlockEntity? TargetGroup { get; set; }
-    public TextBlockEntity? AreaOfApplication { get; set; }
-    public TextBlockEntity? Confidentiality { get; set; }
     public Lite<WordTemplateEntity>? WordTemplate { get; set; }
-
 
     [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
     public MList<StatementOfWorkServiceEntity> Services { get; set; } = new MList<StatementOfWorkServiceEntity>();
@@ -35,21 +31,6 @@ public class StatementOfWorkEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-
-        if (pi.Name == nameof(TargetGroup))
-            return TargetGroup?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.TargetGroup);
-
-        if (pi.Name == nameof(AreaOfApplication))
-            return AreaOfApplication?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.AreaOfApplication);
-
-        if (pi.Name == nameof(Confidentiality))
-            return Confidentiality?.Validate(pi.NiceName(), (StatementOfWorkEntity sw) => sw.Confidentiality);
-
-        return base.PropertyValidation(pi);
-    }
 }
 
 [AutoInit]
@@ -102,22 +83,22 @@ public class StatementOfWorkServiceEntity : Entity, ICanBeOrdered
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(InitialSituation))
-            return InitialSituation?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.InitialSituation);
+            return InitialSituation?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.InitialSituation);
 
         if (pi.Name == nameof(ScopeOfService))
-            return ScopeOfService?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.ScopeOfService);
+            return ScopeOfService?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.ScopeOfService);
 
         if (pi.Name == nameof(Boundary))
-            return Boundary?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.Boundary);
+            return Boundary?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.Boundary);
 
         if (pi.Name == nameof(Contribute))
-            return Contribute?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.Contribute);
+            return Contribute?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.Contribute);
 
         if (pi.Name == nameof(Dependencies))
-            return Dependencies?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.Dependencies);
+            return Dependencies?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.Dependencies);
 
         if (pi.Name == nameof(Assumptions))
-            return Assumptions?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity sw) => sw.ServiceTemplate.Entity.Assumptions);
+            return Assumptions?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.Assumptions);
 
         return base.PropertyValidation(pi);
     }
@@ -133,7 +114,10 @@ public static class StatementOfWorkServiceOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StatementOfWorkServiceTemplateEntity : Entity
 {
-    [StringLengthValidator(Max = 100)]
+    [UniqueIndex(AllowMultipleNulls =true), StringLengthValidator(Max = 20)]
+    public string? Code{ get; set; }
+
+    [UniqueIndex, StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
     public TextBlockEntity? InitialSituation { get; set; }   
@@ -152,22 +136,22 @@ public class StatementOfWorkServiceTemplateEntity : Entity
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(InitialSituation))
-            return InitialSituation?.Validate(pi.NiceName(), (StatementOfWorkServiceTemplateEntity sow) => sow.InitialSituation);
+            return InitialSituation?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.InitialSituation);
 
         if (pi.Name == nameof(ScopeOfService))
-            return ScopeOfService?.Validate(pi.NiceName(), (StatementOfWorkServiceTemplateEntity sow) => sow.ScopeOfService);
+            return ScopeOfService?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.ScopeOfService);
 
         if (pi.Name == nameof(Boundary))
-            return Boundary?.Validate(pi.NiceName(), (StatementOfWorkServiceTemplateEntity sow) => sow.Boundary);
+            return Boundary?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.Boundary);
 
         if (pi.Name == nameof(Contribute))
-            return Contribute?.Validate(pi.NiceName(), (StatementOfWorkServiceTemplateEntity sow) => sow.Contribute);
+            return Contribute?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.Contribute);
 
         if (pi.Name == nameof(Dependencies))
-            return Dependencies?.Validate(pi.NiceName(), (StatementOfWorkServiceTemplateEntity sow) => sow.Dependencies);
+            return Dependencies?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.Dependencies);
 
         if (pi.Name == nameof(Assumptions))
-            return Assumptions?.Validate(pi.NiceName(), (StatementOfWorkServiceTemplateEntity sow) => sow.Assumptions);
+            return Assumptions?.Validate(pi.NiceName(), (StatementOfWorkServiceEntity s) => s.Assumptions);
 
         return base.PropertyValidation(pi);
     }
@@ -186,8 +170,8 @@ public class TextBlockEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    [ImplementedBy(typeof(StatementOfWorkEntity), typeof(StatementOfWorkServiceTemplateEntity))]
-    public Lite<Entity>? Parent { get; set; }
+    [ImplementedBy(typeof(StatementOfWorkServiceEntity), typeof(StatementOfWorkServiceTemplateEntity))]    
+    public Lite<Entity>? Origin { get; set; }
 
     public PropertyRouteEntity Property { get; set; }
 
@@ -206,15 +190,6 @@ public class TextBlockEntity : Entity
             return null;
 
         return "{0} contains a TextBlock for ({1}).{2}".FormatWith(niceName, Property.RootType, Property.Path);
-    }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Parent) && Parent != null)
-            if (Parent.EntityType != Property.RootType.ToType())
-                return "Parent should be a {0}".FormatWith(Property.RootType.ToType());
-
-        return base.PropertyValidation(pi);
     }
 }
 
@@ -241,5 +216,7 @@ public enum StatementOfWorkMessage
     OriginPrice,
     CustomerMonthlyRate,
     Calculations,
-    Texts
+    Texts,
+    [Description("There are some new services, first save statement of work to see service list.")]
+    ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList
 }

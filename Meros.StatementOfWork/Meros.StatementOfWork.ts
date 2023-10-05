@@ -17,9 +17,6 @@ export interface StatementOfWorkEntity extends Entities.Entity {
   name: string;
   duration: number;
   numberOfUsers: number;
-  targetGroup: TextBlockEntity | null;
-  areaOfApplication: TextBlockEntity | null;
-  confidentiality: TextBlockEntity | null;
   wordTemplate: Entities.Lite<Word.WordTemplateEntity> | null;
   services: Entities.MList<StatementOfWorkServiceEntity>;
   contractValue: number;
@@ -48,6 +45,7 @@ export module StatementOfWorkMessage {
   export const CustomerMonthlyRate = new MessageKey("StatementOfWorkMessage", "CustomerMonthlyRate");
   export const Calculations = new MessageKey("StatementOfWorkMessage", "Calculations");
   export const Texts = new MessageKey("StatementOfWorkMessage", "Texts");
+  export const ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList = new MessageKey("StatementOfWorkMessage", "ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList");
 }
 
 export const StatementOfWorkModel = new Type<StatementOfWorkModel>("StatementOfWorkModel");
@@ -91,6 +89,7 @@ export module StatementOfWorkServiceOperation {
 export const StatementOfWorkServiceTemplateEntity = new Type<StatementOfWorkServiceTemplateEntity>("StatementOfWorkServiceTemplate");
 export interface StatementOfWorkServiceTemplateEntity extends Entities.Entity {
   Type: "StatementOfWorkServiceTemplate";
+  code: string | null;
   name: string;
   initialSituation: TextBlockEntity | null;
   scopeOfService: TextBlockEntity | null;
@@ -110,7 +109,7 @@ export const TextBlockEntity = new Type<TextBlockEntity>("TextBlock");
 export interface TextBlockEntity extends Entities.Entity {
   Type: "TextBlock";
   name: string;
-  parent: Entities.Lite<Entities.Entity> | null;
+  origin: Entities.Lite<Entities.Entity> | null;
   property: Basics.PropertyRouteEntity;
   text: string;
 }

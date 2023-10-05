@@ -38,6 +38,14 @@ public static class StatementOfWorkLogic
     [AutoExpressionField]
     public static decimal StartingFee(this StatementOfWorkServiceEntity e) => As.Expression(() => e.BasicValue() * 2);
 
+    [AutoExpressionField]
+    public static IQueryable<TextBlockEntity> TextBlocks(this StatementOfWorkServiceTemplateEntity e) =>
+        As.Expression(() => Database.Query<TextBlockEntity>().Where(a => a.Origin.Is(e)));
+
+    [AutoExpressionField]
+    public static IQueryable<TextBlockEntity> TextBlocks(this StatementOfWorkServiceEntity e) =>
+        As.Expression(() => Database.Query<TextBlockEntity>().Where(a => a.Origin.Is(e)));
+
     public static void Start(SchemaBuilder sb, Func<decimal?> getPerDayPriceConfig)
     {        
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -62,18 +70,17 @@ public static class StatementOfWorkLogic
             StatementOfWorkGraph.Register();
 
             sb.Include<StatementOfWorkServiceEntity>()
-                  .WithSave(StatementOfWorkServiceOperation.Save)
-                  .WithDelete(StatementOfWorkServiceOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.ServiceTemplate,
-                      e.TicketPrice,
-                      e.NumberOfUsers,
-                      e.RequiredStaff,
-                      e.Parent
-                  });
+                .WithExpressionTo(e => e.TextBlocks())
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.ServiceTemplate,
+                    e.TicketPrice,
+                    e.NumberOfUsers,
+                    e.RequiredStaff,
+                    e.Parent
+                });
 
             QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.BasicValue(), StatementOfWorkMessage.BasicValue);
             QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate);
@@ -87,33 +94,37 @@ public static class StatementOfWorkLogic
             
             QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee);
 
+            StatementOfWorkServiceGraph.Register();
+
             sb.Include<StatementOfWorkServiceTemplateEntity>()
-                      .WithQuery(() => e => new
-                      {
-                          Entity = e,
-                          e.Id,
-                          e.Name,
-                          e.TicketPrice,
-                          e.InitialSituation,
-                          e.ScopeOfService,
-                          e.Boundary,
-                          e.Contribute,
-                          e.Dependencies,
-                          e.Assumptions
-                      });
+                .WithExpressionTo(e => e.TextBlocks())
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Code,
+                    e.Name,                    
+                    e.TicketPrice,
+                    e.InitialSituation,
+                    e.ScopeOfService,
+                    e.Boundary,
+                    e.Contribute,
+                    e.Dependencies,
+                    e.Assumptions
+                });
 
             StatementOfWorkServiceTemplateGraph.Register();
 
             sb.Include<TextBlockEntity>()
-                      .WithQuery(() => e => new
-                      {
-                          Entity = e,
-                          e.Id,
-                          e.Name,
-                          e.Parent,
-                          e.Property,
-                          e.Text
-                      });
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Name,
+                    e.Origin,
+                    e.Property,
+                    e.Text
+                });
         }
     }
 
@@ -167,9 +178,6 @@ public static class StatementOfWorkLogic
                         ContractValue = sow.ContractValue,
                         PerDayPrice = sow.PerDayPrice,
                         WordTemplate = sow.WordTemplate,
-                        TargetGroup = sow.TargetGroup,
-                        AreaOfApplication = sow.AreaOfApplication,
-                        Confidentiality = sow.Confidentiality,
                         Services = sow.Services.Select(s => new StatementOfWorkServiceEntity
                         {
                             ServiceTemplate = s.ServiceTemplate,
@@ -196,14 +204,7 @@ public static class StatementOfWorkLogic
                     if (e.IsNew)
                     {
                         e.Save();
-                        if (e.TargetGroup != null)
-                            e.TargetGroup.Parent = e.ToLite();
-
-                        if (e.AreaOfApplication != null)
-                            e.AreaOfApplication.Parent = e.ToLite();
-
-                        if (e.Confidentiality != null)
-                            e.Confidentiality.Parent = e.ToLite();
+                        
                     }
                     else
                     {
@@ -211,14 +212,8 @@ public static class StatementOfWorkLogic
 
                         if (oldName != e.Name)
                         {
-                            if (e.TargetGroup != null)
-                                e.TargetGroup.Name = e.Name;
-
-                            if (e.AreaOfApplication != null)
-                                e.AreaOfApplication.Name = e.Name;
-
-                            if (e.Confidentiality != null)
-                                e.Confidentiality.Name = e.Name;
+                            Database.Query<TextBlockEntity>().Where(t => (t.Origin is Lite<StatementOfWorkServiceEntity>) && ((Lite<StatementOfWorkServiceEntity>)t.Origin).Entity.Parent.Is(e))
+                             .UnsafeUpdate(t => t.Name, t => e.Name);
                         }
                     }
                 },
@@ -228,8 +223,56 @@ public static class StatementOfWorkLogic
             {
                 Delete = (e, _) => 
                 {
-                    var textBlocks = Database.Query<TextBlockEntity>().Where(t => t.Parent.Is(e)).ToList();
-                    Database.Query<TextBlockEntity>().Where(t => t.Parent.Is(e)).UnsafeUpdate(t => t.Parent, t => null!);
+                    e.Delete();
+                },
+            }.Register();
+        }
+    }
+
+    public class StatementOfWorkServiceGraph : Graph<StatementOfWorkServiceEntity>
+    {
+        public static void Register()
+        {
+            new Execute(StatementOfWorkServiceOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, _) =>
+                {                    
+                    var oldInitial = e.InDB(s => s.InitialSituation);
+                    var oldScope = e.InDB(s => s.ScopeOfService);
+                    var oldBoundary = e.InDB(s => s.Boundary);
+                    var oldContribute = e.InDB(s => s.Contribute);
+                    var oldDependency = e.InDB(s => s.Dependencies);
+                    var oldAssumptions = e.InDB(s => s.Assumptions);
+                    e.Save();
+
+                    if (oldInitial != null && oldInitial.Origin.Is(e) && !oldInitial.Is(e.InitialSituation))
+                        oldInitial.Delete();
+
+                    if (oldScope != null && oldScope.Origin.Is(e) && !oldScope.Is(e.ScopeOfService))
+                        oldScope.Delete();
+
+                    if (oldBoundary != null && oldBoundary.Origin.Is(e) && !oldBoundary.Is(e.Boundary))
+                        oldBoundary.Delete();
+
+                    if (oldContribute != null && oldContribute.Origin.Is(e) && !oldContribute.Is(e.Contribute))
+                        oldContribute.Delete();
+
+                    if (oldDependency != null && oldDependency.Origin.Is(e) && !oldDependency.Is(e.Dependencies))
+                        oldDependency.Delete();
+
+                    if (oldAssumptions!= null && oldAssumptions.Origin.Is(e) && !oldAssumptions.Is(e.Assumptions))
+                        oldAssumptions.Delete();
+                },
+            }.Register();
+
+            new Delete(StatementOfWorkServiceOperation.Delete)
+            {
+                Delete = (e, _) =>
+                {
+                    var textBlocks = e.TextBlocks().ToList();
+                    e.TextBlocks().UnsafeUpdate(t => t.Origin, t => null!);
                     e.Delete();
                     Database.Query<TextBlockEntity>().Where(t => textBlocks.Contains(t)).UnsafeDelete();
                 },
@@ -250,47 +293,13 @@ public static class StatementOfWorkLogic
                     if(e.IsNew)
                     {
                         e.Save();                        
-                        
-                        if(e.InitialSituation != null)
-                            e.InitialSituation.Parent = e.ToLite();
-
-                        if (e.ScopeOfService != null)
-                            e.ScopeOfService.Parent = e.ToLite();
-
-                        if (e.Contribute != null)
-                            e.Contribute.Parent = e.ToLite();
-
-                        if (e.Boundary != null)
-                            e.Boundary.Parent = e.ToLite();
-
-                        if (e.Assumptions != null)
-                            e.Assumptions.Parent = e.ToLite();
-                    
-                        if (e.Dependencies != null)
-                            e.Dependencies.Parent = e.ToLite();
                     }
                     else
                     {
                         var oldName = e.InDB(s => s.Name);
                         if(oldName != e.Name)
                         {
-                            if (e.InitialSituation != null)
-                                e.InitialSituation.Name = e.Name;
-
-                            if (e.ScopeOfService != null)
-                                e.ScopeOfService.Name = e.Name;
-
-                            if (e.Contribute != null)
-                                e.Contribute.Name = e.Name;
-
-                            if (e.Boundary != null)
-                                e.Boundary.Name = e.Name;
-
-                            if (e.Assumptions != null)
-                                e.Assumptions.Name = e.Name;
-
-                            if (e.Dependencies != null)
-                                e.Dependencies.Name = e.Name;
+                            e.TextBlocks().UnsafeUpdate(t => t.Name, t => e.Name);
                         }
                     }
                 },
@@ -303,8 +312,8 @@ public static class StatementOfWorkLogic
                     if(Database.Query<StatementOfWorkServiceEntity>().Any(s => s.ServiceTemplate.Is(e)))
                         throw new InvalidOperationException(StatementOfWorkMessage.ThisServiceTemplateIsUsed.NiceToString());
                     
-                    var textBlocks = Database.Query<TextBlockEntity>().Where(t => t.Parent.Is(e)).ToList();
-                    Database.Query<TextBlockEntity>().Where(t => t.Parent.Is(e)).UnsafeUpdate(t => t.Parent, t => null!);
+                    var textBlocks = e.TextBlocks().ToList();
+                    e.TextBlocks().UnsafeUpdate(t => t.Origin, t => null!);
                     e.Delete();
                     Database.Query<TextBlockEntity>().Where(t => textBlocks.Contains(t)).UnsafeDelete();
                 },
