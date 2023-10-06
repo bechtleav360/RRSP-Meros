@@ -238,32 +238,35 @@ public static class StatementOfWorkLogic
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, _) =>
-                {                    
-                    var oldInitial = e.InDB(s => s.InitialSituation);
-                    var oldScope = e.InDB(s => s.ScopeOfService);
-                    var oldBoundary = e.InDB(s => s.Boundary);
-                    var oldContribute = e.InDB(s => s.Contribute);
-                    var oldDependency = e.InDB(s => s.Dependencies);
-                    var oldAssumptions = e.InDB(s => s.Assumptions);
-                    e.Save();
+                {
+                    if (!e.IsNew)
+                    {
+                        var oldInitial = e.InDB(s => s.InitialSituation);
+                        var oldScope = e.InDB(s => s.ScopeOfService);
+                        var oldBoundary = e.InDB(s => s.Boundary);
+                        var oldContribute = e.InDB(s => s.Contribute);
+                        var oldDependency = e.InDB(s => s.Dependencies);
+                        var oldAssumptions = e.InDB(s => s.Assumptions);
+                        e.Save();
 
-                    if (oldInitial != null && oldInitial.Origin.Is(e) && !oldInitial.Is(e.InitialSituation))
-                        oldInitial.Delete();
+                        if (oldInitial != null && oldInitial.Origin.Is(e) && !oldInitial.Is(e.InitialSituation))
+                            oldInitial.Delete();
 
-                    if (oldScope != null && oldScope.Origin.Is(e) && !oldScope.Is(e.ScopeOfService))
-                        oldScope.Delete();
+                        if (oldScope != null && oldScope.Origin.Is(e) && !oldScope.Is(e.ScopeOfService))
+                            oldScope.Delete();
 
-                    if (oldBoundary != null && oldBoundary.Origin.Is(e) && !oldBoundary.Is(e.Boundary))
-                        oldBoundary.Delete();
+                        if (oldBoundary != null && oldBoundary.Origin.Is(e) && !oldBoundary.Is(e.Boundary))
+                            oldBoundary.Delete();
 
-                    if (oldContribute != null && oldContribute.Origin.Is(e) && !oldContribute.Is(e.Contribute))
-                        oldContribute.Delete();
+                        if (oldContribute != null && oldContribute.Origin.Is(e) && !oldContribute.Is(e.Contribute))
+                            oldContribute.Delete();
 
-                    if (oldDependency != null && oldDependency.Origin.Is(e) && !oldDependency.Is(e.Dependencies))
-                        oldDependency.Delete();
+                        if (oldDependency != null && oldDependency.Origin.Is(e) && !oldDependency.Is(e.Dependencies))
+                            oldDependency.Delete();
 
-                    if (oldAssumptions!= null && oldAssumptions.Origin.Is(e) && !oldAssumptions.Is(e.Assumptions))
-                        oldAssumptions.Delete();
+                        if (oldAssumptions != null && oldAssumptions.Origin.Is(e) && !oldAssumptions.Is(e.Assumptions))
+                            oldAssumptions.Delete();
+                    }
                 },
             }.Register();
 
@@ -290,11 +293,7 @@ public static class StatementOfWorkLogic
                 CanBeModified = true,
                 Execute = (e, _) => 
                 { 
-                    if(e.IsNew)
-                    {
-                        e.Save();                        
-                    }
-                    else
+                    if(!e.IsNew)
                     {
                         var oldName = e.InDB(s => s.Name);
                         if(oldName != e.Name)
