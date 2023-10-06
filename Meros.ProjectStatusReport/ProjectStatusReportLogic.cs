@@ -103,7 +103,7 @@ public static class ProjectStatusReportLogic
             EmailModelLogic.RegisterEmailModel<ProjectStatusReportEmailModel>(null);
 
             QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
-            QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ReportTemplate(), ProjectStatusReportMessage.ReportTemplate);
+            QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
 
             FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
 

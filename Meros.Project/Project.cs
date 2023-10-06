@@ -298,6 +298,7 @@ public enum ProjectMessage
     Options,
     AccessControl,
     OnlyForMe,
+    ReportTemplate,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

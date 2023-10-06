@@ -29,10 +29,12 @@ public class ProMTController : ControllerBase
         }
     }
 
-    [HttpGet("api/promt/getContactListTemplate")]
-    public Lite<WordTemplateEntity>? GetContactListTemplate()
+    [HttpGet("api/promt/getContactListTemplate/{projectId}")]
+    public Lite<WordTemplateEntity>? GetContactListTemplate(int projectId)
     {
-        return StakeholderLogic.ContactTemplate;
+        var template = Database.Query<ProjectStakeholderTemplateEntity>().Where(t => t.Project.Id == projectId).FirstOrDefault();
+
+        return template?.Template ?? StakeholderLogic.ContactTemplate;
     }
 
 }

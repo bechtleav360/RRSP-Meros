@@ -83,7 +83,7 @@ public static class SynchronizationLogic
             new Graph<SynchronizationEntity>.ConstructFrom<ProjectEntity>(ProjectWorkingOperation.Sync)
             {
                 CanConstruct = pro => pro.Mixin<ProjectTaskMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<ProjectTaskMixin>().SyncIntegration)) : null,
-
+                                
                 Construct = (pro, args) =>
                 {
                     var transactionStart = Clock.Now;
@@ -116,7 +116,7 @@ public static class SynchronizationLogic
                     }
                 }
 
-            }.SetMinimumTypeAllowed(TypeAllowedBasic.Read).Register();
+            }.Register();
 
             SimpleTaskLogic.Register(DevelopmentTask.SyncProjects, stc =>
             {

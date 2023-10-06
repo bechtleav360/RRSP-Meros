@@ -8,12 +8,25 @@ import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
 export const ProjectStakeholderMixin = new Type<ProjectStakeholderMixin>("ProjectStakeholderMixin");
 export interface ProjectStakeholderMixin extends Entities.MixinEntity {
   Type: "ProjectStakeholderMixin";
   stakeholderStrategies: StakeholderStrategyEmbedded | null;
+}
+
+export const ProjectStakeholderTemplateEntity = new Type<ProjectStakeholderTemplateEntity>("ProjectStakeholderTemplate");
+export interface ProjectStakeholderTemplateEntity extends Entities.Entity {
+  Type: "ProjectStakeholderTemplate";
+  project: Entities.Lite<Project.ProjectEntity>;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export module ProjectStakeholderTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectStakeholderTemplateEntity> = registerSymbol("Operation", "ProjectStakeholderTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectStakeholderTemplateEntity> = registerSymbol("Operation", "ProjectStakeholderTemplateOperation.Delete");
 }
 
 export const StakeholderAffectednessType = new EnumType<StakeholderAffectednessType>("StakeholderAffectednessType");

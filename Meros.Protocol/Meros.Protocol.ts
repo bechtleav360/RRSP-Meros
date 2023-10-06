@@ -9,6 +9,7 @@ import * as Project from '../Meros.Project/Meros.Project'
 import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
+import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
@@ -135,6 +136,19 @@ export interface ProjectProtocolMixin extends Entities.MixinEntity {
   encryptedSecret: string | null;
 }
 
+export const ProjectProtocolTemplateEntity = new Type<ProjectProtocolTemplateEntity>("ProjectProtocolTemplate");
+export interface ProjectProtocolTemplateEntity extends Entities.Entity {
+  Type: "ProjectProtocolTemplate";
+  project: Entities.Lite<Project.ProjectEntity>;
+  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export module ProjectProtocolTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectProtocolTemplateEntity> = registerSymbol("Operation", "ProjectProtocolTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectProtocolTemplateEntity> = registerSymbol("Operation", "ProjectProtocolTemplateOperation.Delete");
+}
+
 export const ProjectSecretKeyModel = new Type<ProjectSecretKeyModel>("ProjectSecretKeyModel");
 export interface ProjectSecretKeyModel extends Entities.ModelEntity {
   Type: "ProjectSecretKeyModel";
@@ -226,6 +240,7 @@ export module ProtocolMessage {
   export const PasswordSuccessfullyChanged = new MessageKey("ProtocolMessage", "PasswordSuccessfullyChanged");
   export const AnErrorInChangePasswordProcessOccuredPleaseTryAgain = new MessageKey("ProtocolMessage", "AnErrorInChangePasswordProcessOccuredPleaseTryAgain");
   export const ProjectHasNotEncryptionPassword = new MessageKey("ProtocolMessage", "ProjectHasNotEncryptionPassword");
+  export const MeetingProtocolTemplateNotFound = new MessageKey("ProtocolMessage", "MeetingProtocolTemplateNotFound");
 }
 
 export module ProtocolPointAlert {

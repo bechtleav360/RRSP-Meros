@@ -28,7 +28,7 @@ export default function StakeholderManagementPage() {
     return m;
   }, [params.projectId]);
 
-  var wordTemplate = useAPI(() => API.getContactListTemplate(), [model.project]);
+  var wordTemplate = useAPI(() => API.getContactListTemplate(model.project.id!.toString()), [model.project]);
 
   var stakeholders = useAPI(() => fetchEntities({
     queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.project), value: model.project }]
@@ -58,7 +58,8 @@ export default function StakeholderManagementPage() {
             onSearch={() => setRefreshCount(refreshCount + 1)}
             extraButtons={sc => [
               {
-                order: 10, button: <button className="btn btn-outline-success" disabled={wordTemplate == null} onClick={() => {
+                order: 10, button: <button className="btn btn-outline-success" disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
+                  onClick={() => {
                   WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.project }).then(response => {
                     if (!response)
                       return;
@@ -67,7 +68,6 @@ export default function StakeholderManagementPage() {
                   })
                 }} >{StakeholderMessage.ExportContactList.niceToString()} </button>
               }]}
-
           />
           <br />
           <div className="row">

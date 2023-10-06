@@ -280,5 +280,4 @@ public enum RiskOrigin
 {
     Internal,
     External
-
 }

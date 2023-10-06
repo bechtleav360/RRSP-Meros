@@ -1,5 +1,7 @@
 using Meros.Project;
+using Meros.Project.Customers;
 using Signum.Authorization;
+using Signum.Word;
 
 namespace Meros.Stakeholder;
 
@@ -185,4 +187,23 @@ public class ProjectStakeholderMixin : MixinEntity
     }
 
     public StakeholderStrategyEmbedded? StakeholderStrategies { get; set; }
+}
+
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class ProjectStakeholderTemplateEntity : Entity
+{
+    [UniqueIndex]
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public Lite<WordTemplateEntity> Template { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project}");
+}
+
+[AutoInit]
+public static class ProjectStakeholderTemplateOperation
+{
+    public static readonly ExecuteSymbol<ProjectStakeholderTemplateEntity> Save;
+    public static readonly DeleteSymbol<ProjectStakeholderTemplateEntity> Delete;
 }

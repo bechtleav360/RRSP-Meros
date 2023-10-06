@@ -250,6 +250,7 @@ public enum ProtocolMessage
     PasswordSuccessfullyChanged,
     AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
     ProjectHasNotEncryptionPassword,
+    MeetingProtocolTemplateNotFound,
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]

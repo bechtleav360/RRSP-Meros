@@ -8,10 +8,14 @@ namespace Meros.Risk;
 
 public class ProMTController : ControllerBase
 {
-    [HttpGet("api/promt/getRiskTemplate/{onlyPercent}")]
-    public Lite<WordTemplateEntity>? GetRiskTemplate(bool onlyPercent)
+    [HttpGet("api/promt/getRiskTemplate/{projectRiskId}/{onlyPercent}")]
+    public Lite<WordTemplateEntity>? GetRiskTemplate(int projectRiskId, bool onlyPercent)
     {
-        return onlyPercent ? ProjectRiskLogic.RiskManagementPercentReportTemplate : ProjectRiskLogic.RiskManagementReportTemplate;
+        var risk = Lite.Create<ProjectRiskEntity>(projectRiskId).Retrieve();
+        var template = risk.ReportTemplate();
+        if (template == null)
+            return onlyPercent ? ProjectRiskLogic.RiskManagementPercentReportTemplate : ProjectRiskLogic.RiskManagementReportTemplate;
+        return onlyPercent ? template!.OnlyPercentTemplate : template.Template;
     }
 
     [HttpPost("api/promt/getRiskMissingMembers")]

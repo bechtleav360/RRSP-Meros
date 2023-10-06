@@ -45,8 +45,8 @@ export default function RiskManagementPage() {
     ]
   }), [model.project, refreshCount]);
 
-  var wordTemplate = useAPI(() => API.getRiskTemplate(false), [model.project]);
-  var percentWordTemplate = useAPI(() => API.getRiskTemplate(true), [model.project]);
+  var wordTemplate = useAPI(() => risks == undefined ? Promise.resolve(null) : API.getRiskTemplate(risks!.first().id!.toString(), false), [risks]);
+  var percentWordTemplate = useAPI(() => risks == undefined ? Promise.resolve(null) : API.getRiskTemplate(risks!.first().id!.toString(), true), [risks]);
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
@@ -90,7 +90,7 @@ export default function RiskManagementPage() {
               filterOptions: [
                 { token: ProjectRiskEntity.token(a => a.project), value: ctx.value.project, frozen: true },
                 {
-                  pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", row: 1, column: 4 },
+                  pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked" },
                   token: ProjectRiskEntity.token(a => a.status),
                   operation: 'DistinctTo',
                   value: RiskStatusType.value("Inactive"),
@@ -126,24 +126,26 @@ export default function RiskManagementPage() {
             onSearch={(fo, dataChanged) => dataChanged && setRefreshCount(a => a + 1)}
             extraButtons={sc => [
               {
-                order: 10, button: <Button variant="outline-success" onClick={() => {
-                  WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.project }).then(response => {
-                    if (!response)
-                      return;
+                order: 10, button: <Button variant="outline-success" disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
+                  onClick={() => {
+                    WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.project }).then(response => {
+                      if (!response)
+                        return;
 
-                    return saveFile(response);
-                  })
-                }} >{ProjectRiskMessage.ExportToPdf.niceToString()} </Button>
+                      return saveFile(response);
+                    })
+                  }} >{ProjectRiskMessage.ExportToPdf.niceToString()} </Button>
               },
               {
-                order: 11, button: <Button variant="outline-secondary" onClick={() => {
-                  WordClient.API.createAndDownloadReport({ template: percentWordTemplate!, lite: model.project }).then(response => {
-                    if (!response)
-                      return;
+                order: 11, button: <Button variant="outline-secondary" disabled={percentWordTemplate == null} style={{ opacity: percentWordTemplate == null ? 0.3 : undefined }}
+                  onClick={() => {
+                    WordClient.API.createAndDownloadReport({ template: percentWordTemplate!, lite: model.project }).then(response => {
+                      if (!response)
+                        return;
 
-                    return saveFile(response);
-                  })
-                }} >{ProjectRiskMessage.ExportOnlyPercentToPdf.niceToString()} </Button>
+                      return saveFile(response);
+                    })
+                  }} >{ProjectRiskMessage.ExportOnlyPercentToPdf.niceToString()} </Button>
               },
               {
                 order: 12, button: <Button variant="outline-secondary" onClick={async () => {

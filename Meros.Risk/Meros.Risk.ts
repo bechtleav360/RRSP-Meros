@@ -9,6 +9,7 @@ import * as Project from '../Meros.Project/Meros.Project'
 import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Protocol from '../Meros.Protocol/Meros.Protocol'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
 export const MilestoneRiskMixin = new Type<MilestoneRiskMixin>("MilestoneRiskMixin");
@@ -135,6 +136,20 @@ export module ProjectRiskOperation {
   export const CopyToAnotherProject : Operations.ConstructSymbol_From<ProjectRiskEntity, ProjectRiskEntity> = registerSymbol("Operation", "ProjectRiskOperation.CopyToAnotherProject");
   export const Save : Operations.ExecuteSymbol<ProjectRiskEntity> = registerSymbol("Operation", "ProjectRiskOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectRiskEntity> = registerSymbol("Operation", "ProjectRiskOperation.Delete");
+}
+
+export const ProjectRiskTemplateEntity = new Type<ProjectRiskTemplateEntity>("ProjectRiskTemplate");
+export interface ProjectRiskTemplateEntity extends Entities.Entity {
+  Type: "ProjectRiskTemplate";
+  project: Entities.Lite<Project.ProjectEntity>;
+  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+  onlyPercentTemplate: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export module ProjectRiskTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectRiskTemplateEntity> = registerSymbol("Operation", "ProjectRiskTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectRiskTemplateEntity> = registerSymbol("Operation", "ProjectRiskTemplateOperation.Delete");
 }
 
 export const ProtocolRiskMixin = new Type<ProtocolRiskMixin>("ProtocolRiskMixin");

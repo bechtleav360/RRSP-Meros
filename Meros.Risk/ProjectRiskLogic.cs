@@ -122,6 +122,13 @@ public static class ProjectRiskLogic
         As.Expression(() => Database.Query<ProjectRiskEntity>()
         .Where(a => a.Project.Is(e) && a.Type == RiskType.Chance && a.Status == RiskStatusType.Active));
 
+    [AutoExpressionField]
+    public static ProjectRiskTemplateEntity? ReportTemplate(this ProjectRiskEntity e) =>
+        As.Expression(() => Database.Query<ProjectRiskTemplateEntity>()
+        .Where(pt => pt.Project.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+        .OrderByDescending(pt => pt.Customer)
+        .FirstOrDefault());
+
     public static void Start(SchemaBuilder sb, 
         Func<Lite<WordTemplateEntity>?> getRiskManagementPercentReportTemplateConfig,
         Func<Lite<WordTemplateEntity>?> getRiskManagementReportTemplateConfig)
@@ -231,11 +238,26 @@ public static class ProjectRiskLogic
             QueryLogic.Expressions.Register((ProjectEntity e) => e.RisksAndChances(), ProjectRiskMessage.RisksAndChances);
 
             QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
-
+            
+            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
 
             UnitAttribute.UnitTranslations.Add("PD", () => ProjectRiskMessage.PD.NiceToString());
 
             ProjectRiskGraph.Register();
+
+            sb.Include<ProjectRiskTemplateEntity>()
+                .WithSave(ProjectRiskTemplateOperation.Save)
+                .WithDelete(ProjectRiskTemplateOperation.Delete)
+                .WithUniqueIndex(t => new { t.Project, t.Customer })
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Project,
+                    e.Customer,
+                    e.Template,
+                    e.OnlyPercentTemplate
+                });
         }
     }
 

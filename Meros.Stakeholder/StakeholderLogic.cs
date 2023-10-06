@@ -112,6 +112,17 @@ public static class StakeholderLogic
                         ((Lite<ExternalProjectMemberEntity>)e.ProjectMember).InDB(pm => pm.Email);
                 }
             };
+            
+            sb.Include<ProjectStakeholderTemplateEntity>()
+                .WithSave(ProjectStakeholderTemplateOperation.Save)
+                .WithDelete(ProjectStakeholderTemplateOperation.Delete)
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Project,
+                    e.Template
+                });
         }
     }
 }

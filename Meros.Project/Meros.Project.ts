@@ -213,6 +213,7 @@ export module ProjectMessage {
   export const Options = new MessageKey("ProjectMessage", "Options");
   export const AccessControl = new MessageKey("ProjectMessage", "AccessControl");
   export const OnlyForMe = new MessageKey("ProjectMessage", "OnlyForMe");
+  export const ReportTemplate = new MessageKey("ProjectMessage", "ReportTemplate");
 }
 
 export module ProjectOperation {

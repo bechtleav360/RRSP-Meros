@@ -34,6 +34,12 @@ public static class ProtocolLogic
 {
     public static Action<ProtocolPointEntity> CreateRisk = null!;
 
+    static Func<Lite<WordTemplateEntity>?> getMeetingProtocolReportTemplate = null!;
+    public static Lite<WordTemplateEntity>? MeetingProtocolReportTemplate
+    {
+        get { return getMeetingProtocolReportTemplate(); }
+    }
+
     static Func<FileEmbedded?> getExcelTemplate = null!;
     public static FileEmbedded? ExcelTemplate
     {
@@ -76,6 +82,12 @@ public static class ProtocolLogic
     public static string ResponsibleName(this ProtocolPointEntity e) => As.Expression(() => 
         e.IsAll ? ProtocolMessage.AllParticipants.NiceToString() : $"{e.Responsible}");
 
+    [AutoExpressionField]
+    public static ProjectProtocolTemplateEntity? ReportTemplate(this MeetingProtocolEntity e) =>
+    As.Expression(() => Database.Query<ProjectProtocolTemplateEntity>()
+        .Where(pt => pt.Project.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+        .OrderByDescending(pt => pt.Customer)
+        .FirstOrDefault());
 
     public static bool IsEncrypted(this Lite<ProjectEntity> project)
     {
@@ -86,7 +98,8 @@ public static class ProtocolLogic
         Func<FileEmbedded?> getExcelTemplateConfig,
         Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectoryConfig,
         IFileTypeAlgorithm protocolAttachmentFolder, 
-        IFileTypeAlgorithm protocolReportFileFolder)
+        IFileTypeAlgorithm protocolReportFileFolder,
+        Func<Lite<WordTemplateEntity>?> getMeetingProtocolReportTemplateConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -94,6 +107,7 @@ public static class ProtocolLogic
 
             getExcelTemplate = getExcelTemplateConfig;
             getActiveDirectory = getActiveDirectoryConfig;
+            getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
 
             sb.Include<MeetingProtocolEntity>()
                 .WithUniqueIndex(a => new { a.Project, a.Type, a.Index })
@@ -113,6 +127,8 @@ public static class ProtocolLogic
                     e.StartTime,
                     e.EndTime,
                 });
+
+            QueryLogic.Expressions.Register((MeetingProtocolEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
 
             ProjectLogic.OnSave += proj => 
             {
@@ -232,6 +248,19 @@ public static class ProtocolLogic
                       e.Id,
                       e.Name,
                   });
+
+            sb.Include<ProjectProtocolTemplateEntity>()
+                .WithSave(ProjectProtocolTemplateOperation.Save)
+                .WithDelete(ProjectProtocolTemplateOperation.Delete)
+                .WithUniqueIndex(t => new { t.Project, t.Customer })
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Project,
+                    e.Customer,
+                    e.Template
+                });
         }
     }
 
@@ -377,6 +406,7 @@ public static class ProtocolLogic
                 CanExecute = e =>
                 e.State == ProtocolPointState.Done ? ValidationMessage._0ShouldBe1.NiceToString(ReflectionTools.GetPropertyInfo(() => e.State).NiceName(), ComparisonType.DistinctTo, e.State.NiceToString()) :
                 e.IsWatched() ? ProtocolMessage.IsAlreadyBeingWatched.NiceToString() : null,
+                ForReadonlyEntity = true,
                 Execute = (e, _) =>
                 {
                     new WatchedProtocolPointEntity
@@ -385,17 +415,18 @@ public static class ProtocolLogic
                         User = UserEntity.Current,
                     }.Save();
                 },
-            }.SetMinimumTypeAllowed(TypeAllowedBasic.Read).Register();
+            }.Register();
 
 
             new Execute(ProtocolPointOperation.Unwatch)
             {
                 CanExecute = e => !e.IsWatched() ? ProtocolMessage.IsNotBeingWatched.NiceToString() : null,
+                ForReadonlyEntity = true,
                 Execute = (e, _) =>
                 {
                     Database.Query<WatchedProtocolPointEntity>().Where(wpp => wpp.ProtocolPoint.Is(e) && wpp.User.Is(UserEntity.Current)).UnsafeDelete();
                 },
-            }.SetMinimumTypeAllowed(TypeAllowedBasic.Read).Register();
+            }.Register();
 
             new Delete(ProtocolPointOperation.Delete)
             {
@@ -607,7 +638,9 @@ public static class ProtocolLogic
 
                 Execute = (pr, _) =>
                 {
-                    var file = new MeetingProtocolWordModel(pr).CreateReportFileContent();
+                    var tempate = pr.ReportTemplate()?.Template ?? ProtocolLogic.MeetingProtocolReportTemplate ?? throw new InvalidOperationException(ProtocolMessage.MeetingProtocolTemplateNotFound.NiceToString());
+
+                    var file = tempate.CreateReportFileContent(pr, model: new MeetingProtocolWordModel(pr));
                     pr.GeneratedFile = new FilePathEmbedded(MeetingProtocolFileType.ReportFile, file.FileName, file.Bytes);
                     pr.Save();
                 },

@@ -25,7 +25,7 @@ import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
 import * as MeetingProtocol from '../Meros.Protocol/Templates/MeetingProtocol'
-import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProtocolRiskMixin, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
+import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProjectRiskTemplateEntity, ProtocolRiskMixin, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { getOtherProject, getProject } from '../Meros.Project/ProjectClient'
 import { getMissingMembers } from '../Meros.Protocol/ProtocolClient'
@@ -43,6 +43,8 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(ProjectRiskMeasureEmbedded, b => import('./Templates/ProjectRiskMeasure')));
 
   Navigator.addSettings(new EntitySettings(RiskCategoryTableEntity, b => import('./Templates/RiskCategoryTable')));
+
+  Navigator.addSettings(new EntitySettings(ProjectRiskTemplateEntity, b => import('./Templates/ProjectRiskTemplate')));
 
   Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
     vr.replaceLine(a => a.protocolPoints, et => {
@@ -125,8 +127,8 @@ export function start(options: { routes: RouteObject[] }) {
 }
 
 export namespace API {
-  export function getRiskTemplate(onlyPercent: boolean): Promise<Lite<WordTemplateEntity> | null> {
-    return ajaxGet({ url: "/api/promt/getRiskTemplate/" + onlyPercent });
+  export function getRiskTemplate(riskId: string, onlyPercent: boolean): Promise<Lite<WordTemplateEntity> | null> {
+    return ajaxGet({ url: `/api/promt/getRiskTemplate/${riskId}/${onlyPercent}`});
   }
 
   export function getRiskMissingMembers(request: RiskMissingMemberRequest): Promise<MissingMembersModel> {

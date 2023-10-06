@@ -14,10 +14,6 @@ export default function ProjectProjectStatusReport(p: { ctx: TypeContext<Project
       findOptions={{ queryName: ProjectStatusReportEntity, filterOptions: [{ token: ProjectStatusReportEntity.token(a => a.project), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
-    <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create={p.protocolAccess == "Write"}
-      findOptions={{ queryName: ProjectStatusReportTemplateEntity, filterOptions: [{ token: ProjectStatusReportTemplateEntity.token(a => a.project), value: ctx.value }] }}
-      onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
-    />
   </>
   );
 }

@@ -28,7 +28,7 @@ import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { ChangeEncryptionPassModal, decryptData, LockedContent, useCryptoKey } from './Cryptography'
 import { useAPI } from '@framework/Hooks'
-import { MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolMixin, ProtocolEmailRecipientsModel, ProtocolExcelImportModel, ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded } from './Meros.Protocol'
+import { MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolMixin, ProjectProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel, ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, ProjectEntity, ProjectMemberEntity, ProtocolAccess } from '../Meros.Project/Meros.Project'
 import { OutlookEvent, getProject, getProjectCustomers } from '../Meros.Project/ProjectClient'
@@ -65,6 +65,7 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(ProtocolEmailRecipientsModel, t => import('./Templates/ProtocolEmailRecipientsModel'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone')));
   Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
+  Navigator.addSettings(new EntitySettings(ProjectProtocolTemplateEntity, m => import('./Templates/ProjectProtocolTemplate')));
 
   Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.ChangeEncryptionPassword, {
     isVisible: eoc => false,
