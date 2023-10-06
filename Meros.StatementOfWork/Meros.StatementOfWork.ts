@@ -46,6 +46,7 @@ export module StatementOfWorkMessage {
   export const Calculations = new MessageKey("StatementOfWorkMessage", "Calculations");
   export const Texts = new MessageKey("StatementOfWorkMessage", "Texts");
   export const ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList = new MessageKey("StatementOfWorkMessage", "ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList");
+  export const TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts = new MessageKey("StatementOfWorkMessage", "TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts");
 }
 
 export const StatementOfWorkModel = new Type<StatementOfWorkModel>("StatementOfWorkModel");

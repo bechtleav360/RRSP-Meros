@@ -5,8 +5,8 @@
     <Member Name="AbsenceTimeDeleted" Description="Abwesenheitszeit gelöscht" />
   </Type>
   <Type Name="AbsenceTimeAlertMessage">
-    <Member Name="UnplannedAbsenceTimeCreated" Description="Geschaffene ungeplante Abwesenheitszeit [Target]" />
-    <Member Name="UnplannedAbsenceTimeDeleted" Description="Ungeplante Abwesenheitszeit gelöscht [Target]" />
+    <Member Name="_0DeletedTheAbsenceFrom1To2" Description="{0} die Abwesenheit von {1} auf {2} gelöscht." />
+    <Member Name="_0IsAbsenceFrom1To2" Description="{0} ist Abwesenheit von {1} bis {2}." />
   </Type>
   <Type Name="AbsenceTimeEmailModel" Description="Abwesenheitszeit E-Mail">
     <Member Name="AccessToken" Description="Zugriffstoken" />

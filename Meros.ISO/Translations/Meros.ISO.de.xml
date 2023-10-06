@@ -182,4 +182,7 @@
   <Type Name="ProjectIsoMixin">
     <Member Name="ISO9001Settings" Description="ISO 9001 Einstellungen" />
   </Type>
+  <Type Name="ProjectIsoTask">
+    <Member Name="SetIsoSetting" Description="ISO-Einstellung festlegen" />
+  </Type>
 </Translations>

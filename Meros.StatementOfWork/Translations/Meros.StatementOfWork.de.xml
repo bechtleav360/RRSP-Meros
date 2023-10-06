@@ -1,8 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
   <Type Name="StatementOfWorkEntity" Description="Leistungsbeschreibung">
-    <Member Name="AreaOfApplication" Description="Anwendungsbereich" />
-    <Member Name="Confidentiality" Description="Vertraulichkeit" />
     <Member Name="ContractValue" Description="Auftragswert" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Duration" Description="Dauer" />
@@ -10,22 +8,29 @@
     <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
     <Member Name="PerDayPrice" Description="Preis pro Tag" />
     <Member Name="Services" Description="Dienste" />
-    <Member Name="TargetGroup" Description="Zielgruppe" />
     <Member Name="WordTemplate" Description="Word-Vorlage" />
   </Type>
   <Type Name="StatementOfWorkMessage">
     <Member Name="AnnualValue" Description="Jährlicher Wert" />
     <Member Name="BasicValue" Description="Grundwert" />
+    <Member Name="Calculations" Description="Berechnungen" />
     <Member Name="CloneAndEdit" Description="Klonen und bearbeiten" />
     <Member Name="CloneOf0" Description="Klon von {0}" />
+    <Member Name="ContractStartingFee" Description="Startgebühr für den Vertrag" />
     <Member Name="ContractValue" Description="Auftragswert" />
+    <Member Name="CustomerMonthlyRate" Description="Monatliche Kundenrate" />
     <Member Name="MonthlyRate" Description="Monatliche Rate" />
     <Member Name="NewStatementOfWorkName" Description="Neuer Name der Leistungsbeschreibung" />
+    <Member Name="OriginPrice" Description="Herkunftspreis" />
     <Member Name="PerDayPriceIsNotConfigured" Description="Der Preis pro Tag ist nicht konfiguriert" />
     <Member Name="StaffAnnualValue" Description="Jährlicher Wert der Mitarbeiter" />
     <Member Name="StaffBasicValue" Description="Grundwert des Personals" />
     <Member Name="StaffContractValue" Description="Wert des Personalvertrags" />
     <Member Name="StaffMonthlyRate" Description="Monatliche Rate für Mitarbeiter" />
+    <Member Name="StartingFee" Description="Startgebühr" />
+    <Member Name="Texts" Description="Texte" />
+    <Member Name="ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList" Description="Es gibt einige neue Dienste, speichern Sie zuerst die Leistungsbeschreibung, um die Dienstliste zu sehen." />
+    <Member Name="TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts" Description="Die Servicevorlage ist neu, bitte speichern, dann können Sie die Texte ändern." />
     <Member Name="ThisServiceTemplateIsUsed" Description="Diese Servicevorlage wird verwendet" />
     <Member Name="ThisTemplateIsUsed" Description="Diese Vorlage wird verwendet" />
     <Member Name="ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in der Leistungsbeschreibung verwendet, wenn Sie ihn ändern, wird er überall geändert" />
@@ -63,6 +68,7 @@
   <Type Name="StatementOfWorkServiceTemplateEntity" Description="Vorlage für die Leistungsbeschreibung">
     <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="Boundary" Description="Grenze" />
+    <Member Name="Code" Description="Code" />
     <Member Name="Contribute" Description="Beitragen" />
     <Member Name="Dependencies" Description="Abhängigkeiten" />
     <Member Name="InitialSituation" Description="Ausgangslage" />
@@ -76,7 +82,7 @@
   </Type>
   <Type Name="TextBlockEntity" Description="Textblock" PluralDescription="Textbausteine" Gender="m">
     <Member Name="Name" Description="Name" />
-    <Member Name="Parent" Description="Übergeordnete" />
+    <Member Name="Origin" Description="Herkunft" />
     <Member Name="Property" Description="Eigenschaft" />
     <Member Name="Text" Description="Text" />
   </Type>

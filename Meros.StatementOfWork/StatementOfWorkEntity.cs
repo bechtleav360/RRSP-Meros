@@ -217,6 +217,10 @@ public enum StatementOfWorkMessage
     CustomerMonthlyRate,
     Calculations,
     Texts,
+    
     [Description("There are some new services, first save statement of work to see service list.")]
-    ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList
+    ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList,
+
+    [Description("The service template is new please save, then you can modify the texts.")]
+    TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts
 }

@@ -89,6 +89,15 @@
     <Member Name="EncryptMeetingProtocols" Description="Verschlüsseln von Besprechungsprotokollen" />
     <Member Name="PushConfluence" Description="Push-Confluence" />
   </Type>
+  <Type Name="ProjectProtocolTemplateEntity" Description="Projektprotokollvorlage">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectProtocolTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProjectSecretKeyModel" Description="Geheimer Projektschlüssel">
     <Member Name="NewKey" Description="Neuer Schlüssel" />
     <Member Name="OldKey" Description="Alter Schlüssel" />
@@ -136,6 +145,7 @@
     <Member Name="IsWatched" Description="Wird überwacht" />
     <Member Name="LastTime" Description="letztes Mal" />
     <Member Name="MeetingProtocolEmailRecipients" Description="E-Mail-Empfänger des Besprechungsprotokolls" />
+    <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
     <Member Name="OpenLink" Description="Link öffnen" />

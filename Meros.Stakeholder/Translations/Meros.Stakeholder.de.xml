@@ -3,6 +3,14 @@
   <Type Name="ProjectStakeholderMixin">
     <Member Name="StakeholderStrategies" Description="Stakeholder-Strategien" />
   </Type>
+  <Type Name="ProjectStakeholderTemplateEntity" Description="Vorlage für Projektbeteiligte" PluralDescription="Vorlagen für Projektbeteiligte">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectStakeholderTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="StakeholderAffectednessType" Description="Art der Betroffenheit der Stakeholder">
     <Member Name="Negative" Description="Negativ" />
     <Member Name="Positive" Description="Positiv" />

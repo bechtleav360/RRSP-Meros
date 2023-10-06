@@ -108,6 +108,16 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="ProjectRiskTemplateEntity" Description="Vorlage für das Projektrisiko" PluralDescription="Vorlagen für Projektrisiken" Gender="f">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="OnlyPercentTemplate" Description="Nur Prozent-Vorlage" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectRiskTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProtocolRiskMixin">
     <Member Name="Risk" Description="Risiko" />
   </Type>

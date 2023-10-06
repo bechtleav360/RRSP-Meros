@@ -303,6 +303,7 @@
     <Member Name="ProjectDurationIsFrom0To1" Description="Die Projektdauer ist von {0} bis {1}" />
     <Member Name="ProjectProgressHistory" Description="Verlauf des Projektfortschritts" />
     <Member Name="ProjectSplitSuccesfullyExecuted" Description="Projektsplit erfolgreich durchgeführt" />
+    <Member Name="ReportTemplate" Description="Berichtsvorlage" />
     <Member Name="SelectAll" Description="Alle auswählen" />
     <Member Name="SelectHowToRemoveTheProjectMember" Description="Wählen Sie aus, wie das Projektmitglied entfernt werden soll" />
     <Member Name="Stakeholders" Description="Stakeholders" />

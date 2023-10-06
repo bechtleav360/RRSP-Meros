@@ -33,7 +33,9 @@
     <Member Name="VideoThumbnails" Description="Video-Miniaturansichten" />
   </Type>
   <Type Name="VideoMessage">
+    <Member Name="ContentShouldHaveValueWhenVideoIsNull" Description="Der Inhalt sollte einen Wert haben, wenn video null ist" />
     <Member Name="TrainingVideos" Description="Schulungsvideos" />
+    <Member Name="VideoShouldHaveValueWhenContentIsNull" Description="Das Video sollte einen Wert haben, wenn der Inhalt NULL ist" />
     <Member Name="WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut" Description="Wir haben einige Videos vorbereitet, die die wichtigsten Funktionen von Agile 360 hervorheben. Schau sie dir an!" />
   </Type>
   <Type Name="VideoOperation">
