@@ -518,11 +518,11 @@ public static class WorkLogLogic
         return Database.Query<WorkLogEntity>()
             .Where(a => a.User.Is(user) && a.Date == date)
             .Select(a => new WarningProxy(
-                a.ToLite(),
+                 a.ToLite(),
                 a.StartTime,
                 a.EndTime,
-                a.IsFicticious,
                 a.Task.Entity.AvoidConsecutiveWorkLimit,
+                a.IsFicticious,
                 a.Warning
             )
             {
@@ -1045,6 +1045,8 @@ public static class ConsecutiveLogProxyExtensions
     {
         WarningProxy? prev = null;
         int index = 1;
+        var breaks = new List<double>();
+
         foreach (var item in proxies.OrderBy(a => a.StartTime))
         {
             if (prev != null)
@@ -1055,8 +1057,11 @@ public static class ConsecutiveLogProxyExtensions
                         item.NewWarning = DayLogWarning.Overlaping;
                 }
 
-                if (prev.EndTime < item.StartTime || prev.AvoidConsecutiveTimeLimit || item.AvoidConsecutiveTimeLimit)
+                if (prev.EndTime.AddMinutes(15) <= item.StartTime || prev.AvoidConsecutiveTimeLimit || item.AvoidConsecutiveTimeLimit)
+                {
                     index++;
+                    breaks.Add((item.StartTime - prev.EndTime).TotalMinutes);
+                }
             }
 
             item.Index = index;
@@ -1074,6 +1079,32 @@ public static class ConsecutiveLogProxyExtensions
                 if (a.NewWarning == null)
                     if (!onlyIfFicticious || a.IsFicticious)
                         a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
+            }
+        }
+
+        var sumWorkLogs = proxies.Sum(wl => (wl.EndTime - wl.StartTime).TotalMinutes);
+
+        if (sumWorkLogs > 360)
+        {
+            if(sumWorkLogs <= 540)
+            {
+                if(breaks.Sum() < 30)
+                    foreach (var a in proxies)
+                    {
+                        if (a.NewWarning == null)
+                            if (!onlyIfFicticious || a.IsFicticious)
+                                a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
+                    }
+            }
+            else if (sumWorkLogs <= 600)
+            {
+                if(breaks.Sum() < 45)
+                    foreach (var a in proxies)
+                    {
+                        if (a.NewWarning == null)
+                            if (!onlyIfFicticious || a.IsFicticious)
+                                a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
+                    }
             }
         }
     }
