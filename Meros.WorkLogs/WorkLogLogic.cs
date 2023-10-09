@@ -545,7 +545,7 @@ public static class WorkLogLogic
                     Date = h.Date,
                     Task = task,
                     StartTime = new TimeOnly(8, 0).TrimToMinutes(),
-                    EndTime = new TimeOnly(16, 0).TrimToMinutes(),
+                    EndTime = new TimeOnly(8, 0).AddHours((double)u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay).TrimToMinutes(),
                     Comment = h.Name ?? "Feiertag",
                     CreationDate = creationDate,
                 }))
