@@ -8,13 +8,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Tabs } from 'react-bootstrap';
 import { Tab } from 'react-bootstrap';
 import { RiskCategoryTableViewer } from './RiskCategoryTable';
-import { is } from '@framework/Signum.Entities'
+import { is, toLite } from '@framework/Signum.Entities'
 import { addAdditionalTabs } from '@framework/Frames/WidgetEmbedded';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import ProjectRiskMeasure from './ProjectRiskMeasure';
-import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
+import ProjectRiskMeasure, { ReadOnlyNumber } from './ProjectRiskMeasure';
+import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { API } from '../RiskClient';
 
 export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -25,9 +26,18 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
     filterOptions: [
       { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAs" + ctx.value.type).any(), value: ctx.value.project },
     ],
-  }), [ctx.value.project, ctx.value.type]); 
+  }), [ctx.value.project, ctx.value.type]);
 
-  var categoryColor = Finder.useInDB(ctx.value.category, RiskCategoryEntity.token(c => c.color));
+  var riskCategory = useAPI(() => ctx.value.probability == null || ctx.value.impact == null ? Promise.resolve(null) :
+    API.getRiskCategory(ctx.value.project.id?.toString()!, ctx.value.probability, ctx.value.impact).then(category => {
+      ctx.value.category = toLite(category);
+      return category;
+    }), [ctx.value.project, ctx.value.impact, ctx.value.probability]);
+
+  var projectDetail = Finder.useInDBMany(ctx.value.project, {
+    averageDailyRate: ProjectEntity.token(p => p.entity.averageDailyRate),
+    overallValue: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.projectOverallValue),
+  }, [ctx.value.project]);
 
   async function getFromLibrary(): Promise<boolean> {
 
@@ -185,17 +195,28 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
         </Tab>
 
         <Tab eventKey="assessment" title={<span> {ProjectRiskMessage.RiskAssessment.niceToString()} &nbsp;
-          <FontAwesomeIcon icon="circle" color={categoryColor ?? "gray"} /> </span>} >
+          <FontAwesomeIcon icon="circle" color={riskCategory?.color ?? "gray"} /> </span>} >
           <div className="row">
             <div className="col-sm-6">
-              <ValueLine ctx={ctx.subCtx(b => b.probability)} />
-              <ValueLine ctx={ctx.subCtx(b => b.impact)} />
-              <EntityLine ctx={ctx.subCtx(b => b.category)} readOnly view={false}
-                inputAttributes={{
-                  style: {
-                    backgroundColor: categoryColor ?? undefined
-                  }
-                }} />
+              <ValueLine ctx={ctx.subCtx(b => b.probability)} onChange={forceUpdate} />
+              <ValueLine ctx={ctx.subCtx(b => b.impact)} onChange={forceUpdate} />
+              <div className="form-group form-group-sm row">
+                <div className="col-sm-4">
+                  <label className="col-form-label col-form-label-sm">{ProjectRiskEntity.nicePropertyName(r => r.category)}</label>
+                </div>
+                <div className="col-sm-8">
+                  <div className="input-group input-group-sm">
+                    <input
+                      readOnly={true}
+                      type="text"
+                      autoComplete="asdfasf" /*Not in https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill*/
+                      className="form-control form-control-sm"
+                      style={{ backgroundColor: riskCategory?.color ?? undefined, color: riskCategory?.fontColor ?? undefined }}
+                      value={riskCategory?.name}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
             <div className="col-sm-6">
             </div>
@@ -220,10 +241,14 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
                 }
                 forceUpdate();
               }}
-                getComponent={ectx => <ProjectRiskMeasure ctx={ectx} riskCtx={ctx} isPreventive={true} />}
+                getComponent={ectx => <ProjectRiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={true} />}
               />
-              {!ctx.value.isNew && ctx.value.preventive && <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("PreventiveMeasureCost")} deps={[ctx.value]} />}
-
+              {ctx.value.preventive && <ReadOnlyNumber
+                label={ProjectRiskMessage.PreventiveMeasureCost.niceToString()}
+                value={ctx.value.preventive.costsInPD && projectDetail?.averageDailyRate ? ctx.value.preventive.costsInPD * projectDetail?.averageDailyRate : 0}
+                format="currency"
+                unit="€"
+              />}
             </div>
             <div className="col-sm-6">
               <EntityDetail ctx={ctx.subCtx(b => b.corrective)} onChange={() => {
@@ -233,9 +258,14 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
                 }
                 forceUpdate();
               }}
-                getComponent={ectx => <ProjectRiskMeasure ctx={ectx} riskCtx={ctx} isPreventive={false} />}
+                getComponent={ectx => <ProjectRiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={false} />}
               />
-              {!ctx.value.isNew && ctx.value.corrective && <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("CorrectiveMeasureCost")} deps={[ctx.value]} />}
+              {ctx.value.corrective && <ReadOnlyNumber
+                label={ProjectRiskMessage.PreventiveMeasureCost.niceToString()}
+                value={ctx.value.corrective.costsInPD && projectDetail?.averageDailyRate ? ctx.value.corrective.costsInPD * projectDetail?.averageDailyRate : 0}
+                format="currency"
+                unit="€"
+              />}
             </div>
           </div>
           <ValueLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly={!ctx.value.preventive && !ctx.value.corrective} onChange={forceUpdate} />

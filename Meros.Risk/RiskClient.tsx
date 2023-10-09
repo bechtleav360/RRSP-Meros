@@ -25,7 +25,7 @@ import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
 import * as MeetingProtocol from '../Meros.Protocol/Templates/MeetingProtocol'
-import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProjectRiskTemplateEntity, ProtocolRiskMixin, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
+import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProjectRiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { getOtherProject, getProject } from '../Meros.Project/ProjectClient'
 import { getMissingMembers } from '../Meros.Protocol/ProtocolClient'
@@ -128,11 +128,15 @@ export function start(options: { routes: RouteObject[] }) {
 
 export namespace API {
   export function getRiskTemplate(riskId: string, onlyPercent: boolean): Promise<Lite<WordTemplateEntity> | null> {
-    return ajaxGet({ url: `/api/promt/getRiskTemplate/${riskId}/${onlyPercent}`});
+    return ajaxGet({ url: `/api/risk/getRiskTemplate/${riskId}/${onlyPercent}`});
+  }
+
+  export function getRiskCategory(projectId: string, probability: number, impact: number): Promise<RiskCategoryEntity | null> {
+    return ajaxGet({ url: `/api/risk/getRiskCategory/${projectId}/${probability}/${impact}` });
   }
 
   export function getRiskMissingMembers(request: RiskMissingMemberRequest): Promise<MissingMembersModel> {
-    return ajaxPost({ url: "/api/promt/getRiskMissingMembers" }, request);
+    return ajaxPost({ url: "/api/risk/getRiskMissingMembers" }, request);
   }
 }
 

@@ -8,7 +8,7 @@ namespace Meros.Risk;
 
 public class ProMTController : ControllerBase
 {
-    [HttpGet("api/promt/getRiskTemplate/{projectRiskId}/{onlyPercent}")]
+    [HttpGet("api/risk/getRiskTemplate/{projectRiskId}/{onlyPercent}")]
     public Lite<WordTemplateEntity>? GetRiskTemplate(int projectRiskId, bool onlyPercent)
     {
         var risk = Lite.Create<ProjectRiskEntity>(projectRiskId).Retrieve();
@@ -18,7 +18,20 @@ public class ProMTController : ControllerBase
         return onlyPercent ? template!.OnlyPercentTemplate : template.Template;
     }
 
-    [HttpPost("api/promt/getRiskMissingMembers")]
+    [HttpGet("api/risk/getRiskCategory/{projectId}/{probability}/{impact}")]
+    public RiskCategoryEntity? GetRiskCategory(int projectId, decimal probability, decimal impact)
+    {
+        var rm = Lite.Create<ProjectEntity>(projectId).RetrieveFromCache().Mixin<ProjectRiskMixin>().RiskManagement;
+        if (rm != null && rm.RiskCategoryTable != null)
+        {
+            var rct = rm.RiskCategoryTable!.RetrieveFromCache();
+
+            return rct.GetRiskCategory(probability, impact)?.Retrieve();
+        }
+        return null;
+    }
+
+    [HttpPost("api/risk/getRiskMissingMembers")]
     public MissingMembersModel GetRiskMissingMembers([FromBody, Required] RiskMissingMemberRequest request)
     {
         Expression<Func<IProjectMember, bool>> Already = ipm =>
