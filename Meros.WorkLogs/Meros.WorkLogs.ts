@@ -307,6 +307,7 @@ export module WorkLogMessage {
   export const UnlockTheDay = new MessageKey("WorkLogMessage", "UnlockTheDay");
   export const Locked = new MessageKey("WorkLogMessage", "Locked");
   export const DayIsLockedAndApproved = new MessageKey("WorkLogMessage", "DayIsLockedAndApproved");
+  export const ProjectDoesNotAllowToCreateWorkLogOnClosedTask = new MessageKey("WorkLogMessage", "ProjectDoesNotAllowToCreateWorkLogOnClosedTask");
 }
 
 export module WorkLogOperation {

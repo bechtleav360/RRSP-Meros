@@ -602,14 +602,16 @@ public class WorkLogGraph : Graph<WorkLogEntity>
                 {
                     if(wl.User.Is(UserEntity.Current) && wl.Locked())
                         throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
-                    
+                   
                     var isModified = GraphExplorer.IsGraphModified(wl);
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
 
+                    if (task.State != TaskState.Active && !task.Project.RetrieveFromCache().Mixin<ProjectTaskMixin>().AllowCreateWorkLogOnClosedTask)
+                        throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
+
                     if (task.Budget != null)
                     {
-
                         if (task.Budget?.LimitWorkLogsToBudget == true)
                         {
                             var consumedBudget = task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration) + wl.DurationMinutes / 60m;

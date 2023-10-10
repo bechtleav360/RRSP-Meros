@@ -151,8 +151,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
     queryName: TaskEntity,
     filterOptions: [
-      { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") },
-      { token: TaskEntity.token(a => a.entity.state), value: TaskState.value("Active") }
+      { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") },      
     ],
     orderOptions: ([
       p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
@@ -163,10 +162,6 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
       { token: TaskEntity.token(a => a.entity.title), orderType: "Descending" }
     ] as (OrderOption | undefined)[]).notNull(),
   });
-
-    function toNumberFor(arg0: string) {
-        throw new Error('Function not implemented.')
-    }
 
   return (
     <div style={{ width: "fint-content" }} >

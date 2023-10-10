@@ -210,6 +210,7 @@ public enum WorkLogMessage
     UnlockTheDay,
     Locked,
     DayIsLockedAndApproved,
+    ProjectDoesNotAllowToCreateWorkLogOnClosedTask,
 }
 
 [AutoInit]

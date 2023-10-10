@@ -288,6 +288,7 @@ export interface ProjectTaskMixin extends Entities.MixinEntity {
   trackTaskAssignedLogs: boolean;
   dontShowInMyProjectsDropDownMenu: boolean;
   alignNewWorklogsToSlotsOf15Mins: boolean;
+  allowCreateWorkLogOnClosedTask: boolean;
 }
 
 export module ProjectWorkingOperation {

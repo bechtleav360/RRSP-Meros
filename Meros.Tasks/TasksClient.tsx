@@ -38,6 +38,7 @@ import { OutlookEvent, SyncTypeIcon, green, red, violet, yellow } from '../Meros
 import { AccessTokenEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { ProgressModal } from './Templates/ProgressModal';
 import * as Project from '../Meros.Project/Templates/Project'
+import { classes } from '@framework/Globals';
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -407,10 +408,12 @@ export function start(options: { routes: RouteObject[] }) {
     ],
     hiddenColumns: [
       { token: TaskEntity.token(t => t.entity.alwaysOnTop) },
+      { token: TaskEntity.token(t => t.entity.state) },
       { token: TaskEntity.token(t => t.entity).expression("DueDateState") },
     ],
     rowAttributes: (row, columns) => {
       const dueDateState = row.columns[columns.indexOf("Entity.DueDateState")] as DueDateState | null;
+      var closed = row.columns[columns.indexOf(TaskEntity.token(t => t.entity.state).toString())] != TaskState.value('Active');
 
       const className = dueDateStateClass(dueDateState);
 
@@ -419,7 +422,7 @@ export function start(options: { routes: RouteObject[] }) {
     formatters: {
       "Title": new Finder.CellFormatter((cell, ctx) => {
         var alwaysOnTop = ctx.row.columns[ctx.columns.indexOf(TaskEntity.token(t => t.entity.alwaysOnTop).toString())] as boolean;
-        return <span>{alwaysOnTop && <FontAwesomeIcon icon="star" color="gold" className="me-1" />}{cell}</span>
+        return <span style={closed ? { color: 'lightgray', opacity: 0.6 } : undefined} >{alwaysOnTop && <FontAwesomeIcon icon="star" color="gold" className="me-1" />}{cell}</span>
       }, true)
     }
   });
@@ -548,19 +551,25 @@ export function getTaskAutocompleteConfig(fo: FindOptions | null | undefined, mi
     columnOptionsMode: "ReplaceAll",
     columnOptions: [
       { token: TaskEntity.token(a => a.project) },
-      { token: TaskEntity.token(a => a.entity.alwaysOnTop) }
+      { token: TaskEntity.token(a => a.entity.alwaysOnTop) },
+      { token: TaskEntity.token(a => a.entity.state) }
     ],
     includeDefaultFilters: true,
   }, {
     minLength: minLength,
     count: 10,
     requiresInitialLoad: true,
-    customRenderItem: (row, table, hl) => <span style={{ wordBreak: "break-all" }} title={getToString(row.entity) + " (" + getToString(row.columns[0] as Lite<ProjectEntity>) + ")"}>
-      {row.columns[1] && <FontAwesomeIcon icon="star" color="gold" className="me-1" />}
-      <u>{hl.highlight(getToString(row.entity)!.before(" - "))}</u>{" "}
-      {hl.highlight(getToString(row.entity)!.after(" - "))}{" "}
-      <small className="badge bg-info">{hl.highlight(getToString(row.columns[0] as Lite<ProjectEntity>))}</small>
-    </span>,
+    customRenderItem: (row, table, hl) => {
+      var closed = row.columns[2] != TaskState.value('Active');
+      return (
+        <span style={{ wordBreak: "break-all", color: closed ? '#bbb' : undefined }} title={getToString(row.entity) + " (" + getToString(row.columns[0] as Lite<ProjectEntity>) + ")"}>
+          {row.columns[1] && <FontAwesomeIcon icon="star" color="gold" className="me-1" />}
+          <u>{hl.highlight(getToString(row.entity)!.before(" - "))}</u>{" "}
+          {hl.highlight(getToString(row.entity)!.after(" - "))}{" "}
+          <small className="badge bg-info">{hl.highlight(getToString(row.columns[0] as Lite<ProjectEntity>))}</small>
+          {closed && <small> {TaskState.niceToString(row.columns[2])} </small>}
+        </span>);
+    },
   })
 }
 

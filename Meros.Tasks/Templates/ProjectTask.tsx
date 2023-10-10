@@ -55,6 +55,7 @@ export function ProjectTaskOption(p: { ctx: TypeContext<ProjectEntity> }) {
         <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
         <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
         <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dontShowInMyProjectsDropDownMenu)} inlineCheckbox="block" />
+        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.allowCreateWorkLogOnClosedTask)} inlineCheckbox="block" />
       </div>
     </div>
   );

@@ -45,6 +45,8 @@ public class ProjectTaskMixin : MixinEntity
     [Description("Align new WorkLogs to slots of 15 mins")]
     public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
 
+    public bool AllowCreateWorkLogOnClosedTask { get; set; }
+
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(ProjectPrefix))
