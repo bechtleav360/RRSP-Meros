@@ -523,7 +523,8 @@ public static class WorkLogLogic
                 a.EndTime,
                 a.Task.Entity.AvoidConsecutiveWorkLimit,
                 a.IsFicticious,
-                a.Warning
+                a.Warning,
+                a.Billable!.OrderPosition.Entity.Type == OrderPositionType.Billable ? a.Billable!.Order : null
             )
             {
                 CustomerGroups = a.Billable!.Order.Entity.Customer.Entity.Groups.ToList()
@@ -972,7 +973,7 @@ Comment After: {wl.Comment}" : null,
 
 public class WarningProxy
 {
-    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isFicticious, DayLogWarning? originalWarning)
+    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isFicticious, DayLogWarning? originalWarning, Lite<OrderEntity>? order)
     {
         Lite = lite;
         StartTime = startTime;
@@ -980,6 +981,7 @@ public class WarningProxy
         IsFicticious = isFicticious;
         AvoidConsecutiveTimeLimit = avoidConsecutiveTimeLimit;
         OriginalWarning = originalWarning;
+        Order = order;
     }
 
     public WarningProxy(WorkLogEntity entity, bool avoidConsecutiveTimeLimit)
@@ -990,6 +992,7 @@ public class WarningProxy
         IsFicticious = entity.IsFicticious;
         AvoidConsecutiveTimeLimit = avoidConsecutiveTimeLimit;
         OriginalWarning = entity.Warning;
+        Order = entity.Billable?.OrderPosition.InDB(op => op.Type) == OrderPositionType.Billable ? entity.Billable.Order : null;
     }
 
     public List<CustomerGroupEntity>? CustomerGroups { get; set; }
@@ -1002,6 +1005,7 @@ public class WarningProxy
     public bool AvoidConsecutiveTimeLimit { get; }
     public DayLogWarning? OriginalWarning { get; }
     public DayLogWarning? NewWarning { get; set; }
+    public Lite<OrderEntity>? Order{ get; set; }
 
     public Interval<TimeOnly> Interval() => new Interval<TimeOnly>(StartTime, EndTime);
 
@@ -1030,6 +1034,12 @@ public static class ConsecutiveLogProxyExtensions
                 compatible.Where(a => a.NewWarning == null).ToList().ForEach(a => a.NewWarning = DayLogWarning.ExceedsCustomerLimitPerDay);
         }
 
+        var orderGroups = proxies.Where(a => a.Order != null).GroupBy(a => a.Order).ToList();
+
+        foreach (var og in orderGroups)
+        {
+            CalculateWarnings(og.ToList());
+        }
 
         foreach (var item in proxies)
         {
@@ -1098,7 +1108,7 @@ public static class ConsecutiveLogProxyExtensions
                                 a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
                     }
             }
-            else if (sumWorkLogs <= 600)
+            else 
             {
                 if(breaks.Sum() < 45)
                     foreach (var a in proxies)
