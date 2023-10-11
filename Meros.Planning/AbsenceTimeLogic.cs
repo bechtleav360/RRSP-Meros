@@ -192,11 +192,11 @@ public static class AbsenceTimeLogic
                             new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor!.Retrieve().Email! }
                         };
                         model.Principals.ForEach(p => recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
+                        model.OtherPersons.ForEach(p => recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
                         
                         var emailModel = new AbsenceEmailModel(e, recepiants, model.AdditionalNote);
 
                         var emails = emailModel.CreateEmailMessage( CultureInfo.GetCultureInfo("de-DE")).ToList();
-
                         
                         emails.ForEach(email =>
                         {
