@@ -46,16 +46,16 @@ export function ProjectTaskOption(p: { ctx: TypeContext<ProjectEntity> }) {
       <div className="col-sm-3">
         <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateDanger)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateDanger / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
         <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateWarning)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateWarning / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
-        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.hidePriority)} inlineCheckbox="block" />
-        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.complexTaskCreate)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.hidePriority)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.complexTaskCreate)} inlineCheckbox="block" />
       </div>
       <div className="col-sm-6 offset-sm-2">
-        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.trackTaskAssignedLogs)} inlineCheckbox="block" />
-        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.shareWorkLogsBetweenMembers)} inlineCheckbox="block" />
-        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
-        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
-        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dontShowInMyProjectsDropDownMenu)} inlineCheckbox="block" />
-        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.allowCreateWorkLogOnClosedTask)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.trackTaskAssignedLogs)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.shareWorkLogsBetweenMembers)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dontShowInMyProjectsDropDownMenu)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.allowCreateWorkLogOnClosedTask)} inlineCheckbox="block" />
       </div>
     </div>
   );

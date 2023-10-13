@@ -135,11 +135,11 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
       <div className="row">
         {ProtocolPointDeadlineRange.values().map(v => this.renderDeadlineRangeCard(v))}
         <div className="my-4 px-3" style={{ width: "260px" }} >
-          <AutoLine ctx={ctx.subCtx(f => f.onlyMyTask)} inlineCheckbox onChange={() => {
+          <CheckboxLine ctx={ctx.subCtx(f => f.onlyMyTask)} inlineCheckbox onChange={() => {
             this.props.onChange();
             this.forceUpdate();
           }} />
-          <AutoLine ctx={ctx.subCtx(f => f.onlyAllParticipantsTask)} inlineCheckbox onChange={() => {
+          <CheckboxLine ctx={ctx.subCtx(f => f.onlyAllParticipantsTask)} inlineCheckbox onChange={() => {
               this.props.onChange();
             this.forceUpdate();
           }} />

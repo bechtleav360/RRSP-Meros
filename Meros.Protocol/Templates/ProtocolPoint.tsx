@@ -136,7 +136,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
 
         <div className="col-sm-3">
           <AutoLine ctx={ctx4.subCtx(w => w.doneOn)} />
-          {ctx.value.meetingProtocol && <AutoLine ctx={ctx4.subCtx(w => w.print)} inlineCheckbox />}
+          {ctx.value.meetingProtocol && <CheckboxLine ctx={ctx4.subCtx(w => w.print)} inlineCheckbox />}
         </div>
       </div>
 

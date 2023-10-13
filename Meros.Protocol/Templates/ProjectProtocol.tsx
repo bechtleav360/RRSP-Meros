@@ -31,7 +31,7 @@ export function ProjectProtocolOption(p: { ctx: TypeContext<ProjectEntity>, prot
 
   return (<fieldset>
     <legend>
-      <AutoLine
+      <CheckboxLine
         ctx={ctx.subCtx(ProjectProtocolMixin).subCtx(p => p.encryptMeetingProtocols)}
         inlineCheckbox="block"
         readOnly={p.hasProtocol ? true : undefined}

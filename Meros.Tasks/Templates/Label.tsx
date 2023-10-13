@@ -37,7 +37,7 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
           <AutoLine ctx={ctx.subCtx(b => b.name)} onChange={() => forceUpdate()} />
         </div>
         <div className="col-sm-6 pt-4">
-          <AutoLine ctx={ctx.subCtx(b => b.forPlanning)} inlineCheckbox />
+          <CheckboxLine ctx={ctx.subCtx(b => b.forPlanning)} inlineCheckbox />
         </div>
       </div>
 

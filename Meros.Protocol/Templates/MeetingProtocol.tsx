@@ -302,7 +302,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             }}>{<FontAwesomeIcon icon='cloud' color="#0071ca" title={ProtocolMessage.ImportFromOutlookEvent.niceToString()} />} </button>}
           />
 
-          <AutoLine ctx={ctx3.subCtx(w => w.isConfidential)} inlineCheckbox="block" />
+          <CheckboxLine ctx={ctx3.subCtx(w => w.isConfidential)} inlineCheckbox="block" />
 
         </div>
         <div className="col-sm-3">

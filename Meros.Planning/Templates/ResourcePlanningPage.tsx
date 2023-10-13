@@ -331,7 +331,7 @@ export default function ResourcePlanningPage() {
           }} />
         </div>
         <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(m => m.showForecast)}
+          <CheckboxLine ctx={ctx.subCtx(m => m.showForecast)}
             onChange={(val) => {
               try {
                 window.localStorage.setItem("PlanningShowForecast", val.newValue);
@@ -343,7 +343,7 @@ export default function ResourcePlanningPage() {
             formGroupStyle={'BasicDown'}
             formGroupHtmlAttributes={{ style: { marginTop: '21px' } }}
           />
-          <AutoLine ctx={ctx.subCtx(m => m.showWorkLog)}
+          <CheckboxLine ctx={ctx.subCtx(m => m.showWorkLog)}
             onChange={(val) => {
               try {
                 window.localStorage.setItem("PlanningShowWorkLog", val.newValue);

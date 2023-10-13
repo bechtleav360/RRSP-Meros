@@ -182,7 +182,7 @@ export default function Roadmap() {
         </div>}
         <div className="col-sm-3">
           <div className="d-flex justify-content-end align-items-center">
-            <AutoLine ctx={ctx.subCtx(m => m.hideLines)} onChange={forceUpdate} inlineCheckbox />
+            <CheckboxLine ctx={ctx.subCtx(m => m.hideLines)} onChange={forceUpdate} inlineCheckbox />
             <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
               if (!svgRef.current)
                 return;

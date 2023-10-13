@@ -319,7 +319,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
       {OrderPositionEntity.tryTypeInfo() && ctx.value.isFicticious &&
         <fieldset>
-          <legend className="lead text-info"> <AutoLine ctx={ctx.subCtx(w => w.isFicticious)} inlineCheckbox readOnly formSize="md" /></legend>
+          <legend className="lead text-info"> <CheckboxLine ctx={ctx.subCtx(w => w.isFicticious)} inlineCheckbox readOnly formSize="md" /></legend>
           <EntityLine ctx={ctx.subCtx(w => w.ficticiousFrom)} />
         </fieldset>
       }

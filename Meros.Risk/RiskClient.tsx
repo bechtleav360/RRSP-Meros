@@ -67,7 +67,7 @@ export function start(options: { routes: RouteObject[] }) {
   });
   
   Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
-    vr.insertAfterLine(pp => pp.print, ctx => [<AutoLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
+    vr.insertAfterLine(pp => pp.print, ctx => [<CheckboxLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
   });
 
   Constructor.registerConstructor(ProjectRiskEntity, async props => {

@@ -111,18 +111,18 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
               <EntityDetail ctx={ctx.subCtx(t => t.budget)} avoidFieldSet
                 getComponent={(ectx: TypeContext<TaskBudgetEmbedded>) => <div>
-                  <AutoLine ctx={ectx.subCtx(i => i.hours)} helpText={<AutoLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
+                  <CheckboxLine ctx={ectx.subCtx(i => i.hours)} helpText={<AutoLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
                 </div>}
               />
             </Tab>
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
               <AutoLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.createdBy)} readOnly />
-              <AutoLine ctx={ctx4.subCtx(t => t.selectWorkLogCommentFromList)} inlineCheckbox="block" />
+              <CheckboxLine ctx={ctx4.subCtx(t => t.selectWorkLogCommentFromList)} inlineCheckbox="block" />
               <AutoLine ctx={ctx4.subCtx(t => t.commentList)} />
               <AutoLine ctx={ctx4.subCtx(t => t.effort)} />
-              <AutoLine ctx={ctx4.subCtx(t => t.avoidConsecutiveWorkLimit)} inlineCheckbox="block" />
-              <AutoLine ctx={ctx4.subCtx(t => t.alwaysOnTop)} inlineCheckbox="block" />
+              <CheckboxLine ctx={ctx4.subCtx(t => t.avoidConsecutiveWorkLimit)} inlineCheckbox="block" />
+              <CheckboxLine ctx={ctx4.subCtx(t => t.alwaysOnTop)} inlineCheckbox="block" />
               {!ctx.value.isNew && <TaskOwnerLogsCounter ctx={ctx4} />}
             </Tab>
             }
