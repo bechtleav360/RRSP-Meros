@@ -254,7 +254,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         <div className="col-sm-6">
         </div>
       </div>
-      <AutoLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate} 
+      <EnumLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate} 
         valueLineType={task?.selectWorkLogCommentFromList ? "DropDownList" : "TextBox"}
         optionItems={task?.commentList?.split('\n').map(l => l)}
         extraButtons={() =>

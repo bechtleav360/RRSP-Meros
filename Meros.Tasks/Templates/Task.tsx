@@ -106,12 +106,12 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
               <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: ctx.value.project }] }} />
               <AutoLine ctx={ctx4.subCtx(t => t.state)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }] }} />
-              {!hidePriority && <AutoLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
+              {!hidePriority && <EnumLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
               <AutoLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
               <EntityDetail ctx={ctx.subCtx(t => t.budget)} avoidFieldSet
                 getComponent={(ectx: TypeContext<TaskBudgetEmbedded>) => <div>
-                  <CheckboxLine ctx={ectx.subCtx(i => i.hours)} helpText={<AutoLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
+                  <CheckboxLine ctx={ectx.subCtx(i => i.hours)} helpText={<CheckboxLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
                 </div>}
               />
             </Tab>

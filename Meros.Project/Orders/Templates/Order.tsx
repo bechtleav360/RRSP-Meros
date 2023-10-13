@@ -83,7 +83,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
               <div className="row">
                 <div className="col-sm-4">
                   <CheckboxLine ctx={ctxBasic.subCtx(b => b.maxCost)} readOnly={!ctxBasic.value.avoidBookingOverLimit}
-                    helpText={<AutoLine ctx={ctxBasic.subCtx(b => b.avoidBookingOverLimit)} inlineCheckbox onChange={forceUpdate} />} />                  
+                    helpText={<CheckboxLine ctx={ctxBasic.subCtx(b => b.avoidBookingOverLimit)} inlineCheckbox onChange={forceUpdate} />} />                  
                 </div>
                 <div className="col-sm-4">
                   <SearchValueLine

@@ -307,7 +307,7 @@ export default function ResourcePlanningPage() {
           </AutoFocus>
         </div>
         <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
+          <EnumLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
             try {
               window.localStorage.setItem("PlanningViewType", ResourcePlanViewType.isDefined(val.newValue) ? val.newValue : "Monthly");
             } catch (e) { }
@@ -354,7 +354,7 @@ export default function ResourcePlanningPage() {
             inlineCheckbox="block"
             formGroupStyle={'BasicDown'}
             helpText={ctx.value.showWorkLog && Navigator.isViewable(OrderPositionEntity) && <div className="ms-3">
-              <AutoLine ctx={ctx.subCtx(m => m.showBillable)} inlineCheckbox={true} onChange={forceUpdate} />
+              <CheckboxLine ctx={ctx.subCtx(m => m.showBillable)} inlineCheckbox={true} onChange={forceUpdate} />
             </div>}
           />
         </div>

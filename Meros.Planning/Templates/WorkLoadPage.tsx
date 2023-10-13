@@ -234,7 +234,7 @@ export default function WorkLoadPage() {
           <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()} onChange={reloadGroup} />
         </div>
         <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
+          <EnumLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
             try {
               window.localStorage.setItem("PlanningViewType", ResourcePlanViewType.isDefined(val.newValue) ? val.newValue : "Monthly");
             } catch (e) { }
