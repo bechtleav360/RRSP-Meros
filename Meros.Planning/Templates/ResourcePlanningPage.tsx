@@ -2,7 +2,7 @@ import { DateTime, Interval } from 'luxon'
 import * as React from 'react'
 import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import {
   DayPlanEntity, ProjectPlanEmbedded, ResourcePlanModel, ResourcePlanMessage,
@@ -10,7 +10,7 @@ import {
 } from '../Meros.Planning'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { Entity, getToString, is, isLite, Lite, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
-import { isDecimal, isNumber, NumericTextBox, OptionItem } from '@framework/Lines/ValueLine'
+import { isDecimal, isNumber, NumericTextBox, OptionItem } from '@framework/Lines/AutoLine'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import * as Navigator from '@framework/Navigator'
 import * as Operations from '@framework/Operations'
@@ -307,7 +307,7 @@ export default function ResourcePlanningPage() {
           </AutoFocus>
         </div>
         <div className="col-sm-2">
-          <ValueLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
+          <AutoLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
             try {
               window.localStorage.setItem("PlanningViewType", ResourcePlanViewType.isDefined(val.newValue) ? val.newValue : "Monthly");
             } catch (e) { }
@@ -322,7 +322,7 @@ export default function ResourcePlanningPage() {
           ]} />
         </div>
         <div className="col-sm-2">
-          <ValueLine ctx={ctx.subCtx(m => m.valueType)} onChange={(val) => {
+          <AutoLine ctx={ctx.subCtx(m => m.valueType)} onChange={(val) => {
             try {
               window.localStorage.setItem("PlanningValueType", val.newValue);
             } catch (e) { }
@@ -331,7 +331,7 @@ export default function ResourcePlanningPage() {
           }} />
         </div>
         <div className="col-sm-2">
-          <ValueLine ctx={ctx.subCtx(m => m.showForecast)}
+          <AutoLine ctx={ctx.subCtx(m => m.showForecast)}
             onChange={(val) => {
               try {
                 window.localStorage.setItem("PlanningShowForecast", val.newValue);
@@ -343,7 +343,7 @@ export default function ResourcePlanningPage() {
             formGroupStyle={'BasicDown'}
             formGroupHtmlAttributes={{ style: { marginTop: '21px' } }}
           />
-          <ValueLine ctx={ctx.subCtx(m => m.showWorkLog)}
+          <AutoLine ctx={ctx.subCtx(m => m.showWorkLog)}
             onChange={(val) => {
               try {
                 window.localStorage.setItem("PlanningShowWorkLog", val.newValue);
@@ -354,7 +354,7 @@ export default function ResourcePlanningPage() {
             inlineCheckbox="block"
             formGroupStyle={'BasicDown'}
             helpText={ctx.value.showWorkLog && Navigator.isViewable(OrderPositionEntity) && <div className="ms-3">
-              <ValueLine ctx={ctx.subCtx(m => m.showBillable)} inlineCheckbox={true} onChange={forceUpdate} />
+              <AutoLine ctx={ctx.subCtx(m => m.showBillable)} inlineCheckbox={true} onChange={forceUpdate} />
             </div>}
           />
         </div>
@@ -364,7 +364,7 @@ export default function ResourcePlanningPage() {
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
 
-            <ValueLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
+            <AutoLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.oldValue, e.newValue).then(r => {
                 if (!r)
                   ctx.value.startDate = e.oldValue;
@@ -381,7 +381,7 @@ export default function ResourcePlanningPage() {
             <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
-            <ValueLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
+            <AutoLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.newValue, e.oldValue).then(r => {
                 if (!r)
                   ctx.value.endDate = e.oldValue;

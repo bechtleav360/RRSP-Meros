@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon'
 import * as React from 'react'
 import { SynchronizationEntity, LabelEntity, TaskEntity, BoardEntity, ColumnEntity, CommentEntity, AttachmentEntity, TaskRelationshipEntity} from '../Meros.Tasks'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchValueLine, ColumnOption, FilterOption } from '@framework/Search'
 import { QueryTokenString, QueryKey, PseudoType } from '@framework/Reflection';
 import { Entity } from '@framework/Signum.Entities';
@@ -62,8 +62,8 @@ export default function Synchronization(p: { ctx: TypeContext<SynchronizationEnt
   const proj = ctx.value.project;
   return (
     <div>
-      <ValueLine ctx={ctx.subCtx(t => t.maxDate)} />
-      <ValueLine ctx={ctx.subCtx(t => t.transactionStart)} />
+      <AutoLine ctx={ctx.subCtx(t => t.maxDate)} />
+      <AutoLine ctx={ctx.subCtx(t => t.transactionStart)} />
       <EntityLine ctx={ctx.subCtx(t => t.project)} />
       {getChanges(ctx, ProjectEntity, [{ token: ProjectEntity.token(a => a.entity), value: proj }])}
       {getChanges(ctx, ProjectMemberEntity, [{ token: ProjectMemberEntity.token(a => a.project), value: proj }])}

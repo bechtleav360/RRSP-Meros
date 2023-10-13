@@ -9,7 +9,7 @@ import * as Operations from '@framework/Operations'
 import { EntitySettings } from "@framework/Navigator";
 import { ajaxGet, ajaxPost } from "@framework/Services";
 import { PropertyRoute } from "@framework/Lines";
-import ValueLineModal from "@framework/ValueLineModal";
+import AutoLineModal from "@framework/AutoLineModal";
 import { PropertyRouteEntity } from "@framework/Signum.Basics";
 import { StatementOfWorkModel, StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkOperation, TextBlockEntity, StatementOfWorkServiceTemplateEntity, StatementOfWorkServiceEntity } from "./Meros.StatementOfWork";
 import { QueryString } from "@framework/QueryString";

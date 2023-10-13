@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine, EntityLine, EntityCombo, EntityList, EntityDetail, EntityStrip, EntityRepeater, EntityTable, FormGroup } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityCombo, EntityList, EntityDetail, EntityStrip, EntityRepeater, EntityTable, FormGroup } from '@framework/Lines'
 import { SearchControl, SearchValue, FilterOperation, OrderType, PaginationMode } from '@framework/Search'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities';
 import * as ProjectClient from '../ProjectClient';

@@ -13,7 +13,7 @@ import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
-import { EntityTableColumn, FindOptionsAutocompleteConfig, TypeContext, ValueLine } from '@framework/Lines';
+import { EntityTableColumn, FindOptionsAutocompleteConfig, TypeContext, AutoLine } from '@framework/Lines';
 import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -54,7 +54,7 @@ export function start(options: { routes: RouteObject[] }) {
 
       columns.insertAt(index + 1, {
         header: ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0],
-        template: (ectx) => <ValueLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
+        template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
         headerHtmlAttributes: { style: { width: "2%" } },
       });
 
@@ -63,11 +63,11 @@ export function start(options: { routes: RouteObject[] }) {
   });
 
   Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
-    vr.insertAfterLine(m => m.color, ctx => [<ValueLine ctx={ctx.subCtx(MilestoneRiskMixin).subCtx(m => m.addToRisk)} />]);
+    vr.insertAfterLine(m => m.color, ctx => [<AutoLine ctx={ctx.subCtx(MilestoneRiskMixin).subCtx(m => m.addToRisk)} />]);
   });
   
   Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
-    vr.insertAfterLine(pp => pp.print, ctx => [<ValueLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
+    vr.insertAfterLine(pp => pp.print, ctx => [<AutoLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
   });
 
   Constructor.registerConstructor(ProjectRiskEntity, async props => {

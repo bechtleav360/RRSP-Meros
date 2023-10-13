@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { DynamicTaskScriptEntity, TaskEntity } from '../Meros.Tasks'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import CSharpCodeMirror from '@extensions/Signum.CodeMirror/CSharpCodeMirror';
 import { useForceUpdate } from '@framework/Hooks';
 import TypeHelpComponent from '@extensions/Signum.Eval/TypeHelp/TypeHelpComponent';
@@ -21,8 +21,8 @@ export default function DynamicTaskScript(p: { ctx: TypeContext<DynamicTaskScrip
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly />
-      <ValueLine ctx={ctx.subCtx(b => b.name)} />
-      <ValueLine ctx={ctx.subCtx(b => b.order)} />
+      <AutoLine ctx={ctx.subCtx(b => b.name)} />
+      <AutoLine ctx={ctx.subCtx(b => b.order)} />
 
       <div className="row">
         <div className="col-sm-7">

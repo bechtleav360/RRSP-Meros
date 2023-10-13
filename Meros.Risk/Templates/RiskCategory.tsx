@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, TypeContext, ValueLine } from '@framework/Lines';
+import { EntityLine, TypeContext, AutoLine } from '@framework/Lines';
 import { RiskCategoryEntity } from '../Meros.Risk';
 
 export default function RiskCategory(p: { ctx: TypeContext<RiskCategoryEntity> }) {
@@ -7,9 +7,9 @@ export default function RiskCategory(p: { ctx: TypeContext<RiskCategoryEntity> }
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(c => c.table)} readOnly/>
-      <ValueLine ctx={ctx.subCtx(c => c.name)} />
-      <ValueLine ctx={ctx.subCtx(c => c.color)} />
-      <ValueLine ctx={ctx.subCtx(c => c.fontColor)} />
+      <AutoLine ctx={ctx.subCtx(c => c.name)} />
+      <AutoLine ctx={ctx.subCtx(c => c.color)} />
+      <AutoLine ctx={ctx.subCtx(c => c.fontColor)} />
     </div>
   );
 }

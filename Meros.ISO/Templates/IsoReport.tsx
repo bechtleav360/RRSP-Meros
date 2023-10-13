@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext, EntityDetail } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext, EntityDetail } from '@framework/Lines'
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -19,10 +19,10 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }) {
     <div>
       <div className="row">
         <div className="col-sm-3">
-          <ValueLine ctx={ctx.subCtx(p => p.reportDate)} />
+          <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
           <EntityLine ctx={ctx.subCtx(p => p.createdBy)} readOnly />
           <EntityLine ctx={ctx.subCtx(p => p.project)} readOnly />
-          <ValueLine ctx={ctx.subCtx(p => p.navisionNumber)} />
+          <AutoLine ctx={ctx.subCtx(p => p.navisionNumber)} />
           <SearchValueLine ctx={ctx.subCtx(p => p.project)} valueToken={ProjectEntity.token(p => p.state)} />
           <div>
             <div className="form-group form-group-sm">
@@ -44,7 +44,7 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }) {
           </div>
           {!ctx.value.isNew && fileLocation &&
             <a href={toAbsoluteUrl(fileLocation)}>{ISOReportMessage.OpenFileLocation.niceToString()}</a>}
-          <ValueLine ctx={ctx.subCtx(p => p.comment)} />
+          <AutoLine ctx={ctx.subCtx(p => p.comment)} />
         </div>
         <div className="col-sm-9">
           <table className="table table-bordered" >
@@ -119,8 +119,8 @@ function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded>}) {
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }}
       /> </td>
-      <td> <ValueLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
-      <td> <ValueLine ctx={ctx.subCtx(p => p.comment)} /> </td>
+      <td> <AutoLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+      <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );
 }
@@ -139,8 +139,8 @@ function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string,
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }} />
       </td>
-      <td rowSpan={p.rawspan}> <ValueLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
-      <td rowSpan={p.rawspan}> <ValueLine ctx={ctx.subCtx(p => p.comment)} /> </td>
+      <td rowSpan={p.rawspan}> <AutoLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+      <td rowSpan={p.rawspan}> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );
 }

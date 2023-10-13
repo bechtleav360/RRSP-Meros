@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, EntityStrip, TypeContext, EntityTable } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityStrip, TypeContext, EntityTable } from '@framework/Lines'
 import { LicenseMessage, LicenseProductEntity, LicenseTypeEntity, LicensekeyForUserEmbedded } from '../Meros.License';
 import './License.css';
 
@@ -11,10 +11,10 @@ export default function LicenseProduct(p: { ctx: TypeContext<LicenseProductEntit
     <div>
       <div className="row">
         <div className="col-sm-4">
-          <ValueLine ctx={ctxBasic.subCtx(a => a.name)} onChange={p.onChangeValues} />
+          <AutoLine ctx={ctxBasic.subCtx(a => a.name)} onChange={p.onChangeValues} />
         </div>
         <div className="col-sm-4">
-            <ValueLine ctx={ctxBasic.subCtx(a => a.quantity)} onChange={p.onChangeValues} readOnly={(p.licenseType.isForAllUsers)? true : false } />
+            <AutoLine ctx={ctxBasic.subCtx(a => a.quantity)} onChange={p.onChangeValues} readOnly={(p.licenseType.isForAllUsers)? true : false } />
         </div>
         <div className="col-sm-4">
           <EntityStrip ctx={ctxBasic.subCtx(a => a.projects)} />
@@ -30,7 +30,7 @@ export default function LicenseProduct(p: { ctx: TypeContext<LicenseProductEntit
             firstColumnHtmlAttributes={{ style: { width: "50px" } }}
             columns={EntityTable.typedColumns<LicensekeyForUserEmbedded>([
               { property: d => d.user, template: rctx => <EntityLine ctx={rctx.subCtx(a => a.user)} />, headerHtmlAttributes: { style: { width: "100px" } } },
-              { property: d => d.licensekey, template: rctx => <ValueLine ctx={rctx.subCtx(a => a.licensekey)} />, headerHtmlAttributes: { style: { width: "100px" } } },
+              { property: d => d.licensekey, template: rctx => <AutoLine ctx={rctx.subCtx(a => a.licensekey)} />, headerHtmlAttributes: { style: { width: "100px" } } },
             ])} />
           }
 
@@ -42,7 +42,7 @@ export default function LicenseProduct(p: { ctx: TypeContext<LicenseProductEntit
 
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctxBasic.subCtx(a => a.link)} />
+          <AutoLine ctx={ctxBasic.subCtx(a => a.link)} />
         </div>
         <div className="col-sm-6"> </div>
       </div>

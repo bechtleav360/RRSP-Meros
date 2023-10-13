@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, EntityStrip, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityLine, EntityStrip, TypeContext, AutoLine } from '@framework/Lines'
 import * as AppContext from "@framework/AppContext"
 import { SearchControl } from '@framework/Search';
 import { RoadmapEntity, RoadmapMessage, RoadmapTopicEntity } from '../Meros.Roadmap';
@@ -18,11 +18,11 @@ export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.project)} readOnly />
-          <ValueLine ctx={ctx.subCtx(r => r.name)} />
+          <AutoLine ctx={ctx.subCtx(r => r.name)} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(r => r.startDate)} />
-          <ValueLine ctx={ctx.subCtx(r => r.endDate)} />
+          <AutoLine ctx={ctx.subCtx(r => r.startDate)} />
+          <AutoLine ctx={ctx.subCtx(r => r.endDate)} />
         </div>
         <div className="mb-2">
           <EntityStrip ctx={ctx.subCtx(r => r.events)} vertical labelColumns={2}/>

@@ -4,7 +4,7 @@ import {
   AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
   TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectTaskMixin, TaskBudgetEmbedded
 } from '../Meros.Tasks'
-import { TypeContext, ValueLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail } from '@framework/Lines'
 import { SearchValue, SearchValueLine, EntityLink, FindOptions, SearchValueController, FilterOption, FilterOperation } from '@framework/Search'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
@@ -93,7 +93,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
       <div className="row">
         <div className="col-sm-8">
           <LabelsRow ctx={ctx4} onLabelsChanged={() => ctx.frame?.onReload()} />
-          <ValueLine ctx={ctx4.subCtx(t => t.title)} formGroupStyle="Basic" />
+          <AutoLine ctx={ctx4.subCtx(t => t.title)} formGroupStyle="Basic" />
           {TaskEntity.tryPropertyRoute(t => t.description) && <>
             <label className={ctx4.labelClass}>{TaskEntity.nicePropertyName(t => t.description)}</label>
             <TaskHtmlEditor ctx={ctx.subCtx(t => t.description)} readonly={ctx.readOnly}  />
@@ -104,25 +104,25 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
             <Tab eventKey="basic" title="Basic" >
               <EntityLine ctx={ctx4.subCtx(t => t.project)} readOnly={true} onChange={forceUpdate} />
               <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: ctx.value.project }] }} />
-              <ValueLine ctx={ctx4.subCtx(t => t.state)} readOnly />
+              <AutoLine ctx={ctx4.subCtx(t => t.state)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }] }} />
-              {!hidePriority && <ValueLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
-              <ValueLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
+              {!hidePriority && <AutoLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
+              <AutoLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
               <EntityDetail ctx={ctx.subCtx(t => t.budget)} avoidFieldSet
                 getComponent={(ectx: TypeContext<TaskBudgetEmbedded>) => <div>
-                  <ValueLine ctx={ectx.subCtx(i => i.hours)} helpText={<ValueLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
+                  <AutoLine ctx={ectx.subCtx(i => i.hours)} helpText={<AutoLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
                 </div>}
               />
             </Tab>
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
-              <ValueLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
+              <AutoLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.createdBy)} readOnly />
-              <ValueLine ctx={ctx4.subCtx(t => t.selectWorkLogCommentFromList)} inlineCheckbox="block" />
-              <ValueLine ctx={ctx4.subCtx(t => t.commentList)} />
-              <ValueLine ctx={ctx4.subCtx(t => t.effort)} />
-              <ValueLine ctx={ctx4.subCtx(t => t.avoidConsecutiveWorkLimit)} inlineCheckbox="block" />
-              <ValueLine ctx={ctx4.subCtx(t => t.alwaysOnTop)} inlineCheckbox="block" />
+              <AutoLine ctx={ctx4.subCtx(t => t.selectWorkLogCommentFromList)} inlineCheckbox="block" />
+              <AutoLine ctx={ctx4.subCtx(t => t.commentList)} />
+              <AutoLine ctx={ctx4.subCtx(t => t.effort)} />
+              <AutoLine ctx={ctx4.subCtx(t => t.avoidConsecutiveWorkLimit)} inlineCheckbox="block" />
+              <AutoLine ctx={ctx4.subCtx(t => t.alwaysOnTop)} inlineCheckbox="block" />
               {!ctx.value.isNew && <TaskOwnerLogsCounter ctx={ctx4} />}
             </Tab>
             }

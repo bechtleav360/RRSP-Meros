@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityLine, TypeContext, AutoLine } from '@framework/Lines'
 import { EventEntity } from '../Meros.Roadmap';
 
 export default function Event(p: { ctx: TypeContext<EventEntity> }) {
@@ -10,14 +10,14 @@ export default function Event(p: { ctx: TypeContext<EventEntity> }) {
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.project)} readOnly />
-          <ValueLine ctx={ctx.subCtx(r => r.name)} />
+          <AutoLine ctx={ctx.subCtx(r => r.name)} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(r => r.date)} />
-          <ValueLine ctx={ctx.subCtx(r => r.color)} />
+          <AutoLine ctx={ctx.subCtx(r => r.date)} />
+          <AutoLine ctx={ctx.subCtx(r => r.color)} />
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(r => r.description)} labelColumns={2}  />
+      <AutoLine ctx={ctx.subCtx(r => r.description)} labelColumns={2}  />
     </div>
   );
 }

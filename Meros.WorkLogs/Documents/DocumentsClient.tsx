@@ -18,7 +18,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { BillingQuery, CustomerMixin, WorkLogEntity } from '../Meros.WorkLogs';
 import { ajaxPostRaw, saveFile } from '@framework/Services';
 import { ContextualOperationSettings, EntityOperationSettings } from '@framework/Operations';
-import ValueLineModal from '@framework/ValueLineModal';
+import AutoLineModal from '@framework/AutoLineModal';
 import { ExternalBillableConceptEntity, OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers'
 import { EntityCombo, EntityLine } from '@framework/Lines'
@@ -116,7 +116,7 @@ export function start() {
   }));
 
   function askRemarks() {
-    return ValueLineModal.show({ type: { name: "string" }, valueLineType: "TextArea", message: "Any special remarks?", title: "Email Remarks", initialValue: "" }) as Promise<string | null>;
+    return AutoLineModal.show({ type: { name: "string" }, valueLineType: "TextArea", message: "Any special remarks?", title: "Email Remarks", initialValue: "" }) as Promise<string | null>;
   }
 
   Operations.addSettings(

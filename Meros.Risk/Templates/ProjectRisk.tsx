@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Binding, EntityDetail, EntityLine, EntityTable, FetchAndRemember, TypeContext, ValueLine } from '@framework/Lines';
+import { Binding, EntityDetail, EntityLine, EntityTable, FetchAndRemember, TypeContext, AutoLine } from '@framework/Lines';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as Finder from '@framework/Finder';
 import { EntityLink, SearchValueLine } from '@framework/Search';
@@ -104,9 +104,9 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly />
-          <ValueLine ctx={ctx.subCtx(b => b.date)} readOnly />
-          <ValueLine ctx={ctx.subCtx(b => b.riskNumber)} />
-          <ValueLine ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(b => b.date)} readOnly />
+          <AutoLine ctx={ctx.subCtx(b => b.riskNumber)} />
+          <AutoLine ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate} />
           {ctx.value.milestone &&
             <>
               <EntityDetail ctx={ctx.subCtx(b => b.milestone, { formSize: "sm" })} readOnly getComponent={(mctx: TypeContext<MilestoneEntity>) => {
@@ -114,19 +114,19 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
                   <div >
                     <EntityLink lite={ctx.value.milestone!} />
                     <br />
-                    <ValueLine ctx={mctx.subCtx(b => b.name)} />
-                    <ValueLine ctx={mctx.subCtx(b => b.targetDate)} />
+                    <AutoLine ctx={mctx.subCtx(b => b.name)} />
+                    <AutoLine ctx={mctx.subCtx(b => b.targetDate)} />
                     <EntityLine ctx={mctx.subCtx(b => b.responsible)} />
-                    <ValueLine ctx={mctx.subCtx(b => b.description)} />
+                    <AutoLine ctx={mctx.subCtx(b => b.description)} />
                   </div>
                 );
               }} />
             </>}
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(b => b.title)} />
+          <AutoLine ctx={ctx.subCtx(b => b.title)} />
           <EntityLine ctx={ctx.subCtx(b => b.customer)} />
-          <ValueLine ctx={ctx.subCtx(b => b.origin)} />
+          <AutoLine ctx={ctx.subCtx(b => b.origin)} />
           {ctx.value.protocolPoint &&
             <>
               <EntityDetail ctx={ctx.subCtx(b => b.protocolPoint)} readOnly getComponent={(ppctx: TypeContext<ProtocolPointEntity>) => {
@@ -162,17 +162,17 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
           <div className="row">
             <div className="col-sm-6">
               <ProjectMemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.project} />
-              <ValueLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
-              <ValueLine ctx={ctx.subCtx(b => b.impactOnTime)} />
-              <ValueLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
-              <ValueLine ctx={ctx.subCtx(b => b.impactOnQuality)} />
-              <ValueLine ctx={ctx.subCtx(b => b.status)} />
+              <AutoLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
+              <AutoLine ctx={ctx.subCtx(b => b.impactOnTime)} />
+              <AutoLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
+              <AutoLine ctx={ctx.subCtx(b => b.impactOnQuality)} />
+              <AutoLine ctx={ctx.subCtx(b => b.status)} />
             </div>
             <div className="col-sm-6">
               <ProjectMemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.project} />
-              <ValueLine ctx={ctx.subCtx(b => b.riskDescription)} mandatory={"warning"} />
-              <ValueLine ctx={ctx.subCtx(b => b.causeDescription)} mandatory={"warning"} />
-              <ValueLine ctx={ctx.subCtx(b => b.impactDescription)} mandatory={"warning"} />
+              <AutoLine ctx={ctx.subCtx(b => b.riskDescription)} mandatory={"warning"} />
+              <AutoLine ctx={ctx.subCtx(b => b.causeDescription)} mandatory={"warning"} />
+              <AutoLine ctx={ctx.subCtx(b => b.impactDescription)} mandatory={"warning"} />
             </div>
           </div>
         </Tab>
@@ -181,8 +181,8 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
           <FontAwesomeIcon icon="circle" color={riskCategory?.color ?? "gray"} /> </span>} >
           <div className="row">
             <div className="col-sm-6">
-              <ValueLine ctx={ctx.subCtx(b => b.probability)} onChange={forceUpdate} />
-              <ValueLine ctx={ctx.subCtx(b => b.impact)} onChange={forceUpdate} />
+              <AutoLine ctx={ctx.subCtx(b => b.probability)} onChange={forceUpdate} />
+              <AutoLine ctx={ctx.subCtx(b => b.impact)} onChange={forceUpdate} />
               <div className="form-group form-group-sm row">
                 <div className="col-sm-4">
                   <label className="col-form-label col-form-label-sm">{ProjectRiskEntity.nicePropertyName(r => r.category)}</label>
@@ -251,13 +251,13 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
               />}
             </div>
           </div>
-          <ValueLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly={!ctx.value.preventive && !ctx.value.corrective} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly={!ctx.value.preventive && !ctx.value.corrective} onChange={forceUpdate} />
         </Tab>
 
         {!ctx.value.isNew && (ctx.value.preventive || ctx.value.corrective) && ctx.value.selectedMeasure && < Tab eventKey="riskRegister" title={ProjectRiskMessage.MeasureEvaluation.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
-              <ValueLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly />
+              <AutoLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly />
             </div>
             <div className="col-sm-6">
               <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("CostOfMeasure")} deps={[ctx.value]} />
@@ -268,8 +268,8 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
             <div className="col-sm-6">
               <fieldset>
                 <legend>{ProjectRiskMessage.EvaluationBeforeMeasurments.niceToString()}</legend>
-                <ValueLine ctx={ctx.subCtx(b => b.probability)} readOnly />
-                <ValueLine ctx={ctx.subCtx(b => b.impact)} readOnly />
+                <AutoLine ctx={ctx.subCtx(b => b.probability)} readOnly />
+                <AutoLine ctx={ctx.subCtx(b => b.impact)} readOnly />
                 <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("ImpactValue")} deps={[ctx.value]} />
                 <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("RiskValue")} deps={[ctx.value]} />
               </fieldset>
@@ -277,12 +277,12 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
             <div className="col-sm-6">
               <fieldset>
                 <legend>{ProjectRiskMessage.EvaluationByMeasuers.niceToString()}</legend>
-                <ValueLine ctx={ctx.subCtx(b => b.measuredProbability)} />
-                <ValueLine ctx={ctx.subCtx(b => b.measuredImpact)} />
+                <AutoLine ctx={ctx.subCtx(b => b.measuredProbability)} />
+                <AutoLine ctx={ctx.subCtx(b => b.measuredImpact)} />
                 <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("MeasuredImpactValue")} deps={[ctx.value]} />
                 <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("MeasuredRiskValue")} deps={[ctx.value]} />
               </fieldset>
-              <ValueLine ctx={ctx.subCtx(b => b.priority)} />
+              <AutoLine ctx={ctx.subCtx(b => b.priority)} />
             </div>
           </div>
         </Tab>}

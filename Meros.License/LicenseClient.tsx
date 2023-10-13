@@ -15,7 +15,7 @@ import { LicenseEntity, LicenseOperation, LicenseInvoiceEntity, OptionalLicenseD
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, MList } from '@framework/Signum.Entities';
 import MessageModal from '@framework/Modals/MessageModal';
-import ValueLineModal from '@framework/ValueLineModal'
+import AutoLineModal from '@framework/AutoLineModal'
 
 export function start(options: { routes: RouteObject[] }) {
 

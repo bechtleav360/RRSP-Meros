@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useLocation } from 'react-router'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
@@ -104,10 +104,10 @@ export default function SkillMatrixPage() {
           <EntityLine ctx={ctx.subCtx(m => m.skillSubGroup)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
-          <ValueLine ctx={ctx.subCtx(m => m.level)} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(m => m.level)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
-          <ValueLine ctx={ctx.subCtx(m => m.title)} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(m => m.title)} onChange={forceUpdate} />
         </div>
       </div>
       <button className="btn btn-primary my-2" onClick={() => setRefreshCount(a => a + 1)}>{SearchMessage.Refresh.niceToString()}</button>

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, EntityTable, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityLine, EntityTable, TypeContext, AutoLine } from '@framework/Lines'
 import { UserSkillCertificateEmbedded, UserSkillEntity, UserSkillMessage } from '../Meros.Planning';
 
 export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }) {
@@ -15,10 +15,10 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }) {
           <EntityLine ctx={ctx.subCtx(s => s.skillSubGroup)} />
         </div>
         <div className="col-sm-4">
-          <ValueLine ctx={ctx.subCtx(s => s.level)} />
+          <AutoLine ctx={ctx.subCtx(s => s.level)} />
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(s => s.title, { labelColumns: 1 })} />
+      <AutoLine ctx={ctx.subCtx(s => s.title, { labelColumns: 1 })} />
 
       <EntityTable ctx={ctx.subCtx(s => s.certificates)}
         label={`${UserSkillEntity.nicePropertyName(s => s.certificates)} (${UserSkillMessage.Optional.niceToString()})`}

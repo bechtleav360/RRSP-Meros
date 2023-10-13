@@ -17,7 +17,7 @@ import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextElli
 import { softCast } from '@framework/Globals'
 import { Color } from '@framework/Basics/Color'
 import { QueryString } from '@framework/QueryString'
-import { TypeContext, ValueLine } from '@framework/Lines'
+import { TypeContext, AutoLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
 import * as Operations from '@framework/Operations'
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol'
@@ -182,7 +182,7 @@ export default function Roadmap() {
         </div>}
         <div className="col-sm-3">
           <div className="d-flex justify-content-end align-items-center">
-            <ValueLine ctx={ctx.subCtx(m => m.hideLines)} onChange={forceUpdate} inlineCheckbox />
+            <AutoLine ctx={ctx.subCtx(m => m.hideLines)} onChange={forceUpdate} inlineCheckbox />
             <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
               if (!svgRef.current)
                 return;

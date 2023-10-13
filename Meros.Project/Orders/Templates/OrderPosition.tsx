@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, EntityStrip, TypeContext, EntityBaseController } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityStrip, TypeContext, EntityBaseController } from '@framework/Lines'
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { EntityControlMessage, newMListElement, toLite } from '@framework/Signum.Entities';
 import * as Navigator from '@framework/Navigator';
@@ -41,15 +41,15 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
         <div className="col-sm-6">
           <EntityLine ctx={ctx4.subCtx(b => b.order)} readOnly={!ctx.value.isNew} onChange={() => forceUpdate()} />
           <EntityStrip ctx={ctx4.subCtx(b => b.projects)} vertical onChange={() => forceUpdate()} />
-          <ValueLine ctx={ctx4.subCtx(b => b.role)} />
-          <ValueLine ctx={ctx4.subCtx(b => b.orderReference)} />
+          <AutoLine ctx={ctx4.subCtx(b => b.role)} />
+          <AutoLine ctx={ctx4.subCtx(b => b.orderReference)} />
         </div>
 
         <div className="col-sm-6">
-          <ValueLine ctx={ctx4.subCtx(b => b.creationDate)} readOnly />
-          <ValueLine ctx={ctx4.subCtx(b => b.state)} readOnly />
+          <AutoLine ctx={ctx4.subCtx(b => b.creationDate)} readOnly />
+          <AutoLine ctx={ctx4.subCtx(b => b.state)} readOnly />
           <EntityLine ctx={ctx4.subCtx(b => b.responsible)} />
-          <ValueLine ctx={ctx4.subCtx(op => op.type)} onChange={forceUpdate} />
+          <AutoLine ctx={ctx4.subCtx(op => op.type)} onChange={forceUpdate} />
 
           <EntityLine ctx={ctx4.subCtx(b => b.successor)}
             findOptions={{
@@ -72,7 +72,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
         </div>
       </div>
 
-      <ValueLine ctx={ctxBasic.subCtx(b => b.remarks)} />
+      <AutoLine ctx={ctxBasic.subCtx(b => b.remarks)} />
 
       {externalConsumed != undefined && externalBilled != undefined && internalConsumed != undefined && internalBilled != undefined &&
         <StackedProgressBar className="my-3"
@@ -128,15 +128,15 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
 
       <div className="row bg-light">
         <div className="col-sm-4">
-          <ValueLine ctx={ctxBasic.subCtx(b => b.totalMaxTime)} onChange={recalculateTotalPrice} mandatory
-            helpText={<ValueLine ctx={ctxBasic.subCtx(b => b.avoidBookingOverLimit)} inlineCheckbox />} />
+          <AutoLine ctx={ctxBasic.subCtx(b => b.totalMaxTime)} onChange={recalculateTotalPrice} mandatory
+            helpText={<AutoLine ctx={ctxBasic.subCtx(b => b.avoidBookingOverLimit)} inlineCheckbox />} />
         </div>
         <div className="col-sm-4">
-          <ValueLine ctx={ctxBasic.subCtx(b => b.pricePerHour)} onChange={recalculateTotalPrice} mandatory />
+          <AutoLine ctx={ctxBasic.subCtx(b => b.pricePerHour)} onChange={recalculateTotalPrice} mandatory />
         </div>
         {ctx.value.pricePerHour != null &&
           <div className="col-sm-4">
-            <ValueLine ctx={ctxBasic.subCtx(b => b.totalPrice)} readOnly />
+            <AutoLine ctx={ctxBasic.subCtx(b => b.totalPrice)} readOnly />
           </div>
         }
       </div>

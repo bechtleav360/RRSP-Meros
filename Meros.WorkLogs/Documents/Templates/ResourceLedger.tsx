@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import { useInDB } from '@framework/Finder';
 import { BillingDocumentEntity, ResourceLedgerEntity } from '../Meros.WorkLogs.Documents';
 import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
@@ -19,9 +19,9 @@ export default function ResourceLedger(p: { ctx: TypeContext<ResourceLedgerEntit
         }} />}
       </div>
       <div className="col-sm-6">
-        <ValueLine ctx={ctx.subCtx(w => w.date)} />
+        <AutoLine ctx={ctx.subCtx(w => w.date)} />
         <EntityLine ctx={ctx.subCtx(w => w.targetResource)} />
-        <ValueLine ctx={ctx.subCtx(w => w.totalHours)} readOnly={!ctx.value.isNew} />
+        <AutoLine ctx={ctx.subCtx(w => w.totalHours)} readOnly={!ctx.value.isNew} />
       </div>
     </div>
   );

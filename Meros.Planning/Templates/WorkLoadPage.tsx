@@ -2,11 +2,11 @@ import { DateTime, Interval } from 'luxon'
 import * as React from 'react'
 import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
-import { OptionItem } from '@framework/Lines/ValueLine'
+import { OptionItem } from '@framework/Lines/AutoLine'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import * as Navigator from '@framework/Navigator'
 import * as Finder from '@framework/Finder'
@@ -234,7 +234,7 @@ export default function WorkLoadPage() {
           <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()} onChange={reloadGroup} />
         </div>
         <div className="col-sm-2">
-          <ValueLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
+          <AutoLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
             try {
               window.localStorage.setItem("PlanningViewType", ResourcePlanViewType.isDefined(val.newValue) ? val.newValue : "Monthly");
             } catch (e) { }
@@ -258,7 +258,7 @@ export default function WorkLoadPage() {
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
 
-            <ValueLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
+            <AutoLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
             <a href="#" onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
               <FontAwesomeIcon icon="circle-arrow-right" />
             </a>
@@ -269,7 +269,7 @@ export default function WorkLoadPage() {
             <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
-            <ValueLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
+            <AutoLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
             <a href="#" onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
               <FontAwesomeIcon icon="circle-arrow-right" />
             </a>

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext, EntityTable, EntityCombo } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo } from '@framework/Lines'
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator'
 import { FileLine } from '@extensions/Signum.Files/Files';
@@ -35,7 +35,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
       <div className="row bg-light" >
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(p => p.project)} readOnly />
-          <ValueLine ctx={ctx.subCtx(p => p.reportDate)} />
+          <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
           <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
             queryName: CustomerEntity,
             filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }]
@@ -60,8 +60,8 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
               ],
             }}
           />
-          <ValueLine ctx={ctx.subCtx(p => p.addOrderPositionsToReport)} inlineCheckbox={'block'} />
-          <ValueLine ctx={ctx.subCtx(p => p.includeNonBillableOrderPositions)} inlineCheckbox={'block'} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(p => p.addOrderPositionsToReport)} inlineCheckbox={'block'} />
+          <AutoLine ctx={ctx.subCtx(p => p.includeNonBillableOrderPositions)} inlineCheckbox={'block'} onChange={forceUpdate} />
         </div>
       </div>
 
@@ -114,17 +114,17 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             columns={EntityTable.typedColumns<RiskOrIssueEmbedded>([
               {
                 property: p => p.type,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.type)} initiallyFocused />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.type)} initiallyFocused />,
                 headerHtmlAttributes: { style: { width: "15%" } },
               },
               {
                 property: p => p.riskOrIssue,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.riskOrIssue)} valueLineType={'TextArea'} />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.riskOrIssue)} valueLineType={'TextArea'} />,
                 headerHtmlAttributes: { style: { width: "45%" } },
               },
               {
                 property: p => p.mitigationMeasure,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.mitigationMeasure)} valueLineType={'TextArea'} />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.mitigationMeasure)} valueLineType={'TextArea'} />,
                 headerHtmlAttributes: { style: { width: "40%" } },
               },
             ])}
@@ -140,17 +140,17 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             columns={EntityTable.typedColumns<MilestoneEmbedded>([
               {
                 property: p => p.milestone,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.milestone)} valueLineType={'TextArea'} initiallyFocused />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.milestone)} valueLineType={'TextArea'} initiallyFocused />,
                 headerHtmlAttributes: { style: { width: "60%" } },
               },
               {
                 property: p => p.targetDate,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.targetDate)} />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.targetDate)} />,
                 headerHtmlAttributes: { style: { width: "20%" } },
               },
               {
                 property: p => p.actualDate,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.actualDate)} />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.actualDate)} />,
                 headerHtmlAttributes: { style: { width: "20%" } },
               },
             ])}
@@ -164,12 +164,12 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             columns={EntityTable.typedColumns<CompletedActivityEmbedded>([
               {
                 property: p => p.activity,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.activity)} valueLineType={'TextArea'} initiallyFocused />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.activity)} valueLineType={'TextArea'} initiallyFocused />,
                 headerHtmlAttributes: { style: { width: "75%" } },
               },
               {
                 property: p => p.completedOn,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.completedOn)} />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.completedOn)} />,
                 headerHtmlAttributes: { style: { width: "25%" } },
               },
             ])}
@@ -184,12 +184,12 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             columns={EntityTable.typedColumns<NextActivityEmbedded>([
               {
                 property: p => p.activity,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.activity)} valueLineType={'TextArea'} initiallyFocused />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.activity)} valueLineType={'TextArea'} initiallyFocused />,
                 headerHtmlAttributes: { style: { width: "75%" } },
               },
               {
                 property: p => p.targetDate,
-                template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.targetDate)} />,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.targetDate)} />,
                 headerHtmlAttributes: { style: { width: "25%" } },
               },
             ])}
@@ -205,7 +205,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
         columns={EntityTable.typedColumns<PendingDecisionEmbedded>([
           {
             property: p => p.description,
-            template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.description)} valueLineType={'TextArea'} initiallyFocused />,
+            template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.description)} valueLineType={'TextArea'} initiallyFocused />,
             headerHtmlAttributes: { style: { width: "30%" } },
           },
           {
@@ -215,12 +215,12 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           },
           {
             property: p => p.date,
-            template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.date)} />,
+            template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.date)} />,
             headerHtmlAttributes: { style: { width: "20%" } },
           },
           {
             property: p => p.comment,
-            template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.comment)} valueLineType={'TextArea'} />,
+            template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.comment)} valueLineType={'TextArea'} />,
             headerHtmlAttributes: { style: { width: "30%" } },
           },
         ])}
@@ -235,13 +235,13 @@ function ConsumedTime(p: { ctx: TypeContext<ConsumedTimeStatisticsEmbedded> }) {
     <>
       <div className="row">
         <div className="col-sm-4">
-          <ValueLine ctx={ctx.subCtx(p => p.billedTime)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.billedTime)} readOnly />
         </div>
         <div className="col-sm-4">
-          <ValueLine ctx={ctx.subCtx(p => p.consumedTime)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.consumedTime)} readOnly />
         </div>
         <div className="col-sm-4">
-          <ValueLine ctx={ctx.subCtx(p => p.maxTime)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.maxTime)} readOnly />
         </div>
       </div>
       <StackedProgressBar  maxValue={ctx.value.maxTime} values={[{ forgroundValue: ctx.value.billedTime, backgroundValue: ctx.value.consumedTime, color: "primary" }]}
@@ -256,13 +256,13 @@ function ConsumedCost(p: { ctx: TypeContext<ConsumedCostStatisticsEmbedded> }) {
     <>
       <div className="row">
         <div className="col-sm-4">
-          <ValueLine ctx={ctx.subCtx(p => p.billedCost)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.billedCost)} readOnly />
         </div>
         <div className="col-sm-4">
-          <ValueLine ctx={ctx.subCtx(p => p.consumedCost)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.consumedCost)} readOnly />
         </div>
         <div className="col-sm-4">
-          <ValueLine ctx={ctx.subCtx(p => p.maxCost)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.maxCost)} readOnly />
         </div>
       </div>
       <StackedProgressBar  maxValue={ctx.value.maxCost} values={[{ forgroundValue: ctx.value.billedCost, backgroundValue: ctx.value.consumedCost, color: "success" }]} />
@@ -276,7 +276,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded> })
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(p => p.progress)} />
+          <AutoLine ctx={ctx.subCtx(p => p.progress)} />
         </div>
         <div className="col-sm-6 ">
           {ctx.readOnly ?
@@ -290,11 +290,11 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded> })
                 }}
               />
             </label> :
-            <ValueLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} />
+            <AutoLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} />
           }
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(p => p.comment)} />
+      <AutoLine ctx={ctx.subCtx(p => p.comment)} />
     </div>
   );
 }
@@ -311,8 +311,8 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded> }) {
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }}
       /> </td>
-      <td> <ValueLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
-      <td> <ValueLine ctx={ctx.subCtx(p => p.comment)} /> </td>
+      <td> <AutoLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+      <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );
 }

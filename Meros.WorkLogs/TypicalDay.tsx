@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, TypeContext } from '@framework/Lines'
+import { AutoLine, TypeContext } from '@framework/Lines'
 import { TypicalDayEmbedded } from './Meros.WorkLogs';
 
 export default function TypicalDay(p: { ctx: TypeContext<TypicalDayEmbedded> }) {
@@ -7,16 +7,16 @@ export default function TypicalDay(p: { ctx: TypeContext<TypicalDayEmbedded> }) 
   return (
     <div className="row">
       <div className="col-sm-3">
-        <ValueLine ctx={ctx.subCtx(a => a.startWorkTime)} />
+        <AutoLine ctx={ctx.subCtx(a => a.startWorkTime)} />
       </div>                 
       <div className="col-sm-3">
-        <ValueLine ctx={ctx.subCtx(a => a.startLunchTime)} />
+        <AutoLine ctx={ctx.subCtx(a => a.startLunchTime)} />
       </div>                 
       <div className="col-sm-3">
-        <ValueLine ctx={ctx.subCtx(a => a.endLunchTime)} />
+        <AutoLine ctx={ctx.subCtx(a => a.endLunchTime)} />
       </div>                 
       <div className="col-sm-3">
-        <ValueLine ctx={ctx.subCtx(a => a.endWorkTime)} />
+        <AutoLine ctx={ctx.subCtx(a => a.endWorkTime)} />
       </div>
     </div>
   );

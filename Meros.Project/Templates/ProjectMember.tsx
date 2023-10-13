@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import * as Navigator from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { ProjectMemberEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
@@ -50,9 +50,9 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
         <div className="col-sm-6">
           <fieldset>
             <legend>{ProjectMessage.AccessControl.niceToString()}</legend>
-            <ValueLine ctx={ctx.subCtx(w => w.projectAccess)} />
-            <ValueLine ctx={ctx.subCtx(w => w.hasBillingAccess)} helpText={ProjectMessage.OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling.niceToString()} />
-            <ValueLine ctx={ctx.subCtx(w => w.protocolAccess)} helpText={ProjectMessage.ControlsAccessToProMTModules.niceToString()} />
+            <AutoLine ctx={ctx.subCtx(w => w.projectAccess)} />
+            <AutoLine ctx={ctx.subCtx(w => w.hasBillingAccess)} helpText={ProjectMessage.OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling.niceToString()} />
+            <AutoLine ctx={ctx.subCtx(w => w.protocolAccess)} helpText={ProjectMessage.ControlsAccessToProMTModules.niceToString()} />
           </fieldset>
 
         </div>
@@ -60,7 +60,7 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
 
           <fieldset>
             <legend>{ProjectMessage.MeetingProtocols.niceToString()}</legend>
-            <ValueLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
+            <AutoLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
               onClick={e => { e.preventDefault(); refreshAbbreviation() }}>
               <FontAwesomeIcon icon={"arrows-rotate"} />
             </a>)} />
@@ -68,9 +68,9 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
             <EntityLine ctx={ctx.subCtx(w => w.position)} />
           </fieldset>
 
-          <ValueLine ctx={ctx.subCtx(w => w.deleted)} />
-          <ValueLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
-          <ValueLine ctx={ctx.subCtx(w => w.hideInMyProject)} />
+          <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
+          <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
+          <AutoLine ctx={ctx.subCtx(w => w.hideInMyProject)} />
 
         </div>
       </div>

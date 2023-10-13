@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search';
 import { DelimitationLineEntity, DelimitationMessage } from '../Meros.WorkLogs.Documents';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
@@ -12,7 +12,7 @@ export default function DelimitationLine(p: { ctx: TypeContext<DelimitationLineE
       <EntityLine ctx={ctx.subCtx(w => w.delimitationDocument)} readOnly/>
       <EntityLine ctx={ctx.subCtx(w => w.user)} readOnly/>
       <EntityLine ctx={ctx.subCtx(w => w.orderPosition)} readOnly />
-      <ValueLine ctx={ctx.subCtx(w => w.sumHours)} readOnly />
+      <AutoLine ctx={ctx.subCtx(w => w.sumHours)} readOnly />
       {!ctx.value.isNew &&
         <SearchValueLine ctx={ctx} label={DelimitationMessage.RealTimeSumHours.niceToString()}
           valueToken={WorkLogEntity.token(a => a.entity.duration).sum()}

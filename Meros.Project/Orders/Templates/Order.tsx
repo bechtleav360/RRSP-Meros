@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, EntityCombo, TypeContext, EntityTable } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { useForceUpdate } from '@framework/Hooks';
@@ -42,15 +42,15 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
           <div className="row">
             <div className="col-sm-6">
               <EntityLine ctx={ctx4.subCtx(b => b.customer)} />
-              <ValueLine ctx={ctx4.subCtx(b => b.navisionOrderNumber)} />
-              <ValueLine ctx={ctx4.subCtx(b => b.orderDesignation)} />              
+              <AutoLine ctx={ctx4.subCtx(b => b.navisionOrderNumber)} />
+              <AutoLine ctx={ctx4.subCtx(b => b.orderDesignation)} />              
               <MultiFileLine ctx={ctx4.subCtx(o => o.attachments)} />
             </div>
             <div className="col-sm-6">
               <div id="WordTemplateReplacer"/>
               {!ctx4.value.isNew && <div>
-                <ValueLine ctx={ctx4.subCtx(b => b.creationDate)} labelColumns={4} readOnly />
-                <ValueLine ctx={ctx4.subCtx(b => b.state)} readOnly />
+                <AutoLine ctx={ctx4.subCtx(b => b.creationDate)} labelColumns={4} readOnly />
+                <AutoLine ctx={ctx4.subCtx(b => b.state)} readOnly />
                 <EntityLine ctx={ctx4.subCtx(b => b.signatureEmailReceiver)} />
                 <EntityLine ctx={ctx4.subCtx(b => b.overrideAccountingEmailReceiver)} helpText="If null, ApplicationConfiguration.DefaultAccountingReceiver will be used" />
               </div>
@@ -82,8 +82,8 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
 
               <div className="row">
                 <div className="col-sm-4">
-                  <ValueLine ctx={ctxBasic.subCtx(b => b.maxCost)} readOnly={!ctxBasic.value.avoidBookingOverLimit}
-                    helpText={<ValueLine ctx={ctxBasic.subCtx(b => b.avoidBookingOverLimit)} inlineCheckbox onChange={forceUpdate} />} />                  
+                  <AutoLine ctx={ctxBasic.subCtx(b => b.maxCost)} readOnly={!ctxBasic.value.avoidBookingOverLimit}
+                    helpText={<AutoLine ctx={ctxBasic.subCtx(b => b.avoidBookingOverLimit)} inlineCheckbox onChange={forceUpdate} />} />                  
                 </div>
                 <div className="col-sm-4">
                   <SearchValueLine

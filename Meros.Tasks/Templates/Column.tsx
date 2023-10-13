@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { ColumnEntity, TaskEntity } from '../Meros.Tasks'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 
 export default function Column(p: { ctx: TypeContext<ColumnEntity> }) {
@@ -9,9 +9,9 @@ export default function Column(p: { ctx: TypeContext<ColumnEntity> }) {
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(w => w.project)} readOnly />
-      <ValueLine ctx={ctx.subCtx(w => w.name)} />
-      <ValueLine ctx={ctx.subCtx(w => w.archiveTasksOlderThan)} />
-      <ValueLine ctx={ctx.subCtx(w => w.assignedToMandatory)} />
+      <AutoLine ctx={ctx.subCtx(w => w.name)} />
+      <AutoLine ctx={ctx.subCtx(w => w.archiveTasksOlderThan)} />
+      <AutoLine ctx={ctx.subCtx(w => w.assignedToMandatory)} />
       <EntityLine ctx={ctx.subCtx(w => w.automaticallyAssignTo)} />
       {!ctx.value.isNew && <SearchValueLine ctx={ctx} findOptions={{
         queryName: TaskEntity,

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityTable, TypeContext, ValueLine } from '@framework/Lines';
+import { EntityTable, TypeContext, AutoLine } from '@framework/Lines';
 import { useForceUpdate } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { MList, MListElement, newMListElement } from '@framework/Signum.Entities';
@@ -13,7 +13,7 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
   var ctx = p.ctx;
   return (
     <div>
-      <ValueLine ctx={ctx.subCtx(c => c.name)} />
+      <AutoLine ctx={ctx.subCtx(c => c.name)} />
       <div className="row">
         <div className="col-sm-4">
           <RiskRangeEditor mlistCtx={ctx.subCtx(b => b.probabilityRanges)} onChange={forceUpdate} />
@@ -26,16 +26,16 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
             columns={EntityTable.typedColumns<RiskCategoryEntity>([
               {
                 property: p => p.name,
-                template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.name)} />,
+                template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.name)} />,
                 headerHtmlAttributes: { style: { width: "40%" } },
               },
               {
                 property: p => p.color,
-                template: (ectx) => <div className="d-flex align-items-center"> <ValueLine ctx={ectx.subCtx(p => p.color)} onChange={forceUpdate} />&nbsp; {ectx.value.color && <FontAwesomeIcon icon="circle" color={ectx.value.color} />}</div>,
+                template: (ectx) => <div className="d-flex align-items-center"> <AutoLine ctx={ectx.subCtx(p => p.color)} onChange={forceUpdate} />&nbsp; {ectx.value.color && <FontAwesomeIcon icon="circle" color={ectx.value.color} />}</div>,
               },
               {
                 property: p => p.fontColor,
-                template: (ectx) => <div className="d-flex align-items-center"> <ValueLine ctx={ectx.subCtx(p => p.fontColor)} onChange={forceUpdate} />&nbsp; {ectx.value.fontColor && <FontAwesomeIcon icon="circle" color={ectx.value.fontColor} />}</div>,
+                template: (ectx) => <div className="d-flex align-items-center"> <AutoLine ctx={ectx.subCtx(p => p.fontColor)} onChange={forceUpdate} />&nbsp; {ectx.value.fontColor && <FontAwesomeIcon icon="circle" color={ectx.value.fontColor} />}</div>,
               }])
             }
           />
@@ -183,15 +183,15 @@ function RiskRangeEditor(p: { mlistCtx: TypeContext<MList<RiskRangeEmbedded>>, o
     columns={EntityTable.typedColumns<RiskRangeEmbedded>([
       {
         property: p => p.name,
-        template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.name)} />,
+        template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.name)} />,
       },
       {
         property: p => p.minValue,
-        template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.minValue)} readOnly />,
+        template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.minValue)} readOnly />,
       },
       {
         property: p => p.maxValue,
-        template: (ectx, row) => <ValueLine ctx={ectx.subCtx(p => p.maxValue)}
+        template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.maxValue)}
           readOnly={mlist.length <= 1 || row.props.index == (mlist.length - 1)}
           onChange={val => {
             var next = mlist.at(row.props.index + 1);

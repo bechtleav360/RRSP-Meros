@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, TypeContext } from '@framework/Lines'
+import { AutoLine, TypeContext } from '@framework/Lines'
 import { SearchControl, SearchControlLoaded } from '@framework/Search';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { Button } from 'react-bootstrap';
@@ -14,9 +14,9 @@ export default function DelimitationDocument(p: { ctx: TypeContext<DelimitationD
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   return (
     <div>
-      <ValueLine ctx={ctx.subCtx(w => w.month)} />
-      <ValueLine ctx={ctx.subCtx(w => w.state)} readOnly />
-      {ctx.value.state != 'Draft' && < ValueLine ctx={ctx.subCtx(w => w.generatedOn)} />}
+      <AutoLine ctx={ctx.subCtx(w => w.month)} />
+      <AutoLine ctx={ctx.subCtx(w => w.state)} readOnly />
+      {ctx.value.state != 'Draft' && < AutoLine ctx={ctx.subCtx(w => w.generatedOn)} />}
       {ctx.value.state != 'Draft' && <FileLine ctx={ctx.subCtx(w => w.excelAttachment)} />}
 
       {!ctx.value.isNew && <>

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext, EntityStrip } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext, EntityStrip } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import { toLite } from '@framework/Signum.Entities';
 import { useAPI } from '@framework/Hooks';
@@ -16,12 +16,12 @@ export default function WorkLogReminderChange(p: { ctx: TypeContext<WorkLogRemin
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(a => a.user)} />
-          <ValueLine ctx={ctx.subCtx(a => a.reminderLevel)} />
-          <ValueLine ctx={ctx.subCtx(a => a.startDate)} />
+          <AutoLine ctx={ctx.subCtx(a => a.reminderLevel)} />
+          <AutoLine ctx={ctx.subCtx(a => a.startDate)} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(a => a.minimumContractPercantage)} />
-          <ValueLine ctx={ctx.subCtx(a => a.checkDistance)} />
+          <AutoLine ctx={ctx.subCtx(a => a.minimumContractPercantage)} />
+          <AutoLine ctx={ctx.subCtx(a => a.checkDistance)} />
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityStrip, TypeContext, ValueLine } from '@framework/Lines';
+import { EntityStrip, TypeContext, AutoLine } from '@framework/Lines';
 import { PlanningGroupEntity } from '../Meros.Project';
 
 export default function PlanningGroup(p: { ctx: TypeContext<PlanningGroupEntity> }) {
@@ -7,7 +7,7 @@ export default function PlanningGroup(p: { ctx: TypeContext<PlanningGroupEntity>
   return (
     <div className="row">
       <div className="col-sm-6">
-        <ValueLine ctx={ctx.subCtx(b => b.name)} />
+        <AutoLine ctx={ctx.subCtx(b => b.name)} />
         <EntityStrip ctx={ctx.subCtx(b => b.projects)} vertical />
       </div>
       <div className="col-sm-6">

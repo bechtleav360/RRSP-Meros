@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityCombo, EntityLine, PropertyRoute, TypeContext, ValueLine, ValueLineProps } from '@framework/Lines'
+import { EntityCombo, EntityLine, PropertyRoute, TypeContext, AutoLine, ValueLineProps } from '@framework/Lines'
 import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceEntity, StatementOfWorkServiceTemplateEntity, TextBlockEntity } from '../Meros.StatementOfWork';
 import { Entity, Lite, is } from '@framework/Signum.Entities';
 import { API } from '../StatementOfWorkClient';
@@ -28,7 +28,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
       {sowCount > 0 && <div className="alert alert-warning">{StatementOfWorkMessage.ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere.niceToString()}</div>}
       <div className="row mb-2">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(t => t.name)} readOnly />
+          <AutoLine ctx={ctx.subCtx(t => t.name)} readOnly />
           <div className="row">
             <div className="col-sm-6">
               {!ctx.value.isNew && filterOption && <SearchValueLine ctx={ctx.subCtx({ labelColumns: 6 })} findOptions={{ queryName: StatementOfWorkEntity, filterOptions: [filterOption] }} initialValue={sowCount} />}

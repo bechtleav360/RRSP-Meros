@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import * as Finder from '@framework/Finder';
@@ -38,10 +38,10 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctxBasic.subCtx(p => p.name)} />
+          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
+          <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
         </div>
       </div>
 
@@ -50,13 +50,13 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
           <EntityLine ctx={ctxBasic.subCtx(p => p.projectManager)} />
         </div>
         <div className="col-sm-3">
-          <ValueLine ctx={ctxBasic.subCtx(p => p.plannedStartDate)} />
+          <AutoLine ctx={ctxBasic.subCtx(p => p.plannedStartDate)} />
         </div>
         <div className="col-sm-3">
-          <ValueLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
+          <AutoLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
         </div>
         <div className="col-sm-3">
-          <ValueLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />
+          <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />
         </div>
       </div>
 

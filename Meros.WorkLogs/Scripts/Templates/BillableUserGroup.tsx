@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityStrip, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityStrip, TypeContext } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search';
 import { BillableUserGroupEntity, BillingRuleEntity } from '../Meros.WorkLogs.Scripts';
 
@@ -10,7 +10,7 @@ export default function BillableUserGroup(p: { ctx: TypeContext<BillableUserGrou
 
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(w => w.name)} />
+          <AutoLine ctx={ctx.subCtx(w => w.name)} />
           <EntityStrip ctx={ctx.subCtx(w => w.users)} vertical />
         </div>
         <div className="col-sm-6">

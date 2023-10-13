@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine } from '@framework/Lines'
+import { TypeContext, AutoLine } from '@framework/Lines'
 import { StatementOfWorkMessage, StatementOfWorkServiceEntity, StatementOfWorkServiceTemplateEntity } from '../Meros.StatementOfWork';
 import { toLite } from '@framework/Signum.Entities';
 import { TextBlockLine } from './TextBlock';
@@ -14,11 +14,11 @@ export default function StatementOfWorkServiceTemplate(p: { ctx: TypeContext<Sta
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(r => r.name)} onChange={forceUpdate} />
-          <ValueLine ctx={ctx.subCtx(r => r.code)} />
+          <AutoLine ctx={ctx.subCtx(r => r.name)} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(r => r.code)} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(r => r.ticketPrice)} />
+          <AutoLine ctx={ctx.subCtx(r => r.ticketPrice)} />
         </div>
       </div>
       {ctx.value.isNew && <div className="alert mt-2 alert-warning">{StatementOfWorkMessage.TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts.niceToString()}</div>}

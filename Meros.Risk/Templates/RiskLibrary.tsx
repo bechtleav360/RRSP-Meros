@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine } from '@framework/Lines';
+import { TypeContext, AutoLine } from '@framework/Lines';
 import { RiskLibraryEntity } from '../Meros.Risk';
 
 export default function RiskTemplate(p: { ctx: TypeContext<RiskLibraryEntity> }) {
@@ -9,18 +9,18 @@ export default function RiskTemplate(p: { ctx: TypeContext<RiskLibraryEntity> })
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(b => b.title)} />
-          <ValueLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
-          <ValueLine ctx={ctx.subCtx(b => b.impactOnTime)} />
-          <ValueLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
-          <ValueLine ctx={ctx.subCtx(b => b.impactOnQuality)} />
+          <AutoLine ctx={ctx.subCtx(b => b.title)} />
+          <AutoLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
+          <AutoLine ctx={ctx.subCtx(b => b.impactOnTime)} />
+          <AutoLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
+          <AutoLine ctx={ctx.subCtx(b => b.impactOnQuality)} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(b => b.riskDescription)} />
-          <ValueLine ctx={ctx.subCtx(b => b.causeDescription)} />
-          <ValueLine ctx={ctx.subCtx(b => b.impactDescription)} />
-          <ValueLine ctx={ctx.subCtx(b => b.preventiveMeasureDescription)} />
-          <ValueLine ctx={ctx.subCtx(b => b.correctiveMeasureDescription)} />
+          <AutoLine ctx={ctx.subCtx(b => b.riskDescription)} />
+          <AutoLine ctx={ctx.subCtx(b => b.causeDescription)} />
+          <AutoLine ctx={ctx.subCtx(b => b.impactDescription)} />
+          <AutoLine ctx={ctx.subCtx(b => b.preventiveMeasureDescription)} />
+          <AutoLine ctx={ctx.subCtx(b => b.correctiveMeasureDescription)} />
         </div>
       </div>
     </div>

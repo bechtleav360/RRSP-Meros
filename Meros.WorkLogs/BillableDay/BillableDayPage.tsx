@@ -1,7 +1,7 @@
 import { DateTime, Duration } from 'luxon'
 import * as React from 'react'
 import { useParams } from 'react-router-dom'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { useAPI, useForceUpdate, useAPIWithReload, Size, useSize } from '@framework/Hooks'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
 import { toLite, Lite, is, getMixin, liteKey, getToString } from '@framework/Signum.Entities'
@@ -69,7 +69,7 @@ export default function BillableDayPage() {
           <a href="#" onClick={e => handleDayClick(e, -1)} style={{ marginRight: "5px", color: defaultGray, cursor: "pointer", justifyContent: "flex-start" }} >
             <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
           </a>
-          <ValueLine ctx={ctx.subCtx(m => m.date)} onChange={forceUpdate} formGroupStyle="SrOnly" />
+          <AutoLine ctx={ctx.subCtx(m => m.date)} onChange={forceUpdate} formGroupStyle="SrOnly" />
           <a href="#" onClick={e => handleDayClick(e, +1)} style={{ marginLeft: "5px", color: defaultGray, cursor: "pointer", justifyContent: "flex-start"}} >
             <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
           </a>

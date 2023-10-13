@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
 import { AccessTokenTask, ProjectWorkingOperation, SynchronizationEntity, SyncIntegrationEmbedded } from '../Meros.Tasks'
-import { TypeContext, ValueLine } from '@framework/Lines'
+import { TypeContext, AutoLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import * as Finder from '@framework/Finder'
 import { useForceUpdate } from '@framework/Hooks';
@@ -19,9 +19,9 @@ export default function SyncIntegration(p: { ctx: TypeContext<SyncIntegrationEmb
   var ctx = p.ctx;
   return (
     <div>
-      <ValueLine ctx={ctx.subCtx(b => b.synchronizationType)} onChange={() => { ctx.value.modified = true; forceUpdate(); p.onForceUpdate(); }} />
-      <ValueLine ctx={ctx.subCtx(b => b.url)} helpText={ctx.value.synchronizationType && `example: ${(ctx.value.synchronizationType == "JIRA" ? "https://start.atlassian.com/" : "https://dev.azure.com/av360")}`} />
-      <ValueLine ctx={ctx.subCtx(b => b.projectName)} helpText={`example: ${proj.name}`} />
+      <AutoLine ctx={ctx.subCtx(b => b.synchronizationType)} onChange={() => { ctx.value.modified = true; forceUpdate(); p.onForceUpdate(); }} />
+      <AutoLine ctx={ctx.subCtx(b => b.url)} helpText={ctx.value.synchronizationType && `example: ${(ctx.value.synchronizationType == "JIRA" ? "https://start.atlassian.com/" : "https://dev.azure.com/av360")}`} />
+      <AutoLine ctx={ctx.subCtx(b => b.projectName)} helpText={`example: ${proj.name}`} />
       <SearchValueLine ctx={ctx} findOptions={{
         queryName: AccessTokenEntity, filterOptions:
           [

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
-import { ValueLine, EntityLine, EntityCombo, TypeContext, EntityTable } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable } from '@framework/Lines'
 import { EntityLink } from '@framework/Search';
 import { CorruptMixin, getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities';
 import * as Navigator from '@framework/Navigator';
@@ -251,11 +251,11 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               <EntityCombo ctx={ctx3.subCtx(w => w.type)} readOnly />
             </div>
             <div className="col-sm-4">
-              <ValueLine ctx={ctx3.subCtx(w => w.index)} readOnly hideIfNull />
+              <AutoLine ctx={ctx3.subCtx(w => w.index)} readOnly hideIfNull />
             </div>
           </div>
 
-          <ValueLine ctx={ctx3.subCtx(w => w.title)}
+          <AutoLine ctx={ctx3.subCtx(w => w.title)}
 
             extraButtons={() => getMsalAccount() != null && <button className="btn" onClick={async () => {
 
@@ -302,27 +302,27 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             }}>{<FontAwesomeIcon icon='cloud' color="#0071ca" title={ProtocolMessage.ImportFromOutlookEvent.niceToString()} />} </button>}
           />
 
-          <ValueLine ctx={ctx3.subCtx(w => w.isConfidential)} inlineCheckbox="block" />
+          <AutoLine ctx={ctx3.subCtx(w => w.isConfidential)} inlineCheckbox="block" />
 
         </div>
         <div className="col-sm-3">
 
           <div className="row">
             <div className="col-sm-6">
-              <ValueLine ctx={ctx6.subCtx(w => w.date)} />
+              <AutoLine ctx={ctx6.subCtx(w => w.date)} />
             </div>
             <div className="col-sm-6">
-              <ValueLine ctx={ctx6.subCtx(w => w.version)} />
+              <AutoLine ctx={ctx6.subCtx(w => w.version)} />
             </div>
           </div>
 
 
           <div className="row">
             <div className="col-sm-6">
-              <ValueLine ctx={ctx6.subCtx(w => w.startTime)} />
+              <AutoLine ctx={ctx6.subCtx(w => w.startTime)} />
             </div>
             <div className="col-sm-6">
-              <ValueLine ctx={ctx6.subCtx(w => w.endTime)} />
+              <AutoLine ctx={ctx6.subCtx(w => w.endTime)} />
             </div>
           </div>
 
@@ -362,8 +362,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
         },
         {
           header: ProjectMemberEntity.nicePropertyName(a => a.abbreviation),
-          template: (ectx) => ProjectMemberEntity.isInstance(ectx.value.member) ? <ValueLine ctx={ectx.subCtx(p => p.member).cast(ProjectMemberEntity).subCtx(a => a.abbreviation)} readOnly /> :
-            ExternalProjectMemberEntity.isInstance(ectx.value.member) ? <ValueLine ctx={ectx.subCtx(p => p.member).cast(ExternalProjectMemberEntity).subCtx(a => a.abbreviation)} readOnly /> : null,
+          template: (ectx) => ProjectMemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(ProjectMemberEntity).subCtx(a => a.abbreviation)} readOnly /> :
+            ExternalProjectMemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(ExternalProjectMemberEntity).subCtx(a => a.abbreviation)} readOnly /> : null,
           headerHtmlAttributes: { style: { width: "8%" } },
         },
         {
@@ -412,7 +412,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 </a>
               }
             </span>,
-            template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.index)} onChange={forceUpdate} valueHtmlAttributes={{ className: ctx.value.protocolPoints.some(a => a.element.agendaIndex == ectx.value.index) ? "text-success fw-bold" : "text-muted" }} />,
+            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.index)} onChange={forceUpdate} valueHtmlAttributes={{ className: ctx.value.protocolPoints.some(a => a.element.agendaIndex == ectx.value.index) ? "text-success fw-bold" : "text-muted" }} />,
             headerHtmlAttributes: { style: { minWidth: "100px" } },
           },
           {
@@ -515,7 +515,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             template: (ectx, row) =>
               <div>
                 <div className="d-flex">
-                  <ValueLine ctx={ectx.subCtx(p => p.agendaIndex)} formGroupHtmlAttributes={{ style: { flex: "1" } }}
+                  <AutoLine ctx={ectx.subCtx(p => p.agendaIndex)} formGroupHtmlAttributes={{ style: { flex: "1" } }}
                     valueHtmlAttributes={{
                       className: !ctx.value.agenda.some(a => a.element.index == ectx.value.agendaIndex) ? "text-danger" : undefined
                     }}
@@ -523,7 +523,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                       fixSubIndexes(ctx.value);
                       forceUpdate();
                     }} />
-                  <ValueLine ctx={ectx.subCtx(p => p.subIndex)} readOnly formGroupHtmlAttributes={{ style: { flex: "1" } }} />
+                  <AutoLine ctx={ectx.subCtx(p => p.subIndex)} readOnly formGroupHtmlAttributes={{ style: { flex: "1" } }} />
                 </div>
                 {ectx.value.previous && <EntityLink lite={ectx.value.previous}>{ectx.niceName(a => a.previous)}</EntityLink>}
               </div>,
@@ -574,23 +574,23 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           {
             header: "Prio",
             property: p => p.priority,
-            template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.priority)} />,
+            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.priority)} />,
             headerHtmlAttributes: { style: { width: "3%" } },
           },
           {
             property: p => p.deadline,
-            template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.deadline)} mandatory={ectx.value.type?.requiresDate ? "warning" : undefined} />,
+            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.deadline)} mandatory={ectx.value.type?.requiresDate ? "warning" : undefined} />,
             headerHtmlAttributes: { style: { width: "8%" } },
           },
           {
             property: p => p.doneOn,
-            template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.doneOn)} />,
+            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.doneOn)} />,
             headerHtmlAttributes: { style: { width: "8%" } },
           },
           {
             property: p => p.state,
             template: (ectx, row) => <div>
-              <ValueLine ctx={ectx.subCtx(p => p.state)}
+              <AutoLine ctx={ectx.subCtx(p => p.state)}
                 onChange={() => {
                   ectx.value.doneOn = ectx.value.state == "Done" ? DateTime.now().toISODate()! : null;
                   row.forceUpdate();
@@ -607,7 +607,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               forceUpdate();
             }} /> {ctx.niceName(a => a.protocolPoints[0].element.print).firstUpper()[0]} </label>,
 
-            template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.print)} onChange={forceUpdate} />,
+            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.print)} onChange={forceUpdate} />,
             headerHtmlAttributes: { style: { width: "2%" } },
           },
           projectSetting?.pushConfluence ? {
@@ -617,7 +617,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               ctx.value.protocolPoints.forEach(a => { a.element.confluence = !checked; a.element.modified = true; });
               forceUpdate();
             }} /> {ctx.niceName(a => a.protocolPoints[0].element.confluence).firstUpper()[0]} </label>,
-            template: (ectx) => <ValueLine ctx={ectx.subCtx(p => p.confluence)} />,
+            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.confluence)} />,
             headerHtmlAttributes: { style: { width: "2%" } },
           } : undefined,
         ])}

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityStrip, EntityTable, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityStrip, EntityTable, TypeContext, AutoLine } from '@framework/Lines'
 import { ISODocumentSettingEntity } from '../Meros.ISO';
 
 export default function ISODocumentSetting(p: { ctx: TypeContext<ISODocumentSettingEntity> }) {
@@ -7,7 +7,7 @@ export default function ISODocumentSetting(p: { ctx: TypeContext<ISODocumentSett
   
   return (
     <div>
-      <ValueLine ctx={ctx.subCtx(n => n.type)} />
+      <AutoLine ctx={ctx.subCtx(n => n.type)} />
       <EntityTable ctx={ctx.subCtx(n => n.documents)} />
     </div>
   );

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityCombo, EntityLine, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityCombo, EntityLine, TypeContext, AutoLine } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
 import { EntityCheckboxList } from '@framework/Lines/EntityCheckboxList';
 import { EntityLink, SearchControl } from '@framework/Search';
@@ -20,21 +20,21 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }) {
             ctx.value.criterias.clear();
             forceUpdate();
           }} />
-          <ValueLine ctx={ctx.subCtx(n => n.name)} />
-          <ValueLine ctx={ctx.subCtx(n => n.version)} />
+          <AutoLine ctx={ctx.subCtx(n => n.name)} />
+          <AutoLine ctx={ctx.subCtx(n => n.version)} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(n => n.contentStatus)} />
+          <AutoLine ctx={ctx.subCtx(n => n.contentStatus)} />
           <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForDelivering)} project={ctx.value.project} />
           <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForAcceptance)} project={ctx.value.project} />
-          <ValueLine ctx={ctx.subCtx(n => n.qMStatus)} />
+          <AutoLine ctx={ctx.subCtx(n => n.qMStatus)} />
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(n => n.link, { labelColumns: 2 })} onChange={forceUpdate}
+      <AutoLine ctx={ctx.subCtx(n => n.link, { labelColumns: 2 })} onChange={forceUpdate}
         helpText={ctx.value.link && <a href={toAbsoluteUrl(ctx.value.link)}>{DocumentQMMessage.OpenLink.niceToString()}</a>}
 
       />
-      <ValueLine ctx={ctx.subCtx(n => n.description, { labelColumns: 2 })} />
+      <AutoLine ctx={ctx.subCtx(n => n.description, { labelColumns: 2 })} />
       <EntityCheckboxList ctx={ctx.subCtx(d => d.criterias, { labelColumns: 2 })}        
         create
         columnCount={1}

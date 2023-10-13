@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityCombo, EntityLine, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityCombo, EntityLine, TypeContext, AutoLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search';
 import { MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol';
 
@@ -11,10 +11,10 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(m => m.project)} readOnly />
-          <ValueLine ctx={ctx.subCtx(m => m.name)} />
-          <ValueLine ctx={ctx.subCtx(m => m.startDate)} />
-          <ValueLine ctx={ctx.subCtx(m => m.targetDate)} />
-          <ValueLine ctx={ctx.subCtx(m => m.uncertainity)} />
+          <AutoLine ctx={ctx.subCtx(m => m.name)} />
+          <AutoLine ctx={ctx.subCtx(m => m.startDate)} />
+          <AutoLine ctx={ctx.subCtx(m => m.targetDate)} />
+          <AutoLine ctx={ctx.subCtx(m => m.uncertainity)} />
         </div>
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(m => m.responsible)} />
@@ -28,10 +28,10 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
               ]
             }}
           />
-          <ValueLine ctx={ctx.subCtx(m => m.color)} />
+          <AutoLine ctx={ctx.subCtx(m => m.color)} />
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(m => m.description, { labelColumns: 2 })} />
+      <AutoLine ctx={ctx.subCtx(m => m.description, { labelColumns: 2 })} />
       {!ctx.value.isNew && <fieldset>
         <legend>To Do</legend>
         <SearchControl

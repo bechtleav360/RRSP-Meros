@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, EntityStrip, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityLine, EntityStrip, TypeContext, AutoLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as Navigator from '@framework/Navigator';
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
@@ -54,7 +54,7 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
               <FileLine ctx={ctx.subCtx(a => a.attachment)} />
             </div>
           </div>
-          <ValueLine ctx={ctx.subCtx(a => a.additionalNote)} labelColumns={2} onChange={forceUpdate}
+          <AutoLine ctx={ctx.subCtx(a => a.additionalNote)} labelColumns={2} onChange={forceUpdate}
             helpText={AbsenceTimeMessage.InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription.niceToString()} />
           <div className="alert alert-warning">{AbsenceTimeMessage.ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails.niceToString()}</div>
           <div className="alert alert-secondary my-2">

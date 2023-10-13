@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, EntityDetail, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, EntityDetail, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchControl, SearchValueLine } from '@framework/Search'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getMixin } from '@framework/Signum.Entities';
@@ -17,12 +17,12 @@ export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }) {
       <EntityDetail ctx={ctx.subCtx(ProjectIsoMixin).subCtx(p => p.iSO9001Settings)} avoidFieldSet
         getComponent={(ectx: TypeContext<ISO9001SettingsEmbedded>) => <div className="row">
           <div className="col-sm-6">
-            <ValueLine ctx={ectx.subCtx(i => i.isAgile)} />
-            <ValueLine ctx={ectx.subCtx(i => i.hasMoreThanTwoMembers)} />
-            <ValueLine ctx={ectx.subCtx(i => i.isMoreThan40KService)} />
+            <AutoLine ctx={ectx.subCtx(i => i.isAgile)} />
+            <AutoLine ctx={ectx.subCtx(i => i.hasMoreThanTwoMembers)} />
+            <AutoLine ctx={ectx.subCtx(i => i.isMoreThan40KService)} />
           </div>
           <div className="col-sm-4">
-            <ValueLine ctx={ectx.subCtx(i => i.iSO9001ProjectType)} readOnly />
+            <AutoLine ctx={ectx.subCtx(i => i.iSO9001ProjectType)} readOnly />
             <EntityLine ctx={ectx.subCtx(i => i.isoReportCreator)} />
           </div>
           <div className="col-sm-2">

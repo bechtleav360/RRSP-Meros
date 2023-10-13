@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, EntityCombo, EntityStrip, TypeContext, EntityTabRepeater } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, EntityStrip, TypeContext, EntityTabRepeater } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import { LicenseEntity, LicenseInvoiceEntity, LicenseMessage, LicenseProductEntity } from '../Meros.License';
 import { FileLine } from '@extensions/Signum.Files/Components/FileLine';
@@ -25,14 +25,14 @@ export default function License(p: { ctx: TypeContext<LicenseEntity> }) {
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(a => a.name)} mandatory />
-          <ValueLine ctx={ctx.subCtx(a => a.orderDate)} mandatory />
+          <AutoLine ctx={ctx.subCtx(a => a.name)} mandatory />
+          <AutoLine ctx={ctx.subCtx(a => a.orderDate)} mandatory />
           <EntityCombo ctx={ctx.subCtx(a => a.licenseType)} onChange={() => { checkProductQuantity(); }} mandatory />
         </div>
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(a => a.issuer)} mandatory />
           <EntityStrip ctx={ctx.subCtx(a => a.personInCharge)} mandatory />
-          <ValueLine ctx={ctx.subCtx(a => a.doNotNotify)} />
+          <AutoLine ctx={ctx.subCtx(a => a.doNotNotify)} />
         </div>
       </div>
 
@@ -43,7 +43,7 @@ export default function License(p: { ctx: TypeContext<LicenseEntity> }) {
         </div>
         <div className="col-sm-6">
           <FileLine ctx={ctx.subCtx(a => a.licenseKeyFile)} />
-          <ValueLine ctx={ctx.subCtx(a => a.licenseKeyValue)} />
+          <AutoLine ctx={ctx.subCtx(a => a.licenseKeyValue)} />
         </div>
       </div>
 
@@ -51,16 +51,16 @@ export default function License(p: { ctx: TypeContext<LicenseEntity> }) {
         <legend>Optional Data</legend>
         <div className="row">
           <div className="col-sm-6">
-            <ValueLine ctx={ctx.subCtx(a => a.optionalData.accountUser)} onChange={() => { forceUpdate(); }} />
+            <AutoLine ctx={ctx.subCtx(a => a.optionalData.accountUser)} onChange={() => { forceUpdate(); }} />
             <EntityLine ctx={ctx.subCtx(a => a.optionalData.useCase)} />
-            <ValueLine ctx={ctx.subCtx(a => a.optionalData.justification)} />
-            <ValueLine ctx={ctx.subCtx(a => a.optionalData.description)} />
+            <AutoLine ctx={ctx.subCtx(a => a.optionalData.justification)} />
+            <AutoLine ctx={ctx.subCtx(a => a.optionalData.description)} />
           </div>
           <div className="col-sm-6">
-            {ctx.value.optionalData.accountUser != "" && <ValueLine ctx={ctx.subCtx(a => a.optionalData.accountPassword)} />}
-            <ValueLine ctx={ctx.subCtx(a => a.optionalData.link)} />
-            <ValueLine ctx={ctx.subCtx(a => a.optionalData.requirement)} />
-            <ValueLine ctx={ctx.subCtx(a => a.optionalData.comment)} />
+            {ctx.value.optionalData.accountUser != "" && <AutoLine ctx={ctx.subCtx(a => a.optionalData.accountPassword)} />}
+            <AutoLine ctx={ctx.subCtx(a => a.optionalData.link)} />
+            <AutoLine ctx={ctx.subCtx(a => a.optionalData.requirement)} />
+            <AutoLine ctx={ctx.subCtx(a => a.optionalData.comment)} />
           </div>
         </div>
       </fieldset>
@@ -73,7 +73,7 @@ export default function License(p: { ctx: TypeContext<LicenseEntity> }) {
             <legend>Invoice Settings</legend>
             <div className="row">
               <div className="col-sm-9">
-                <ValueLine ctx={ctx.subCtx(a => a.renewType)} onChange={() => {
+                <AutoLine ctx={ctx.subCtx(a => a.renewType)} onChange={() => {
                   if (ctx.value.renewType == "LifetimeLicense" || ctx.value.renewType == "LifetimeWithLimitMaintenance") {
                     ctx.value.renewIn = null;
                     ctx.value.expirationDate = null;
@@ -84,27 +84,27 @@ export default function License(p: { ctx: TypeContext<LicenseEntity> }) {
               </div>
               <div className="col-sm-3">
                 {(ctx.value.renewType == "AutomaticRenew" || ctx.value.renewType == "ManualRenew") &&
-                  <ValueLine ctx={ctxBasic.subCtx(a => a.isPricePerUser)} mandatory />
+                  <AutoLine ctx={ctxBasic.subCtx(a => a.isPricePerUser)} mandatory />
                 }
               </div>
             </div>
             {(ctx.value.renewType == "AutomaticRenew" || ctx.value.renewType == "ManualRenew") &&
               <div className="row">
                 <div className="col-sm-3">
-                  <ValueLine ctx={ctxBasic.subCtx(a => a.renewIn)} mandatory onChange={() => {
+                  <AutoLine ctx={ctxBasic.subCtx(a => a.renewIn)} mandatory onChange={() => {
                     ctxBasic.value.expirationDate = ctxBasic.value.renewIn == null ? null : DateTime.now().startOf("day").plus({ month: ctxBasic.value.renewIn }).toISODate()!;
                     ctxBasic.value.modified = true;
                     forceUpdate();
                   }} />
                 </div>
                 <div className="col-sm-3">
-                  <ValueLine ctx={ctxBasic.subCtx(a => a.expirationDate)} mandatory />
+                  <AutoLine ctx={ctxBasic.subCtx(a => a.expirationDate)} mandatory />
                 </div>
                 <div className="col-sm-3">
                   <EntityLine ctx={ctxBasic.subCtx(a => a.nextPaymentMode)} mandatory={ctx.value.renewType == "AutomaticRenew"} />
                 </div>
                 <div className="col-sm-3">
-                  <ValueLine ctx={ctxBasic.subCtx(a => a.nextInvoicePrice)} mandatory={ctx.value.renewType == "AutomaticRenew"}/>
+                  <AutoLine ctx={ctxBasic.subCtx(a => a.nextInvoicePrice)} mandatory={ctx.value.renewType == "AutomaticRenew"}/>
                 </div>
               </div>
             }

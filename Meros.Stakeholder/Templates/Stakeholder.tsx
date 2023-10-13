@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import { ProjectStakeholderMixin, StakeholderEntity, StakeholderLogEntity, StakeholderMessage } from '../Meros.Stakeholder';
 import { useForceUpdate } from '@framework/Hooks';
@@ -54,32 +54,32 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) 
                   forceUpdate();
                 }}
                 />
-              <ValueLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.projectMember != null} />
-              <ValueLine ctx={ctx.subCtx(s => s.role)} readOnly={ctx.value.projectMember != null} />
-              <ValueLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.projectMember != null} mandatory={'warning'} />
-              <ValueLine ctx={ctx.subCtx(s => s.phone)} mandatory={'warning'} />
-              <ValueLine ctx={ctx.subCtx(s => s.degreeOfAffectedness)} />
-              <ValueLine ctx={ctx.subCtx(s => s.typeOfAffectedness)} />
+              <AutoLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.projectMember != null} />
+              <AutoLine ctx={ctx.subCtx(s => s.role)} readOnly={ctx.value.projectMember != null} />
+              <AutoLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.projectMember != null} mandatory={'warning'} />
+              <AutoLine ctx={ctx.subCtx(s => s.phone)} mandatory={'warning'} />
+              <AutoLine ctx={ctx.subCtx(s => s.degreeOfAffectedness)} />
+              <AutoLine ctx={ctx.subCtx(s => s.typeOfAffectedness)} />
             </div>
             <div className="col-sm-6">
-              <ValueLine ctx={ctx.subCtx(s => s.degreeOfInfluenceOrPower)} />
-              <ValueLine ctx={ctx.subCtx(s => s.potentialForConflict)} />
-              <ValueLine ctx={ctx.subCtx(s => s.expectations)} />
-              <ValueLine ctx={ctx.subCtx(s => s.behavioralStrategy)} readOnly />
+              <AutoLine ctx={ctx.subCtx(s => s.degreeOfInfluenceOrPower)} />
+              <AutoLine ctx={ctx.subCtx(s => s.potentialForConflict)} />
+              <AutoLine ctx={ctx.subCtx(s => s.expectations)} />
+              <AutoLine ctx={ctx.subCtx(s => s.behavioralStrategy)} readOnly />
               <EntityLine ctx={ctx.subCtx(s => s.responsible)} />
-              <ValueLine ctx={ctx.subCtx(s => s.contactGroup)} />
+              <AutoLine ctx={ctx.subCtx(s => s.contactGroup)} />
             </div>
           </div>
         </Tab>
         <Tab eventKey="measurePlanning" title={StakeholderMessage.MeasurePlanning.niceToString()}>
-          <ValueLine ctx={ctx2.subCtx(s => s.behavioralStrategy)} readOnly />
+          <AutoLine ctx={ctx2.subCtx(s => s.behavioralStrategy)} readOnly />
           {ctx.value.behavioralStrategy == 'Informed' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.informed)} />}
           {ctx.value.behavioralStrategy == 'CloselyManaged' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.closelyManaged)} />}
           {ctx.value.behavioralStrategy == 'Observed' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.observed)} />}
           {ctx.value.behavioralStrategy == 'Satisfied' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.satisfied)} />}          
-          <ValueLine ctx={ctx2.subCtx(s => s.partnershipInclusionMeasure)} />
-          <ValueLine ctx={ctx2.subCtx(s => s.listeningReactiveMeasure)} />
-          <ValueLine ctx={ctx2.subCtx(s => s.restrictiveListeningMeasure)} />
+          <AutoLine ctx={ctx2.subCtx(s => s.partnershipInclusionMeasure)} />
+          <AutoLine ctx={ctx2.subCtx(s => s.listeningReactiveMeasure)} />
+          <AutoLine ctx={ctx2.subCtx(s => s.restrictiveListeningMeasure)} />
         </Tab>
         <Tab eventKey="log" title={StakeholderLogEntity.nicePluralName()}>
           {!ctx.value.isNew && <SearchControl

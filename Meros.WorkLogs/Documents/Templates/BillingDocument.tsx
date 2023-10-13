@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine, EntityLine, EntityTable } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityTable } from '@framework/Lines'
 import { SearchControl, SearchValueLine, EntityLink } from '@framework/Search'
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
@@ -38,17 +38,17 @@ export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEnt
           <EntityLine ctx={ctx.subCtx(w => w.order)} readOnly />
           {WordTemplateEntity.tryTypeInfo() != null && < SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.entity).mixin(OrderDocumentMixin).append(o => o.wordTemplate)} />}
           <SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.entity.signatureEmailReceiver)} />
-          <ValueLine ctx={ctx.subCtx(w => w.startTime)} readOnly={true}/>
-          <ValueLine ctx={ctx.subCtx(w => w.endTime)} readOnly={true}/>
-          <ValueLine ctx={ctx.subCtx(w => w.signatureDate)} readOnly={ctx.value.state != "Draft"} />
+          <AutoLine ctx={ctx.subCtx(w => w.startTime)} readOnly={true}/>
+          <AutoLine ctx={ctx.subCtx(w => w.endTime)} readOnly={true}/>
+          <AutoLine ctx={ctx.subCtx(w => w.signatureDate)} readOnly={ctx.value.state != "Draft"} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(w => w.state)} readOnly />
-          <ValueLine ctx={ctx.subCtx(w => w.creationDate)} readOnly />
-          <ValueLine ctx={ctx.subCtx(w => w.generatedOn)} readOnly hideIfNull />
-          <ValueLine ctx={ctx.subCtx(w => w.signatureRequestedOn)} readOnly hideIfNull />
-          <ValueLine ctx={ctx.subCtx(w => w.signedOn)} readOnly hideIfNull />
-          <ValueLine ctx={ctx.subCtx(w => w.sentToAccountingOn)} readOnly hideIfNull />
+          <AutoLine ctx={ctx.subCtx(w => w.state)} readOnly />
+          <AutoLine ctx={ctx.subCtx(w => w.creationDate)} readOnly />
+          <AutoLine ctx={ctx.subCtx(w => w.generatedOn)} readOnly hideIfNull />
+          <AutoLine ctx={ctx.subCtx(w => w.signatureRequestedOn)} readOnly hideIfNull />
+          <AutoLine ctx={ctx.subCtx(w => w.signedOn)} readOnly hideIfNull />
+          <AutoLine ctx={ctx.subCtx(w => w.sentToAccountingOn)} readOnly hideIfNull />
 
           {!ctx.value.isNew && <SearchValueLine ctx={ctx}
             deps={[refreshCount]}

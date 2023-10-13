@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { DateTime } from 'luxon';
-import { TypeContext, ValueLine } from '@framework/Lines'
+import { TypeContext, AutoLine } from '@framework/Lines'
 import { SearchValue, FilterOption, ISimpleFilterBuilder, FilterOptionParsed, extractFilter, SearchControlLoaded } from '@framework/Search'
 import * as Finder from '@framework/Finder';
 import { toLite } from '@framework/Signum.Entities';
@@ -135,11 +135,11 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
       <div className="row">
         {ProtocolPointDeadlineRange.values().map(v => this.renderDeadlineRangeCard(v))}
         <div className="my-4 px-3" style={{ width: "260px" }} >
-          <ValueLine ctx={ctx.subCtx(f => f.onlyMyTask)} inlineCheckbox onChange={() => {
+          <AutoLine ctx={ctx.subCtx(f => f.onlyMyTask)} inlineCheckbox onChange={() => {
             this.props.onChange();
             this.forceUpdate();
           }} />
-          <ValueLine ctx={ctx.subCtx(f => f.onlyAllParticipantsTask)} inlineCheckbox onChange={() => {
+          <AutoLine ctx={ctx.subCtx(f => f.onlyAllParticipantsTask)} inlineCheckbox onChange={() => {
               this.props.onChange();
             this.forceUpdate();
           }} />

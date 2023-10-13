@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, TypeContext, ValueLine } from '@framework/Lines';
+import { EntityLine, TypeContext, AutoLine } from '@framework/Lines';
 import { WorkLocationLogEntity } from '../Meros.WorkLogs';
 
 export default function WorkLocationLog(p: { ctx: TypeContext<WorkLocationLogEntity> }) {
@@ -7,9 +7,9 @@ export default function WorkLocationLog(p: { ctx: TypeContext<WorkLocationLogEnt
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(b => b.user)} readOnly />
-      <ValueLine ctx={ctx.subCtx(b => b.date)} readOnly />
-      <ValueLine ctx={ctx.subCtx(b => b.lastChange)} readOnly />
-      <ValueLine ctx={ctx.subCtx(b => b.inOffice)} />
+      <AutoLine ctx={ctx.subCtx(b => b.date)} readOnly />
+      <AutoLine ctx={ctx.subCtx(b => b.lastChange)} readOnly />
+      <AutoLine ctx={ctx.subCtx(b => b.inOffice)} />
     </div>
   );
 }

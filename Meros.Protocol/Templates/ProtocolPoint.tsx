@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, EntityCombo, TypeContext, FormGroup } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, TypeContext, FormGroup } from '@framework/Lines'
 import { EntityLink, SearchValueLine } from '@framework/Search';
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator';
@@ -31,7 +31,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
           <EntityLine ctx={ctx.subCtx(w => w.project)} readOnly={!ctx.value.isNew} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx4.subCtx(w => w.date)} readOnly />
+          <AutoLine ctx={ctx4.subCtx(w => w.date)} readOnly />
         </div>
       </div>
 
@@ -49,10 +49,10 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
             helpText={ctx.value.previous && <EntityLink lite={ctx.value.previous}>{ctx.niceName(a => a.previous)}</EntityLink>}>
             {() => <div className="row">
               <div className="col-sm-6">
-                <ValueLine ctx={ctx4.subCtx(w => w.agendaIndex)} readOnly formGroupStyle="SrOnly" />
+                <AutoLine ctx={ctx4.subCtx(w => w.agendaIndex)} readOnly formGroupStyle="SrOnly" />
               </div>
               <div className="col-sm-6">
-                <ValueLine ctx={ctx4.subCtx(w => w.subIndex)} readOnly formGroupStyle="SrOnly" />
+                <AutoLine ctx={ctx4.subCtx(w => w.subIndex)} readOnly formGroupStyle="SrOnly" />
               </div>
             </div>}
           </FormGroup>
@@ -113,7 +113,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
           <FileLine ctx={ctx4.subCtx(w => w.attachment)} maxSizeInBytes={100 * 1024 * 1024} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(n => n.fileLocationLink)} onChange={forceUpdate}
+          <AutoLine ctx={ctx.subCtx(n => n.fileLocationLink)} onChange={forceUpdate}
             helpText={ctx.value.fileLocationLink && <a href={toAbsoluteUrl(ctx.value.fileLocationLink)}>{ProtocolMessage.OpenLink.niceToString()}</a>}
           />
         </div>
@@ -121,22 +121,22 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
 
       <div className="row">
         <div className="col-sm-3">
-          <ValueLine ctx={ctx4.subCtx(w => w.priority)} />
+          <AutoLine ctx={ctx4.subCtx(w => w.priority)} />
         </div>
         <div className="col-sm-3">
-          <ValueLine ctx={ctx4.subCtx(w => w.state)} onChange={() => {
+          <AutoLine ctx={ctx4.subCtx(w => w.state)} onChange={() => {
             ctx.value.doneOn = ctx.value.state == "Done" ? DateTime.now().toISODate()! : null;
             forceUpdate();
           }} />
           <Followers pp={ctx.value} />
         </div>
         <div className="col-sm-3">
-          <ValueLine ctx={ctx4.subCtx(w => w.deadline)} mandatory={ctx4.value.type?.requiresDate ? "warning" : undefined} />
+          <AutoLine ctx={ctx4.subCtx(w => w.deadline)} mandatory={ctx4.value.type?.requiresDate ? "warning" : undefined} />
         </div>
 
         <div className="col-sm-3">
-          <ValueLine ctx={ctx4.subCtx(w => w.doneOn)} />
-          {ctx.value.meetingProtocol && <ValueLine ctx={ctx4.subCtx(w => w.print)} inlineCheckbox />}
+          <AutoLine ctx={ctx4.subCtx(w => w.doneOn)} />
+          {ctx.value.meetingProtocol && <AutoLine ctx={ctx4.subCtx(w => w.print)} inlineCheckbox />}
         </div>
       </div>
 

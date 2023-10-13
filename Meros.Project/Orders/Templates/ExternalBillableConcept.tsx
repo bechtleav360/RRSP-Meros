@@ -1,7 +1,7 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext, FormGroup } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext, FormGroup } from '@framework/Lines'
 import { useInDB } from '@framework/Finder';
-import { isDecimal, NumericTextBox } from '@framework/Lines/ValueLine';
+import { isDecimal, NumericTextBox } from '@framework/Lines/AutoLine';
 import { toNumberFormat } from '@framework/Reflection';
 import { useForceUpdate } from '@framework/Hooks';
 import { FileLine } from '@extensions/Signum.Files/Files';
@@ -25,7 +25,7 @@ export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBi
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(w => w.orderPosition)} readOnly />
-          <ValueLine ctx={ctx.subCtx(w => w.totalHours)} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(w => w.totalHours)} onChange={forceUpdate} />
           <FormGroup ctx={ctx} label={OrderMessage.TotalPrice.niceToString()}>
             {() => <>
               <NumericTextBox
@@ -41,13 +41,13 @@ export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBi
           </FormGroup>
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(w => w.startDate)} />
-          <ValueLine ctx={ctx.subCtx(w => w.endDate)} />
-          <ValueLine ctx={ctx.subCtx(w => w.billedOn)} />
+          <AutoLine ctx={ctx.subCtx(w => w.startDate)} />
+          <AutoLine ctx={ctx.subCtx(w => w.endDate)} />
+          <AutoLine ctx={ctx.subCtx(w => w.billedOn)} />
           <FileLine ctx={ctx.subCtx(w => w.attachment)} />
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(w => w.resource, { labelColumns:2 })} />
+      <AutoLine ctx={ctx.subCtx(w => w.resource, { labelColumns:2 })} />
     </div>
   );
 }

@@ -28,7 +28,7 @@ import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { ProjectEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
 import CalendarModal from './MultiCalendar';
-import ValueLineModal from '@framework/ValueLineModal';
+import AutoLineModal from '@framework/AutoLineModal';
 import { Color } from '@framework/Basics/Color';
 import * as TasksClient from '../Meros.Tasks/TasksClient'
 import { BillableBehaviour, BillingRuleEntity } from './Scripts/Meros.WorkLogs.Scripts';
@@ -605,7 +605,7 @@ export function start(options: { routes: RouteObject[] }) {
       if (task == undefined)
         return;
 
-      var date = await ValueLineModal.show({ type: { name: "DateOnly" }, valueLineType: "DateTime", message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate()! });
+      var date = await AutoLineModal.show({ type: { name: "DateOnly" }, valueLineType: "DateTime", message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate()! });
 
       if (date == undefined)
         return;

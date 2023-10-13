@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, EntityStrip, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityLine, EntityStrip, TypeContext, AutoLine } from '@framework/Lines'
 import { useInDB } from '@framework/Finder';
 import { MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../Meros.Roadmap';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
@@ -14,10 +14,10 @@ export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.roadmap)} readOnly />
-          <ValueLine ctx={ctx.subCtx(r => r.name)} />
+          <AutoLine ctx={ctx.subCtx(r => r.name)} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(r => r.color)} />
+          <AutoLine ctx={ctx.subCtx(r => r.color)} />
         </div>
       </div>
       <EntityStrip ctx={ctx.subCtx(t => t.milestones, { labelColumns: 2 })} vertical

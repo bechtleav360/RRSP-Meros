@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityAccordion, EntityDetail, EntityLine, EntityStrip, EntityTable, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityAccordion, EntityDetail, EntityLine, EntityStrip, EntityTable, TypeContext, AutoLine } from '@framework/Lines'
 import { getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -222,7 +222,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
             },
             {
               property: ectx => ectx.thenBehaviour,
-              template: ectx => <ValueLine ctx={ectx.subCtx(c => c.thenBehaviour)} onChange={() => { ectx.value.thenOrderPosition = null; forceUpdate(); }} />,
+              template: ectx => <AutoLine ctx={ectx.subCtx(c => c.thenBehaviour)} onChange={() => { ectx.value.thenOrderPosition = null; forceUpdate(); }} />,
               cellHtmlAttributes: ectx => ({ style: { width: "12%", borderLeft: "2px solid #baabab" } }),
               headerHtmlAttributes: { style: { width: "12%", borderLeft: "2px solid #baabab" } },
             },

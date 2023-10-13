@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, EntityStrip, ValueLine } from '@framework/Lines'
+import { TypeContext, EntityStrip, AutoLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage, ProtocolAccess } from '../../Meros.Project/Meros.Project';
 import { getMixin, toLite } from '@framework/Signum.Entities';
@@ -31,7 +31,7 @@ export function ProjectProtocolOption(p: { ctx: TypeContext<ProjectEntity>, prot
 
   return (<fieldset>
     <legend>
-      <ValueLine
+      <AutoLine
         ctx={ctx.subCtx(ProjectProtocolMixin).subCtx(p => p.encryptMeetingProtocols)}
         inlineCheckbox="block"
         readOnly={p.hasProtocol ? true : undefined}

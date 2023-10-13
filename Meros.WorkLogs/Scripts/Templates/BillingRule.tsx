@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine, EntityLine, EntityStrip } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityStrip } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import * as Constructor from '@framework/Constructor';
 import * as Navigator from '@framework/Navigator';
@@ -81,7 +81,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
       <div>
         <div className="row">
           <div className="col-sm-4">
-            <ValueLine ctx={ctx.subCtx(b => b.thenBehaviour)}
+            <AutoLine ctx={ctx.subCtx(b => b.thenBehaviour)}
               onChange={() => { ctx.value.thenOrderPosition = null; forceUpdate(); }} />
           </div>
           <div className="col-sm-4">

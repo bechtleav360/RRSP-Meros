@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { BoardEntity, ColumnEntity, DynamicTaskScriptEntity, LabelEntity, LabelMessage, ProjectTaskMixin, TaskEntity } from '../Meros.Tasks'
-import { TypeContext, EntityStrip, ValueLine } from '@framework/Lines'
+import { TypeContext, EntityStrip, AutoLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { getMixin } from '@framework/Signum.Entities';
@@ -44,18 +44,18 @@ export function ProjectTaskOption(p: { ctx: TypeContext<ProjectEntity> }) {
   return (
     <div className="row">
       <div className="col-sm-3">
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateDanger)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateDanger / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateWarning)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateWarning / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.hidePriority)} inlineCheckbox="block" />
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.complexTaskCreate)} inlineCheckbox="block" />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateDanger)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateDanger / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dueDateWarning)} formGroupStyle="Basic" formSize="xs" helpText={toNumberFormat("0.00").format(taskMixin.dueDateWarning / 24) + " days"} onChange={() => ctx.frame?.frameComponent.forceUpdate()} />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.hidePriority)} inlineCheckbox="block" />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.complexTaskCreate)} inlineCheckbox="block" />
       </div>
       <div className="col-sm-6 offset-sm-2">
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.trackTaskAssignedLogs)} inlineCheckbox="block" />
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.shareWorkLogsBetweenMembers)} inlineCheckbox="block" />
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dontShowInMyProjectsDropDownMenu)} inlineCheckbox="block" />
-        <ValueLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.allowCreateWorkLogOnClosedTask)} inlineCheckbox="block" />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.trackTaskAssignedLogs)} inlineCheckbox="block" />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.shareWorkLogsBetweenMembers)} inlineCheckbox="block" />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.dontShowInMyProjectsDropDownMenu)} inlineCheckbox="block" />
+        <AutoLine ctx={ctx.subCtx(ProjectTaskMixin).subCtx(p => p.allowCreateWorkLogOnClosedTask)} inlineCheckbox="block" />
       </div>
     </div>
   );

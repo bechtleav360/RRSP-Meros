@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Modal } from 'react-bootstrap'
 import { EntityPack, JavascriptMessage, Lite, ModelState } from '@framework/Signum.Entities';
-import ValueLineModal from '@framework/ValueLineModal';
+import AutoLineModal from '@framework/AutoLineModal';
 import { API } from './ProtocolClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
@@ -124,7 +124,7 @@ export function useCryptoKey(project: Lite<ProjectEntity> | undefined | null): C
 
 export async function setPassword(project: Lite<ProjectEntity>) {
 
-  var password = await ValueLineModal.show({
+  var password = await AutoLineModal.show({
     type: { name: "string" },
     valueLineType: "Password",
     modalSize: "md",
@@ -170,7 +170,7 @@ async function clearPassword(project: Lite<ProjectEntity>) {
 
 export async function getEncryptedSecret(project: Lite<ProjectEntity>) : Promise<string | undefined> {
 
-  var password = await ValueLineModal.show({
+  var password = await AutoLineModal.show({
     type: { name: "string" },
     valueLineType: "Password",
     modalSize: "md",

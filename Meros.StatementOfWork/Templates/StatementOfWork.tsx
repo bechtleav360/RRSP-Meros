@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, EntityTable, TypeContext, ValueLine } from '@framework/Lines'
+import { EntityLine, EntityTable, TypeContext, AutoLine } from '@framework/Lines'
 import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceEntity, StatementOfWorkServiceTemplateEntity } from '../Meros.StatementOfWork';
 import { TextBlockLine } from './TextBlock';
 import { toLite } from '@framework/Signum.Entities';
@@ -7,7 +7,7 @@ import { useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import * as Navigator from '@framework/Navigator';
 import * as Finder from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
-import { NumericTextBox, isDecimal } from '@framework/Lines/ValueLine';
+import { NumericTextBox, isDecimal } from '@framework/Lines/AutoLine';
 import { Tabs, Tab } from 'react-bootstrap'
 
 export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEntity> }) {
@@ -38,10 +38,10 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
           <EntityLine ctx={ctx.subCtx(r => r.customer)} create={false} />
         </div>
         <div className="col-sm-2">
-          <ValueLine ctx={ctx.subCtx(r => r.name)} />
+          <AutoLine ctx={ctx.subCtx(r => r.name)} />
         </div>
         <div className="col-sm-1">
-          <ValueLine ctx={ctx.subCtx(r => r.numberOfUsers)} onChange={val => {
+          <AutoLine ctx={ctx.subCtx(r => r.numberOfUsers)} onChange={val => {
             ctx.value.services.forEach(s => {
               s.element.numberOfUsers = val.newValue;
               s.element.modified = true;
@@ -50,7 +50,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
           }} />
         </div>
         <div className="col-sm-1">
-          <ValueLine ctx={ctx.subCtx(r => r.duration)} />
+          <AutoLine ctx={ctx.subCtx(r => r.duration)} />
         </div>
         <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(r => r.wordTemplate)} />
@@ -104,12 +104,12 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
               },
               {
                 property: s => s.ticketPrice,
-                template: ectx => <ValueLine ctx={ectx.subCtx(s => s.ticketPrice)} onChange={forceUpdate} />,
+                template: ectx => <AutoLine ctx={ectx.subCtx(s => s.ticketPrice)} onChange={forceUpdate} />,
                 headerHtmlAttributes: { style: { width: "6%" } },
               },
               {
                 property: s => s.numberOfUsers,
-                template: ectx => <ValueLine ctx={ectx.subCtx(s => s.numberOfUsers)} onChange={forceUpdate} />,
+                template: ectx => <AutoLine ctx={ectx.subCtx(s => s.numberOfUsers)} onChange={forceUpdate} />,
                 headerHtmlAttributes: { style: { width: "8%" } },
               },
               {
@@ -138,7 +138,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
               },
               {
                 property: s => s.requiredStaff,
-                template: ectx => <ValueLine ctx={ectx.subCtx(s => s.requiredStaff)} onChange={forceUpdate} />,
+                template: ectx => <AutoLine ctx={ectx.subCtx(s => s.requiredStaff)} onChange={forceUpdate} />,
                 headerHtmlAttributes: { style: { width: "8%" } },
                 footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff), { style: { fontWeight: 'bold' } }),
               },

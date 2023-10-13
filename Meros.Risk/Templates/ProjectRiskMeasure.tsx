@@ -1,9 +1,9 @@
 import * as React from 'react'
-import { TypeContext, ValueLine } from '@framework/Lines';
+import { TypeContext, AutoLine } from '@framework/Lines';
 import { SearchValueLine } from '@framework/Search';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage } from '../Meros.Risk';
 import { useForceUpdate } from '@framework/Hooks';
-import { NumericTextBox, isDecimal } from '@framework/Lines/ValueLine';
+import { NumericTextBox, isDecimal } from '@framework/Lines/AutoLine';
 import { toNumberFormat } from '@framework/Reflection';
 
 export default function ProjectRiskMeasure(p: { ctx: TypeContext<ProjectRiskMeasureEmbedded>, riskCtx: TypeContext<ProjectRiskEntity>, overallValue: number, isPreventive: boolean }) {
@@ -12,14 +12,14 @@ export default function ProjectRiskMeasure(p: { ctx: TypeContext<ProjectRiskMeas
 
   return (
     <div>
-      <ValueLine ctx={ctx.subCtx(c => c.measureDescription)} />
-      <ValueLine ctx={ctx.subCtx(c => c.reducedRiskValue)} onChange={forceUpdate} />
+      <AutoLine ctx={ctx.subCtx(c => c.measureDescription)} />
+      <AutoLine ctx={ctx.subCtx(c => c.reducedRiskValue)} onChange={forceUpdate} />
       <ReadOnlyNumber
         label={ProjectRiskMessage.ReducedRiskPercent.niceToString()}
         value={p.overallValue && ctx.value.reducedRiskValue ? ctx.value.reducedRiskValue / p.overallValue : 0}
         format="percent"
       />
-      <ValueLine ctx={ctx.subCtx(c => c.costsInPD)} onChange={() => p.riskCtx.frame?.frameComponent.forceUpdate()} />
+      <AutoLine ctx={ctx.subCtx(c => c.costsInPD)} onChange={() => p.riskCtx.frame?.frameComponent.forceUpdate()} />
     </div>
   );
 }

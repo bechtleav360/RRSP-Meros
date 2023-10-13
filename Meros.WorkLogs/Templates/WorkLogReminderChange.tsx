@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import { WorkLogReminderChangeEntity } from '../Meros.WorkLogs';
 
 export default function WorkLogReminderChange(p: { ctx: TypeContext<WorkLogReminderChangeEntity>, onChangeValues: () => void }) {
@@ -30,17 +30,17 @@ export default function WorkLogReminderChange(p: { ctx: TypeContext<WorkLogRemin
       </div>
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(a => a.previousStartDate)} readOnly />
+          <AutoLine ctx={ctx.subCtx(a => a.previousStartDate)} readOnly />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(a => a.newStartDate)} />
+          <AutoLine ctx={ctx.subCtx(a => a.newStartDate)} />
         </div>
       </div>
       <hr />
 
       <div className="row">
         <div className="col-sm-12">
-          <ValueLine ctx={ctx.subCtx(a => a.comment)} />
+          <AutoLine ctx={ctx.subCtx(a => a.comment)} />
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, EntityStrip, EntityDetail, ValueLine } from '@framework/Lines'
+import { TypeContext, EntityStrip, EntityDetail, AutoLine } from '@framework/Lines'
 import { SearchControl, SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { getMixin } from '@framework/Signum.Entities';
@@ -12,10 +12,10 @@ export default function ProjectStakeholder(p: { ctx: TypeContext<ProjectEntity> 
     <EntityDetail ctx={ctx.subCtx(ProjectStakeholderMixin).subCtx(p => p.stakeholderStrategies)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()} getComponent={(rctx: TypeContext<StakeholderStrategyEmbedded>) => {
       return (
         <div>
-          <ValueLine ctx={rctx.subCtx(a => a.observed)} />
-          <ValueLine ctx={rctx.subCtx(a => a.satisfied)} />
-          <ValueLine ctx={rctx.subCtx(a => a.informed)} />
-          <ValueLine ctx={rctx.subCtx(a => a.closelyManaged)} />
+          <AutoLine ctx={rctx.subCtx(a => a.observed)} />
+          <AutoLine ctx={rctx.subCtx(a => a.satisfied)} />
+          <AutoLine ctx={rctx.subCtx(a => a.informed)} />
+          <AutoLine ctx={rctx.subCtx(a => a.closelyManaged)} />
 
           <SearchControl
             create={false}

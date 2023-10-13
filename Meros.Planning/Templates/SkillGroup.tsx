@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine } from '@framework/Lines'
+import { TypeContext, AutoLine } from '@framework/Lines'
 import { SkillGroupEntity } from '../Meros.Planning';
 
 export default function SkillGroup(p: { ctx: TypeContext<SkillGroupEntity> }) {
@@ -7,7 +7,7 @@ export default function SkillGroup(p: { ctx: TypeContext<SkillGroupEntity> }) {
 
   return (
     <div>
-      <ValueLine ctx={ctx.subCtx(s => s.name)} />
+      <AutoLine ctx={ctx.subCtx(s => s.name)} />
     </div>
   );
 }

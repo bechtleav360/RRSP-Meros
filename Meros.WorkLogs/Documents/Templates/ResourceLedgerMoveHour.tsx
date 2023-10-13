@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import { ResourceLedgerMoveHourModel } from '../Meros.WorkLogs.Documents';
 
 export default function ResourceLedgerMoveHour(p: { ctx: TypeContext<ResourceLedgerMoveHourModel> }) {
@@ -7,7 +7,7 @@ export default function ResourceLedgerMoveHour(p: { ctx: TypeContext<ResourceLed
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(w => w.targetResource)} />
-      <ValueLine ctx={ctx.subCtx(w => w.hour)} />
+      <AutoLine ctx={ctx.subCtx(w => w.hour)} />
     </div>
   );
 }

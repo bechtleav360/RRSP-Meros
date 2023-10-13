@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { LabelEntity, LabelMessage, ProjectTaskMixin, TaskEntity } from '../Meros.Tasks'
-import { TypeContext, ValueLine, EntityLine, EntityCombo } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityCombo } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
 import '../Board/board.css'
@@ -34,16 +34,16 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
 
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(b => b.name)} onChange={() => forceUpdate()} />
+          <AutoLine ctx={ctx.subCtx(b => b.name)} onChange={() => forceUpdate()} />
         </div>
         <div className="col-sm-6 pt-4">
-          <ValueLine ctx={ctx.subCtx(b => b.forPlanning)} inlineCheckbox />
+          <AutoLine ctx={ctx.subCtx(b => b.forPlanning)} inlineCheckbox />
         </div>
       </div>
 
       <div className="row">
         <div className="col-sm-4">
-          <ValueLine ctx={ctx.subCtx(t => t.color, { labelColumns: 4 })} onChange={() => forceUpdate()} />
+          <AutoLine ctx={ctx.subCtx(t => t.color, { labelColumns: 4 })} onChange={() => forceUpdate()} />
         </div>
         <div className="col-sm-2">
           <ul className="task-tags mt-4">
@@ -51,10 +51,10 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
           </ul>
         </div>
         <div className="col-sm-3">
-          {isIteration && <ValueLine ctx={ctx.subCtx(b => b.sprintStart)} />}
+          {isIteration && <AutoLine ctx={ctx.subCtx(b => b.sprintStart)} />}
         </div>
         <div className="col-sm-3">
-          {isIteration && <ValueLine ctx={ctx.subCtx(b => b.sprintEnd)} />}
+          {isIteration && <AutoLine ctx={ctx.subCtx(b => b.sprintEnd)} />}
         </div>
       </div>
 

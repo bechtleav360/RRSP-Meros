@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { ValueLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
 import { ExternalProjectMemberEntity } from '../Meros.Project';
 import { getUserAbbreviation } from '../ProjectClient';
@@ -23,20 +23,20 @@ export default function ExternalProjectMember(p: { ctx: TypeContext<ExternalProj
 
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx.subCtx(w => w.firstName)} onChange={() => refreshAbbreviation()} />
-          <ValueLine ctx={ctx.subCtx(w => w.lastName)} onChange={() => refreshAbbreviation()} />
-          <ValueLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
+          <AutoLine ctx={ctx.subCtx(w => w.firstName)} onChange={() => refreshAbbreviation()} />
+          <AutoLine ctx={ctx.subCtx(w => w.lastName)} onChange={() => refreshAbbreviation()} />
+          <AutoLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
             onClick={e => { e.preventDefault(); refreshAbbreviation() }}>
             <FontAwesomeIcon icon={"arrows-rotate"} />
           </a>)} />
-          <ValueLine ctx={ctx.subCtx(w => w.email)} />
-          <ValueLine ctx={ctx.subCtx(w => w.deleted)} />
+          <AutoLine ctx={ctx.subCtx(w => w.email)} />
+          <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
         </div>
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(w => w.project)} />
           <EntityLine ctx={ctx.subCtx(w => w.company)} />
           <EntityLine ctx={ctx.subCtx(w => w.position)} />
-          <ValueLine ctx={ctx.subCtx(w => w.implicitlyAddedAsParticipant)}  />
+          <AutoLine ctx={ctx.subCtx(w => w.implicitlyAddedAsParticipant)}  />
         </div>
       </div>
     </div>

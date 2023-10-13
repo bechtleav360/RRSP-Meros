@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine } from '@framework/Lines'
+import { TypeContext, AutoLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { AccessTokenEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { AccessTokenProtocol, PushConfluenceEmbedded } from '../Meros.Protocol';
@@ -10,9 +10,9 @@ export default function PushConfluence(p: { ctx: TypeContext<PushConfluenceEmbed
 
   return (
     <div>
-      <ValueLine ctx={ctx.subCtx(b => b.url)} />
-      <ValueLine ctx={ctx.subCtx(b => b.spaceKey)} />
-      <ValueLine ctx={ctx.subCtx(b => b.parentPageId)} />
+      <AutoLine ctx={ctx.subCtx(b => b.url)} />
+      <AutoLine ctx={ctx.subCtx(b => b.spaceKey)} />
+      <AutoLine ctx={ctx.subCtx(b => b.parentPageId)} />
       <SearchValueLine ctx={ctx} findOptions={{
         queryName: AccessTokenEntity, filterOptions:
           [

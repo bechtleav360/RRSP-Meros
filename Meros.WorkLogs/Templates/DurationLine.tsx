@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, FormGroup, FormControlReadonly } from '@framework/Lines'
-import { TimeTextBox, isNumber } from '@framework/Lines/ValueLine';
+import { TimeTextBox, isNumber } from '@framework/Lines/AutoLine';
 import { Duration } from 'luxon';
 import { classes, } from '@framework/Globals';
 

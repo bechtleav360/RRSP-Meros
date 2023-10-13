@@ -2,7 +2,7 @@ import * as React from 'react'
 import * as Navigator from '@framework/Navigator'
 import { useLocation, useParams } from 'react-router-dom'
 import { BoardEntity, BoardMessage, ProjectTaskMixin, TaskEntity, TaskState } from '../Meros.Tasks'
-import { TypeContext, ValueLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchValue, EntityLink, FindOptions } from '@framework/Search'
 import { useAPIWithReload } from '@framework/Hooks'
 import { API, BoardInfo } from '../TasksClient'
@@ -89,7 +89,7 @@ export default function BoardPage() {
               onClick={() => setOnlyBillable(onlyBillable == null ? true : onlyBillable ? false : undefined)}>
               <FontAwesomeIcon icon={onlyBillable == false ? ["fab", "creative-commons-nc-eu"] : "euro-sign"} />
             </button>
-            <ValueLine ctx={ctx.subCtx(a => a.search)}
+            <AutoLine ctx={ctx.subCtx(a => a.search)}
               onChange={() => setFilterChanges(a => a + 1)} />
           </div>
  

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, ValueLine } from '@framework/Lines'
+import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { API } from '../ProtocolClient';
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
@@ -34,7 +34,7 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
 
         (ctx.value.participants.length == 0 && ctx.value.stakeholders.length == 0) ? <div>{ProtocolMessage.ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol.niceToString()} </div> :
           <div>
-            <ValueLine ctx={ctx.subCtx(m => m.emailTemplateType)} />
+            <AutoLine ctx={ctx.subCtx(m => m.emailTemplateType)} />
             <p>{ProtocolMessage.PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists.niceToString()}</p>
             {ctx.value.participants.length > 0 &&
               <div>

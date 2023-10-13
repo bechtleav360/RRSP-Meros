@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { DropdownButton, Dropdown } from 'react-bootstrap'
 import * as d3 from 'd3'
-import { StyleContext, TypeContext, ValueLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo } from '@framework/Lines'
+import { StyleContext, TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo } from '@framework/Lines'
 import { FindOptions, OrderOption, EntityLink } from '@framework/Search'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
 import { toLite, getMixin, is, JavascriptMessage, Lite, SaveChangesMessage, EntityControlMessage, getToString } from '@framework/Signum.Entities';
@@ -231,7 +231,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx2.subCtx(w => w.date)} onChange={forceUpdate} extraButtons={() => eocCloneDates &&
+          <AutoLine ctx={ctx2.subCtx(w => w.date)} onChange={forceUpdate} extraButtons={() => eocCloneDates &&
             <OperationButton eoc={eocCloneDates} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
               <FontAwesomeIcon icon="clone" />
             </OperationButton>} />
@@ -240,10 +240,10 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
       <div className="row">
         <div className="col-sm-6">
-          <ValueLine ctx={ctx2.subCtx(w => w.startTime)} onChange={handleUpdateEndDate} />
+          <AutoLine ctx={ctx2.subCtx(w => w.startTime)} onChange={handleUpdateEndDate} />
         </div>
         <div className="col-sm-6">
-          <ValueLine ctx={ctx2.subCtx(w => w.endTime)} onChange={handleUpdateDuration} />
+          <AutoLine ctx={ctx2.subCtx(w => w.endTime)} onChange={handleUpdateDuration} />
         </div>
       </div>
 
@@ -254,7 +254,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         <div className="col-sm-6">
         </div>
       </div>
-      <ValueLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate} 
+      <AutoLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate} 
         valueLineType={task?.selectWorkLogCommentFromList ? "DropDownList" : "TextBox"}
         optionItems={task?.commentList?.split('\n').map(l => l)}
         extraButtons={() =>
@@ -264,7 +264,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
       />
 
-      {ctx.value.commentOriginal && <ValueLine ctx={ctx.subCtx(w => w.commentOriginal)} />}
+      {ctx.value.commentOriginal && <AutoLine ctx={ctx.subCtx(w => w.commentOriginal)} />}
       {ctx.value.eventInfo && <FormGroup ctx={ctx.subCtx(a => a.eventInfo)}>
         {inputId => <div className={p.ctx.inputGroupClass}>
           <FormControlReadonly id={inputId} ctx={ctx.subCtx(a => a.eventInfo)}>
@@ -280,7 +280,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         </div>}
       </FormGroup>
       }
-      <ValueLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlaping" ? "text-danger" : "text-warning" }} readOnly />
+      <AutoLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlaping" ? "text-danger" : "text-warning" }} readOnly />
       {task && BillingRuleEntity.tryTypeInfo() && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
       {(ctx.value.billable || !ctx.value.isNew) && OrderPositionEntity.tryTypeInfo() &&
         <EntityDetail ctx={ctx.subCtx(wl => wl.billable, { formGroupStyle: 'Basic', formSize: 'xs' })}
@@ -319,7 +319,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
       {OrderPositionEntity.tryTypeInfo() && ctx.value.isFicticious &&
         <fieldset>
-          <legend className="lead text-info"> <ValueLine ctx={ctx.subCtx(w => w.isFicticious)} inlineCheckbox readOnly formSize="md" /></legend>
+          <legend className="lead text-info"> <AutoLine ctx={ctx.subCtx(w => w.isFicticious)} inlineCheckbox readOnly formSize="md" /></legend>
           <EntityLine ctx={ctx.subCtx(w => w.ficticiousFrom)} />
         </fieldset>
       }
@@ -330,7 +330,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
       </div>
       <div className="row mt-2">
         <div className="col-sm-2 offset-sm-1 pt-2">
-          {getMsalAccount() != null && <ValueLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
+          {getMsalAccount() != null && <AutoLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
             label={<span>Show {<FontAwesomeIcon icon={["fas", "calendar-days"]} style={{ fontSize: "20px", verticalAlign: "bottom", color: "##1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; forceUpdate(); }} inlineCheckbox />
@@ -338,7 +338,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         </div>
         <div className="col-sm-3 pt-2">
           {tfsProjects === null ? null :
-            <ValueLine ctx={ctxOtherWorkday.subCtx(w => w.showGitCommits)}
+            <AutoLine ctx={ctxOtherWorkday.subCtx(w => w.showGitCommits)}
               label={<span>Show {<FontAwesomeIcon icon={["fab", "git"]} style={{ fontSize: "20px", verticalAlign: "bottom" }} />} commits</span>}
               helpText={tfsProjects === undefined ? <span> {JavascriptMessage.loading.niceToString()}</span> : <span>{Dic.getKeys(tfsProjects.projectGuids).length} projects, {Dic.getValues(tfsProjects.projectGuids).sum()} repos</span>}
               onChange={() => { workDayModel.compareWithUser = null; workDayModel.showEvents = false; forceUpdate(); }} inlineCheckbox />
