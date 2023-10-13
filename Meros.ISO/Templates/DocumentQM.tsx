@@ -5,6 +5,7 @@ import { EntityCheckboxList } from '@framework/Lines/EntityCheckboxList';
 import { EntityLink, SearchControl } from '@framework/Search';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMMessage } from '../Meros.ISO';
+import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 
 export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -24,8 +25,8 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }) {
         </div>
         <div className="col-sm-6">
           <ValueLine ctx={ctx.subCtx(n => n.contentStatus)} />
-          <EntityLine ctx={ctx.subCtx(n => n.responsibleForDelivering)} />
-          <EntityLine ctx={ctx.subCtx(n => n.responsibleForAcceptance)} />
+          <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForDelivering)} project={ctx.value.project} />
+          <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForAcceptance)} project={ctx.value.project} />
           <ValueLine ctx={ctx.subCtx(n => n.qMStatus)} />
         </div>
       </div>

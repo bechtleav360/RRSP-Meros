@@ -26,6 +26,7 @@ import { DecryptCtx, LockedContent } from '../Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
+import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 import OutlookEventSelectorModal from './OutlookEventSelectorModal';
 
 interface AutoSaveInfo {
@@ -340,16 +341,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
       <EntityTable ctx={ctx.subCtx(p => p.participants)} columns={EntityTable.typedColumns<ParticipantEmbedded>([
         {
           property: p => p.member,
-          template: (ectx, row) => <EntityLine ctx={ectx.subCtx(p => p.member)}
-            findOptionsDictionary={{
-              [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: p.ctx.value.project }] },
-              [ExternalProjectMemberEntity.typeName]: {
-                queryName: ExternalProjectMemberEntity,
-                filterOptions: [
-                  { token: ExternalProjectMemberEntity.token(a => a.project), value: p.ctx.value.project },
-                ]
-              },
-            }}
+          template: (ectx, row) => <ProjectMemberLine ctx={ectx.subCtx(p => p.member)} project={ctx.value.project } 
             onChange={() => {
               Finder.getResultTable({
                 queryName: MeetingProtocolEntity,

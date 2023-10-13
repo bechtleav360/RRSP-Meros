@@ -7,6 +7,7 @@ import * as Finder from '@framework/Finder';
 import { getToString } from '@framework/Signum.Entities';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 
 export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -21,7 +22,7 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) 
           <div className="row">
             <div className="col-sm-6">
               <EntityLine ctx={ctx.subCtx(s => s.project)} readOnly />
-              <EntityLine ctx={ctx.subCtx(b => b.projectMember)}
+              <ProjectMemberLine ctx={ctx.subCtx(b => b.projectMember)} project={ctx.value.project}
                 onChange={async v => {
                   if (v.newValue == null) {
                     ctx.value.name = getToString(v.newValue);
@@ -52,12 +53,7 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) 
                   ctx.value.modified = true;
                   forceUpdate();
                 }}
-                findOptionsDictionary={{
-                  [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: p.ctx.value.project }] },
-                  [ExternalProjectMemberEntity.typeName]: {
-                    queryName: ExternalProjectMemberEntity, filterOptions: [{ token: ExternalProjectMemberEntity.token(a => a.project), value: p.ctx.value.project }]
-                  },
-                }} />
+                />
               <ValueLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.projectMember != null} />
               <ValueLine ctx={ctx.subCtx(s => s.role)} readOnly={ctx.value.projectMember != null} />
               <ValueLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.projectMember != null} mandatory={'warning'} />

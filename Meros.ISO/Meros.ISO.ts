@@ -97,8 +97,8 @@ export interface DocumentQMEntity extends Entities.Entity {
   description: string | null;
   version: string | null;
   contentStatus: string | null;
-  responsibleForDelivering: Entities.Lite<Authorization.UserEntity> | null;
-  responsibleForAcceptance: Entities.Lite<Authorization.UserEntity> | null;
+  responsibleForDelivering: Entities.Lite<Project.IProjectMember> | null;
+  responsibleForAcceptance: Entities.Lite<Project.IProjectMember> | null;
   qMStatus: DocumentQMStatus | null;
   link: string | null;
   criterias: Entities.MList<DocumentQMCriteriaEntity>;

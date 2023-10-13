@@ -22,9 +22,11 @@ public class DocumentQMEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string? ContentStatus { get; set; }
 
-    public Lite<UserEntity>? ResponsibleForDelivering { get; set; }
-    
-    public Lite<UserEntity>? ResponsibleForAcceptance { get; set; }
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    public Lite<IProjectMember>? ResponsibleForDelivering { get; set; }
+
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    public Lite<IProjectMember>? ResponsibleForAcceptance { get; set; }
 
     [Description("QM Status")]
     public DocumentQMStatus? QMStatus { get; set; }

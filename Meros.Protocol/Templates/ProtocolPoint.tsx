@@ -13,6 +13,7 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 
 export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity> }) {
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.meetingProtocol ? true : undefined, formGroupStyle: "Basic" });
@@ -87,17 +88,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
             mandatory={ctx4.value.print ? true : "warning"} />
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx4.subCtx(w => w.responsible)}
-            mandatory={ctx4.value.print ? true : "warning"}
-            findOptionsDictionary={{
-              [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: p.ctx.value.project }] },
-              [ExternalProjectMemberEntity.typeName]: {
-                queryName: ExternalProjectMemberEntity,
-                filterOptions: [
-                  { token: ExternalProjectMemberEntity.token(a => a.project), value: p.ctx.value.project },
-                ]
-              },
-            }} />
+          <ProjectMemberLine ctx={ctx4.subCtx(w => w.responsible)} mandatory={ctx4.value.print ? true : "warning"} project={ctx.value.project} />
         </div>
       </div>
 

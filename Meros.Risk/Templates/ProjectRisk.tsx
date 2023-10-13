@@ -15,6 +15,7 @@ import ProjectRiskMeasure, { ReadOnlyNumber } from './ProjectRiskMeasure';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
+import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 import { API } from '../RiskClient';
 
 export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) {
@@ -160,16 +161,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
         <Tab eventKey="identification" title={ProjectRiskMessage.RiskIdentification.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
-              <EntityLine ctx={ctx.subCtx(b => b.riskReporter)}
-                findOptionsDictionary={{
-                  [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: p.ctx.value.project }] },
-                  [ExternalProjectMemberEntity.typeName]: {
-                    queryName: ExternalProjectMemberEntity,
-                    filterOptions: [
-                      { token: ExternalProjectMemberEntity.token(a => a.project), value: p.ctx.value.project },
-                    ]
-                  },
-                }} />             
+              <ProjectMemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.project} />
               <ValueLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
               <ValueLine ctx={ctx.subCtx(b => b.impactOnTime)} />
               <ValueLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
@@ -177,16 +169,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
               <ValueLine ctx={ctx.subCtx(b => b.status)} />
             </div>
             <div className="col-sm-6">
-              <EntityLine ctx={ctx.subCtx(b => b.riskOwner)}
-                findOptionsDictionary={{
-                  [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: p.ctx.value.project }] },
-                  [ExternalProjectMemberEntity.typeName]: {
-                    queryName: ExternalProjectMemberEntity,
-                    filterOptions: [
-                      { token: ExternalProjectMemberEntity.token(a => a.project), value: p.ctx.value.project },
-                    ]
-                  },
-                }} />             
+              <ProjectMemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.project} />
               <ValueLine ctx={ctx.subCtx(b => b.riskDescription)} mandatory={"warning"} />
               <ValueLine ctx={ctx.subCtx(b => b.causeDescription)} mandatory={"warning"} />
               <ValueLine ctx={ctx.subCtx(b => b.impactDescription)} mandatory={"warning"} />
