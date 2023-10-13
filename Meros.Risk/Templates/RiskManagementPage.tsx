@@ -45,8 +45,8 @@ export default function RiskManagementPage() {
     ]
   }), [model.project, refreshCount]);
 
-  var wordTemplate = useAPI(() => risks == undefined ? Promise.resolve(null) : API.getRiskTemplate(risks!.first().id!.toString(), false), [risks]);
-  var percentWordTemplate = useAPI(() => risks == undefined ? Promise.resolve(null) : API.getRiskTemplate(risks!.first().id!.toString(), true), [risks]);
+  var wordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : API.getRiskTemplate(risks.first().id!.toString(), false), [risks]);
+  var percentWordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : API.getRiskTemplate(risks!.first().id!.toString(), true), [risks]);
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 

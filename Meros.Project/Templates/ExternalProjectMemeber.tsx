@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
 import { ExternalProjectMemberEntity } from '../Meros.Project';
 import { getUserAbbreviation } from '../ProjectClient';
@@ -25,7 +25,7 @@ export default function ExternalProjectMember(p: { ctx: TypeContext<ExternalProj
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(w => w.firstName)} onChange={() => refreshAbbreviation()} />
           <AutoLine ctx={ctx.subCtx(w => w.lastName)} onChange={() => refreshAbbreviation()} />
-          <AutoLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
+          <TextBoxLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
             onClick={e => { e.preventDefault(); refreshAbbreviation() }}>
             <FontAwesomeIcon icon={"arrows-rotate"} />
           </a>)} />

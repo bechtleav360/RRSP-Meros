@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { DateTime } from 'luxon';
-import { TypeContext, AutoLine } from '@framework/Lines'
+import { TypeContext, AutoLine, CheckboxLine } from '@framework/Lines'
 import { SearchValue, FilterOption, ISimpleFilterBuilder, FilterOptionParsed, extractFilter, SearchControlLoaded } from '@framework/Search'
 import * as Finder from '@framework/Finder';
 import { toLite } from '@framework/Signum.Entities';

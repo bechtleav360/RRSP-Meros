@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, TypeContext, EntityDetail } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext, EntityDetail, EnumLine } from '@framework/Lines'
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -119,7 +119,7 @@ function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded>}) {
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }}
       /> </td>
-      <td> <AutoLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+      <td> <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
       <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );
@@ -139,7 +139,7 @@ function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string,
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }} />
       </td>
-      <td rowSpan={p.rawspan}> <AutoLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+      <td rowSpan={p.rawspan}> <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
       <td rowSpan={p.rawspan}> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );

@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon'
 import * as React from 'react'
 import { useParams } from 'react-router-dom'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, DateTimeLine } from '@framework/Lines'
 import { SearchControl, FilterOperation, OrderType, SearchControlHandler } from '@framework/Search'
 import { useForceUpdate, useAPIWithReload } from '@framework/Hooks'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
@@ -106,7 +106,7 @@ export default function CalendarPage() {
             <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "#d5dbe1" }}>
               <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
             </a>
-            <AutoLine ctx={ctx.subCtx(m => m.currentMonth)} onChange={e => changeDate(model, DateTime.fromISO(e.newValue).startOf('month'))} format="MMMM yyyy" formGroupStyle="SrOnly" showTimeBox={false} />
+            <DateTimeLine ctx={ctx.subCtx(m => m.currentMonth)} onChange={e => changeDate(model, DateTime.fromISO(e.newValue).startOf('month'))} format="MMMM yyyy" formGroupStyle="SrOnly" showTimeBox={false} />
             <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "#d5dbe1" }} >
               <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
             </a>

@@ -2,7 +2,7 @@ import { DateTime, Interval } from 'luxon'
 import * as React from 'react'
 import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EnumLine, OptionItem, CheckboxLine, DateTimeLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import {
   DayPlanEntity, ProjectPlanEmbedded, ResourcePlanModel, ResourcePlanMessage,
@@ -10,7 +10,6 @@ import {
 } from '../Meros.Planning'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { Entity, getToString, is, isLite, Lite, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
-import { isDecimal, isNumber, NumericTextBox, OptionItem } from '@framework/Lines/AutoLine'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import * as Navigator from '@framework/Navigator'
 import * as Operations from '@framework/Operations'
@@ -32,6 +31,7 @@ import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperatio
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { billableLeftColor } from '../../Meros.WorkLogs/Templates/WorkLog'
+import { NumericTextBox, isDecimalKey } from '@framework/Lines/NumberLine'
 
 interface PlanPack {
   lastVersion: string;
@@ -313,7 +313,7 @@ export default function ResourcePlanningPage() {
             } catch (e) { }
 
             forceUpdate();
-          }} valueLineType="DropDownList" optionItems={[
+          }} optionItems={[
             ...ResourcePlanViewType.values().map(v => softCast<OptionItem>({ value: v, label: ResourcePlanViewType.niceToString(v) })),
             ...sprintInfos?.map(v => softCast<OptionItem>({
               value: liteKey(v.project) + "\\" + v.level,
@@ -364,7 +364,7 @@ export default function ResourcePlanningPage() {
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
 
-            <AutoLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
+            <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.oldValue, e.newValue).then(r => {
                 if (!r)
                   ctx.value.startDate = e.oldValue;
@@ -381,7 +381,7 @@ export default function ResourcePlanningPage() {
             <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
-            <AutoLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
+            <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.newValue, e.oldValue).then(r => {
                 if (!r)
                   ctx.value.endDate = e.oldValue;
@@ -1087,7 +1087,7 @@ function ResourcePlanner(p: {
           {/* default weekly plan */} 
           <td className={p.showWorkLog ? "align-top" : "align-middle"} style={{ padding: '2px' }} >
             <NumericTextBox
-              validateKey={isDecimal}
+              validateKey={isDecimalKey}
               formControlClass="form-control form-control-xs"
               format={format}
               value={toValueType(p.users.sum(u => p.contracts[liteKey(u)] ?? 8) * 5, p.users.length, 5)}
@@ -1106,7 +1106,7 @@ function ResourcePlanner(p: {
               
               return (
                 <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(plans) }} >
-                  <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                  <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawAvailableTime, p.users.length, range.workingDays)}
                     onChange={val => handleChangeAvailableTime(range, val ?? 0)}
@@ -1129,7 +1129,7 @@ function ResourcePlanner(p: {
               {/* default user weekly plan */}
               <td className={p.showWorkLog ? "align-top" : "align-middle"} style={{ padding: '2px' }} >
                 <NumericTextBox
-                  validateKey={isDecimal}
+                  validateKey={isDecimalKey}
                   formControlClass="form-control form-control-xs"
                   format={format}
                   value={toValueType((p.contracts[liteKey(u)] ?? 8) * 5, 1, 5)}
@@ -1146,7 +1146,7 @@ function ResourcePlanner(p: {
                 var rawAvailableTime = userPlans.sum(dp => dp.availableTime);
 
                 return (<td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlans) }} >
-                  <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                  <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawAvailableTime, 1, range.workingDays)}
                     onChange={val => handleChangeAvailableTime(range, val ?? 0, u)}
@@ -1189,7 +1189,7 @@ function ResourcePlanner(p: {
 
               return (
                 <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(dayPlans) }} >
-                  <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                  <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawHolidayAndAbscencesTime, p.users.length, range.workingDays)}
                     onChange={val => handleChangeAbsenceTime(range, val ?? 0)}
@@ -1232,7 +1232,7 @@ function ResourcePlanner(p: {
                 var rawHolidayAndAbscencesTime = rawHolidayTime + rawOutlookAbsenceTime + rawOtherAbsenceTime;
 
                 return (<td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(dayPlans) }} >
-                  <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                  <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawHolidayAndAbscencesTime, 1, range.workingDays)}
                     onChange={val => handleChangeAbsenceTime(range, val ?? 0, u)}
@@ -1327,7 +1327,7 @@ function ResourcePlanner(p: {
 
                 {/* default weekly plan */ } 
                 <td className={"align-top"} style={{ padding: '2px' }} >
-                  <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                  <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(projectDefaultPlans?.sum(dp => dp.time) ?? 0, p.users.length, 5) }
                     onChange={val => {
@@ -1350,7 +1350,7 @@ function ResourcePlanner(p: {
                     is(a.element.label, projectLabel.label)).sum(p => p.element.time);
 
                   return (<td key={range.start} style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(plans) }}>
-                    <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                    <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                       format={format}
                       value={toValueType(rawPlannedTime, p.users.length, range.workingDays)}
                       onChange={val => handleChangeProjectTime(range, projectLabel.project, val ?? 0, projectLabel.label)}
@@ -1383,7 +1383,7 @@ function ResourcePlanner(p: {
 
                   {/* user default weekly plan */}
                   <td className={"align-middle"} style={{ padding: '2px' }} >
-                    <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                    <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                       format={format}
                       value={toValueType(userDefualtPlan?.time ?? 0, 1, 5)}
                       onChange={val => {
@@ -1406,7 +1406,7 @@ function ResourcePlanner(p: {
                         is(a.element.label, projectLabel.label)).sum(p => p.element.time);
                     return (
                       <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlans) }} >
-                          <NumericTextBox validateKey={isDecimal} formControlClass="form-control form-control-xs"
+                          <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                             format={format}
                             value={toValueType(rawPlannedTime, 1, range.workingDays)}
                             onChange={val => handleChangeProjectTime(range, projectLabel.project, val ?? 0, projectLabel.label, u)}

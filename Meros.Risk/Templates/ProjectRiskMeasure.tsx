@@ -3,7 +3,6 @@ import { TypeContext, AutoLine } from '@framework/Lines';
 import { SearchValueLine } from '@framework/Search';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage } from '../Meros.Risk';
 import { useForceUpdate } from '@framework/Hooks';
-import { NumericTextBox, isDecimal } from '@framework/Lines/AutoLine';
 import { toNumberFormat } from '@framework/Reflection';
 
 export default function ProjectRiskMeasure(p: { ctx: TypeContext<ProjectRiskMeasureEmbedded>, riskCtx: TypeContext<ProjectRiskEntity>, overallValue: number, isPreventive: boolean }) {

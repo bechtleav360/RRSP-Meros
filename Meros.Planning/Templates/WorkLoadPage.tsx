@@ -2,11 +2,10 @@ import { DateTime, Interval } from 'luxon'
 import * as React from 'react'
 import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, DateTimeLine, EnumLine, OptionItem } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
-import { OptionItem } from '@framework/Lines/AutoLine'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import * as Navigator from '@framework/Navigator'
 import * as Finder from '@framework/Finder'
@@ -240,7 +239,7 @@ export default function WorkLoadPage() {
             } catch (e) { }
 
             forceUpdate();
-          }} valueLineType="DropDownList" optionItems={[
+          }} optionItems={[
             ...ResourcePlanViewType.values().map(v => softCast<OptionItem>({ value: v, label: ResourcePlanViewType.niceToString(v) })),
             ...sprintInfos?.map(v => softCast<OptionItem>({
               value: liteKey(v.project) + "\\" + v.level,
@@ -258,7 +257,7 @@ export default function WorkLoadPage() {
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
 
-            <AutoLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
+            <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
             <a href="#" onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
               <FontAwesomeIcon icon="circle-arrow-right" />
             </a>
@@ -269,7 +268,7 @@ export default function WorkLoadPage() {
             <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
-            <AutoLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
+            <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
             <a href="#" onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
               <FontAwesomeIcon icon="circle-arrow-right" />
             </a>

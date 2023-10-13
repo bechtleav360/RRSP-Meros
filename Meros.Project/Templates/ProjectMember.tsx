@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import * as Navigator from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { ProjectMemberEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
@@ -60,7 +60,7 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
 
           <fieldset>
             <legend>{ProjectMessage.MeetingProtocols.niceToString()}</legend>
-            <AutoLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
+            <TextBoxLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
               onClick={e => { e.preventDefault(); refreshAbbreviation() }}>
               <FontAwesomeIcon icon={"arrows-rotate"} />
             </a>)} />

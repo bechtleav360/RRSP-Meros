@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
-import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, TextBoxLine, CheckboxLine, NumberLine } from '@framework/Lines'
 import { EntityLink } from '@framework/Search';
 import { CorruptMixin, getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities';
 import * as Navigator from '@framework/Navigator';
@@ -255,7 +255,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             </div>
           </div>
 
-          <AutoLine ctx={ctx3.subCtx(w => w.title)}
+          <TextBoxLine ctx={ctx3.subCtx(w => w.title)}
 
             extraButtons={() => getMsalAccount() != null && <button className="btn" onClick={async () => {
 
@@ -412,7 +412,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 </a>
               }
             </span>,
-            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.index)} onChange={forceUpdate} valueHtmlAttributes={{ className: ctx.value.protocolPoints.some(a => a.element.agendaIndex == ectx.value.index) ? "text-success fw-bold" : "text-muted" }} />,
+            template: (ectx) => <NumberLine ctx={ectx.subCtx(p => p.index)} onChange={forceUpdate} valueHtmlAttributes={{ className: ctx.value.protocolPoints.some(a => a.element.agendaIndex == ectx.value.index) ? "text-success fw-bold" : "text-muted" }} />,
             headerHtmlAttributes: { style: { minWidth: "100px" } },
           },
           {
@@ -515,7 +515,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             template: (ectx, row) =>
               <div>
                 <div className="d-flex">
-                  <AutoLine ctx={ectx.subCtx(p => p.agendaIndex)} formGroupHtmlAttributes={{ style: { flex: "1" } }}
+                  <NumberLine ctx={ectx.subCtx(p => p.agendaIndex)} formGroupHtmlAttributes={{ style: { flex: "1" } }}
                     valueHtmlAttributes={{
                       className: !ctx.value.agenda.some(a => a.element.index == ectx.value.agendaIndex) ? "text-danger" : undefined
                     }}

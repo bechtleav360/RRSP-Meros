@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, EntityStrip, AutoLine } from '@framework/Lines'
+import { TypeContext, EntityStrip, AutoLine, CheckboxLine, ChangeEvent } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage, ProtocolAccess } from '../../Meros.Project/Meros.Project';
 import { getMixin, toLite } from '@framework/Signum.Entities';
@@ -35,7 +35,7 @@ export function ProjectProtocolOption(p: { ctx: TypeContext<ProjectEntity>, prot
         ctx={ctx.subCtx(ProjectProtocolMixin).subCtx(p => p.encryptMeetingProtocols)}
         inlineCheckbox="block"
         readOnly={p.hasProtocol ? true : undefined}
-        onChange={e => {
+        onChange={(e: ChangeEvent) => {
           if (e.newValue) {
             getEncryptedSecret(toLite(ctx.value)).then(secret => {
               if (secret != undefined) {

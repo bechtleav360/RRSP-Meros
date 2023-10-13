@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { useAPI, useAPIWithReload, useDocumentEvent, useForceUpdate, useStateWithPromise } from '@framework/Hooks';
 import { IBinding } from '@framework/Reflection';
-import { TypeContext } from '@framework/Lines';
+import { PasswordLine, TypeContext } from '@framework/Lines';
 import { IModalProps, openModal } from '@framework/Modals';
 import { LoginAuthMessage } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { classes, Dic } from '@framework/Globals';
@@ -126,7 +126,7 @@ export async function setPassword(project: Lite<ProjectEntity>) {
 
   var password = await AutoLineModal.show({
     type: { name: "string" },
-    valueLineType: "Password",
+    customComponent: props => <PasswordLine {...props} />,
     modalSize: "md",
     title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProtocolMessage.DataEncryptionPassword.niceToString()} </>,
     label: ProtocolMessage.DataEncryptionPassword.niceToString(),
@@ -172,7 +172,7 @@ export async function getEncryptedSecret(project: Lite<ProjectEntity>) : Promise
 
   var password = await AutoLineModal.show({
     type: { name: "string" },
-    valueLineType: "Password",
+    customComponent: props => <PasswordLine {...props} />,
     modalSize: "md",
     title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProtocolMessage.DataEncryptionPassword.niceToString()} </>,
     label: ProtocolMessage.DataEncryptionPassword.niceToString(),

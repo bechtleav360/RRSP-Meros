@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { TypeContext, FormGroup, FormControlReadonly } from '@framework/Lines'
-import { TimeTextBox, isNumber } from '@framework/Lines/AutoLine';
 import { Duration } from 'luxon';
-import { classes, } from '@framework/Globals';
+import { classes, isNumber, } from '@framework/Globals';
+import { TimeTextBox } from '@framework/Lines/TimeLine';
 
 export default function DurationLine(p: { ctx: TypeContext<number | null | undefined>, label?: string, mandatory?: boolean, onChange?: () => void}): JSX.Element {
 

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, TypeContext, AutoLine } from '@framework/Lines'
+import { EntityLine, TypeContext, AutoLine, TextBoxLine } from '@framework/Lines'
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { DocumentationImageEntity, VideoEntity } from '../Meros.Videos';
 import { CustomHtmlEditor } from './CustomHtmlEditor';
@@ -19,7 +19,7 @@ export default function Documentation(p: { ctx: TypeContext<VideoEntity> }) {
           <AutoLine ctx={ctx.subCtx(s => s.shortDescription)} />
           <EntityLine ctx={ctx.subCtx(s => s.category)} />
           <FileLine ctx={ctx.subCtx(s => s.video)} accept="video/*,application/pdf" />
-          <AutoLine ctx={ctx.subCtx(s => s.duration)} valueHtmlAttributes={{ placeholder: "hh:mm:ss" }} />
+          <TextBoxLine ctx={ctx.subCtx(s => s.duration)} valueHtmlAttributes={{ placeholder: "hh:mm:ss" }} />
         </div>
       </div>
       <hr />

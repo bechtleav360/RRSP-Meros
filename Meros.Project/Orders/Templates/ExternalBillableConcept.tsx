@@ -1,11 +1,11 @@
 import * as React from 'react'
 import { AutoLine, EntityLine, TypeContext, FormGroup } from '@framework/Lines'
 import { useInDB } from '@framework/Finder';
-import { isDecimal, NumericTextBox } from '@framework/Lines/AutoLine';
 import { toNumberFormat } from '@framework/Reflection';
 import { useForceUpdate } from '@framework/Hooks';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { ExternalBillableConceptEntity, OrderMessage, OrderPositionEntity } from '../Meros.Project.Orders';
+import { NumericTextBox, isDecimalKey } from '@framework/Lines/NumberLine';
 
 export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBillableConceptEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -29,7 +29,7 @@ export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBi
           <FormGroup ctx={ctx} label={OrderMessage.TotalPrice.niceToString()}>
             {() => <>
               <NumericTextBox
-              validateKey={isDecimal}
+              validateKey={isDecimalKey}
               formControlClass="form-control form-control-xs"
               readonly={ctx.readOnly || !pricePerHour}
               format={toNumberFormat("N2")}

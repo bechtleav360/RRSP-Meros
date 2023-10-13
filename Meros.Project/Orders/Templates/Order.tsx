@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, CheckboxLine } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { useForceUpdate } from '@framework/Hooks';

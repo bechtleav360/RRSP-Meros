@@ -17,7 +17,7 @@ import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextElli
 import { softCast } from '@framework/Globals'
 import { Color } from '@framework/Basics/Color'
 import { QueryString } from '@framework/QueryString'
-import { TypeContext, AutoLine } from '@framework/Lines'
+import { TypeContext, AutoLine, CheckboxLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
 import * as Operations from '@framework/Operations'
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol'

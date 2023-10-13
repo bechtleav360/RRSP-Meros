@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo, EnumLine, CheckboxLine, TextAreaLine } from '@framework/Lines'
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator'
 import { FileLine } from '@extensions/Signum.Files/Files';
@@ -114,17 +114,17 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             columns={EntityTable.typedColumns<RiskOrIssueEmbedded>([
               {
                 property: p => p.type,
-                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.type)} initiallyFocused />,
+                template: (ectx, row) => <EnumLine ctx={ectx.subCtx(p => p.type)} initiallyFocused />,
                 headerHtmlAttributes: { style: { width: "15%" } },
               },
               {
                 property: p => p.riskOrIssue,
-                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.riskOrIssue)} valueLineType={'TextArea'} />,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.riskOrIssue)} />,
                 headerHtmlAttributes: { style: { width: "45%" } },
               },
               {
                 property: p => p.mitigationMeasure,
-                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.mitigationMeasure)} valueLineType={'TextArea'} />,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.mitigationMeasure)} />,
                 headerHtmlAttributes: { style: { width: "40%" } },
               },
             ])}
@@ -140,7 +140,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             columns={EntityTable.typedColumns<MilestoneEmbedded>([
               {
                 property: p => p.milestone,
-                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.milestone)} valueLineType={'TextArea'} initiallyFocused />,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.milestone)} initiallyFocused />,
                 headerHtmlAttributes: { style: { width: "60%" } },
               },
               {
@@ -164,7 +164,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             columns={EntityTable.typedColumns<CompletedActivityEmbedded>([
               {
                 property: p => p.activity,
-                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.activity)} valueLineType={'TextArea'} initiallyFocused />,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.activity)} initiallyFocused />,
                 headerHtmlAttributes: { style: { width: "75%" } },
               },
               {
@@ -184,7 +184,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             columns={EntityTable.typedColumns<NextActivityEmbedded>([
               {
                 property: p => p.activity,
-                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.activity)} valueLineType={'TextArea'} initiallyFocused />,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.activity)} initiallyFocused />,
                 headerHtmlAttributes: { style: { width: "75%" } },
               },
               {
@@ -205,7 +205,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
         columns={EntityTable.typedColumns<PendingDecisionEmbedded>([
           {
             property: p => p.description,
-            template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.description)} valueLineType={'TextArea'} initiallyFocused />,
+            template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.description)} initiallyFocused />,
             headerHtmlAttributes: { style: { width: "30%" } },
           },
           {
@@ -220,7 +220,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           },
           {
             property: p => p.comment,
-            template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.comment)} valueLineType={'TextArea'} />,
+            template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.comment)} />,
             headerHtmlAttributes: { style: { width: "30%" } },
           },
         ])}
@@ -290,7 +290,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded> })
                 }}
               />
             </label> :
-            <AutoLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} />
+            <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} />
           }
         </div>
       </div>
@@ -311,7 +311,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded> }) {
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }}
       /> </td>
-      <td> <AutoLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+      <td> <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
       <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );

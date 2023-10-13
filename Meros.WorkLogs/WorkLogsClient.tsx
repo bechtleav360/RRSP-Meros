@@ -605,7 +605,7 @@ export function start(options: { routes: RouteObject[] }) {
       if (task == undefined)
         return;
 
-      var date = await AutoLineModal.show({ type: { name: "DateOnly" }, valueLineType: "DateTime", message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate()! });
+      var date = await AutoLineModal.show({type: { name: "DateOnly" }, message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate()!});
 
       if (date == undefined)
         return;

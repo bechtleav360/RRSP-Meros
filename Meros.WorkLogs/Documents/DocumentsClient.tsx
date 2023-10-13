@@ -21,7 +21,7 @@ import { ContextualOperationSettings, EntityOperationSettings } from '@framework
 import AutoLineModal from '@framework/AutoLineModal';
 import { ExternalBillableConceptEntity, OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers'
-import { EntityCombo, EntityLine } from '@framework/Lines'
+import { EntityCombo, EntityLine, TextAreaLine } from '@framework/Lines'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 
 export function start() {
@@ -116,7 +116,13 @@ export function start() {
   }));
 
   function askRemarks() {
-    return AutoLineModal.show({ type: { name: "string" }, valueLineType: "TextArea", message: "Any special remarks?", title: "Email Remarks", initialValue: "" }) as Promise<string | null>;
+    return AutoLineModal.show({
+      type: { name: "string" },
+      customComponent: props => <TextAreaLine {...props} />,
+      message: "Any special remarks?",
+      title: "Email Remarks",
+      initialValue: ""
+    }) as Promise<string | null>;
   }
 
   Operations.addSettings(

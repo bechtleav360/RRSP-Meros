@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, EntityCombo, TypeContext, FormGroup } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, TypeContext, FormGroup, CheckboxLine } from '@framework/Lines'
 import { EntityLink, SearchValueLine } from '@framework/Search';
 import * as Finder from '@framework/Finder';
 import * as Navigator from '@framework/Navigator';

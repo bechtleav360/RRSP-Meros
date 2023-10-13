@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { BoardEntity, ColumnEntity, DynamicTaskScriptEntity, LabelEntity, LabelMessage, ProjectTaskMixin, TaskEntity } from '../Meros.Tasks'
-import { TypeContext, EntityStrip, AutoLine } from '@framework/Lines'
+import { TypeContext, EntityStrip, AutoLine, CheckboxLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { getMixin } from '@framework/Signum.Entities';

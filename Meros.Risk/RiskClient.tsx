@@ -13,7 +13,7 @@ import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
-import { EntityTableColumn, FindOptionsAutocompleteConfig, TypeContext, AutoLine } from '@framework/Lines';
+import { EntityTableColumn, FindOptionsAutocompleteConfig, TypeContext, AutoLine, CheckboxLine } from '@framework/Lines';
 import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'

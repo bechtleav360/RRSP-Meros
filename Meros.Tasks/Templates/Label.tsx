@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { LabelEntity, LabelMessage, ProjectTaskMixin, TaskEntity } from '../Meros.Tasks'
-import { TypeContext, AutoLine, EntityLine, EntityCombo } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
 import '../Board/board.css'

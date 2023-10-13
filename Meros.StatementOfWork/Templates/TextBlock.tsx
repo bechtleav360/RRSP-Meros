@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityCombo, EntityLine, PropertyRoute, TypeContext, AutoLine, ValueLineProps } from '@framework/Lines'
+import { EntityCombo, EntityLine, PropertyRoute, TypeContext, AutoLine, LineBaseProps} from '@framework/Lines'
 import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceEntity, StatementOfWorkServiceTemplateEntity, TextBlockEntity } from '../Meros.StatementOfWork';
 import { Entity, Lite, is } from '@framework/Signum.Entities';
 import { API } from '../StatementOfWorkClient';
@@ -9,6 +9,7 @@ import * as Finder from '@framework/Finder'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { SearchValueLine } from '@framework/Search';
+import { ValueBaseProps } from '@framework/Lines/ValueBase';
 
 export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 2 });
@@ -49,7 +50,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
   );
 }
 
-export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, origin: Lite<StatementOfWorkServiceTemplateEntity | StatementOfWorkServiceEntity> | null, propertyRoute: PropertyRoute, name: string } & ValueLineProps) {
+export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, origin: Lite<StatementOfWorkServiceTemplateEntity | StatementOfWorkServiceEntity> | null, propertyRoute: PropertyRoute, name: string } & LineBaseProps) {
   const forceUpdate = useForceUpdate();
   var btnDisabled = p.ctx?.value == null || is((p.ctx as TypeContext<TextBlockEntity>).value.origin, p.origin);
   return (

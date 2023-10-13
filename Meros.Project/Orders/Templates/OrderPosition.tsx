@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, EntityStrip, TypeContext, EntityBaseController } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityStrip, TypeContext, EntityBaseController, CheckboxLine } from '@framework/Lines'
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { EntityControlMessage, newMListElement, toLite } from '@framework/Signum.Entities';
 import * as Navigator from '@framework/Navigator';
