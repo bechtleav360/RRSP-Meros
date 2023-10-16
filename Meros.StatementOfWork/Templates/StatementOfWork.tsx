@@ -8,7 +8,7 @@ import * as Navigator from '@framework/Navigator';
 import * as Finder from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
 import { Tabs, Tab } from 'react-bootstrap'
-import { NumericTextBox, isDecimalKey } from '@framework/Lines/NumberLine';
+import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine';
 
 export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -21,7 +21,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
 
   function renderNumber(value: number | null, htmlAttributes?: React.HTMLAttributes<HTMLInputElement>): false | React.ReactChild | null | undefined {
     return <div className="form-group form-group-sm">
-      <NumericTextBox validateKey={isDecimalKey} formControlClass="form-control form-control-sm"
+      <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-sm"
         format={moneyFormat}
         onChange={() => { }}
         value={value}

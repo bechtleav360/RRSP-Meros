@@ -5,7 +5,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { useForceUpdate } from '@framework/Hooks';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { ExternalBillableConceptEntity, OrderMessage, OrderPositionEntity } from '../Meros.Project.Orders';
-import { NumericTextBox, isDecimalKey } from '@framework/Lines/NumberLine';
+import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine';
 
 export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBillableConceptEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -28,7 +28,7 @@ export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBi
           <AutoLine ctx={ctx.subCtx(w => w.totalHours)} onChange={forceUpdate} />
           <FormGroup ctx={ctx} label={OrderMessage.TotalPrice.niceToString()}>
             {() => <>
-              <NumericTextBox
+              <NumberBox
               validateKey={isDecimalKey}
               formControlClass="form-control form-control-xs"
               readonly={ctx.readOnly || !pricePerHour}

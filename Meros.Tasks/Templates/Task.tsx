@@ -4,7 +4,7 @@ import {
   AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
   TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectTaskMixin, TaskBudgetEmbedded
 } from '../Meros.Tasks'
-import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine } from '@framework/Lines'
 import { SearchValue, SearchValueLine, EntityLink, FindOptions, SearchValueController, FilterOption, FilterOperation } from '@framework/Search'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
@@ -111,7 +111,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
               <EntityDetail ctx={ctx.subCtx(t => t.budget)} avoidFieldSet
                 getComponent={(ectx: TypeContext<TaskBudgetEmbedded>) => <div>
-                  <CheckboxLine ctx={ectx.subCtx(i => i.hours)} helpText={<CheckboxLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
+                  <NumberLine ctx={ectx.subCtx(i => i.hours)} helpText={<CheckboxLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
                 </div>}
               />
             </Tab>

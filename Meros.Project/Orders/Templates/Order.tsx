@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, CheckboxLine } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, CheckboxLine, NumberLine } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { useForceUpdate } from '@framework/Hooks';
@@ -82,7 +82,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
 
               <div className="row">
                 <div className="col-sm-4">
-                  <CheckboxLine ctx={ctxBasic.subCtx(b => b.maxCost)} readOnly={!ctxBasic.value.avoidBookingOverLimit}
+                  <NumberLine ctx={ctxBasic.subCtx(b => b.maxCost)} readOnly={!ctxBasic.value.avoidBookingOverLimit}
                     helpText={<CheckboxLine ctx={ctxBasic.subCtx(b => b.avoidBookingOverLimit)} inlineCheckbox onChange={forceUpdate} />} />                  
                 </div>
                 <div className="col-sm-4">
