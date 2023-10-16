@@ -16,8 +16,7 @@ public class DocumentQMEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
-    [StringLengthValidator(Max = 20), NumericTextValidator]
-    public string? Version { get; set; }
+    public decimal? VersionNumber { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string? ContentStatus { get; set; }
@@ -35,7 +34,10 @@ public class DocumentQMEntity : Entity
     public string? Link { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<DocumentQMCriteriaEntity> Criterias { get; set; } = new MList<DocumentQMCriteriaEntity>();
+    public MList<DocumentTypeCriteriaEntity> Criterias { get; set; } = new MList<DocumentTypeCriteriaEntity>();
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<DocumentQMCriteriaEntity> DocumentCriterias { get; set; } = new MList<DocumentQMCriteriaEntity>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Name} ({Project})");
@@ -52,6 +54,31 @@ public static class DocumentQMOperation
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class DocumentQMCriteriaEntity : Entity
+{
+    public Lite<DocumentQMEntity> Document{ get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? Link { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Name}");
+}
+
+[AutoInit]
+public static class DocumentQMCriteriaOperation
+{
+    public static readonly ExecuteSymbol<DocumentQMCriteriaEntity> Save;
+    public static readonly DeleteSymbol<DocumentQMCriteriaEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class DocumentTypeEntity : Entity
 {
     [StringLengthValidator(Max = 100), UniqueIndex]
@@ -68,8 +95,8 @@ public static class DocumentTypeOperation
     public static readonly DeleteSymbol<DocumentTypeEntity> Delete;
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class DocumentQMCriteriaEntity : Entity
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class DocumentTypeCriteriaEntity : Entity
 {
     public Lite<DocumentTypeEntity> DocumentType { get; set; }
 
@@ -87,10 +114,10 @@ public class DocumentQMCriteriaEntity : Entity
 }
 
 [AutoInit]
-public static class DocumentQMCriteriaOperation
+public static class DocumentTypeCriteriaOperation
 {
-    public static readonly ExecuteSymbol<DocumentQMCriteriaEntity> Save;
-    public static readonly DeleteSymbol<DocumentQMCriteriaEntity> Delete;
+    public static readonly ExecuteSymbol<DocumentTypeCriteriaEntity> Save;
+    public static readonly DeleteSymbol<DocumentTypeCriteriaEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

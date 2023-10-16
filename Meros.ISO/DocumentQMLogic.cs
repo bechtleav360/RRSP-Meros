@@ -17,8 +17,8 @@ public static class DocumentQMLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<DocumentQMCriteriaEntity> Criterias(this DocumentTypeEntity e) =>
-        As.Expression(() => Database.Query<DocumentQMCriteriaEntity>().Where(a => a.DocumentType.Is(e)));
+    public static IQueryable<DocumentTypeCriteriaEntity> Criterias(this DocumentTypeEntity e) =>
+        As.Expression(() => Database.Query<DocumentTypeCriteriaEntity>().Where(a => a.DocumentType.Is(e)));
 
 
     [AutoExpressionField]
@@ -38,7 +38,7 @@ public static class DocumentQMLogic
                     e.Type,
                     e.Name,
                     e.Description,
-                    e.Version,
+                    e.VersionNumber,
                     e.ContentStatus,
                     e.ResponsibleForDelivering,
                     e.ResponsibleForAcceptance,
@@ -46,6 +46,17 @@ public static class DocumentQMLogic
                 });
 
             DocumentQMGraph.Register();
+
+            sb.Include<DocumentQMCriteriaEntity>()
+                  .WithSave(DocumentQMCriteriaOperation.Save)
+                  .WithDelete(DocumentQMCriteriaOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Document,
+                      e.Name,
+                  });
 
             sb.Include<DocumentTypeEntity>()
                 .WithSave(DocumentTypeOperation.Save)
@@ -57,9 +68,9 @@ public static class DocumentQMLogic
                     e.Name,
                 });
 
-            sb.Include<DocumentQMCriteriaEntity>()
-                  .WithSave(DocumentQMCriteriaOperation.Save)
-                  .WithDelete(DocumentQMCriteriaOperation.Delete)
+            sb.Include<DocumentTypeCriteriaEntity>()
+                  .WithSave(DocumentTypeCriteriaOperation.Save)
+                  .WithDelete(DocumentTypeCriteriaOperation.Delete)
                   .WithExpressionFrom((DocumentTypeEntity dt) => dt.Criterias())
                   .WithQuery(() => e => new
                   {
@@ -294,7 +305,7 @@ public static class DocumentQMLogic
                         ConstructCell($"{doc.Type}", CellValues.String, 1),
                         ConstructCell($"{doc.Name}", CellValues.String, 1),
                         ConstructCell($"{doc.Description}", CellValues.String, 3),
-                        ConstructCell($"{doc.Version}", CellValues.String, 1),
+                        ConstructCell($"{doc.VersionNumber}", CellValues.String, 1),
                         ConstructCell($"{doc.ContentStatus}", CellValues.String, 1),
                         ConstructCell($"{doc.ResponsibleForDelivering}", CellValues.String, 1),
                         ConstructCell($"{doc.ResponsibleForAcceptance}", CellValues.String, 1),

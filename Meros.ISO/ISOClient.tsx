@@ -26,7 +26,7 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
-import { CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, ProjectIsoMixin } from './Meros.ISO'
+import { CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation, DocumentTypeCriteriaEntity, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, ProjectIsoMixin } from './Meros.ISO'
 import { ProjectEntity, ProjectMessage, ProjectState, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { getProject } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
@@ -38,6 +38,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   Navigator.addSettings(new EntitySettings(DocumentQMEntity, t => import('./Templates/DocumentQM')));
   Navigator.addSettings(new EntitySettings(DocumentQMCriteriaEntity, t => import('./Templates/DocumentQMCriteria'), { modalSize: "md" }));
+  Navigator.addSettings(new EntitySettings(DocumentTypeCriteriaEntity, t => import('./Templates/DocumentTypeCriteria'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(DocumentQMCommentEntity, t => import('./Templates/DocumentQMComment')));
   Navigator.addSettings(new EntitySettings(ISODocumentSettingEntity, t => import('./Templates/ISODocumentSetting')));
 

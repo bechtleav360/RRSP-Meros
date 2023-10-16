@@ -77,7 +77,7 @@ export module DocumentQMCommentOperation {
 export const DocumentQMCriteriaEntity = new Type<DocumentQMCriteriaEntity>("DocumentQMCriteria");
 export interface DocumentQMCriteriaEntity extends Entities.Entity {
   Type: "DocumentQMCriteria";
-  documentType: Entities.Lite<DocumentTypeEntity>;
+  document: Entities.Lite<DocumentQMEntity>;
   name: string;
   description: string | null;
   link: string | null;
@@ -95,13 +95,14 @@ export interface DocumentQMEntity extends Entities.Entity {
   type: Entities.Lite<DocumentTypeEntity>;
   name: string | null;
   description: string | null;
-  version: string | null;
+  versionNumber: number | null;
   contentStatus: string | null;
   responsibleForDelivering: Entities.Lite<Project.IProjectMember> | null;
   responsibleForAcceptance: Entities.Lite<Project.IProjectMember> | null;
   qMStatus: DocumentQMStatus | null;
   link: string | null;
-  criterias: Entities.MList<DocumentQMCriteriaEntity>;
+  criterias: Entities.MList<DocumentTypeCriteriaEntity>;
+  documentCriterias: Entities.MList<DocumentQMCriteriaEntity>;
 }
 
 export module DocumentQMMessage {
@@ -124,6 +125,20 @@ export type DocumentQMStatus =
   "RejectedII" |
   "Escalation" |
   "Accepted";
+
+export const DocumentTypeCriteriaEntity = new Type<DocumentTypeCriteriaEntity>("DocumentTypeCriteria");
+export interface DocumentTypeCriteriaEntity extends Entities.Entity {
+  Type: "DocumentTypeCriteria";
+  documentType: Entities.Lite<DocumentTypeEntity>;
+  name: string;
+  description: string | null;
+  link: string | null;
+}
+
+export module DocumentTypeCriteriaOperation {
+  export const Save : Operations.ExecuteSymbol<DocumentTypeCriteriaEntity> = registerSymbol("Operation", "DocumentTypeCriteriaOperation.Save");
+  export const Delete : Operations.DeleteSymbol<DocumentTypeCriteriaEntity> = registerSymbol("Operation", "DocumentTypeCriteriaOperation.Delete");
+}
 
 export const DocumentTypeEntity = new Type<DocumentTypeEntity>("DocumentType");
 export interface DocumentTypeEntity extends Entities.Entity {

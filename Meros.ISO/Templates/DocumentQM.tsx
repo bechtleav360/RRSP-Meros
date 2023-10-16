@@ -4,7 +4,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { EntityCheckboxList } from '@framework/Lines/EntityCheckboxList';
 import { EntityLink, SearchControl } from '@framework/Search';
 import { toAbsoluteUrl } from '@framework/AppContext';
-import { DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMMessage } from '../Meros.ISO';
+import { DocumentQMCommentEntity, DocumentTypeCriteriaEntity, DocumentQMEntity, DocumentQMMessage, DocumentQMCriteriaEntity } from '../Meros.ISO';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 
 export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }) {
@@ -21,7 +21,7 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }) {
             forceUpdate();
           }} />
           <AutoLine ctx={ctx.subCtx(n => n.name)} />
-          <AutoLine ctx={ctx.subCtx(n => n.version)} />
+          <AutoLine ctx={ctx.subCtx(n => n.versionNumber)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(n => n.contentStatus)} />
@@ -39,10 +39,19 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }) {
         create
         columnCount={1}
         findOptions={{
-          queryName: DocumentQMCriteriaEntity,
-          filterOptions: [{ token: DocumentQMCriteriaEntity.token(c => c.documentType), value: ctx.value.type }]
+          queryName: DocumentTypeCriteriaEntity,
+          filterOptions: [{ token: DocumentTypeCriteriaEntity.token(c => c.documentType), value: ctx.value.type }]
         }}
         onRenderItem={e => <EntityLink lite={e.row.entity!} />} />
+
+      {!ctx.value.isNew && <EntityCheckboxList ctx={ctx.subCtx(d => d.documentCriterias, { labelColumns: 2 })}
+        create
+        columnCount={1}
+        findOptions={{
+          queryName: DocumentQMCriteriaEntity,
+          filterOptions: [{ token: DocumentQMCriteriaEntity.token(c => c.document), value: ctx.value }]
+        }}
+        onRenderItem={e => <EntityLink lite={e.row.entity!} />} />}
 
       {!ctx.value.isNew && <fieldset>
         <legend>{DocumentQMMessage.Comments.niceToString()}</legend>
