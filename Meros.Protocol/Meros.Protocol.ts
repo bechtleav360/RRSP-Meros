@@ -241,6 +241,7 @@ export module ProtocolMessage {
   export const AnErrorInChangePasswordProcessOccuredPleaseTryAgain = new MessageKey("ProtocolMessage", "AnErrorInChangePasswordProcessOccuredPleaseTryAgain");
   export const ProjectHasNotEncryptionPassword = new MessageKey("ProtocolMessage", "ProjectHasNotEncryptionPassword");
   export const MeetingProtocolTemplateNotFound = new MessageKey("ProtocolMessage", "MeetingProtocolTemplateNotFound");
+  export const ProtocolPointIsOnlyVisibleForCreatorAndResponsible = new MessageKey("ProtocolMessage", "ProtocolPointIsOnlyVisibleForCreatorAndResponsible");
 }
 
 export module ProtocolPointAlert {
@@ -301,6 +302,8 @@ export interface ProtocolPointEntity extends Entities.Entity {
   milestone: Entities.Lite<MilestoneEntity> | null;
   attachment: Files.FilePathEmbedded | null;
   fileLocationLink: string | null;
+  isPrivate: boolean;
+  createdBy: Entities.Lite<Authorization.UserEntity> | null;
 }
 
 export const ProtocolPointFilterModel = new Type<ProtocolPointFilterModel>("ProtocolPointFilterModel");

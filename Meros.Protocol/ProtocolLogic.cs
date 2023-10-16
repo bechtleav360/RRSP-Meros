@@ -326,6 +326,7 @@ public static class ProtocolLogic
                 {
                     if (e.IsNew)
                     {
+                        e.CreatedBy = UserEntity.Current;
                         e.SubIndex = GetNextSubIndex(e.Project);
                         if(e.Previous != null)
                         {

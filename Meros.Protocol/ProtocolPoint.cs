@@ -70,6 +70,10 @@ public class ProtocolPointEntity : Entity, ICanBeOrdered
     [StringLengthValidator(Max = 200), URLValidator]
     public string? FileLocationLink { get; set; }
 
+    public bool IsPrivate { get; set; }
+    
+    public Lite<UserEntity>? CreatedBy { get; set; }
+
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(Responsible))

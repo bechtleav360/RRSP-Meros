@@ -251,6 +251,7 @@ public enum ProtocolMessage
     AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
     ProjectHasNotEncryptionPassword,
     MeetingProtocolTemplateNotFound,
+    ProtocolPointIsOnlyVisibleForCreatorAndResponsible
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]

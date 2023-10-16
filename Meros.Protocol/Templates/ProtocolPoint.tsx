@@ -59,6 +59,15 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         </div>
       </div>
 
+      <div className="row">
+        <div className="col-sm-2">
+          <CheckboxLine ctx={ctx.subCtx(pp => pp.isPrivate)} inlineCheckbox="block" onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-10">
+          {ctx.value.isPrivate && <small ><div className="alert alert-warning p-1 m-0">{ProtocolMessage.ProtocolPointIsOnlyVisibleForCreatorAndResponsible.niceToString()}</div></small>}
+        </div>
+      </div>
+
       <span >
         <label className="label-sm">{ProtocolPointEntity.nicePropertyName(pp => pp.description)}</label> <HTMLEditorHelp hideNewItem={true} />
         <DecryptCtx
