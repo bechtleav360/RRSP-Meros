@@ -1098,7 +1098,7 @@ public static class ConsecutiveLogProxyExtensions
             }
         }
 
-        var sumWorkLogs = proxies.Sum(wl => (wl.EndTime - wl.StartTime).TotalMinutes);
+        var sumWorkLogs = proxies.Where(a => !a.AvoidConsecutiveTimeLimit).Sum(wl => (wl.EndTime - wl.StartTime).TotalMinutes);
 
         if (sumWorkLogs > 360)
         {

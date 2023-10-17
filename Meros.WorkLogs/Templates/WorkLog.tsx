@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { DropdownButton, Dropdown } from 'react-bootstrap'
 import * as d3 from 'd3'
-import { StyleContext, TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo, DateTimeLine, EnumLine, TextBoxLine, CheckboxLine } from '@framework/Lines'
+import { StyleContext, TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo, DateTimeLine, EnumLine, TextBoxLine, CheckboxLine, TimeLine } from '@framework/Lines'
 import { FindOptions, OrderOption, EntityLink } from '@framework/Search'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
 import { toLite, getMixin, is, JavascriptMessage, Lite, SaveChangesMessage, EntityControlMessage, getToString } from '@framework/Signum.Entities';
@@ -284,7 +284,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         </div>}
       </FormGroup>
       }
-      <TextBoxLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlaping" ? "text-danger" : "text-warning" }} readOnly />
+      <EnumLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlaping" ? "text-danger" : "text-warning" }} readOnly />
       {task && BillingRuleEntity.tryTypeInfo() && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
       {(ctx.value.billable || !ctx.value.isNew) && OrderPositionEntity.tryTypeInfo() &&
         <EntityDetail ctx={ctx.subCtx(wl => wl.billable, { formGroupStyle: 'Basic', formSize: 'xs' })}

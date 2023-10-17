@@ -3,6 +3,7 @@ import { TypeContext, FormGroup, FormControlReadonly } from '@framework/Lines'
 import { Duration } from 'luxon';
 import { classes, isNumber, } from '@framework/Globals';
 import { TimeTextBox } from '@framework/Lines/TimeLine';
+import { isNumberKey } from '@framework/Lines/NumberLine';
 
 export default function DurationLine(p: { ctx: TypeContext<number | null | undefined>, label?: string, mandatory?: boolean, onChange?: () => void}): JSX.Element {
 
@@ -27,7 +28,7 @@ export default function DurationLine(p: { ctx: TypeContext<number | null | undef
           <FormControlReadonly id={inputId} ctx={p.ctx} className={"numeric"}>
             {duration && durationSmartFormat(duration)}
           </FormControlReadonly> :
-          <TimeTextBox onChange={handleOnChange} value={duration?.toISOTime() || null} durationFormat={format} validateKey={isDuration} formControlClass={classes(p.ctx.formControlClass, duration == null && mandatory && "sf-mandatory")} />
+          <TimeTextBox onChange={handleOnChange} value={duration?.toISOTime() || null} durationFormat={format} validateKey={isDurationKey} formControlClass={classes(p.ctx.formControlClass, duration == null && mandatory && "sf-mandatory")} />
         }
         <span className={p.ctx.readonlyAsPlainText ? undefined : "input-group-text"}>hrs</span>
       </div>}
@@ -35,9 +36,9 @@ export default function DurationLine(p: { ctx: TypeContext<number | null | undef
   );
 }
 
-function isDuration(e: React.KeyboardEvent<any>): boolean {
+function isDurationKey(e: React.KeyboardEvent<any>): boolean {
   const c = e.keyCode;
-  return isNumber(e) || e.key == ":";
+  return isNumberKey(e) || e.key == ":";
 }
 
 export function durationSmartFormat(val: Duration): string | null {
