@@ -13,6 +13,7 @@
     <Member Name="AdditionalNote" Description="Zusätzlicher Hinweis" />
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="OtherPersons" Description="Andere Personen" />
     <Member Name="Principals" Description="Principals" />
     <Member Name="User" Description="Benutzer" />
   </Type>

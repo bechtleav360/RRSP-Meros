@@ -202,6 +202,7 @@
   <Type Name="ProjectTaskMixin">
     <Member Name="AddNewUsersAutomatically" Description="Neue Benutzer automatisch hinzufügen" />
     <Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Neue WorkLogs auf Zeitfenster von 15 Minuten ausrichten" />
+    <Member Name="AllowCreateWorkLogOnClosedTask" Description="Erstellen eines Arbeitsprotokolls für geschlossene Aufgabe zulassen" />
     <Member Name="ComplexTaskCreate" Description="Erstellen komplexer Aufgaben" />
     <Member Name="DontShowInMyProjectsDropDownMenu" Description="Nicht im Dropdown-Menü &quot;Meine Projekte&quot; anzeigen" />
     <Member Name="DueDateDanger" Description="Gefahr bei Fälligkeit" />

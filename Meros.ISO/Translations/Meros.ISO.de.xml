@@ -47,7 +47,7 @@
   </Type>
   <Type Name="DocumentQMCriteriaEntity" Description="Dokument-QM-Kriterien" Gender="n">
     <Member Name="Description" Description="Beschreibung" />
-    <Member Name="DocumentType" Description="Dokumenttyp" />
+    <Member Name="Document" Description="Dokument" />
     <Member Name="Link" Description="Link" />
     <Member Name="Name" Description="Name" />
   </Type>
@@ -59,6 +59,7 @@
     <Member Name="ContentStatus" Description="Inhaltlicher Status" />
     <Member Name="Criterias" Description="Kriterien" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="DocumentCriterias" Description="Kriterien des Dokuments" />
     <Member Name="Link" Description="Link" />
     <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />
@@ -66,7 +67,7 @@
     <Member Name="ResponsibleForAcceptance" Description="Verantwortlich für die Abnahme" />
     <Member Name="ResponsibleForDelivering" Description="Verantwortlich für die Lieferung" />
     <Member Name="Type" Description="Typ" />
-    <Member Name="Version" Description="Version" />
+    <Member Name="VersionNumber" Description="Versionsnummer" />
   </Type>
   <Type Name="DocumentQMMessage">
     <Member Name="Comments" Description="Kommentare" />
@@ -85,6 +86,16 @@
     <Member Name="ForAcceptance" Description="Zur Abnahme" />
     <Member Name="RejectedI" Description="Abgelehnt i" />
     <Member Name="RejectedII" Description="Abgelehnt II" />
+  </Type>
+  <Type Name="DocumentTypeCriteriaEntity" Description="Kriterien für den Dokumenttyp" PluralDescription="Kriterien für den Dokumenttyp" Gender="f">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="DocumentType" Description="Dokumenttyp" />
+    <Member Name="Link" Description="Link" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="DocumentTypeCriteriaOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="DocumentTypeEntity" Description="Dokumenttyp">
     <Member Name="Name" Description="Name" />

@@ -159,6 +159,7 @@
     <Member Name="ProjectEmailTemplateIsNotConfigured" Description="Projekt-E-Mail-Vorlage ist nicht konfiguriert" />
     <Member Name="ProjectHasNotEncryptionPassword" Description="Projekt hat kein Verschlüsselungspasswort" />
     <Member Name="ProtocolDetails" Description="Protokolldetails" />
+    <Member Name="ProtocolPointIsOnlyVisibleForCreatorAndResponsible" Description="Protokollpunkt ist nur für Ersteller und Verantwortlichen sichtbar" />
     <Member Name="ProtocolPointRisk" Description="Protokollpunkt Risiko" />
     <Member Name="ProtocolPointWithFollowers" Description="Protokollpunkt mit Anhängern" />
     <Member Name="RemovePasswordAndLockAgain" Description="Passwort entfernen und wieder sperren" />
@@ -212,6 +213,7 @@
     <Member Name="AgendaIndex" Description="Agenda-Index" />
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="Confluence" Description="Confluence" />
+    <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="Date" Description="Datum" />
     <Member Name="Deadline" Description="Erledigen bis" />
     <Member Name="Decision" Description="Entscheidung" />
@@ -219,6 +221,7 @@
     <Member Name="DoneOn" Description="Erledigt am" />
     <Member Name="FileLocationLink" Description="Link zum Dateispeicherort" />
     <Member Name="IsAll" Description="Ist alles" />
+    <Member Name="IsPrivate" Description="Ist privat" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
     <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="Order" Description="Reinfolge" />

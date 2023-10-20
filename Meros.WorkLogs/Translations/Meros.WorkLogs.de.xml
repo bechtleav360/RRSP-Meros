@@ -429,6 +429,7 @@
     <Member Name="OrderConsumption" Description="Auftragsverbrauch" />
     <Member Name="Productive" Description="Produktiv" />
     <Member Name="ProgressBar" Description="Fortschrittsbalken" />
+    <Member Name="ProjectDoesNotAllowToCreateWorkLogOnClosedTask" Description="Project erlaubt es nicht, ein Arbeitsprotokoll für eine geschlossene Aufgabe zu erstellen" />
     <Member Name="TheTask0IsNotBillableCheckLabelsOrProjectBillingRules" Description="Die Aufgabe {0} ist nicht abrechenbar. Überprüfen Sie die Beschriftungen oder die abrechenbaren Projektregeln" />
     <Member Name="TheWorkLogsBelongToDifferentProjects" Description="Die Arbeitszeiten gehören zu verschiedenen Projekten" />
     <Member Name="TranslateToGerman" Description="Übersetzen in Deutsch" />
