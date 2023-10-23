@@ -84,7 +84,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
               Finder.find<UserEntity>({
                 queryName: UserEntity,
                 filterOptions: [{
-                  token: UserEntity.token(a => a.entity).expression("Projects").noOne(),
+                  token: UserEntity.token(a => a.entity).expression("Projects").notAny(),
                   value: ctx.value,
                 }]
               }).then(u => Navigator.view(ProjectMemberEntity.New({

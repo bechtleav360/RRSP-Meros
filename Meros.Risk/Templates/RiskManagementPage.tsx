@@ -151,7 +151,7 @@ export default function RiskManagementPage() {
                 order: 12, button: <Button variant="outline-secondary" onClick={async () => {
                   var libraryLites = await Finder.findMany<RiskLibraryEntity>({
                     queryName: RiskLibraryEntity,
-                    filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").noOne(), value: ctx.value.project, frozen: true }]
+                    filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.project, frozen: true }]
 
                   });
                   if (libraryLites && libraryLites.length > 0) {

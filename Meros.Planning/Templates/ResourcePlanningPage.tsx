@@ -804,7 +804,7 @@ function ResourcePlanner(p: {
       var project = await Finder.find<ProjectEntity>({
         queryName: ProjectEntity,
         filterOptions: [{
-          token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("InvolvedUsers").noOne(),
+          token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("InvolvedUsers").notAny(),
           operation: 'EqualTo',
           value: model.userOrGroup,
           frozen: true

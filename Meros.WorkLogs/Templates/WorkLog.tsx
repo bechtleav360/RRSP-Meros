@@ -1231,7 +1231,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
       ...(labelsWithType.map(gr => softCast<FilterGroupOption>({
         groupOperation: "Or",
         filters: [
-          { token: BillingRuleEntity.token(a => a.entity.ifLabels).noOne().append(a => a.entity!.type), operation: "EqualTo", value: gr.key },
+          { token: BillingRuleEntity.token(a => a.entity.ifLabels).notAny().append(a => a.entity!.type), operation: "EqualTo", value: gr.key },
           { token: BillingRuleEntity.token(a => a.entity.ifLabels).any(), operation: "IsIn", value: gr.elements },
         ]
       })) ?? [])

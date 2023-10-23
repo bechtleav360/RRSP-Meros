@@ -44,7 +44,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
 
     var libraryLite = await Finder.find<RiskLibraryEntity>({
       queryName: RiskLibraryEntity,
-      filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").noOne(), value: ctx.value.project, frozen: true }]
+      filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.project, frozen: true }]
     });
 
     if (libraryLite == null)
