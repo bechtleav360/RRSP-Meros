@@ -20,9 +20,10 @@ import { QueryString } from '@framework/QueryString'
 import { TypeContext, AutoLine, CheckboxLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
 import * as Operations from '@framework/Operations'
-import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol'
+import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
 import { stripHtml } from '../RoadmapClient'
 import { FullscreenComponent } from '@framework/Components/FullscreenComponent'
+import { EntityLink } from '@framework/Search'
 
 
 interface PlanDay {
@@ -43,6 +44,7 @@ interface ProtocolPointInfo {
   lite: Lite<ProtocolPointEntity>;
   description : string;
   deadline: string | null;
+  state: ProtocolPointState;
 }
 
 interface DependencyPoint {
@@ -103,7 +105,8 @@ export default function Roadmap() {
     protocolPoint: ProtocolPointEntity.token(pp => pp.entity),
     protocolPointDeadline: ProtocolPointEntity.token(pp => pp.entity.deadline),
     protocolPointDescription: ProtocolPointEntity.token(pp => pp.entity.description),
-  }).then(array => array.groupBy(pp => liteKey(pp.milestone)).toObject(g => g.key, g => g.elements.map(pp => softCast<ProtocolPointInfo>({ lite: pp.protocolPoint, deadline: pp.protocolPointDeadline, description: pp.protocolPointDescription }))
+    protocolPointState: ProtocolPointEntity.token(pp => pp.entity.state),
+  }).then(array => array.groupBy(pp => liteKey(pp.milestone)).toObject(g => g.key, g => g.elements.map(pp => softCast<ProtocolPointInfo>({ lite: pp.protocolPoint, deadline: pp.protocolPointDeadline, description: pp.protocolPointDescription, state: pp.protocolPointState }))
     )), [roadmap, refreshCount], { avoidReset: true });
 
   if (roadmap == undefined || topics == undefined || protocolPoints == undefined)
@@ -154,10 +157,10 @@ export default function Roadmap() {
       zIndex: 10000,
     })}>
       <div className="row my-2 alert alert-secondary">
-        <div className="col-sm-3">
-          <h5>{RoadmapEntity.niceName()}: {roadmap.name}</h5>
+        <div className="col-sm-6 d-flex align-items-center">
+          <h5 className="m-0" style={{ whiteSpace: 'nowrap' }}>{RoadmapEntity.niceName()}: {roadmap.name}</h5> {roadmap && <a href="#" className="ms-1" style={{ whiteSpace: 'nowrap' }} onClick={() => AppContext.navigate(Navigator.navigateRoute(roadmap!.project))}>{getToString(roadmap.project).etc(30)}</a>}
         </div>
-        {roadmap && <div className="col-sm-6 d-flex">
+        {roadmap && <div className="col-sm-3 d-flex">
           <button className="btn btn-sm btn-outline-primary" onClick={e => {
             Navigator.view(RoadmapTopicEntity.New({ roadmap: toLite(roadmap!) })).then(e => e && setRefreshCount(a => a + 1));
           }}>
@@ -643,7 +646,7 @@ function RoadmapChart(p: {
                               textAnchor="start"
                               dominantBaseline="middle"
                               fill={Color.parse(ppColor).opositePole().toString()}
-                              style={{ fontSize: "12px" }}
+                              style={{ fontSize: "12px", textDecorationLine: pp.state == 'Done' ? 'line-through' : undefined }}
                               cursor={mouseCursor}
                               onClick={e => handleClick(e, pp.lite)}
                             >
