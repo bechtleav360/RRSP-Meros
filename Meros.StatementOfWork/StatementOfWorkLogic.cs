@@ -1,5 +1,7 @@
+using DocumentFormat.OpenXml;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Signum.Files;
+using Signum.Word;
 
 namespace Meros.StatementOfWork;
 
@@ -39,6 +41,12 @@ public static class StatementOfWorkLogic
     public static decimal StartingFee(this StatementOfWorkServiceEntity e) => As.Expression(() => e.BasicValue() * 2);
 
     [AutoExpressionField]
+    public static decimal StartingFee(this StatementOfWorkEntity e) => As.Expression(() => e.Services.Sum(s => s.StartingFee()));
+
+    [AutoExpressionField]
+    public static decimal MonthlyRate(this StatementOfWorkEntity e) => As.Expression(() => e.Services.Sum(s => s.MonthlyRate()));
+
+    [AutoExpressionField]
     public static IQueryable<TextBlockEntity> TextBlocks(this StatementOfWorkServiceTemplateEntity e) =>
         As.Expression(() => Database.Query<TextBlockEntity>().Where(a => a.Origin.Is(e)));
 
@@ -46,7 +54,7 @@ public static class StatementOfWorkLogic
     public static IQueryable<TextBlockEntity> TextBlocks(this StatementOfWorkServiceEntity e) =>
         As.Expression(() => Database.Query<TextBlockEntity>().Where(a => a.Origin.Is(e)));
 
-    public static void Start(SchemaBuilder sb, Func<decimal?> getPerDayPriceConfig)
+    public static void Start(SchemaBuilder sb, Func<decimal?> getPerDayPriceConfig, IFileTypeAlgorithm sowReportFileFolder)
     {        
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -69,6 +77,9 @@ public static class StatementOfWorkLogic
 
             StatementOfWorkGraph.Register();
 
+            QueryLogic.Expressions.Register((StatementOfWorkEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+            QueryLogic.Expressions.Register((StatementOfWorkEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+
             sb.Include<StatementOfWorkServiceEntity>()
                 .WithExpressionTo(e => e.TextBlocks())
                 .WithQuery(() => e => new
@@ -82,18 +93,18 @@ public static class StatementOfWorkLogic
                     e.Parent
                 });
 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.BasicValue(), StatementOfWorkMessage.BasicValue);
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate);
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.AnnualValue(), StatementOfWorkMessage.AnnualValue);
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.ContractValue(), StatementOfWorkMessage.ContractValue);
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.BasicValue(), StatementOfWorkMessage.BasicValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.AnnualValue(), StatementOfWorkMessage.AnnualValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.ContractValue(), StatementOfWorkMessage.ContractValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffBasicValue(), StatementOfWorkMessage.StaffBasicValue);
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffMonthlyRate(), StatementOfWorkMessage.StaffMonthlyRate);
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffAnnualValue(), StatementOfWorkMessage.StaffAnnualValue);
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffContractValue(), StatementOfWorkMessage.StaffContractValue);
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffBasicValue(), StatementOfWorkMessage.StaffBasicValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffMonthlyRate(), StatementOfWorkMessage.StaffMonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffAnnualValue(), StatementOfWorkMessage.StaffAnnualValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffContractValue(), StatementOfWorkMessage.StaffContractValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
             
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee);
-
+            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+            
             StatementOfWorkServiceGraph.Register();
 
             sb.Include<StatementOfWorkServiceTemplateEntity>()
@@ -125,6 +136,9 @@ public static class StatementOfWorkLogic
                     e.Property,
                     e.Text
                 });
+
+            WordModelLogic.RegisterWordModel<StatementOfWorkWordModel>(null);
+            FileTypeLogic.Register(StatementOfWorkFileType.ReportFile, sowReportFileFolder);
         }
     }
 
@@ -216,6 +230,18 @@ public static class StatementOfWorkLogic
                              .UnsafeUpdate(t => t.Name, t => e.Name);
                         }
                     }
+                },
+            }.Register();
+
+            new Execute(StatementOfWorkOperation.Generate)
+            {
+                CanExecute = sow => sow.WordTemplate == null ? ValidationMessage._0IsEmpty.NiceToString(ModifiableEntity.NicePropertyName((StatementOfWorkEntity e) => e.WordTemplate)) : null,
+
+                Execute = (sow, _) =>
+                {
+                    var file = sow.WordTemplate!.CreateReportFileContent(sow);
+                    sow.GeneratedFile = new FilePathEmbedded(StatementOfWorkFileType.ReportFile, file.FileName, file.Bytes);
+                    sow.Save();
                 },
             }.Register();
 
@@ -318,5 +344,17 @@ public static class StatementOfWorkLogic
                 },
             }.Register();
         }
+    }
+}
+
+public class StatementOfWorkWordModel : WordModel<StatementOfWorkEntity>
+{
+    public StatementOfWorkWordModel(StatementOfWorkEntity e) : base(e)
+    {
+    }
+
+    public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
+    {
+        return HtmlToWordConverter.HtmlToWord(html, p);
     }
 }

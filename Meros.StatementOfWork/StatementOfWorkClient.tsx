@@ -36,6 +36,11 @@ export function start(options: { routes: RouteObject[] }) {
   Finder.registerPropertyFormatter(TextBlockEntity.tryPropertyRoute(r => r.text),
     new Finder.CellFormatter((val, ctx) => <HtmlViewer text={val} />, true));
 
+  Operations.addSettings(new EntityOperationSettings(StatementOfWorkOperation.Generate, {
+    hideOnCanExecute: true,
+    color: "warning",
+    icon: "gear"
+  }));
 }
 
 export namespace API {

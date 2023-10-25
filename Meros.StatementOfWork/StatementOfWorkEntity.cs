@@ -1,4 +1,5 @@
 using Meros.Project.Customers;
+using Signum.Files;
 using Signum.Word;
 
 namespace Meros.StatementOfWork;
@@ -29,6 +30,9 @@ public class StatementOfWorkEntity : Entity
     [NotNullValidator(Disabled =true)]
     public decimal PerDayPrice { get; set; }
 
+    [DefaultFileType(nameof(StatementOfWorkFileType.ReportFile), nameof(StatementOfWorkFileType))]
+    public FilePathEmbedded? GeneratedFile { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -39,6 +43,7 @@ public static class StatementOfWorkOperation
     public static readonly ConstructSymbol<StatementOfWorkEntity>.Simple Create;
     public static readonly ConstructSymbol<StatementOfWorkEntity>.From<StatementOfWorkEntity> Clone;
     public static readonly ExecuteSymbol<StatementOfWorkEntity> Save;
+    public static readonly ExecuteSymbol<StatementOfWorkEntity> Generate;
     public static readonly DeleteSymbol<StatementOfWorkEntity> Delete;
 }
 
@@ -223,4 +228,10 @@ public enum StatementOfWorkMessage
 
     [Description("The service template is new please save, then you can modify the texts.")]
     TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts
+}
+
+[AutoInit]
+public static class StatementOfWorkFileType
+{
+    public static readonly FileTypeSymbol ReportFile;
 }

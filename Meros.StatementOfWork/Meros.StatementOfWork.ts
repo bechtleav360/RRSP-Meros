@@ -8,6 +8,7 @@ import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
+import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
 export const StatementOfWorkEntity = new Type<StatementOfWorkEntity>("StatementOfWork");
@@ -21,6 +22,11 @@ export interface StatementOfWorkEntity extends Entities.Entity {
   services: Entities.MList<StatementOfWorkServiceEntity>;
   contractValue: number;
   perDayPrice: number;
+  generatedFile: Files.FilePathEmbedded | null;
+}
+
+export module StatementOfWorkFileType {
+  export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "StatementOfWorkFileType.ReportFile");
 }
 
 export module StatementOfWorkMessage {
@@ -62,6 +68,7 @@ export module StatementOfWorkOperation {
   export const Create : Operations.ConstructSymbol_Simple<StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Create");
   export const Clone : Operations.ConstructSymbol_From<StatementOfWorkEntity, StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Clone");
   export const Save : Operations.ExecuteSymbol<StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Save");
+  export const Generate : Operations.ExecuteSymbol<StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Generate");
   export const Delete : Operations.DeleteSymbol<StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Delete");
 }
 

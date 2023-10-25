@@ -16,7 +16,6 @@ import { assignServerChanges } from '@framework/EntityAssigner';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { classes } from '@framework/Globals';
-import { KeyCodes } from '@framework/Components';
 import { Followers } from './ProtocolPoint';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditor';
@@ -28,6 +27,7 @@ import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from 
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 import OutlookEventSelectorModal from './OutlookEventSelectorModal';
+import { KeyNames } from '@framework/Components';
 
 interface AutoSaveInfo {
   time: DateTime;
@@ -552,7 +552,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                     initiallyFocused={(!ectx.value.description || is(p.initiallyFocused, ectx.value)) ? 300 : undefined}
                     
                     keyBindingFn={e => {
-                      if (e.ctrlKey && e.keyCode == KeyCodes.enter) {
+                      if (e.ctrlKey && e.key == KeyNames.enter) {
                         e.preventDefault();
                         tableRef.current!.createLastRow();
                         return "handled";

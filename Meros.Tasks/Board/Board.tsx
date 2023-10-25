@@ -15,7 +15,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import './board.css'
 import * as Operations from '@framework/Operations'
 import * as Navigator from '@framework/Navigator'
-import { KeyCodes } from '@framework/Components'
 import { classes, ifError } from '@framework/Globals'
 import { EntityLine, TypeContext, EntityCombo, Binding } from '@framework/Lines'
 import { Color } from '@framework/Basics/Color'
@@ -27,6 +26,7 @@ import { PrioritySelector } from './PrioritySelector'
 import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationConfigWidget'
 import { ValidationError } from '@framework/Services'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { KeyNames } from '@framework/Components'
 
 export function Board(p: {
   boardInfo: BoardInfo,
@@ -272,7 +272,7 @@ export function CreateNewTextArea(p: {
 
   return (
     <div className="column-create-task-block">
-      <textarea placeholder={TaskEntity.nicePropertyName(t => t.title)} ref={setTextArea} onKeyDown={e => { if (e.keyCode == KeyCodes.enter) { e.preventDefault(); createTask(); } }}></textarea>
+      <textarea placeholder={TaskEntity.nicePropertyName(t => t.title)} ref={setTextArea} onKeyDown={e => { if (e.key == KeyNames.enter) { e.preventDefault(); createTask(); } }}></textarea>
       <br />
       {!p.columnInfo.assignedToMandatory &&
         <>

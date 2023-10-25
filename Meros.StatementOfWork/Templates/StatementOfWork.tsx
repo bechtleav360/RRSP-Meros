@@ -9,6 +9,7 @@ import * as Finder from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
 import { Tabs, Tab } from 'react-bootstrap'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine';
+import { FileLine } from '@extensions/Signum.Files/Files';
 
 export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -54,6 +55,9 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
         </div>
         <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(r => r.wordTemplate)} />
+        </div>
+        <div className="col-sm-3">
+          <FileLine ctx={ctx.subCtx(w => w.generatedFile)} hideIfNull />
         </div>
       </div>
 
