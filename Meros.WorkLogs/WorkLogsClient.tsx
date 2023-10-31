@@ -746,7 +746,7 @@ export function start(options: { routes: RouteObject[] }) {
     return ({
       name: "andClone",
       text: WorkLogMessage._0AndClone.niceToString(eoc.textOrNiceName()),
-      icon: ["far", "clone"],
+      icon: "clone",
       keyboardShortcut: eoc.keyboardShortcut && { altKey: true, ctrlKey: true, ...eoc.keyboardShortcut },
       isVisible: eoc.frame!.allowExchangeEntity && Navigator.isCreable(eoc.entity.Type, { customComponent: true, isSearch: true }),
       onClick: () => {

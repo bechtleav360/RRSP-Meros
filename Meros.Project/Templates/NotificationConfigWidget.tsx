@@ -43,7 +43,7 @@ export function NotificationConfigIcon(p: { lite: Lite<ProjectEntity>, result: P
 
       style={{ color: "gray" /*res.receiveNotifications ? "#F5B041": "gray"*/, ...p.style }}
     >
-      <FontAwesomeIcon icon={res.receiveNotifications ? ["far", "bell"] : ["far", "bell-slash"]} />
+      <FontAwesomeIcon icon={res.receiveNotifications ? "bell" : "bell-slash"} />
     </div>
   );
 }

@@ -336,7 +336,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         <div className="col-sm-2 offset-sm-1 pt-2">
           {getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
-            label={<span>Show {<FontAwesomeIcon icon={["fas", "calendar-days"]} style={{ fontSize: "20px", verticalAlign: "bottom", color: "##1177cf" }} />} Outlook Events</span>}
+            label={<span>Show {<FontAwesomeIcon icon={"calendar-days"} style={{ fontSize: "20px", verticalAlign: "bottom", color: "##1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; forceUpdate(); }} inlineCheckbox />
           }
         </div>

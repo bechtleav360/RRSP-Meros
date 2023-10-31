@@ -230,7 +230,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
         {autosaveColor && <div className="col-sm-6 d-flex justify-content-end">
           <div className={classes("alert", autosaveColor, "p-1 px-2 d-flex")}>
             <span>
-              <FontAwesomeIcon icon={["far", "floppy-disk"]} transform="up-3" />
+              <FontAwesomeIcon icon={"floppy-disk"} transform="up-3" />
               <FontAwesomeIcon icon="arrows-rotate" transform="shrink-4 left-9 down-2" color="green"/>
             </span><small>
               {!autoSaveInfo ? (corrupt ? ProtocolMessage.AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors.niceToString(autosaveTime) : undefined) :
@@ -408,7 +408,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                     forceUpdate();
                   }}
                   title={ProtocolMessage.FixIndexes.niceToString()}>
-                  {<FontAwesomeIcon icon={["fas", "wrench"]} />}
+                  {<FontAwesomeIcon icon={"wrench"} />}
                 </a>
               }
             </span>,
@@ -508,7 +508,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                     forceUpdate();
                   }}
                   title={ProtocolMessage.AutoSortByAgendaIndex.niceToString()}>
-                  {<FontAwesomeIcon icon={["fas", "arrow-down-short-wide"]} />}
+                  {<FontAwesomeIcon icon={"arrow-down-short-wide"} />}
                 </a>
               }
             </span>,

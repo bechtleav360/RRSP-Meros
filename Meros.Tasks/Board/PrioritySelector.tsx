@@ -41,12 +41,12 @@ export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelecto
   return (
     <div>
       <a href="" onClick={handleOnOpen} className="prio-button" ref={aRef} title={TaskEntity.nicePropertyName(a => a.priority)}>
-        {priority == null ? <FontAwesomeIcon icon={["far", "circle"]} className="prio-icon" /> : <PrioIcon prio={priority} />}
+        {priority == null ? <FontAwesomeIcon icon={"circle"} className="prio-icon" /> : <PrioIcon prio={priority} />}
       </a>
       {contextMenu &&
         <ContextMenu position={contextMenu!} onHide={handleOnHide} alignRight>
           <Dropdown.Item onClick={e => { e.stopPropagation(); onChange(null); }}>
-          <FontAwesomeIcon icon={["far", "circle"]} className="prio-icon prio-icon-none" /> {BoardMessage.None.niceToString()}
+          <FontAwesomeIcon icon={"circle"} className="prio-icon prio-icon-none" /> {BoardMessage.None.niceToString()}
           </Dropdown.Item>
           {TaskPriority.values().clone().reverse().map(u => <Dropdown.Item key={u} onClick={e => { e.stopPropagation(); onChange(u); }}><PrioIcon prio={u} /> {TaskPriority.niceToString(u)}</Dropdown.Item>)}
         </ContextMenu>
