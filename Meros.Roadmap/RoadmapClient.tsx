@@ -12,8 +12,7 @@ import { EncryptedProjectStringFormatter } from '../Meros.Protocol/ProtocolClien
 import { JavascriptMessage, Lite, getToString, toLite } from '@framework/Signum.Entities'
 import { TextHighlighter } from '@framework/Components/Typeahead'
 import { useAPI } from '@framework/Hooks'
-import { LockedContent, LockedIcon, decryptData, getCryptoKey, useCryptoKey } from '../Meros.Protocol/Cryptography'
-import { CustomFontAwesomeIcon } from '@framework/SearchControl/SearchControlLoaded'
+import { LockedIcon, decryptData, getCryptoKey, useCryptoKey } from '../Meros.Protocol/Cryptography'
 import { DateTime } from 'luxon'
 import { ProjectEntity } from '../Meros.Project/Meros.Project'
 export function start(options: { routes: RouteObject[] }) {

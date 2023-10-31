@@ -175,7 +175,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
       </div>
       {ctx.value.rejectComment && <div className="alert alert-warning mt-1 mb-0">{getToString(ctx.value.assessedBy)}: {ctx.value.rejectComment}</div>}
 
-      <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={forceUpdate} extraButtonsAfter={() => eocCloneUsers &&
+      <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={forceUpdate} extraButtons={() => eocCloneUsers &&
         <OperationButton eoc={eocCloneUsers} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
           <FontAwesomeIcon icon="clone" />
         </OperationButton>} />
@@ -314,7 +314,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
               </div>
             </>
           }
-          extraButtonsAfter={ebc => <>
+          extraButtons={ebc => <>
             {eocSetOrderPosition && <OperationButton eoc={eocSetOrderPosition} size={"xs" as any} className="ms-3"></OperationButton>}
             {eocRecalculate && <OperationButton eoc={eocRecalculate} size={"xs" as any} className="ms-3"></OperationButton>}
             {eocCloneAsFicticious && <OperationButton eoc={eocCloneAsFicticious} size={"xs" as any} className="ms-3"></OperationButton>}

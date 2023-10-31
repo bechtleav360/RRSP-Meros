@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, AutoLine, TextBoxLine, TextAreaLine } from '@framework/Lines'
-import { EventEntity, EventLiteModel } from '../Meros.Roadmap';
+import { EventEntity } from '../Meros.Roadmap';
 import * as Finder from "@framework/Finder"
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ProjectProtocolMixin } from '../../Meros.Protocol/Meros.Protocol';

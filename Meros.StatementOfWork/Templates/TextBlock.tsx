@@ -83,7 +83,7 @@ export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, ori
           return Promise.resolve(TextBlockEntity.New({ name: p.name, property: pr, origin: p.origin }));
         });
       }}
-      extraButtonsAfter={ec => !StatementOfWorkServiceTemplateEntity.isLite(p.origin) && <button className="sf-line-button input-group-text" disabled={btnDisabled} style={{ opacity: btnDisabled ? 0.3 : undefined }}
+      extraButtons ={ec => !StatementOfWorkServiceTemplateEntity.isLite(p.origin) && <button className="sf-line-button input-group-text" disabled={btnDisabled} style={{ opacity: btnDisabled ? 0.3 : undefined }}
         onClick={async e => {
           e.preventDefault();
 
