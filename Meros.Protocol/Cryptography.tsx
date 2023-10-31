@@ -1,19 +1,14 @@
 import * as React from 'react'
-import { Modal } from 'react-bootstrap'
-import { EntityPack, JavascriptMessage, Lite, ModelState } from '@framework/Signum.Entities';
+import { Lite } from '@framework/Signum.Entities';
 import AutoLineModal from '@framework/AutoLineModal';
 import { API } from './ProtocolClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
-import { useAPI, useAPIWithReload, useDocumentEvent, useForceUpdate, useStateWithPromise } from '@framework/Hooks';
+import { useAPI, useAPIWithReload, useDocumentEvent, useForceUpdate } from '@framework/Hooks';
 import { IBinding } from '@framework/Reflection';
-import { PasswordLine, TypeContext } from '@framework/Lines';
-import { IModalProps, openModal } from '@framework/Modals';
-import { LoginAuthMessage } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { classes, Dic } from '@framework/Globals';
-import { fetchEntities } from '@framework/Finder';
-import { ProjectEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
-import { MeetingProtocolEntity, ProtocolMessage, ProtocolPointEntity } from './Meros.Protocol';
+import { FormGroup, PasswordLine, StyleContext, TypeContext } from '@framework/Lines';
+import { ProjectEntity } from '../Meros.Project/Meros.Project';
+import { ProtocolMessage } from './Meros.Protocol';
 
  export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {
   var encoded = await crypto.subtle.digest({ name: "SHA-256" }, encode(pass));
@@ -46,7 +41,7 @@ export function decryptData(key: CryptoKey, encryptedData: string): Promise<stri
     });
 }
 
-const encode = (data: string): Uint8Array => {
+export const encode = (data: string): Uint8Array => {
   const encoder = new TextEncoder()
   return encoder.encode(data)
 }
@@ -57,7 +52,7 @@ const decode = (bytestream: Uint8Array) : string => {
 }
 
 
-const pack = (buffer: ArrayBuffer) => {
+export const pack = (buffer: ArrayBuffer) => {
   return window.btoa(
     String.fromCharCode.apply(null, new Uint8Array(buffer) as any)
   )
@@ -94,7 +89,7 @@ export function isKeyEmpty(key?: CryptoKey) : boolean {
 }
 
 
-const cryptoKeyCache = new Map<number, Promise<CryptoKey | null>>();
+export const cryptoKeyCache = new Map<number, Promise<CryptoKey | null>>();
 
 export function getCryptoKey(project: Lite<ProjectEntity>): Promise<CryptoKey | null> {
 
@@ -192,14 +187,36 @@ export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boole
     return (<button
       className="btn btn-xs btn-outline-secondary mx-2"
       onClick={() => { clearPassword(p.project); }}>
-      <FontAwesomeIcon icon="lock-open" title="Unlocked Encrypted Content" />
+      <FontAwesomeIcon icon="lock-open" title={ProtocolMessage.RemovePasswordAndLockAgain.niceToString()} />
     </button>);
 
   return <button
     className="btn btn-sm btn-secondary"
     onClick={() => { setPassword(p.project); }}>
-    <FontAwesomeIcon icon="lock" title="Locked Encrypted Content" />
+    <FontAwesomeIcon icon="lock" title={ProtocolMessage.UnlockEncryptedContent.niceToString()} />
   </button>;
+}
+
+export function LockedIcon() {
+  return <FontAwesomeIcon icon="lock" title={ProtocolMessage.UnlockEncryptedContent.niceToString()} />;
+}
+
+export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>}) {
+  return (<FormGroup ctx={p.ctx} >
+    {() => <button
+      className="btn btn-sm btn-secondary me-1"
+      onClick={() => { setPassword(p.project); }}>
+      <FontAwesomeIcon icon="lock" title={ProtocolMessage.UnlockEncryptedContent.niceToString()} />
+    </button>}
+  </FormGroup>);
+}
+
+export function UnlockedButton(p: { project: Lite<ProjectEntity> }) {
+  return (<button
+    className="sf-line-button input-group-text"
+    onClick={() => { clearPassword(p.project); }}>
+    <FontAwesomeIcon icon="lock-open" title={ProtocolMessage.RemovePasswordAndLockAgain.niceToString()} />
+  </button>);
 }
 
 export function DecryptCtx<T extends string | undefined | null>(p: {
@@ -210,7 +227,7 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
 
   const forceUpdate = useForceUpdate();
   var cryptoKey = useCryptoKey(p.encryptedProject);
-  var val = useAPI(() => p.ctx.value == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, p.ctx.value), [p.ctx.value, cryptoKey]);
+  var val = useAPI(() => p.ctx.value == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, p.ctx.value), [p.ctx.value, cryptoKey], {avoidReset : true});
   if (p.encryptedProject == null)
     return p.children({ isLoading: false, ctx: p.ctx, isEncryped: false });
 
@@ -225,6 +242,7 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
       p.ctx.binding.setValue(newVal);
     else {
       var encrypted = await encryptData(cryptoKey!, newVal);
+      p.ctx.frame?.execute
       p.ctx.binding.setValue(encrypted as T);
       forceUpdate();
     }
@@ -260,173 +278,5 @@ export class EncryptBinding<T extends string | undefined | null> implements IBin
   setError(value: string | undefined): void {
     return this.binding.setError(value);
   }
-
 }
 
-interface ChangeEncryptionPassModalProps extends IModalProps<EntityPack<ProjectEntity> | null> {
-  project: Lite<ProjectEntity>;
-}
-
-export function ChangeEncryptionPassModal(p: ChangeEncryptionPassModalProps) {
-  const [modelState, setModelState] = useStateWithPromise<ModelState | undefined>(undefined);
-
-  const [show, setShow] = React.useState(true);
-  const resultRef = React.useRef<EntityPack<ProjectEntity> | null>(null);
-
-  var oldPassword = React.useRef<HTMLInputElement>(null);
-  var newPassword = React.useRef<HTMLInputElement>(null);
-  var newPassword2 = React.useRef<HTMLInputElement>(null);
-
-  function handleCloseClicked() {
-    setShow(false);
-  }
-
-  function handleOnExited() {
-    p.onExited!(resultRef.current);
-  }
-
-  async function handleChangePasswordClicked(e: React.MouseEvent) {
-    e.preventDefault();
-
-    var ms = await setModelState({ ...validateOldPassword(), ...validateNewPassword(true) });
-    if (ms && Dic.getValues(ms).some(array => array.length > 0)) {
-      resultRef.current = null;
-      return;
-    }
-
-    var oldKey = await getWebCryptoKey(oldPassword.current!.value);
-    var oldSecret = await encryptData(oldKey, "==Signum is very cool! :)|=<", numToUint8Array(p.project.id as number));
-    var res = await API.validateProjectSecret({ project: p.project, secretKey: oldSecret });
-    if (!res) {
-      await setModelState({ ["oldPassword"]: [ProtocolMessage.ThePasswordIsNotCorrectPleaseTryAgain.niceToString()] });
-      resultRef.current = null;
-      return;
-    }
-
-    var newKey = await getWebCryptoKey(newPassword.current!.value);
-    var newSecret = await encryptData(newKey, "==Signum is very cool! :)|=<", numToUint8Array(p.project.id as number));
-
-    var meetingProtocols = await fetchEntities<MeetingProtocolEntity>({
-      queryName: MeetingProtocolEntity,
-      filterOptions: [{token: MeetingProtocolEntity.token(mp => mp.project), value: p.project}]
-    });
-
-    var protocolPoints = await fetchEntities<ProtocolPointEntity>({
-      queryName: ProtocolPointEntity,
-      filterOptions: [
-        { token: ProtocolPointEntity.token(pp => pp.project), value: p.project },
-        { token: ProtocolPointEntity.token(pp => pp.meetingProtocol), value: null}
-      ]
-    });
-
-    async function recrypt(encryptedText: string) {
-      var text = await decryptData(oldKey, encryptedText);
-      return await encryptData(newKey, text);
-    }
-
-    for (var mp of meetingProtocols) {
-      for (var ae of mp.agenda) {
-        ae.element.description = await recrypt(ae.element.description); 
-        ae.element.modified = true;
-      }
-      for (var pp of mp.protocolPoints) {
-        pp.element.description = await recrypt(pp.element.description);
-        pp.element.modified = true;
-      }
-      mp.modified = true;
-    }
-
-    for (var point of protocolPoints) {
-      point.description = await recrypt(point.description);
-      point.modified = true;
-    }
-
-    var result = await API.changeProjectCryptoPass({
-      project: p.project,
-      oldSecretKey: oldSecret,
-      newSecretKey: newSecret,
-      meetingProtocols: meetingProtocols,
-      protocolPoints: protocolPoints
-    });
-    resultRef.current = result;
-
-    if (result) {
-      window.localStorage.setItem(`passKey${p.project.id}`, pack(encode(newPassword.current!.value)));
-      cryptoKeyCache.delete(p.project.id as number);
-      document.dispatchEvent(new CustomEvent("projectPassword", { detail: p.project.id }));
-      setShow(false);    
-    }
-  }
-
-  function error(field: string): string | undefined {
-    var ms = modelState;
-
-    return ms && ms[field] && ms[field].length > 0 ? ms[field][0] : undefined;
-  }
-
-  function handleOldPasswordBlur(event: React.SyntheticEvent<any>) {
-    setModelState({ ...modelState, ...validateOldPassword() });
-  }
-
-  function handleNewPasswordBlur(event: React.SyntheticEvent<any>) {
-    setModelState({ ...modelState, ...validateNewPassword(event.currentTarget == newPassword2!.current) });
-  }
-
-  function validateOldPassword(): ModelState {
-
-    return {
-      ["oldPassword"]: oldPassword.current!.value ? [] : [LoginAuthMessage.PasswordMustHaveAValue.niceToString()]
-    };
-  }
-
-  function validateNewPassword(isSecond: boolean) {
-    return {
-      ["newPassword"]:
-        !isSecond ? [] :
-          !newPassword.current!.value && !newPassword2.current!.value ? [LoginAuthMessage.PasswordMustHaveAValue.niceToString()] :
-            newPassword2.current!.value != newPassword.current!.value ? [LoginAuthMessage.PasswordsAreDifferent.niceToString()] :
-              []
-    }
-  }
-
-  return (
-    <Modal show={show} className="message-modal" onExited={handleOnExited} >
-      <div className="modal-header">
-        <h5 className="modal-title">{ProtocolMessage.ChangeEncryptionPassword.niceToString()}</h5>
-        <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCloseClicked} />
-      </div>
-      <div className="modal-body">
-        <div className={classes("form-group form-group-sm", error("oldPassword") && "has-error")}>
-          <label className="col-form-label col-form-label-sm">{ProtocolMessage.PleaseEnterCurrentEncryptionPassword.niceToString()}</label>
-          <div>
-            <input type="password" className="form-control form-control-sm" id="currentPassword" ref={oldPassword} onBlur={handleOldPasswordBlur} />
-            {error("oldPassword") && <span className="help-block has-error text-danger">{error("oldPassword")}</span>}
-          </div>
-        </div>
-        <div className={classes("form-group form-group-sm", error("newPassword") && "has-error")}>
-          <label className="col-form-label col-form-label-sm">{LoginAuthMessage.EnterTheNewPassword.niceToString()}</label>
-          <div>
-            <input type="password" className="form-control form-control-sm" id="newPassword" ref={newPassword} onBlur={handleNewPasswordBlur} />
-            {error("newPassword") && <span className="help-block has-error text-danger">{error("newPassword")}</span>}
-          </div>
-        </div>
-        <div className={classes("form-group form-group-sm", error("newPassword") && "has-error")}>
-          <label className="col-form-label col-form-label-sm">{LoginAuthMessage.ConfirmNewPassword.niceToString()}</label>
-          <div>
-            <input type="password" className="form-control form-control-sm" id="newPassword2" ref={newPassword2} onBlur={handleNewPasswordBlur} />
-            {error("newPassword") && <span className="help-block has-error text-danger">{error("newPassword")}</span>}
-          </div>
-        </div>
-      </div>
-      <div className="modal-footer">
-        <button className="btn btn-primary sf-close-button" onClick={e => handleChangePasswordClicked(e)}>
-          {LoginAuthMessage.ChangePassword.niceToString()}
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-ChangeEncryptionPassModal.show = (project: Lite<ProjectEntity>): Promise<EntityPack<ProjectEntity> | null> => {
-  return openModal<EntityPack<ProjectEntity> | null>(<ChangeEncryptionPassModal project={project} />);
-};

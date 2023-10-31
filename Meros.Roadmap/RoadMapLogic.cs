@@ -1,9 +1,18 @@
+using Meros.Project;
 using Meros.Protocol;
 
 namespace Meros.Roadmap;
 
 public static class RoadmapLogic
 {
+    [AutoExpressionField]
+    public static IQueryable<RoadmapEntity> Roadmaps(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<RoadmapEntity>().Where(a => a.Project.Is(e)));
+
+    [AutoExpressionField]
+    public static IQueryable<RoadmapTopicEntity> RoadmapTopics(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<RoadmapTopicEntity>().Where(a => a.Roadmap.Entity.Project.Is(e)));
+
     [AutoExpressionField]
     public static IQueryable<RoadmapTopicEntity> Topics(this RoadmapEntity e) =>
         As.Expression(() => Database.Query<RoadmapTopicEntity>().Where(a => a.Roadmap.Is(e)));
@@ -23,6 +32,7 @@ public static class RoadmapLogic
                 .WithSave(RoadmapOperation.Save)
                 .WithDelete(RoadmapOperation.Delete)
                 .WithExpressionTo(e => e.Topics())
+                .WithExpressionFrom((ProjectEntity p) => p.Roadmaps())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -38,6 +48,7 @@ public static class RoadmapLogic
                 .WithVirtualMList(e => e.Milestones, m => m.Mixin<MilestoneRoadmapMixin>().RoadmapTopic,
                 onSave: (m, t) => m.Execute(MilestoneOperation.Save),
                 onRemove: (m, t) => m.Execute(RoadmapTopicOperation.ClearRoadmapTopic))
+                .WithExpressionFrom((ProjectEntity p) => p.RoadmapTopics())
                 .WithQuery(() => e => new
                 {
                     Entity = e,

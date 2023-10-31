@@ -13,12 +13,6 @@ public class ProjectProtocolMixin : MixinEntity
     public PushConfluenceEmbedded? PushConfluence { get; set; }
 
     public ProjectEmailTemplateEmbedded? EmailTemplate { get; set; }
-
-
-    public bool EncryptMeetingProtocols { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? EncryptedSecret { get; set; }
 }
 
 public class PushConfluenceEmbedded : EmbeddedEntity

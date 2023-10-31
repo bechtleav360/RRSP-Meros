@@ -23,6 +23,11 @@ public class ProjectEntity : Entity
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }
 
+    public bool EnableEncryption { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? EncryptedSecret { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 
@@ -299,6 +304,7 @@ public enum ProjectMessage
     AccessControl,
     OnlyForMe,
     ReportTemplate,
+    ProjectEncrypted,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

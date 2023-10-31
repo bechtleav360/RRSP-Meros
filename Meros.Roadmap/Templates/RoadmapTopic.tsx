@@ -1,20 +1,37 @@
 import * as React from 'react'
-import { EntityLine, EntityStrip, TypeContext, AutoLine } from '@framework/Lines'
-import { useInDB } from '@framework/Finder';
+import { EntityLine, EntityStrip, TypeContext, AutoLine, TextBoxLine } from '@framework/Lines'
+import { useInDBMany } from '@framework/Finder';
 import { MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../Meros.Roadmap';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Protocol/Cryptography';
+import { JavascriptMessage } from '@framework/Signum.Entities';
 
 export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
-  var project = useInDB(ctx.value.roadmap, RoadmapEntity.token(r => r.project), [ctx.value]);
+  var projectInfo = useInDBMany(ctx.value.roadmap, {
+    project: RoadmapEntity.token(r => r.project),
+    isEncrypted: RoadmapEntity.token(r => r.project.entity?.enableEncryption)
+  }, [ctx.value]);
+
+  if (projectInfo === undefined)
+    return <>{JavascriptMessage.loading.niceToString()}</>
 
   return (
     <div>
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.roadmap)} readOnly />
-          <AutoLine ctx={ctx.subCtx(r => r.name)} />
+          {projectInfo?.project && < DecryptCtx
+            ctx={ctx.subCtx(r => r.name)}
+            encryptedProject={projectInfo?.isEncrypted ? projectInfo.project : null}
+            children={opt => {
+              if (opt.isLoading)
+                return <>{JavascriptMessage.loading.niceToString()}</>;
+              return (opt.ctx ? <TextBoxLine ctx={opt.ctx}
+                extraButtons={() => opt.isEncryped && <UnlockedButton project={projectInfo!.project} />}
+              /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={projectInfo!.project} />);
+            }} />}
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(r => r.color)} />
@@ -24,7 +41,7 @@ export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }
         findOptions={{
           queryName: MilestoneEntity,
           filterOptions: [
-            { token: MilestoneEntity.token(m => m.project), value: project },
+            { token: MilestoneEntity.token(m => m.project), value: projectInfo?.project },
             { token: MilestoneEntity.token(m => m.entity).mixin(MilestoneRoadmapMixin).append(m => m.roadmapTopic), value: null},
           ]
         }}

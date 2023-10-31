@@ -7,7 +7,7 @@ import * as Constructor from '@framework/Constructor'
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
-import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin } from '@framework/Signum.Entities'
+import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
@@ -26,7 +26,7 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { ChangeEncryptionPassModal, decryptData, LockedContent, useCryptoKey } from './Cryptography'
+import { decryptData, LockedContent, LockedIcon, useCryptoKey } from './Cryptography'
 import { useAPI } from '@framework/Hooks'
 import { MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolMixin, ProjectProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel, ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
@@ -34,7 +34,9 @@ import { ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, Proje
 import { OutlookEvent, getProject, getProjectCustomers } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { Options } from '../Meros.Project/Templates/Project'
+import { DateTime } from 'luxon'
 import ProtocolPoint from './Templates/ProtocolPoint'
+import { QueryToken } from '@framework/FindOptions'
 
 export function start(options: { routes: RouteObject[] }) { 
 
@@ -63,23 +65,12 @@ export function start(options: { routes: RouteObject[] }) {
   }));
 
   Navigator.addSettings(new EntitySettings(ProtocolEmailRecipientsModel, t => import('./Templates/ProtocolEmailRecipientsModel'), { modalSize: "md" }));
-  Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone')));
+  Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone'), {
+      renderEntity: r => <EncryptedMilestone lite={toLite(r, r.isNew)} />,
+      renderLite: (lite, subStr) => <EncryptedMilestone lite={lite} />
+    }));
   Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(ProjectProtocolTemplateEntity, m => import('./Templates/ProjectProtocolTemplate')));
-
-  Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.ChangeEncryptionPassword, {
-    isVisible: eoc => false,
-    onClick: eoc => {
-      return ChangeEncryptionPassModal.show(eoc.getLite()).then(entityPack => {
-        MessageModal.show({
-          message: entityPack ? ProtocolMessage.PasswordSuccessfullyChanged.niceToString() : ProtocolMessage.AnErrorInChangePasswordProcessOccuredPleaseTryAgain.niceToString(),
-          style: entityPack ? 'success' : 'error',
-          title: ProtocolMessage.ChangeEncryptionPassword.niceToString(),
-          buttons: 'ok'
-        }).then(a => entityPack);
-      });
-    }
-  }));
 
   Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
     isVisible: eoc => false,
@@ -247,8 +238,7 @@ export function start(options: { routes: RouteObject[] }) {
   Finder.addSettings({
     queryName: MeetingProtocolEntity,
     hiddenColumns: [
-      { token: MeetingProtocolEntity.token(a => a.project.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols)
-},
+      { token: MeetingProtocolEntity.token(a => a.project.entity?.enableEncryption) },
       { token: MeetingProtocolEntity.token(a => a.project) }
     ],
     defaultFilters: [{
@@ -283,7 +273,7 @@ export function start(options: { routes: RouteObject[] }) {
   Finder.addSettings({
     queryName: ProtocolPointEntity,
     hiddenColumns: [
-      { token: ProtocolPointEntity.token(a => a.project.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols) },
+      { token: ProtocolPointEntity.token(a => a.project.entity?.enableEncryption) },
       { token: ProtocolPointEntity.token(a => a.project) },
       { token: ProtocolPointEntity.token(a => a.entity.isAll) }
     ],
@@ -325,7 +315,20 @@ export function start(options: { routes: RouteObject[] }) {
             columnOptionsMode: "ReplaceAll"
           }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None"));
   };
-      
+
+  Finder.addSettings({
+    queryName: MilestoneEntity,
+    hiddenColumns: [
+      { token: MilestoneEntity.token(a => a.project) },
+      { token: MilestoneEntity.token(a => a.project.entity?.enableEncryption) }
+    ],
+  });
+
+  Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.name),
+    new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
+
+  Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.description),
+    new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
 }
 
 export function selectProtocolType(proj: Lite<ProjectEntity>) {
@@ -387,8 +390,7 @@ function getOtherProjectFromProtocol(sourceProject?: Lite<ProjectEntity> | undef
     queryName: ProjectEntity,
     filterOptions: [
       { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true },
-      !onlyUnEncrypted ? undefined : { token: ProjectEntity.token(a => a.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols), operation: 'DistinctTo', value: true, frozen: true
-}
+      !onlyUnEncrypted ? undefined : {token: ProjectEntity.token(a => a.entity.enableEncryption), operation: 'DistinctTo', value: true, frozen: true}
     ]
   });
 }
@@ -451,10 +453,6 @@ export namespace API {
     return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
   }
 
-  export function changeProjectCryptoPass(changeCryptoPass: ChangeCryptoPass): Promise<EntityPack<ProjectEntity> | null> {
-    return ajaxPost({ url: `/api/promt/changeProjectCryptoPass` }, changeCryptoPass);
-  }
-
   export function importProtocolFromExcel(model: ProtocolExcelImportModel): Promise<MeetingProtocolEntity | null> {
     return ajaxPost({ url: `/api/promt/importProtocolFromExcel` }, model);
   }
@@ -515,7 +513,7 @@ export function ShowFormattedDescription(p: {
     return null;
 
   var minW = p.width ?? 800;
-  var token = MeetingProtocolEntity.token(a => a.project.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols).token;
+  var token = MeetingProtocolEntity.token(a => a.project.entity?.enableEncryption).token;
   var isEncrypted = p.isEncrypted === undefined ? p.ctx?.row.columns[p.ctx.columns.indexOf(token)] as boolean : p.isEncrypted;
 
   if (!isEncrypted)
@@ -537,6 +535,65 @@ export function ShowFormattedDescription(p: {
   </div>);
 }
 
+export function EncryptedProjectStringFormatter(p: {
+  data: any,
+  ctx?: Finder.CellFormatterContext,
+  multiLine?: boolean,
+  projectToken?: string 
+}) {
+
+  if (!p.data || !p.ctx)
+    return null;
+
+  var isEncrypted = p.ctx?.row.columns[p.ctx.columns.indexOf((p.projectToken ? p.projectToken : "Project") + ".EnableEncryption")] as boolean;
+
+  if (!isEncrypted)
+    return (<span >{p.data}</span>);
+
+  var project = p.ctx?.row.columns[p.ctx.columns.indexOf(p.projectToken ?? "Project")] as Lite<ProjectEntity>;
+  var cryptoKey = useCryptoKey(project);
+  var decryptedData = useAPI(() => p.data == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, p.data), [p.data, cryptoKey], { avoidReset:true });
+
+  if (cryptoKey === null)
+    return <LockedContent project={project} unlocked={false} />;
+
+  if (cryptoKey === undefined || decryptedData === undefined)
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
+
+  return (<div style={{ display: 'flex', alignItems: "baseline"}} >
+    <LockedContent project={project} unlocked={true} />
+    {p.multiLine ? <p>{decryptedData}</p> : <span>{decryptedData}</span>}
+  </div>);
+}
+
+export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
+  if (!p.lite)
+    return null;
+  var milestone = Finder.useInDBMany(p.lite, {
+    name: MilestoneEntity.token(e => e.name),
+    date: MilestoneEntity.token(e => e.targetDate),
+    isEncrypted: MilestoneEntity.token(e => e.project.entity?.enableEncryption),
+    project: MilestoneEntity.token(e => e.project),
+  }, [p.lite]);
+  var cryptoKey = useCryptoKey(milestone?.project);
+  var decryptedData = useAPI(() => milestone == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, milestone.name), [milestone, cryptoKey]);
+
+  if (milestone === undefined || cryptoKey === undefined || decryptedData === undefined)
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
+
+  if (milestone == null)
+    return null;
+
+  var date = DateTime.fromISO(milestone.date).toLocaleString();
+  if (!milestone.isEncrypted)
+    return (<span >{milestone.name} {date}</span>);
+
+  if (cryptoKey === null)
+    return <LockedIcon />;
+
+  return (<span >{decryptedData} {date}</span>);
+}
+
 export interface MissingMemberRequest {
   meetings?: Array<Lite<MeetingProtocolEntity>>;
   points?: Array<Lite<ProtocolPointEntity>>;
@@ -546,14 +603,6 @@ export interface MissingMemberRequest {
 interface ProjectSecret {
   project: Lite<ProjectEntity>;
   secretKey: string;
-}
-
-interface ChangeCryptoPass {
-  project: Lite<ProjectEntity>;
-  oldSecretKey: string;
-  newSecretKey: string;
-  meetingProtocols: Array<MeetingProtocolEntity>;
-  protocolPoints: Array<ProtocolPointEntity>;
 }
 
 export interface RangeEventsRequest {

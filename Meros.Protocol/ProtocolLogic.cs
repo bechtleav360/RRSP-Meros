@@ -69,6 +69,9 @@ public static class ProtocolLogic
     public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this ProjectEntity pr) =>
         As.Expression(() => Database.Query<MeetingProtocolEntity>().Where(a => a.Project.Is(pr)));
 
+    [AutoExpressionField]
+    public static IQueryable<ProtocolPointEntity> ProtocolPoints(this ProjectEntity pr) =>
+        As.Expression(() => Database.Query<ProtocolPointEntity>().Where(a => a.Project.Is(pr)));
 
     [AutoExpressionField]
     public static IQueryable<ProtocolPointEntity> Following(this ProtocolPointEntity e) =>
@@ -91,7 +94,7 @@ public static class ProtocolLogic
 
     public static bool IsEncrypted(this Lite<ProjectEntity> project)
     {
-        return project.InDB(p => p.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols);
+        return project.RetrieveFromCache().EnableEncryption;
     }
 
     public static void Start(SchemaBuilder sb,
@@ -130,38 +133,12 @@ public static class ProtocolLogic
 
             QueryLogic.Expressions.Register((MeetingProtocolEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
 
-            ProjectLogic.OnSave += proj => 
-            {
-                var prevEncrypted = proj.InDB(p => p.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols);
-                if (proj.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols && !prevEncrypted && proj.MeetingProtocols().Any())
-                    throw new InvalidOperationException(ProtocolMessage.YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols.NiceToString());
-
-                if (prevEncrypted && !proj.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols && proj.MeetingProtocols().Any())
-                    throw new InvalidOperationException(ProtocolMessage.YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols.NiceToString());
-            };
-
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.Following(), ProtocolMessage.Following);
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.IsWatched(), ProtocolMessage.IsWatched);
             QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ResponsibleName(), ProtocolMessage.ResponsibleName);
 
-            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols), PropertyAllowed.Read);
 
             AccessTokenLogic.RegisterAccessTokenType(AccessTokenProtocol.Confluence);
-
-            new Graph<ProjectEntity, ProjectState>.Execute(MeetingProtocolOperation.ChangeEncryptionPassword)
-            {
-                FromStates = { ProjectState.Active },
-                ToStates = { ProjectState.Active },
-                CanExecute = proj => proj.Mixin<ProjectProtocolMixin>().EncryptMeetingProtocols ? null : ProtocolMessage.ProjectHasNotEncryptionPassword.NiceToString(),
-                Execute = (proj, args) =>
-                {
-                    var model = args.GetArg<ProjectSecretKeyModel>();
-                    if (proj.Mixin<ProjectProtocolMixin>().EncryptedSecret != model.OldKey)
-                        throw new InvalidOperationException(ProtocolMessage.ThePasswordIsNotCorrectPleaseTryAgain.NiceToString());
-                    proj.Mixin<ProjectProtocolMixin>().EncryptedSecret = model.NewKey;
-                    proj.Execute(ProjectOperation.Save);
-                },
-            }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
             MeetingProtocolGraph.Register();
 
@@ -198,6 +175,7 @@ public static class ProtocolLogic
                   .WithUniqueIndex(a => new { a.MeetingProtocol, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol != null && a.Updating == false) 
                   .WithUniqueIndex(a => new { a.Project, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol ==  null) 
                   .WithExpressionTo(p => p.WatchingUsers())
+                  .WithExpressionFrom((ProjectEntity p) => p.ProtocolPoints())
                   .WithQuery(() => DynamicQueryCore.Auto(Database.Query<ProtocolPointEntity>().Select(e => new
                   {
                       Entity = e,
@@ -326,6 +304,7 @@ public static class ProtocolLogic
                 {
                     if (e.IsNew)
                     {
+                        e.Description = e.Description.RemoveChars( '\x2');
                         e.CreatedBy = UserEntity.Current;
                         e.SubIndex = GetNextSubIndex(e.Project);
                         if(e.Previous != null)
@@ -775,6 +754,7 @@ public static class ProtocolLogic
 
             e.ProtocolPoints.ForEach(p =>
             {
+                p.Description = p.Description.RemoveChars( '\x2');
                 p.Project = e.Project;
                 p.PointType = e.Type.ToLite();
                 p.Date = e.Date;

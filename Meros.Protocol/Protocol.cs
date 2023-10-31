@@ -84,8 +84,6 @@ public static class MeetingProtocolOperation
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendToConfluence;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendEmail;
     public static readonly DeleteSymbol<MeetingProtocolEntity> Delete;
-
-    public static readonly ExecuteSymbol<ProjectEntity> ChangeEncryptionPassword;
 }
 
 public class AgendaPointEmbedded : EmbeddedEntity
@@ -241,9 +239,10 @@ public enum ProtocolMessage
     IncorrectPassword,
     ThePasswordIsNotCorrectPleaseTryAgain,
     RemovePasswordAndLockAgain,
+    UnlockEncryptedContent,
     DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain,
-    YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols,
-    YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols,
+    YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities,
+    YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities,
     ChangeEncryptionPassword,
     PleaseEnterCurrentEncryptionPassword,
     CheckPassword,

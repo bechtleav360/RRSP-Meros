@@ -66,7 +66,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
   var projectSetting = Finder.useInDBMany(ctx.value.project, {
     pushConfluence: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.pushConfluence),
-    isEncrypted: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols)
+    isEncrypted: ProjectEntity.token(p => p.entity.enableEncryption)
   }, [ctx.value.project]);
 
   var types = useAPI(() => Navigator.API.fetchAll(ProtocolPointTypeEntity), []);
@@ -601,7 +601,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
           {
             property: p => p.print,
-            header: <label style={{ whiteSpace: "nowrap" }}><input type="checkbox" checked={ctx.value.protocolPoints.every(a => a.element.print)} className="form-check-input" onChange={() => {
+            header: <label style={{ whiteSpace: "nowrap" }} title={ProtocolPointEntity.nicePropertyName(p => p.print)}><input type="checkbox" checked={ctx.value.protocolPoints.every(a => a.element.print)} className="form-check-input" onChange={() => {
               var checked = ctx.value.protocolPoints.every(a => a.element.print);
               ctx.value.protocolPoints.forEach(a => { a.element.print = !checked; a.element.modified = true; });
               forceUpdate();

@@ -20,10 +20,14 @@ import { QueryString } from '@framework/QueryString'
 import { TypeContext, AutoLine, CheckboxLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
 import * as Operations from '@framework/Operations'
-import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
-import { stripHtml } from '../RoadmapClient'
+import * as Finder from '@framework/Finder'
+import { MilestoneEntity, ProjectProtocolMixin, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
+import { EncryptedText, stripHtml } from '../RoadmapClient'
 import { FullscreenComponent } from '@framework/Components/FullscreenComponent'
 import { EntityLink } from '@framework/Search'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { EncryptedMilestone } from '../../Meros.Protocol/ProtocolClient'
+import { LockedContent, LockedIcon, useCryptoKey } from '../../Meros.Protocol/Cryptography'
 
 
 interface PlanDay {
@@ -36,6 +40,7 @@ interface PlanDay {
 
 interface TopicInfo {
   topic: Lite<RoadmapTopicEntity>;
+  name: string
   topicColor: string;
   milestones: Array<Array<MilestoneEntity>>;
 } 
@@ -92,9 +97,13 @@ export default function Roadmap() {
     filterOptions: [{ token: RoadmapEntity.token(r => r.entity), value: newLite(RoadmapEntity, params.roadmapId) }]
   }).then(list => list.firstOrNull()), [params.roadmapId]);
 
+  var isEncrypted = useAPI(() => roadmap == null ? Promise.resolve(null) : Finder.inDB(roadmap.project, ProjectEntity.token(p => p.entity.enableEncryption)), [roadmap]);
+
+  var cryptoKey = useCryptoKey(roadmap?.project);
+
   var topics = useAPI(signal => roadmap == null ? Promise.resolve(undefined) : fetchEntities({
     queryName: RoadmapTopicEntity,
-    filterOptions: [{ token: RoadmapTopicEntity.token(t => t.roadmap), value: roadmap}]
+    filterOptions: [{ token: RoadmapTopicEntity.token(t => t.roadmap), value: roadmap }]
   }), [roadmap, refreshCount], { avoidReset: true });
 
   var protocolPoints = useAPI(signal => roadmap == null ? Promise.resolve(null) : getResultTableTyped({
@@ -107,9 +116,9 @@ export default function Roadmap() {
     protocolPointDescription: ProtocolPointEntity.token(pp => pp.entity.description),
     protocolPointState: ProtocolPointEntity.token(pp => pp.entity.state),
   }).then(array => array.groupBy(pp => liteKey(pp.milestone)).toObject(g => g.key, g => g.elements.map(pp => softCast<ProtocolPointInfo>({ lite: pp.protocolPoint, deadline: pp.protocolPointDeadline, description: pp.protocolPointDescription, state: pp.protocolPointState }))
-    )), [roadmap, refreshCount], { avoidReset: true });
+  )), [roadmap, refreshCount], { avoidReset: true });
 
-  if (roadmap == undefined || topics == undefined || protocolPoints == undefined)
+  if (roadmap === undefined || topics === undefined || protocolPoints === undefined || isEncrypted === undefined || cryptoKey === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   var topicInfos = Array<TopicInfo>();
@@ -117,6 +126,7 @@ export default function Roadmap() {
   topics.forEach(t => {    
     let topic: TopicInfo = {
       topic: toLite(t),
+      name: t.name,
       topicColor: t.color,
       milestones: []
     };
@@ -158,7 +168,11 @@ export default function Roadmap() {
     })}>
       <div className="row my-2 alert alert-secondary">
         <div className="col-sm-6 d-flex align-items-center">
-          <h5 className="m-0" style={{ whiteSpace: 'nowrap' }}>{RoadmapEntity.niceName()}: {roadmap.name}</h5> {roadmap && <a href="#" className="ms-1" style={{ whiteSpace: 'nowrap' }} onClick={() => AppContext.navigate(Navigator.navigateRoute(roadmap!.project))}>{getToString(roadmap.project).etc(30)}</a>}
+          <h5 className="m-0" style={{ whiteSpace: 'nowrap' }}>{RoadmapEntity.niceName()}: <EncryptedText project={roadmap.project} isEncrypted={Boolean(isEncrypted)} cryptoKey={cryptoKey} text={roadmap.name} >{text => <>
+            {isEncrypted && <LockedContent project={roadmap!.project} unlocked={cryptoKey != null} />}
+            <span>{text}</span></>}
+          </EncryptedText>
+          </h5> {roadmap && <a href="#" className="ms-1" style={{ whiteSpace: 'nowrap' }} onClick={() => AppContext.navigate(Navigator.navigateRoute(roadmap!.project))}>{getToString(roadmap.project).etc(30)}</a>}
         </div>
         {roadmap && <div className="col-sm-3 d-flex">
           <button className="btn btn-sm btn-outline-primary" onClick={e => {
@@ -203,21 +217,23 @@ export default function Roadmap() {
           </div>
         </div>
       </div>
-
-      <div className="p-0" ref={setContainer} >
-        {topics.length > 0 && div != null && svgRef != null && <RoadmapChart
-          div={div}
-          startDate={roadmap.startDate}
-          endDate={roadmap.endDate}
-          roadmap={roadmap}
-          topics={topicInfos}
-          protocolPoints={protocolPoints}
-          onReload={() => setRefreshCount(c => c + 1)}
-          dependencies={dependencies}
-          model={model}
-          svgRef={svgRef}
-        />}
-      </div>
+      {isEncrypted && cryptoKey == null ? <LockedContent project={roadmap.project} unlocked={false} /> :
+        <div className="p-0" ref={setContainer} >
+          {topics.length > 0 && div != null && svgRef != null && <RoadmapChart
+            div={div}
+            startDate={roadmap.startDate}
+            endDate={roadmap.endDate}
+            roadmap={roadmap}
+            topics={topicInfos}
+            protocolPoints={protocolPoints ?? {}}
+            onReload={() => setRefreshCount(c => c + 1)}
+            dependencies={dependencies}
+            model={model}
+            svgRef={svgRef}
+            isEncrypted={Boolean(isEncrypted)}
+            cryptoKey={cryptoKey}
+          />}
+        </div>}
     </div>
   );
 }
@@ -233,6 +249,8 @@ function RoadmapChart(p: {
   dependencies: Array<DependencyLine>,
   model: RoadmapModel,
   svgRef: React.RefObject<SVGSVGElement>,
+  isEncrypted: boolean,
+  cryptoKey: CryptoKey | null,
 }) {
   const TopicHeight = 30;
   const TopicMargin = 5;
@@ -473,18 +491,20 @@ function RoadmapChart(p: {
                 cursor={mouseCursor}
                 onClick={e => handleClick(e, t.topic)}
               />
-              {topicTextX != undefined && <TextEllipsis className="animated-rect"
-                transform={translate(topicTextX + 10, TopicHeight / 2)}
-                textAnchor="start"
-                maxWidth={topicWidth - 10}
-                dominantBaseline="middle"
-                fill={Color.parse(topicColor).opositePole().toString()}
-                style={{ fontWeight: "bold", fontSize: "14px" }}
-                cursor={mouseCursor}
-                onClick={e => handleClick(e, t.topic)}
-              >
-                {getToString(t.topic)}
-              </TextEllipsis>}
+              {topicTextX != undefined && <EncryptedText project={p.roadmap.project} isEncrypted={p.isEncrypted} cryptoKey={p.cryptoKey} text={t.name} >
+                {text => <TextEllipsis className="animated-rect"
+                  transform={translate(topicTextX! + 10, TopicHeight / 2)}
+                  textAnchor="start"
+                  maxWidth={topicWidth - 10}
+                  dominantBaseline="middle"
+                  fill={Color.parse(topicColor).opositePole().toString()}
+                  style={{ fontWeight: "bold", fontSize: "14px" }}
+                  cursor={mouseCursor}
+                  onClick={e => handleClick(e, t.topic)}
+                >
+                  {text}
+                </TextEllipsis>}
+              </EncryptedText>}
 
               {/* milestone */}
               {t.milestones.map(milestonesInRow => {
@@ -570,20 +590,20 @@ function RoadmapChart(p: {
                           cursor={mouseCursor}
                           onClick={e => handleClick(e, m)}
                         />
-                        <TextEllipsis className="animated-rect"
-                          transform={translate(milestoneTextX + 5, MilestoneHeight / 2)}
-                          maxWidth={milestoneWidth - 5}
-                          textAnchor="start"
-                          dominantBaseline="middle"
-                          fill={Color.parse(milestoneColor).opositePole().toString()}
-                          style={{ fontSize: "14px" }}
-                          cursor={mouseCursor}
-                          onClick={e => handleClick(e, m)}
-                        >
-                          {m.name}
-                        </TextEllipsis>
+                        <EncryptedText project={p.roadmap.project} isEncrypted={p.isEncrypted} cryptoKey={p.cryptoKey} text={m.name}>
+                          {text => <TextEllipsis className="animated-rect"
+                            transform={translate(milestoneTextX + 5, MilestoneHeight / 2)}
+                            maxWidth={milestoneWidth - 5}
+                            textAnchor="start"
+                            dominantBaseline="middle"
+                            fill={Color.parse(milestoneColor).opositePole().toString()}
+                            style={{ fontSize: "14px" }}
+                            cursor={mouseCursor}
+                            onClick={e => handleClick(e, m)}
+                          >{text}</TextEllipsis>}
+                        </EncryptedText>
                         <title>
-                          {m.name}
+                          <EncryptedText project={p.roadmap.project} isEncrypted={p.isEncrypted} cryptoKey={p.cryptoKey} text={m.name} >{text => text}</EncryptedText>
                         </title>
                         {m.uncertainity && <g transform={translate(milestoneWidth, 0)}>
                           <defs>
@@ -625,7 +645,6 @@ function RoadmapChart(p: {
                         let ppStartY = protocolPointCurrentY;
                         protocolPointCurrentY += (MilestoneHeight + MilestoneMargin);
                         let ppColor = newShade(milestoneColor, 50);
-                        let desc = stripHtml(pp.description);
                         return (
                           <g key={"point" + pp.lite.id} transform={translate(buttonWidth, ppStartY)}>
                             <rect
@@ -640,20 +659,23 @@ function RoadmapChart(p: {
                               cursor={mouseCursor}
                               onClick={e => handleClick(e, pp.lite)}
                             />
-                            <TextEllipsis className="animated-rect"
-                              transform={translate(milestoneTextX + 5, MilestoneHeight / 2)}
-                              maxWidth={ppWidth - 5}
-                              textAnchor="start"
-                              dominantBaseline="middle"
-                              fill={Color.parse(ppColor).opositePole().toString()}
-                              style={{ fontSize: "12px", textDecorationLine: pp.state == 'Done' ? 'line-through' : undefined }}
-                              cursor={mouseCursor}
-                              onClick={e => handleClick(e, pp.lite)}
-                            >
-                              {desc.contains("\n") ? desc.before("\n") : desc}
-                            </TextEllipsis>
+                            <EncryptedText project={p.roadmap.project} isEncrypted={p.isEncrypted} cryptoKey={p.cryptoKey} text={pp.description}>
+                              {text => text && <TextEllipsis className="animated-rect"
+                                transform={translate(milestoneTextX + 5, MilestoneHeight / 2)}
+                                maxWidth={ppWidth - 5}
+                                textAnchor="start"
+                                dominantBaseline="middle"
+                                fill={Color.parse(ppColor).opositePole().toString()}
+                                style={{ fontSize: "12px", textDecorationLine: pp.state == 'Done' ? 'line-through' : undefined }}
+                                cursor={mouseCursor}
+                                onClick={e => handleClick(e, pp.lite)}
+                              >
+                                {stripHtml(text.contains("\n") ? text.before("\n") : text)}
+                              </TextEllipsis>}
+                            </EncryptedText>
+
                             <title>
-                              {desc}
+                              <EncryptedText project={p.roadmap.project} isEncrypted={p.isEncrypted} cryptoKey={p.cryptoKey} text={pp.description} >{text => text && stripHtml(text)}</EncryptedText>
                             </title>
                           </g>
                         );
@@ -686,20 +708,23 @@ function RoadmapChart(p: {
                 cursor={mouseCursor}
                 onClick={e => handleClick(e, event)}
               />
-              <TextEllipsis className="animated-rect"
-                transform={translate(eventStartX + 2, yRule.start('years') + 5 + eventHight / 2)}
-                maxWidth={eventWidth - 2}
-                textAnchor="start"
-                dominantBaseline="middle"
-                style={{ fontSize: "10px", fill: Color.parse(eventColor).opositePole().toString() }}
-                cursor={mouseCursor}
-                onClick={e => handleClick(e, event)}
-              >
-                {event.name}
-              </TextEllipsis>
+              <EncryptedText project={p.roadmap.project} isEncrypted={p.isEncrypted} cryptoKey={p.cryptoKey} text={event.name} >
+                {text => <TextEllipsis className="animated-rect"
+                  transform={translate(eventStartX + 2, yRule.start('years') + 5 + eventHight / 2)}
+                  maxWidth={eventWidth - 2}
+                  textAnchor="start"
+                  dominantBaseline="middle"
+                  style={{ fontSize: "10px", fill: Color.parse(eventColor).opositePole().toString() }}
+                  cursor={mouseCursor}
+                  onClick={e => handleClick(e, event)}
+                >{text}</TextEllipsis>}
+              </EncryptedText>
+              
               <line className="animated-rect" x1={eventStartX} y1={yRule.start('years') + 5} x2={eventStartX} y2={yRule.end('content')} stroke={eventColor} />
               <title>
-                {event.description}
+                <EncryptedText project={p.roadmap.project} isEncrypted={p.isEncrypted} cryptoKey={p.cryptoKey} text={event.description ?? ""} >
+                  {text => text }
+                </EncryptedText>
               </title>
             </g>
           );

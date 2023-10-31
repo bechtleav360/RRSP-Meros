@@ -1,5 +1,6 @@
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 
 namespace Meros.Project;
 
@@ -78,6 +79,8 @@ public static class ProjectLogic
                   p.ProjectManager,
                   p.State,
               });
+
+            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.EnableEncryption), PropertyAllowed.Read);
 
             QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers) ;
             QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), ProjectMessage.BillingUsers);

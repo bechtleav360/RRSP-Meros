@@ -72,7 +72,6 @@ export module MeetingProtocolOperation {
   export const SendToConfluence : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendToConfluence");
   export const SendEmail : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendEmail");
   export const Delete : Operations.DeleteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Delete");
-  export const ChangeEncryptionPassword : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "MeetingProtocolOperation.ChangeEncryptionPassword");
 }
 
 export const MilestoneEntity = new Type<MilestoneEntity>("Milestone");
@@ -132,8 +131,6 @@ export interface ProjectProtocolMixin extends Entities.MixinEntity {
   Type: "ProjectProtocolMixin";
   pushConfluence: PushConfluenceEmbedded | null;
   emailTemplate: ProjectEmailTemplateEmbedded | null;
-  encryptMeetingProtocols: boolean;
-  encryptedSecret: string | null;
 }
 
 export const ProjectProtocolTemplateEntity = new Type<ProjectProtocolTemplateEntity>("ProjectProtocolTemplate");
@@ -231,9 +228,10 @@ export module ProtocolMessage {
   export const IncorrectPassword = new MessageKey("ProtocolMessage", "IncorrectPassword");
   export const ThePasswordIsNotCorrectPleaseTryAgain = new MessageKey("ProtocolMessage", "ThePasswordIsNotCorrectPleaseTryAgain");
   export const RemovePasswordAndLockAgain = new MessageKey("ProtocolMessage", "RemovePasswordAndLockAgain");
+  export const UnlockEncryptedContent = new MessageKey("ProtocolMessage", "UnlockEncryptedContent");
   export const DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain = new MessageKey("ProtocolMessage", "DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain");
-  export const YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols = new MessageKey("ProtocolMessage", "YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols");
-  export const YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols = new MessageKey("ProtocolMessage", "YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols");
+  export const YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities = new MessageKey("ProtocolMessage", "YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities");
+  export const YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities = new MessageKey("ProtocolMessage", "YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities");
   export const ChangeEncryptionPassword = new MessageKey("ProtocolMessage", "ChangeEncryptionPassword");
   export const PleaseEnterCurrentEncryptionPassword = new MessageKey("ProtocolMessage", "PleaseEnterCurrentEncryptionPassword");
   export const CheckPassword = new MessageKey("ProtocolMessage", "CheckPassword");

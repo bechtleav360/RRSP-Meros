@@ -398,7 +398,7 @@ function CalendarTable(p: {
 
                               onClick={dayState?.exceedsConsecutiveTime ? undefined :  e => handleLockDayClick(e, day)}
                               onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
-                              style={{ width: "20px", display: "inline-block", textAlign: "center" }}
+                              style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
                             >
                               <FontAwesomeIcon icon={(dayState?.userDayState == null && day.weekday >= 6) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
                                 color={(dayState?.userDayState == null && day.weekday >= 6) || dayState?.userDayState?.locked ? "black" : "orange"} />

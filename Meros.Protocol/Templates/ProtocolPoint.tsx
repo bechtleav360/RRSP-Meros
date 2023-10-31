@@ -19,7 +19,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.meetingProtocol ? true : undefined, formGroupStyle: "Basic" });
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
 
-  var projectIsEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.encryptMeetingProtocols), [ctx.value.project]);
+  var projectIsEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity.enableEncryption), [ctx.value.project]);
 
   const forceUpdate = useForceUpdate();
 

@@ -100,27 +100,8 @@ public class ProtocolController : ControllerBase
     [HttpPost("api/promt/validateProjectSecret")]
     public bool ValidateProjectSecret([FromBody, Required] ProjectSecret projectSecret)
     {
-        var secret = projectSecret.project.InDB(p => p.Mixin<ProjectProtocolMixin>().EncryptedSecret);
+        var secret = projectSecret.project.InDB(p => p.EncryptedSecret);
         return secret != null && secret.Equals(projectSecret.secretKey);
-    }
-
-    [HttpPost("api/promt/changeProjectCryptoPass")]
-    public ActionResult<EntityPackTS>? ChangeProjectCryptoPass([FromBody, Required] ChangeCryptoPass changeCryptoPass)
-    {
-        using (var tr = new Transaction())
-        using (OperationLogic.AllowSave<MeetingProtocolEntity>())
-        using (OperationLogic.AllowSave<ProtocolPointEntity>())
-        {
-            var result = changeCryptoPass.project.ExecuteLite(MeetingProtocolOperation.ChangeEncryptionPassword, new ProjectSecretKeyModel
-            {
-                OldKey = changeCryptoPass.oldSecretKey,
-                NewKey = changeCryptoPass.newSecretKey
-            });
-            changeCryptoPass.meetingProtocols.SaveList();
-            changeCryptoPass.protocolPoints.SaveList();
-            tr.Commit();
-            return SignumServer.GetEntityPack(result);
-        }
     }
 
     [HttpPost("api/promt/importProtocolFromExcel")]
@@ -172,15 +153,6 @@ public class ProjectSecret
 {
     public Lite<ProjectEntity> project;
     public string secretKey;
-}
-
-public class ChangeCryptoPass
-{
-    public Lite<ProjectEntity> project;
-    public string oldSecretKey;
-    public string newSecretKey;
-    public MeetingProtocolEntity[] meetingProtocols;
-    public ProtocolPointEntity[] protocolPoints;
 }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 

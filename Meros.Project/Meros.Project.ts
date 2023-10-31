@@ -150,6 +150,8 @@ export interface ProjectEntity extends Entities.Entity {
   plannedStartDate: string /*DateOnly*/ | null;
   plannedEndDate: string /*DateOnly*/ | null;
   averageDailyRate: number;
+  enableEncryption: boolean;
+  encryptedSecret: string | null;
 }
 
 export const ProjectMemberEntity = new Type<ProjectMemberEntity>("ProjectMember");
@@ -214,6 +216,7 @@ export module ProjectMessage {
   export const AccessControl = new MessageKey("ProjectMessage", "AccessControl");
   export const OnlyForMe = new MessageKey("ProjectMessage", "OnlyForMe");
   export const ReportTemplate = new MessageKey("ProjectMessage", "ReportTemplate");
+  export const ProjectEncrypted = new MessageKey("ProjectMessage", "ProjectEncrypted");
 }
 
 export module ProjectOperation {

@@ -1,12 +1,10 @@
 import * as React from 'react'
-import { TypeContext, EntityStrip, AutoLine, CheckboxLine, ChangeEvent } from '@framework/Lines'
+import { TypeContext, CheckboxLine, ChangeEvent } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import { ProjectEntity, ProjectMessage, ProtocolAccess } from '../../Meros.Project/Meros.Project';
+import { ProjectEntity, ProtocolAccess } from '../../Meros.Project/Meros.Project';
 import { getMixin, toLite } from '@framework/Signum.Entities';
-import { MeetingProtocolEntity, MeetingProtocolOperation, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
+import { MeetingProtocolEntity, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
 import { getEncryptedSecret } from '../Cryptography';
-import { OperationButton } from '@framework/Operations/EntityOperations';
-import { EntityOperationContext } from '@framework/Operations';
 
 
 export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess }) {
@@ -23,39 +21,4 @@ export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, pr
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
   </>);
-}
-
-export function ProjectProtocolOption(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess, hasProtocol: boolean}) {
-  var ctx = p.ctx;
-  var protocolMixin = getMixin(ctx.value, ProjectProtocolMixin);
-
-  return (<fieldset>
-    <legend>
-      <CheckboxLine
-        ctx={ctx.subCtx(ProjectProtocolMixin).subCtx(p => p.encryptMeetingProtocols)}
-        inlineCheckbox="block"
-        readOnly={p.hasProtocol ? true : undefined}
-        onChange={(e: ChangeEvent) => {
-          if (e.newValue) {
-            getEncryptedSecret(toLite(ctx.value)).then(secret => {
-              if (secret != undefined) {
-                protocolMixin.encryptedSecret = secret;
-                ctx.value.modified = true;
-              }
-            });
-          }
-          else {
-            protocolMixin.encryptedSecret = null;
-            ctx.value.modified = true;
-          }
-        }}
-      />
-    </legend>
-    <SearchValueLine ctx={ctx}
-      deps={[ctx.frame?.refreshCount]}
-      findOptions={{ queryName: MeetingProtocolEntity, filterOptions: [{ token: MeetingProtocolEntity.token(a => a.project), value: ctx.value }] }}
-      onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
-    />
-    {protocolMixin.encryptMeetingProtocols && <OperationButton size="sm" eoc={EntityOperationContext.fromTypeContext(ctx, MeetingProtocolOperation.ChangeEncryptionPassword)} />}
-  </fieldset>);
 }
