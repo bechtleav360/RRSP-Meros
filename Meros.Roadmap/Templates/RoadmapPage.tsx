@@ -27,7 +27,7 @@ import { FullscreenComponent } from '@framework/Components/FullscreenComponent'
 import { EntityLink } from '@framework/Search'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { EncryptedMilestone } from '../../Meros.Protocol/ProtocolClient'
-import { LockedContent, LockedIcon, useCryptoKey } from '../../Meros.Protocol/Cryptography'
+import { LockedContent, LockedIcon, useCryptoKey } from '../../Meros.Project/Cryptography'
 
 
 interface PlanDay {

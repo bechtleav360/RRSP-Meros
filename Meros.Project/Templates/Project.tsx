@@ -60,7 +60,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
         </div>
       </div>
 
-      <Tabs id="appTabs">
+      <Tabs id="appTabs" mountOnEnter>
         <Tab eventKey="basic" title="Basic">
           <label>{ProjectEntity.nicePropertyName(t => t.description)}</label>
           <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.description)} /> <br />

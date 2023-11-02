@@ -217,6 +217,22 @@ export module ProjectMessage {
   export const OnlyForMe = new MessageKey("ProjectMessage", "OnlyForMe");
   export const ReportTemplate = new MessageKey("ProjectMessage", "ReportTemplate");
   export const ProjectEncrypted = new MessageKey("ProjectMessage", "ProjectEncrypted");
+  export const DataEncryptionPassword = new MessageKey("ProjectMessage", "DataEncryptionPassword");
+  export const PleaseEnterYourDataEncryptionPassword = new MessageKey("ProjectMessage", "PleaseEnterYourDataEncryptionPassword");
+  export const IncorrectPassword = new MessageKey("ProjectMessage", "IncorrectPassword");
+  export const ThePasswordIsNotCorrectPleaseTryAgain = new MessageKey("ProjectMessage", "ThePasswordIsNotCorrectPleaseTryAgain");
+  export const RemovePasswordAndLockAgain = new MessageKey("ProjectMessage", "RemovePasswordAndLockAgain");
+  export const UnlockEncryptedContent = new MessageKey("ProjectMessage", "UnlockEncryptedContent");
+  export const DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain = new MessageKey("ProjectMessage", "DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain");
+  export const YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities = new MessageKey("ProjectMessage", "YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities");
+  export const YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities = new MessageKey("ProjectMessage", "YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities");
+  export const ChangeEncryptionPassword = new MessageKey("ProjectMessage", "ChangeEncryptionPassword");
+  export const PleaseEnterCurrentEncryptionPassword = new MessageKey("ProjectMessage", "PleaseEnterCurrentEncryptionPassword");
+  export const CheckPassword = new MessageKey("ProjectMessage", "CheckPassword");
+  export const PasswordSuccessfullyChanged = new MessageKey("ProjectMessage", "PasswordSuccessfullyChanged");
+  export const AnErrorInChangePasswordProcessOccuredPleaseTryAgain = new MessageKey("ProjectMessage", "AnErrorInChangePasswordProcessOccuredPleaseTryAgain");
+  export const ProjectHasNotEncryptionPassword = new MessageKey("ProjectMessage", "ProjectHasNotEncryptionPassword");
+  export const ThisPasswordIsNoLongerValid = new MessageKey("ProjectMessage", "ThisPasswordIsNoLongerValid");
 }
 
 export module ProjectOperation {

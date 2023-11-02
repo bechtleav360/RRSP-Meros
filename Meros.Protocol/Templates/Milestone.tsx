@@ -3,9 +3,9 @@ import { EntityCombo, EntityLine, TypeContext, AutoLine, TextBoxLine, TextAreaLi
 import { SearchControl } from '@framework/Search';
 import * as Finder from '@framework/Finder';
 import { MilestoneEntity, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
-import { DecryptCtx, LockedLine, UnlockedButton } from '../Cryptography';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 
 export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

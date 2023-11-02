@@ -3,7 +3,7 @@ import { EntityLine, EntityStrip, TypeContext, AutoLine, TextBoxLine } from '@fr
 import { useInDBMany } from '@framework/Finder';
 import { MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../Meros.Roadmap';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
-import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Protocol/Cryptography';
+import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 
 export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }) {

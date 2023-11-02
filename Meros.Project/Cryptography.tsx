@@ -1,14 +1,14 @@
 import * as React from 'react'
-import { Lite } from '@framework/Signum.Entities';
+import { JavascriptMessage, Lite } from '@framework/Signum.Entities';
 import AutoLineModal from '@framework/AutoLineModal';
-import { API } from './ProtocolClient';
+import * as Finder from '@framework/Finder';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { useAPI, useAPIWithReload, useDocumentEvent, useForceUpdate } from '@framework/Hooks';
 import { IBinding } from '@framework/Reflection';
 import { FormGroup, PasswordLine, StyleContext, TypeContext } from '@framework/Lines';
-import { ProjectEntity } from '../Meros.Project/Meros.Project';
-import { ProtocolMessage } from './Meros.Protocol';
+import { ProjectEntity, ProjectMessage } from './Meros.Project';
+import { API } from './ProjectClient';
 
  export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {
   var encoded = await crypto.subtle.digest({ name: "SHA-256" }, encode(pass));
@@ -28,17 +28,18 @@ export async function encryptData(key: CryptoKey, data: string, vector?: Uint8Ar
   return packedResult;
 }
 
-export function decryptData(key: CryptoKey, encryptedData: string): Promise<string> {
-  var json = JSON.parse(encryptedData);
-  var cipher = unpack(json.cipher);
-  var iv = unpack(json.iv);
-  return crypto.subtle.decrypt({ name: "AES-CBC", iv: iv }, key, cipher)
-    .then(data => {
-      return decode(new Uint8Array(data));
-    }, error => {
-      debugger;
-      throw error;
-    });
+export async function decryptData(key: CryptoKey, encryptedData: string): Promise<string> {
+  try {
+    var json = JSON.parse(encryptedData);
+    var cipher = unpack(json.cipher);
+    var iv = unpack(json.iv);
+    var decrypted = await crypto.subtle.decrypt({ name: "AES-CBC", iv: iv }, key, cipher);
+    var data = decode(new Uint8Array(decrypted));
+    return data;
+
+  } catch (e) {
+    throw ProjectMessage.ThisPasswordIsNoLongerValid.niceToString(); 
+  }
 }
 
 export const encode = (data: string): Uint8Array => {
@@ -89,7 +90,7 @@ export function isKeyEmpty(key?: CryptoKey) : boolean {
 }
 
 
-export const cryptoKeyCache = new Map<number, Promise<CryptoKey | null>>();
+const cryptoKeyCache = new Map<number, Promise<CryptoKey | null>>();
 
 export function getCryptoKey(project: Lite<ProjectEntity>): Promise<CryptoKey | null> {
 
@@ -123,8 +124,8 @@ export async function setPassword(project: Lite<ProjectEntity>) {
     type: { name: "string" },
     customComponent: props => <PasswordLine {...props} />,
     modalSize: "md",
-    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProtocolMessage.DataEncryptionPassword.niceToString()} </>,
-    label: ProtocolMessage.DataEncryptionPassword.niceToString(),
+    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProjectMessage.DataEncryptionPassword.niceToString()} </>,
+    label: ProjectMessage.DataEncryptionPassword.niceToString(),
   });
 
   if (password == undefined)
@@ -135,25 +136,29 @@ export async function setPassword(project: Lite<ProjectEntity>) {
   var res = await API.validateProjectSecret({ project: project, secretKey: secret });
   if (!res) {
     await MessageModal.show({
-      message: ProtocolMessage.ThePasswordIsNotCorrectPleaseTryAgain.niceToString(),
+      message: ProjectMessage.ThePasswordIsNotCorrectPleaseTryAgain.niceToString(),
       style: 'error',
-      title: ProtocolMessage.IncorrectPassword.niceToString(),
+      title: ProjectMessage.IncorrectPassword.niceToString(),
       buttons: 'ok'
     });
 
     return;
   }
 
-  window.localStorage.setItem(`passKey${project.id}`, pack(encode(password)));
-  cryptoKeyCache.delete(project.id as number);
-  document.dispatchEvent(new CustomEvent("projectPassword", { detail: project.id }));
+  setProjectPasswork(project, password);
+}
+
+export function setProjectPasswork(project: Lite<ProjectEntity>, password: any) {
+    window.localStorage.setItem(`passKey${project.id}`, pack(encode(password)));
+    cryptoKeyCache.delete(project.id as number);
+    document.dispatchEvent(new CustomEvent("projectPassword", { detail: project.id }));
 }
 
 async function clearPassword(project: Lite<ProjectEntity>) {
   var result = await MessageModal.show({
-    message: ProtocolMessage.DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain.niceToString(),
+    message: ProjectMessage.DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain.niceToString(),
     style: 'warning',
-    title: ProtocolMessage.RemovePasswordAndLockAgain.niceToString(),
+    title: ProjectMessage.RemovePasswordAndLockAgain.niceToString(),
     buttons: 'yes_no'
   });
   if (result == 'yes') {
@@ -163,14 +168,16 @@ async function clearPassword(project: Lite<ProjectEntity>) {
   }
 }
 
+
+
 export async function getEncryptedSecret(project: Lite<ProjectEntity>) : Promise<string | undefined> {
 
   var password = await AutoLineModal.show({
     type: { name: "string" },
     customComponent: props => <PasswordLine {...props} />,
     modalSize: "md",
-    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProtocolMessage.DataEncryptionPassword.niceToString()} </>,
-    label: ProtocolMessage.DataEncryptionPassword.niceToString(),
+    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProjectMessage.DataEncryptionPassword.niceToString()} </>,
+    label: ProjectMessage.DataEncryptionPassword.niceToString(),
   });
 
   if (password == undefined)
@@ -187,18 +194,18 @@ export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boole
     return (<button
       className="btn btn-xs btn-outline-secondary mx-2"
       onClick={() => { clearPassword(p.project); }}>
-      <FontAwesomeIcon icon="lock-open" title={ProtocolMessage.RemovePasswordAndLockAgain.niceToString()} />
+      <FontAwesomeIcon icon="lock-open" title={ProjectMessage.RemovePasswordAndLockAgain.niceToString()} />
     </button>);
 
   return <button
     className="btn btn-sm btn-secondary"
     onClick={() => { setPassword(p.project); }}>
-    <FontAwesomeIcon icon="lock" title={ProtocolMessage.UnlockEncryptedContent.niceToString()} />
+    <FontAwesomeIcon icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />
   </button>;
 }
 
 export function LockedIcon() {
-  return <FontAwesomeIcon icon="lock" title={ProtocolMessage.UnlockEncryptedContent.niceToString()} />;
+  return <FontAwesomeIcon icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />;
 }
 
 export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>}) {
@@ -206,7 +213,7 @@ export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>})
     {() => <button
       className="btn btn-sm btn-secondary me-1"
       onClick={() => { setPassword(p.project); }}>
-      <FontAwesomeIcon icon="lock" title={ProtocolMessage.UnlockEncryptedContent.niceToString()} />
+      <FontAwesomeIcon icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />
     </button>}
   </FormGroup>);
 }
@@ -215,7 +222,7 @@ export function UnlockedButton(p: { project: Lite<ProjectEntity> }) {
   return (<button
     className="sf-line-button input-group-text"
     onClick={() => { clearPassword(p.project); }}>
-    <FontAwesomeIcon icon="lock-open" title={ProtocolMessage.RemovePasswordAndLockAgain.niceToString()} />
+    <FontAwesomeIcon icon="lock-open" title={ProjectMessage.RemovePasswordAndLockAgain.niceToString()} />
   </button>);
 }
 
@@ -242,7 +249,6 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
       p.ctx.binding.setValue(newVal);
     else {
       var encrypted = await encryptData(cryptoKey!, newVal);
-      p.ctx.frame?.execute
       p.ctx.binding.setValue(encrypted as T);
       forceUpdate();
     }
@@ -278,5 +284,34 @@ export class EncryptBinding<T extends string | undefined | null> implements IBin
   setError(value: string | undefined): void {
     return this.binding.setError(value);
   }
+}
+
+export function EncryptedProjectStringFormatter(p: {
+  data: any,
+  ctx?: Finder.CellFormatterContext,
+  multiLine?: boolean,
+  projectToken?: string
+}) {
+
+  var isEncrypted = p.ctx?.row.columns[p.ctx.columns.indexOf((p.projectToken ? p.projectToken : "Project") + ".EnableEncryption")] as boolean;
+
+  var project = p.ctx?.row.columns[p.ctx.columns.indexOf(p.projectToken ?? "Project")] as Lite<ProjectEntity>;
+  var cryptoKey = useCryptoKey(project);
+  var decryptedData = useAPI(() => p.data == null || p.ctx == null || cryptoKey == null || !isEncrypted ? Promise.resolve(null) : 
+    decryptData(cryptoKey, p.data), [p.data, cryptoKey]);
+
+  if (cryptoKey === undefined || decryptedData === undefined)
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
+
+  if (!isEncrypted)
+    return (<span >{p.data}</span>);
+
+  if (cryptoKey === null)
+    return <LockedContent project={project} unlocked={false} />;
+
+  return (<div style={{ display: 'flex', alignItems: "baseline" }} >
+    <LockedContent project={project} unlocked={true} />
+    {p.multiLine ? <p>{decryptedData}</p> : <span>{decryptedData}</span>}
+  </div>);
 }
 

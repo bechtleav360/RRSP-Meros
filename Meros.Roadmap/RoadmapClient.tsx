@@ -8,11 +8,10 @@ import { EntityCombo } from '@framework/Lines';
 import { ImportComponent } from '@framework/ImportComponent'
 import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapMessage, RoadmapTopicEntity } from './Meros.Roadmap'
 import { MilestoneEntity, ProjectProtocolMixin } from '../Meros.Protocol/Meros.Protocol'
-import { EncryptedProjectStringFormatter } from '../Meros.Protocol/ProtocolClient'
 import { JavascriptMessage, Lite, getToString, toLite } from '@framework/Signum.Entities'
 import { TextHighlighter } from '@framework/Components/Typeahead'
 import { useAPI } from '@framework/Hooks'
-import { LockedIcon, decryptData, getCryptoKey, useCryptoKey } from '../Meros.Protocol/Cryptography'
+import { EncryptedProjectStringFormatter, LockedIcon, decryptData, getCryptoKey, useCryptoKey } from '../Meros.Project/Cryptography'
 import { DateTime } from 'luxon'
 import { ProjectEntity } from '../Meros.Project/Meros.Project'
 export function start(options: { routes: RouteObject[] }) {

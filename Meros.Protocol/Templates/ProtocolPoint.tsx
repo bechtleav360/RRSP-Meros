@@ -8,7 +8,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolTypeEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
 import { HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
-import { DecryptCtx, LockedContent } from '../Cryptography';
+import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { toAbsoluteUrl } from '@framework/AppContext';

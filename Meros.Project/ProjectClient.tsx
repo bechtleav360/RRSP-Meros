@@ -202,10 +202,14 @@ export module API {
     return ajaxPost({ url: `/api/notificationConfig` }, target);
   }
 
-
   export function changeNotificationConfig(target: Lite<ProjectEntity>): Promise<void> {
     return ajaxPost({ url: `/api/changeNotificationConfig` }, target);
   }
+
+  export function validateProjectSecret(projectSecret: ProjectSecret): Promise<boolean> {
+    return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
+  }
+
 }
 
 export interface NotificationResult {
@@ -226,3 +230,7 @@ export interface OutlookEvent {
   attendees: { emailAddress: string, name: string }[];
 }
 
+interface ProjectSecret {
+  project: Lite<ProjectEntity>;
+  secretKey: string;
+}

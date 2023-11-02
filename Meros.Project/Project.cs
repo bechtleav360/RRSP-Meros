@@ -304,7 +304,24 @@ public enum ProjectMessage
     AccessControl,
     OnlyForMe,
     ReportTemplate,
+    
     ProjectEncrypted,
+    DataEncryptionPassword,
+    PleaseEnterYourDataEncryptionPassword,
+    IncorrectPassword,
+    ThePasswordIsNotCorrectPleaseTryAgain,
+    RemovePasswordAndLockAgain,
+    UnlockEncryptedContent,
+    DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain,
+    YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities,
+    YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities,
+    ChangeEncryptionPassword,
+    PleaseEnterCurrentEncryptionPassword,
+    CheckPassword,
+    PasswordSuccessfullyChanged,
+    AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
+    ProjectHasNotEncryptionPassword,
+    ThisPasswordIsNoLongerValid,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

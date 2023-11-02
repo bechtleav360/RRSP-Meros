@@ -4,7 +4,7 @@ import * as AppContext from "@framework/AppContext"
 import * as Finder from "@framework/Finder"
 import { SearchControl } from '@framework/Search';
 import { EventEntity, RoadmapEntity, RoadmapMessage, RoadmapTopicEntity } from '../Meros.Roadmap';
-import { DecryptCtx, LockedContent, LockedLine, UnlockedButton } from '../../Meros.Protocol/Cryptography';
+import { DecryptCtx, LockedContent, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ProjectProtocolMixin } from '../../Meros.Protocol/Meros.Protocol';
 import { JavascriptMessage } from '@framework/Signum.Entities';

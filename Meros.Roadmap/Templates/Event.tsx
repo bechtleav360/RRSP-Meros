@@ -4,7 +4,7 @@ import { EventEntity } from '../Meros.Roadmap';
 import * as Finder from "@framework/Finder"
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ProjectProtocolMixin } from '../../Meros.Protocol/Meros.Protocol';
-import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Protocol/Cryptography';
+import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 import { JavascriptMessage, toLite, toLiteFat } from '@framework/Signum.Entities';
 
 export default function Event(p: { ctx: TypeContext<EventEntity> }) {
