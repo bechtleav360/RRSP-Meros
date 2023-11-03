@@ -28,7 +28,7 @@ export async function encryptData(key: CryptoKey, data: string, vector?: Uint8Ar
   return packedResult;
 }
 
-export async function decryptData(key: CryptoKey, encryptedData: string): Promise<string> {
+export async function decryptData(key: CryptoKey, encryptedData: string, project: Lite<ProjectEntity>): Promise<string> {
   try {
     var json = JSON.parse(encryptedData);
     var cipher = unpack(json.cipher);
@@ -38,6 +38,9 @@ export async function decryptData(key: CryptoKey, encryptedData: string): Promis
     return data;
 
   } catch (e) {
+    cryptoKeyCache.delete(project.id as number);
+    window.localStorage.removeItem(`passKey${project.id}`);
+    document.dispatchEvent(new CustomEvent("projectPassword", { detail: project.id }));
     throw ProjectMessage.ThisPasswordIsNoLongerValid.niceToString(); 
   }
 }
@@ -175,8 +178,6 @@ async function clearPassword(project: Lite<ProjectEntity>) {
   }
 }
 
-
-
 export async function getEncryptedSecret(project: Lite<ProjectEntity>) : Promise<string | undefined> {
 
   var password = await AutoLineModal.show({
@@ -252,7 +253,7 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
       setDecrypted(null);
     }
     else {
-      decryptData(cryptoKey, p.ctx.value).then(v => setDecrypted(v));
+      decryptData(cryptoKey, p.ctx.value, p.project).then(v => setDecrypted(v));
     }
   }, [p.ctx.value, cryptoKey]);
 
@@ -317,7 +318,7 @@ export function EncryptedProjectStringFormatter(p: {
   var project = p.ctx?.row.columns[p.ctx.columns.indexOf(p.projectToken ?? "Project")] as Lite<ProjectEntity>;
   var cryptoKey = useCryptoKey(project, isEncrypted);
   var decryptedData = useAPI(() => p.data == null || p.ctx == null || cryptoKey == null || !isEncrypted || cryptoKey == "Locked" ? Promise.resolve(null) : 
-    decryptData(cryptoKey, p.data), [p.data, cryptoKey]);
+    decryptData(cryptoKey, p.data, project), [p.data, cryptoKey]);
 
   if (cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;

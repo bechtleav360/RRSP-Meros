@@ -513,7 +513,7 @@ export function ShowFormattedDescription(p: {
 
   var project = p.project === undefined ? p.ctx?.row.columns[p.ctx.columns.indexOf("Project")] as Lite<ProjectEntity> : p.project;
   var cryptoKey = useCryptoKey(project, isEncrypted);
-  var decryptedData = useAPI(() => p.data == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, p.data), [p.data, cryptoKey]);
+  var decryptedData = useAPI(() => p.data == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, p.data, project), [p.data, cryptoKey]);
 
   if (cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
@@ -542,7 +542,7 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
 
   var cryptoKey = milestone ? useCryptoKey(milestone.project, milestone.isEncrypted) : undefined;
 
-  var decryptedData = useAPI(() => milestone == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, milestone.name), [milestone, cryptoKey]);
+  var decryptedData = useAPI(() => milestone == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, milestone.name, milestone.project), [milestone, cryptoKey]);
 
   if (milestone === undefined || cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
