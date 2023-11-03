@@ -12,7 +12,6 @@ import { JavascriptMessage } from '@framework/Signum.Entities';
 
 export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
-  var isEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity.enableEncryption), [ctx.value.project]);
 
   return (
     <div>
@@ -25,13 +24,14 @@ export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.project)} readOnly />
           <DecryptCtx
+            onlySetOnBlur
             ctx={ctx.subCtx(r => r.name)}
-            encryptedProject={isEncrypted ? ctx.value.project : null}
+            project={ctx.value.project}
             children={opt => {
               if (opt.isLoading)
                 return <>{JavascriptMessage.loading.niceToString()}</>;
-              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} 
-                  extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} /> }
+              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
+                extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
                 />: <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
             }} />          
         </div>

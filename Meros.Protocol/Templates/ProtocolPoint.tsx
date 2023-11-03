@@ -19,8 +19,6 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.meetingProtocol ? true : undefined, formGroupStyle: "Basic" });
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
 
-  var projectIsEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity.enableEncryption), [ctx.value.project]);
-
   const forceUpdate = useForceUpdate();
 
   return (
@@ -72,7 +70,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         <label className="label-sm">{ProtocolPointEntity.nicePropertyName(pp => pp.description)}</label> <HTMLEditorHelp hideNewItem={true} />
         <DecryptCtx
           ctx={ctx.subCtx(t => t.description)}
-          encryptedProject={projectIsEncrypted ? ctx.value.project : null}
+          project={ctx.value.project}
           children={opt => {
             if (opt.isLoading)
               return <>{JavascriptMessage.loading.niceToString()}</>;
@@ -106,7 +104,6 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         onRender={v =>  < ShowFormattedDescription
           data={v}
           project={ctx.value.project}
-          isEncrypted={Boolean(projectIsEncrypted)}
           htmlAttributes={{ style: { width: "100%", padding: "0 10px", border: "1px solid #ddd", backgroundColor: ctx.readOnly ? "#e9ecef" : "" } }}
         />}
       />}

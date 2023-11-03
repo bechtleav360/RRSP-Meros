@@ -9,7 +9,6 @@ import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryp
 
 export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
-  var isEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity.enableEncryption), [ctx.value.project]);
 
   return (
     <div>
@@ -18,11 +17,11 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
           <EntityLine ctx={ctx.subCtx(m => m.project)} readOnly />
           <DecryptCtx
             ctx={ctx.subCtx(m => m.name)}
-            encryptedProject={isEncrypted ? ctx.value.project : null}
+            project={ctx.value.project}
             children={opt => {
               if (opt.isLoading)
                 return <>{JavascriptMessage.loading.niceToString()}</>;
-              return (opt.ctx ? <TextBoxLine ctx={opt.ctx}
+              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
                 extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
               /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
             }} /> 
@@ -48,11 +47,11 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
       </div>
       <DecryptCtx
         ctx={ctx.subCtx(m => m.description)}
-        encryptedProject={isEncrypted ? ctx.value.project : null}
+        project={ctx.value.project}
         children={opt => {
           if (opt.isLoading)
             return <>{JavascriptMessage.loading.niceToString()}</>;
-          return (opt.ctx ? <TextAreaLine ctx={opt.ctx} labelColumns={2}
+          return (opt.ctx ? <TextAreaLine ctx={opt.ctx} labelColumns={2} valueHtmlAttributes={{ onBlur: opt.onBlur }}
             extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
           /> : <LockedLine ctx={ctx.subCtx(m => m.description, { labelColumns: 2 })} project={ctx.value.project} />);
         }} /> 

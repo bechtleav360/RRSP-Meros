@@ -7,7 +7,7 @@ import * as Constructor from '@framework/Constructor'
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
-import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite } from '@framework/Signum.Entities'
+import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite, is } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
@@ -497,7 +497,6 @@ export function ShowFormattedDescription(p: {
   data: any,
   ctx?: Finder.CellFormatterContext,
   project?: Lite<ProjectEntity>,
-  isEncrypted?: boolean,
   htmlAttributes?: React.HTMLAttributes<HTMLDivElement>,
   width?: number,
 }) {
@@ -505,25 +504,25 @@ export function ShowFormattedDescription(p: {
   if (!p.data)
     return null;
 
-  if (!p.ctx && !p.project && !p.isEncrypted)
+  if (!p.ctx && !p.project)
     return null;
 
   var minW = p.width ?? 800;
   var token = MeetingProtocolEntity.token(a => a.project.entity?.enableEncryption).token;
-  var isEncrypted = p.isEncrypted === undefined ? p.ctx?.row.columns[p.ctx.columns.indexOf(token)] as boolean : p.isEncrypted;
-
-  if (!isEncrypted)
-    return (<div style={{ minWidth: minW }}><HtmlViewer text={p.data} htmlAttributes={p.htmlAttributes} /></div>);
+  var isEncrypted = p.ctx ? p.ctx.row.columns[p.ctx.columns.indexOf(token)] as boolean : undefined;
 
   var project = p.project === undefined ? p.ctx?.row.columns[p.ctx.columns.indexOf("Project")] as Lite<ProjectEntity> : p.project;
-  var cryptoKey = useCryptoKey(project);
-  var decryptedData = useAPI(() => p.data == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, p.data), [p.data, cryptoKey]);
-
-  if (cryptoKey === null)
-    return <LockedContent project={project} unlocked={false} />;
+  var cryptoKey = useCryptoKey(project, isEncrypted);
+  var decryptedData = useAPI(() => p.data == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, p.data), [p.data, cryptoKey]);
 
   if (cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
+
+  if (cryptoKey === null)
+    return (<div style={{ minWidth: minW }}><HtmlViewer text={p.data} htmlAttributes={p.htmlAttributes} /></div>);
+
+  if (cryptoKey == "Locked")
+    return <LockedContent project={project} unlocked={false} />;
 
   return (<div style={{ display: 'flex', alignItems: "baseline", minWidth: minW }} >
     <LockedContent project={project} unlocked={true} />
@@ -540,8 +539,10 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
     isEncrypted: MilestoneEntity.token(e => e.project.entity?.enableEncryption),
     project: MilestoneEntity.token(e => e.project),
   }, [p.lite]);
-  var cryptoKey = useCryptoKey(milestone?.project);
-  var decryptedData = useAPI(() => milestone == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, milestone.name), [milestone, cryptoKey]);
+
+  var cryptoKey = milestone ? useCryptoKey(milestone.project, milestone.isEncrypted) : undefined;
+
+  var decryptedData = useAPI(() => milestone == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, milestone.name), [milestone, cryptoKey]);
 
   if (milestone === undefined || cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
@@ -550,10 +551,10 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
     return null;
 
   var date = DateTime.fromISO(milestone.date).toLocaleString();
-  if (!milestone.isEncrypted)
+  if (cryptoKey === null)
     return (<span >{milestone.name} {date}</span>);
 
-  if (cryptoKey === null)
+  if (cryptoKey == "Locked")
     return <LockedIcon />;
 
   return (<span >{decryptedData} {date}</span>);

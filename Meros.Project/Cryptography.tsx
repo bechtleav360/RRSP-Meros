@@ -89,26 +89,33 @@ export function isKeyEmpty(key?: CryptoKey) : boolean {
   return Boolean(key && Object.keys(key).length === 0 && Object.getPrototypeOf(key) === Object.prototype);
 }
 
+const cryptoKeyCache = new Map<number, Promise<CryptoKey | null | "Locked">>();
 
-const cryptoKeyCache = new Map<number, Promise<CryptoKey | null>>();
-
-export function getCryptoKey(project: Lite<ProjectEntity>): Promise<CryptoKey | null> {
+export function getCryptoKey(project: Lite<ProjectEntity>, initialIsEncrypted?: boolean): Promise<CryptoKey | null | "Locked"> {
 
   if (cryptoKeyCache.has(project.id! as number))
     return cryptoKeyCache.get(project.id! as number)!;
 
-  var password = window.localStorage.getItem(`passKey${project.id}`);
+  var isEncryptedPromise = initialIsEncrypted === undefined ? Finder.inDB(project, ProjectEntity.token(p => p.entity.enableEncryption)) : Promise.resolve(initialIsEncrypted);
 
-  var promise = password == null ? Promise.resolve(null) : getWebCryptoKey(decode(new Uint8Array(unpack(password))));
+  var a = isEncryptedPromise.then<CryptoKey | null | "Locked">(isEncrypted => {
+    var password = window.localStorage.getItem(`passKey${project.id}`);
 
-  cryptoKeyCache.set(project.id! as number, promise);
+    var promise =
+      !isEncrypted ? Promise.resolve(null) :
+      password == null ? Promise.resolve("Locked") as Promise<"Locked"> :
+        getWebCryptoKey(decode(new Uint8Array(unpack(password))));
 
-  return promise;
+    return promise;
+  });
+
+  cryptoKeyCache.set(project.id! as number, a);
+  return a;
 }
 
-export function useCryptoKey(project: Lite<ProjectEntity> | undefined | null): CryptoKey | null | undefined {
+export function useCryptoKey(project: Lite<ProjectEntity>, initialIsEncrypted?: boolean): CryptoKey | null | undefined | "Locked" {
 
-  var [cryptoKey, reloadCriptoKey] = useAPIWithReload(() => project == undefined ? Promise.resolve(null): getCryptoKey(project), [project]);
+  var [cryptoKey, reloadCriptoKey] = useAPIWithReload(() => getCryptoKey(project, initialIsEncrypted), [project]);
 
   useDocumentEvent("projectPassword", e => {
     if (project != null && (e as CustomEvent).detail == project.id)
@@ -228,34 +235,46 @@ export function UnlockedButton(p: { project: Lite<ProjectEntity> }) {
 
 export function DecryptCtx<T extends string | undefined | null>(p: {
   ctx: TypeContext<T>,
-  encryptedProject: Lite<ProjectEntity> | null,
-  children: (opts: { isLoading: boolean, ctx?: TypeContext<T>, isEncryped: boolean }) => React.ReactElement
+  project: Lite<ProjectEntity>,
+  children: (opts: { isLoading: boolean, ctx?: TypeContext<T>, isEncryped: boolean, onBlur?: () => void }) => React.ReactElement,
+  onlySetOnBlur?: boolean
 }) {
 
-  const forceUpdate = useForceUpdate();
-  var cryptoKey = useCryptoKey(p.encryptedProject);
-  var val = useAPI(() => p.ctx.value == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, p.ctx.value), [p.ctx.value, cryptoKey], {avoidReset : true});
-  if (p.encryptedProject == null)
-    return p.children({ isLoading: false, ctx: p.ctx, isEncryped: false });
+  const [decrypted, setDecrypted] = React.useState<string | null | undefined>(undefined);
+
+  var cryptoKey = useCryptoKey(p.project);
+
+  React.useEffect(() => {
+    if (cryptoKey == null || p.ctx.value == null) {
+      setDecrypted(p.ctx.value);
+    }
+    else if (cryptoKey == 'Locked') {
+      setDecrypted(null);
+    }
+    else {
+      decryptData(cryptoKey, p.ctx.value).then(v => setDecrypted(v));
+    }
+  }, [p.ctx.value, cryptoKey]);
 
   if (cryptoKey === null)
+    return p.children({ isLoading: false, ctx: p.ctx, isEncryped: false});
+
+  if (cryptoKey === "Locked")
     return p.children({ isLoading: false, ctx: undefined, isEncryped: true });
 
-  if (cryptoKey === undefined || val === undefined)
+  if (cryptoKey === undefined || decrypted === undefined)
     return p.children({ isLoading: true, ctx: undefined, isEncryped: true });
 
-  var ctx2 = new TypeContext<T>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<T>(p.ctx.binding, val as T, async newVal => {
-    if (newVal == null)
-      p.ctx.binding.setValue(newVal);
-    else {
-      var encrypted = await encryptData(cryptoKey!, newVal);
+  async function handleOnBlur() {
+    if (decrypted && cryptoKey && cryptoKey != "Locked") {
+      var encrypted = await encryptData(cryptoKey!, decrypted);
       p.ctx.binding.setValue(encrypted as T);
-      forceUpdate();
     }
-  }));
+  }
 
-  return p.children({ isLoading: false, ctx: ctx2, isEncryped: true });
+  var ctx2 = new TypeContext<T>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<T>(p.ctx.binding, decrypted as T, async newVal => setDecrypted(newVal)));
 
+  return p.children({ isLoading: false, ctx: ctx2, isEncryped: true, onBlur: handleOnBlur });
 }
 
 export class EncryptBinding<T extends string | undefined | null> implements IBinding<T> {
@@ -296,8 +315,8 @@ export function EncryptedProjectStringFormatter(p: {
   var isEncrypted = p.ctx?.row.columns[p.ctx.columns.indexOf((p.projectToken ? p.projectToken : "Project") + ".EnableEncryption")] as boolean;
 
   var project = p.ctx?.row.columns[p.ctx.columns.indexOf(p.projectToken ?? "Project")] as Lite<ProjectEntity>;
-  var cryptoKey = useCryptoKey(project);
-  var decryptedData = useAPI(() => p.data == null || p.ctx == null || cryptoKey == null || !isEncrypted ? Promise.resolve(null) : 
+  var cryptoKey = useCryptoKey(project, isEncrypted);
+  var decryptedData = useAPI(() => p.data == null || p.ctx == null || cryptoKey == null || !isEncrypted || cryptoKey == "Locked" ? Promise.resolve(null) : 
     decryptData(cryptoKey, p.data), [p.data, cryptoKey]);
 
   if (cryptoKey === undefined || decryptedData === undefined)
@@ -306,7 +325,7 @@ export function EncryptedProjectStringFormatter(p: {
   if (!isEncrypted)
     return (<span >{p.data}</span>);
 
-  if (cryptoKey === null)
+  if (cryptoKey === "Locked")
     return <LockedContent project={project} unlocked={false} />;
 
   return (<div style={{ display: 'flex', alignItems: "baseline" }} >

@@ -419,7 +419,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             property: p => p.description,
             template: (ectx, row) => projectSetting === undefined ? undefined : <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
-              encryptedProject={projectSetting && projectSetting.isEncrypted ? ctx.value.project : null}
+              project={ctx.value.project}
             >
               {opt => {
                 if (opt.isLoading)
@@ -533,7 +533,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             property: p => p.description,
             template: (ectx, row) => <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
-              encryptedProject={projectSetting && projectSetting.isEncrypted ? ctx.value.project : null}
+              project={ctx.value.project}
               children={opt => {
                 if (opt.isLoading)
                   return <>{JavascriptMessage.loading.niceToString()}</>;

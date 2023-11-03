@@ -96,16 +96,16 @@ export function stripHtml(html: string) {
 }
 
 export function EncryptedEvent(p: { lite: Lite<EventEntity> }) {
-  if (!p.lite)
-    return null;
-  var event = Finder.useInDBMany(p.lite, {
+
+  var event = useAPI(() => !p.lite ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: EventEntity.token(e => e.name),
     date: EventEntity.token(e => e.date),
     isEncrypted: EventEntity.token(e => e.project.entity?.enableEncryption),
     project: EventEntity.token(e => e.project),
-  }, [p.lite]); 
-  var cryptoKey = useCryptoKey(event?.project);
-  var decryptedData = useAPI(() => event == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, event.name), [event, cryptoKey]);
+  }), [p.lite]);
+
+  var cryptoKey = useAPI(() => !event ? Promise.resolve(null) : getCryptoKey(event.project, event.isEncrypted), [event]);
+  var decryptedData = useAPI(() => event == null || cryptoKey == null || cryptoKey == "Locked"? Promise.resolve(null) : decryptData(cryptoKey, event.name), [event, cryptoKey]);
 
   if (event === undefined || cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
@@ -114,25 +114,24 @@ export function EncryptedEvent(p: { lite: Lite<EventEntity> }) {
     return null;
 
   var date = DateTime.fromISO(event.date).toLocaleString();
-  if (!event.isEncrypted)
+  if (cryptoKey === null)
     return (<span >{event.name} at {date}</span>);
 
-  if (cryptoKey === null)
+  if (cryptoKey == "Locked")
     return <LockedIcon />;
 
   return (<span >{decryptedData} at {date}</span>);
 }
 
 export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }) {
-  if (!p.lite)
-    return null;
-  var topic = Finder.useInDBMany(p.lite, {
+
+  var topic = useAPI(() => !p.lite ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: RoadmapTopicEntity.token(e => e.name),
     isEncrypted: RoadmapTopicEntity.token(e => e.roadmap.entity?.project.entity?.enableEncryption),
     project: RoadmapTopicEntity.token(e => e.roadmap.entity!.project),
-  }, [p.lite]);
-  var cryptoKey = useCryptoKey(topic?.project);
-  var decryptedData = useAPI(() => topic == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, topic.name), [topic, cryptoKey]);
+  }), [p.lite]);
+  var cryptoKey = useAPI(() => !topic ? Promise.resolve(null) : getCryptoKey(topic.project, topic.isEncrypted), [topic]);
+  var decryptedData = useAPI(() => topic == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, topic.name), [topic, cryptoKey]);
 
   if (topic === undefined || cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
@@ -140,46 +139,44 @@ export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }) {
   if (topic == null)
     return null;
 
-  if (!topic.isEncrypted)
+  if (cryptoKey === null)
     return (<span >{topic.name}</span>);
 
-  if (cryptoKey === null)
+  if (cryptoKey == "Locked")
     return <LockedIcon />;
-
 
   return (<span >{decryptedData}</span>);
 }
 
 export function EncryptedRoadmap(p: { lite: Lite<RoadmapEntity> }) {
-  if (!p.lite)
-    return null;
-  var roadmap = Finder.useInDBMany(p.lite, {
+  var roadmap = useAPI(() => !p.lite ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: RoadmapEntity.token(e => e.name),
     isEncrypted: RoadmapEntity.token(e => e.project.entity?.enableEncryption),
     project: RoadmapEntity.token(e => e.project),
-  }, [p.lite]);
-  var cryptoKey = useCryptoKey(roadmap?.project);
-  var decryptedData = useAPI(() => roadmap == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, roadmap.name), [roadmap, cryptoKey]);
+  }), [p.lite]);
+  var cryptoKey = useAPI(() => !roadmap ? Promise.resolve(null) : getCryptoKey(roadmap.project, roadmap.isEncrypted), [roadmap]);
+  var decryptedData = useAPI(() => roadmap == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, roadmap.name), [roadmap, cryptoKey]);
 
   if (roadmap === undefined || cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
   
+  debugger;
   if (roadmap == null)
     return null;
 
   if (!roadmap.isEncrypted)
     return (<span >{roadmap.name}</span>);
 
-  if (cryptoKey === null)
+  if (cryptoKey == "Locked")
     return <LockedIcon />;
 
   return (<span >{decryptedData}</span>);
 }
 
-export function EncryptedText(p: { project: Lite<ProjectEntity>, isEncrypted: boolean, text: string, cryptoKey: CryptoKey | null, children?: (text: string | null) => React.ReactNode }) {
+export function EncryptedText(p: { project: Lite<ProjectEntity>, text: string, cryptoKey: CryptoKey | null | "Locked", children?: (text: string | null) => React.ReactNode }) {
   var children = p.children ?? (text => text);
 
-  var decryptedData = useAPI(() => !p.isEncrypted ? Promise.resolve(p.text ?? "") : p.cryptoKey == null ? "" : decryptData(p.cryptoKey!, p.text), [p.text, p.cryptoKey]);
+  var decryptedData = useAPI(() => !p.cryptoKey ? Promise.resolve(p.text ?? "") : p.cryptoKey == "Locked" ? "" : decryptData(p.cryptoKey!, p.text), [p.text, p.cryptoKey]);
 
   if (decryptedData === undefined)
     return JavascriptMessage.loading.niceToString();
