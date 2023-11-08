@@ -306,10 +306,7 @@ public static class ProjectLogic
                 Execute = (proj, _) => 
                 { 
                     if(!proj.IsNew)
-                    {
-                        if(OnSave != null)
-                            OnSave.Invoke(proj);
-                    }
+                        OnSave?.Invoke(proj);
                 },
             }.Register();
 

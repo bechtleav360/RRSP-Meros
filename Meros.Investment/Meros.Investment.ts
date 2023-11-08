@@ -1,0 +1,69 @@
+//////////////////////////////////
+//Auto-generated. Do NOT modify!//
+//////////////////////////////////
+
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
+import * as Entities from '../../Framework/Signum/React/Signum.Entities'
+import * as Operations from '../../Framework/Signum/React/Signum.Operations'
+import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Project from '../Meros.Project/Meros.Project'
+
+
+export const InvestmentEntity = new Type<InvestmentEntity>("Investment");
+export interface InvestmentEntity extends Entities.Entity {
+  Type: "Investment";
+  requester: Entities.Lite<Authorization.UserEntity>;
+  date: string /*DateOnly*/;
+  title: string;
+  description: string;
+  state: InvestmentState;
+  members: Entities.MList<Authorization.UserEntity>;
+  totalHours: number;
+  previous: Entities.Lite<InvestmentEntity> | null;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  rejectComment: string | null;
+}
+
+export module InvestmentMessage {
+  export const ProjectIsNotSelected = new MessageKey("InvestmentMessage", "ProjectIsNotSelected");
+  export const InvestmentHasNotAssignedToAnyProject = new MessageKey("InvestmentMessage", "InvestmentHasNotAssignedToAnyProject");
+  export const AlreadyAssigned = new MessageKey("InvestmentMessage", "AlreadyAssigned");
+  export const Next = new MessageKey("InvestmentMessage", "Next");
+  export const Year = new MessageKey("InvestmentMessage", "Year");
+  export const PleaseWriteWhyYouAreRejctingTheInvestmentRequest = new MessageKey("InvestmentMessage", "PleaseWriteWhyYouAreRejctingTheInvestmentRequest");
+  export const MoreThanOneProjectIsSelected = new MessageKey("InvestmentMessage", "MoreThanOneProjectIsSelected");
+  export const SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1 = new MessageKey("InvestmentMessage", "SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1");
+  export const TheOrderPosition0CanOnlyBookedOnYear1Contact2 = new MessageKey("InvestmentMessage", "TheOrderPosition0CanOnlyBookedOnYear1Contact2");
+  export const InvestmentIsNotApproved = new MessageKey("InvestmentMessage", "InvestmentIsNotApproved");
+  export const Consumed = new MessageKey("InvestmentMessage", "Consumed");
+  export const Used = new MessageKey("InvestmentMessage", "Used");
+  export const InvestmentYearDoesntMatchWithBookableTo = new MessageKey("InvestmentMessage", "InvestmentYearDoesntMatchWithBookableTo");
+  export const InvestmentYearDoesntMatchWithBookableFrom = new MessageKey("InvestmentMessage", "InvestmentYearDoesntMatchWithBookableFrom");
+}
+
+export module InvestmentOperation {
+  export const Create : Operations.ConstructSymbol_Simple<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Create");
+  export const Clone : Operations.ConstructSymbol_From<InvestmentEntity, InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Clone");
+  export const Save : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Save");
+  export const RequestToApprove : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.RequestToApprove");
+  export const Approve : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Approve");
+  export const Reject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Reject");
+  export const Archive : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Archive");
+  export const AssignToProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.AssignToProject");
+  export const Delete : Operations.DeleteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Delete");
+}
+
+export const InvestmentState = new EnumType<InvestmentState>("InvestmentState");
+export type InvestmentState =
+  "Draft" |
+  "Requested" |
+  "Approved" |
+  "Rejected" |
+  "Archived";
+
+export const OrderPositionInvestmentMixin = new Type<OrderPositionInvestmentMixin>("OrderPositionInvestmentMixin");
+export interface OrderPositionInvestmentMixin extends Entities.MixinEntity {
+  Type: "OrderPositionInvestmentMixin";
+  investment: Entities.Lite<InvestmentEntity> | null;
+}
+

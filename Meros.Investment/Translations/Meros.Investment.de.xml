@@ -1,0 +1,199 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Translations>
+  <Type Name="CommunicationLetterEntity" Description="Kommunikationsbrief" PluralDescription="Kommunikationsbriefe" Gender="m">
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Items" Description="Punkte" />
+    <Member Name="LetterType" Description="Buchstabentyp" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Title" Description="Titel" />
+  </Type>
+  <Type Name="CommunicationLetterFileType">
+    <Member Name="Attachment" Description="Anhang" />
+  </Type>
+  <Type Name="CommunicationLetterItemEmbedded" Description="Kommunikationsbrief-Element">
+    <Member Name="Attachment" Description="Anhang" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="ExternalLink" Description="Externer Link" />
+    <Member Name="InternalLink" Description="Interner Link" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="CommunicationLetterMessage">
+    <Member Name="ProjectCommunicationLetterEmailTemplateIsNotConfigured" Description="E-Mail-Vorlage für Projektmitteilungsschreiben ist nicht konfiguriert" />
+  </Type>
+  <Type Name="CommunicationLetterOperation">
+    <Member Name="CreateCommunicationLetterFromProject" Description="Kommunikationsbrief aus Projekt erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+    <Member Name="SendEmail" Description="E-Mail senden" />
+  </Type>
+  <Type Name="CommunicationLetterTypeEntity" Description="Kommunikationsbriefstyp" PluralDescription="Kommunikationsbriefstypen">
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="CommunicationLetterTypeOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DocumentQMCommentEntity" Description="Dokument QM-Kommentar" PluralDescription="QM-Kommentare dokumentieren" Gender="n">
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Document" Description="Dokument" />
+    <Member Name="Text" Description="Text" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="DocumentQMCommentOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DocumentQMCriteriaEntity" Description="Dokument-QM-Kriterien" Gender="n">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Document" Description="Dokument" />
+    <Member Name="Link" Description="Link" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="DocumentQMCriteriaOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DocumentQMEntity" Description="Dokument-QM" PluralDescription="Dokumenten-QMs" Gender="n">
+    <Member Name="ContentStatus" Description="Inhaltlicher Status" />
+    <Member Name="Criterias" Description="Kriterien" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="DocumentCriterias" Description="Kriterien des Dokuments" />
+    <Member Name="Link" Description="Link" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="QMStatus" Description="QM-Status" />
+    <Member Name="ResponsibleForAcceptance" Description="Verantwortlich für die Abnahme" />
+    <Member Name="ResponsibleForDelivering" Description="Verantwortlich für die Lieferung" />
+    <Member Name="Type" Description="Typ" />
+    <Member Name="VersionNumber" Description="Versionsnummer" />
+  </Type>
+  <Type Name="DocumentQMMessage">
+    <Member Name="Comments" Description="Kommentare" />
+    <Member Name="OpenLink" Description="Link öffnen" />
+  </Type>
+  <Type Name="DocumentQMOperation">
+    <Member Name="CreateDocumentQMFromProject" Description="Dokument QM aus Projekt anlegen" />
+    <Member Name="CreateISODocuments" Description="ISO-Dokumente erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DocumentQMStatus" Description="QM-Status dokumentieren">
+    <Member Name="Accepted" Description="Angenommen" />
+    <Member Name="Draft" Description="Entwurf " />
+    <Member Name="Escalation" Description="Eskalation" />
+    <Member Name="ForAcceptance" Description="Zur Abnahme" />
+    <Member Name="RejectedI" Description="Abgelehnt i" />
+    <Member Name="RejectedII" Description="Abgelehnt II" />
+  </Type>
+  <Type Name="DocumentTypeCriteriaEntity" Description="Kriterien für den Dokumenttyp" PluralDescription="Kriterien für den Dokumenttyp" Gender="f">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="DocumentType" Description="Dokumenttyp" />
+    <Member Name="Link" Description="Link" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="DocumentTypeCriteriaOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DocumentTypeEntity" Description="Dokumenttyp">
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="DocumentTypeOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp">
+    <Member Name="ISO9001UseBFP" Description="ISO 9001 Anwendung BFP" />
+    <Member Name="ISO9001UseSEF" Description="ISO 9001 Anwendung SEF" />
+    <Member Name="NoISO9001Project" Description="Kein ISO 9001 Projekt" />
+  </Type>
+  <Type Name="ISO9001SettingsEmbedded" Description="ISO 9001 Einstellungen">
+    <Member Name="HasMoreThanTwoMembers" Description="Hat mehr als zwei Mitglieder" />
+    <Member Name="IsAgile" Description="Ist Agile" />
+    <Member Name="IsMoreThan40KService" Description="Ist mehr als 40k € Service" />
+    <Member Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp" />
+    <Member Name="IsoReportCreator" Description="Iso-Bericht-Ersteller" />
+  </Type>
+  <Type Name="ISODocumentEmbedded" Description="ISO-Dokument">
+    <Member Name="Comment" Description="Kommentar" />
+    <Member Name="LastStatus" Description="Letzter Status" />
+    <Member Name="Status" Description="Status" />
+  </Type>
+  <Type Name="ISODocumentSettingEntity" Description="ISO-Dokumenteinstellung">
+    <Member Name="Documents" Description="Dokumente" />
+    <Member Name="Type" Description="Typ" />
+  </Type>
+  <Type Name="ISODocumentSettingOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ISODocumentTypeEmbedded" Description="ISO-Dokumenttyp">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Type" Description="Typ" />
+  </Type>
+  <Type Name="ISOReportEntity" Description="ISO-Bericht" PluralDescription="ISO-Berichte" Gender="m">
+    <Member Name="BacklogReference" Description="05: Backlogverweis" />
+    <Member Name="Comment" Description="Kommentar" />
+    <Member Name="ConfigurationGroupFolder" Description="Ordner der Konfigurationsgruppe" />
+    <Member Name="CreatedBy" Description="Erstellt von" />
+    <Member Name="FileLocationLink" Description="Link zum Dateispeicherort" />
+    <Member Name="IsLast" Description="Ist zuletzt" />
+    <Member Name="ISOCompliant" Description="ISO-konform" />
+    <Member Name="IsoDocuments" Description="ISO-Dokumente" />
+    <Member Name="IsoFolder" Description="ISO-Ordner" />
+    <Member Name="KickOffOrInitialSprintPlanning" Description="022: Kick-Off oder initiale Sprintplanung" />
+    <Member Name="ListOfContactPersons" Description="051: Liste der Ansprechpartner" />
+    <Member Name="LogisticGroupFolder" Description="Ordner der Logistikgruppe" />
+    <Member Name="NavisionNumber" Description="Navision-Nummer" />
+    <Member Name="OfferingGroupFolder" Description="Angebotsgruppenordner" />
+    <Member Name="OfferOrCalculation" Description="011: Angebot oder Kalkulation" />
+    <Member Name="Order" Description="012: Auftrag" />
+    <Member Name="PlanningGroupFolder" Description="Ordner der Planungsgruppe" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="ProofOfPerformance" Description="021: Leistungsnachweis" />
+    <Member Name="ReportDate" Description="Berichtsdatum" />
+    <Member Name="ReportingGroupFolder" Description="Berichtsgruppenordner" />
+    <Member Name="Sample2ChangeProcedure" Description="0121: Muster 2 Änderungsverfahren" />
+  </Type>
+  <Type Name="ISOReportMessage">
+    <Member Name="ChangeContracts" Description="0121_Änderungsverträge" />
+    <Member Name="Concepts" Description="041_Konzepte" />
+    <Member Name="ConfigurationAndChangeManagement" Description="03_Konfigurations-_und_Änderungsmanagement" />
+    <Member Name="Contracts" Description="012_Vertragswesen" />
+    <Member Name="Documentation" Description="042_Dokumentationen" />
+    <Member Name="ISODocuments" Description="ISO-Dokumente" />
+    <Member Name="ISOMandatoryFolders" Description="ISO-Pflichtordner" />
+    <Member Name="LogisticsElements" Description="04_Logistikelemente" />
+    <Member Name="Next" Description="Weiter" />
+    <Member Name="NoComment" Description="kein Kommentar" />
+    <Member Name="OfferingAndContracting" Description="01_Angebots-_und_Vertragswesen" />
+    <Member Name="OfferingAndContractManagement" Description="011_Angebotswesen" />
+    <Member Name="OpenFileLocation" Description="Dateispeicherort öffnen" />
+    <Member Name="Organization" Description="051_Organisation" />
+    <Member Name="PerformanceRecords" Description="021_Leistungsnachweise" />
+    <Member Name="PlanningAndControl" Description="05_Planung_und_Steuerung" />
+    <Member Name="PreparationChangeProcedures" Description="031_Vorbereitung_Änderungsverfahren" />
+    <Member Name="Previous" Description="Vorherige" />
+    <Member Name="Protocols" Description="022_Protokolle" />
+    <Member Name="Reporting" Description="02_Berichtswesen" />
+    <Member Name="RiskManagement" Description="052_Risikomanagement" />
+    <Member Name="StatusReports" Description="023_Statusberichte" />
+  </Type>
+  <Type Name="ISOReportOperation">
+    <Member Name="Clone" Description="Klonen" />
+    <Member Name="CreateIsoReportFromProject" Description="ISO-Bericht aus Projekt erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectCommunicationLetterMixin">
+    <Member Name="CommunicationLetterEmailTemplate" Description="E-Mail-Vorlage für Kommunikationsbriefe" />
+  </Type>
+  <Type Name="ProjectIsoMixin">
+    <Member Name="ISO9001Settings" Description="ISO 9001 Einstellungen" />
+  </Type>
+  <Type Name="ProjectIsoTask">
+    <Member Name="SetIsoSetting" Description="ISO-Einstellung festlegen" />
+  </Type>
+</Translations>

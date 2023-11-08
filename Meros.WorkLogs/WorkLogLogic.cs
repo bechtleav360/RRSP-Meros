@@ -112,7 +112,7 @@ public static class WorkLogLogic
             : 0);
 
     public static ResetLazy<Dictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
-
+    
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -443,22 +443,34 @@ public static class WorkLogLogic
         if (rule.ThenBehaviour == BillableBehaviour.NotWorkable && throwOnNotWorkable)
             throw new InvalidOperationException("This task is not workable");
 
-        var op = rule.ThenOrderPosition == null ? null : GetActiveSuccessor(rule.ThenOrderPosition, wl.Duration);
+        var op = rule.ThenOrderPosition == null ? null : GetActiveSuccessor(rule.ThenOrderPosition, wl.Duration, wl.Date);
 
         return (rule.ThenBehaviour, op);
     }
 
-    private static Lite<OrderPositionEntity> GetActiveSuccessor(Lite<OrderPositionEntity> orderPosition, decimal duration)
+    private static Lite<OrderPositionEntity> GetActiveSuccessor(Lite<OrderPositionEntity> orderPosition, decimal duration, DateOnly workLogDate)
     {
         var op = orderPosition.RetrieveFromCache();
         var o = op.Order.RetrieveFromCache();
+        var successor = op.Successor?.RetrieveFromCache();
 
         if (op.State == OrderPositionState.Closed)
         {
-            if (op.Successor != null)
-                return GetActiveSuccessor(op.Successor, duration);
+            if (successor != null && (successor.BookableFrom == null || successor.BookableFrom <= workLogDate) && (successor.BookableTo == null || workLogDate <= successor.BookableTo))
+                return GetActiveSuccessor(op.Successor!, duration, workLogDate);
 
             throw new InvalidOperationException("{0} is {1}".FormatWith(orderPosition, OrderPositionState.Closed.NiceToString()));
+        }
+
+        if (workLogDate < op.BookableFrom || op.BookableTo < workLogDate)
+        {
+            if (successor != null && (successor.BookableFrom == null || successor.BookableFrom <= workLogDate) && (successor.BookableTo == null || workLogDate <= successor.BookableTo))
+                return GetActiveSuccessor(op.Successor!, duration, workLogDate);
+
+            var from = op.BookableFrom == null ? "" : (ModifiableEntity.NicePropertyName((OrderPositionEntity op) => op.BookableFrom) + ": " + op.BookableFrom.ToString());
+            var to = op.BookableTo == null ? "" : (ModifiableEntity.NicePropertyName((OrderPositionEntity op) => op.BookableTo) + ": " + op.BookableTo.ToString());
+            var comma = from != "" && to != "" ? ", " : "";
+            throw new InvalidOperationException(OrderMessage.Date0IsNotInValidBookableDuration1.NiceToString(workLogDate, $"({from} {comma} {to})"));
         }
 
         if (op.TotalMaxTime.HasValue)
@@ -467,11 +479,11 @@ public static class WorkLogLogic
 
             if (remainingTime < duration)
             {
-                if (op.Successor != null)
-                    return GetActiveSuccessor(op.Successor, duration);
+                if (successor != null && (successor.BookableFrom == null || successor.BookableFrom <= workLogDate) && (successor.BookableTo == null || workLogDate <= successor.BookableTo))
+                    return GetActiveSuccessor(op.Successor!, duration, workLogDate);
 
                 if (op.AvoidBookingOverLimit)
-                    throw new InvalidOperationException(OrderMessage.OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1.NiceToString(op, o.SignatureEmailReceiver));
+                    throw new InvalidOperationException(OrderMessage.OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1.NiceToString(op, op.Responsible));
 
                 return orderPosition;
             }
@@ -484,11 +496,11 @@ public static class WorkLogLogic
             var newCost = duration * op.PricePerHour.Value;
             if (remainingCost < newCost)
             {
-                if (op.Successor != null)
-                    return GetActiveSuccessor(op.Successor, duration);
+                if (successor != null && (successor.BookableFrom == null || successor.BookableFrom <= workLogDate) && (successor.BookableTo == null || workLogDate <= successor.BookableTo))
+                    return GetActiveSuccessor(op.Successor!, duration, workLogDate);
 
                 if (o.AvoidBookingOverLimit)
-                    throw new InvalidOperationException(OrderMessage.Order0DoesNotAllowToBookOverTheCostLimitContact1.NiceToString(o, o.SignatureEmailReceiver));
+                    throw new InvalidOperationException(OrderMessage.Order0DoesNotAllowToBookOverTheCostLimitContact1.NiceToString(o, op.Responsible));
 
                 return orderPosition;
             }
@@ -555,96 +567,95 @@ public static class WorkLogLogic
 
         finalList.BulkInsert();
     }
-}
 
-public class WorkLogGraph : Graph<WorkLogEntity>
-{
-    public static void Register()
+    public class WorkLogGraph : Graph<WorkLogEntity>
     {
-        new ConstructFrom<WorkLogEntity>(WorkLogOperation.CloneAsFicticious)
+        public static void Register()
         {
-            Construct = (e, args) =>
+            new ConstructFrom<WorkLogEntity>(WorkLogOperation.CloneAsFicticious)
             {
-                var orderPos = e.Billable?.OrderPosition ?? args.GetArg<Lite<OrderPositionEntity>>();
-
-                var order = orderPos.InDB(op => op.Order);
-
-                return new WorkLogEntity
+                Construct = (e, args) =>
                 {
-                    CreationDate = Clock.Now,
-                    User = e.User,
-                    Task = e.Task,
-                    Date = e.Date,
-                    StartTime = e.StartTime,
-                    EndTime = e.EndTime,
-                    Comment = e.Comment,
+                    var orderPos = e.Billable?.OrderPosition ?? args.GetArg<Lite<OrderPositionEntity>>();
 
-                    IsFicticious = true,
-                    FicticiousFrom = e.ToLite(),
-                    Billable = new BillableEmbedded
+                    var order = orderPos.InDB(op => op.Order);
+
+                    return new WorkLogEntity
                     {
-                        Order = order,
-                        OrderPosition = orderPos,
-                        TimeCategory = order.DefaultOrderTimeCategory().ToLite(),
-                    },
-                };
-            }
-        }.Register();
+                        CreationDate = Clock.Now,
+                        User = e.User,
+                        Task = e.Task,
+                        Date = e.Date,
+                        StartTime = e.StartTime,
+                        EndTime = e.EndTime,
+                        Comment = e.Comment,
 
-        new Execute(WorkLogOperation.Save)
-        {
-            CanBeNew = true,
-            CanBeModified = true,
-            CanExecute = wl => CheckWorklogCanModified(wl),
-            Execute = (wl, _) =>
-            {
-                if (wl.User.Is(UserEntity.Current) && wl.Locked())
-                    throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
-
-                var isModified = GraphExplorer.IsGraphModified(wl);
-                var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
-                var task = wl.Task.Retrieve();
-
-                if (task.State != TaskState.Active && !task.Project.RetrieveFromCache().Mixin<ProjectTaskMixin>().AllowCreateWorkLogOnClosedTask)
-                    throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
-
-                if (task.Budget != null)
-                {
-                    if (task.Budget?.LimitWorkLogsToBudget == true)
-                    {
-                        var consumedBudget = AuthLogic.Disable().Using(_ => task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration)) + wl.DurationMinutes / 60m;
-                        if (consumedBudget > task.Budget.Hours)
+                        IsFicticious = true,
+                        FicticiousFrom = e.ToLite(),
+                        Billable = new BillableEmbedded
                         {
-                            using (var tr = Transaction.ForceNew())
-                            {
-                                task.CreateAlert(TaskAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
-                                tr.Commit();
-                            }
-                            throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
-                        }
-
-                        if ((consumedBudget / task.Budget.Hours) >= 0.8m)
-                        {
-                            task.CreateAlert(TaskAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), task.Budget.Hours.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
-                        }
-                    }
+                            Order = order,
+                            OrderPosition = orderPos,
+                            TimeCategory = order.DefaultOrderTimeCategory().ToLite(),
+                        },
+                    };
                 }
+            }.Register();
 
-                if ((WorklogPermission.AssessAllWorkLogs.IsAuthorized() && wl.State != WorkLogState.Approved) || !WorklogPermission.AssessAllWorkLogs.IsAuthorized())
-                    wl.State = WorkLogState.Draft;
-
-                if (isModified)
+            new Execute(WorkLogOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                CanExecute = wl => CheckWorklogCanModified(wl),
+                Execute = (wl, _) =>
                 {
-                    if (oldWL == null)
+                    if (wl.User.Is(UserEntity.Current) && wl.Locked())
+                        throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
+
+                    var isModified = GraphExplorer.IsGraphModified(wl);
+                    var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
+                    var task = wl.Task.Retrieve();
+
+                    if (task.State != TaskState.Active && !task.Project.RetrieveFromCache().Mixin<ProjectTaskMixin>().AllowCreateWorkLogOnClosedTask)
+                        throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
+
+                    if (task.Budget != null)
                     {
-                        if (!wl.User.Is(UserEntity.Current))
-                            wl.CreateAlert(WorkLogAlert.WorkLogCreatedForYour, recipient: wl.User);
-                    }
-                    else
-                    {
-                        if (!oldWL.User.Is(UserEntity.Current) && wl.User.Is(oldWL.User))
+                        if (task.Budget?.LimitWorkLogsToBudget == true)
                         {
-                            var changes = new[]{
+                            var consumedBudget = AuthLogic.Disable().Using(_ => task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration)) + wl.DurationMinutes / 60m;
+                            if (consumedBudget > task.Budget.Hours)
+                            {
+                                using (var tr = Transaction.ForceNew())
+                                {
+                                    task.CreateAlert(TaskAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                                    tr.Commit();
+                                }
+                                throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                            }
+
+                            if ((consumedBudget / task.Budget.Hours) >= 0.8m)
+                            {
+                                task.CreateAlert(TaskAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), task.Budget.Hours.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                            }
+                        }
+                    }
+
+                    if ((WorklogPermission.AssessAllWorkLogs.IsAuthorized() && wl.State != WorkLogState.Approved) || !WorklogPermission.AssessAllWorkLogs.IsAuthorized())
+                        wl.State = WorkLogState.Draft;
+
+                    if (isModified)
+                    {
+                        if (oldWL == null)
+                        {
+                            if (!wl.User.Is(UserEntity.Current))
+                                wl.CreateAlert(WorkLogAlert.WorkLogCreatedForYour, recipient: wl.User);
+                        }
+                        else
+                        {
+                            if (!oldWL.User.Is(UserEntity.Current) && wl.User.Is(oldWL.User))
+                            {
+                                var changes = new[]{
                                     !oldWL.Task.Is(wl.Task) ?
 @$"Task Before: {oldWL.Task}
 Task After: {wl.Task}" : null,
@@ -659,321 +670,323 @@ Time After: {wl.StartTime:hh\:mm}-{wl.EndTime:hh\:mm}" : null,
 @$"Comment Before: {oldWL.Comment}
 Comment After: {wl.Comment}" : null,
                                 }
-                            .Where(a => a != null)
-                            .ToString("\r\n");
+                                .Where(a => a != null)
+                                .ToString("\r\n");
 
 
-                            wl.CreateAlert(WorkLogAlert.WorkLogModifiedForYour, text: "[Target] has been modified for you:\r\n" + changes, recipient: wl.User);
+                                wl.CreateAlert(WorkLogAlert.WorkLogModifiedForYour, text: "[Target] has been modified for you:\r\n" + changes, recipient: wl.User);
+                            }
+                            else
+                            {
+                                if (!oldWL.User.Is(UserEntity.Current))
+                                    wl.CreateAlert(WorkLogAlert.WorkLogModifiedForYour, "[Target] has been modified and is not pointing to you anymore.", recipient: oldWL.User);
+
+                                if (!wl.User.Is(UserEntity.Current)) // -> B
+                                    wl.CreateAlert(WorkLogAlert.WorkLogModifiedForYour, "[Target] has been modified and is now pointing to you.", recipient: wl.User);
+                            }
+                        }
+                    }
+
+                    wl.Save();
+
+                    if (oldWL == null || !oldWL.Task.Is(wl.Task) || !oldWL.User.Is(wl.User))
+                    {
+                        if (oldWL != null && !(oldWL.Billable?.OrderPosition).Is(wl.Billable?.OrderPosition))
+                            throw new InvalidOperationException("Unable to change OrderPosition and Task / User at the same time");
+
+                        var position = AuthLogic.Disable().Using(_ => WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position);
+
+                        if (position != null)
+                        {
+                            var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments }));
+
+                            if (p.BannedWordsInComments != null)
+                            {
+                                BannedWordListLogic.AssertWords(p.BannedWordsInComments, wl.Comment);
+                            }
+
+                            wl.Billable = new BillableEmbedded()
+                            {
+                                Order = p.Order,
+                                OrderPosition = position!,
+                                TimeCategory = p.Order.DefaultOrderTimeCategory().ToLite(),
+                            };
+
+                            if (wl.IsFicticious && wl.FicticiousFrom != null)
+                            {
+                                using (AuthLogic.Disable())
+                                {
+                                    wl.FicticiousFrom.InDB().UnsafeUpdate(ffwl => ffwl.Billable, ffwl => null);
+                                }
+                            }
+
+                            wl.Save();
                         }
                         else
                         {
-                            if (!oldWL.User.Is(UserEntity.Current))
-                                wl.CreateAlert(WorkLogAlert.WorkLogModifiedForYour, "[Target] has been modified and is not pointing to you anymore.", recipient: oldWL.User);
-
-                            if (!wl.User.Is(UserEntity.Current)) // -> B
-                                wl.CreateAlert(WorkLogAlert.WorkLogModifiedForYour, "[Target] has been modified and is now pointing to you.", recipient: wl.User);
+                            wl.Billable = null;
                         }
-                    }
-                }
-
-                wl.Save();
-
-                if (oldWL == null || !oldWL.Task.Is(wl.Task) || !oldWL.User.Is(wl.User))
-                {
-                    if (oldWL != null && !(oldWL.Billable?.OrderPosition).Is(wl.Billable?.OrderPosition))
-                        throw new InvalidOperationException("Unable to change OrderPosition and Task / User at the same time");
-
-                    var position = AuthLogic.Disable().Using(_ => WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position);
-
-                    if (position != null)
-                    {
-                        var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments }));
-
-                        if (p.BannedWordsInComments != null)
-                        {
-                            BannedWordListLogic.AssertWords(p.BannedWordsInComments, wl.Comment);
-                        }
-
-                        wl.Billable = new BillableEmbedded()
-                        {
-                            Order = p.Order,
-                            OrderPosition = position!,
-                            TimeCategory = p.Order.DefaultOrderTimeCategory().ToLite(),
-                        };
-
-                        if (wl.IsFicticious && wl.FicticiousFrom != null)
-                        {
-                            using (AuthLogic.Disable())
-                            {
-                                wl.FicticiousFrom.InDB().UnsafeUpdate(ffwl => ffwl.Billable, ffwl => null);
-                            }
-                        }
-
-                        wl.Save();
                     }
                     else
                     {
-                        wl.Billable = null;
+                        using (AuthLogic.Disable())
+                        {
+                            var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments);
+
+                            if (bw != null)
+                                BannedWordListLogic.AssertWords(bw, wl.Comment);
+                        }
                     }
-                }
-                else
+
+                    using (AuthLogic.Disable())
+                        WorkLogLogic.GetWarnings(wl, task).FixWarnings();
+                    wl.Save();
+
+                },
+            }.Register();
+
+            new Execute(WorkLogOperation.CloneForUsers)
+            {
+                Execute = (e, args) =>
+                {
+
+                    var creationDate = args.GetArg<DateTime>();
+                    var userList = args.GetArg<List<Lite<UserEntity>>>().Where(u => u.Is(e.User) == false);
+
+                    List<WorkLogEntity> clonedWorkLogs = new List<WorkLogEntity>();
+
+                    foreach (Lite<UserEntity> u in userList)
+                    {
+                        var clonedWorkLog = new WorkLogEntity()
+                        {
+                            CreationDate = creationDate,
+                            User = u,
+                            Comment = e.Comment,
+                            Date = e.Date,
+                            StartTime = e.StartTime,
+                            EndTime = e.EndTime,
+                            Task = e.Task,
+                        }.Execute(WorkLogOperation.Save);
+                    }
+                },
+            }.Register();
+
+            new Execute(WorkLogOperation.CloneForDates)
+            {
+                Execute = (e, args) =>
+                {
+                    var creationDate = args.GetArg<DateTime>();
+                    var dates = args.GetArg<List<DateOnly>>().Where(u => u != e.Date);
+
+                    List<WorkLogEntity> clonedWorkLogs = new List<WorkLogEntity>();
+
+                    foreach (DateOnly date in dates)
+                    {
+                        new WorkLogEntity()
+                        {
+                            CreationDate = creationDate,
+                            User = e.User,
+                            Comment = e.Comment,
+                            Date = date,
+                            StartTime = e.StartTime,
+                            EndTime = e.EndTime,
+                            Task = e.Task,
+                        }.Execute(WorkLogOperation.Save);
+                    }
+                },
+            }.Register();
+
+            new Execute(WorkLogOperation.Approve)
+            {
+                CanExecute = wl => CheckWorklogCanAssess(wl),
+
+                Execute = (e, args) =>
                 {
                     using (AuthLogic.Disable())
                     {
-                        var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments);
+                        e.AssessedBy = UserEntity.Current;
+                        e.RejectComment = null;
+                        e.State = WorkLogState.Approved;
 
-                        if (bw != null)
-                            BannedWordListLogic.AssertWords(bw, wl.Comment);
+                        if (!e.User.InDB(u => u.WorkLogs().Any(wl => !wl.Is(e) && wl.Date == e.Date && wl.State != WorkLogState.Approved)))
+                            using (OperationLogic.AllowSave<UserDayStateEntity>())
+                            {
+                                if (e.DayState() == null)
+                                {
+                                    new UserDayStateEntity
+                                    {
+                                        User = e.User,
+                                        Date = e.Date,
+                                        Locked = true,
+                                    }.Save();
+                                }
+                                else if (!e.Locked())
+                                {
+                                    var ds = e.DayState()!;
+                                    ds.Locked = true;
+                                    ds.Save();
+                                }
+                            }
+
+                        e.Save();
                     }
-                }
+                },
+            }.Register();
 
-                using (AuthLogic.Disable())
-                    WorkLogLogic.GetWarnings(wl, task).FixWarnings();
-                wl.Save();
-
-            },
-        }.Register();
-
-        new Execute(WorkLogOperation.CloneForUsers)
-        {
-            Execute = (e, args) =>
+            new Execute(WorkLogOperation.Reject)
             {
+                CanExecute = wl => CheckWorklogCanAssess(wl),
 
-                var creationDate = args.GetArg<DateTime>();
-                var userList = args.GetArg<List<Lite<UserEntity>>>().Where(u => u.Is(e.User) == false);
-
-                List<WorkLogEntity> clonedWorkLogs = new List<WorkLogEntity>();
-
-                foreach (Lite<UserEntity> u in userList)
+                Execute = (e, args) =>
                 {
-                    var clonedWorkLog = new WorkLogEntity()
+                    using (AuthLogic.Disable())
                     {
-                        CreationDate = creationDate,
-                        User = u,
-                        Comment = e.Comment,
-                        Date = e.Date,
-                        StartTime = e.StartTime,
-                        EndTime = e.EndTime,
-                        Task = e.Task,
-                    }.Execute(WorkLogOperation.Save);
-                }
-            },
-        }.Register();
-
-        new Execute(WorkLogOperation.CloneForDates)
-        {
-            Execute = (e, args) =>
-            {
-                var creationDate = args.GetArg<DateTime>();
-                var dates = args.GetArg<List<DateOnly>>().Where(u => u != e.Date);
-
-                List<WorkLogEntity> clonedWorkLogs = new List<WorkLogEntity>();
-
-                foreach (DateOnly date in dates)
-                {
-                    new WorkLogEntity()
-                    {
-                        CreationDate = creationDate,
-                        User = e.User,
-                        Comment = e.Comment,
-                        Date = date,
-                        StartTime = e.StartTime,
-                        EndTime = e.EndTime,
-                        Task = e.Task,
-                    }.Execute(WorkLogOperation.Save);
-                }
-            },
-        }.Register();
-
-        new Execute(WorkLogOperation.Approve)
-        {
-            CanExecute = wl => CheckWorklogCanAssess(wl),
-
-            Execute = (e, args) =>
-            {
-                using (AuthLogic.Disable())
-                {
-                    e.AssessedBy = UserEntity.Current;
-                    e.RejectComment = null;
-                    e.State = WorkLogState.Approved;
-
-                    if (!e.User.InDB(u => u.WorkLogs().Any(wl => !wl.Is(e) && wl.Date == e.Date && wl.State != WorkLogState.Approved)))
+                        var model = args.GetArg<WorkLogAssessmentModel>();
+                        e.RejectComment = model.RejectComment;
+                        e.AssessedBy = UserEntity.Current;
+                        e.State = WorkLogState.Rejected;
                         using (OperationLogic.AllowSave<UserDayStateEntity>())
                         {
-                            if (e.DayState() == null)
-                            {
-                                new UserDayStateEntity
-                                {
-                                    User = e.User,
-                                    Date = e.Date,
-                                    Locked = true,
-                                }.Save();
-                            }
-                            else if (!e.Locked())
+                            if (e.Locked())
                             {
                                 var ds = e.DayState()!;
-                                ds.Locked = true;
+                                ds.Locked = false;
                                 ds.Save();
                             }
                         }
 
-                    e.Save();
-                }
-            },
-        }.Register();
+                        e.Save();
+                        e.CreateAlert(WorkLogAlert.WorkLogRejected, recipient: e.User);
+                    }
+                },
+            }.Register();
 
-        new Execute(WorkLogOperation.Reject)
-        {
-            CanExecute = wl => CheckWorklogCanAssess(wl),
-
-            Execute = (e, args) =>
+            new Execute(WorkLogOperation.RecalculateBillable)
             {
-                using (AuthLogic.Disable())
+                CanExecute = wl => CheckWorklogCanModified(wl, true),
+                Execute = (wl, args) =>
                 {
-                    var model = args.GetArg<WorkLogAssessmentModel>();
-                    e.RejectComment = model.RejectComment;
-                    e.AssessedBy = UserEntity.Current;
-                    e.State = WorkLogState.Rejected;
-                    using (OperationLogic.AllowSave<UserDayStateEntity>())
+                    var task = wl.Task.Retrieve();
+
+                    var position = WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position;
+
+                    if (position == null)
+                        wl.Billable = null;
+                    else
                     {
-                        if (e.Locked())
+                        var order = position.InDB(p => p.Order);
+
+                        wl.Billable = new BillableEmbedded
                         {
-                            var ds = e.DayState()!;
-                            ds.Locked = false;
-                            ds.Save();
-                        }
+                            Order = order,
+                            OrderPosition = position,
+                            TimeCategory = order.DefaultOrderTimeCategory().ToLite(),
+                        };
                     }
 
-                    e.Save();
-                    e.CreateAlert(WorkLogAlert.WorkLogRejected, recipient: e.User);
+                    wl.Save();
                 }
-            },
-        }.Register();
+            }.Register();
 
-        new Execute(WorkLogOperation.RecalculateBillable)
-        {
-            CanExecute = wl => CheckWorklogCanModified(wl, true),
-            Execute = (wl, args) =>
+            new Execute(WorkLogOperation.SetOrderPosition)
             {
-                var task = wl.Task.Retrieve();
-
-                var position = WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position;
-
-                if (position == null)
-                    wl.Billable = null;
-                else 
+                CanExecute = wl => CheckWorklogCanModified(wl, true),
+                Execute = (e, args) =>
                 {
-                    var order = position.InDB(p => p.Order);
-
-                    wl.Billable = new BillableEmbedded
+                    var orderPosition = args.TryGetArgC<Lite<OrderPositionEntity>>();
+                    if (orderPosition == null)
+                        e.Billable = null;
+                    else
                     {
-                        Order = order,
-                        OrderPosition = position,
-                        TimeCategory = order.DefaultOrderTimeCategory().ToLite(),
-                    };
-                }
+                        var order = orderPosition.InDB(a => a.Order);
+                        if (e.Billable == null)
+                            e.Billable = new BillableEmbedded();
+                        e.Billable.OrderPosition = orderPosition;
+                        e.Billable.Order = order;
+                        e.Billable.TimeCategory = order.DefaultOrderTimeCategory().ToLite();
+                        if (e.Billable.Document != null && !e.Billable.Document.InDB(a => a.Order).Is(order))
+                            e.Billable.Document = null;
 
-                wl.Save();
-            }
-        }.Register();
+                        e.Save();
+                    }
+                },
+            }.Register();
 
-        new Execute(WorkLogOperation.SetOrderPosition)
-        {
-            CanExecute = wl => CheckWorklogCanModified(wl, true),
-            Execute = (e, args) =>
+            new Execute(WorkLogOperation.AddToDelimitationDocument)
             {
-                var orderPosition = args.TryGetArgC<Lite<OrderPositionEntity>>();
-                if (orderPosition == null)
-                    e.Billable = null;
-                else
+                CanExecute = e => e.Billable == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable)) :
+                    e.Billable.DelimitationDocument != null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable!.DelimitationDocument)) : null,
+                Execute = (e, args) =>
                 {
-                    var order = orderPosition.InDB(a => a.Order);
-                    if (e.Billable == null)
-                        e.Billable = new BillableEmbedded();
-                    e.Billable.OrderPosition = orderPosition;
-                    e.Billable.Order = order;
-                    e.Billable.TimeCategory = order.DefaultOrderTimeCategory().ToLite();
-                    if (e.Billable.Document != null && !e.Billable.Document.InDB(a => a.Order).Is(order))
-                        e.Billable.Document = null;
-
+                    e.Billable!.DelimitationDocument = args.GetArg<Lite<DelimitationDocumentEntity>>();
                     e.Save();
-                }
-            },
-        }.Register();
+                },
+            }.Register();
 
-        new Execute(WorkLogOperation.AddToDelimitationDocument)
-        {
-            CanExecute = e => e.Billable == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable)) :
-                e.Billable.DelimitationDocument != null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable!.DelimitationDocument)) : null,
-            Execute = (e, args) =>
+            new Execute(WorkLogOperation.RemoveFromDelimitationDocument)
             {
-                e.Billable!.DelimitationDocument = args.GetArg<Lite<DelimitationDocumentEntity>>();
-                e.Save();
-            },
-        }.Register();
-
-        new Execute(WorkLogOperation.RemoveFromDelimitationDocument)
-        {
-            CanExecute = e => e.Billable == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable)) :
-                e.Billable.DelimitationDocument == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable!.DelimitationDocument)) : null,
-            Execute = (e, args) =>
-            {
-                e.Billable!.DelimitationDocument = null;
-                e.Save();
-            },
-        }.Register();
-
-        new Delete(WorkLogOperation.Delete)
-        {
-            CanDelete = wl => CheckWorklogCanModified(wl),
-            Delete = (wl, _) =>
-            {
-                if (!wl.User.Is(UserEntity.Current))
+                CanExecute = e => e.Billable == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable)) :
+                    e.Billable.DelimitationDocument == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable!.DelimitationDocument)) : null,
+                Execute = (e, args) =>
                 {
-                    wl.CreateAlert(WorkLogAlert.WorkLogDeletedForYour, textArguments: new[] { wl.ToString() }, recipient: wl.User);
-                }
+                    e.Billable!.DelimitationDocument = null;
+                    e.Save();
+                },
+            }.Register();
 
-                wl.Delete();
-                WorkLogLogic.GetWarnings(wl.User, wl.Date).FixWarnings();
-            },
-        }.Register();
-    }
-
-    private static string? CheckWorklogCanAssess(WorkLogEntity wl)
-    {
-        if (wl.State == WorkLogState.Approved)
-            return WorkLogMessage.AlreadyApproved.NiceToString();
-
-        if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project.Entity.BillingUsers().Any(bu => bu.Is(UserEntity.Current))))                
-            return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
-
-        return null;
-    }
-
-    private static string? CheckWorklogCanModified(WorkLogEntity wl, bool billingPart = false)
-    {
-        using (AuthLogic.Disable())
-        {
-            if (!billingPart && wl.User.Is(UserEntity.Current) && wl.Locked())
-                return WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString();
-
-            var limit = Clock.Today.MonthStart().AddMonths(-2);
-            if (wl.Date < limit && !WorklogPermission.ChangeOldWorkLogs.IsAuthorized())
-                return WorkLogMessage.ChangingWorkLogOlderThan0IsNotAllowed.NiceToString(limit.ToShortDateString());
-
-            if (!wl.IsNew)
+            new Delete(WorkLogOperation.Delete)
             {
-                if (wl.Billable?.Document?.InDB(d => d.State >= BillingDocumentState.Generated) == true)
-                    return WorkLogMessage.ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed.NiceToString();
+                CanDelete = wl => CheckWorklogCanModified(wl),
+                Delete = (wl, _) =>
+                {
+                    if (!wl.User.Is(UserEntity.Current))
+                    {
+                        wl.CreateAlert(WorkLogAlert.WorkLogDeletedForYour, textArguments: new[] { wl.ToString() }, recipient: wl.User);
+                    }
 
-                if (wl.Billable?.DelimitationDocument?.InDB(a => a.State >= DelimitationDocumentState.Generated) == true)
-                    return WorkLogMessage.ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed.NiceToString();
-            }
+                    wl.Delete();
+                    WorkLogLogic.GetWarnings(wl.User, wl.Date).FixWarnings();
+                },
+            }.Register();
         }
 
-        return null;
+        private static string? CheckWorklogCanAssess(WorkLogEntity wl)
+        {
+            if (wl.State == WorkLogState.Approved)
+                return WorkLogMessage.AlreadyApproved.NiceToString();
+
+            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project.Entity.BillingUsers().Any(bu => bu.Is(UserEntity.Current))))
+                return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
+
+            return null;
+        }
+
+        private static string? CheckWorklogCanModified(WorkLogEntity wl, bool billingPart = false)
+        {
+            using (AuthLogic.Disable())
+            {
+                if (!billingPart && wl.User.Is(UserEntity.Current) && wl.Locked())
+                    return WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString();
+
+                var limit = Clock.Today.MonthStart().AddMonths(-2);
+                if (wl.Date < limit && !WorklogPermission.ChangeOldWorkLogs.IsAuthorized())
+                    return WorkLogMessage.ChangingWorkLogOlderThan0IsNotAllowed.NiceToString(limit.ToShortDateString());
+
+                if (!wl.IsNew)
+                {
+                    if (wl.Billable?.Document?.InDB(d => d.State >= BillingDocumentState.Generated) == true)
+                        return WorkLogMessage.ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed.NiceToString();
+
+                    if (wl.Billable?.DelimitationDocument?.InDB(a => a.State >= DelimitationDocumentState.Generated) == true)
+                        return WorkLogMessage.ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed.NiceToString();
+                }
+            }
+
+            return null;
+        }
     }
 }
+
 
 public class WarningProxy
 {

@@ -96,6 +96,7 @@ export module OrderMessage {
   export const CalculatedMaxCost = new MessageKey("OrderMessage", "CalculatedMaxCost");
   export const TheOrder0HasNoDefaultTimeCategory = new MessageKey("OrderMessage", "TheOrder0HasNoDefaultTimeCategory");
   export const ProductiveTime = new MessageKey("OrderMessage", "ProductiveTime");
+  export const Date0IsNotInValidBookableDuration1 = new MessageKey("OrderMessage", "Date0IsNotInValidBookableDuration1");
 }
 
 export module OrderOperation {
@@ -138,6 +139,8 @@ export interface OrderPositionEntity extends Entities.Entity {
   type: OrderPositionType;
   isLegacy: boolean;
   responsible: Entities.Lite<Authorization.UserEntity> | null;
+  bookableFrom: string /*DateOnly*/ | null;
+  bookableTo: string /*DateOnly*/ | null;
 }
 
 export module OrderPositionOperation {

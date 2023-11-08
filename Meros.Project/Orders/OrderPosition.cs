@@ -46,6 +46,9 @@ public class OrderPositionEntity : Entity
 
     public Lite<UserEntity>? Responsible { get; set; }
 
+    public DateOnly? BookableFrom { get; set; }
+    public DateOnly? BookableTo { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Role} - {Order}");
 
