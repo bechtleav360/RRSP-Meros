@@ -11,7 +11,7 @@ import { MilestoneEntity, ProjectProtocolMixin } from '../Meros.Protocol/Meros.P
 import { JavascriptMessage, Lite, getToString, toLite } from '@framework/Signum.Entities'
 import { TextHighlighter } from '@framework/Components/Typeahead'
 import { useAPI } from '@framework/Hooks'
-import { EncryptedProjectStringFormatter, LockedIcon, decryptData, getCryptoKey, useCryptoKey } from '../Meros.Project/Cryptography'
+import { EncryptedProjectStringFormatter, LockedIcon, decryptData, useCryptoKey } from '../Meros.Project/Cryptography'
 import { DateTime } from 'luxon'
 import { ProjectEntity } from '../Meros.Project/Meros.Project'
 export function start(options: { routes: RouteObject[] }) {
@@ -97,14 +97,14 @@ export function stripHtml(html: string) {
 
 export function EncryptedEvent(p: { lite: Lite<EventEntity> }) {
 
-  var event = useAPI(() => !p.lite ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
+  var event = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: EventEntity.token(e => e.name),
     date: EventEntity.token(e => e.date),
     isEncrypted: EventEntity.token(e => e.project.entity?.enableEncryption),
     project: EventEntity.token(e => e.project),
   }), [p.lite]);
 
-  var cryptoKey = useAPI(() => !event ? Promise.resolve(null) : getCryptoKey(event.project, event.isEncrypted), [event]);
+  var cryptoKey = useCryptoKey(event?.project, event?.isEncrypted);
   var decryptedData = useAPI(() => event == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, event.name, event.project), [event, cryptoKey]);
 
   if (event === undefined || cryptoKey === undefined || decryptedData === undefined)
@@ -125,12 +125,12 @@ export function EncryptedEvent(p: { lite: Lite<EventEntity> }) {
 
 export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }) {
 
-  var topic = useAPI(() => !p.lite ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
+  var topic = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: RoadmapTopicEntity.token(e => e.name),
     isEncrypted: RoadmapTopicEntity.token(e => e.roadmap.entity?.project.entity?.enableEncryption),
     project: RoadmapTopicEntity.token(e => e.roadmap.entity!.project),
   }), [p.lite]);
-  var cryptoKey = useAPI(() => !topic ? Promise.resolve(null) : getCryptoKey(topic.project, topic.isEncrypted), [topic]);
+  var cryptoKey = useCryptoKey(topic?.project, topic?.isEncrypted);
   var decryptedData = useAPI(() => topic == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, topic.name, topic.project), [topic, cryptoKey]);
 
   if (topic === undefined || cryptoKey === undefined || decryptedData === undefined)
@@ -149,18 +149,17 @@ export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }) {
 }
 
 export function EncryptedRoadmap(p: { lite: Lite<RoadmapEntity> }) {
-  var roadmap = useAPI(() => !p.lite ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
+  var roadmap = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: RoadmapEntity.token(e => e.name),
     isEncrypted: RoadmapEntity.token(e => e.project.entity?.enableEncryption),
     project: RoadmapEntity.token(e => e.project),
   }), [p.lite]);
-  var cryptoKey = useAPI(() => !roadmap ? Promise.resolve(null) : getCryptoKey(roadmap.project, roadmap.isEncrypted), [roadmap]);
+  var cryptoKey = useCryptoKey(roadmap?.project, roadmap?.isEncrypted);
   var decryptedData = useAPI(() => roadmap == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, roadmap.name, roadmap.project), [roadmap, cryptoKey]);
 
   if (roadmap === undefined || cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
   
-  debugger;
   if (roadmap == null)
     return null;
 

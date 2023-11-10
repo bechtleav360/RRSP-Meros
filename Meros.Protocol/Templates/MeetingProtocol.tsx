@@ -417,7 +417,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
           {
             property: p => p.description,
-            template: (ectx, row) => projectSetting === undefined ? undefined : <DecryptCtx
+            template: (ectx, row) => projectSetting === undefined || ctx.value.project == null ? undefined : <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
               project={ctx.value.project}
             >
@@ -531,7 +531,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
           {
             property: p => p.description,
-            template: (ectx, row) => <DecryptCtx
+            template: (ectx, row) => ctx.value.project && <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
               project={ctx.value.project}
               children={opt => {

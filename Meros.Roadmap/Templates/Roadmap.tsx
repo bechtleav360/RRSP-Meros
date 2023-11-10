@@ -23,7 +23,7 @@ export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.project)} readOnly />
-          <DecryptCtx
+          {ctx.value.project && <DecryptCtx
             onlySetOnBlur
             ctx={ctx.subCtx(r => r.name)}
             project={ctx.value.project}
@@ -32,8 +32,8 @@ export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {
                 return <>{JavascriptMessage.loading.niceToString()}</>;
               return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
                 extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
-                />: <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
-            }} />          
+              /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
+            }} />}
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(r => r.startDate)} />

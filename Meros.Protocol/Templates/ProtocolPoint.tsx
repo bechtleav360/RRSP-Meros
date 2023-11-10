@@ -68,7 +68,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
 
       <span >
         <label className="label-sm">{ProtocolPointEntity.nicePropertyName(pp => pp.description)}</label> <HTMLEditorHelp hideNewItem={true} />
-        <DecryptCtx
+        {ctx.value.project && <DecryptCtx
           ctx={ctx.subCtx(t => t.description)}
           project={ctx.value.project}
           children={opt => {
@@ -85,7 +85,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
                 spellCheck
               />}
             </div>);
-          }} />        
+          }} />}
       </span>
       
 

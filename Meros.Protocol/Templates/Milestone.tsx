@@ -15,7 +15,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(m => m.project)} readOnly />
-          <DecryptCtx
+          {ctx.value.project && <DecryptCtx
             ctx={ctx.subCtx(m => m.name)}
             project={ctx.value.project}
             children={opt => {
@@ -24,7 +24,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
               return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
                 extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
               /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
-            }} /> 
+            }} />}
 
           <AutoLine ctx={ctx.subCtx(m => m.startDate)} />
           <AutoLine ctx={ctx.subCtx(m => m.targetDate)} />
@@ -45,7 +45,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
           <AutoLine ctx={ctx.subCtx(m => m.color)} />
         </div>
       </div>
-      <DecryptCtx
+      {ctx.value.project && <DecryptCtx
         ctx={ctx.subCtx(m => m.description)}
         project={ctx.value.project}
         children={opt => {
@@ -54,7 +54,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
           return (opt.ctx ? <TextAreaLine ctx={opt.ctx} labelColumns={2} valueHtmlAttributes={{ onBlur: opt.onBlur }}
             extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
           /> : <LockedLine ctx={ctx.subCtx(m => m.description, { labelColumns: 2 })} project={ctx.value.project} />);
-        }} /> 
+        }} />}
       {!ctx.value.isNew && <fieldset>
         <legend>To Do</legend>
         <SearchControl

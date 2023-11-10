@@ -116,9 +116,9 @@ export function getCryptoKey(project: Lite<ProjectEntity>, initialIsEncrypted?: 
   return a;
 }
 
-export function useCryptoKey(project: Lite<ProjectEntity>, initialIsEncrypted?: boolean): CryptoKey | null | undefined | "Locked" {
+export function useCryptoKey(project?: Lite<ProjectEntity>, initialIsEncrypted?: boolean): CryptoKey | null | undefined | "Locked" {
 
-  var [cryptoKey, reloadCriptoKey] = useAPIWithReload(() => getCryptoKey(project, initialIsEncrypted), [project]);
+  var [cryptoKey, reloadCriptoKey] = useAPIWithReload(() => project == null ? Promise.resolve("Locked" as const) : getCryptoKey(project, initialIsEncrypted), [project]);
 
   useDocumentEvent("projectPassword", e => {
     if (project != null && (e as CustomEvent).detail == project.id)
@@ -246,8 +246,9 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
   var cryptoKey = useCryptoKey(p.project);
 
   React.useEffect(() => {
+
     if (cryptoKey == null || p.ctx.value == null) {
-      setDecrypted(p.ctx.value);
+      setDecrypted(p.ctx.value ? p.ctx.value : null);
     }
     else if (cryptoKey == 'Locked') {
       setDecrypted(null);
@@ -257,14 +258,14 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
     }
   }, [p.ctx.value, cryptoKey]);
 
+  if (cryptoKey === undefined || decrypted === undefined)
+    return p.children({ isLoading: true, ctx: undefined, isEncryped: true });
+
   if (cryptoKey === null)
     return p.children({ isLoading: false, ctx: p.ctx, isEncryped: false});
 
   if (cryptoKey === "Locked")
     return p.children({ isLoading: false, ctx: undefined, isEncryped: true });
-
-  if (cryptoKey === undefined || decrypted === undefined)
-    return p.children({ isLoading: true, ctx: undefined, isEncryped: true });
 
   async function handleOnBlur() {
     if (decrypted && cryptoKey && cryptoKey != "Locked") {

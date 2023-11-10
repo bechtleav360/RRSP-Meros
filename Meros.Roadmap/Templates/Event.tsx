@@ -15,7 +15,7 @@ export default function Event(p: { ctx: TypeContext<EventEntity> }) {
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.project)} readOnly />
-          <DecryptCtx
+          {ctx.value.project && <DecryptCtx
             onlySetOnBlur
             ctx={ctx.subCtx(r => r.name)}
             project={ctx.value.project}
@@ -25,14 +25,14 @@ export default function Event(p: { ctx: TypeContext<EventEntity> }) {
               return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
                 extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
               /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
-            }} /> 
+            }} />}
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(r => r.date)} />
           <AutoLine ctx={ctx.subCtx(r => r.color)} />
         </div>
       </div>
-      <DecryptCtx
+      {ctx.value.project && <DecryptCtx
         onlySetOnBlur
         ctx={ctx.subCtx(r => r.description)}
         project={ctx.value.project}
@@ -41,8 +41,8 @@ export default function Event(p: { ctx: TypeContext<EventEntity> }) {
             return <>{JavascriptMessage.loading.niceToString()}</>;
           return (opt.ctx ? <TextAreaLine ctx={opt.ctx} labelColumns={2} valueHtmlAttributes={{ onBlur: opt.onBlur }}
             extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
-          /> : <LockedLine ctx={ctx.subCtx(r => r.description, { labelColumns:2 })} project={ctx.value.project} />);
-        }} /> 
+          /> : <LockedLine ctx={ctx.subCtx(r => r.description, { labelColumns: 2 })} project={ctx.value.project} />);
+        }} />}
     </div>
   );
 }

@@ -531,16 +531,14 @@ export function ShowFormattedDescription(p: {
 }
 
 export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
-  if (!p.lite)
-    return null;
-  var milestone = Finder.useInDBMany(p.lite, {
+  var milestone = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: MilestoneEntity.token(e => e.name),
     date: MilestoneEntity.token(e => e.targetDate),
     isEncrypted: MilestoneEntity.token(e => e.project.entity?.enableEncryption),
     project: MilestoneEntity.token(e => e.project),
-  }, [p.lite]);
+  }), [p.lite]);
 
-  var cryptoKey = milestone ? useCryptoKey(milestone.project, milestone.isEncrypted) : undefined;
+  var cryptoKey = useCryptoKey(milestone?.project, milestone?.isEncrypted);
 
   var decryptedData = useAPI(() => milestone == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, milestone.name, milestone.project), [milestone, cryptoKey]);
 

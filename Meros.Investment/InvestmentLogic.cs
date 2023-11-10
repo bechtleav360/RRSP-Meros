@@ -1,21 +1,29 @@
 using Meros.Project;
 using Meros.Project.Orders;
+using Meros.Tasks;
 using Meros.WorkLogs;
 using Microsoft.Graph.Education.Classes.Item.Assignments.Item.Submissions.Item.Return;
 using Microsoft.Graph.Models.CallRecords;
 using Microsoft.Graph.Models.IdentityGovernance;
+using Signum.Alerts;
 using Signum.Authorization;
 
 namespace Meros.Investment;
 
 public static class InvestmentLogic
 {
+    static Func<Lite<UserEntity>?> getInvestmentApprover = null!;
+    public static Lite<UserEntity>? InvestmentApprover 
+    {
+        get { return getInvestmentApprover(); }
+    }
+
     [AutoExpressionField]
     public static InvestmentEntity? Next(this InvestmentEntity e) =>
         As.Expression(() => Database.Query<InvestmentEntity>().FirstOrDefault(a => a.Previous.Is(e)));
 
     [AutoExpressionField]
-    public static int Year(this InvestmentEntity e) => As.Expression(() => e.Date.Year);
+    public static int Year(this InvestmentEntity e) => As.Expression(() => e.PlannedEndDate.Year);
 
     [AutoExpressionField]
     public static IQueryable<OrderPositionEntity> OrderPositions(this InvestmentEntity e) =>
@@ -29,11 +37,13 @@ public static class InvestmentLogic
     public static decimal Consumed(this InvestmentEntity e) =>
         As.Expression(() => e.OrderPositions().Sum(op => op.ConsumedTime()));
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, Func<Lite<UserEntity>?> getInvestmentApproverConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(OrderPositionEntity), typeof(OrderPositionInvestmentMixin));
+
+            getInvestmentApprover = getInvestmentApproverConfig;
 
             sb.Include<InvestmentEntity>()
                 .WithExpressionTo(e => e.OrderPositions())
@@ -44,10 +54,12 @@ public static class InvestmentLogic
                     Entity = e,
                     e.Id,
                     e.Title,
+                    e.State,
                     Year = e.Year(),
                     e.TotalHours,
                     e.Description,
                     e.Requester,
+                    e.Approver,
                     e.Project,
                  }).ColumnDisplayName(a => a.Year, () => InvestmentMessage.Year.NiceToString()));
                
@@ -59,6 +71,9 @@ public static class InvestmentLogic
 
             InvestmentGraph.Register();
 
+            AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentSent, InvestmentAlertMessage.TargetHasBeenSentForApproval);
+            AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentApproved, InvestmentAlertMessage.TargetApprovedBy0);
+            AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentRejected, InvestmentAlertMessage.TargetRejectedBy0);
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.Projects).StaticPropertyValidation += (op, pi) =>
             {
@@ -85,16 +100,42 @@ public static class InvestmentLogic
                 return null;
             };
 
-            Validator.PropertyValidator((WorkLogEntity wl) => wl.Date).StaticPropertyValidation += (wl, pi) =>
+            Validator.PropertyValidator((OrderPositionEntity op) => op.BookableFrom).StaticPropertyValidation += (op, pi) =>
             {
-                var orderPosition = wl.Billable?.OrderPosition.Retrieve();
-                if (orderPosition?.Type == OrderPositionType.Productive)
+                if (op.Type == OrderPositionType.Productive)
                 {
-                    var investment = orderPosition.Mixin<OrderPositionInvestmentMixin>().Investment!.Retrieve();
-                    if (investment.Date.Year != wl.Date.Year)
-                        return InvestmentMessage.TheOrderPosition0CanOnlyBookedOnYear1Contact2.NiceToString(orderPosition.ToString(), investment.Date.Year, orderPosition.Responsible);
+                    var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
+                    if (investment != null && op.BookableFrom != null && (op.BookableFrom < investment.PlannedStartDate || op.BookableFrom > investment.PlannedEndDate))
+                        return InvestmentMessage.BookableFromDoesntMatchWithInvestmentPlannedDuration.NiceToString();
                 }
 
+                return null;
+            };
+
+            Validator.PropertyValidator((OrderPositionEntity op) => op.BookableTo).StaticPropertyValidation += (op, pi) =>
+            {
+                if (op.Type == OrderPositionType.Productive)
+                {
+                    var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
+                    if (investment != null && op.BookableTo != null && (op.BookableTo < investment.PlannedStartDate || op.BookableTo > investment.PlannedEndDate))
+                        return InvestmentMessage.BookableToDoesntMatchWithInvestmentPlannedDuration.NiceToString();
+                }
+
+                return null;
+            };
+
+            Validator.PropertyValidator((WorkLogEntity wl) => wl.Date).StaticPropertyValidation += (wl, pi) =>
+            {
+                using (AuthLogic.Disable())
+                {
+                    var orderPosition = wl.Billable?.OrderPosition.Retrieve();
+                    if (orderPosition != null && orderPosition.Type == OrderPositionType.Productive)
+                    {
+                        var investment = orderPosition.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
+                        if (investment != null && (wl.Date < investment.PlannedStartDate || wl.Date > investment.PlannedEndDate))
+                            return InvestmentMessage.TheOrderPositionBookableDurationIsFrom0To1Contact2.NiceToString(investment.PlannedStartDate.ToString(), investment.PlannedEndDate.ToString(), orderPosition.Responsible);
+                    }
+                }
                 return null;
             };
         }
@@ -111,9 +152,11 @@ public static class InvestmentLogic
                 ToStates = { InvestmentState.Draft },
                 Construct = (_) => new InvestmentEntity
                 { 
-                    Date = Clock.Now.ToDateOnly(),
+                    RequestDate = Clock.Now.ToDateOnly(),
                     Requester = UserEntity.Current,
                     State = InvestmentState.Draft,
+                    PlannedStartDate = Clock.Now.ToDateOnly(),
+                    PlannedEndDate = Clock.Now.AddYears(1).YearStart().AddDays(-1).ToDateOnly(),
                 },
             }.Register();
 
@@ -123,7 +166,9 @@ public static class InvestmentLogic
                 ToStates = { InvestmentState.Draft },
                 Construct = (e, _) => new InvestmentEntity
                 {
-                    Date = Clock.Now.ToDateOnly(),
+                    RequestDate = Clock.Now.ToDateOnly(),
+                    PlannedStartDate = Clock.Now.ToDateOnly(),
+                    PlannedEndDate = Clock.Now.AddYears(1).YearStart().AddDays(-1).ToDateOnly(),
                     Requester = UserEntity.Current,
                     State = InvestmentState.Draft,
                     Title = "Clone of " + e.Title,
@@ -152,7 +197,10 @@ public static class InvestmentLogic
                 ToStates = { InvestmentState.Requested},
                 Execute = (e, _) => 
                 {
+                    if (InvestmentApprover == null)
+                        throw new InvalidOperationException(InvestmentMessage.InvestmentApproverIsNotConfigured.NiceToString());
                     e.State = InvestmentState.Requested;
+                    e.CreateAlert(InvestmentAlert.InvestmentSent, recipient: InvestmentApprover);
                 },
             }.Register();
 
@@ -164,6 +212,8 @@ public static class InvestmentLogic
                 {
                     e.RejectComment = null;
                     e.State = InvestmentState.Approved;
+                    e.Approver = UserEntity.Current;
+                    e.CreateAlert(InvestmentAlert.InvestmentApproved, recipient: e.Requester, textArguments: new[] { UserEntity.Current.ToString() });
                 },
             }.Register();
 
@@ -175,6 +225,8 @@ public static class InvestmentLogic
                 {                    
                     e.RejectComment = args.GetArg<string>();
                     e.State = InvestmentState.Rejected;
+                    e.Approver = UserEntity.Current;
+                    e.CreateAlert(InvestmentAlert.InvestmentRejected, recipient: e.Requester, textArguments: new[] { UserEntity.Current.ToString() });
                 },
             }.Register();
 

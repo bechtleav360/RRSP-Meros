@@ -308,6 +308,8 @@ export module WorkLogMessage {
   export const Locked = new MessageKey("WorkLogMessage", "Locked");
   export const DayIsLockedAndApproved = new MessageKey("WorkLogMessage", "DayIsLockedAndApproved");
   export const ProjectDoesNotAllowToCreateWorkLogOnClosedTask = new MessageKey("WorkLogMessage", "ProjectDoesNotAllowToCreateWorkLogOnClosedTask");
+  export const OrderPositionBookableFromDoesntAllowToBookBefore0 = new MessageKey("WorkLogMessage", "OrderPositionBookableFromDoesntAllowToBookBefore0");
+  export const OrderPositionBookableToDoesntAllowToBookAfter0 = new MessageKey("WorkLogMessage", "OrderPositionBookableToDoesntAllowToBookAfter0");
 }
 
 export module WorkLogOperation {

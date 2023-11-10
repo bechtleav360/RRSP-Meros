@@ -3,8 +3,8 @@ import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { useLocation } from 'react-router'
 import { useAPI, useForceUpdate, useSize, useUpdatedRef } from '@framework/Hooks'
-import { Entity, EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, MListElement, newMListElement, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
-import { fetchEntities, fetchLites, getResultTableTyped, inDBMany, useInDBMany } from '@framework/Finder'
+import { Entity, EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities'
+import { fetchEntities, getResultTableTyped } from '@framework/Finder'
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import "./RoadmapPage.css"
@@ -17,17 +17,13 @@ import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextElli
 import { softCast } from '@framework/Globals'
 import { Color } from '@framework/Basics/Color'
 import { QueryString } from '@framework/QueryString'
-import { TypeContext, AutoLine, CheckboxLine } from '@framework/Lines'
+import { TypeContext, CheckboxLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
 import * as Operations from '@framework/Operations'
-import * as Finder from '@framework/Finder'
-import { MilestoneEntity, ProjectProtocolMixin, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
+import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
 import { EncryptedText, stripHtml } from '../RoadmapClient'
-import { FullscreenComponent } from '@framework/Components/FullscreenComponent'
-import { EntityLink } from '@framework/Search'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project'
-import { EncryptedMilestone } from '../../Meros.Protocol/ProtocolClient'
-import { LockedContent, LockedIcon, getCryptoKey, useCryptoKey } from '../../Meros.Project/Cryptography'
+import { LockedContent, useCryptoKey } from '../../Meros.Project/Cryptography'
+import { ProjectMessage } from '../../Meros.Project/Meros.Project'
 
 
 interface PlanDay {
@@ -76,7 +72,7 @@ export default function Roadmap() {
 
   const svgRef = React.useRef<SVGSVGElement>(null);
 
-  const { size, setContainer, element: div } = useSize();
+  const { size, setContainer, element: div } = useSize(100, 200, true);
 
   const location = useLocation();
   var model = React.useMemo(() => {
@@ -97,7 +93,7 @@ export default function Roadmap() {
     filterOptions: [{ token: RoadmapEntity.token(r => r.entity), value: newLite(RoadmapEntity, params.roadmapId) }]
   }).then(list => list.firstOrNull()), [params.roadmapId]);
 
-  var cryptoKey = useAPI(() => !roadmap ? Promise.resolve(null) : getCryptoKey(roadmap.project), [roadmap]);
+  var cryptoKey = useCryptoKey(roadmap?.project);
 
   var topics = useAPI(signal => roadmap == null ? Promise.resolve(undefined) : fetchEntities({
     queryName: RoadmapTopicEntity,
@@ -153,6 +149,9 @@ export default function Roadmap() {
 
   if (roadmap == null)
     return null;
+
+  console.log(div == null ? "div is null" : "div has value");
+  console.log(svgRef == null ? "svgRef is null" : "svgRef has value" );
 
   return (
     <div className="" style={!isFullScreen ? {} : ({
@@ -215,8 +214,7 @@ export default function Roadmap() {
           </div>
         </div>
       </div>
-      {cryptoKey == "Locked" ? <LockedContent project={roadmap.project} unlocked={false} /> :
-        <div className="p-0" ref={setContainer} >
+      <div className="p-0" ref={setContainer} >
           {topics.length > 0 && div != null && svgRef != null && <RoadmapChart
             div={div}
             startDate={roadmap.startDate}
@@ -230,7 +228,7 @@ export default function Roadmap() {
             svgRef={svgRef}
             cryptoKey={cryptoKey}
           />}
-        </div>}
+        </div>
     </div>
   );
 }
@@ -246,7 +244,7 @@ function RoadmapChart(p: {
   dependencies: Array<DependencyLine>,
   model: RoadmapModel,
   svgRef: React.RefObject<SVGSVGElement>,
-  cryptoKey: CryptoKey | null,
+  cryptoKey: CryptoKey | null | "Locked",
 }) {
   const TopicHeight = 30;
   const TopicMargin = 5;
@@ -369,7 +367,10 @@ function RoadmapChart(p: {
   if (currentDate < viewStartDate || currentDate > viewEndDate)
     currentDate = undefined;
   
-  return (
+  return (p.cryptoKey == "Locked" ? <svg xmlns="http://www.w3.org/2000/svg" ref={p.svgRef}
+    width={divWidth}
+    height={yRule.end('content') + 2}
+  ><text transform={translate(10, 10)}>{ProjectMessage.UnlockEncryptedContent.niceToString()}</text> </svg> :
     <svg xmlns="http://www.w3.org/2000/svg" ref={p.svgRef}
       width={divWidth}
       height={yRule.end('content') + 2}
@@ -603,9 +604,9 @@ function RoadmapChart(p: {
                         </title>
                         {m.uncertainity && <g transform={translate(milestoneWidth, 0)}>
                           <defs>
-                            <pattern id="lines" height="10" width="10" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
+                            <pattern id={"lines" + m.id} height="10" width="10" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
                               <rect width="10" height="10" fill={newShade(milestoneColor, 50)} />
-                              <line x1="0" y1="4" x2="5" y2="4" stroke-width="2" stroke={milestoneColor} />
+                              <line x1="0" y1="4" x2="5" y2="4" strokeWidth="2" stroke={milestoneColor} />
                             </pattern>
                           </defs>
                           <rect
@@ -616,7 +617,7 @@ function RoadmapChart(p: {
                             height={MilestoneHeight}
                             strokeWidth="1"
                             stroke="gray"
-                            fill={"url(#lines) "}
+                            fill={`url(#lines${m.id}) `}
                             cursor={mouseCursor}
                             onClick={e => handleClick(e, m)}
                           />

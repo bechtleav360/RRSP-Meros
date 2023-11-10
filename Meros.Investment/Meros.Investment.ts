@@ -7,13 +7,28 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
+
+export module InvestmentAlert {
+  export const InvestmentSent : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentSent");
+  export const InvestmentApproved : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentApproved");
+  export const InvestmentRejected : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentRejected");
+}
+
+export module InvestmentAlertMessage {
+  export const TargetHasBeenSentForApproval = new MessageKey("InvestmentAlertMessage", "TargetHasBeenSentForApproval");
+  export const TargetApprovedBy0 = new MessageKey("InvestmentAlertMessage", "TargetApprovedBy0");
+  export const TargetRejectedBy0 = new MessageKey("InvestmentAlertMessage", "TargetRejectedBy0");
+}
 
 export const InvestmentEntity = new Type<InvestmentEntity>("Investment");
 export interface InvestmentEntity extends Entities.Entity {
   Type: "Investment";
   requester: Entities.Lite<Authorization.UserEntity>;
-  date: string /*DateOnly*/;
+  requestDate: string /*DateOnly*/;
+  plannedStartDate: string /*DateOnly*/;
+  plannedEndDate: string /*DateOnly*/;
   title: string;
   description: string;
   state: InvestmentState;
@@ -22,6 +37,7 @@ export interface InvestmentEntity extends Entities.Entity {
   previous: Entities.Lite<InvestmentEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
   rejectComment: string | null;
+  approver: Entities.Lite<Authorization.UserEntity> | null;
 }
 
 export module InvestmentMessage {
@@ -33,12 +49,16 @@ export module InvestmentMessage {
   export const PleaseWriteWhyYouAreRejctingTheInvestmentRequest = new MessageKey("InvestmentMessage", "PleaseWriteWhyYouAreRejctingTheInvestmentRequest");
   export const MoreThanOneProjectIsSelected = new MessageKey("InvestmentMessage", "MoreThanOneProjectIsSelected");
   export const SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1 = new MessageKey("InvestmentMessage", "SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1");
-  export const TheOrderPosition0CanOnlyBookedOnYear1Contact2 = new MessageKey("InvestmentMessage", "TheOrderPosition0CanOnlyBookedOnYear1Contact2");
+  export const TheOrderPositionBookableDurationIsFrom0To1Contact2 = new MessageKey("InvestmentMessage", "TheOrderPositionBookableDurationIsFrom0To1Contact2");
   export const InvestmentIsNotApproved = new MessageKey("InvestmentMessage", "InvestmentIsNotApproved");
   export const Consumed = new MessageKey("InvestmentMessage", "Consumed");
   export const Used = new MessageKey("InvestmentMessage", "Used");
-  export const InvestmentYearDoesntMatchWithBookableTo = new MessageKey("InvestmentMessage", "InvestmentYearDoesntMatchWithBookableTo");
-  export const InvestmentYearDoesntMatchWithBookableFrom = new MessageKey("InvestmentMessage", "InvestmentYearDoesntMatchWithBookableFrom");
+  export const InvestmentPlannedDurationDoesntMatchWithBookableFrom = new MessageKey("InvestmentMessage", "InvestmentPlannedDurationDoesntMatchWithBookableFrom");
+  export const InvestmentPlannedDurationDoesntMatchWithBookableTo = new MessageKey("InvestmentMessage", "InvestmentPlannedDurationDoesntMatchWithBookableTo");
+  export const InvestmentApproverIsNotConfigured = new MessageKey("InvestmentMessage", "InvestmentApproverIsNotConfigured");
+  export const PlannedStartDateAndPlannedEndDateShouldBeInSameYear = new MessageKey("InvestmentMessage", "PlannedStartDateAndPlannedEndDateShouldBeInSameYear");
+  export const BookableFromDoesntMatchWithInvestmentPlannedDuration = new MessageKey("InvestmentMessage", "BookableFromDoesntMatchWithInvestmentPlannedDuration");
+  export const BookableToDoesntMatchWithInvestmentPlannedDuration = new MessageKey("InvestmentMessage", "BookableToDoesntMatchWithInvestmentPlannedDuration");
 }
 
 export module InvestmentOperation {

@@ -1,5 +1,6 @@
 using Meros.Project;
 using Meros.Project.Orders;
+using Signum.Alerts;
 using Signum.Authorization;
 
 namespace Meros.Investment;
@@ -9,7 +10,9 @@ public class InvestmentEntity : Entity
 {
     public Lite<UserEntity> Requester { get; set; }
 
-    public DateOnly Date { get; set; }
+    public DateOnly RequestDate { get; set; }
+    public DateOnly PlannedStartDate { get; set; }
+    public DateOnly PlannedEndDate { get; set; }
        
     [StringLengthValidator(Max = 200)]
     [UniqueIndex]
@@ -33,6 +36,8 @@ public class InvestmentEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? RejectComment { get; set; }
 
+    public Lite<UserEntity>? Approver { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Title);
 
@@ -43,6 +48,12 @@ public class InvestmentEntity : Entity
 
         if (pi.Name == nameof(RejectComment) && State == InvestmentState.Rejected && RejectComment.IsNullOrEmpty())
             return ValidationMessage._0IsEmpty.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(PlannedStartDate) && PlannedStartDate.Year != PlannedEndDate.Year)
+            return InvestmentMessage.PlannedStartDateAndPlannedEndDateShouldBeInSameYear.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(PlannedEndDate) && PlannedStartDate.Year != PlannedEndDate.Year)
+            return InvestmentMessage.PlannedStartDateAndPlannedEndDateShouldBeInSameYear.NiceToString(pi.NiceName());
 
         return base.PropertyValidation(pi);
     }
@@ -73,13 +84,19 @@ public enum InvestmentMessage
     MoreThanOneProjectIsSelected,
     [Description("Sum of the Order Positions Total Max Time is {0} hours, but Investment total hours is {1}")]
     SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1,
-    [Description("The Order Position {0} can only booked on year {1}. Contact {2}")]
-    TheOrderPosition0CanOnlyBookedOnYear1Contact2,
+    [Description("The Order Position bookable duration is from {0} to {1}. Contact {2}")]
+    TheOrderPositionBookableDurationIsFrom0To1Contact2,
     InvestmentIsNotApproved,
     Consumed,
     Used,
-    InvestmentYearDoesntMatchWithBookableTo,
-    InvestmentYearDoesntMatchWithBookableFrom
+    [Description("Investment planned duration doesn't match with bookable from.")]
+    InvestmentPlannedDurationDoesntMatchWithBookableFrom,
+    [Description("Investment planned duration doesn't match with bookable to.")]
+    InvestmentPlannedDurationDoesntMatchWithBookableTo,
+    InvestmentApproverIsNotConfigured,
+    PlannedStartDateAndPlannedEndDateShouldBeInSameYear,
+    BookableFromDoesntMatchWithInvestmentPlannedDuration,
+    BookableToDoesntMatchWithInvestmentPlannedDuration
 }
 
 public enum InvestmentState
@@ -106,18 +123,18 @@ public class OrderPositionInvestmentMixin : MixinEntity
         if(pi.Name == nameof(Investment)) 
         {
             var op = (OrderPositionEntity)this.MainEntity;
-            if (op.Type == OrderPositionType.Productive)
+            if (op.Type == OrderPositionType.Productive && op.TotalMaxTime.HasValue)
             {
                 if (op.Mixin<OrderPositionInvestmentMixin>().Investment == null)
                     return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
 
                 var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment!.Retrieve();
 
-                if(op.BookableFrom.HasValue && op.BookableFrom.Value.Year != investment.Date.Year)
-                    return InvestmentMessage.InvestmentYearDoesntMatchWithBookableFrom.NiceToString();
+                if(op.BookableFrom.HasValue && (op.BookableFrom.Value < investment.PlannedStartDate || op.BookableFrom.Value > investment.PlannedEndDate))
+                    return InvestmentMessage.InvestmentPlannedDurationDoesntMatchWithBookableFrom.NiceToString();
 
-                if (op.BookableTo.HasValue && op.BookableTo.Value.Year != investment.Date.Year)
-                    return InvestmentMessage.InvestmentYearDoesntMatchWithBookableTo.NiceToString();
+                if (op.BookableTo.HasValue && (op.BookableTo.Value < investment.PlannedStartDate || op.BookableTo.Value > investment.PlannedEndDate))
+                    return InvestmentMessage.InvestmentPlannedDurationDoesntMatchWithBookableTo.NiceToString();
 
                 if (investment.State != InvestmentState.Approved)
                     return InvestmentMessage.InvestmentIsNotApproved.NiceToString();
@@ -125,7 +142,7 @@ public class OrderPositionInvestmentMixin : MixinEntity
                 var used = investment.OrderPositions().Sum(op => op.TotalMaxTime) ?? 0;
 
                 if (op.IsNew)
-                    used += op.TotalMaxTime!.Value;
+                    used += op.TotalMaxTime.Value;
 
                 if (used > investment.TotalHours)
                     return InvestmentMessage.SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1.NiceToString(used.ToString("N0"), investment.TotalHours.ToString("N0"));
@@ -134,4 +151,24 @@ public class OrderPositionInvestmentMixin : MixinEntity
 
         return base.PropertyValidation(pi);
     }
+}
+
+[AutoInit]
+public static class InvestmentAlert
+{
+    public static readonly AlertTypeSymbol InvestmentSent;
+    public static readonly AlertTypeSymbol InvestmentApproved;
+    public static readonly AlertTypeSymbol InvestmentRejected;
+}
+
+public enum InvestmentAlertMessage
+{
+    [Description("[Target] has been sent for approval.")]
+    TargetHasBeenSentForApproval,
+
+    [Description("[Target] approved by {0}.")]
+    TargetApprovedBy0,
+
+    [Description("[Target] rejected by {0}.")]
+    TargetRejectedBy0,
 }

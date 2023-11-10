@@ -955,7 +955,7 @@ Comment After: {wl.Comment}" : null,
             if (wl.State == WorkLogState.Approved)
                 return WorkLogMessage.AlreadyApproved.NiceToString();
 
-            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project.Entity.BillingUsers().Any(bu => bu.Is(UserEntity.Current))))
+            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project).RetrieveFromCache().BillingUsers().Any(bu => bu.Is(UserEntity.Current)))
                 return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
 
             return null;

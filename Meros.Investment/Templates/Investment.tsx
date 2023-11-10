@@ -20,13 +20,15 @@ export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }) {
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.project)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.title)} />
-          <AutoLine ctx={ctx.subCtx(b => b.description)} />
+          <AutoLine ctx={ctx.subCtx(b => b.plannedStartDate)} />
+          <AutoLine ctx={ctx.subCtx(b => b.plannedEndDate)} />
           <AutoLine ctx={ctx.subCtx(b => b.members)} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(b => b.date)} />
+          <AutoLine ctx={ctx.subCtx(b => b.requestDate)} />
           <AutoLine ctx={ctx.subCtx(b => b.requester)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.state)} readOnly />
+          <AutoLine ctx={ctx.subCtx(b => b.approver)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.totalHours)} />
           <div>
           </div>
@@ -48,8 +50,7 @@ export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }) {
           </div>
         </div>
       </div>
-
-
+      <AutoLine ctx={ctx.subCtx(b => b.description, {labelColumns: 2})} />
     </div>
   );
 }
