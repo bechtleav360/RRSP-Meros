@@ -9,10 +9,13 @@ import { InvestmentEntity, InvestmentMessage, InvestmentOperation, InvestmentSta
 import AutoLineModal from '@framework/AutoLineModal';
 import { getProject } from '../Meros.Project/ProjectClient'
 import { OrderPositionEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
 
 
 
 export function start(options: { routes: RouteObject[] }) {
+  registerChangeLogModule("Investment module", () => import("./Changelog"));
+
   Navigator.addSettings(new EntitySettings(InvestmentEntity, b => import('./Templates/Investment')));
 
   Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Save, {

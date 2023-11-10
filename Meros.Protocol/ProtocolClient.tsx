@@ -37,9 +37,12 @@ import { Options } from '../Meros.Project/Templates/Project'
 import { DateTime } from 'luxon'
 import ProtocolPoint from './Templates/ProtocolPoint'
 import { QueryToken } from '@framework/FindOptions'
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) { 
 
+  registerChangeLogModule("Protocol module", () => import("./Changelog"));
+  
   Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
 
 

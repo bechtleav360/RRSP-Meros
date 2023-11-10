@@ -14,7 +14,10 @@ import { useAPI } from '@framework/Hooks'
 import { EncryptedProjectStringFormatter, LockedIcon, decryptData, useCryptoKey } from '../Meros.Project/Cryptography'
 import { DateTime } from 'luxon'
 import { ProjectEntity } from '../Meros.Project/Meros.Project'
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 export function start(options: { routes: RouteObject[] }) {
+
+  registerChangeLogModule("Roadmap module", () => import("./Changelog"));
 
   options.routes.push({ path: "/roadmap/:roadmapId?", element: <ImportComponent onImport={() => import("./Templates/RoadmapPage")} /> });
 
