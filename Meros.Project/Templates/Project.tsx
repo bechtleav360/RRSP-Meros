@@ -56,7 +56,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
           <AutoLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
         </div>
         <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />
+          {ProjectEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />}
         </div>
       </div>
 

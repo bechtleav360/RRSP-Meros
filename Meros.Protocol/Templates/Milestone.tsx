@@ -16,6 +16,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(m => m.project)} readOnly />
           {ctx.value.project && <DecryptCtx
+            onlySetOnBlur
             ctx={ctx.subCtx(m => m.name)}
             project={ctx.value.project}
             children={opt => {
@@ -46,6 +47,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
         </div>
       </div>
       {ctx.value.project && <DecryptCtx
+        onlySetOnBlur
         ctx={ctx.subCtx(m => m.description)}
         project={ctx.value.project}
         children={opt => {

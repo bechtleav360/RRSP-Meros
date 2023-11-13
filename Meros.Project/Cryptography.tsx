@@ -267,14 +267,18 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
   if (cryptoKey === "Locked")
     return p.children({ isLoading: false, ctx: undefined, isEncryped: true });
 
-  async function handleOnBlur() {
-    if (decrypted && cryptoKey && cryptoKey != "Locked") {
-      var encrypted = await encryptData(cryptoKey!, decrypted);
+  async function handleOnBlur(newValue?: string | null) {
+    if ((newValue || decrypted) && cryptoKey && cryptoKey != "Locked") {
+      var encrypted = await encryptData(cryptoKey!, newValue ?? decrypted!);
       p.ctx.binding.setValue(encrypted as T);
     }
   }
 
-  var ctx2 = new TypeContext<T>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<T>(p.ctx.binding, decrypted as T, async newVal => setDecrypted(newVal)));
+  var ctx2 = new TypeContext<T>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<T>(p.ctx.binding, decrypted as T, async newVal => {
+    if (!p.onlySetOnBlur)
+      handleOnBlur(newVal);
+    setDecrypted(newVal);
+  }));
 
   return p.children({ isLoading: false, ctx: ctx2, isEncryped: true, onBlur: handleOnBlur });
 }

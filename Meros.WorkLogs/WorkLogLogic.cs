@@ -526,20 +526,21 @@ public static class WorkLogLogic
 
     public static List<WarningProxy> GetWarnings(Lite<UserEntity> user, DateOnly date)
     {
-        return Database.Query<WorkLogEntity>()
-            .Where(a => a.User.Is(user) && a.Date == date)
-            .Select(a => new WarningProxy(
-                 a.ToLite(),
-                a.StartTime,
-                a.EndTime,
-                a.Task.Entity.AvoidConsecutiveWorkLimit,
-                a.IsFicticious,
-                a.Warning,
-                a.Billable != null && a.Billable!.OrderPosition.Entity.Type == OrderPositionType.Billable ? a.Billable!.Order : null
-            )
-            {
-                CustomerGroups = a.Billable!.Order.Entity.Customer.Entity.Groups.ToList()
-            }).ToList();
+        using(AuthLogic.Disable())
+            return Database.Query<WorkLogEntity>()
+                .Where(a => a.User.Is(user) && a.Date == date)
+                .Select(a => new WarningProxy(
+                     a.ToLite(),
+                    a.StartTime,
+                    a.EndTime,
+                    a.Task.Entity.AvoidConsecutiveWorkLimit,
+                    a.IsFicticious,
+                    a.Warning,
+                    a.Billable != null && a.Billable!.OrderPosition.Entity.Type == OrderPositionType.Billable ? a.Billable!.Order : null
+                )
+                {
+                    CustomerGroups = a.Billable!.Order.Entity.Customer.Entity.Groups.ToList()
+                }).ToList();
     }
 
     public static void SyncWorkLog(HolidayCalendarEntity e, Lite<TaskEntity> task, DateTime creationDate, DateOnly minDate)
