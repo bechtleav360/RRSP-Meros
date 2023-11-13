@@ -40,10 +40,13 @@ import * as DocumentsClient from './Documents/DocumentsClient';
 import * as ScriptsClient from './Scripts/ScriptsClient';
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers';
 import * as OrderPosition from '../Meros.Project/Orders/Templates/OrderPosition';
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export const defaultGray = "rgb(248, 249, 250)";
 
 export function start(options: { routes: RouteObject[] }) {
+
+  registerChangeLogModule("WorkLog module", () => import("./Changelog"));
 
   options.routes.push({ path: "/billableDay/:userId?/:date?", element: <ImportComponent onImport={() => import("./BillableDay/BillableDayPage")} /> });
   options.routes.push({ path: "/calendar/:userId?/:date?", element: <ImportComponent onImport={() => import("./Calendar/CalendarPage")} /> });

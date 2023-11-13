@@ -30,9 +30,13 @@ import { CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMComm
 import { ProjectEntity, ProjectMessage, ProjectState, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { getProject } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 
 export function start(options: { routes: RouteObject[] }) {
+
+  registerChangeLogModule("ISO module", () => import("./Changelog"));
+
   Navigator.addSettings(new EntitySettings(ISOReportEntity, a => import('./Templates/IsoReport')));
   Navigator.addSettings(new EntitySettings(CommunicationLetterEntity, a => import('./Templates/CommunicationLetter')));
 

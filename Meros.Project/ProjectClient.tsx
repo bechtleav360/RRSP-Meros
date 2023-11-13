@@ -18,6 +18,7 @@ import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import * as CustomersClient from './Customers/CustomersClient';
 import * as OrdersClient from './Orders/OrdersClient';
 import ProjectMember from './Templates/ProjectMember';
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -27,6 +28,8 @@ export const red = "#CB4335";
 export const violet = "#7D3C98";
 
 export function start() {
+
+  registerChangeLogModule("Project module", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
 

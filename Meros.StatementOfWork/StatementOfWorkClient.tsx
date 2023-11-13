@@ -15,8 +15,12 @@ import { StatementOfWorkModel, StatementOfWorkEntity, StatementOfWorkMessage, St
 import { QueryString } from "@framework/QueryString";
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { EntityOperationSettings } from "@framework/Operations";
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
+  
+  registerChangeLogModule("Statement of Work module", () => import("./Changelog"));
+
   Navigator.addSettings(new EntitySettings(StatementOfWorkEntity, b => import('./Templates/StatementOfWork'), { modalSize: 'xl' }));
   Navigator.addSettings(new EntitySettings(StatementOfWorkServiceEntity, b => import('./Templates/StatementOfWorkService')));
   Navigator.addSettings(new EntitySettings(StatementOfWorkServiceTemplateEntity, b => import('./Templates/StatementOfWorkServiceTemplate')));

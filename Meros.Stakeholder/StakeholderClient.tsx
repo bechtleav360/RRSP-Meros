@@ -8,8 +8,11 @@ import { Lite } from '@framework/Signum.Entities'
 import { ProjectEntity, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { ajaxGet } from '@framework/Services'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
+
+  registerChangeLogModule("Stakeholder module", () => import("./Changelog"));
 
   options.routes.push({ path: "/StakeholderManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/StakeholderManagementPage")} /> });
 

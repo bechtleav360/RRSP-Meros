@@ -16,8 +16,11 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, MList } from '@framework/Signum.Entities';
 import MessageModal from '@framework/Modals/MessageModal';
 import AutoLineModal from '@framework/AutoLineModal'
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
 
 export function start(options: { routes: RouteObject[] }) {
+
+  registerChangeLogModule("License module", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(LicenseEntity, a => import('./Templates/Licenses')));
   Navigator.addSettings(new EntitySettings(LicenseInvoiceEntity, a => import('./Templates/LicenseInvoice')));
