@@ -152,6 +152,7 @@ export interface ProjectEntity extends Entities.Entity {
   averageDailyRate: number;
   enableEncryption: boolean;
   encryptedSecret: string | null;
+  isInternalProject: boolean;
 }
 
 export const ProjectMemberEntity = new Type<ProjectMemberEntity>("ProjectMember");

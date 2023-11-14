@@ -155,6 +155,7 @@ export const ISO9001ProjectType = new EnumType<ISO9001ProjectType>("ISO9001Proje
 export type ISO9001ProjectType =
   "ISO9001UseSEF" |
   "ISO9001UseBFP" |
+  "InternalProject" |
   "NoISO9001Project";
 
 export const ISO9001SettingsEmbedded = new Type<ISO9001SettingsEmbedded>("ISO9001SettingsEmbedded");

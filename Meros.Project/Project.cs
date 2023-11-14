@@ -27,6 +27,8 @@ public class ProjectEntity : Entity
 
     [StringLengthValidator(Max = 100)]
     public string? EncryptedSecret { get; set; }
+    
+    public bool IsInternalProject { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

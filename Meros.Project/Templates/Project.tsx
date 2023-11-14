@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import * as Finder from '@framework/Finder';
@@ -38,7 +38,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} />
+          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} helpText={<CheckboxLine formGroupHtmlAttributes={{ className:"ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternalProject)} inlineCheckbox />} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
