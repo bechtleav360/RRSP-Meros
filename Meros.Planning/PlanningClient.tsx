@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
+import { DateTime } from 'luxon'
 import { EntitySettings } from '@framework/Navigator'
 import * as Navigator from '@framework/Navigator'
 import * as Finder from '@framework/Finder'
@@ -19,6 +20,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { PlanningGroupEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection'
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
+import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
 
 export function start(options: { routes: RouteObject[] }) {
 
@@ -59,10 +61,17 @@ export function start(options: { routes: RouteObject[] }) {
     queryName: AbsenceTimeEntity,
     defaultFilters: [
       {
-        pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 0 },
-        token: AbsenceTimeEntity.token(a => a.state),
-        operation: 'DistinctTo',
-        value: AbsenceTimeState.value("Deleted"),
+        pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", row:0, column: 0 },
+        groupOperation: "And",
+        filters: [
+          { token: AbsenceTimeEntity.token(a => a.state), operation: 'DistinctTo', value: AbsenceTimeState.value("Deleted") },
+          { token: AbsenceTimeEntity.token(a => a.endDate), operation: 'GreaterThanOrEqual', value: DateTime.now() }
+        ]        
+      },
+      {
+        pinned: { label: ProjectMessage.OnlyForMe.niceToString(), active: "Checkbox_Checked", row: 0, column: 1 },
+        token: AbsenceTimeEntity.token(a => a.user),
+        value: currentUser()
       }
     ]
   });
