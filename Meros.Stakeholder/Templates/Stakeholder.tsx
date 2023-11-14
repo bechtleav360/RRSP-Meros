@@ -54,10 +54,12 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) 
                   forceUpdate();
                 }}
                 />
-              <AutoLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.projectMember != null} />
-              <AutoLine ctx={ctx.subCtx(s => s.role)} readOnly={ctx.value.projectMember != null} />
-              <AutoLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.projectMember != null} mandatory={'warning'} />
+              <AutoLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.projectMember != null ? true : undefined} />
+              <AutoLine ctx={ctx.subCtx(s => s.role)} readOnly={ExternalProjectMemberEntity.isLite(ctx.value.projectMember) ? true : undefined} />
+              <AutoLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.projectMember != null ? true : undefined} mandatory={'warning'} />
+              <AutoLine ctx={ctx.subCtx(s => s.email2)} />
               <AutoLine ctx={ctx.subCtx(s => s.phone)} mandatory={'warning'} />
+              <AutoLine ctx={ctx.subCtx(s => s.communicationType)} />
               <AutoLine ctx={ctx.subCtx(s => s.degreeOfAffectedness)} />
               <AutoLine ctx={ctx.subCtx(s => s.typeOfAffectedness)} />
             </div>

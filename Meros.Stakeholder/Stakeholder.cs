@@ -22,8 +22,14 @@ public class StakeholderEntity : Entity
     [StringLengthValidator(Max = 100), EMailValidator]
     public string? Email { get; set; }
 
+    [StringLengthValidator(Max = 100), EMailValidator]
+    public string? Email2 { get; set; }
+
     [StringLengthValidator(Max = 100), TelephoneValidator]
     public string? Phone { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? CommunicationType { get; set; }
 
     public StakeholderDegreeOfAffectedness? DegreeOfAffectedness { get; set; }
 
