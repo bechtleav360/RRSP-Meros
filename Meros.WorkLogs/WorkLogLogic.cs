@@ -296,7 +296,7 @@ public static class WorkLogLogic
 
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillableTime(), OrderMessage.BillableTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.ProductiveTime(), OrderMessage.ProductiveTime).ForceUnit = "hrs";
-            QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "â‚¬";
+            QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
             
             QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs"; 
@@ -443,22 +443,34 @@ public static class WorkLogLogic
         if (rule.ThenBehaviour == BillableBehaviour.NotWorkable && throwOnNotWorkable)
             throw new InvalidOperationException("This task is not workable");
 
-        var op = rule.ThenOrderPosition == null ? null : GetActiveSuccessor(rule.ThenOrderPosition, wl.Duration);
+        var op = rule.ThenOrderPosition == null ? null : GetActiveSuccessor(rule.ThenOrderPosition, wl.Duration, wl.Date);
 
         return (rule.ThenBehaviour, op);
     }
 
-    private static Lite<OrderPositionEntity> GetActiveSuccessor(Lite<OrderPositionEntity> orderPosition, decimal duration)
+    private static Lite<OrderPositionEntity> GetActiveSuccessor(Lite<OrderPositionEntity> orderPosition, decimal duration, DateOnly workLogDate)
     {
         var op = orderPosition.RetrieveFromCache();
         var o = op.Order.RetrieveFromCache();
+        var successor = op.Successor?.RetrieveFromCache();
 
         if (op.State == OrderPositionState.Closed)
         {
-            if (op.Successor != null)
-                return GetActiveSuccessor(op.Successor, duration);
+            if (successor != null && (successor.BookableFrom == null || successor.BookableFrom <= workLogDate) && (successor.BookableTo == null || workLogDate <= successor.BookableTo))
+                return GetActiveSuccessor(op.Successor!, duration, workLogDate);
 
             throw new InvalidOperationException("{0} is {1}".FormatWith(orderPosition, OrderPositionState.Closed.NiceToString()));
+        }
+
+        if (workLogDate < op.BookableFrom || op.BookableTo < workLogDate)
+        {
+            if (successor != null && (successor.BookableFrom == null || successor.BookableFrom <= workLogDate) && (successor.BookableTo == null || workLogDate <= successor.BookableTo))
+                return GetActiveSuccessor(op.Successor!, duration, workLogDate);
+
+            var from = op.BookableFrom == null ? "" : (ModifiableEntity.NicePropertyName((OrderPositionEntity op) => op.BookableFrom) + ": " + op.BookableFrom.ToString());
+            var to = op.BookableTo == null ? "" : (ModifiableEntity.NicePropertyName((OrderPositionEntity op) => op.BookableTo) + ": " + op.BookableTo.ToString());
+            var comma = from != "" && to != "" ? ", " : "";
+            throw new InvalidOperationException(OrderMessage.Date0IsNotInValidBookableDuration1.NiceToString(workLogDate, $"({from} {comma} {to})"));
         }
 
         if (op.TotalMaxTime.HasValue)
@@ -467,11 +479,11 @@ public static class WorkLogLogic
 
             if (remainingTime < duration)
             {
-                if (op.Successor != null)
-                    return GetActiveSuccessor(op.Successor, duration);
+                if (successor != null && (successor.BookableFrom == null || successor.BookableFrom <= workLogDate) && (successor.BookableTo == null || workLogDate <= successor.BookableTo))
+                    return GetActiveSuccessor(op.Successor!, duration, workLogDate);
 
                 if (op.AvoidBookingOverLimit)
-                    throw new InvalidOperationException(OrderMessage.OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1.NiceToString(op, o.SignatureEmailReceiver));
+                    throw new InvalidOperationException(OrderMessage.OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1.NiceToString(op, op.Responsible));
 
                 return orderPosition;
             }
@@ -484,10 +496,11 @@ public static class WorkLogLogic
             var newCost = duration * op.PricePerHour.Value;
             if (remainingCost < newCost)
             {
-                if (op.Successor != null)
-                    return GetActiveSuccessor(op.Successor, duration);
+                if (successor != null && (successor.BookableFrom == null || successor.BookableFrom <= workLogDate) && (successor.BookableTo == null || workLogDate <= successor.BookableTo))
+                    return GetActiveSuccessor(op.Successor!, duration, workLogDate);
 
-                throw new InvalidOperationException(OrderMessage.Order0DoesNotAllowToBookOverTheCostLimitContact1.NiceToString(o, o.SignatureEmailReceiver));
+
+                 throw new InvalidOperationException(OrderMessage.Order0DoesNotAllowToBookOverTheCostLimitContact1.NiceToString(o, op.Responsible));
             }
         }
 
@@ -511,6 +524,7 @@ public static class WorkLogLogic
 
     public static List<WarningProxy> GetWarnings(Lite<UserEntity> user, DateOnly date)
     {
+        using(AuthLogic.Disable())
         return Database.Query<WorkLogEntity>()
             .Where(a => a.User.Is(user) && a.Date == date)
             .Select(a => new WarningProxy(
@@ -541,8 +555,8 @@ public static class WorkLogLogic
                     User = u.ToLite(),
                     Date = h.Date,
                     Task = task,
-                    StartTime = new TimeOnly(8, 0).TrimToMinutes(),
-                    EndTime = new TimeOnly(8, 0).AddHours((double)u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay).TrimToMinutes(),
+                    StartTime = new TimeOnly(8, 0).TruncSeconds(),
+                    EndTime = new TimeOnly(8, 0).AddHours((double)u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay).TruncSeconds(),
                     Comment = h.Name ?? "Feiertag",
                     CreationDate = creationDate,
                 }))
@@ -552,7 +566,6 @@ public static class WorkLogLogic
 
         finalList.BulkInsert();
     }
-}
 
 public class WorkLogGraph : Graph<WorkLogEntity>
 {
@@ -941,7 +954,7 @@ Comment After: {wl.Comment}" : null,
         if (wl.State == WorkLogState.Approved)
             return WorkLogMessage.AlreadyApproved.NiceToString();
 
-        if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project.Entity.BillingUsers().Any(bu => bu.Is(UserEntity.Current))))                
+            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project).RetrieveFromCache().BillingUsers().Any(bu => bu.Is(UserEntity.Current)))
             return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
 
         return null;
@@ -971,6 +984,8 @@ Comment After: {wl.Comment}" : null,
         return null;
     }
 }
+}
+
 
 public class WarningProxy
 {

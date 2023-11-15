@@ -27,6 +27,8 @@ public class ProjectEntity : Entity
 
     [StringLengthValidator(Max = 100)]
     public string? EncryptedSecret { get; set; }
+    
+    public bool IsInternalProject { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -304,7 +306,24 @@ public enum ProjectMessage
     AccessControl,
     OnlyForMe,
     ReportTemplate,
+    
     ProjectEncrypted,
+    DataEncryptionPassword,
+    PleaseEnterYourDataEncryptionPassword,
+    IncorrectPassword,
+    ThePasswordIsNotCorrectPleaseTryAgain,
+    RemovePasswordAndLockAgain,
+    UnlockEncryptedContent,
+    DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain,
+    YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities,
+    YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities,
+    ChangeEncryptionPassword,
+    PleaseEnterCurrentEncryptionPassword,
+    CheckPassword,
+    PasswordSuccessfullyChanged,
+    AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
+    ProjectHasNotEncryptionPassword,
+    ThisPasswordIsNoLongerValid,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

@@ -234,21 +234,6 @@ public enum ProtocolMessage
     ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny,
     OpenLink,
 
-    DataEncryptionPassword,
-    PleaseEnterYourDataEncryptionPassword,
-    IncorrectPassword,
-    ThePasswordIsNotCorrectPleaseTryAgain,
-    RemovePasswordAndLockAgain,
-    UnlockEncryptedContent,
-    DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain,
-    YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities,
-    YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities,
-    ChangeEncryptionPassword,
-    PleaseEnterCurrentEncryptionPassword,
-    CheckPassword,
-    PasswordSuccessfullyChanged,
-    AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
-    ProjectHasNotEncryptionPassword,
     MeetingProtocolTemplateNotFound,
     ProtocolPointIsOnlyVisibleForCreatorAndResponsible
 }

@@ -1,0 +1,115 @@
+import * as React from 'react'
+import { RouteObject } from 'react-router'
+import { EntitySettings } from '@framework/Navigator'
+import * as Navigator from '@framework/Navigator'
+import * as Finder from '@framework/Finder'
+import { EntityOperationSettings } from '@framework/Operations'
+import * as Operations from '@framework/Operations'
+import { EntityCombo, TextAreaLine } from '@framework/Lines';
+import { InvestmentEntity, InvestmentMessage, InvestmentOperation, InvestmentState, OrderPositionInvestmentMixin } from './Meros.Investment'
+import AutoLineModal from '@framework/AutoLineModal';
+import { getProject } from '../Meros.Project/ProjectClient'
+import { OrderPositionEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
+
+
+
+export function start(options: { routes: RouteObject[] }) {
+  registerChangeLogModule("Investment module", () => import("./Changelog"));
+
+  Navigator.addSettings(new EntitySettings(InvestmentEntity, b => import('./Templates/Investment')));
+
+  Finder.addSettings({
+    queryName: InvestmentEntity,
+    formatters: {
+      "Year": new Finder.CellFormatter((cell, ctx) => {
+        let numberFormat = new Intl.NumberFormat('en-US', {
+          minimumIntegerDigits: 4,
+          maximumFractionDigits: 0,
+          useGrouping: false
+        });
+        return cell && <span>{numberFormat.format(cell)}</span>
+      }, true)
+    }
+  });
+
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Save, {
+    hideOnCanExecute: true,
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Delete, {
+    hideOnCanExecute: true,
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Clone, {
+    hideOnCanExecute: true,
+    icon: "clone",
+    iconColor: "#FF8F00"
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.RequestToApprove, {
+    hideOnCanExecute: true,
+    icon: "send",
+    iconColor: "success"
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Approve, {
+    hideOnCanExecute: true,
+    icon: "check",
+    color: "success"
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Reject, {
+    hideOnCanExecute: true,
+    icon: "xmark",
+    color: "warning",
+    onClick: async coc => {
+      var comment = await AutoLineModal.show({
+        type: { name: "string" },
+        customComponent: props => <TextAreaLine {...props} mandatory />,
+        modalSize: "md",
+        title: coc.textOrNiceName(),
+        message: InvestmentMessage.PleaseWriteWhyYouAreRejctingTheInvestmentRequest.niceToString(),
+      });
+      if (comment == null)
+        return;
+      coc.defaultClick(comment);
+    }
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Archive, {
+    hideOnCanExecute: true,
+  }));
+
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.AssignToProject, {
+    hideOnCanExecute: true,
+    onClick: async coc => {
+
+      var project = await getProject();
+
+      if (project == null)
+        return;
+      coc.defaultClick(project);
+    }
+
+  }));
+
+  Navigator.getSettings(OrderPositionEntity)?.overrideView(vr => {
+    vr.insertAfterLine(op => op.type, ctx => [
+      <EntityCombo ctx={ctx.subCtx(OrderPositionInvestmentMixin).subCtx(m => m.investment)} 
+        view
+        mandatory={ctx.value.type == 'Productive'}
+        readOnly={ctx.value.projects.length != 1}
+        findOptions={{
+          queryName: InvestmentEntity,
+          filterOptions: [
+            { token: InvestmentEntity.token(i => i.project), value: ctx.value.projects.firstOrNull() },
+            { token: InvestmentEntity.token(i => i.entity.state), value: InvestmentState.value('Approved') }
+          ]
+        }}
+      />]);
+  });
+}
+
+export namespace API {
+}

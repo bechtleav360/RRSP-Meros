@@ -105,6 +105,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp">
+    <Member Name="InternalProject" Description="Internes Projekt" />
     <Member Name="ISO9001UseBFP" Description="ISO 9001 Anwendung BFP" />
     <Member Name="ISO9001UseSEF" Description="ISO 9001 Anwendung SEF" />
     <Member Name="NoISO9001Project" Description="Kein ISO 9001 Projekt" />

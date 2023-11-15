@@ -39,10 +39,13 @@ import { AccessTokenEntity, ProjectEntity } from '../Meros.Project/Meros.Project
 import { ProgressModal } from './Templates/ProgressModal';
 import * as Project from '../Meros.Project/Templates/Project'
 import { classes } from '@framework/Globals';
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export const defaultGray = "rgb(248, 249, 250)";
 
 export function start(options: { routes: RouteObject[] }) {
+
+  registerChangeLogModule("Task module", () => import("./Changelog"));
 
   Project.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, ProjectTaskMixin).syncIntegration != null;
 

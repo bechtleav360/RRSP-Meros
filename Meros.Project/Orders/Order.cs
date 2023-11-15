@@ -119,6 +119,8 @@ public enum OrderMessage
     [Description("The order {0} has no default time category")]
     TheOrder0HasNoDefaultTimeCategory,
     ProductiveTime,
+    [Description("Date {0} is not in valid bookable duaration {1}")]
+    Date0IsNotInValidBookableDuration1,
 }
 
 [AutoInit]

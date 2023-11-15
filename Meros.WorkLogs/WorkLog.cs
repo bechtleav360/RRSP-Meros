@@ -91,6 +91,19 @@ public class WorkLogEntity : Entity
                 return WorkLogMessage._0ShouldBeAliginedBy15Mins.NiceToString(pi.NiceName());
         }
 
+        if (pi.Name == nameof(Date))
+        {
+            using (AuthLogic.Disable())
+            {
+                var op = Billable?.OrderPosition.Retrieve();
+                if (op != null && op.BookableFrom.HasValue && Date < op.BookableFrom)
+                    return WorkLogMessage.OrderPositionBookableFromDoesntAllowToBookBefore0.NiceToString(op.BookableFrom.ToString());
+
+                if (op != null && op.BookableTo.HasValue && Date > op.BookableTo)
+                    return WorkLogMessage.OrderPositionBookableToDoesntAllowToBookAfter0.NiceToString(op.BookableTo.ToString());
+            }
+        }
+
         if (pi.Name == nameof(IsFicticious) && IsFicticious && Billable == null)
             return ValidationMessage._0ShouldBeNullWhen1IsNotSet.NiceToString(pi.NiceName(), NicePropertyName(() => Billable));
 
@@ -211,6 +224,10 @@ public enum WorkLogMessage
     Locked,
     DayIsLockedAndApproved,
     ProjectDoesNotAllowToCreateWorkLogOnClosedTask,
+    [Description("Order position bookable from, doesn't allow to book before {0}")]
+    OrderPositionBookableFromDoesntAllowToBookBefore0,
+    [Description("Order position bookable to, doesn't allow to book after {0}")]
+    OrderPositionBookableToDoesntAllowToBookAfter0,
 }
 
 [AutoInit]

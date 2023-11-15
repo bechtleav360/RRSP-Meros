@@ -81,6 +81,7 @@ public static class AbsenceTimeLogic
             EmailModelLogic.RegisterEmailModel<AbsenceEmailModel>(() => new EmailTemplateEntity
             {
                 DisableAuthorization = true,
+                MessageFormat = EmailMessageFormat.HtmlComplex,
 
                 Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
                 {
@@ -97,8 +98,8 @@ public static class AbsenceTimeLogic
 <br />
 <p>Mit freundlichen Grüßen</p> 
 <br />
-@[g:Signature]",
-                    Subject = "Krankmeldung @[User] PersNr. @[User.PersonnelNumber]",
+<p>@[g:Signature]</p>",
+                    Subject = "Krankmeldung @[User] PersNr. @[User.PersonnelNumber]",                    
                 }).ToMList()
             });
         }
@@ -183,13 +184,16 @@ public static class AbsenceTimeLogic
                     if (AbsenceEmailAddress == null)
                         throw new ApplicationException(AbsenceTimeMessage.AbsenceEmailAddressIsNotConfigured.NiceToString());
 
+                    if (HRSupervisor == null)
+                        throw new ApplicationException(AbsenceTimeMessage.HRSupervisorEmailIsNotConfigured.NiceToString());
+
                     using (AuthLogic.Disable())
                     using (SignumTokenCredentials.OverrideAuthenticationProvider(model.AccessToken))
                     {
                         var recepiants = new List<EmailRecipientEmbedded>
                         {
                             new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailAddress = AbsenceEmailAddress},
-                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor!.Retrieve().Email! }
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor.Retrieve().Email! }
                         };
                         model.Principals.ForEach(p => recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
                         model.OtherPersons.ForEach(p => recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));

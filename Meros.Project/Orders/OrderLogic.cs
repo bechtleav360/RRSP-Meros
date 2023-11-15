@@ -285,184 +285,186 @@ public static class OrderLogic
         if (order.InDB(o => !o.AvoidBookingOverLimit))
             order.InDB().UnsafeUpdate(o => o.MaxCost, o => o.CalculatedMaxCost());
     }
-}
-
-public class OrderGraph : Graph<OrderEntity, OrderState>
-{
-    public static void Register()
+    public class OrderPositionGraph : Graph<OrderPositionEntity, OrderPositionState>
     {
-        GetState = o => o.State;
-
-        new Construct(OrderOperation.Create)
+        public static void Register()
         {
-            ToStates = { OrderState.Draft },
-            Construct = _ => new OrderEntity
+            GetState = f => f.State;
+
+            new Execute(OrderPositionOperation.Save)
             {
-                TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
-            },
-        }.Register();
-        
-        new Execute(OrderOperation.Save)
-        {
-            CanBeNew = true,
-            CanBeModified = true,
-            FromStates = { OrderState.Draft, OrderState.Active },
-            ToStates = { OrderState.Draft, OrderState.Active },
-            Execute = (e, _) => {},
-        }.Register();
-
-        new Execute(OrderOperation.Activate)
-        {
-            CanBeModified = true,
-            FromStates = { OrderState.Draft },
-            ToStates = { OrderState.Active },
-            Execute = (e, _) =>
-            {
-                var customer = e.Customer.Retrieve();
-
-                e.State = OrderState.Active;
-                e.Save();
-            },
-        }.Register();
-
-        new Execute(OrderOperation.Reactivate)
-        {
-            FromStates = { OrderState.Closed },
-            ToStates = { OrderState.Active },
-            Execute = (e, _) =>
-            {
-                var customer = e.Customer.Retrieve();
-
-                e.State = OrderState.Active;
-                e.Save();
-                foreach (var op in e.OrderPositions().Where(a => a.State == OrderPositionState.Closed))
+                FromStates = { OrderPositionState.Active },
+                ToStates = { OrderPositionState.Active },
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, _) =>
                 {
-                    op.Execute(OrderPositionOperation.Reactivate);
-                }
-            },
-        }.Register();
+                    if (!e.IsNew)
+                        DetectCycle(e, new List<Lite<OrderPositionEntity>>());
 
-        new Execute(OrderOperation.BackToDraft)
-        {
-            CanExecute = e => e.OrderPositions().Any() ? ValidationMessage._0ShouldBeEmpty.NiceToString(typeof(OrderPositionEntity).NiceName()) : null,
-            FromStates = { OrderState.Active },
-            ToStates = { OrderState.Draft },
-            Execute = (e, _) =>
+                    e.Save();
+                    e.Order.UpdateOrderMaxCost();
+                },
+            }.Register();
+
+            new Execute(OrderPositionOperation.Close)
             {
-                e.State = OrderState.Draft;
-                e.Save();
-                foreach (var op in e.OrderPositions().Where(a => a.State == OrderPositionState.Active))
+                FromStates = { OrderPositionState.Active },
+                ToStates = { OrderPositionState.Closed },
+                Execute = (e, _) =>
                 {
-                    op.Execute(OrderPositionOperation.Close);
-                }
-            },
-        }.Register();
+                    e.State = OrderPositionState.Closed;
+                    e.Save();
+                },
+            }.Register();
 
-        new Execute(OrderOperation.Close)
-        {
-            FromStates = { OrderState.Active },
-            ToStates = { OrderState.Closed },
-            Execute = (e, _) =>
+            new Execute(OrderPositionOperation.Reactivate)
             {
-                e.State = OrderState.Closed;
-                e.Save();
-                foreach (var op in e.OrderPositions().Where(a => a.State == OrderPositionState.Active))
+                FromStates = { OrderPositionState.Closed },
+                ToStates = { OrderPositionState.Active },
+                Execute = (e, _) =>
                 {
-                    op.Execute(OrderPositionOperation.Close);
+                    if (e.Order.Retrieve().State != OrderState.Active)
+                        throw new InvalidOperationException(OrderMessage.TheOrder0IsNotActiveYet.NiceToString(e.Order));
+
+                    e.State = OrderPositionState.Active;
+                    e.Save();
+                },
+            }.Register();
+
+            new Delete(OrderPositionOperation.Delete)
+            {
+                FromStates = { OrderPositionState.Closed },
+                Delete = (e, _) =>
+                {
+                    e.Delete();
                 }
-            },
-        }.Register();
+            }.Register();
 
-        new Execute(OrderOperation.SetOrderPositionResponsible)
+        }
+
+        private static void DetectCycle(OrderPositionEntity op, List<Lite<OrderPositionEntity>> list)
         {
-            FromStates = { OrderState.Active },
-            ToStates = { OrderState.Active},
-            Execute = (e, args) =>
-            {
-                var user = args.GetArg<Lite<UserEntity>>();
+            list.Add(op.ToLite());
 
-                e.OrderPositions().Where(op => op.State == OrderPositionState.Active).UnsafeUpdate(op => op.Responsible, op => user);
-            },
-        }.Register();
+            if (list.Duplicates().Any())
+                throw new InvalidOperationException("Cycle detected in successors:\n" + list.ToString("\n"));
 
-        new Delete(OrderOperation.Delete)
+            if (op.Successor != null)
+                DetectCycle(op.Successor.Retrieve(), list);
+        }
+    }
+
+    public class OrderGraph : Graph<OrderEntity, OrderState>
+    {
+        public static void Register()
         {
-            FromStates = { OrderState.Draft, OrderState.Active, OrderState.Closed },
-            Delete = (e, _) =>
+            GetState = o => o.State;
+
+            new Construct(OrderOperation.Create)
             {
-                e.OrderPositions().UnsafeDelete();
-                e.Delete();
-            },
-        }.Register();
+                ToStates = { OrderState.Draft },
+                Construct = _ => new OrderEntity
+                {
+                    TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
+                },
+            }.Register();
+
+            new Execute(OrderOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                FromStates = { OrderState.Draft, OrderState.Active },
+                ToStates = { OrderState.Draft, OrderState.Active },
+                Execute = (e, _) => { },
+            }.Register();
+
+            new Execute(OrderOperation.Activate)
+            {
+                CanBeModified = true,
+                FromStates = { OrderState.Draft },
+                ToStates = { OrderState.Active },
+                Execute = (e, _) =>
+                {
+                    var customer = e.Customer.Retrieve();
+
+                    e.State = OrderState.Active;
+                    e.Save();
+                },
+            }.Register();
+
+            new Execute(OrderOperation.Reactivate)
+            {
+                FromStates = { OrderState.Closed },
+                ToStates = { OrderState.Active },
+                Execute = (e, _) =>
+                {
+                    var customer = e.Customer.Retrieve();
+
+                    e.State = OrderState.Active;
+                    e.Save();
+                    foreach (var op in e.OrderPositions().Where(a => a.State == OrderPositionState.Closed))
+                    {
+                        op.Execute(OrderPositionOperation.Reactivate);
+                    }
+                },
+            }.Register();
+
+            new Execute(OrderOperation.BackToDraft)
+            {
+                CanExecute = e => e.OrderPositions().Any() ? ValidationMessage._0ShouldBeEmpty.NiceToString(typeof(OrderPositionEntity).NiceName()) : null,
+                FromStates = { OrderState.Active },
+                ToStates = { OrderState.Draft },
+                Execute = (e, _) =>
+                {
+                    e.State = OrderState.Draft;
+                    e.Save();
+                    foreach (var op in e.OrderPositions().Where(a => a.State == OrderPositionState.Active))
+                    {
+                        op.Execute(OrderPositionOperation.Close);
+                    }
+                },
+            }.Register();
+
+            new Execute(OrderOperation.Close)
+            {
+                FromStates = { OrderState.Active },
+                ToStates = { OrderState.Closed },
+                Execute = (e, _) =>
+                {
+                    e.State = OrderState.Closed;
+                    e.Save();
+                    foreach (var op in e.OrderPositions().Where(a => a.State == OrderPositionState.Active))
+                    {
+                        op.Execute(OrderPositionOperation.Close);
+                    }
+                },
+            }.Register();
+
+            new Execute(OrderOperation.SetOrderPositionResponsible)
+            {
+                FromStates = { OrderState.Active },
+                ToStates = { OrderState.Active },
+                Execute = (e, args) =>
+                {
+                    var user = args.GetArg<Lite<UserEntity>>();
+
+                    e.OrderPositions().Where(op => op.State == OrderPositionState.Active).UnsafeUpdate(op => op.Responsible, op => user);
+                },
+            }.Register();
+
+            new Delete(OrderOperation.Delete)
+            {
+                FromStates = { OrderState.Draft, OrderState.Active, OrderState.Closed },
+                Delete = (e, _) =>
+                {
+                    e.OrderPositions().UnsafeDelete();
+                    e.Delete();
+                },
+            }.Register();
+        }
     }
 }
 
 
-public class OrderPositionGraph : Graph<OrderPositionEntity, OrderPositionState>
-{
-    public static void Register()
-    {
-        GetState = f => f.State;
 
-        new Execute(OrderPositionOperation.Save)
-        {
-            FromStates = { OrderPositionState.Active },
-            ToStates = { OrderPositionState.Active },
-            CanBeNew = true,
-            CanBeModified = true,
-            Execute = (e, _) => 
-            {
-                if (!e.IsNew)
-                    DetectCycle(e, new List<Lite<OrderPositionEntity>>());
-                e.Save();
-                e.Order.UpdateOrderMaxCost();
-            },
-        }.Register();
-
-        new Execute(OrderPositionOperation.Close)
-        {
-            FromStates = { OrderPositionState.Active },
-            ToStates = { OrderPositionState.Closed },
-            Execute = (e, _) =>
-            {
-                e.State = OrderPositionState.Closed;
-                e.Save();
-            },
-        }.Register();
-
-        new Execute(OrderPositionOperation.Reactivate)
-        {
-            FromStates = { OrderPositionState.Closed },
-            ToStates = { OrderPositionState.Active },
-            Execute = (e, _) =>
-            {
-                if (e.Order.Retrieve().State != OrderState.Active)
-                    throw new InvalidOperationException(OrderMessage.TheOrder0IsNotActiveYet.NiceToString(e.Order));
-
-                e.State = OrderPositionState.Active;
-                e.Save();
-            },
-        }.Register();
-
-        new Delete(OrderPositionOperation.Delete)
-        {
-            FromStates = { OrderPositionState.Closed },
-            Delete = (e, _) =>
-            {
-                e.Delete();
-            }
-        }.Register();
-
-    }
-
-    private static void DetectCycle(OrderPositionEntity op, List<Lite<OrderPositionEntity>> list)
-    {
-        list.Add(op.ToLite());
-
-        if (list.Duplicates().Any())
-            throw new InvalidOperationException("Cycle detected in successors:\n" + list.ToString("\n"));
-
-        if (op.Successor != null)
-            DetectCycle(op.Successor.Retrieve(), list);
-    }
-}

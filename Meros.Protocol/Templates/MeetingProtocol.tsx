@@ -21,13 +21,13 @@ import { FileLine } from '@extensions/Signum.Files/Files';
 import { HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { getDefaultKeyBinding } from 'draft-js';
 import { getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
-import { DecryptCtx, LockedContent } from '../Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 import OutlookEventSelectorModal from './OutlookEventSelectorModal';
 import { KeyNames } from '@framework/Components';
+import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 
 interface AutoSaveInfo {
   time: DateTime;
@@ -417,9 +417,9 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
           {
             property: p => p.description,
-            template: (ectx, row) => projectSetting === undefined ? undefined : <DecryptCtx
+            template: (ectx, row) => projectSetting === undefined || ctx.value.project == null ? undefined : <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
-              encryptedProject={projectSetting && projectSetting.isEncrypted ? ctx.value.project : null}
+              project={ctx.value.project}
             >
               {opt => {
                 if (opt.isLoading)
@@ -527,13 +527,13 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 </div>
                 {ectx.value.previous && <EntityLink lite={ectx.value.previous}>{ectx.niceName(a => a.previous)}</EntityLink>}
               </div>,
-            headerHtmlAttributes: { style: { width: "4%" } },
+            headerHtmlAttributes: { style: { width: "5%" } },
           },
           {
             property: p => p.description,
-            template: (ectx, row) => <DecryptCtx
+            template: (ectx, row) => ctx.value.project && <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
-              encryptedProject={projectSetting && projectSetting.isEncrypted ? ctx.value.project : null}
+              project={ctx.value.project}
               children={opt => {
                 if (opt.isLoading)
                   return <>{JavascriptMessage.loading.niceToString()}</>;

@@ -186,15 +186,6 @@ public class ISO9001SettingsEmbedded : EmbeddedEntity
     public ISO9001ProjectType ISO9001ProjectType { get; private set; }
 
     public Lite<UserEntity>? IsoReportCreator { get; set; }
-
-    protected override void PreSaving(PreSavingContext ctx)
-    {
-        base.PreSaving(ctx);
-
-        ISO9001ProjectType = IsAgile && HasMoreThanTwoMembers && IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseSEF :
-            HasMoreThanTwoMembers && IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
-            ISO9001ProjectType.NoISO9001Project;
-    }
 }
 
 
@@ -207,6 +198,19 @@ public class ProjectIsoMixin : MixinEntity
 
     [Description("ISO 9001 Settings")]
     public ISO9001SettingsEmbedded? ISO9001Settings { get; set; }
+
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        base.PreSaving(ctx);
+
+        if(this.ISO9001Settings != null)
+        {
+            this.ISO9001Settings.SetReadonly(a => a.ISO9001ProjectType, ((ProjectEntity)this.MainEntity).IsInternalProject ? ISO9001ProjectType.InternalProject :
+                this.ISO9001Settings.IsAgile && this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseSEF :
+            this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
+            ISO9001ProjectType.NoISO9001Project);
+        }
+    }
 }
 
 [Description("ISO 9001 Project Type")]
@@ -217,6 +221,8 @@ public enum ISO9001ProjectType
 
     [Description("ISO 9001 use BFP")]
     ISO9001UseBFP,
+
+    InternalProject,
 
     [Description("No ISO 9001 project")]
     NoISO9001Project

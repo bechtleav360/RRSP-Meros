@@ -223,21 +223,6 @@ export module ProtocolMessage {
   export const At0 = new MessageKey("ProtocolMessage", "At0");
   export const ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny = new MessageKey("ProtocolMessage", "ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny");
   export const OpenLink = new MessageKey("ProtocolMessage", "OpenLink");
-  export const DataEncryptionPassword = new MessageKey("ProtocolMessage", "DataEncryptionPassword");
-  export const PleaseEnterYourDataEncryptionPassword = new MessageKey("ProtocolMessage", "PleaseEnterYourDataEncryptionPassword");
-  export const IncorrectPassword = new MessageKey("ProtocolMessage", "IncorrectPassword");
-  export const ThePasswordIsNotCorrectPleaseTryAgain = new MessageKey("ProtocolMessage", "ThePasswordIsNotCorrectPleaseTryAgain");
-  export const RemovePasswordAndLockAgain = new MessageKey("ProtocolMessage", "RemovePasswordAndLockAgain");
-  export const UnlockEncryptedContent = new MessageKey("ProtocolMessage", "UnlockEncryptedContent");
-  export const DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain = new MessageKey("ProtocolMessage", "DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain");
-  export const YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities = new MessageKey("ProtocolMessage", "YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedEntities");
-  export const YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities = new MessageKey("ProtocolMessage", "YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedEntities");
-  export const ChangeEncryptionPassword = new MessageKey("ProtocolMessage", "ChangeEncryptionPassword");
-  export const PleaseEnterCurrentEncryptionPassword = new MessageKey("ProtocolMessage", "PleaseEnterCurrentEncryptionPassword");
-  export const CheckPassword = new MessageKey("ProtocolMessage", "CheckPassword");
-  export const PasswordSuccessfullyChanged = new MessageKey("ProtocolMessage", "PasswordSuccessfullyChanged");
-  export const AnErrorInChangePasswordProcessOccuredPleaseTryAgain = new MessageKey("ProtocolMessage", "AnErrorInChangePasswordProcessOccuredPleaseTryAgain");
-  export const ProjectHasNotEncryptionPassword = new MessageKey("ProtocolMessage", "ProjectHasNotEncryptionPassword");
   export const MeetingProtocolTemplateNotFound = new MessageKey("ProtocolMessage", "MeetingProtocolTemplateNotFound");
   export const ProtocolPointIsOnlyVisibleForCreatorAndResponsible = new MessageKey("ProtocolMessage", "ProtocolPointIsOnlyVisibleForCreatorAndResponsible");
 }

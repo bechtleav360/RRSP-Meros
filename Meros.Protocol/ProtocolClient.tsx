@@ -7,7 +7,7 @@ import * as Constructor from '@framework/Constructor'
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
-import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite } from '@framework/Signum.Entities'
+import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite, is } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
@@ -26,7 +26,7 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { TypeaheadOptions } from '@framework/Components/Typeahead'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { decryptData, LockedContent, LockedIcon, useCryptoKey } from './Cryptography'
+import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon, useCryptoKey } from '../Meros.Project/Cryptography'
 import { useAPI } from '@framework/Hooks'
 import { MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolMixin, ProjectProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel, ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
@@ -37,9 +37,12 @@ import { Options } from '../Meros.Project/Templates/Project'
 import { DateTime } from 'luxon'
 import ProtocolPoint from './Templates/ProtocolPoint'
 import { QueryToken } from '@framework/FindOptions'
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) { 
 
+  registerChangeLogModule("Protocol module", () => import("./Changelog"));
+  
   Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
 
 
@@ -449,10 +452,6 @@ export namespace API {
     return ajaxGet({ url: `/api/promt/getMeetingProtocolEmailRecipients/${lite.id}` });
   }
 
-  export function validateProjectSecret(projectSecret: ProjectSecret): Promise<boolean> {
-    return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
-  }
-
   export function importProtocolFromExcel(model: ProtocolExcelImportModel): Promise<MeetingProtocolEntity | null> {
     return ajaxPost({ url: `/api/promt/importProtocolFromExcel` }, model);
   }
@@ -501,7 +500,6 @@ export function ShowFormattedDescription(p: {
   data: any,
   ctx?: Finder.CellFormatterContext,
   project?: Lite<ProjectEntity>,
-  isEncrypted?: boolean,
   htmlAttributes?: React.HTMLAttributes<HTMLDivElement>,
   width?: number,
 }) {
@@ -509,25 +507,25 @@ export function ShowFormattedDescription(p: {
   if (!p.data)
     return null;
 
-  if (!p.ctx && !p.project && !p.isEncrypted)
+  if (!p.ctx && !p.project)
     return null;
 
   var minW = p.width ?? 800;
   var token = MeetingProtocolEntity.token(a => a.project.entity?.enableEncryption).token;
-  var isEncrypted = p.isEncrypted === undefined ? p.ctx?.row.columns[p.ctx.columns.indexOf(token)] as boolean : p.isEncrypted;
-
-  if (!isEncrypted)
-    return (<div style={{ minWidth: minW }}><HtmlViewer text={p.data} htmlAttributes={p.htmlAttributes} /></div>);
+  var isEncrypted = p.ctx ? p.ctx.row.columns[p.ctx.columns.indexOf(token)] as boolean : undefined;
 
   var project = p.project === undefined ? p.ctx?.row.columns[p.ctx.columns.indexOf("Project")] as Lite<ProjectEntity> : p.project;
-  var cryptoKey = useCryptoKey(project);
-  var decryptedData = useAPI(() => p.data == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, p.data), [p.data, cryptoKey]);
-
-  if (cryptoKey === null)
-    return <LockedContent project={project} unlocked={false} />;
+  var cryptoKey = useCryptoKey(project, isEncrypted);
+  var decryptedData = useAPI(() => p.data == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, p.data, project), [p.data, cryptoKey]);
 
   if (cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
+
+  if (cryptoKey === null)
+    return (<div style={{ minWidth: minW }}><HtmlViewer text={p.data} htmlAttributes={p.htmlAttributes} /></div>);
+
+  if (cryptoKey == "Locked")
+    return <LockedContent project={project} unlocked={false} />;
 
   return (<div style={{ display: 'flex', alignItems: "baseline", minWidth: minW }} >
     <LockedContent project={project} unlocked={true} />
@@ -535,48 +533,17 @@ export function ShowFormattedDescription(p: {
   </div>);
 }
 
-export function EncryptedProjectStringFormatter(p: {
-  data: any,
-  ctx?: Finder.CellFormatterContext,
-  multiLine?: boolean,
-  projectToken?: string 
-}) {
-
-  if (!p.data || !p.ctx)
-    return null;
-
-  var isEncrypted = p.ctx?.row.columns[p.ctx.columns.indexOf((p.projectToken ? p.projectToken : "Project") + ".EnableEncryption")] as boolean;
-
-  if (!isEncrypted)
-    return (<span >{p.data}</span>);
-
-  var project = p.ctx?.row.columns[p.ctx.columns.indexOf(p.projectToken ?? "Project")] as Lite<ProjectEntity>;
-  var cryptoKey = useCryptoKey(project);
-  var decryptedData = useAPI(() => p.data == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, p.data), [p.data, cryptoKey], { avoidReset:true });
-
-  if (cryptoKey === null)
-    return <LockedContent project={project} unlocked={false} />;
-
-  if (cryptoKey === undefined || decryptedData === undefined)
-    return <div>{JavascriptMessage.loading.niceToString()}</div>;
-
-  return (<div style={{ display: 'flex', alignItems: "baseline"}} >
-    <LockedContent project={project} unlocked={true} />
-    {p.multiLine ? <p>{decryptedData}</p> : <span>{decryptedData}</span>}
-  </div>);
-}
-
 export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
-  if (!p.lite)
-    return null;
-  var milestone = Finder.useInDBMany(p.lite, {
+  var milestone = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: MilestoneEntity.token(e => e.name),
     date: MilestoneEntity.token(e => e.targetDate),
     isEncrypted: MilestoneEntity.token(e => e.project.entity?.enableEncryption),
     project: MilestoneEntity.token(e => e.project),
-  }, [p.lite]);
-  var cryptoKey = useCryptoKey(milestone?.project);
-  var decryptedData = useAPI(() => milestone == null || cryptoKey == null ? Promise.resolve(null) : decryptData(cryptoKey, milestone.name), [milestone, cryptoKey]);
+  }), [p.lite]);
+
+  var cryptoKey = useCryptoKey(milestone?.project, milestone?.isEncrypted);
+
+  var decryptedData = useAPI(() => milestone == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, milestone.name, milestone.project), [milestone, cryptoKey]);
 
   if (milestone === undefined || cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
@@ -585,10 +552,10 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
     return null;
 
   var date = DateTime.fromISO(milestone.date).toLocaleString();
-  if (!milestone.isEncrypted)
+  if (cryptoKey === null)
     return (<span >{milestone.name} {date}</span>);
 
-  if (cryptoKey === null)
+  if (cryptoKey == "Locked")
     return <LockedIcon />;
 
   return (<span >{decryptedData} {date}</span>);
@@ -598,11 +565,6 @@ export interface MissingMemberRequest {
   meetings?: Array<Lite<MeetingProtocolEntity>>;
   points?: Array<Lite<ProtocolPointEntity>>;
   project: Lite<ProjectEntity>;
-}
-
-interface ProjectSecret {
-  project: Lite<ProjectEntity>;
-  secretKey: string;
 }
 
 export interface RangeEventsRequest {

@@ -3,7 +3,7 @@ import { EntityLine, EntityStrip, TypeContext, AutoLine, TextBoxLine } from '@fr
 import { useInDBMany } from '@framework/Finder';
 import { MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../Meros.Roadmap';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
-import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Protocol/Cryptography';
+import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 
 export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }) {
@@ -23,12 +23,13 @@ export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.roadmap)} readOnly />
           {projectInfo?.project && < DecryptCtx
+            onlySetOnBlur
             ctx={ctx.subCtx(r => r.name)}
-            encryptedProject={projectInfo?.isEncrypted ? projectInfo.project : null}
+            project={projectInfo.project}
             children={opt => {
               if (opt.isLoading)
                 return <>{JavascriptMessage.loading.niceToString()}</>;
-              return (opt.ctx ? <TextBoxLine ctx={opt.ctx}
+              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
                 extraButtons={() => opt.isEncryped && <UnlockedButton project={projectInfo!.project} />}
               /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={projectInfo!.project} />);
             }} />}

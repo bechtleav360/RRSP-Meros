@@ -18,6 +18,7 @@ import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import * as CustomersClient from './Customers/CustomersClient';
 import * as OrdersClient from './Orders/OrdersClient';
 import ProjectMember from './Templates/ProjectMember';
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -27,6 +28,8 @@ export const red = "#CB4335";
 export const violet = "#7D3C98";
 
 export function start() {
+
+  registerChangeLogModule("Project module", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
 
@@ -143,6 +146,11 @@ export function start() {
         pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
         token: ProjectEntity.token(a => a.state),
         value: ProjectState.value("Active"),
+      },
+      {
+        pinned: { active: "Checkbox_Unchecked", column: 2 },
+        token: ProjectEntity.token(a => a.entity.isInternalProject),
+        value: true
       }
     ]
   });
@@ -202,10 +210,14 @@ export module API {
     return ajaxPost({ url: `/api/notificationConfig` }, target);
   }
 
-
   export function changeNotificationConfig(target: Lite<ProjectEntity>): Promise<void> {
     return ajaxPost({ url: `/api/changeNotificationConfig` }, target);
   }
+
+  export function validateProjectSecret(projectSecret: ProjectSecret): Promise<boolean> {
+    return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
+  }
+
 }
 
 export interface NotificationResult {
@@ -226,3 +238,7 @@ export interface OutlookEvent {
   attendees: { emailAddress: string, name: string }[];
 }
 
+interface ProjectSecret {
+  project: Lite<ProjectEntity>;
+  secretKey: string;
+}

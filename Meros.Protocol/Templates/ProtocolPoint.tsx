@@ -8,7 +8,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolTypeEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
 import { HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
-import { DecryptCtx, LockedContent } from '../Cryptography';
+import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { toAbsoluteUrl } from '@framework/AppContext';
@@ -18,8 +18,6 @@ import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity> }) {
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.meetingProtocol ? true : undefined, formGroupStyle: "Basic" });
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
-
-  var projectIsEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity.enableEncryption), [ctx.value.project]);
 
   const forceUpdate = useForceUpdate();
 
@@ -70,9 +68,9 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
 
       <span >
         <label className="label-sm">{ProtocolPointEntity.nicePropertyName(pp => pp.description)}</label> <HTMLEditorHelp hideNewItem={true} />
-        <DecryptCtx
+        {ctx.value.project && <DecryptCtx
           ctx={ctx.subCtx(t => t.description)}
-          encryptedProject={projectIsEncrypted ? ctx.value.project : null}
+          project={ctx.value.project}
           children={opt => {
             if (opt.isLoading)
               return <>{JavascriptMessage.loading.niceToString()}</>;
@@ -87,7 +85,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
                 spellCheck
               />}
             </div>);
-          }} />        
+          }} />}
       </span>
       
 
@@ -106,7 +104,6 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         onRender={v =>  < ShowFormattedDescription
           data={v}
           project={ctx.value.project}
-          isEncrypted={Boolean(projectIsEncrypted)}
           htmlAttributes={{ style: { width: "100%", padding: "0 10px", border: "1px solid #ddd", backgroundColor: ctx.readOnly ? "#e9ecef" : "" } }}
         />}
       />}

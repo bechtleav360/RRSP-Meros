@@ -4,7 +4,6 @@ import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProtocolAccess } from '../../Meros.Project/Meros.Project';
 import { getMixin, toLite } from '@framework/Signum.Entities';
 import { MeetingProtocolEntity, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
-import { getEncryptedSecret } from '../Cryptography';
 
 
 export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess }) {

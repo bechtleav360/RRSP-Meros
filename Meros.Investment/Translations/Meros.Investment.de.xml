@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Translations>
+  <Type Name="InvestmentAlert">
+    <Member Name="InvestmentApproved" Description="Investition genehmigt" />
+    <Member Name="InvestmentRejected" Description="Investition abgelehnt" />
+    <Member Name="InvestmentSent" Description="Gesendete Investition" />
+  </Type>
+  <Type Name="InvestmentAlertMessage">
+    <Member Name="TargetApprovedBy0" Description="[Target] von {0} genehmigt." />
+    <Member Name="TargetHasBeenSentForApproval" Description="[Target] wurde zur Genehmigung gesendet." />
+    <Member Name="TargetRejectedBy0" Description="[Target] wurde von {0} abgelehnt." />
+  </Type>
+  <Type Name="InvestmentEntity" Description="Investition">
+    <Member Name="Approver" Description="Genehmiger" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Members" Description="Mitglieder" />
+    <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
+    <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
+    <Member Name="Previous" Description="Vorherige" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="RejectComment" Description="Kommentar ablehnen" />
+    <Member Name="RequestDate" Description="Datum der Anfrage" />
+    <Member Name="Requester" Description="Antragsteller" />
+    <Member Name="State" Description="Zustand" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="TotalHours" Description="Stunden insgesamt" />
+  </Type>
+  <Type Name="InvestmentMessage">
+    <Member Name="AlreadyAssigned" Description="Bereits zugewiesen" />
+    <Member Name="BookableFromDoesntMatchWithInvestmentPlannedDuration" Description="Buchbar ab stimmt nicht mit der geplanten Investitionsdauer überein" />
+    <Member Name="BookableToDoesntMatchWithInvestmentPlannedDuration" Description="Buchbar bis stimmt nicht mit der geplanten Investitionsdauer überein" />
+    <Member Name="Consumed" Description="Verbraucht" />
+    <Member Name="InvestId" Description="Invest-ID" />
+    <Member Name="InvestmentApproverIsNotConfigured" Description="Investitionsgenehmiger ist nicht konfiguriert" />
+    <Member Name="InvestmentHasNotAssignedToAnyProject" Description="Die Investition wurde keinem Projekt zugewiesen" />
+    <Member Name="InvestmentIsNotApproved" Description="Investition ist nicht genehmigt" />
+    <Member Name="InvestmentPlannedDurationDoesntMatchWithBookableFrom" Description="Die geplante Investitionsdauer stimmt nicht mit der buchbaren über." />
+    <Member Name="InvestmentPlannedDurationDoesntMatchWithBookableTo" Description="Die geplante Dauer der Investition stimmt nicht mit der Buchbarkeit überein." />
+    <Member Name="MoreThanOneProjectIsSelected" Description="Es ist mehr als ein Projekt ausgewählt" />
+    <Member Name="Next" Description="Nächster" />
+    <Member Name="PlannedStartDateAndPlannedEndDateShouldBeInSameYear" Description="Geplantes Startdatum und geplantes Enddatum sollten im selben Jahr liegen" />
+    <Member Name="PleaseWriteWhyYouAreRejctingTheInvestmentRequest" Description="Bitte schreiben Sie, warum Sie den Investitionsantrag ablehnen" />
+    <Member Name="ProjectIsNotSelected" Description="Projekt ist nicht ausgewählt" />
+    <Member Name="SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1" Description="Die Summe der maximalen Gesamtzeit der Auftragspositionen beträgt {0} Stunden, aber die Gesamtinvestitionsstunden sind {1}" />
+    <Member Name="TheOrderPositionBookableDurationIsFrom0To1Contact2" Description="Die buchbare Dauer der Auftragsposition liegt zwischen {0} und {1}. Kontakt {2}" />
+    <Member Name="Used" Description="Gebraucht" />
+    <Member Name="Year" Description="Jahr" />
+  </Type>
+  <Type Name="InvestmentOperation">
+    <Member Name="Approve" Description="Genehmigen" />
+    <Member Name="Archive" Description="Archiv" />
+    <Member Name="AssignToProject" Description="Dem Projekt zuweisen" />
+    <Member Name="Clone" Description="Klonen" />
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Reject" Description="Ablehnen" />
+    <Member Name="RequestToApprove" Description="Antrag auf Genehmigung" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="InvestmentState" Description="Investitionsstatus">
+    <Member Name="Approved" Description="Genehmigt" />
+    <Member Name="Archived" Description="Archiviert" />
+    <Member Name="Draft" Description="Entwurf " />
+    <Member Name="Rejected" Description="Abgelehnt" />
+    <Member Name="Requested" Description="Angefordert" />
+  </Type>
+  <Type Name="OrderPositionInvestmentMixin">
+    <Member Name="Investment" Description="Investition" />
+  </Type>
+</Translations>

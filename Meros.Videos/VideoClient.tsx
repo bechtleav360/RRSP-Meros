@@ -6,8 +6,11 @@ import * as Navigator from "@framework/Navigator";
 import { EntitySettings } from "@framework/Navigator";
 import { ajaxGet, ajaxPost } from "@framework/Services";
 import { VideoCategoryEntity, VideoEntity, VideoViewLogEntity } from "./Meros.Videos";
+import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
+
+  registerChangeLogModule("Video module", () => import("./Changelog"));
 
   options.routes.push({ path: "/video/:videoId", element: <ImportComponent onImport={() => import("./Templates/VideoPage")} /> });
   options.routes.push({ path: "/video/category/:categoryId", element: <ImportComponent onImport={() => import("./Templates/CategoryPage")} /> });

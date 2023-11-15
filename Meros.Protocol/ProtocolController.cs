@@ -97,13 +97,6 @@ public class ProtocolController : ControllerBase
         }
     }
 
-    [HttpPost("api/promt/validateProjectSecret")]
-    public bool ValidateProjectSecret([FromBody, Required] ProjectSecret projectSecret)
-    {
-        var secret = projectSecret.project.InDB(p => p.EncryptedSecret);
-        return secret != null && secret.Equals(projectSecret.secretKey);
-    }
-
     [HttpPost("api/promt/importProtocolFromExcel")]
     public MeetingProtocolEntity? ImportProtocolFromExcel([FromBody, Required] ProtocolExcelImportModel model)
     {
@@ -147,12 +140,6 @@ public class MissingMemberRequest
     public Lite<MeetingProtocolEntity>[]? meetings;
     public Lite<ProtocolPointEntity>[]? points;
     public Lite<ProjectEntity>? project;
-}
-
-public class ProjectSecret
-{
-    public Lite<ProjectEntity> project;
-    public string secretKey;
 }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 

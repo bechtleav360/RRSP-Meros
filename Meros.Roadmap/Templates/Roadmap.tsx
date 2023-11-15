@@ -4,7 +4,7 @@ import * as AppContext from "@framework/AppContext"
 import * as Finder from "@framework/Finder"
 import { SearchControl } from '@framework/Search';
 import { EventEntity, RoadmapEntity, RoadmapMessage, RoadmapTopicEntity } from '../Meros.Roadmap';
-import { DecryptCtx, LockedContent, LockedLine, UnlockedButton } from '../../Meros.Protocol/Cryptography';
+import { DecryptCtx, LockedContent, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ProjectProtocolMixin } from '../../Meros.Protocol/Meros.Protocol';
 import { JavascriptMessage } from '@framework/Signum.Entities';
@@ -12,7 +12,6 @@ import { JavascriptMessage } from '@framework/Signum.Entities';
 
 export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
-  var isEncrypted = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity.enableEncryption), [ctx.value.project]);
 
   return (
     <div>
@@ -24,16 +23,17 @@ export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.project)} readOnly />
-          <DecryptCtx
+          {ctx.value.project && <DecryptCtx
+            onlySetOnBlur
             ctx={ctx.subCtx(r => r.name)}
-            encryptedProject={isEncrypted ? ctx.value.project : null}
+            project={ctx.value.project}
             children={opt => {
               if (opt.isLoading)
                 return <>{JavascriptMessage.loading.niceToString()}</>;
-              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} 
-                  extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} /> }
-                />: <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
-            }} />          
+              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
+                extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
+              /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
+            }} />}
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(r => r.startDate)} />

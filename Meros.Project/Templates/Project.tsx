@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import * as Finder from '@framework/Finder';
@@ -38,7 +38,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} />
+          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} helpText={<CheckboxLine formGroupHtmlAttributes={{ className:"ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternalProject)} inlineCheckbox />} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
@@ -56,11 +56,11 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
           <AutoLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
         </div>
         <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />
+          {ProjectEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />}
         </div>
       </div>
 
-      <Tabs id="appTabs">
+      <Tabs id="appTabs" mountOnEnter>
         <Tab eventKey="basic" title="Basic">
           <label>{ProjectEntity.nicePropertyName(t => t.description)}</label>
           <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.description)} /> <br />
