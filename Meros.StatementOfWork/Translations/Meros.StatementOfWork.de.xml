@@ -4,11 +4,15 @@
     <Member Name="ContractValue" Description="Auftragswert" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Duration" Description="Dauer" />
+    <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="Name" Description="Name" />
     <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
     <Member Name="PerDayPrice" Description="Preis pro Tag" />
     <Member Name="Services" Description="Dienste" />
     <Member Name="WordTemplate" Description="Word-Vorlage" />
+  </Type>
+  <Type Name="StatementOfWorkFileType">
+    <Member Name="ReportFile" Description="Berichtsdatei" />
   </Type>
   <Type Name="StatementOfWorkMessage">
     <Member Name="AnnualValue" Description="Jährlicher Wert" />
@@ -45,6 +49,7 @@
     <Member Name="Clone" Description="Klonen" />
     <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Generate" Description="Generieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="StatementOfWorkServiceEntity" Description="Service der Leistungsbeschreibung" PluralDescription="Leistungsbeschreibung" Gender="m">

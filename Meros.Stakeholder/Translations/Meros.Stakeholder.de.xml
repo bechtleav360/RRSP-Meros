@@ -41,10 +41,12 @@
   </Type>
   <Type Name="StakeholderEntity" Description="Stakeholder" Gender="m">
     <Member Name="BehavioralStrategy" Description="Verhaltensstrategie" />
+    <Member Name="CommunicationType" Description="Art der Kommunikation" />
     <Member Name="ContactGroup" Description="Kontaktgruppe" />
     <Member Name="DegreeOfAffectedness" Description="Grad der Betroffenheit" />
     <Member Name="DegreeOfInfluenceOrPower" Description="Grad des Einflusses / der Macht" />
     <Member Name="Email" Description="E-Mail" />
+    <Member Name="Email2" Description="E-Mail2" />
     <Member Name="Expectations" Description="Erwartungshaltung" />
     <Member Name="ListeningReactiveMeasure" Description="Anhörend reaktive Maßnahme" />
     <Member Name="Name" Description="Name" />

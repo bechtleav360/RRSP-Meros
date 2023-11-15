@@ -427,6 +427,8 @@
     <Member Name="NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick" Description="HINWEIS: Sie können das Arbeitsprotokoll in einem neuen Modal öffnen, indem Sie Strg-Klick drücken." />
     <Member Name="OrderConsumed0Percent" Description="Auftrag verbraucht {0}" />
     <Member Name="OrderConsumption" Description="Auftragsverbrauch" />
+    <Member Name="OrderPositionBookableFromDoesntAllowToBookBefore0" Description="Auftragsposition buchbar ab, erlaubt nicht vor {0} zu buchen" />
+    <Member Name="OrderPositionBookableToDoesntAllowToBookAfter0" Description="Auftragsposition buchbar bis, erlaubt keine Buchungen nach {0}" />
     <Member Name="Productive" Description="Produktiv" />
     <Member Name="ProgressBar" Description="Fortschrittsbalken" />
     <Member Name="ProjectDoesNotAllowToCreateWorkLogOnClosedTask" Description="Project erlaubt es nicht, ein Arbeitsprotokoll für eine geschlossene Aufgabe zu erstellen" />
