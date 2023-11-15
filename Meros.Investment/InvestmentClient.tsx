@@ -2,6 +2,7 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { EntitySettings } from '@framework/Navigator'
 import * as Navigator from '@framework/Navigator'
+import * as Finder from '@framework/Finder'
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
 import { EntityCombo, TextAreaLine } from '@framework/Lines';
@@ -17,6 +18,20 @@ export function start(options: { routes: RouteObject[] }) {
   registerChangeLogModule("Investment module", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(InvestmentEntity, b => import('./Templates/Investment')));
+
+  Finder.addSettings({
+    queryName: InvestmentEntity,
+    formatters: {
+      "Year": new Finder.CellFormatter((cell, ctx) => {
+        let numberFormat = new Intl.NumberFormat('en-US', {
+          minimumIntegerDigits: 4,
+          maximumFractionDigits: 0,
+          useGrouping: false
+        });
+        return cell && <span>{numberFormat.format(cell)}</span>
+      }, true)
+    }
+  });
 
   Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Save, {
     hideOnCanExecute: true,
