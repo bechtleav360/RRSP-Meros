@@ -477,7 +477,7 @@ public static class WorkLogLogic
             }
         }
 
-        if (o.MaxCost.HasValue && op.PricePerHour.HasValue)
+        if (o.AvoidBookingOverLimit && o.MaxCost.HasValue && op.PricePerHour.HasValue)
         {
             var remainingCost = o.MaxCost - o.ConsumedCost();
 
@@ -487,10 +487,7 @@ public static class WorkLogLogic
                 if (op.Successor != null)
                     return GetActiveSuccessor(op.Successor, duration);
 
-                if (o.AvoidBookingOverLimit)
-                    throw new InvalidOperationException(OrderMessage.Order0DoesNotAllowToBookOverTheCostLimitContact1.NiceToString(o, o.SignatureEmailReceiver));
-
-                return orderPosition;
+                throw new InvalidOperationException(OrderMessage.Order0DoesNotAllowToBookOverTheCostLimitContact1.NiceToString(o, o.SignatureEmailReceiver));
             }
         }
 
