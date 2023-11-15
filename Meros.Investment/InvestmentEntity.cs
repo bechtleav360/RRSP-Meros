@@ -96,7 +96,9 @@ public enum InvestmentMessage
     InvestmentApproverIsNotConfigured,
     PlannedStartDateAndPlannedEndDateShouldBeInSameYear,
     BookableFromDoesntMatchWithInvestmentPlannedDuration,
-    BookableToDoesntMatchWithInvestmentPlannedDuration
+    BookableToDoesntMatchWithInvestmentPlannedDuration,
+    [Description("Invest Id")]
+    InvestId
 }
 
 public enum InvestmentState

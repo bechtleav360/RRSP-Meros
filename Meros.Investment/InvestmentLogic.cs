@@ -19,6 +19,9 @@ public static class InvestmentLogic
     }
 
     [AutoExpressionField]
+    public static string InvestId(this InvestmentEntity e) => As.Expression(() => "I" + e.Id.ToString("D6"));
+    
+    [AutoExpressionField]
     public static InvestmentEntity? Next(this InvestmentEntity e) =>
         As.Expression(() => Database.Query<InvestmentEntity>().FirstOrDefault(a => a.Previous.Is(e)));
 
@@ -52,7 +55,7 @@ public static class InvestmentLogic
                     select new
                 {
                     Entity = e,
-                    e.Id,
+                    InvestId = e.InvestId(),
                     e.Title,
                     e.State,
                     Year = e.Year(),
@@ -61,13 +64,15 @@ public static class InvestmentLogic
                     e.Requester,
                     e.Approver,
                     e.Project,
-                 }).ColumnDisplayName(a => a.Year, () => InvestmentMessage.Year.NiceToString()));
+                 }).ColumnDisplayName(a => a.Year, () => InvestmentMessage.Year.NiceToString())
+                   .ColumnDisplayName(a => a.InvestId, () => InvestmentMessage.InvestId.NiceToString()));
                
             QueryLogic.Expressions.Register((InvestmentEntity i) => i.Next(), InvestmentMessage.Next.NiceToString);
 
             QueryLogic.Expressions.Register((InvestmentEntity i) => i.Year(), InvestmentMessage.Year.NiceToString).ForceFormat = "D";
             QueryLogic.Expressions.Register((InvestmentEntity i) => i.Used(), InvestmentMessage.Used.NiceToString).Do(ei => {ei.ForceUnit = "hrs"; ei.ForceFormat = "N0";});
             QueryLogic.Expressions.Register((InvestmentEntity i) => i.Consumed(), InvestmentMessage.Consumed.NiceToString).Do(ei => { ei.ForceUnit = "hrs"; ei.ForceFormat = "N0"; });
+            QueryLogic.Expressions.Register((InvestmentEntity i) => i.InvestId(), InvestmentMessage.InvestId.NiceToString);
 
             InvestmentGraph.Register();
 

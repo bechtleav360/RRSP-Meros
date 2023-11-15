@@ -59,6 +59,7 @@ export module InvestmentMessage {
   export const PlannedStartDateAndPlannedEndDateShouldBeInSameYear = new MessageKey("InvestmentMessage", "PlannedStartDateAndPlannedEndDateShouldBeInSameYear");
   export const BookableFromDoesntMatchWithInvestmentPlannedDuration = new MessageKey("InvestmentMessage", "BookableFromDoesntMatchWithInvestmentPlannedDuration");
   export const BookableToDoesntMatchWithInvestmentPlannedDuration = new MessageKey("InvestmentMessage", "BookableToDoesntMatchWithInvestmentPlannedDuration");
+  export const InvestId = new MessageKey("InvestmentMessage", "InvestId");
 }
 
 export module InvestmentOperation {
