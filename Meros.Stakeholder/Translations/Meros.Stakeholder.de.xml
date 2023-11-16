@@ -41,7 +41,6 @@
   </Type>
   <Type Name="StakeholderEntity" Description="Stakeholder" Gender="m">
     <Member Name="BehavioralStrategy" Description="Verhaltensstrategie" />
-    <Member Name="CommunicationType" Description="Art der Kommunikation" />
     <Member Name="ContactGroup" Description="Kontaktgruppe" />
     <Member Name="DegreeOfAffectedness" Description="Grad der Betroffenheit" />
     <Member Name="DegreeOfInfluenceOrPower" Description="Grad des Einflusses / der Macht" />
@@ -53,6 +52,7 @@
     <Member Name="PartnershipInclusionMeasure" Description="Partnerschaftliche Einbindungsmaßnahme" />
     <Member Name="Phone" Description="Telefon" />
     <Member Name="PotentialForConflict" Description="Konfliktpotenzial" />
+    <Member Name="PreferredCommunicationType" Description="Bevorzugter Kommunikationstyp" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProjectMember" Description="Projektmitglied" />
     <Member Name="Responsible" Description="Verantwortlich" />

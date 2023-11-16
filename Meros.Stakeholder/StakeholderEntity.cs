@@ -29,7 +29,7 @@ public class StakeholderEntity : Entity
     public string? Phone { get; set; }
 
     [StringLengthValidator(Max = 100)]
-    public string? CommunicationType { get; set; }
+    public string? PreferredCommunicationType { get; set; }
 
     public StakeholderDegreeOfAffectedness? DegreeOfAffectedness { get; set; }
 

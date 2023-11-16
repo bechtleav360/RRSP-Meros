@@ -72,7 +72,7 @@ export interface StakeholderEntity extends Entities.Entity {
   email: string | null;
   email2: string | null;
   phone: string | null;
-  communicationType: string | null;
+  preferredCommunicationType: string | null;
   degreeOfAffectedness: StakeholderDegreeOfAffectedness | null;
   typeOfAffectedness: StakeholderAffectednessType | null;
   degreeOfInfluenceOrPower: StakeholderDegreeOfAffectedness | null;
