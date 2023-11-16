@@ -20,6 +20,7 @@ export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }) {
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.project)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.title)} />
+          <AutoLine ctx={ctx.subCtx(b => b.projectManager)} />
           <AutoLine ctx={ctx.subCtx(b => b.plannedStartDate)} />
           <AutoLine ctx={ctx.subCtx(b => b.plannedEndDate)} />
           <AutoLine ctx={ctx.subCtx(b => b.members)} />

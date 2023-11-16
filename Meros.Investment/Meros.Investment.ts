@@ -10,6 +10,13 @@ import * as Project from '../Meros.Project/Meros.Project'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
+export const InternalProjectModel = new Type<InternalProjectModel>("InternalProjectModel");
+export interface InternalProjectModel extends Entities.ModelEntity {
+  Type: "InternalProjectModel";
+  role: string;
+  orderReference: string;
+}
+
 export module InvestmentAlert {
   export const InvestmentSent : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentSent");
   export const InvestmentApproved : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentApproved");
@@ -30,6 +37,7 @@ export interface InvestmentEntity extends Entities.Entity {
   plannedStartDate: string /*DateOnly*/;
   plannedEndDate: string /*DateOnly*/;
   title: string;
+  projectManager: Entities.Lite<Authorization.UserEntity> | null;
   description: string;
   state: InvestmentState;
   members: Entities.MList<Authorization.UserEntity>;
@@ -60,6 +68,9 @@ export module InvestmentMessage {
   export const BookableFromDoesntMatchWithInvestmentPlannedDuration = new MessageKey("InvestmentMessage", "BookableFromDoesntMatchWithInvestmentPlannedDuration");
   export const BookableToDoesntMatchWithInvestmentPlannedDuration = new MessageKey("InvestmentMessage", "BookableToDoesntMatchWithInvestmentPlannedDuration");
   export const InvestId = new MessageKey("InvestmentMessage", "InvestId");
+  export const ProjectManagerIsNotDefined = new MessageKey("InvestmentMessage", "ProjectManagerIsNotDefined");
+  export const InternalProjectCustomerIsNotDefinedInConfiguration = new MessageKey("InvestmentMessage", "InternalProjectCustomerIsNotDefinedInConfiguration");
+  export const PricePerHourIsNotDefinedInConfiguration = new MessageKey("InvestmentMessage", "PricePerHourIsNotDefinedInConfiguration");
 }
 
 export module InvestmentOperation {
@@ -71,6 +82,7 @@ export module InvestmentOperation {
   export const Reject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Reject");
   export const Archive : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Archive");
   export const AssignToProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.AssignToProject");
+  export const CreateNewProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewProject");
   export const Delete : Operations.DeleteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Delete");
 }
 

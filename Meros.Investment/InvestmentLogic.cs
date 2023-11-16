@@ -1,7 +1,11 @@
+using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.EMMA;
 using Meros.Project;
+using Meros.Project.Customers;
 using Meros.Project.Orders;
 using Meros.Tasks;
 using Meros.WorkLogs;
+using Meros.WorkLogs.Scripts;
 using Microsoft.Graph.Education.Classes.Item.Assignments.Item.Submissions.Item.Return;
 using Microsoft.Graph.Models.CallRecords;
 using Microsoft.Graph.Models.IdentityGovernance;
@@ -16,6 +20,18 @@ public static class InvestmentLogic
     public static Lite<UserEntity>? InvestmentApprover 
     {
         get { return getInvestmentApprover(); }
+    }
+
+    static Func<Lite<CustomerEntity>?> getInternalProjectCustomer = null!;
+    public static Lite<CustomerEntity>? InternalProjectCustomer
+    {
+        get { return getInternalProjectCustomer(); }
+    }
+
+    static Func<decimal?> getPricePerHour = null!;
+    public static decimal? PricePerHour
+    {
+        get { return getPricePerHour(); }
     }
 
     [AutoExpressionField]
@@ -40,13 +56,17 @@ public static class InvestmentLogic
     public static decimal Consumed(this InvestmentEntity e) =>
         As.Expression(() => e.OrderPositions().Sum(op => op.ConsumedTime()));
 
-    public static void Start(SchemaBuilder sb, Func<Lite<UserEntity>?> getInvestmentApproverConfig)
+    public static void Start(SchemaBuilder sb, Func<Lite<UserEntity>?> getInvestmentApproverConfig, 
+        Func<Lite<CustomerEntity>?> getInternalProjectCustomerConfig,
+        Func<decimal?> getPricePerHourConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(OrderPositionEntity), typeof(OrderPositionInvestmentMixin));
 
             getInvestmentApprover = getInvestmentApproverConfig;
+            getInternalProjectCustomer = getInternalProjectCustomerConfig;
+            getPricePerHour = getPricePerHourConfig;
 
             sb.Include<InvestmentEntity>()
                 .WithExpressionTo(e => e.OrderPositions())
@@ -254,6 +274,105 @@ public static class InvestmentLogic
                 {
                     var project = args.TryGetArgC<Lite<ProjectEntity>>() ?? throw new InvalidOperationException(InvestmentMessage.ProjectIsNotSelected.NiceToString());
                     e.Project = project;
+                },
+            }.Register();
+
+            new Execute(InvestmentOperation.CreateNewProject)
+            {
+                FromStates = { InvestmentState.Approved },
+                ToStates = { InvestmentState.Approved },
+                CanExecute = e => e.Project != null ? InvestmentMessage.AlreadyAssigned.NiceToString() : null,
+                Execute = (e, args) =>
+                {
+                    if (e.ProjectManager == null)
+                        throw new InvalidOperationException(InvestmentMessage.ProjectManagerIsNotDefined.NiceToString());
+
+                    if (InternalProjectCustomer == null)
+                        throw new InvalidOperationException(InvestmentMessage.InternalProjectCustomerIsNotDefinedInConfiguration.NiceToString());
+
+                    if (PricePerHour == null)
+                        throw new InvalidOperationException(InvestmentMessage.PricePerHourIsNotDefinedInConfiguration.NiceToString());
+
+                    var model = args.GetArg<InternalProjectModel>();
+
+                    var project = new ProjectEntity
+                    {
+                        Name = e.Title,
+                        ProjectManager = e.ProjectManager,
+                        IsInternalProject = true,
+                    };
+                    project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";
+                    project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
+
+                    project.Execute(ProjectOperation.Save);
+
+                    var billingScript = new BillingScriptEntity
+                    {
+                        Project = project.ToLite(),
+                    };
+
+                    new ProjectMemberEntity
+                    {
+                        Project = project.ToLite(),
+                        User = e.ProjectManager,
+                        ProjectAccess = ProjectAccessType.Admin,
+                    }.Execute(ProjectMemberOperation.Save);
+
+                    if(!e.ProjectManager.Is(UserEntity.Current))
+                        project.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: e.ProjectManager, groupTarget: project.ToLite());
+
+                    var column = new ColumnEntity
+                    {
+                        Name = "To Do",
+                        Project = project.ToLite(),
+                    }.Execute(ColumnOperation.Save);
+
+                    new BoardEntity
+                    {
+                        Name = "Board",
+                        Project = project.ToLite(),
+                        Columns = new List<Lite<ColumnEntity>> { column.ToLite() }.ToMList(),
+                    }.Execute(BoardOperation.Save);
+
+                    var order = new OrderEntity 
+                    { 
+                        Customer = InternalProjectCustomer,
+                        NavisionOrderNumber = e.InvestId(),
+                        OrderDesignation = e.Title,
+                        TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
+                    }.Execute(OrderOperation.Save);
+
+                    var op = new OrderPositionEntity
+                    {
+                        Projects = { project.ToLite() },
+                        Order = order.ToLite(),
+                        Role = model.Role,
+                        OrderReference = model.OrderReference,
+                        TotalMaxTime = e.TotalHours,
+                        PricePerHour = PricePerHour,
+                        Type = OrderPositionType.Productive,
+                        AvoidBookingOverLimit = true,
+                        Responsible = e.ProjectManager,
+                        BookableFrom = e.PlannedStartDate,
+                        BookableTo = e.PlannedEndDate,
+                    };
+                    op.Mixin<OrderPositionInvestmentMixin>().Investment = e.ToLite();
+                    op.Execute(OrderPositionOperation.Save);
+
+                    var title = $"{order.NavisionOrderNumber} - {op.Role} - {op.OrderReference}".Trim();
+
+                    var task = column.ConstructFrom(TaskOperation.CreateTaskFromColumn, title).Execute(TaskOperation.Save);
+
+                    billingScript.BillingRules.Add(new BillingRuleEntity
+                    {
+                        IfTask = task.ToLite(),
+                        ThenBehaviour = BillableBehaviour.Workable,
+                        ThenOrderPosition = op.ToLite()
+                    });                           
+
+                    billingScript.Execute(BillingScriptOperation.Save);
+                    e.Project = project.ToLite();
+                    e.Save();
                 },
             }.Register();
 

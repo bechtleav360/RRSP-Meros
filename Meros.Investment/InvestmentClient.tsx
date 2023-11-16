@@ -6,7 +6,7 @@ import * as Finder from '@framework/Finder'
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
 import { EntityCombo, TextAreaLine } from '@framework/Lines';
-import { InvestmentEntity, InvestmentMessage, InvestmentOperation, InvestmentState, OrderPositionInvestmentMixin } from './Meros.Investment'
+import { InternalProjectModel, InvestmentEntity, InvestmentMessage, InvestmentOperation, InvestmentState, OrderPositionInvestmentMixin } from './Meros.Investment'
 import AutoLineModal from '@framework/AutoLineModal';
 import { getProject } from '../Meros.Project/ProjectClient'
 import { OrderPositionEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
@@ -18,6 +18,7 @@ export function start(options: { routes: RouteObject[] }) {
   registerChangeLogModule("Investment module", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(InvestmentEntity, b => import('./Templates/Investment')));
+  Navigator.addSettings(new EntitySettings(InternalProjectModel, b => import('./Templates/InternalProjectModel'), { modalSize: 'md' }));
 
   Finder.addSettings({
     queryName: InvestmentEntity,
@@ -83,6 +84,8 @@ export function start(options: { routes: RouteObject[] }) {
 
   Operations.addSettings(new EntityOperationSettings(InvestmentOperation.AssignToProject, {
     hideOnCanExecute: true,
+    icon: "file-check",
+    color: "primary",
     onClick: async coc => {
 
       var project = await getProject();
@@ -91,7 +94,21 @@ export function start(options: { routes: RouteObject[] }) {
         return;
       coc.defaultClick(project);
     }
+  }));
 
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.CreateNewProject, {
+    hideOnCanExecute: true,
+    icon: "file-plus",
+    color: "success",
+    onClick: async coc => {
+
+      var model = await Navigator.view(InternalProjectModel.New());
+
+      if (model == null)
+        return;
+
+      coc.defaultClick(model);
+    }
   }));
 
   Navigator.getSettings(OrderPositionEntity)?.overrideView(vr => {
