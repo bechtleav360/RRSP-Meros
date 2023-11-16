@@ -59,7 +59,7 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) 
               <AutoLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.projectMember != null ? true : undefined} mandatory={'warning'} />
               <AutoLine ctx={ctx.subCtx(s => s.email2)} />
               <AutoLine ctx={ctx.subCtx(s => s.phone)} mandatory={'warning'} />
-              <AutoLine ctx={ctx.subCtx(s => s.communicationType)} />
+              <AutoLine ctx={ctx.subCtx(s => s.preferredCommunicationType)} />
               <AutoLine ctx={ctx.subCtx(s => s.degreeOfAffectedness)} />
               <AutoLine ctx={ctx.subCtx(s => s.typeOfAffectedness)} />
             </div>
