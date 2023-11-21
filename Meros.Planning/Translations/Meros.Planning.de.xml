@@ -254,4 +254,30 @@
     <Member Name="NoChange" Description="Keine Änderung" />
     <Member Name="Updated" Description="Aktualisierte" />
   </Type>
+  <Type Name="WBSItemEntity" Description="WBS-Position">
+    <Member Name="Code" Description="Code" />
+    <Member Name="DeliveryItem" Description="Liefergegenstand" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Estimate" Description="Schätzung" />
+    <Member Name="IsBookable" Description="Ist buchbar" />
+    <Member Name="IsEpic" Description="Ist episch" />
+    <Member Name="IsRoadmap" Description="Ist Roadmap" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="SkillOrArea" Description="Fertigkeit oder Bereich" />
+    <Member Name="Uncertainty" Description="Ungewissheit" />
+  </Type>
+  <Type Name="WBSItemOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="WBSMessage">
+    <Member Name="Code" Description="Code" />
+    <Member Name="WorkBreakdownStructure" Description="Projektstrukturplan" />
+  </Type>
+  <Type Name="WBSModel" Description="WBS">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="WBSItems" Description="WBS-Positionen" />
+  </Type>
 </Translations>
