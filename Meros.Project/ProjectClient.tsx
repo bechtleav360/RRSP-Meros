@@ -67,7 +67,6 @@ export function start() {
     hideOnCanExecute: true,
   }));
 
-
   Operations.addSettings(new Operations.EntityOperationSettings(ProjectMemberOperation.CopyToAnotherProject, {
     isVisible: () => false,
     contextual: {

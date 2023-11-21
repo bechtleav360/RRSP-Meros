@@ -149,12 +149,7 @@ export function start(options: { routes: RouteObject[] }) {
   Finder.registerPropertyFormatter(AccessTokenEntity.tryPropertyRoute(s => s.accessTokenType), new Finder.CellFormatter((a, ctx) => {
     if (!a)
       return undefined;
-
-    var ic = findIconDefinition({
-      prefix: 'fab',
-      iconName: a == 'Confluence' ? "confluence" : a == 'JIRA' ? 'jira' : a == 'TFS' ? 'cloud' : 'question'
-    });
-    return (<span > <SyncTypeIcon syncType={a} />&nbsp; {a} </span>);
+    return (<span > <SyncTypeIcon syncType={getToString(a)}/> {getToString(a)} </span>);
   }, false));
 
 
