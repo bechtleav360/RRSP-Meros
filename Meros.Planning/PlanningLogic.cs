@@ -12,7 +12,7 @@ using Meros.Tasks;
 using Meros.Project;
 
 namespace Meros.Planning;
-public static class DayPlanLogic
+public static class PlanningLogic
 {
     static Func<Lite<TaskEntity>?> getHolidayTask = null!;
     public static Lite<TaskEntity>? HolidayTask
