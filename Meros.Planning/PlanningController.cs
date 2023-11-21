@@ -94,8 +94,13 @@ public class ProMTController : ControllerBase
     {
         var project = Lite.Create<ProjectEntity>(projectId);
         var items = Database.Query<WBSItemEntity>().Where(w => w.Project.Id == projectId).OrderBy(w => w.Route).Select(w => new WBSItemInfo {Entity = w, Level= (int)w.Route.GetLevel() }).ToList();
-        var last = items.Last();
-        items.Add(new WBSItemInfo { Entity = new WBSItemEntity { Project = project, Parent = last?.Entity.Parent }, Level = last?.Level ?? 1 });
+        if(items.Any())
+        {
+            var last = items.Last();
+            items.Add(new WBSItemInfo { Entity = new WBSItemEntity { Project = project, Parent = last?.Entity.Parent }, Level = last?.Level ?? 1 });
+        }
+        else
+            items.Add(new WBSItemInfo { Entity = new WBSItemEntity { Project = project}, Level = 1 });
         return items;
     }
 }
