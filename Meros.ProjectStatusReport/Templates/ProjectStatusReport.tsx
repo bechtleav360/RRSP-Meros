@@ -376,15 +376,15 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded })
 }
 
 export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }) {
-  var numFormat = toNumberFormat("0");
-
+  var numFormat = toNumberFormat("#,");
+  
   return (
     <OverlayTrigger
       placement={"bottom"}
       overlay={
         <Tooltip >
-          <div >
-            <table className="table table-sm bg-light m-0">
+          <div style={{ color: 'black' }}> 
+            {<table className="table table-sm bg-light m-0">
               <tbody>
                 <tr>
                   <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedTime.maxTime)}</td>
@@ -399,7 +399,7 @@ export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }) {
                   <td className="numeric-cell">{numFormat.format(p.cell.billedTime) + " hrs"}</td>
                 </tr>
               </tbody>
-            </table>
+            </table>}
           </div>
         </Tooltip>
       }>
@@ -412,14 +412,14 @@ export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }) {
 
 export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }) {
 
-  var numFormat = toNumberFormat("0.00");
+  var numFormat = toNumberFormat("c");
 
   return (
     <OverlayTrigger
       placement={"bottom"}
       overlay={
         <Tooltip >
-          <div >
+          <div style={{ color: 'black' }}> 
             <table className="table table-sm bg-light m-0">
               <tbody>
                 <tr>
