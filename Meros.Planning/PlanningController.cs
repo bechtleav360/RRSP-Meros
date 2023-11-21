@@ -9,7 +9,7 @@ namespace Meros.Planning;
 
 public class ProMTController : ControllerBase
 {
-    [HttpPost("api/promt/usersPlans")]
+    [HttpPost("api/planning/usersPlans")]
     public List<DayPlanEntity> UsersPlans([FromBody, Required] ResourcePlanRequest model)
     {
         return GetRangePlans(model);
@@ -33,7 +33,7 @@ public class ProMTController : ControllerBase
         throw new UnexpectedValueException(model.UserOrGroup);
     }
 
-    [HttpPost("api/promt/savePlans")]
+    [HttpPost("api/planning/savePlans")]
     public void SavePlans([FromBody, Required] SavePlansRequest request)
     {
         var model = request.model;
@@ -61,83 +61,23 @@ public class ProMTController : ControllerBase
         }
     }
 
-    [HttpPost("api/promt/createDefaultPlans")]
-    public void CreateDefaultPlans([FromBody, Required] UserWorkLoadModel model)
-    {
-        //var days = Enumerable.Range(0, 1 + model.EndDate.DayNumber - model.StartDate.DayNumber)
-        //  .Select(offset => model.StartDate.AddDays(offset))
-        //  .ToList();
-
-        //var user = model.UserOrGroup != null && model.UserOrGroup is Lite<UserEntity> ? model.UserOrGroup : null;
-        //var group = model.UserOrGroup != null && model.UserOrGroup is Lite<PlanningGroupEntity> ? model.UserOrGroup : null;
-
-        //var currentPlans = Database.Query<DayPlanEntity>()
-        //    .Where(p => p.Date >= model.StartDate && p.Date <= model.EndDate && 
-        //        (user == null || p.User.Is(user)) && (group == null || p.User.Entity.PlanningGroups().Any(pg => pg.Is(group))))
-        //    .Select(p => new { p.Date, p.User }).GroupToDictionary(a => a.User.Key(), a => a.Date);
-
-        //var newPlans = new List<DayPlanEntity>();
-
-        //using (Transaction tr = new Transaction())
-        //{
-        //    if(model.UserOrGroup == null)
-        //    {                
-        //        var defaultPlans = Database.Query<DefaultWeeklyProjectPlanEntity>().GroupToDictionary(d => d.User.Key());
-
-        //        var contracts = Database.Query<UserEntity>().Where(u => u.State != UserState.Deactivated)
-        //            .Select(u => new { u, u.Mixin<UserMixin>().Contract!.Entity.AverageWorkDay }).ToDictionary(p => p.u.ToLite().Key(), p => p.AverageWorkDay);
-
-        //        Database.Query<UserEntity>().Where(u => u.State != UserState.Deactivated).ToList().ForEach(u =>
-        //        {
-        //            var key = u.ToLite().Key();
-        //            var up = currentPlans.TryGetC(key);
-
-        //            var projectsPlans = defaultPlans.TryGetC(key)?.Select(dp => new ProjectPlanEmbedded
-        //            {
-        //                Project = dp.Project,
-        //                Label = dp.Label,
-        //                Time = dp.Time / 5,
-        //            }).ToMList();
-
-        //            contracts.TryGetValue(key, out decimal contract);
-
-        //            var plans = days.Where(d => (up == null || !up.Contains(d)) && d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday)
-        //            .Select(d => new DayPlanEntity
-        //            { 
-        //                User = u.ToLite(),
-        //                Date = d,
-        //                AvailableTime = contract > 0 ? contract  : 8,
-        //                ProjectPlans = projectsPlans != null ? projectsPlans : new MList<ProjectPlanEmbedded>(),                   
-        //            }).ToList();
-        //            newPlans.AddRange(plans);
-        //        });
-        //    }
-        //    else
-        //    {
-
-        //    }
-        //    newPlans.BulkInsertQueryIds(p => new {p.User, p.Date});
-        //    tr.Commit();
-        //}
-    }
-
-    [HttpPost("api/promt/exportPlansToExcel")]
+    [HttpPost("api/planning/exportPlansToExcel")]
     public FileStreamResult ExportPlansToExcel([FromBody, Required] SavePlansRequest request)
     {
-        byte[] binaryFile = DayPlanLogic.CreateExcelByAmounts(request);
+        byte[] binaryFile = PlanningLogic.CreateExcelByAmounts(request);
 
         var fileName = $"{request.model.UserOrGroup} resource planning.xlsx";
 
         return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
     }
 
-    [HttpPost("api/promt/syncOutlookVacations")]
+    [HttpPost("api/planning/syncOutlookVacations")]
     public Task<string> SyncOutlookVacations([FromBody, Required] string reqToken, CancellationToken token)
     {
-        return DayPlanLogic.SyncOutlookEvents(reqToken, token);
+        return PlanningLogic.SyncOutlookEvents(reqToken, token);
     }
 
-    [HttpGet("api/promt/getAbsenceEmailRecipients")]
+    [HttpGet("api/planning/getAbsenceEmailRecipients")]
     public List<string> GetAbsenceEmailRecipients()
     {
         var list = new List<string>
@@ -148,4 +88,20 @@ public class ProMTController : ControllerBase
 
         return list;
     }
+
+    [HttpGet("api/planning/getWBS/{projectId}")]
+    public List<WBSItemInfo> GetWBS(int projectId)
+    {
+        var project = Lite.Create<ProjectEntity>(projectId);
+        var items = Database.Query<WBSItemEntity>().Where(w => w.Project.Id == projectId).OrderBy(w => w.Route).Select(w => new WBSItemInfo {Entity = w, Level= (int)w.Route.GetLevel() }).ToList();
+        var last = items.Last();
+        items.Add(new WBSItemInfo { Entity = new WBSItemEntity { Project = project, Parent = last?.Entity.Parent }, Level = last?.Level ?? 1 });
+        return items;
+    }
+}
+
+public class WBSItemInfo
+{
+    public WBSItemEntity Entity { get; set; }
+    public int Level { get; set; }
 }

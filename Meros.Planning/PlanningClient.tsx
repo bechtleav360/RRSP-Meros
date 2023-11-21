@@ -13,11 +13,11 @@ import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity } from './Meros.Planning'
+import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity, WBSItemEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PlanningGroupEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
+import { PlanningGroupEntity, ProjectEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection'
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
@@ -29,6 +29,7 @@ export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
   options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Templates/SkillMatrixPage")} /> });
   options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
+  options.routes.push({ path: "/WBS", element: <ImportComponent onImport={() => import("./Templates/WBSPage")} /> });
 
   Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Templates/SkillGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));
@@ -137,28 +138,37 @@ export function syncOutlookEvents() {
 
 export namespace API {
   export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
-    return ajaxPost({ url: "/api/promt/usersPlans" }, model);
+    return ajaxPost({ url: "/api/planning/usersPlans" }, model);
   }
 
   export function savePlans(request: SavePlanRequest): Promise<void> {
-    return ajaxPost({ url: "/api/promt/savePlans" }, request);
+    return ajaxPost({ url: "/api/planning/savePlans" }, request);
   }
 
   export function exportPlansToExcel(request: SavePlanRequest) {
-    ajaxPostRaw({ url: "/api/promt/exportPlansToExcel" }, request)
+    ajaxPostRaw({ url: "/api/planning/exportPlansToExcel" }, request)
       .then(response => saveFile(response));
   }
 
   export function syncOutlookVacations(token: string): Promise<string | null> {
-    return ajaxPost({ url: `/api/promt/syncOutlookVacations` }, token);
+    return ajaxPost({ url: `/api/planning/syncOutlookVacations` }, token);
   }
 
   export function getAbsenceEmailRecipients(): Promise<string[] | null> {
-    return ajaxGet({ url: "/api/promt/getAbsenceEmailRecipients/" });
+    return ajaxGet({ url: "/api/planning/getAbsenceEmailRecipients/" });
+  }
+
+  export function getWBS(project: Lite<ProjectEntity>): Promise<WBSItemInfo[]> {
+    return ajaxGet({ url: `/api/planning/getWBS/${project.id}` });
   }
 }
 
 interface SavePlanRequest {
   model: ResourcePlanRequest;
   plans: Array<DayPlanEntity>;
+}
+
+export interface WBSItemInfo {
+  entity: WBSItemEntity;
+  level: number;
 }
