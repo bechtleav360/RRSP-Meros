@@ -59,6 +59,11 @@ export function start(options: { routes: RouteObject[] }) {
   }
 
   Finder.addSettings({
+    queryName: WBSItemEntity,
+    defaultOrders: [{ token: WBSItemEntity.token(a => a.code), orderType: 'Ascending' }]
+  });
+
+  Finder.addSettings({
     queryName: AbsenceTimeEntity,
     defaultFilters: [
       {
