@@ -205,10 +205,13 @@ public class ProjectIsoMixin : MixinEntity
 
         if(this.ISO9001Settings != null)
         {
-            this.ISO9001Settings.SetReadonly(a => a.ISO9001ProjectType, ((ProjectEntity)this.MainEntity).IsInternalProject ? ISO9001ProjectType.InternalProject :
+            var oldType = this.ISO9001Settings.ISO9001ProjectType;
+            var newType = ((ProjectEntity)this.MainEntity).IsInternalProject ? ISO9001ProjectType.InternalProject :
                 this.ISO9001Settings.IsAgile && this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseSEF :
             this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
-            ISO9001ProjectType.NoISO9001Project);
+            ISO9001ProjectType.NoISO9001Project;
+            if(oldType != newType)
+                this.ISO9001Settings.SetReadonly(a => a.ISO9001ProjectType, newType);
         }
     }
 }

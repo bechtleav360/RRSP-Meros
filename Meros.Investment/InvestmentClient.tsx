@@ -112,19 +112,21 @@ export function start(options: { routes: RouteObject[] }) {
   }));
 
   Navigator.getSettings(OrderPositionEntity)?.overrideView(vr => {
-    vr.insertAfterLine(op => op.type, ctx => [
-      <EntityCombo ctx={ctx.subCtx(OrderPositionInvestmentMixin).subCtx(m => m.investment)} 
-        view
-        mandatory={ctx.value.type == 'Productive'}
-        readOnly={ctx.value.projects.length != 1}
-        findOptions={{
-          queryName: InvestmentEntity,
-          filterOptions: [
-            { token: InvestmentEntity.token(i => i.project), value: ctx.value.projects.firstOrNull() },
-            { token: InvestmentEntity.token(i => i.entity.state), value: InvestmentState.value('Approved') }
-          ]
-        }}
-      />]);
+    if (!vr.ctx.value.isNew) {
+      vr.insertAfterLine(op => op.type, ctx => [
+        <EntityCombo ctx={ctx.subCtx(OrderPositionInvestmentMixin).subCtx(m => m.investment)}
+          view
+          mandatory={ctx.value.type == 'Productive'}
+          readOnly={ctx.value.projects.length != 1}
+          findOptions={{
+            queryName: InvestmentEntity,
+            filterOptions: [
+              { token: InvestmentEntity.token(i => i.project), value: ctx.value.projects.firstOrNull() },
+              { token: InvestmentEntity.token(i => i.entity.state), value: InvestmentState.value('Approved') }
+            ]
+          }}
+        />]);
+    }
   });
 }
 
