@@ -27,7 +27,7 @@ public class InvestmentEntity : Entity
     public InvestmentState State { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<UserEntity> Members { get; set; } = new MList<UserEntity>();
+    public MList<Lite<UserEntity>> Members { get; set; } = [];
 
     [NumberIsValidator(ComparisonType.GreaterThan, 0), Unit("hrs"), Format("N0")]
     public int TotalHours { get; set; }

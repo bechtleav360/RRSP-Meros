@@ -40,7 +40,7 @@ export interface InvestmentEntity extends Entities.Entity {
   projectManager: Entities.Lite<Authorization.UserEntity> | null;
   description: string;
   state: InvestmentState;
-  members: Entities.MList<Authorization.UserEntity>;
+  members: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   totalHours: number;
   previous: Entities.Lite<InvestmentEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;

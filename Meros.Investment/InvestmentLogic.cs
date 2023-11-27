@@ -300,26 +300,45 @@ public static class InvestmentLogic
                         Name = e.Title,
                         ProjectManager = e.ProjectManager,
                         IsInternalProject = true,
+                        PlannedStartDate = e.PlannedStartDate,
+                        PlannedEndDate = e.PlannedEndDate,
                     };
                     project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";
                     project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
 
                     project.Execute(ProjectOperation.Save);
 
+                    e.Members.Select(m => new ProjectMemberEntity
+                    {
+                        Project = project.ToLite(),
+                        User = m,
+                        ProjectAccess = ProjectAccessType.Admin,
+                    }).BulkInsert();
+
+                    e.Members.ForEach(m => 
+                    {
+                        if (!m.Is(UserEntity.Current))
+                            project.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: m, groupTarget: project.ToLite());
+                    });
+
                     var billingScript = new BillingScriptEntity
                     {
                         Project = project.ToLite(),
                     };
 
-                    new ProjectMemberEntity
+                    if(!e.Members.Any(m => m.Is(e.ProjectManager)))
                     {
-                        Project = project.ToLite(),
-                        User = e.ProjectManager,
-                        ProjectAccess = ProjectAccessType.Admin,
-                    }.Execute(ProjectMemberOperation.Save);
+                        new ProjectMemberEntity
+                        {
+                            Project = project.ToLite(),
+                            User = e.ProjectManager,
+                            ProjectAccess = ProjectAccessType.Admin,
+                        }.Execute(ProjectMemberOperation.Save);
 
-                    if(!e.ProjectManager.Is(UserEntity.Current))
-                        project.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: e.ProjectManager, groupTarget: project.ToLite());
+                        if (!e.ProjectManager.Is(UserEntity.Current))
+                            project.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: e.ProjectManager, groupTarget: project.ToLite());
+                    }
+
 
                     var column = new ColumnEntity
                     {
