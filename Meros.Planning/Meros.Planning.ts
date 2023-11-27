@@ -336,6 +336,8 @@ export module WBSItemOperation {
 export module WBSMessage {
   export const WorkBreakdownStructure = new MessageKey("WBSMessage", "WorkBreakdownStructure");
   export const Code = new MessageKey("WBSMessage", "Code");
+  export const TableEditor = new MessageKey("WBSMessage", "TableEditor");
+  export const VisualEditor = new MessageKey("WBSMessage", "VisualEditor");
 }
 
 export const WBSModel = new Type<WBSModel>("WBSModel");

@@ -29,7 +29,8 @@ export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
   options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Templates/SkillMatrixPage")} /> });
   options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
-  options.routes.push({ path: "/WBS", element: <ImportComponent onImport={() => import("./Templates/WBSPage")} /> });
+  options.routes.push({ path: "/WBS/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WBSTableEditorPage")} /> });
+  options.routes.push({ path: "/WBSVisualEditor/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WBSVisualEditorPage")} /> });
 
   Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Templates/SkillGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));

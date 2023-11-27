@@ -58,5 +58,7 @@ public class WBSModel : ModelEntity
 public enum WBSMessage
 {
     WorkBreakdownStructure,
-    Code
+    Code,
+    TableEditor,
+    VisualEditor,
 }
