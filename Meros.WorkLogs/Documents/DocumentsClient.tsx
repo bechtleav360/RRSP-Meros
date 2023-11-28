@@ -38,7 +38,7 @@ export function start() {
   Navigator.getSettings(OrderEntity)?.overrideView(rep => {
     var ctx = rep.ctx;
     if (WordTemplateEntity.tryTypeInfo() != null)
-      rep.replaceElement(a => a.props.id == "WordTemplateReplacer", d => [<EntityCombo ctx={ctx.subCtx(OrderDocumentMixin).subCtx(b => b.wordTemplate)} view
+      rep.replaceElement(a => a.props.id == "WordTemplateReplacer", d => [<EntityCombo ctx={ctx.subCtx(OrderDocumentMixin).subCtx(b => b.wordTemplate)} view labelColumns={4}
         findOptions={{
           queryName: WordTemplateEntity,
           filterOptions: [{ token: WordTemplateEntity.token(a => a.query.key), value: BillingDocumentFileEntity.typeName }]

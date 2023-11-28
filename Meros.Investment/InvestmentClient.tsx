@@ -5,7 +5,7 @@ import * as Navigator from '@framework/Navigator'
 import * as Finder from '@framework/Finder'
 import { EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
-import { EntityCombo, TextAreaLine } from '@framework/Lines';
+import { EntityLine , TextAreaLine } from '@framework/Lines';
 import { InternalProjectModel, InvestmentEntity, InvestmentMessage, InvestmentOperation, InvestmentState, OrderPositionInvestmentMixin } from './Meros.Investment'
 import AutoLineModal from '@framework/AutoLineModal';
 import { getProject } from '../Meros.Project/ProjectClient'
@@ -114,7 +114,7 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.getSettings(OrderPositionEntity)?.overrideView(vr => {
     if (!vr.ctx.value.isNew) {
       vr.insertAfterLine(op => op.type, ctx => [
-        <EntityCombo ctx={ctx.subCtx(OrderPositionInvestmentMixin).subCtx(m => m.investment)}
+        <EntityLine ctx={ctx.subCtx(OrderPositionInvestmentMixin).subCtx(m => m.investment)}
           view
           mandatory={ctx.value.type == 'Productive'}
           readOnly={ctx.value.projects.length != 1}
