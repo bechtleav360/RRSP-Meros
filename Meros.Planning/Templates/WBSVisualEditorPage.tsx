@@ -15,6 +15,10 @@ import { useParams } from 'react-router'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { newLite } from '@framework/Reflection';
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
+import './Planning.css'
+import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
+import { Color } from '@framework/Basics/Color'
+import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 
 interface Cell {
   row: number;
@@ -64,8 +68,8 @@ export default function WBSVisualEditorPage() {
           </AutoFocus>
         </div>
       </div>
-      <div className={classes("mt-3")} >
-        {items && div && <WBSVisualEditor onReload={() => setRefreshCount(refreshCount + 1)} div={div} items={items} project={model.project} />}
+      <div className={classes("mt-3")} ref={setContainer}>
+        {items && div && <WBSVisualEditor onReload={() => setRefreshCount(refreshCount + 1)} div={div} items={items.filter(i => !i.entity.isNew)} project={model.project} />}
       </div>
     </div>
   );  
@@ -79,10 +83,14 @@ function WBSVisualEditor(p: {
 }) {
   const lineColor = "lightGray";
 
-  var divWidth = p.div.clientWidth - 10;
+  var chartWidth = p.div.clientWidth - 10;
 
   var yRule = Rule.create({
     margin: 5,
+    project: 50,
+    pbm: 50,
+    rootItem: 50,
+    ribm: 10,
   });
 
   function handleClick(e: React.MouseEvent<SVGElement, MouseEvent>, liteOrEntity: Lite<Entity> | Entity) {
@@ -91,15 +99,115 @@ function WBSVisualEditor(p: {
     Navigator.view(liteOrEntity).then(p.onReload);
   }
 
+  var levels = p.items.filter(i => i.entity.code != null).groupBy(i => i.entity.code!.before('.')).max(gr => gr.elements!.length) ?? 0;
   var mouseCursor = "pointer";
- 
+  var rectWidth = 200;
+  var rectHeight = 50;
+  var rowMargin = yRule.size('ribm');
+  var rectColor = 'lightBlue';
+  var chartHeight = yRule.start('rootItem') + (levels * (rectHeight + rowMargin)) ?? 0;
+  var projectStartX = (chartWidth - rectWidth) / 2;
+  
   return (<svg xmlns="http://www.w3.org/2000/svg"
-    width={divWidth}
-    //height={yRule.end('content') + 2}
-    height={500}
+    width={chartWidth}
+    height={chartHeight}
     shapeRendering={'crispEdges'}
   >
-    <g key={"project" + p.project.id} className="animated-rect">
+    <g key={"project" + p.project.id} transform={translate(projectStartX, yRule.end('margin'))} className="animated-rect">
+      <rect className="animated-rect"
+        rx={7}
+        transform={translate(0, 0)}
+        width={rectWidth}
+        height={yRule.size('project')}
+        fill={rectColor}
+        strokeWidth="1"
+        stroke="gray"
+        cursor={mouseCursor}
+        onClick={e => handleClick(e, p.project)}
+      />
+      <TextEllipsis className="animated-rect"
+          transform={translate(10, yRule.size('project') / 2)}
+          textAnchor="start"
+          maxWidth={rectWidth - 10}
+          dominantBaseline="middle"
+          fill={Color.parse(rectColor).opositePole().toString()}
+          style={{ fontWeight: "bold", fontSize: "14px" }}
+          cursor={mouseCursor}
+          onClick={e => handleClick(e, p.project)}
+        >
+          {getToString(p.project)}
+      </TextEllipsis>      
+    </g>
+
+    <g>
+      {p.items.filter(i => i.entity.parent == null).map((w, i) => {
+        var wbs = w.entity;
+        var startY = yRule.end('pbm');
+        var startX = i * (rectWidth * 2);
+        return (<g key={"root" + wbs.id} transform={translate(startX, startY)} className="animated-rect">
+          <rect className="animated-rect"
+            rx={7}
+            transform={translate(0, 0)}
+            width={rectWidth}
+            height={rectHeight}
+            fill={rectColor}
+            strokeWidth="1"
+            stroke="gray"
+            cursor={mouseCursor}
+            onClick={e => handleClick(e, wbs)}
+          />
+          <TextEllipsis className="animated-rect"
+            transform={translate(10, rectHeight / 2)}
+            textAnchor="start"
+            maxWidth={rectWidth - 10}
+            dominantBaseline="middle"
+            fill={Color.parse(rectColor).opositePole().toString()}
+            style={{ fontWeight: "bold", fontSize: "14px" }}
+            cursor={mouseCursor}
+            onClick={e => handleClick(e, wbs)}
+          >
+            {getToString(wbs)}
+          </TextEllipsis>
+          {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), startX + 50, rectHeight + yRule.size('ribm')) }
+        </g>)
+      })}
     </g>
   </svg>);
+
+  function renderChilds(childs: WBSItemInfo[], x: number, y: number) {
+    return (<g>
+      {childs?.map((w, i) => {
+        var wbs = w.entity;
+        var wbsStartY = y + (i * (rectHeight + yRule.size('ribm')));
+        return (<g key={"root" + wbs.id} transform={translate(x, wbsStartY)} className="animated-rect">
+          <rect className="animated-rect"
+            rx={7}
+            transform={translate(0, 0)}
+            width={rectWidth}
+            height={rectHeight}
+            fill={rectColor}
+            strokeWidth="1"
+            stroke="gray"
+            cursor={mouseCursor}
+            onClick={e => handleClick(e, wbs)}
+          />
+          <TextEllipsis className="animated-rect"
+            transform={translate(10, rectHeight / 2)}
+            textAnchor="start"
+            maxWidth={rectWidth - 10}
+            dominantBaseline="middle"
+            fill={Color.parse(rectColor).opositePole().toString()}
+            style={{ fontWeight: "bold", fontSize: "14px" }}
+            cursor={mouseCursor}
+            onClick={e => handleClick(e, wbs)}
+          >
+            {getToString(wbs)}
+          </TextEllipsis>
+          {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), x + 50, wbsStartY + rectHeight + yRule.size('ribm'))}
+        </g>)
+      })}
+
+    </g>);
+  }
 }
+
