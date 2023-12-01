@@ -7,6 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
@@ -15,6 +16,8 @@ export interface InternalProjectModel extends Entities.ModelEntity {
   Type: "InternalProjectModel";
   role: string;
   orderReference: string;
+  wordTemplate: Entities.Lite<Word.WordTemplateEntity>;
+  signatureEmailReceiver: Entities.Lite<Authorization.UserEntity>;
 }
 
 export module InvestmentAlert {
@@ -37,6 +40,7 @@ export interface InvestmentEntity extends Entities.Entity {
   plannedStartDate: string /*DateOnly*/;
   plannedEndDate: string /*DateOnly*/;
   title: string;
+  projectName: string | null;
   projectManager: Entities.Lite<Authorization.UserEntity> | null;
   description: string;
   state: InvestmentState;

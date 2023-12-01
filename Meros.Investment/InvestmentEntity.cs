@@ -2,6 +2,7 @@ using Meros.Project;
 using Meros.Project.Orders;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Word;
 
 namespace Meros.Investment;
 
@@ -17,6 +18,9 @@ public class InvestmentEntity : Entity
     [StringLengthValidator(Max = 200)]
     [UniqueIndex]
     public string Title { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? ProjectName { get; set; }
 
     [NotNullValidator]
     public Lite<UserEntity>? ProjectManager { get; set; }
@@ -190,4 +194,6 @@ public class InternalProjectModel : ModelEntity
     [StringLengthValidator(Max = 100)]
     public string OrderReference { get; set; }
 
+    public Lite<WordTemplateEntity> WordTemplate { get; set; }
+    public Lite<UserEntity> SignatureEmailReceiver { get; set; }
 }

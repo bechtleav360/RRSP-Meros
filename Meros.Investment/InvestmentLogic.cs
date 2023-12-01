@@ -5,6 +5,7 @@ using Meros.Project.Customers;
 using Meros.Project.Orders;
 using Meros.Tasks;
 using Meros.WorkLogs;
+using Meros.WorkLogs.Documents;
 using Meros.WorkLogs.Scripts;
 using Microsoft.Graph.Education.Classes.Item.Assignments.Item.Submissions.Item.Return;
 using Microsoft.Graph.Models.CallRecords;
@@ -197,6 +198,7 @@ public static class InvestmentLogic
                     Requester = UserEntity.Current,
                     State = InvestmentState.Draft,
                     Title = "Clone of " + e.Title,
+                    ProjectName = e.ProjectName,
                     Description = e.Description,
                     Members = e.Members.ToMList(),
                     Previous = e.ToLite(),
@@ -297,7 +299,8 @@ public static class InvestmentLogic
 
                     var project = new ProjectEntity
                     {
-                        Name = e.Title,
+                        Name = e.ProjectName ?? e.Title,
+                        Description = e.Description,
                         ProjectManager = e.ProjectManager,
                         IsInternalProject = true,
                         PlannedStartDate = e.PlannedStartDate,
@@ -353,13 +356,17 @@ public static class InvestmentLogic
                         Columns = new List<Lite<ColumnEntity>> { column.ToLite() }.ToMList(),
                     }.Execute(BoardOperation.Save);
 
-                    var order = new OrderEntity 
-                    { 
+                    var order = new OrderEntity
+                    {
                         Customer = InternalProjectCustomer,
                         NavisionOrderNumber = e.InvestId(),
                         OrderDesignation = e.Title,
+                        SignatureEmailReceiver = model.SignatureEmailReceiver,
                         TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
-                    }.Execute(OrderOperation.Save);
+                    };
+                    order.Mixin<OrderDocumentMixin>().WordTemplate = model.WordTemplate;                    
+                    order.Execute(OrderOperation.Save);
+                    order.Execute(OrderOperation.Activate);
 
                     var op = new OrderPositionEntity
                     {
@@ -397,7 +404,7 @@ public static class InvestmentLogic
 
             new Delete(InvestmentOperation.Delete)
             {
-                FromStates = { InvestmentState.Draft},
+                FromStates = { InvestmentState.Draft, InvestmentState.Rejected, InvestmentState.Requested, InvestmentState.Approved, InvestmentState.Archived},
                 Delete = (e, _) => { e.Delete(); },
             }.Register();
         }
