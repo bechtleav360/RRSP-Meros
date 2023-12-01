@@ -3,7 +3,7 @@ import { TypeContext, AutoLine, EntityLine, EntityTable, TextBoxLine, EntityComb
 import { useAPI, useForceUpdate, useSize } from '@framework/Hooks'
 import { Entity, EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities'
 import { classes } from '@framework/Globals'
-import { WBSItemEntity, WBSItemOperation, WBSMessage, WBSModel } from '../Meros.Planning'
+import { NewItemPosition, WBSItemEntity, WBSItemOperation, WBSMessage, WBSModel } from '../Meros.Planning'
 import { API, WBSItemInfo } from '../PlanningClient'
 import { UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { KeyNames } from '@framework/Components'
@@ -19,6 +19,7 @@ import './Planning.css'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { Color } from '@framework/Basics/Color'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 interface Cell {
   row: number;
@@ -81,6 +82,8 @@ function WBSVisualEditor(p: {
   items: WBSItemInfo[],
   project: Lite<ProjectEntity>
 }) {
+  
+  const [hoveringItem, setHoveringItem] = React.useState<{id:string | number, mode: NewItemPosition} | null>(null);
   const lineColor = "lightGray";
 
   var chartWidth = p.div.clientWidth - 10;
@@ -88,9 +91,9 @@ function WBSVisualEditor(p: {
   var yRule = Rule.create({
     margin: 5,
     project: 50,
-    pbm: 50,
-    rootItem: 50,
-    ribm: 10,
+    projectMargin: 50,
+    wbsItem: 50,
+    wbsItemMargin: 10,
   });
 
   function handleClick(e: React.MouseEvent<SVGElement, MouseEvent>, liteOrEntity: Lite<Entity> | Entity) {
@@ -102,12 +105,14 @@ function WBSVisualEditor(p: {
   var levels = p.items.filter(i => i.entity.code != null).groupBy(i => i.entity.code!.before('.')).max(gr => gr.elements!.length) ?? 0;
   var mouseCursor = "pointer";
   var rectWidth = 200;
-  var rectHeight = 50;
-  var rowMargin = yRule.size('ribm');
+  var rectHeight = yRule.size('wbsItem');
+  var rowMargin = yRule.size('wbsItemMargin');
   var rectColor = 'lightBlue';
-  var chartHeight = yRule.start('rootItem') + (levels * (rectHeight + rowMargin)) ?? 0;
+  var chartHeight = yRule.start('wbsItem') + (levels * (rectHeight + rowMargin)) ?? 0;
   var projectStartX = (chartWidth - rectWidth) / 2;
-  
+  var childY = 0;
+  var childHeight = yRule.size('wbsItem') + yRule.size('wbsItemMargin');
+  var nextRootX = 20;
   return (<svg xmlns="http://www.w3.org/2000/svg"
     width={chartWidth}
     height={chartHeight}
@@ -142,8 +147,11 @@ function WBSVisualEditor(p: {
     <g>
       {p.items.filter(i => i.entity.parent == null).map((w, i) => {
         var wbs = w.entity;
-        var startY = yRule.end('pbm');
-        var startX = i * (rectWidth * 2);
+        var startY = yRule.end('projectMargin');
+        var startX = nextRootX;
+        nextRootX += (rectWidth +p.items.filter(i => i.entity.code!.startsWith(w.entity.code!)).max(i => i.level)! * 50);
+        childY = 0;
+
         return (<g key={"root" + wbs.id} transform={translate(startX, startY)} className="animated-rect">
           <rect className="animated-rect"
             rx={7}
@@ -155,7 +163,7 @@ function WBSVisualEditor(p: {
             stroke="gray"
             cursor={mouseCursor}
             onClick={e => handleClick(e, wbs)}
-          />
+          />          
           <TextEllipsis className="animated-rect"
             transform={translate(10, rectHeight / 2)}
             textAnchor="start"
@@ -168,18 +176,49 @@ function WBSVisualEditor(p: {
           >
             {getToString(wbs)}
           </TextEllipsis>
-          {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), startX + 50, rectHeight + yRule.size('ribm')) }
+          {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), 50, childHeight) }
+
+          <svg x={-21} y = {0} width={20} height={yRule.size('wbsItem')} cursor={mouseCursor} 
+            onMouseEnter={() => setHoveringItem({id: wbs.id!, mode: 'SiblingBefore'})} onMouseLeave={() => setHoveringItem(null)}
+            onClick={() => {API.addWBSItem({lite: toLite(wbs), position: 'SiblingBefore'}).then(r => {if(r) p.onReload();});}}>
+            <rect x={0} y={0} width={20} height={yRule.size('wbsItem')} fill={'white'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == 'SiblingBefore'? 1 : 0}/>
+            <FontAwesomeIcon  icon="chevron-square-left" width={20} height={20} x={0} y = {(yRule.size('wbsItem') - 20) / 2} fill={'black'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == 'SiblingBefore' ? 1 : 0} />
+          </svg>
+          <svg x={rectWidth+1} y = {0} width={20} height={yRule.size('wbsItem')} cursor={mouseCursor} 
+            onMouseEnter={() => setHoveringItem({id: wbs.id!, mode: 'SiblingAfter'})} onMouseLeave={() => setHoveringItem(null)}
+            onClick={() => {API.addWBSItem({lite: toLite(wbs), position: 'SiblingAfter'}).then(r => {if(r) p.onReload();});}}>
+            <rect x={0} y={0} width={20} height={yRule.size('wbsItem')} fill={'white'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == 'SiblingAfter'? 1 : 0}/>
+            <FontAwesomeIcon  icon="chevron-square-right" width={20} height={20} x={0} y = {(yRule.size('wbsItem') - 20) / 2} fill={'black'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == 'SiblingAfter' ? 1 : 0} />
+          </svg>
+        </g>)
+      })}
+    </g>
+    <g>
+      {p.items.filter(i => i.entity.parent == null).map((w, i) => {
+        var wbs = w.entity;
+        if(i == 0)
+            nextRootX = 20;
+        var startX = nextRootX;
+        nextRootX += (rectWidth +p.items.filter(i => i.entity.code!.startsWith(w.entity.code!)).max(i => i.level)! * 50);
+        return (<g key={"rootline" + wbs.id} className="animated-rect">
+          <path className="animated-rect"
+          d={`M ${projectStartX + rectWidth / 2} ${yRule.end('project')} ${projectStartX + rectWidth / 2} ${yRule.end('project') + 25} ${startX + rectWidth / 2} ${yRule.end('project') + 25} ${startX + rectWidth / 2} ${yRule.start('wbsItem')}`}
+          fill="none"
+          stroke="black"
+          strokeWidth="1" />
         </g>)
       })}
     </g>
   </svg>);
 
   function renderChilds(childs: WBSItemInfo[], x: number, y: number) {
-    return (<g>
+    var nextChildY = 0;
+    return (<g transform={translate(x, y)}>
       {childs?.map((w, i) => {
         var wbs = w.entity;
-        var wbsStartY = y + (i * (rectHeight + yRule.size('ribm')));
-        return (<g key={"root" + wbs.id} transform={translate(x, wbsStartY)} className="animated-rect">
+        var wbsStartY = nextChildY;
+        nextChildY += p.items.filter(i => i.entity.code?.startsWith(wbs.code!)).length * childHeight;
+        return (<g key={"root" + wbs.id} transform={translate(0, wbsStartY)} className="animated-rect">
           <rect className="animated-rect"
             rx={7}
             transform={translate(0, 0)}
@@ -203,10 +242,14 @@ function WBSVisualEditor(p: {
           >
             {getToString(wbs)}
           </TextEllipsis>
-          {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), x + 50, wbsStartY + rectHeight + yRule.size('ribm'))}
+          {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), 50, childHeight)}
+          <path className="animated-rect"
+          d={`M ${-25} ${-yRule.size('wbsItemMargin') - wbsStartY} ${-25} ${yRule.size('wbsItem') /2} ${0} ${yRule.size('wbsItem') /2}`}
+          fill="none"
+          stroke="black"
+          strokeWidth="1" />
         </g>)
       })}
-
     </g>);
   }
 }

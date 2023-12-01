@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.Project;
 using Meros.Tasks;
 using Microsoft.SqlServer.Types;
@@ -5,11 +6,11 @@ using Microsoft.VisualStudio.Services.Common;
 using Signum.Authorization;
 using System;
 using System.Collections.ObjectModel;
-using static Meros.Planning.WBSLogic;
+using static Meros.Planning.WBSItemLogic;
 
 namespace Meros.Planning;
 
-public static class WBSLogic
+public static class WBSItemLogic
 {
 
     [AutoExpressionField]
@@ -54,6 +55,34 @@ public static class WBSLogic
         return wbs;
     }
 
+    public static bool AddWBSItem(WBSItemRequest request)
+    {
+        var wbs = request.Lite.Retrieve();
+
+        var parentRoute = wbs.Parent != null ? wbs.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+        var lastChild = LastChild(parentRoute, wbs.Project);
+
+        var newItem = new WBSItemEntity() {
+            Project = wbs.Project,
+            Parent = wbs.Parent,
+            DeliveryItem = "new sibling",
+        };
+
+        if(request.Position == NewItemPosition.SiblingBefore)
+            newItem.Route = parentRoute.GetDescendant(SqlHierarchyId.Null, wbs.Route);
+        else if(request.Position == NewItemPosition.SiblingAfter)
+            newItem.Route = parentRoute.GetDescendant(wbs.Route, SqlHierarchyId.Null);
+        else if(request.Position == NewItemPosition.Child)
+            newItem.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
+
+        using (OperationLogic.AllowSave<WBSItemEntity>())
+        {
+            newItem.Save();
+            new WBSFixRoute(wbs.Project);
+        }
+        return true;
+    }
+
     public class WBSGraph : Graph<WBSItemEntity>
     {
         public static void Register()
@@ -85,7 +114,14 @@ public static class WBSLogic
 
             new Delete(WBSItemOperation.Delete)
             {
-                Delete = (e, _) => { e.Delete(); },
+                Delete = (e, _) => { 
+                    e.Delete();
+                    using (OperationLogic.AllowSave<WBSItemEntity>())
+                    {
+                        new WBSFixRoute(e.Project);
+                    }
+
+                },
             }.Register();
         }
 
@@ -113,12 +149,6 @@ public class WBSFixRoute
         var dic = changed.ToDictionary(l => l.Lite.Id, l => l.NewRoute);
 
         var updateList  = wbs.Where(w => dic.ContainsKey(w.Id)).ToList();
-
-        //foreach (var item in updateList)
-        //{
-        //    item.Route = null;
-        //    item.Save();
-        //}
 
         foreach (var item in updateList)
         {
@@ -161,4 +191,10 @@ internal class ItemInfo
     public Lite<WBSItemEntity>? Parent { get; set; }
     public SqlHierarchyId OldRoute { get; set; }
     public SqlHierarchyId NewRoute { get; set; }
+}
+
+public class WBSItemRequest
+{
+    public Lite<WBSItemEntity> Lite { get; set; }
+    public NewItemPosition Position { get; set; }
 }

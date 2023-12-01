@@ -13,7 +13,7 @@ import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity, WBSItemEntity } from './Meros.Planning'
+import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, NewItemPosition, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity, WBSItemEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -167,6 +167,10 @@ export namespace API {
   export function getWBS(project: Lite<ProjectEntity>): Promise<WBSItemInfo[]> {
     return ajaxGet({ url: `/api/planning/getWBS/${project.id}` });
   }
+
+  export function addWBSItem(request: WBSItemRequest) : Promise<boolean> {
+    return ajaxPost({ url: `/api/planning/addWBSItem`}, request);
+  }
 }
 
 interface SavePlanRequest {
@@ -177,4 +181,9 @@ interface SavePlanRequest {
 export interface WBSItemInfo {
   entity: WBSItemEntity;
   level: number;
+}
+
+export interface WBSItemRequest {
+  lite: Lite<WBSItemEntity>;
+  position: NewItemPosition;
 }

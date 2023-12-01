@@ -125,6 +125,12 @@ export type HalfDayType =
   "Morning" |
   "Afternoon";
 
+export const NewItemPosition = new EnumType<NewItemPosition>("NewItemPosition");
+export type NewItemPosition =
+  "SiblingBefore" |
+  "SiblingAfter" |
+  "Child";
+
 export const ProjectPlanEmbedded = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
 export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectPlanEmbedded";

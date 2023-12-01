@@ -103,6 +103,12 @@ public class ProMTController : ControllerBase
             items.Add(new WBSItemInfo { Entity = new WBSItemEntity { Project = project}, Level = 1 });
         return items;
     }
+
+    [HttpPost("api/planning/addWBSItem")]
+    public bool AddWBSItem([FromBody, Required] WBSItemRequest request)
+    {
+        return WBSItemLogic.AddWBSItem(request);
+    }
 }
 
 public class WBSItemInfo
