@@ -178,18 +178,8 @@ function WBSVisualEditor(p: {
           </TextEllipsis>
           {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), 50, childHeight) }
 
-          <svg x={-21} y = {0} width={20} height={yRule.size('wbsItem')} cursor={mouseCursor} 
-            onMouseEnter={() => setHoveringItem({id: wbs.id!, mode: 'SiblingBefore'})} onMouseLeave={() => setHoveringItem(null)}
-            onClick={() => {API.addWBSItem({lite: toLite(wbs), position: 'SiblingBefore'}).then(r => {if(r) p.onReload();});}}>
-            <rect x={0} y={0} width={20} height={yRule.size('wbsItem')} fill={'white'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == 'SiblingBefore'? 1 : 0}/>
-            <FontAwesomeIcon  icon="chevron-square-left" width={20} height={20} x={0} y = {(yRule.size('wbsItem') - 20) / 2} fill={'black'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == 'SiblingBefore' ? 1 : 0} />
-          </svg>
-          <svg x={rectWidth+1} y = {0} width={20} height={yRule.size('wbsItem')} cursor={mouseCursor} 
-            onMouseEnter={() => setHoveringItem({id: wbs.id!, mode: 'SiblingAfter'})} onMouseLeave={() => setHoveringItem(null)}
-            onClick={() => {API.addWBSItem({lite: toLite(wbs), position: 'SiblingAfter'}).then(r => {if(r) p.onReload();});}}>
-            <rect x={0} y={0} width={20} height={yRule.size('wbsItem')} fill={'white'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == 'SiblingAfter'? 1 : 0}/>
-            <FontAwesomeIcon  icon="chevron-square-right" width={20} height={20} x={0} y = {(yRule.size('wbsItem') - 20) / 2} fill={'black'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == 'SiblingAfter' ? 1 : 0} />
-          </svg>
+          {renderAddNewItem(wbs, -21, 0, 20, yRule.size('wbsItem'), 'SiblingBefore')}
+          {renderAddNewItem(wbs, rectWidth+1, 0, 20, yRule.size('wbsItem'), 'SiblingAfter')}
         </g>)
       })}
     </g>
@@ -210,6 +200,14 @@ function WBSVisualEditor(p: {
       })}
     </g>
   </svg>);
+  function renderAddNewItem(wbs: WBSItemEntity, x: number, y: number, width: number, height: number, mode: NewItemPosition) {
+    return <svg x={x} y={y} width={width} height={height} cursor={mouseCursor}
+        onMouseEnter={() => setHoveringItem({ id: wbs.id!, mode: mode })} onMouseLeave={() => setHoveringItem(null)}
+        onClick={() => { API.addWBSItem({ lite: toLite(wbs), position: mode }).then(r => { if (r) p.onReload() }) } }>
+        <rect x={0} y={0} width={width} height={height} fill={'white'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == mode ? 1 : 0} />
+        <FontAwesomeIcon icon={mode == 'SiblingBefore' ? "chevron-square-left" : mode == 'SiblingAfter' ? "chevron-square-right" : "chevron-square-down"} width={20} height={20} x={0} y={(height - 20) / 2} fill={'black'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == mode ? 1 : 0} />
+    </svg>
+  }
 
   function renderChilds(childs: WBSItemInfo[], x: number, y: number) {
     var nextChildY = 0;

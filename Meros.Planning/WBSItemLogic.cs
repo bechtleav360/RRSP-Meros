@@ -60,6 +60,10 @@ public static class WBSItemLogic
         var wbs = request.Lite.Retrieve();
 
         var parentRoute = wbs.Parent != null ? wbs.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+        var previousRoute = Database.Query<WBSItemEntity>().Where(w => w.Project.Is(wbs.Project) && w.Parent.Is(wbs.Parent) &&
+            (bool)(w.Route < wbs.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
+        var nextRoute = Database.Query<WBSItemEntity>().Where(w => w.Project.Is(wbs.Project) && w.Parent.Is(wbs.Parent) &&
+            (bool)(w.Route > wbs.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
         var lastChild = LastChild(parentRoute, wbs.Project);
 
         var newItem = new WBSItemEntity() {
@@ -69,9 +73,9 @@ public static class WBSItemLogic
         };
 
         if(request.Position == NewItemPosition.SiblingBefore)
-            newItem.Route = parentRoute.GetDescendant(SqlHierarchyId.Null, wbs.Route);
+            newItem.Route = parentRoute.GetDescendant(previousRoute, wbs.Route);
         else if(request.Position == NewItemPosition.SiblingAfter)
-            newItem.Route = parentRoute.GetDescendant(wbs.Route, SqlHierarchyId.Null);
+            newItem.Route = parentRoute.GetDescendant(wbs.Route, nextRoute);
         else if(request.Position == NewItemPosition.Child)
             newItem.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
 
