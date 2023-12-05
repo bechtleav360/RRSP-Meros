@@ -15,7 +15,7 @@
   </Type>
   <Type Name="BillableBehaviour" Description="Fakturierbares Verhalten">
     <Member Name="NotWorkable" Description="Nicht arbeitsfähig" />
-    <Member Name="Workable" Description="Praktikabel" />
+    <Member Name="Workable" Description="Arbeitsfähig" />
   </Type>
   <Type Name="BillableChangeBehaviour" Description="Fakturierbar Änderungs-Verhalten">
     <Member Name="Ask" Description="Fragen" />
