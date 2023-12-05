@@ -184,6 +184,7 @@ export interface WBSItemInfo {
 }
 
 export interface WBSItemRequest {
-  lite: Lite<WBSItemEntity>;
+  node: Lite<WBSItemEntity> | null;
+  project: Lite<ProjectEntity>;
   position: NewItemPosition;
 }

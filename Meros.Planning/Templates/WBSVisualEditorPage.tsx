@@ -70,7 +70,7 @@ export default function WBSVisualEditorPage() {
         </div>
       </div>
       <div className={classes("mt-3")} ref={setContainer}>
-        {items && div && <WBSVisualEditor onReload={() => setRefreshCount(refreshCount + 1)} div={div} items={items.filter(i => !i.entity.isNew)} project={model.project} />}
+        {items && div && model.project && <WBSVisualEditor onReload={() => setRefreshCount(refreshCount + 1)} div={div} items={items.filter(i => !i.entity.isNew)} project={model.project} />}
       </div>
     </div>
   );  
@@ -142,10 +142,11 @@ function WBSVisualEditor(p: {
         >
           {getToString(p.project)}
       </TextEllipsis>      
+      {renderAddNewItem(null!, 0, yRule.size('wbsItem'), 20, 20, 'Child')}
     </g>
 
     <g>
-      {p.items.filter(i => i.entity.parent == null).map((w, i) => {
+      {p.items.filter(i => !i.entity.isNew && i.entity.parent == null).map((w, i) => {
         var wbs = w.entity;
         var startY = yRule.end('projectMargin');
         var startX = nextRootX;
@@ -178,8 +179,9 @@ function WBSVisualEditor(p: {
           </TextEllipsis>
           {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), 50, childHeight) }
 
-          {renderAddNewItem(wbs, -21, 0, 20, yRule.size('wbsItem'), 'SiblingBefore')}
-          {renderAddNewItem(wbs, rectWidth+1, 0, 20, yRule.size('wbsItem'), 'SiblingAfter')}
+          {renderAddNewItem(wbs, -21, 20, 20, 30, 'SiblingBefore')}
+          {renderAddNewItem(wbs, rectWidth + 1, 20, 20, 30, 'SiblingAfter')}
+          {renderAddNewItem(wbs, 0, yRule.size('wbsItem'), 20, 20, 'Child')}
         </g>)
       })}
     </g>
@@ -200,12 +202,12 @@ function WBSVisualEditor(p: {
       })}
     </g>
   </svg>);
-  function renderAddNewItem(wbs: WBSItemEntity, x: number, y: number, width: number, height: number, mode: NewItemPosition) {
+  function renderAddNewItem(node: WBSItemEntity | null, x: number, y: number, width: number, height: number, mode: NewItemPosition) {
     return <svg x={x} y={y} width={width} height={height} cursor={mouseCursor}
-        onMouseEnter={() => setHoveringItem({ id: wbs.id!, mode: mode })} onMouseLeave={() => setHoveringItem(null)}
-        onClick={() => { API.addWBSItem({ lite: toLite(wbs), position: mode }).then(r => { if (r) p.onReload() }) } }>
-        <rect x={0} y={0} width={width} height={height} fill={'white'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == mode ? 1 : 0} />
-        <FontAwesomeIcon icon={mode == 'SiblingBefore' ? "chevron-square-left" : mode == 'SiblingAfter' ? "chevron-square-right" : "chevron-square-down"} width={20} height={20} x={0} y={(height - 20) / 2} fill={'black'} opacity={hoveringItem?.id == wbs.id && hoveringItem?.mode == mode ? 1 : 0} />
+        onMouseEnter={() => setHoveringItem({ id: node ? node.id! : 0, mode: mode })} onMouseLeave={() => setHoveringItem(null)}
+        onClick={() => { API.addWBSItem({ node: node ? toLite(node) : null, project: p.project, position: mode }).then(r => { if (r) p.onReload() }) } }>
+        {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == mode ? 1 : 0} />}
+        <FontAwesomeIcon icon={mode == 'SiblingBefore' ? "chevron-square-left" : mode == 'SiblingAfter' ? "chevron-square-right" : "chevron-square-down"} width={20} height={20} x={0} y={mode == 'Child' ? 0 : (height - 20) / 4 * 3} fill={'blue'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == mode ? 1 : 0} />
     </svg>
   }
 
@@ -241,6 +243,10 @@ function WBSVisualEditor(p: {
             {getToString(wbs)}
           </TextEllipsis>
           {renderChilds(p.items.filter(e => is(e.entity.parent, toLite(wbs))), 50, childHeight)}
+          {renderAddNewItem(wbs, -21, 20, 20, 30, 'SiblingBefore')}
+          {renderAddNewItem(wbs, rectWidth + 1, 20, 20, 30, 'SiblingAfter')}
+          {renderAddNewItem(wbs, 0, yRule.size('wbsItem'), 20, 20, 'Child')}
+
           <path className="animated-rect"
           d={`M ${-25} ${-yRule.size('wbsItemMargin') - wbsStartY} ${-25} ${yRule.size('wbsItem') /2} ${0} ${yRule.size('wbsItem') /2}`}
           fill="none"

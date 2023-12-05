@@ -57,33 +57,45 @@ public static class WBSItemLogic
 
     public static bool AddWBSItem(WBSItemRequest request)
     {
-        var wbs = request.Lite.Retrieve();
+        var newItem = new WBSItemEntity();
 
-        var parentRoute = wbs.Parent != null ? wbs.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-        var previousRoute = Database.Query<WBSItemEntity>().Where(w => w.Project.Is(wbs.Project) && w.Parent.Is(wbs.Parent) &&
-            (bool)(w.Route < wbs.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
-        var nextRoute = Database.Query<WBSItemEntity>().Where(w => w.Project.Is(wbs.Project) && w.Parent.Is(wbs.Parent) &&
-            (bool)(w.Route > wbs.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
-        var lastChild = LastChild(parentRoute, wbs.Project);
+        if (request.Node == null)
+        {
+            newItem.Project = request.Project;
+            newItem.Parent = null;
+            newItem.DeliveryItem = request.Position.ToString();
+            newItem.SetRoute();
+        }
+        else
+        {
+            var wbs = request.Node.Retrieve();
 
-        var newItem = new WBSItemEntity() {
-            Project = wbs.Project,
-            Parent = wbs.Parent,
-            DeliveryItem = "new sibling",
-        };
+            var parentRoute = wbs.Parent != null ? wbs.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+            var previousRoute = Database.Query<WBSItemEntity>().Where(w => w.Project.Is(wbs.Project) && w.Parent.Is(wbs.Parent) &&
+                (bool)(w.Route < wbs.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
+            var nextRoute = Database.Query<WBSItemEntity>().Where(w => w.Project.Is(wbs.Project) && w.Parent.Is(wbs.Parent) &&
+                (bool)(w.Route > wbs.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
+            var lastChild = LastChild(wbs.Route, wbs.Project);
 
-        if(request.Position == NewItemPosition.SiblingBefore)
-            newItem.Route = parentRoute.GetDescendant(previousRoute, wbs.Route);
-        else if(request.Position == NewItemPosition.SiblingAfter)
-            newItem.Route = parentRoute.GetDescendant(wbs.Route, nextRoute);
-        else if(request.Position == NewItemPosition.Child)
-            newItem.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
+            newItem.Project = wbs.Project;
+            newItem.Parent = request.Position == NewItemPosition.Child ? wbs.ToLite() : wbs.Parent;
+            newItem.DeliveryItem = request.Position.ToString();
+
+            if(request.Position == NewItemPosition.SiblingBefore)
+                newItem.Route = parentRoute.GetDescendant(previousRoute, wbs.Route);
+            else if(request.Position == NewItemPosition.SiblingAfter)
+                newItem.Route = parentRoute.GetDescendant(wbs.Route, nextRoute);
+            else if(request.Position == NewItemPosition.Child)
+                newItem.Route = wbs.Route.GetDescendant(lastChild, SqlHierarchyId.Null);
+        }
 
         using (OperationLogic.AllowSave<WBSItemEntity>())
         {
+            newItem.SetReadonly(w => w.Code, newItem.Route.ToString().RemoveStart(1).Replace("/", "."));
             newItem.Save();
-            new WBSFixRoute(wbs.Project);
+            new WBSFixRoute(request.Project);
         }
+
         return true;
     }
 
@@ -199,6 +211,7 @@ internal class ItemInfo
 
 public class WBSItemRequest
 {
-    public Lite<WBSItemEntity> Lite { get; set; }
+    public Lite<WBSItemEntity>? Node { get; set; }
+    public Lite<ProjectEntity> Project { get; set; }
     public NewItemPosition Position { get; set; }
 }
