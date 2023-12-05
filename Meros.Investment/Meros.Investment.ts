@@ -16,7 +16,7 @@ export interface InternalProjectModel extends Entities.ModelEntity {
   Type: "InternalProjectModel";
   role: string;
   orderReference: string;
-  wordTemplate: Entities.Lite<Word.WordTemplateEntity>;
+  dLNTemplate: Entities.Lite<Word.WordTemplateEntity>;
   signatureEmailReceiver: Entities.Lite<Authorization.UserEntity>;
 }
 
@@ -75,6 +75,8 @@ export module InvestmentMessage {
   export const ProjectManagerIsNotDefined = new MessageKey("InvestmentMessage", "ProjectManagerIsNotDefined");
   export const InternalProjectCustomerIsNotDefinedInConfiguration = new MessageKey("InvestmentMessage", "InternalProjectCustomerIsNotDefinedInConfiguration");
   export const PricePerHourIsNotDefinedInConfiguration = new MessageKey("InvestmentMessage", "PricePerHourIsNotDefinedInConfiguration");
+  export const TotalDays = new MessageKey("InvestmentMessage", "TotalDays");
+  export const HRSupervisorIsNotConfigured = new MessageKey("InvestmentMessage", "HRSupervisorIsNotConfigured");
 }
 
 export module InvestmentOperation {

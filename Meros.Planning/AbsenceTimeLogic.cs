@@ -152,11 +152,11 @@ public static class AbsenceTimeLogic
                             {
                                 User = e.User,
                                 CreationDate = Clock.Now,
-                                Task = AbsenceTimeTask,
+                                Task = e.Type == AbsenceTimeType.Other ? e.Task! : AbsenceTimeTask,
                                 Date = d,
                                 StartTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Afternoon ? "12:00" : "8:00"),
                                 EndTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Morning ? "12:00" : "16:00"),
-                                Comment = e.Type!.NiceToString(),
+                                Comment = e.Type == AbsenceTimeType.Other ? e.Comment! : e.Type!.NiceToString(),
                                 CreatedByAbsenceTime = true,
                             }.Execute(WorkLogOperation.Save);
                         }
@@ -190,15 +190,16 @@ public static class AbsenceTimeLogic
                     using (AuthLogic.Disable())
                     using (SignumTokenCredentials.OverrideAuthenticationProvider(model.AccessToken))
                     {
-                        var recepiants = new List<EmailRecipientEmbedded>
+                        var recipients = new List<EmailRecipientEmbedded>
                         {
                             new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailAddress = AbsenceEmailAddress},
-                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor.Retrieve().Email! }
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor.Retrieve().Email! },
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = e.User, EmailAddress = e.User.Retrieve().Email! }
                         };
-                        model.Principals.ForEach(p => recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
-                        model.OtherPersons.ForEach(p => recepiants.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
+                        model.Principals.ForEach(p => recipients.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
+                        model.OtherPersons.ForEach(p => recipients.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
                         
-                        var emailModel = new AbsenceEmailModel(e, recepiants, model.AdditionalNote);
+                        var emailModel = new AbsenceEmailModel(e, recipients, model.AdditionalNote);
 
                         var emails = emailModel.CreateEmailMessage( CultureInfo.GetCultureInfo("de-DE")).ToList();
                         

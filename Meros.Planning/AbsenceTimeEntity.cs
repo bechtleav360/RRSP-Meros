@@ -1,3 +1,4 @@
+using Meros.Tasks;
 using Meros.WorkLogs;
 using Signum.Alerts;
 using Signum.Authorization;
@@ -29,6 +30,11 @@ public class AbsenceTimeEntity : Entity
 
     public HalfDayType? HalfDay { get; set; }
 
+    public Lite<TaskEntity>? Task { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? Comment { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{User} from {StartDate.ToShortDateString()} to {EndDate.ToShortDateString()}");
 
@@ -45,6 +51,9 @@ public class AbsenceTimeEntity : Entity
 
         if (pi.Name == nameof(HalfDay) && IsHalfDay && HalfDay == null)
             return AbsenceTimeMessage.HalfDayTypeIsNotSelected.NiceToString();
+
+        if (pi.Name == nameof(Type) && Type == AbsenceTimeType.Other && (Task == null || Comment.IsNullOrEmpty()))
+            return AbsenceTimeMessage.WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory.NiceToString();
 
         return base.PropertyValidation(pi);
     }
@@ -97,7 +106,9 @@ public enum AbsenceTimeMessage
     HalfDayTypeIsNotSelected,
     [Description("This Email will not saved in Database and you can find it in Outlook in your Sent Emails.")]
     ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails,
-    AbsenceTimeTaskIsNotConfigured
+    AbsenceTimeTaskIsNotConfigured,
+    [Description("When absence type is Other, Task and Comment are mandatory.")]
+    WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory
 }
 
 

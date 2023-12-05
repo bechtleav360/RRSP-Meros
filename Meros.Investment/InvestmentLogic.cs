@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Project.Orders;
@@ -12,6 +13,11 @@ using Microsoft.Graph.Models.CallRecords;
 using Microsoft.Graph.Models.IdentityGovernance;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory.Azure;
+using Signum.Files;
+using Signum.Mailing;
+using Signum.Mailing.Templates;
+using System.Globalization;
 
 namespace Meros.Investment;
 
@@ -21,6 +27,12 @@ public static class InvestmentLogic
     public static Lite<UserEntity>? InvestmentApprover 
     {
         get { return getInvestmentApprover(); }
+    }
+
+    static Func<Lite<UserEntity>?> getHRSupervisor = null!;
+    public static Lite<UserEntity>? HRSupervisor
+    {
+        get { return getHRSupervisor(); }
     }
 
     static Func<Lite<CustomerEntity>?> getInternalProjectCustomer = null!;
@@ -50,6 +62,9 @@ public static class InvestmentLogic
         As.Expression(() => Database.Query<OrderPositionEntity>().Where(op => op.Mixin<OrderPositionInvestmentMixin>().Investment.Is(e)));
 
     [AutoExpressionField]
+    public static decimal TotalDays(this InvestmentEntity e) => As.Expression(() => (decimal)e.TotalHours / 8);
+
+    [AutoExpressionField]
     public static decimal Used(this InvestmentEntity e) =>
         As.Expression(() => e.OrderPositions().Sum(op => op.TotalMaxTime) ?? 0);
 
@@ -57,7 +72,9 @@ public static class InvestmentLogic
     public static decimal Consumed(this InvestmentEntity e) =>
         As.Expression(() => e.OrderPositions().Sum(op => op.ConsumedTime()));
 
-    public static void Start(SchemaBuilder sb, Func<Lite<UserEntity>?> getInvestmentApproverConfig, 
+    public static void Start(SchemaBuilder sb, 
+        Func<Lite<UserEntity>?> getInvestmentApproverConfig, 
+        Func<Lite<UserEntity>?> getHRSupervisorConfig,
         Func<Lite<CustomerEntity>?> getInternalProjectCustomerConfig,
         Func<decimal?> getPricePerHourConfig)
     {
@@ -66,6 +83,7 @@ public static class InvestmentLogic
             MixinDeclarations.AssertDeclared(typeof(OrderPositionEntity), typeof(OrderPositionInvestmentMixin));
 
             getInvestmentApprover = getInvestmentApproverConfig;
+            getHRSupervisor = getHRSupervisorConfig;
             getInternalProjectCustomer = getInternalProjectCustomerConfig;
             getPricePerHour = getPricePerHourConfig;
 
@@ -76,6 +94,7 @@ public static class InvestmentLogic
                     select new
                 {
                     Entity = e,
+                    e.Id,
                     InvestId = e.InvestId(),
                     e.Title,
                     e.State,
@@ -94,6 +113,7 @@ public static class InvestmentLogic
             QueryLogic.Expressions.Register((InvestmentEntity i) => i.Used(), InvestmentMessage.Used.NiceToString).Do(ei => {ei.ForceUnit = "hrs"; ei.ForceFormat = "N0";});
             QueryLogic.Expressions.Register((InvestmentEntity i) => i.Consumed(), InvestmentMessage.Consumed.NiceToString).Do(ei => { ei.ForceUnit = "hrs"; ei.ForceFormat = "N0"; });
             QueryLogic.Expressions.Register((InvestmentEntity i) => i.InvestId(), InvestmentMessage.InvestId.NiceToString);
+            QueryLogic.Expressions.Register((InvestmentEntity i) => i.TotalDays(), InvestmentMessage.TotalDays.NiceToString);
 
             InvestmentGraph.Register();
 
@@ -164,6 +184,66 @@ public static class InvestmentLogic
                 }
                 return null;
             };
+
+            EmailModelLogic.RegisterEmailModel<InvestmentRequestEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                MessageFormat = EmailMessageFormat.HtmlComplex,
+
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Text = $@"
+<p>Guten Tag Herr Maierhofer, guten Tag Herr Kusel,</p>
+<br />
+<p>es wurde ein neuer Investitionsantrag für eine interne Investition von @[Requester] gestellt.</p>
+<p>•	Der Titel der Investition lautet: @[Title]</p>
+<p>•	Der Gesamtaufwand beträgt: @[Entity.TotalDays]</p>
+<p>•	Startdatum der Investition: @[Entity.PlannedStartDate]</p>
+<p>•	Enddatum der Investition: @[Entity.PlannedEndDate]</p>
+
+<p>Bitte prüfen Sie die Investition unter folgendem Link: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
+",
+                    Subject = "Investitionsantrag von @[Requester]",
+                }).ToMList()
+            });
+
+            EmailModelLogic.RegisterEmailModel<InvestmentApproveEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                MessageFormat = EmailMessageFormat.HtmlComplex,
+
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Text = $@"
+<p>Guten Tag @[Requester],</p>
+<br />
+<p>ihre Investition mit dem Titel @[Title] wurde genehmigt.</p>
+<p>Bitte wenden Sie sich an die zuständigen Personen in der Administration, um ein neues Projekt zu erstellen oder die Investition einem bestehenden Projekt zuweisen zu lassen.</p>
+<p>Den Link zum Antrag und zur weiteren Bearbeitung finden Sie hier: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
+",
+                    Subject = "Investitionsantrag von @[Requester]",
+                }).ToMList()
+            });
+
+            EmailModelLogic.RegisterEmailModel<InvestmentRejectEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                MessageFormat = EmailMessageFormat.HtmlComplex,
+
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Text = $@"
+<p>Guten Tag @[Requester],</p>
+<br />
+<p>ihre Investition mit dem Titel @[Title] wurde abgelehnt.</p>
+<p>Es wurde folgende Begründung der Ablehnung angegeben:</p>
+<p>@[Entity.RejectComment]</p>
+<p>Sollten Sie ihre Investition überarbeiten wollen, finden Sie den Antrag unter folgendem Link: <a href=""""https://work.av360.org/view/investment/@[Entity.Id]/"""">Investition</a></p>
+<p>Sollte keine Überarbeitung erfolgen, sind keine weiteren Schritte nötig.</p>
+",
+                    Subject = "Investitionsantrag von @[Requester]",
+                }).ToMList()
+            });
         }
     }
 
@@ -226,8 +306,32 @@ public static class InvestmentLogic
                 {
                     if (InvestmentApprover == null)
                         throw new InvalidOperationException(InvestmentMessage.InvestmentApproverIsNotConfigured.NiceToString());
+
+                    if (HRSupervisor == null)
+                        throw new InvalidOperationException(InvestmentMessage.HRSupervisorIsNotConfigured.NiceToString());
+
                     e.State = InvestmentState.Requested;
                     e.CreateAlert(InvestmentAlert.InvestmentSent, recipient: InvestmentApprover);
+                    e.CreateAlert(InvestmentAlert.InvestmentSent, recipient: HRSupervisor);
+
+                    using (AuthLogic.Disable())
+                    {
+                        var recipients = new List<EmailRecipientEmbedded>
+                        {
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailOwner = InvestmentApprover, EmailAddress = InvestmentApprover.Retrieve().Email!},
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor.Retrieve().Email!},
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = e.Requester, EmailAddress = e.Requester.Retrieve().Email! }
+                        };
+
+                        var emailModel = new InvestmentRequestEmailModel(e, recipients);
+
+                        var emails = emailModel.CreateEmailMessage(CultureInfo.GetCultureInfo("de-DE")).ToList();
+
+                        emails.ForEach(email =>
+                        {
+                            email.SendMail();
+                        });
+                    }
                 },
             }.Register();
 
@@ -237,10 +341,37 @@ public static class InvestmentLogic
                 ToStates = { InvestmentState.Approved},
                 Execute = (e, _) =>
                 {
+                    if (InvestmentApprover == null)
+                        throw new InvalidOperationException(InvestmentMessage.InvestmentApproverIsNotConfigured.NiceToString());
+
+                    if (HRSupervisor == null)
+                        throw new InvalidOperationException(InvestmentMessage.HRSupervisorIsNotConfigured.NiceToString());
+
                     e.RejectComment = null;
                     e.State = InvestmentState.Approved;
                     e.Approver = UserEntity.Current;
                     e.CreateAlert(InvestmentAlert.InvestmentApproved, recipient: e.Requester, textArguments: new[] { UserEntity.Current.ToString() });
+                    e.Save();
+
+                    using (AuthLogic.Disable())
+                    {
+                        var recipients = new List<EmailRecipientEmbedded>
+                        {
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailOwner = e.Requester, EmailAddress = e.Requester.Retrieve().Email! },
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = InvestmentApprover, EmailAddress = InvestmentApprover.Retrieve().Email!},
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor.Retrieve().Email!},
+                        };
+
+                        var emailModel = new InvestmentApproveEmailModel(e, recipients);
+
+                        var emails = emailModel.CreateEmailMessage(CultureInfo.GetCultureInfo("de-DE")).ToList();
+
+                        emails.ForEach(email =>
+                        {
+                            email.SendMail();
+                        });
+                    }
+
                 },
             }.Register();
 
@@ -249,11 +380,37 @@ public static class InvestmentLogic
                 FromStates = { InvestmentState.Requested },
                 ToStates = { InvestmentState.Rejected},
                 Execute = (e, args) =>
-                {                    
+                {
+                    if (InvestmentApprover == null)
+                        throw new InvalidOperationException(InvestmentMessage.InvestmentApproverIsNotConfigured.NiceToString());
+
+                    if (HRSupervisor == null)
+                        throw new InvalidOperationException(InvestmentMessage.HRSupervisorIsNotConfigured.NiceToString());
+
                     e.RejectComment = args.GetArg<string>();
                     e.State = InvestmentState.Rejected;
                     e.Approver = UserEntity.Current;
-                    e.CreateAlert(InvestmentAlert.InvestmentRejected, recipient: e.Requester, textArguments: new[] { UserEntity.Current.ToString() });
+                    e.CreateAlert(InvestmentAlert.InvestmentRejected, recipient: e.Requester, textArguments: [UserEntity.Current.ToString()]);
+                    e.Save();
+
+                    using (AuthLogic.Disable())
+                    {
+                        var recipiants = new List<EmailRecipientEmbedded>
+                        {
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailOwner = e.Requester, EmailAddress = e.Requester.Retrieve().Email! },
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = InvestmentApprover, EmailAddress = InvestmentApprover.Retrieve().Email!},
+                            new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor.Retrieve().Email!},
+                        };
+
+                        var emailModel = new InvestmentRejectEmailModel(e, recipiants);
+
+                        var emails = emailModel.CreateEmailMessage(CultureInfo.GetCultureInfo("de-DE")).ToList();
+
+                        emails.ForEach(email =>
+                        {
+                            email.SendMail();
+                        });
+                    }
                 },
             }.Register();
 
@@ -311,11 +468,21 @@ public static class InvestmentLogic
 
                     project.Execute(ProjectOperation.Save);
 
-                    e.Members.Select(m => new ProjectMemberEntity
+                    new ProjectMemberEntity
+                    {
+                        Project = project.ToLite(),
+                        User = e.ProjectManager,
+                        ProjectAccess = ProjectAccessType.Admin,
+                    }.Execute(ProjectMemberOperation.Save);
+
+                    if (!e.ProjectManager.Is(UserEntity.Current))
+                        project.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: e.ProjectManager, groupTarget: project.ToLite());
+
+                    e.Members.Where(m => !m.Is(e.ProjectManager)).Select(m => new ProjectMemberEntity
                     {
                         Project = project.ToLite(),
                         User = m,
-                        ProjectAccess = ProjectAccessType.Admin,
+                        ProjectAccess = ProjectAccessType.Read,
                     }).BulkInsert();
 
                     e.Members.ForEach(m => 
@@ -328,20 +495,6 @@ public static class InvestmentLogic
                     {
                         Project = project.ToLite(),
                     };
-
-                    if(!e.Members.Any(m => m.Is(e.ProjectManager)))
-                    {
-                        new ProjectMemberEntity
-                        {
-                            Project = project.ToLite(),
-                            User = e.ProjectManager,
-                            ProjectAccess = ProjectAccessType.Admin,
-                        }.Execute(ProjectMemberOperation.Save);
-
-                        if (!e.ProjectManager.Is(UserEntity.Current))
-                            project.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: e.ProjectManager, groupTarget: project.ToLite());
-                    }
-
 
                     var column = new ColumnEntity
                     {
@@ -361,10 +514,10 @@ public static class InvestmentLogic
                         Customer = InternalProjectCustomer,
                         NavisionOrderNumber = e.InvestId(),
                         OrderDesignation = e.Title,
-                        SignatureEmailReceiver = model.SignatureEmailReceiver,
+                        SignatureEmailReceiver = model.SignatureEmailReceiver,                        
                         TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
                     };
-                    order.Mixin<OrderDocumentMixin>().WordTemplate = model.WordTemplate;                    
+                    order.Mixin<OrderDocumentMixin>().WordTemplate = model.DLNTemplate;                    
                     order.Execute(OrderOperation.Save);
                     order.Execute(OrderOperation.Activate);
 
@@ -408,5 +561,77 @@ public static class InvestmentLogic
                 Delete = (e, _) => { e.Delete(); },
             }.Register();
         }
+    }
+}
+
+public class InvestmentRequestEmailModel : EmailModel<InvestmentEntity>
+{
+    public List<EmailRecipientEmbedded> Recipients { get; set; }
+
+    public InvestmentRequestEmailModel(InvestmentEntity entity, List<EmailRecipientEmbedded> recipients) : base(entity)
+    {
+        Recipients = recipients;
+    }
+    public override List<EmailOwnerRecipientData> GetRecipients()
+    {
+        return Recipients.Select(r =>
+        {
+            var od = new EmailOwnerData
+            {
+                Email = r.EmailAddress,
+                DisplayName = r.DisplayName,
+            };
+            var eord = new EmailOwnerRecipientData(od);
+            eord.Kind = r.Kind;
+            return eord;
+        }).ToList();
+    }
+}
+
+public class InvestmentApproveEmailModel : EmailModel<InvestmentEntity>
+{
+    public List<EmailRecipientEmbedded> Recipients { get; set; }
+
+    public InvestmentApproveEmailModel(InvestmentEntity entity, List<EmailRecipientEmbedded> recipients) : base(entity)
+    {
+        Recipients = recipients;
+    }
+    public override List<EmailOwnerRecipientData> GetRecipients()
+    {
+        return Recipients.Select(r =>
+        {
+            var od = new EmailOwnerData
+            {
+                Email = r.EmailAddress,
+                DisplayName = r.DisplayName,
+            };
+            var eord = new EmailOwnerRecipientData(od);
+            eord.Kind = r.Kind;
+            return eord;
+        }).ToList();
+    }
+}
+
+public class InvestmentRejectEmailModel : EmailModel<InvestmentEntity>
+{
+    public List<EmailRecipientEmbedded> Recipients { get; set; }
+
+    public InvestmentRejectEmailModel(InvestmentEntity entity, List<EmailRecipientEmbedded> recipients) : base(entity)
+    {
+        Recipients = recipients;
+    }
+    public override List<EmailOwnerRecipientData> GetRecipients()
+    {
+        return Recipients.Select(r =>
+        {
+            var od = new EmailOwnerData
+            {
+                Email = r.EmailAddress,
+                DisplayName = r.DisplayName,
+            };
+            var eord = new EmailOwnerRecipientData(od);
+            eord.Kind = r.Kind;
+            return eord;
+        }).ToList();
     }
 }

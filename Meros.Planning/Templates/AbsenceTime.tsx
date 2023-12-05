@@ -20,7 +20,10 @@ export default function AbsenceTime(p: { ctx: TypeContext<AbsenceTimeEntity> }) 
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly />
-          <AutoLine ctx={ctx.subCtx(s => s.type)} />
+          <AutoLine ctx={ctx.subCtx(s => s.type)} onChange={forceUpdate} helpText={ctx.value.type == 'Other' && <>
+            <AutoLine ctx={ctx.subCtx(s => s.task)} mandatory={ctx.value.type == 'Other'} />
+            <AutoLine ctx={ctx.subCtx(s => s.comment)} mandatory={ctx.value.type == 'Other'} />
+            </>}/>
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.startDate)} onChange={handleDateChange} />

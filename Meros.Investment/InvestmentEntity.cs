@@ -109,7 +109,9 @@ public enum InvestmentMessage
     InvestId,
     ProjectManagerIsNotDefined,
     InternalProjectCustomerIsNotDefinedInConfiguration,
-    PricePerHourIsNotDefinedInConfiguration
+    PricePerHourIsNotDefinedInConfiguration,
+    TotalDays,
+    HRSupervisorIsNotConfigured
 }
 
 public enum InvestmentState
@@ -194,6 +196,6 @@ public class InternalProjectModel : ModelEntity
     [StringLengthValidator(Max = 100)]
     public string OrderReference { get; set; }
 
-    public Lite<WordTemplateEntity> WordTemplate { get; set; }
+    public Lite<WordTemplateEntity> DLNTemplate { get; set; }
     public Lite<UserEntity> SignatureEmailReceiver { get; set; }
 }

@@ -6,9 +6,9 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Project from '../Meros.Project/Meros.Project'
-import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
@@ -48,6 +48,8 @@ export interface AbsenceTimeEntity extends Entities.Entity {
   emailSentAt: string /*DateTime*/ | null;
   isHalfDay: boolean;
   halfDay: HalfDayType | null;
+  task: Entities.Lite<Tasks.TaskEntity> | null;
+  comment: string | null;
 }
 
 export module AbsenceTimeMessage {
@@ -64,6 +66,7 @@ export module AbsenceTimeMessage {
   export const HalfDayTypeIsNotSelected = new MessageKey("AbsenceTimeMessage", "HalfDayTypeIsNotSelected");
   export const ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails = new MessageKey("AbsenceTimeMessage", "ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails");
   export const AbsenceTimeTaskIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceTimeTaskIsNotConfigured");
+  export const WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory = new MessageKey("AbsenceTimeMessage", "WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory");
 }
 
 export module AbsenceTimeOperation {
