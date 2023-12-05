@@ -17,7 +17,7 @@ export default function InternalProject(p: { ctx: TypeContext<InternalProjectMod
       </fieldset>
       <fieldset>
         <legend>{OrderEntity.niceName()}</legend>
-        <AutoLine ctx={ctx.subCtx(b => b.wordTemplate)} />
+        <AutoLine ctx={ctx.subCtx(b => b.dLNTemplate)} />
         <AutoLine ctx={ctx.subCtx(b => b.signatureEmailReceiver)} />
       </fieldset>
     </div>
