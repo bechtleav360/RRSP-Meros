@@ -1,8 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
   <Type Name="InternalProjectModel" Description="Internes Projekt">
+    <Member Name="DLNTemplate" Description="DLN-Vorlage" />
     <Member Name="OrderReference" Description="Bestellreferenz" />
     <Member Name="Role" Description="Rolle" />
+    <Member Name="SignatureEmailReceiver" Description="Signatur-E-Mail-Empfänger" />
   </Type>
   <Type Name="InvestmentAlert">
     <Member Name="InvestmentApproved" Description="Investition genehmigt" />
@@ -23,6 +25,7 @@
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProjectManager" Description="Projektleiter" />
+    <Member Name="ProjectName" Description="Projektname" />
     <Member Name="RejectComment" Description="Kommentar ablehnen" />
     <Member Name="RequestDate" Description="Datum der Anfrage" />
     <Member Name="Requester" Description="Antragsteller" />
@@ -35,6 +38,7 @@
     <Member Name="BookableFromDoesntMatchWithInvestmentPlannedDuration" Description="Buchbar ab stimmt nicht mit der geplanten Investitionsdauer überein" />
     <Member Name="BookableToDoesntMatchWithInvestmentPlannedDuration" Description="Buchbar bis stimmt nicht mit der geplanten Investitionsdauer überein" />
     <Member Name="Consumed" Description="Verbraucht" />
+    <Member Name="HRSupervisorIsNotConfigured" Description="HR-Supervisor ist nicht konfiguriert" />
     <Member Name="InternalProjectCustomerIsNotDefinedInConfiguration" Description="Interner Projektkunde ist in der Konfiguration nicht definiert" />
     <Member Name="InvestId" Description="Invest-ID" />
     <Member Name="InvestmentApproverIsNotConfigured" Description="Investitionsgenehmiger ist nicht konfiguriert" />
@@ -51,6 +55,7 @@
     <Member Name="ProjectManagerIsNotDefined" Description="Projektleiter ist nicht definiert" />
     <Member Name="SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1" Description="Die Summe der maximalen Gesamtzeit der Auftragspositionen beträgt {0} Stunden, aber die Gesamtinvestitionsstunden sind {1}" />
     <Member Name="TheOrderPositionBookableDurationIsFrom0To1Contact2" Description="Die buchbare Dauer der Auftragsposition liegt zwischen {0} und {1}. Kontakt {2}" />
+    <Member Name="TotalDays" Description="Tage insgesamt" />
     <Member Name="Used" Description="Gebraucht" />
     <Member Name="Year" Description="Jahr" />
   </Type>

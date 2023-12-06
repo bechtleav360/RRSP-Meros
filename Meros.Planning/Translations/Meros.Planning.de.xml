@@ -18,6 +18,7 @@
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="AbsenceTimeEntity" Description="Abwesenheitszeit" PluralDescription="Abwesenheitszeiten" Gender="f">
+    <Member Name="Comment" Description="Kommentar" />
     <Member Name="EmailSentAt" Description="E-Mail gesendet am" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="HalfDay" Description="Halber Tag" />
@@ -26,6 +27,7 @@
     <Member Name="Principals" Description="Principals" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="State" Description="Status" />
+    <Member Name="Task" Description="Aufgabe" />
     <Member Name="Type" Description="Typ" />
     <Member Name="User" Description="Benutzer" />
   </Type>
@@ -43,6 +45,7 @@
     <Member Name="IsOverlappingWithOtherAbsenceTime" Description="Überschneidet sich mit anderen Abwesenheitszeiten" />
     <Member Name="ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails" Description="Diese E-Mail wird nicht in der Datenbank gespeichert und Sie können sie in Outlook in Ihren gesendeten E-Mails finden." />
     <Member Name="Today" Description="Heute" />
+    <Member Name="WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory" Description="Wenn die Abwesenheitsart &quot;Sonstiges&quot; ist, sind &quot;Aufgabe&quot; und &quot;Kommentar&quot; obligatorisch." />
   </Type>
   <Type Name="AbsenceTimeOperation">
     <Member Name="Create" Description="Erstellen" />
