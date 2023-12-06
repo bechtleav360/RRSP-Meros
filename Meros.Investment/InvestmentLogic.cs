@@ -197,7 +197,7 @@ public static class InvestmentLogic
 <br />
 <p>es wurde ein neuer Investitionsantrag für eine interne Investition von @[Requester] gestellt.</p>
 <p>•	Der Titel der Investition lautet: @[Title]</p>
-<p>•	Der Gesamtaufwand beträgt: @[Entity.TotalDays]</p>
+<p>•	Der Gesamtaufwand beträgt: @[Entity.TotalHours] hrs</p>
 <p>•	Startdatum der Investition: @[Entity.PlannedStartDate]</p>
 <p>•	Enddatum der Investition: @[Entity.PlannedEndDate]</p>
 
@@ -217,7 +217,7 @@ public static class InvestmentLogic
                     Text = $@"
 <p>Guten Tag @[Requester],</p>
 <br />
-<p>ihre Investition mit dem Titel @[Title] wurde genehmigt.</p>
+<p>ihre Investition mit dem Titel ""@[Title]"" wurde genehmigt.</p>
 <p>Bitte wenden Sie sich an die zuständigen Personen in der Administration, um ein neues Projekt zu erstellen oder die Investition einem bestehenden Projekt zuweisen zu lassen.</p>
 <p>Den Link zum Antrag und zur weiteren Bearbeitung finden Sie hier: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
 ",
@@ -235,7 +235,7 @@ public static class InvestmentLogic
                     Text = $@"
 <p>Guten Tag @[Requester],</p>
 <br />
-<p>ihre Investition mit dem Titel @[Title] wurde abgelehnt.</p>
+<p>ihre Investition mit dem Titel ""@[Title]"" wurde abgelehnt.</p>
 <p>Es wurde folgende Begründung der Ablehnung angegeben:</p>
 <p>@[Entity.RejectComment]</p>
 <p>Sollten Sie ihre Investition überarbeiten wollen, finden Sie den Antrag unter folgendem Link: <a href=""""https://work.av360.org/view/investment/@[Entity.Id]/"""">Investition</a></p>
