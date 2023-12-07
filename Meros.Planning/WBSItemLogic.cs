@@ -93,7 +93,12 @@ public static class WBSItemLogic
         {
             newItem.SetReadonly(w => w.Code, newItem.Route.ToString().RemoveStart(1).Replace("/", "."));
             newItem.Save();
-            new WBSFixRoute(request.Project);
+
+            using (var ec = new EntityCache())
+            {
+                EntityCache.Add(newItem);
+                WBSRouteFixer.FixRoutes(request.Project);
+            }
         }
 
         return true;
@@ -120,8 +125,12 @@ public static class WBSItemLogic
                         if (!e.Parent.Is(oldParent))
                         {
                             e.Save();
-
-                            var fixRoute = new WBSFixRoute(e.Project);
+                        
+                            using (var ec = new EntityCache())
+                            {
+                                EntityCache.Add(e);
+                                WBSRouteFixer.FixRoutes(e.Project);
+                            }
                         }
 
                     }
@@ -130,13 +139,16 @@ public static class WBSItemLogic
 
             new Delete(WBSItemOperation.Delete)
             {
-                Delete = (e, _) => { 
-                    e.Delete();
+                Delete = (e, _) =>
+                {
+                    Database.Query<WBSItemEntity>()
+                        .Where(w => w.Project.Is(e.Project) && w.Code!.StartsWith(e.Code!)).OrderByDescending(w => w.Route)
+                        .ToList()
+                        .ForEach(w => w.Delete());
                     using (OperationLogic.AllowSave<WBSItemEntity>())
                     {
-                        new WBSFixRoute(e.Project);
+                        WBSRouteFixer.FixRoutes(e.Project);
                     }
-
                 },
             }.Register();
         }
@@ -144,9 +156,9 @@ public static class WBSItemLogic
     }
 }
 
-public class WBSFixRoute
+public static class WBSRouteFixer
 {
-    public WBSFixRoute(Lite<ProjectEntity> project)
+    public static void FixRoutes(Lite<ProjectEntity> project)
     {
         var wbs = Database.Query<WBSItemEntity>().Where(w => w.Project.Is(project)).OrderBy(w => w.Route).ToList();
         
@@ -174,7 +186,7 @@ public class WBSFixRoute
         }        
     }
 
-    private void SetHierarhyId(ObservableCollection<Node<ItemInfo>> tree, SqlHierarchyId newParent)
+    static void SetHierarhyId(ObservableCollection<Node<ItemInfo>> tree, SqlHierarchyId newParent)
     {
         var max = SqlHierarchyId.Null;
 
@@ -188,7 +200,7 @@ public class WBSFixRoute
         }
     }
 
-    private void GetChanged(ObservableCollection<Node<ItemInfo>> tree, List<ItemInfo> list)
+    static void GetChanged(ObservableCollection<Node<ItemInfo>> tree, List<ItemInfo> list)
     {
         foreach (var item in tree)
         {

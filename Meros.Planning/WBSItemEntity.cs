@@ -55,13 +55,16 @@ public class WBSModel : ModelEntity
     public MList<WBSItemEntity> WBSItems { get; set; } = new MList<WBSItemEntity>();
 }
 
-
 public enum WBSMessage
 {
     WorkBreakdownStructure,
     Code,
     TableEditor,
     VisualEditor,
+    Save,
+    Delete,
+    [Description("Please confirm you want to delete node {0} with all sub nodes.")]
+    PleaseConfirmYouWantToDeleteNode0WithAllSubNodes
 }
 
 [InTypeScript(true)]
