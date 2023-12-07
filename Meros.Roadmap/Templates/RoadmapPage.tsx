@@ -150,9 +150,6 @@ export default function Roadmap() {
   if (roadmap == null)
     return null;
 
-  console.log(div == null ? "div is null" : "div has value");
-  console.log(svgRef == null ? "svgRef is null" : "svgRef has value" );
-
   return (
     <div className="" style={!isFullScreen ? {} : ({
       position: "absolute",

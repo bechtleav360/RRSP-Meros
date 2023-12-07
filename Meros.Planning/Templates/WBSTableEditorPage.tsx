@@ -10,6 +10,10 @@ import { KeyNames } from '@framework/Components'
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { GraphExplorer } from '@framework/Reflection'
 import * as Operations from '@framework/Operations'
+import * as Navigator from '@framework/Navigator'
+import { useParams } from 'react-router'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { newLite } from '@framework/Reflection';
 
 interface Cell {
   row: number;
@@ -18,13 +22,21 @@ interface Cell {
 
 export default function WBSPage() {
 
+  const params = useParams();
   const [focusedCell, setFocusedCell] = React.useState<Cell>({ row: 0, column: 0 });
   const [isEditing, setIsEditing] = React.useState(false);
   const [refreshCount, setRefreshCount] = React.useState(0);
 
   const forceUpdate = useForceUpdate();
 
-  var model = React.useMemo(() => WBSModel.New(), []);
+  var model = React.useMemo(() => {
+    var m = WBSModel.New();
+    if (params.projectId)
+      m.project = newLite(ProjectEntity, params.projectId);
+    return m;
+  }, [params.projectId]);
+  
+  Navigator.useFillToString(model.project);
 
   const tableRef = React.useRef<HTMLTableElement>();
 

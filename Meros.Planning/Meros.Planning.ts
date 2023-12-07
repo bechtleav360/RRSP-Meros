@@ -128,6 +128,12 @@ export type HalfDayType =
   "Morning" |
   "Afternoon";
 
+export const NewItemPosition = new EnumType<NewItemPosition>("NewItemPosition");
+export type NewItemPosition =
+  "SiblingBefore" |
+  "SiblingAfter" |
+  "Child";
+
 export const ProjectPlanEmbedded = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
 export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectPlanEmbedded";
@@ -339,6 +345,11 @@ export module WBSItemOperation {
 export module WBSMessage {
   export const WorkBreakdownStructure = new MessageKey("WBSMessage", "WorkBreakdownStructure");
   export const Code = new MessageKey("WBSMessage", "Code");
+  export const TableEditor = new MessageKey("WBSMessage", "TableEditor");
+  export const VisualEditor = new MessageKey("WBSMessage", "VisualEditor");
+  export const Save = new MessageKey("WBSMessage", "Save");
+  export const Delete = new MessageKey("WBSMessage", "Delete");
+  export const PleaseConfirmYouWantToDeleteNode0WithAllSubNodes = new MessageKey("WBSMessage", "PleaseConfirmYouWantToDeleteNode0WithAllSubNodes");
 }
 
 export const WBSModel = new Type<WBSModel>("WBSModel");

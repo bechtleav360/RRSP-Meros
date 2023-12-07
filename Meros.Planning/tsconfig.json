@@ -11,6 +11,7 @@
     { "path": "../../Framework/Signum" },
     { "path": "../../Framework/Extensions/Signum.Authorization" },
     { "path": "../../Framework/Extensions/Signum.Authorization.ActiveDirectory" },
+    { "path": "../../Framework/Extensions/Signum.Chart" },
     { "path": "../Meros.Project" },
     { "path": "../Meros.Tasks" },
     { "path": "../Meros.WorkLogs" }

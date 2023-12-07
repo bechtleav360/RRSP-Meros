@@ -58,5 +58,19 @@ public class WBSModel : ModelEntity
 public enum WBSMessage
 {
     WorkBreakdownStructure,
-    Code
+    Code,
+    TableEditor,
+    VisualEditor,
+    Save,
+    Delete,
+    [Description("Please confirm you want to delete node {0} with all sub nodes.")]
+    PleaseConfirmYouWantToDeleteNode0WithAllSubNodes
+}
+
+[InTypeScript(true)]
+public enum NewItemPosition
+{
+    SiblingBefore,
+    SiblingAfter,
+    Child
 }
