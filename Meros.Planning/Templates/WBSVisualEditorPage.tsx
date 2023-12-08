@@ -63,7 +63,11 @@ export default function WBSVisualEditorPage() {
         </div>
         <div className="col-sm-3">
           <AutoFocus>
-            <EntityLine ctx={ctx.subCtx(m => m.project)} onChange={forceUpdate} />
+            <EntityLine ctx={ctx.subCtx(m => m.project)} onChange={() => {
+              if(ctx.value.project == null)
+                setSelectedItem(undefined);
+              forceUpdate();
+              }} />
           </AutoFocus>
         </div>
       </div>
@@ -183,19 +187,20 @@ function WBSVisualEditor(p: {
   var rectHeight = yRule.size('wbsItem');
   var rectColor = 'lightBlue';
   var projectColor = '#3dada7';
-  var chartHeight = Math.max(yRule.start('wbsItem'), 700);
+  var chartHeight = Math.max(yRule.start('wbsItem'), 600);
   var childY = 0;
   var nodeHeight = yRule.size('wbsItem') + yRule.size('wbsItemMargin');
   var nextRootX = 20;
   var roots = p.items.filter(i => !i.entity.isNew && i.entity.parent == null);
-
-  var chartWidth = projectIsCollapsed ? p.div.clientWidth - 50 : 0;
+  var minWidth = p.div.clientWidth - 50;
+  var chartWidth = projectIsCollapsed || p.items.length == 0 ? minWidth : 0;
   if(!projectIsCollapsed) {
     roots.forEach((w, i) => {
        chartWidth += (rectWidth + getNodeAndChildsLevel(w) * 50);       
     });
     chartHeight += (roots.map((w, i) => getNodeAndChildsHeight(w.entity)).max() ?? 0);
   }
+  chartWidth = Math.max(minWidth, chartWidth);
 
   var projectStartX = (chartWidth - rectWidth) / 2;
   return (<svg xmlns="http://www.w3.org/2000/svg"
@@ -211,9 +216,7 @@ function WBSVisualEditor(p: {
         height={yRule.size('project')}
         fill={projectColor}
         strokeWidth={1}
-        stroke="gray"
-        cursor={mouseCursor}
-        onClick={e => handleClick(e, p.project)}
+        stroke="gray"        
       />
       <TextEllipsis className="animated-rect"
           transform={translate(10, yRule.size('project') / 2)}
@@ -222,8 +225,6 @@ function WBSVisualEditor(p: {
           dominantBaseline="middle"
           fill={Color.parse(projectColor).opositePole().toString()}
           style={{ fontWeight: "bold", fontSize: "14px" }}
-          cursor={mouseCursor}
-          onClick={e => handleClick(e, p.project)}
         >
           {getToString(p.project)}
       </TextEllipsis>      
@@ -284,16 +285,20 @@ function WBSVisualEditor(p: {
           strokeWidth="1" />
         </g>)
       })}
-      {renderCollapseExpand(null, projectStartX + rectWidth / 2 - 8, yRule.end('project') - 8, 16, 16)}
+      {roots.length > 0 && renderCollapseExpand(null, projectStartX + rectWidth / 2 - 8, yRule.end('project') - 8, 16, 16)}
     </g>
   </svg>);
 
   function renderAddNewItem(node: WBSItemEntity | null, x: number, y: number, width: number, height: number, mode: NewItemPosition) {
     return <svg x={x} y={y} width={width} height={height} cursor={mouseCursor}
-        onMouseEnter={() => setHoveringItem({ id: node ? node.id! : 0, mode: mode })} onMouseLeave={() => setHoveringItem(null)}
-        onClick={() => { API.addWBSItem({ node: node ? toLite(node) : null, project: p.project, position: mode }).then(r => { if (r) p.onReload() }) } }>
-        {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == mode ? 0.1 : 0} />}
-        <FontAwesomeIcon icon={mode == 'SiblingBefore' ? "chevron-square-left" : mode == 'SiblingAfter' ? "chevron-square-right" : "chevron-square-down"} width={20} height={20} x={0} y={mode == 'Child' ? 0 : (height - 20) / 4 * 3} fill={'blue'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == mode ? 1 : 0} />
+      onMouseEnter={() => setHoveringItem({ id: node ? node.id! : 0, mode: mode })} onMouseLeave={() => setHoveringItem(null)}
+      onClick={() => { API.addWBSItem({ node: node ? toLite(node) : null, project: p.project, position: mode }).then(r => { if (r) p.onReload() }) }}>
+      <title>{mode}</title>
+      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == mode ? 0.1 : 0} />}
+      <FontAwesomeIcon
+        icon={mode == 'SiblingBefore' ? "chevron-square-left" : mode == 'SiblingAfter' ? "chevron-square-right" : "chevron-square-down"}
+        width={20} height={20} x={0} y={mode == 'Child' ? 0 : (height - 20) / 4 * 3} fill={'blue'}
+        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == mode ? 1 : 0} />
     </svg>
   }
 
