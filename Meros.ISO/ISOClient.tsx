@@ -114,7 +114,7 @@ export function start(options: { routes: RouteObject[] }) {
       filterOptions: [
         { token: ProjectEntity.token(a => a.entity).mixin(ProjectIsoMixin).append(p => p.iSO9001Settings).hasValue(), value: true, frozen: true
   },
-        { token: ProjectEntity.token(a => a.entity).mixin(ProjectIsoMixin).append(p => p.iSO9001Settings?.iSO9001ProjectType), operation: 'DistinctTo', value: "NoISO9001Project", frozen: true },
+        { token: ProjectEntity.token(a => a.entity).mixin(ProjectIsoMixin).append(p => p.iSO9001Settings?.iSO9001ProjectType), operation: 'IsIn', value: ["ISO9001UseSEF", "ISO9001UseBFP"], frozen: true },
         { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active"), pinned: { row: 1, column: 1, active: 'Checkbox_Checked', label: ProjectMessage.ActiveProjects.niceToString() } },
         { token: ProjectEntity.token(a => a.entity).expression("HasNotUpdatedIsoReport"), value: true, pinned: { row: 1, column: 3, active: 'Checkbox_Checked' } },
       ]
