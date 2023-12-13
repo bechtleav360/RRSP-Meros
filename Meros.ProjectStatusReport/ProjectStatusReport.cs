@@ -132,7 +132,7 @@ public class CompletedActivityEmbedded : EmbeddedEntity
     [StringLengthValidator(Min = 3, Max = 150)]
     public string Activity { get; set; }
 
-    public DateOnly CompletedOn { get; set; }
+    public DateOnly? CompletedOn { get; set; }
 }
 
 public class NextActivityEmbedded : EmbeddedEntity
@@ -152,7 +152,7 @@ public class PendingDecisionEmbedded : EmbeddedEntity
     [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
     public Lite<IProjectMember> Responsible { get; set; }
 
-    public DateOnly Date { get; set; }
+    public DateOnly? Date { get; set; }
 
     [StringLengthValidator(Max = 150)]
     public string? Comment { get; set; }

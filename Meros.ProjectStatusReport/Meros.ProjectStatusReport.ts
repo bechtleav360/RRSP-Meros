@@ -17,7 +17,7 @@ export const CompletedActivityEmbedded = new Type<CompletedActivityEmbedded>("Co
 export interface CompletedActivityEmbedded extends Entities.EmbeddedEntity {
   Type: "CompletedActivityEmbedded";
   activity: string;
-  completedOn: string /*DateOnly*/;
+  completedOn: string /*DateOnly*/ | null;
 }
 
 export const ConsumedCostStatisticsEmbedded = new Type<ConsumedCostStatisticsEmbedded>("ConsumedCostStatisticsEmbedded");
@@ -56,7 +56,7 @@ export interface PendingDecisionEmbedded extends Entities.EmbeddedEntity {
   Type: "PendingDecisionEmbedded";
   description: string;
   responsible: Entities.Lite<Project.IProjectMember>;
-  date: string /*DateOnly*/;
+  date: string /*DateOnly*/ | null;
   comment: string | null;
 }
 
