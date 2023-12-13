@@ -12,7 +12,7 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
 
-  registerChangeLogModule("Stakeholder module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.Stakeholder", () => import("./Changelog"));
 
   options.routes.push({ path: "/StakeholderManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/StakeholderManagementPage")} /> });
 

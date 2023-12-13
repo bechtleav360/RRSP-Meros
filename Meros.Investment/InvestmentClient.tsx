@@ -15,7 +15,7 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
 
 
 export function start(options: { routes: RouteObject[] }) {
-  registerChangeLogModule("Investment module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.Investment", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(InvestmentEntity, b => import('./Templates/Investment')));
   Navigator.addSettings(new EntitySettings(InternalProjectModel, b => import('./Templates/InternalProjectModel'), { modalSize: 'md' }));

@@ -41,7 +41,7 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) { 
 
-  registerChangeLogModule("Protocol module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.Protocol", () => import("./Changelog"));
   
   Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
 

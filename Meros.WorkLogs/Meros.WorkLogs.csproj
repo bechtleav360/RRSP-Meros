@@ -17,7 +17,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Aspose.PDF" Version="23.5.0" />
+		<PackageReference Include="Aspose.PDF" Version="23.11.1" />
 		<PackageReference Include="Microsoft.SqlServer.Types" Version="160.1000.6" />
 		<PackageReference Include="Microsoft.TeamFoundationServer.Client" Version="16.205.1" />
 		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.3.3">

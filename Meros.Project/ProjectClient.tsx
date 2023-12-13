@@ -29,7 +29,7 @@ export const violet = "#7D3C98";
 
 export function start() {
 
-  registerChangeLogModule("Project module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.Project", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
 

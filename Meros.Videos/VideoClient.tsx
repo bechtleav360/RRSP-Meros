@@ -10,7 +10,7 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
 
-  registerChangeLogModule("Video module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.Video", () => import("./Changelog"));
 
   options.routes.push({ path: "/video/:videoId", element: <ImportComponent onImport={() => import("./Templates/VideoPage")} /> });
   options.routes.push({ path: "/video/category/:categoryId", element: <ImportComponent onImport={() => import("./Templates/CategoryPage")} /> });

@@ -35,7 +35,7 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
 
-  registerChangeLogModule("ISO module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.ISO", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(ISOReportEntity, a => import('./Templates/IsoReport')));
   Navigator.addSettings(new EntitySettings(CommunicationLetterEntity, a => import('./Templates/CommunicationLetter')));

@@ -46,7 +46,7 @@ export const defaultGray = "rgb(248, 249, 250)";
 
 export function start(options: { routes: RouteObject[] }) {
 
-  registerChangeLogModule("WorkLog module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.WorkLogs", () => import("./Changelog"));
 
   options.routes.push({ path: "/billableDay/:userId?/:date?", element: <ImportComponent onImport={() => import("./BillableDay/BillableDayPage")} /> });
   options.routes.push({ path: "/calendar/:userId?/:date?", element: <ImportComponent onImport={() => import("./Calendar/CalendarPage")} /> });

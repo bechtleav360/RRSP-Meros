@@ -19,7 +19,7 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
   
-  registerChangeLogModule("Statement of Work module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.StatementOfWork", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(StatementOfWorkEntity, b => import('./Templates/StatementOfWork'), { modalSize: 'xl' }));
   Navigator.addSettings(new EntitySettings(StatementOfWorkServiceEntity, b => import('./Templates/StatementOfWorkService')));

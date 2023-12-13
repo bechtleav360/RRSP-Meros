@@ -45,7 +45,7 @@ export const defaultGray = "rgb(248, 249, 250)";
 
 export function start(options: { routes: RouteObject[] }) {
 
-  registerChangeLogModule("Task module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.Task", () => import("./Changelog"));
 
   Project.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, ProjectTaskMixin).syncIntegration != null;
 

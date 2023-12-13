@@ -24,7 +24,7 @@ import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
 
 export function start(options: { routes: RouteObject[] }) {
 
-  registerChangeLogModule("Planning module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.Planning", () => import("./Changelog"));
 
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
   options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Templates/SkillMatrixPage")} /> });

@@ -38,7 +38,7 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
   
-  registerChangeLogModule("Risk module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.Risk", () => import("./Changelog"));
 
   options.routes.push({ path: "/RiskManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/RiskManagementPage")} /> });
   Navigator.addSettings(new EntitySettings(RiskLibraryEntity, b => import('./Templates/RiskLibrary')));

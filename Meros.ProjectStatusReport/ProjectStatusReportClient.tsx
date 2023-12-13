@@ -20,7 +20,7 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {
 
-  registerChangeLogModule("Project Status Report module", () => import("./Changelog"));
+  registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
 
   Navigator.addSettings(new EntitySettings(ProjectStatusReportEntity, a => import('./Templates/ProjectStatusReport'), { modalSize: "xl", stickyHeader: true }));
   Navigator.addSettings(new EntitySettings(ProjectStatusReportTemplateEntity, a => import('./Templates/ProjectStatusReportTemplate')));
