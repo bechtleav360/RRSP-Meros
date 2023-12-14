@@ -19,10 +19,11 @@ import * as Navigator from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
 import { getOrderPositionTypeToColor } from '../Templates/WorkLog'
-import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning } from '../Meros.WorkLogs'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission } from '../Meros.WorkLogs'
 import { API, DayState, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { isPermissionAuthorized } from '@framework/AppContext'
 
 
 
@@ -390,7 +391,7 @@ function CalendarTable(p: {
                           </a>}
                         </div>
                         <div style={{ minWidth:60 }}>
-                          {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' ? <FontAwesomeIcon icon="lock" color="black" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
+                          {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' && !isPermissionAuthorized(WorklogPermission.UnlockApprovedDay) ? <FontAwesomeIcon icon="lock" color="black" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
                             <a href="#"
                               title={dayState?.exceedsConsecutiveTime ? DayLogWarning.niceToString('ExceedsConsecutiveTimeLimit') :
                                 dayState?.userDayState == null && day.weekday >= 6 ? WorkLogMessage.UnlockTheDay.niceToString() :

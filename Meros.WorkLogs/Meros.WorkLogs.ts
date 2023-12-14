@@ -331,6 +331,7 @@ export module WorkLogOperation {
 export module WorklogPermission {
   export const ChangeOldWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.ChangeOldWorkLogs");
   export const AssessAllWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.AssessAllWorkLogs");
+  export const UnlockApprovedDay : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.UnlockApprovedDay");
 }
 
 export const WorkLogReminderChangeEntity = new Type<WorkLogReminderChangeEntity>("WorkLogReminderChange");

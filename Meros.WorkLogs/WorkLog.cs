@@ -292,6 +292,7 @@ public static class WorklogPermission
 {
     public static PermissionSymbol ChangeOldWorkLogs;
     public static PermissionSymbol AssessAllWorkLogs;
+    public static PermissionSymbol UnlockApprovedDay;
 }
 
 public enum BillingMessage
