@@ -203,7 +203,7 @@ public static class InvestmentLogic
 
 <p>Bitte prüfen Sie die Investition unter folgendem Link: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
 ",
-                    Subject = "Investitionsantrag von @[Requester]",
+                    Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
                 }).ToMList()
             });
 
@@ -221,7 +221,7 @@ public static class InvestmentLogic
 <p>Bitte wenden Sie sich an die zuständigen Personen in der Administration, um ein neues Projekt zu erstellen oder die Investition einem bestehenden Projekt zuweisen zu lassen.</p>
 <p>Den Link zum Antrag und zur weiteren Bearbeitung finden Sie hier: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
 ",
-                    Subject = "Investitionsantrag von @[Requester]",
+                    Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
                 }).ToMList()
             });
 
@@ -237,11 +237,11 @@ public static class InvestmentLogic
 <br />
 <p>ihre Investition mit dem Titel ""@[Title]"" wurde abgelehnt.</p>
 <p>Es wurde folgende Begründung der Ablehnung angegeben:</p>
-<p>@[Entity.RejectComment]</p>
+<p style=""background-color:lightgray; margin:1rem; padding:2rem"" >@[Entity.RejectComment]</p>
 <p>Sollten Sie ihre Investition überarbeiten wollen, finden Sie den Antrag unter folgendem Link: <a href=""""https://work.av360.org/view/investment/@[Entity.Id]/"""">Investition</a></p>
 <p>Sollte keine Überarbeitung erfolgen, sind keine weiteren Schritte nötig.</p>
 ",
-                    Subject = "Investitionsantrag von @[Requester]",
+                    Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
                 }).ToMList()
             });
         }
