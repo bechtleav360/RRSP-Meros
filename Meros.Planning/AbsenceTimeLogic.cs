@@ -52,6 +52,8 @@ public static class AbsenceTimeLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskAbsenceMixin));
+
             getHRSupervisor = getHRSupervisorConfig;
 
             getAbsenceTimeTask = getAbsenceTimeTaskConfig;
@@ -134,7 +136,7 @@ public static class AbsenceTimeLogic
                     if(Database.Query<AbsenceTimeEntity>().Any(a => a.User.Is(e.User) && a.State == AbsenceTimeState.Saved && a.StartDate <= e.EndDate && a.EndDate >= e.StartDate))
                         throw new InvalidOperationException(AbsenceTimeMessage.IsOverlappingWithOtherAbsenceTime.NiceToString());
 
-                    if(AbsenceTimeTask == null)
+                    if(e.Type != AbsenceTimeType.Other && AbsenceTimeTask == null)
                         throw new InvalidOperationException(AbsenceTimeMessage.AbsenceTimeTaskIsNotConfigured.NiceToString());
 
                     e.State = AbsenceTimeState.Saved;
@@ -152,7 +154,7 @@ public static class AbsenceTimeLogic
                             {
                                 User = e.User,
                                 CreationDate = Clock.Now,
-                                Task = e.Type == AbsenceTimeType.Other ? e.Task! : AbsenceTimeTask,
+                                Task = e.Type == AbsenceTimeType.Other ? e.Task! : AbsenceTimeTask!,
                                 Date = d,
                                 StartTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Afternoon ? "12:00" : "8:00"),
                                 EndTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Morning ? "12:00" : "16:00"),

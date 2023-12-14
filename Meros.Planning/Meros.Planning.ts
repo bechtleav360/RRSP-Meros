@@ -64,9 +64,10 @@ export module AbsenceTimeMessage {
   export const InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription = new MessageKey("AbsenceTimeMessage", "InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription");
   export const HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual = new MessageKey("AbsenceTimeMessage", "HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual");
   export const HalfDayTypeIsNotSelected = new MessageKey("AbsenceTimeMessage", "HalfDayTypeIsNotSelected");
-  export const ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails = new MessageKey("AbsenceTimeMessage", "ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails");
+  export const ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC = new MessageKey("AbsenceTimeMessage", "ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC");
   export const AbsenceTimeTaskIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceTimeTaskIsNotConfigured");
   export const WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory = new MessageKey("AbsenceTimeMessage", "WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory");
+  export const SelectedTaskIsNotBookableForAbsenceTime = new MessageKey("AbsenceTimeMessage", "SelectedTaskIsNotBookableForAbsenceTime");
 }
 
 export module AbsenceTimeOperation {
@@ -259,6 +260,12 @@ export interface SkillSubGroupEntity extends Entities.Entity {
 export module SkillSubGroupOperation {
   export const Save : Operations.ExecuteSymbol<SkillSubGroupEntity> = registerSymbol("Operation", "SkillSubGroupOperation.Save");
   export const Delete : Operations.DeleteSymbol<SkillSubGroupEntity> = registerSymbol("Operation", "SkillSubGroupOperation.Delete");
+}
+
+export const TaskAbsenceMixin = new Type<TaskAbsenceMixin>("TaskAbsenceMixin");
+export interface TaskAbsenceMixin extends Entities.MixinEntity {
+  Type: "TaskAbsenceMixin";
+  isBookableAsAbsenceTime: boolean;
 }
 
 export const UserSkillCertificateEmbedded = new Type<UserSkillCertificateEmbedded>("UserSkillCertificateEmbedded");

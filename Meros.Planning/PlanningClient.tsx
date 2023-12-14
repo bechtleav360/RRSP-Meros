@@ -9,11 +9,11 @@ import * as Constructor from '@framework/Constructor'
 import { Lite, getToString } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { classes } from '@framework/Globals';
-import { FindOptionsAutocompleteConfig } from '@framework/Lines';
+import { CheckboxLine, FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, NewItemPosition, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, UserSkillEntity, WBSItemEntity } from './Meros.Planning'
+import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, NewItemPosition, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, UserSkillEntity, WBSItemEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -21,6 +21,7 @@ import { PlanningGroupEntity, ProjectEntity, ProjectMemberEntity, ProjectMessage
 import { getQueryKey } from '@framework/Reflection'
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
+import { TaskEntity } from '../Meros.Tasks/Meros.Tasks'
 
 export function start(options: { routes: RouteObject[] }) {
 
@@ -58,6 +59,12 @@ export function start(options: { routes: RouteObject[] }) {
     });
     return acc;
   }
+  
+  Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
+    rep.insertAfterLine(u => u.alwaysOnTop, ctx => [
+      <CheckboxLine ctx={ctx.subCtx(TaskAbsenceMixin).subCtx(t => t.isBookableAsAbsenceTime)} inlineCheckbox="block" />
+    ]);
+  });
 
   Finder.addSettings({
     queryName: WBSItemEntity,

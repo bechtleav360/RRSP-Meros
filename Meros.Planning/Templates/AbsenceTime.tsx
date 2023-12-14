@@ -1,7 +1,8 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, AutoLine } from '@framework/Lines'
-import { AbsenceTimeEntity, AbsenceTimeMessage } from '../Meros.Planning';
+import { AbsenceTimeEntity, AbsenceTimeMessage, TaskAbsenceMixin } from '../Meros.Planning';
 import { useForceUpdate } from '@framework/Hooks';
+import { TaskEntity } from '../../Meros.Tasks/Meros.Tasks';
 
 export default function AbsenceTime(p: { ctx: TypeContext<AbsenceTimeEntity> }) {
   const forceUpdate = useForceUpdate()
@@ -21,7 +22,10 @@ export default function AbsenceTime(p: { ctx: TypeContext<AbsenceTimeEntity> }) 
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly />
           <AutoLine ctx={ctx.subCtx(s => s.type)} onChange={forceUpdate} helpText={ctx.value.type == 'Other' && <>
-            <AutoLine ctx={ctx.subCtx(s => s.task)} mandatory={ctx.value.type == 'Other'} />
+            <EntityLine ctx={ctx.subCtx(s => s.task)} mandatory={ctx.value.type == 'Other'} findOptions={{
+              queryName: TaskEntity,
+              filterOptions: [{token: TaskEntity.token(t => t.entity).mixin(TaskAbsenceMixin).append(t => t.isBookableAsAbsenceTime), value: true, frozen: true}]
+            }} />
             <AutoLine ctx={ctx.subCtx(s => s.comment)} mandatory={ctx.value.type == 'Other'} />
             </>}/>
         </div>

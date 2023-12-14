@@ -52,8 +52,14 @@ public class AbsenceTimeEntity : Entity
         if (pi.Name == nameof(HalfDay) && IsHalfDay && HalfDay == null)
             return AbsenceTimeMessage.HalfDayTypeIsNotSelected.NiceToString();
 
-        if (pi.Name == nameof(Type) && Type == AbsenceTimeType.Other && (Task == null || Comment.IsNullOrEmpty()))
-            return AbsenceTimeMessage.WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory.NiceToString();
+        if (pi.Name == nameof(Type) && Type == AbsenceTimeType.Other)
+        {
+            if(Task == null || Comment.IsNullOrEmpty())
+                return AbsenceTimeMessage.WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory.NiceToString();
+
+            if(!Task.Retrieve().Mixin<TaskAbsenceMixin>().IsBookableAsAbsenceTime)
+                return AbsenceTimeMessage.SelectedTaskIsNotBookableForAbsenceTime.NiceToString();
+        }
 
         return base.PropertyValidation(pi);
     }
@@ -104,11 +110,12 @@ public enum AbsenceTimeMessage
     InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription,
     HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual,
     HalfDayTypeIsNotSelected,
-    [Description("This Email will not saved in Database and you can find it in Outlook in your Sent Emails.")]
-    ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails,
+    [Description("This Email will not saved in Database but you will get a copy as CC.")]
+    ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC,
     AbsenceTimeTaskIsNotConfigured,
     [Description("When absence type is Other, Task and Comment are mandatory.")]
-    WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory
+    WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory,
+    SelectedTaskIsNotBookableForAbsenceTime
 }
 
 
@@ -146,4 +153,15 @@ public class AbsenceTimeEmailModel : ModelEntity
     public string? AdditionalNote { get; set; }
 
     public string AccessToken { get; set; }
+}
+
+
+public class TaskAbsenceMixin : MixinEntity
+{
+    TaskAbsenceMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public bool IsBookableAsAbsenceTime { get; set; }
 }
