@@ -123,7 +123,7 @@ public static class InvestmentLogic
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.Projects).StaticPropertyValidation += (op, pi) =>
             {
-                if (op.Type == OrderPositionType.Productive)
+                if (op.Type == OrderPositionType.Productive && op.State != OrderPositionState.Closed)
                 {
                     if (op.Projects.Count == 0)
                         return InvestmentMessage.ProjectIsNotSelected.NiceToString();
@@ -137,7 +137,7 @@ public static class InvestmentLogic
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.AvoidBookingOverLimit).StaticPropertyValidation += (op, pi) =>
             {
-                if (op.Type == OrderPositionType.Productive)
+                if (op.Type == OrderPositionType.Productive && op.State != OrderPositionState.Closed)
                 {
                     if (!op.AvoidBookingOverLimit)
                         return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
@@ -148,7 +148,7 @@ public static class InvestmentLogic
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.BookableFrom).StaticPropertyValidation += (op, pi) =>
             {
-                if (op.Type == OrderPositionType.Productive)
+                if (op.Type == OrderPositionType.Productive && op.State != OrderPositionState.Closed)
                 {
                     var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
                     if (investment != null && op.BookableFrom != null && (op.BookableFrom < investment.PlannedStartDate || op.BookableFrom > investment.PlannedEndDate))
@@ -160,7 +160,7 @@ public static class InvestmentLogic
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.BookableTo).StaticPropertyValidation += (op, pi) =>
             {
-                if (op.Type == OrderPositionType.Productive)
+                if (op.Type == OrderPositionType.Productive && op.State != OrderPositionState.Closed)
                 {
                     var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
                     if (investment != null && op.BookableTo != null && (op.BookableTo < investment.PlannedStartDate || op.BookableTo > investment.PlannedEndDate))
