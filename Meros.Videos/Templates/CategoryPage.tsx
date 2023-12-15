@@ -4,12 +4,13 @@ import { useAPI, useAPIWithReload } from "@framework/Hooks";
 import { API } from "../VideoClient";
 import * as Navigator from "@framework/Navigator";
 import { VideoBoardThumbnail } from "./VideoBoard";
+import { VideoCategoryEntity } from "../Meros.Videos";
 
 /*{videos.then(v => v ? v.map(vi => vi.name) : null)}*/
 export default function CategoryPage() {
   const params = useParams() as { categoryId: string };
-  var [videos, reload] = useAPIWithReload(signal => API.getVideosInCategory(params.categoryId), []);
-  var category = useAPI(() => videos == null ? Promise.resolve(null) : Navigator.API.fetch(videos.first().category), [videos]);
+  var [videos, reload] = useAPIWithReload(signal => params.categoryId == null ? Promise.resolve(null) : API.getVideosInCategory(params.categoryId), [params.categoryId]);
+  var category = useAPI(() => params.categoryId == null ? Promise.resolve(null) : Navigator.API.fetchEntity(VideoCategoryEntity, params.categoryId), [params.categoryId]);
   const [videoLogViews, reloadLogViews] = useAPIWithReload(signal => API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), []);
 
   return (
