@@ -11,6 +11,7 @@ using Signum.Utilities.DataStructures;
 using Meros.Project.Orders;
 using Meros.Project;
 using System;
+using Signum.Word;
 namespace Meros.WorkLogs;
 
 public static class WorkLogLogic
@@ -573,6 +574,8 @@ public class WorkLogGraph : Graph<WorkLogEntity>
     {
         new ConstructFrom<WorkLogEntity>(WorkLogOperation.CloneAsFicticious)
         {
+            CanConstruct = e => TypeAuthLogic.GetAllowed(typeof(OrderPositionEntity)).MaxUI() >= TypeAllowedBasic.Read ? null : 
+              WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString(), 
             Construct = (e, args) =>
             {
                 var orderPos = e.Billable?.OrderPosition ?? args.GetArg<Lite<OrderPositionEntity>>();
@@ -962,6 +965,9 @@ Comment After: {wl.Comment}" : null,
 
     private static string? CheckWorklogCanModified(WorkLogEntity wl, bool billingPart = false)
     {
+        if (billingPart && TypeAuthLogic.GetAllowed(typeof(OrderPositionEntity)).MaxUI() < TypeAllowedBasic.Write)
+            return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
+
         using (AuthLogic.Disable())
         {
             if (!billingPart && wl.User.Is(UserEntity.Current) && wl.Locked())

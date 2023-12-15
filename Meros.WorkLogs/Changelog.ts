@@ -1,7 +1,8 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
-  "2023-12-14": ["add permission to unlock approved days",],
+  "2023-12-15": ["prevent to show the operations that user has not access"],
+  "2023-12-14": ["add permission to unlock approved days"],
 
 } satisfies ChangeLogDic;
 

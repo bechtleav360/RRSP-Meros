@@ -405,6 +405,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.CloneAsFicticious, {
     icon: "copy",
+    hideOnCanExecute: true,
     isVisible: () => false,
     contextual: { isVisible: () => true },
     contextualFromMany: { isVisible: () => true },
@@ -445,7 +446,10 @@ export function start(options: { routes: RouteObject[] }) {
   }));
 
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.Delete, {
-    contextualFromMany: { isVisible: coc => coc.context.container instanceof SearchControlLoaded ? !coc.context.container.props.findOptions.groupResults : true }
+    hideOnCanExecute: true,    
+    contextualFromMany: { 
+      isVisible: coc => coc.context.container instanceof SearchControlLoaded ? !coc.context.container.props.findOptions.groupResults : true,
+    }
   }));
 
   function findUsers(task: TaskEntity, user: Lite<UserEntity>) {
@@ -460,6 +464,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.CloneForUsers, {
     isVisible: () => false,
+    hideOnCanExecute: true,
     onClick: eoc => Navigator.API.fetch(eoc.entity.task!)
       .then(task => findUsers(task, eoc.entity.user))
       .then(c => {
@@ -502,6 +507,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.CloneForDates, {
     isVisible: () => false,
+    hideOnCanExecute: true,
     onClick: eoc => CalendarModal.show(eoc.entity.date)
       .then(dates => {
         if (dates) {
@@ -579,13 +585,15 @@ export function start(options: { routes: RouteObject[] }) {
 
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.RecalculateBillable, {
     icon: "gears",
+    hideOnCanExecute: true,
     isVisible: (ctx) => false,
     contextual: { isVisible: coc => true },
     contextualFromMany: { isVisible: coc => true },
   }));
 
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.SyncWorkPlans, {
-    onClick: async coc => {
+      hideOnCanExecute: true,
+      onClick: async coc => {
       var task = await Finder.find<TaskEntity>({
         queryName: TaskEntity,
         filterOptions: [{ token: TaskEntity.token(a => a.state), value: TaskState.value("Active") },
@@ -624,6 +632,7 @@ export function start(options: { routes: RouteObject[] }) {
   }));
 
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.SetOrderPosition, {
+    hideOnCanExecute: true,
     isVisible: () => false,
     contextual: { isVisible: () => true },
     icon: "right-left",
@@ -664,6 +673,7 @@ export function start(options: { routes: RouteObject[] }) {
   }));
 
   Operations.addSettings(new Operations.ContextualOperationSettings(WorkLogOperation.SetBillableLabelAndRecalculate, {
+    hideOnCanExecute: true,
     icon: "tag",
     isVisible: coc => {
       return (coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project")) ?? coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.project))) != null &&
@@ -737,6 +747,7 @@ export function start(options: { routes: RouteObject[] }) {
   }));
 
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.Save, {
+    hideOnCanExecute: true,    
     alternatives: eoc => [
       andClose(eoc),
       andClone(eoc),
