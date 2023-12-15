@@ -186,9 +186,13 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
             align15Mins: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
             commentMandatory: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory),
             title: TaskEntity.token(a => a.entity.title),
+            hasCommentList: TaskEntity.token(a => a.entity.selectWorkLogCommentFromList)
           });
 
           ctx.value.align15Mins = Boolean(info?.align15Mins);
+
+          if(info?.hasCommentList)
+            ctx.value.comment = null!;
 
           if (!ctx.value.eventInfo) {
             var me = e.originalEvent as MouseEvent | undefined;
