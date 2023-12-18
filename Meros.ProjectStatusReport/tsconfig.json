@@ -14,7 +14,8 @@
     { "path": "../../Framework/Extensions/Signum.UserQueries" },
     { "path": "../../Framework/Extensions/Signum.Authorization" },
     { "path": "../../Framework/Extensions/Signum.Authorization.ActiveDirectory" },
-    { "path": "../Meros.Project" }
+    { "path": "../Meros.Project" },
+    { "path": "../Meros.Protocol" }
 
   ]
 }

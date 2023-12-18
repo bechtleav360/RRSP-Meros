@@ -1,6 +1,7 @@
 using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Project.Orders;
+using Meros.Protocol;
 using Signum.Authorization;
 using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization.ActiveDirectory.Azure;
@@ -108,6 +109,29 @@ public static class ProjectStatusReportLogic
             FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
 
             PermissionLogic.RegisterTypes(typeof(SpecialUserQueryPermission));
+
+            new Graph<MeetingProtocolEntity>.Execute(ProjectStatusReportOperation.AddProjectStatusReport)
+            {
+                CanBeModified = true,
+                CanExecute = e => 
+                {
+                    var psr = e.Project.RetrieveFromCache().LastProjectStatusReport();
+                    if (psr == null)
+                        return ProjectStatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
+                    if(psr.GeneratedFile == null)
+                        return ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString();
+                    return null;
+                },
+
+                Execute = (e, _) => 
+                {
+                    var psr = e.Project.RetrieveFromCache().LastProjectStatusReport();
+                    if (psr == null || psr.GeneratedFile == null)
+                        throw new InvalidOperationException(ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString());
+
+                    e.Attachments.Add(new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, psr.GeneratedFile));
+                },
+            }.Register();
         }
     }
 

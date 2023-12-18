@@ -4,7 +4,7 @@ import { EntitySettings } from '@framework/Navigator'
 import * as Navigator from '@framework/Navigator'
 import * as Finder from '@framework/Finder'
 import * as Constructor from '@framework/Constructor'
-import { EntityOperationSettings } from '@framework/Operations'
+import { EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
 import * as Operations from '@framework/Operations'
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import SelectorModal from '@framework/SelectorModal';
@@ -16,6 +16,8 @@ import { StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { getProject, getProjectCustomers } from '../Meros.Project/ProjectClient'
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
+import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
+import { OperationButton } from '@framework/Operations/EntityOperations'
 
 
 export function start(options: { routes: RouteObject[] }) {
@@ -31,6 +33,14 @@ export function start(options: { routes: RouteObject[] }) {
       <AutoLine ctx={ctx.subCtx(UserQueryMixin).subCtx(uqm => uqm.specialUserQuery)}
         readOnly={ctx.readOnly || !isPermissionAuthorized(SpecialUserQueryPermission.ChangeSpecialUserQuery)} />,
     ]);
+  });
+
+  Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
+    var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, ProjectStatusReportOperation.AddProjectStatusReport);
+    if (eocAddProjectStatusReport)
+      rep.insertAfterLine(mp => mp.attachments, ctx => [
+        <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
+      ]);
   });
 
   Operations.addSettings(new Operations.EntityOperationSettings(ProjectStatusReportOperation.SendEmail, {
@@ -50,6 +60,15 @@ export function start(options: { routes: RouteObject[] }) {
     contextualFromMany: {
       isVisible: () => false,
     }
+  }));
+
+  Operations.addSettings(new Operations.EntityOperationSettings(ProjectStatusReportOperation.AddProjectStatusReport, {
+    icon: "plus",
+    isVisible: () => false,
+    onClick: async eoc => {
+      Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key)
+        .then(pack => pack && eoc.frame.onReload(pack));
+    },
   }));
 
   Operations.addSettings(new EntityOperationSettings(ProjectStatusReportOperation.Generate, {

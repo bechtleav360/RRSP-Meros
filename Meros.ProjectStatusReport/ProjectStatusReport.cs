@@ -1,5 +1,6 @@
 using Meros.Project;
 using Meros.Project.Customers;
+using Meros.Protocol;
 using Signum.Files;
 using Signum.Mailing.Templates;
 using Signum.Word;
@@ -73,7 +74,8 @@ public static class ProjectStatusReportOperation
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> RecalculateTimeAndCost;
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> Generate;
     public static readonly ExecuteSymbol<ProjectStatusReportEntity> SendEmail;
-   
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> AddProjectStatusReport;
+
     public static readonly DeleteSymbol<ProjectStatusReportEntity> Delete;
 }
 
@@ -234,6 +236,7 @@ public enum ProjectStatusReportMessage
     ThereIsNotAnyProjectStatusReportForThisProject,
     PleaseFirstGenerateTheReportFile,
     ProjectStatusReportEmailTemplateIsNotConfigured,
+    TheProjectStatusReportFileIsNotGenerated,
 }
 
 public enum SpecialUserQueryType

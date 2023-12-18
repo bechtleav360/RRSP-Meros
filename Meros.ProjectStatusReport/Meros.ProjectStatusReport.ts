@@ -11,6 +11,7 @@ import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
+import * as Protocol from '../Meros.Protocol/Meros.Protocol'
 
 
 export const CompletedActivityEmbedded = new Type<CompletedActivityEmbedded>("CompletedActivityEmbedded");
@@ -137,6 +138,7 @@ export module ProjectStatusReportMessage {
   export const ThereIsNotAnyProjectStatusReportForThisProject = new MessageKey("ProjectStatusReportMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
   export const PleaseFirstGenerateTheReportFile = new MessageKey("ProjectStatusReportMessage", "PleaseFirstGenerateTheReportFile");
   export const ProjectStatusReportEmailTemplateIsNotConfigured = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportEmailTemplateIsNotConfigured");
+  export const TheProjectStatusReportFileIsNotGenerated = new MessageKey("ProjectStatusReportMessage", "TheProjectStatusReportFileIsNotGenerated");
 }
 
 export module ProjectStatusReportOperation {
@@ -146,6 +148,7 @@ export module ProjectStatusReportOperation {
   export const RecalculateTimeAndCost : Operations.ExecuteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.RecalculateTimeAndCost");
   export const Generate : Operations.ExecuteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Generate");
   export const SendEmail : Operations.ExecuteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.SendEmail");
+  export const AddProjectStatusReport : Operations.ExecuteSymbol<Protocol.MeetingProtocolEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.AddProjectStatusReport");
   export const Delete : Operations.DeleteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Delete");
 }
 
