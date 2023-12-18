@@ -716,7 +716,7 @@ public static class ProtocolLogic
 
                             pr.Attachments.ForEach(mpa => email.Attachments.AddRange(new EmailAttachmentEmbedded
                             {
-                                File = new FilePathEmbedded(MeetingProtocolFileType.Attachment, mpa)
+                                File = new FilePathEmbedded(mpa.FileType, mpa)
                             }));
 
                             email.SendMail();
