@@ -445,19 +445,23 @@ export function HTMLEditorHelp(p: { hideNewItem?: boolean }) {
 
 export namespace API {
   export function getMissingMembers(request: MissingMemberRequest): Promise<MissingMembersModel> {
-    return ajaxPost({ url: "/api/promt/getMissingMembers" }, request);
+    return ajaxPost({ url: "/api/protocol/getMissingMembers" }, request);
   }
 
   export function getMeetingProtocolEmailRecipients(lite: Lite<MeetingProtocolEntity>): Promise<ProtocolEmailRecipientsModel> {
-    return ajaxGet({ url: `/api/promt/getMeetingProtocolEmailRecipients/${lite.id}` });
+    return ajaxGet({ url: `/api/protocol/getMeetingProtocolEmailRecipients/${lite.id}` });
+  }
+
+  export function getProtocolEmailBody(model: ProtocolEmailRecipientsModel): Promise<string | null> {
+    return ajaxPost({ url: `/api/protocol/getProtocolEmailBody` }, model);
   }
 
   export function importProtocolFromExcel(model: ProtocolExcelImportModel): Promise<MeetingProtocolEntity | null> {
-    return ajaxPost({ url: `/api/promt/importProtocolFromExcel` }, model);
+    return ajaxPost({ url: `/api/protocol/importProtocolFromExcel` }, model);
   }
 
   export function downloadExcelTemplate() {
-    ajaxGetRaw({ url: `/api/promt/downloadExcelTemplate` })
+    ajaxGetRaw({ url: `/api/protocol/downloadExcelTemplate` })
       .then(response => saveFile(response));
   }
 

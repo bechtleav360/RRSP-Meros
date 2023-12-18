@@ -9,7 +9,7 @@ namespace Meros.Protocol;
 
 public class ProtocolController : ControllerBase
 {
-    [HttpPost("api/promt/getMissingMembers")]
+    [HttpPost("api/protocol/getMissingMembers")]
     public MissingMembersModel GetMissingMembers([FromBody, Required] MissingMemberRequest request)
     {
         Expression<Func<IProjectMember, bool>> Already = ipm =>
@@ -59,7 +59,7 @@ public class ProtocolController : ControllerBase
         throw new Exception("Unexpected points and meetings");
     }
 
-    [HttpGet("~/api/promt/getMeetingProtocolEmailRecipients/{protocolId}")]
+    [HttpGet("~/api/protocol/getMeetingProtocolEmailRecipients/{protocolId}")]
     public ProtocolEmailRecipientsModel getMeetingProtocolEmailRecipients(int protocolId)
     {
         var protocol = Lite.Create<MeetingProtocolEntity>(protocolId).Retrieve();
@@ -97,7 +97,13 @@ public class ProtocolController : ControllerBase
         }
     }
 
-    [HttpPost("api/promt/importProtocolFromExcel")]
+    [HttpPost("api/protocol/getProtocolEmailBody")]
+    public string? GetProtocolEmailBody([FromBody, Required] ProtocolEmailRecipientsModel model)
+    {
+        return ProtocolLogic.GetProtocolEmailBody(model);
+    }
+
+    [HttpPost("api/protocol/importProtocolFromExcel")]
     public MeetingProtocolEntity? ImportProtocolFromExcel([FromBody, Required] ProtocolExcelImportModel model)
     {
         if (model.File == null)
@@ -106,7 +112,7 @@ public class ProtocolController : ControllerBase
         return ProtocolLogic.ImportFromExcel(model);
     }
 
-    [HttpGet("api/promt/downloadExcelTemplate")]
+    [HttpGet("api/protocol/downloadExcelTemplate")]
     public FileStreamResult DownloadExcelTemplate()
     {
         using (AuthLogic.Disable())

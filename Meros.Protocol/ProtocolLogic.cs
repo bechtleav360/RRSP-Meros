@@ -27,7 +27,6 @@ using Microsoft.Graph;
 using Microsoft.Graph.Models;
 using Filter = Signum.DynamicQuery.Filter;
 using Signum.Authorization.ActiveDirectory.Azure;
-
 namespace Meros.Protocol;
 
 public static class ProtocolLogic
@@ -709,6 +708,9 @@ public static class ProtocolLogic
                         var emails = EmailTemplateLogic.CreateEmailMessage(template, pr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                         emails.ForEach(email =>
                         {
+                            if (model.Text != null)
+                                email.Body.Text = model.Text;
+
                             email.Attachments.AddRange(new EmailAttachmentEmbedded
                             {
                                 File = new FilePathEmbedded(MeetingProtocolFileType.ReportFile, pr.GeneratedFile!)
@@ -878,6 +880,21 @@ public static class ProtocolLogic
             return response.StatusCode;
         }
 
+    }
+    
+    public static string? GetProtocolEmailBody(ProtocolEmailRecipientsModel model)
+    {
+        var project = model.Protocol.InDB(p => p.Project).RetrieveFromCache();
+        var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
+            project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate :
+            project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate;
+
+        var protocol = model.Protocol.Retrieve();
+        var user = UserEntity.Current.Retrieve();
+        var emailModel = new MeetingProtocolEmailModel(protocol, [new ProjectEmailRecipientEmbedded { Name = user.ToString()!, Email = user.Email!}]);
+        var emails = EmailTemplateLogic.CreateEmailMessage(template, protocol, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
+        var text = emails.FirstOrDefault()?.Body.Text;
+        return text;
     }
 
     public static MeetingProtocolEntity? ImportFromExcel(ProtocolExcelImportModel model)
