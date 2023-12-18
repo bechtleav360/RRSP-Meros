@@ -36,7 +36,6 @@
   </Type>
   <Type Name="MeetingProtocolOperation">
     <Member Name="AutoSave" Description="Automatisch speichern" />
-    <Member Name="ChangeEncryptionPassword" Description="Verschlüsselungspasswort ändern" />
     <Member Name="CreateMeetingProtocolFromProject" Description="Besprechungsprotokoll aus Projekt erstellen" />
     <Member Name="CreateNextFromMeetingProtocol" Description="Weiteres aus Besprechungsprotokoll erstellen" />
     <Member Name="Delete" Description="Löschen" />
@@ -85,8 +84,6 @@
   </Type>
   <Type Name="ProjectProtocolMixin">
     <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
-    <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
-    <Member Name="EncryptMeetingProtocols" Description="Verschlüsseln von Besprechungsprotokollen" />
     <Member Name="PushConfluence" Description="Push-Confluence" />
   </Type>
   <Type Name="ProjectProtocolTemplateEntity" Description="Projektprotokollvorlage">
@@ -108,6 +105,7 @@
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="Protocol" Description="Protokoll" />
     <Member Name="Stakeholders" Description="Stakeholders" />
+    <Member Name="Text" Description="Text" />
   </Type>
   <Type Name="ProtocolExcelImportModel" Description="Protokoll-Excel-Import">
     <Member Name="File" Description="Datei" />
@@ -118,19 +116,16 @@
     <Member Name="AddMembers" Description="Mitglieder hinzufügen" />
     <Member Name="AgendaDescription" Description="Agenda-Beschreibung" />
     <Member Name="AllParticipants" Description="Alle Teilnehmer" />
-    <Member Name="AnErrorInChangePasswordProcessOccuredPleaseTryAgain" Description="Beim Ändern des Passworts ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut." />
     <Member Name="At0" Description="bei {0}" />
     <Member Name="AutosavedSuccessfully0" Description="Automatisches Speichern erfolgreich {0}" />
     <Member Name="AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors" Description="Automatisch gespeichert mit Fehlern {0}. Bitte manuell speichern, um Fehler zu entdecken." />
     <Member Name="AutoSortByAgendaIndex" Description="Automatische Sortierung nach Agenda-Index" />
-    <Member Name="ChangeEncryptionPassword" Description="Verschlüsselungspasswort ändern" />
-    <Member Name="CheckPassword" Description="Passwort prüfen" />
     <Member Name="CurrentUserEmailIsEmpty" Description="Aktuelle Benutzer-E-Mail-Adresse ist leer" />
-    <Member Name="DataEncryptionPassword" Description="Passwort für die Datenverschlüsselung" />
     <Member Name="Date" Description="Datum" />
     <Member Name="DownloadTemplate" Description="Vorlage herunterladen" />
     <Member Name="DoYouWantToIncludeTheAgendaItemToo" Description="Möchten Sie auch den folgenden Agenda punkte aufnehmen:" />
-    <Member Name="DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain" Description="Möchten Sie das gespeicherte Passwort entfernen und den Inhalt wieder sperren?" />
+    <Member Name="EditEmailText" Description="E-Mail-Text bearbeiten" />
+    <Member Name="EmailText" Description="E-Mail-Text" />
     <Member Name="ErrorWhenAutosaving0PleaseSaveManually" Description="Fehler beim automatischen Speichern {0}. Bitte manuell speichern." />
     <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
     <Member Name="ExpandAgenda" Description="Agenda erweitern" />
@@ -139,7 +134,6 @@
     <Member Name="From" Description="Von" />
     <Member Name="Import" Description="Importieren" />
     <Member Name="ImportFromOutlookEvent" Description="Importieren von Outlook-Ereignissen" />
-    <Member Name="IncorrectPassword" Description="Falsches Passwort" />
     <Member Name="IsAlreadyBeingWatched" Description="Wird bereits überwacht" />
     <Member Name="IsNotBeingWatched" Description="Wird nicht überwacht" />
     <Member Name="IsWatched" Description="Wird überwacht" />
@@ -150,26 +144,20 @@
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
     <Member Name="OpenLink" Description="Link öffnen" />
     <Member Name="Participants" Description="Teilnehmer" />
-    <Member Name="PasswordSuccessfullyChanged" Description="Passwort erfolgreich geändert" />
-    <Member Name="PleaseEnterCurrentEncryptionPassword" Description="Bitte aktuelles Verschlüsselungspasswort eingeben" />
-    <Member Name="PleaseEnterYourDataEncryptionPassword" Description="Bitte geben Sie Ihr Passwort für die Datenverschlüsselung ein" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
     <Member Name="PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists" Description="Bitte wählen Sie die E-Mail-Empfänger aus den Teilnehmer- und Stakeholder-Listen aus." />
     <Member Name="ProjectConfluenceSettingIsNotConfigured" Description="ProjektConfluence-Einstellung ist nicht konfiguriert" />
     <Member Name="ProjectEmailTemplateIsNotConfigured" Description="Projekt-E-Mail-Vorlage ist nicht konfiguriert" />
-    <Member Name="ProjectHasNotEncryptionPassword" Description="Projekt hat kein Verschlüsselungspasswort" />
     <Member Name="ProtocolDetails" Description="Protokolldetails" />
     <Member Name="ProtocolPointIsOnlyVisibleForCreatorAndResponsible" Description="Protokollpunkt ist nur für Ersteller und Verantwortlichen sichtbar" />
     <Member Name="ProtocolPointRisk" Description="Protokollpunkt Risiko" />
     <Member Name="ProtocolPointWithFollowers" Description="Protokollpunkt mit Anhängern" />
-    <Member Name="RemovePasswordAndLockAgain" Description="Passwort entfernen und wieder sperren" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />
     <Member Name="ResponsibleName" Description="Verantwortlicher Name" />
     <Member Name="SendEmails" Description="E-Mails senden" />
     <Member Name="ShowOnlyActive" Description="Nur aktiv anzeigen" />
     <Member Name="Stakeholders" Description="Stakeholders" />
     <Member Name="The0IsNotDefinedAsInternalOrExternalProjectMember" Description="Der {0} ist nicht als internes oder externes Projektmitglied definiert." />
-    <Member Name="ThePasswordIsNotCorrectPleaseTryAgain" Description="Das Passwort ist nicht korrekt, bitte versuchen Sie es erneut" />
     <Member Name="TheProtocolPointCanNotBeRemovedBecauseItHasFollowers" Description="Der Protokollpunkt kann nicht entfernt werden, da er Nachfolger hat:" />
     <Member Name="ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject" Description="Es gibt einige fehlende Projektmitglieder, möchten Sie sie zum Zielprojekt hinzufügen?" />
     <Member Name="ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol" Description="Es gibt keine Teilnehmer oder Stakeholders für dieses Protokoll" />
@@ -177,8 +165,6 @@
     <Member Name="ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny" Description="Dieses Besprechungsprotokoll wurde automatisch mit Fehlern gespeichert, bitte speichern Sie die Entität und beheben Sie die Fehler, falls vorhanden" />
     <Member Name="Title" Description="Titel" />
     <Member Name="To" Description="Bis" />
-    <Member Name="YouCanNotActivateEncryptionBecauseAlreadyHasUnEncryptedMeetingProtocols" Description="Sie können die Verschlüsselung nicht aktivieren, da bereits unverschlüsselte Besprechungsprotokolle vorhanden sind" />
-    <Member Name="YouCanNotDisableEncryptionBecauseAlreadyHasEncryptedMeetingProtocols" Description="Sie können die Verschlüsselung nicht deaktivieren, da bereits verschlüsselte Besprechungsprotokolle vorhanden sind" />
     <Member Name="YouCanNotGenerateFileForEncryptedProtocol" Description="Sie können keine Datei für verschlüsseltes Protokoll generieren" />
     <Member Name="YouCanNotMigrateFromEncryptedProtocol" Description="Sie können nicht vom verschlüsselten Protokoll migrieren" />
     <Member Name="YouCanNotMigrateToEncryptedProject" Description="Sie können nicht zu einem verschlüsselten Projekt migrieren" />

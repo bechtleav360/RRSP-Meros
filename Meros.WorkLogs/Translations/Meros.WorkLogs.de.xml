@@ -459,6 +459,7 @@
   <Type Name="WorklogPermission">
     <Member Name="AssessAllWorkLogs" Description="Bewertung aller Arbeitsprotokolle" />
     <Member Name="ChangeOldWorkLogs" Description="Ändern alter Arbeitsprotokolle" />
+    <Member Name="UnlockApprovedDay" Description="Genehmigten Tag freischalten" />
   </Type>
   <Type Name="WorkLogReminderChangeEntity" Description="Arbeitsprotokollerinnerung Änderung">
     <Member Name="Comment" Description="Kommentar" />
