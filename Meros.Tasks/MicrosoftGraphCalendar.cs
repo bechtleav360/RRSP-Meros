@@ -22,8 +22,8 @@ public class MicrosoftGraphCalendar
         var result = await graphClient.Me.Calendar.CalendarView
             .GetAsync(a =>
             {
-                a.QueryParameters.StartDateTime = ((DateTimeOffset)date.ToDateTime()).ToString("u").TrimEnd('Z');
-                a.QueryParameters.EndDateTime = ((DateTimeOffset)date.AddDays(1).ToDateTime()).ToString("u").TrimEnd('Z');
+                a.QueryParameters.StartDateTime = date.ToDateTime(DateTimeKind.Local).AddMicroseconds(1).ToString("o");
+                a.QueryParameters.EndDateTime = date.AddDays(1).ToDateTime(DateTimeKind.Local).AddMicroseconds(-1).ToString("o");
                 a.QueryParameters.Top = 1000;
             });
 
