@@ -1008,7 +1008,6 @@ export function EventBlock({ className, oe, x, y, width, height, onClick, onButt
 
   var start = DateTime.fromISO(oe.start);
   var end = DateTime.fromISO(oe.end);
-  debugger; 
 
   var timeMessage = !oe.isFullDay ?
     start.toFormat("HH:mm") + " - " + end.toFormat("HH:mm") :
