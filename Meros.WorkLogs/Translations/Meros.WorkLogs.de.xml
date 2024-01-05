@@ -179,7 +179,7 @@
   <Type Name="DayLogWarning" Description="Tagesprotokoll Warnung">
     <Member Name="ExceedsConsecutiveTimeLimit" Description="Überschreitung des Konsekutivarbeitsgrenze" />
     <Member Name="ExceedsCustomerLimitPerDay" Description="Überschreitet das Kundenlimit pro Tag" />
-    <Member Name="Overlapping" Description="Überschneidung" />
+    <Member Name="Overlapping" Description="Überlappend" />
   </Type>
   <Type Name="DelimitationDocumentEntity" Description="Abgrenzungsdokument">
     <Member Name="CreatedBy" Description="Erstellt von" />
