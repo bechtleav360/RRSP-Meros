@@ -1011,7 +1011,7 @@ export function EventBlock({ className, oe, x, y, width, height, onClick, onButt
 
   var timeMessage = !oe.isFullDay ?
     start.toFormat("HH:mm") + " - " + end.toFormat("HH:mm") :
-    start.toLocaleString(DateTime.DATETIME_SHORT) + " - " + end.toLocaleString(DateTime.DATETIME_SHORT);
+    start.startOf('day').toLocaleString(DateTime.DATETIME_SHORT) + " - " + end.startOf('day').toLocaleString(DateTime.DATETIME_SHORT);
 
 
   var iconHight = Math.min(height - 2, width - 2, 16);

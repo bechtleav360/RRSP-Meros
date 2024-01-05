@@ -235,7 +235,9 @@ public enum ProtocolMessage
     OpenLink,
 
     MeetingProtocolTemplateNotFound,
-    ProtocolPointIsOnlyVisibleForCreatorAndResponsible
+    ProtocolPointIsOnlyVisibleForCreatorAndResponsible,
+    EmailText,
+    EditEmailText
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
@@ -269,6 +271,9 @@ public class ProtocolEmailRecipientsModel : ModelEntity
     public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
 
     public string AccessToken { get; set; }
+
+    [StringLengthValidator(Max = int.MaxValue, MultiLine =true)]
+    public string? Text{ get; set; }
 }
 
 public enum MeetingProtocolEmailTemplateType

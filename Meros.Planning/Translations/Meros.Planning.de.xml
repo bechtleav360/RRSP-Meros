@@ -43,7 +43,8 @@
     <Member Name="IllnessIsNotChecked" Description="Krankheit wird nicht kontrolliert" />
     <Member Name="InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription" Description="Im Normalfall ist es nicht erforderlich, hier etwas zu schreiben. Verwenden Sie es nur, wenn Sie eine zusätzliche Beschreibung geben wollen." />
     <Member Name="IsOverlappingWithOtherAbsenceTime" Description="Überschneidet sich mit anderen Abwesenheitszeiten" />
-    <Member Name="ThisEmailWillNotSavedInDatabaseAndYouCanFindItInOutlookInYourSentEmails" Description="Diese E-Mail wird nicht in der Datenbank gespeichert und Sie können sie in Outlook in Ihren gesendeten E-Mails finden." />
+    <Member Name="SelectedTaskIsNotBookableForAbsenceTime" Description="Ausgewählte Aufgabe ist nicht für Abwesenheitszeit buchbar" />
+    <Member Name="ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC" Description="Diese E-Mail wird nicht in der Datenbank gespeichert, aber Sie erhalten eine Kopie als CC." />
     <Member Name="Today" Description="Heute" />
     <Member Name="WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory" Description="Wenn die Abwesenheitsart &quot;Sonstiges&quot; ist, sind &quot;Aufgabe&quot; und &quot;Kommentar&quot; obligatorisch." />
   </Type>
@@ -208,6 +209,9 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="TaskAbsenceMixin">
+    <Member Name="IsBookableAsAbsenceTime" Description="Ist als Abwesenheitszeit buchbar" />
+  </Type>
   <Type Name="UserSkillCertificateEmbedded" Description="Benutzer-Skill-Zertifikat ">
     <Member Name="CertificateFile" Description="Zertifikatsdatei" />
     <Member Name="Date" Description="Datum" />
@@ -277,6 +281,11 @@
   </Type>
   <Type Name="WBSMessage">
     <Member Name="Code" Description="Code" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
+    <Member Name="Save" Description="Speichern" />
+    <Member Name="TableEditor" Description="Tabellen-Editor" />
+    <Member Name="VisualEditor" Description="Visueller Editor" />
     <Member Name="WorkBreakdownStructure" Description="Projektstrukturplan" />
   </Type>
   <Type Name="WBSModel" Description="WBS">

@@ -17,17 +17,15 @@ public class MicrosoftGraphCalendar
         if (UserADMixin.CurrentOID == null)
             throw new InvalidOperationException("Current user has no OID");
 
-        //var user = await graphClient.Me.Request().GetAsync();
-
         var result = await graphClient.Me.Calendar.CalendarView
             .GetAsync(a =>
             {
-                a.QueryParameters.StartDateTime = ((DateTimeOffset)date.ToDateTime()).ToString("u").TrimEnd('Z');
-                a.QueryParameters.EndDateTime = ((DateTimeOffset)date.AddDays(1).ToDateTime()).ToString("u").TrimEnd('Z');
+                a.QueryParameters.StartDateTime = date.ToDateTime(DateTimeKind.Utc).AddMicroseconds(1).ToString("o");
+                a.QueryParameters.EndDateTime = date.AddDays(1).ToDateTime(DateTimeKind.Utc).AddMicroseconds(-1).ToString("o");
                 a.QueryParameters.Top = 1000;
             });
 
-        return result!.Value!.Select(a => new OutlookEvent
+        var events = result!.Value!.Select(a => new OutlookEvent
         {
             Id = a.Id!,
             IsFullDay = a.IsAllDay ?? false,
@@ -39,7 +37,8 @@ public class MicrosoftGraphCalendar
             End = a.End.ToDateTime(),
             IsCancelled = a.IsCancelled,
             Attendees = a.Attendees!.Select(a => new EventAttendee { EmailAddress = a.EmailAddress!.Address!, Name = a.EmailAddress!.Name! }).ToList(),
-        }).ToList();
+        }).Where(e => e.Start.ToDateOnly() <= date && e.End.ToDateOnly() >= date).ToList();
+        return events;
     }
 
     public static async Task<List<OutlookEvent>> SyncOutlookVacations(string accessToken, CancellationToken token)

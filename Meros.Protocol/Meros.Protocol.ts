@@ -161,6 +161,7 @@ export interface ProtocolEmailRecipientsModel extends Entities.ModelEntity {
   participants: Entities.MList<Project.ProjectEmailRecipientEmbedded>;
   stakeholders: Entities.MList<Project.ProjectEmailRecipientEmbedded>;
   accessToken: string;
+  text: string | null;
 }
 
 export const ProtocolExcelImportModel = new Type<ProtocolExcelImportModel>("ProtocolExcelImportModel");
@@ -225,6 +226,8 @@ export module ProtocolMessage {
   export const OpenLink = new MessageKey("ProtocolMessage", "OpenLink");
   export const MeetingProtocolTemplateNotFound = new MessageKey("ProtocolMessage", "MeetingProtocolTemplateNotFound");
   export const ProtocolPointIsOnlyVisibleForCreatorAndResponsible = new MessageKey("ProtocolMessage", "ProtocolPointIsOnlyVisibleForCreatorAndResponsible");
+  export const EmailText = new MessageKey("ProtocolMessage", "EmailText");
+  export const EditEmailText = new MessageKey("ProtocolMessage", "EditEmailText");
 }
 
 export module ProtocolPointAlert {

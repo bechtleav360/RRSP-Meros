@@ -92,10 +92,12 @@
     <Member Name="RecentMilestones" Description="Aktuelle Meilensteine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />
+    <Member Name="TheProjectStatusReportFileIsNotGenerated" Description="Die Projektstatusberichtsdatei wird nicht generiert" />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
     <Member Name="TopRisksAndIssues" Description="Aktuelle Risiken und Issue’s" />
   </Type>
   <Type Name="ProjectStatusReportOperation">
+    <Member Name="AddProjectStatusReport" Description="Projektstatusbericht hinzufügen" />
     <Member Name="Clone" Description="Klon" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Generate" Description="Generieren" />
