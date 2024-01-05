@@ -143,8 +143,43 @@ export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   label: Entities.Lite<Tasks.LabelEntity> | null;
 }
 
+export const ProjectRASCIMatrixEntity = new Type<ProjectRASCIMatrixEntity>("ProjectRASCIMatrix");
+export interface ProjectRASCIMatrixEntity extends Entities.Entity {
+  Type: "ProjectRASCIMatrix";
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  roles: Entities.MList<Project.ProjectPositionEntity>;
+  tasks: Entities.MList<RasciTaskEntity>;
+}
+
+export module ProjectRASCIMatrixOperation {
+  export const Clone : Operations.ConstructSymbol_From<ProjectRASCIMatrixEntity, ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Clone");
+  export const Save : Operations.ExecuteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Delete");
+}
+
 export module PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
+}
+
+export module RasciMessage {
+  export const RASCITemplate = new MessageKey("RasciMessage", "RASCITemplate");
+  export const ConfigRoles = new MessageKey("RasciMessage", "ConfigRoles");
+  export const PleaseSelectRequiredRoles = new MessageKey("RasciMessage", "PleaseSelectRequiredRoles");
+}
+
+export const RasciTaskEntity = new Type<RasciTaskEntity>("RasciTask");
+export interface RasciTaskEntity extends Entities.Entity {
+  Type: "RasciTask";
+  parent: Entities.Lite<ProjectRASCIMatrixEntity> | null;
+  order: number;
+  task: string;
+  description: string | null;
+  roles: Entities.MList<TaskRoleEmbedded>;
+}
+
+export module RasciTaskOperation {
+  export const Save : Operations.ExecuteSymbol<RasciTaskEntity> = registerSymbol("Operation", "RasciTaskOperation.Save");
+  export const Delete : Operations.DeleteSymbol<RasciTaskEntity> = registerSymbol("Operation", "RasciTaskOperation.Delete");
 }
 
 export module ResourcePlanMessage {
@@ -266,6 +301,13 @@ export const TaskAbsenceMixin = new Type<TaskAbsenceMixin>("TaskAbsenceMixin");
 export interface TaskAbsenceMixin extends Entities.MixinEntity {
   Type: "TaskAbsenceMixin";
   isBookableAsAbsenceTime: boolean;
+}
+
+export const TaskRoleEmbedded = new Type<TaskRoleEmbedded>("TaskRoleEmbedded");
+export interface TaskRoleEmbedded extends Entities.EmbeddedEntity {
+  Type: "TaskRoleEmbedded";
+  role: Project.ProjectPositionEntity;
+  rASCI: string;
 }
 
 export const UserSkillCertificateEmbedded = new Type<UserSkillCertificateEmbedded>("UserSkillCertificateEmbedded");
