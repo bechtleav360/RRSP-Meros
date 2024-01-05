@@ -288,7 +288,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         </div>}
       </FormGroup>
       }
-      <EnumLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlaping" ? "text-danger" : "text-warning" }} readOnly />
+      <EnumLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlapping" ? "text-danger" : "text-warning" }} readOnly />
       {task && BillingRuleEntity.tryTypeInfo() && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
       {(ctx.value.billable || !ctx.value.isNew) && OrderPositionEntity.tryTypeInfo() &&
         <EntityDetail ctx={ctx.subCtx(wl => wl.billable, { formGroupStyle: 'Basic', formSize: 'xs' })}

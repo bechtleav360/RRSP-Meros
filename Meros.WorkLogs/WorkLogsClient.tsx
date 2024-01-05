@@ -857,7 +857,7 @@ export function start(options: { routes: RouteObject[] }) {
       var isFicticious = row.columns[columns.indexOf("Entity.IsFicticious")] as boolean | undefined;
 
       function warningClasses() {
-        return warning == undefined ? undefined : warning == "Overlaping" ? "text-danger fw-bold" :
+        return warning == undefined ? undefined : warning == "Overlapping" ? "text-danger fw-bold" :
           warning == "ExceedsConsecutiveTimeLimit" ? "text-warning fw-bold" :
             warning == "ExceedsCustomerLimitPerDay" ? "text-info fw-bold" :
               "fw-bold";

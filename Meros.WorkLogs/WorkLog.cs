@@ -159,7 +159,7 @@ public class OulookEventInfoEmbedded : EmbeddedEntity
 
 public enum DayLogWarning
 {
-    Overlaping,
+    Overlapping,
     ExceedsConsecutiveTimeLimit,
     ExceedsCustomerLimitPerDay,
 }

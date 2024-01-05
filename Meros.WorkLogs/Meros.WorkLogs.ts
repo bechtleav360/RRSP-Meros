@@ -102,7 +102,7 @@ export interface CustomerMixin extends Entities.MixinEntity {
 
 export const DayLogWarning = new EnumType<DayLogWarning>("DayLogWarning");
 export type DayLogWarning =
-  "Overlaping" |
+  "Overlapping" |
   "ExceedsConsecutiveTimeLimit" |
   "ExceedsCustomerLimitPerDay";
 

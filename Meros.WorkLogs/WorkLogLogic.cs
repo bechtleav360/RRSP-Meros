@@ -1088,7 +1088,7 @@ public static class ConsecutiveLogProxyExtensions
                 if (prev.Interval().Overlaps(item.Interval()))
                 {
                     if (!onlyIfFicticious || item.IsFicticious)
-                        item.NewWarning = DayLogWarning.Overlaping;
+                        item.NewWarning = DayLogWarning.Overlapping;
                 }
 
                 if (prev.EndTime.AddMinutes(15) <= item.StartTime || prev.AvoidConsecutiveTimeLimit || item.AvoidConsecutiveTimeLimit)
