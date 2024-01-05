@@ -100,6 +100,16 @@
     <Member Name="Project" Description="Projekt" />
     <Member Name="Time" Description="Zeit" />
   </Type>
+  <Type Name="ProjectRASCIMatrixEntity" Description="Projekt RASCI-Matrix" PluralDescription="Projekt RASCI-Matrizen" Gender="f">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Tasks" Description="Aufgaben" />
+  </Type>
+  <Type Name="ProjectRASCIMatrixOperation">
+    <Member Name="Clone" Description="Klonen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="PublicHolidays">
     <Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
     <Member Name="AllSaintsDay" Description="Allerheiligen" />
@@ -115,6 +125,22 @@
   </Type>
   <Type Name="PublicHolidayTask">
     <Member Name="SyncWorkLogs" Description="Arbeitsprotokolle synchronisieren" />
+  </Type>
+  <Type Name="RasciMessage">
+    <Member Name="ConfigRoles" Description="Rollen konfigurieren" />
+    <Member Name="PleaseSelectRequiredRoles" Description="Bitte wählen Sie die gewünschten Rollen aus" />
+    <Member Name="RASCITemplate" Description="RASCI-Vorlage" />
+  </Type>
+  <Type Name="RasciTaskEntity" Description="Rasci-Aufgabe">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Task" Description="Aufgabe" />
+  </Type>
+  <Type Name="RasciTaskOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ResourcePlanMessage">
     <Member Name="AddProjects" Description="Projekte hinzufügen" />
@@ -211,6 +237,10 @@
   </Type>
   <Type Name="TaskAbsenceMixin">
     <Member Name="IsBookableAsAbsenceTime" Description="Ist als Abwesenheitszeit buchbar" />
+  </Type>
+  <Type Name="TaskRoleEmbedded" Description="Rolle der Aufgabe">
+    <Member Name="RASCI" Description="RASCI" />
+    <Member Name="Role" Description="Rolle" />
   </Type>
   <Type Name="UserSkillCertificateEmbedded" Description="Benutzer-Skill-Zertifikat ">
     <Member Name="CertificateFile" Description="Zertifikatsdatei" />
