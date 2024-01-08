@@ -146,40 +146,97 @@ export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
 export const ProjectRASCIMatrixEntity = new Type<ProjectRASCIMatrixEntity>("ProjectRASCIMatrix");
 export interface ProjectRASCIMatrixEntity extends Entities.Entity {
   Type: "ProjectRASCIMatrix";
-  project: Entities.Lite<Project.ProjectEntity> | null;
-  roles: Entities.MList<Project.ProjectPositionEntity>;
-  tasks: Entities.MList<RasciTaskEntity>;
+  project: Entities.Lite<Project.ProjectEntity>;
+  roles: Entities.MList<ProjectRoleEntity>;
+  tasks: Entities.MList<ProjectRASCIMatrixTaskEntity>;
 }
 
 export module ProjectRASCIMatrixOperation {
-  export const Clone : Operations.ConstructSymbol_From<ProjectRASCIMatrixEntity, ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Clone");
+  export const CreateFromTemplate : Operations.ConstructSymbol_From<ProjectRASCIMatrixEntity, RASCIMatrixTemplateEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.CreateFromTemplate");
   export const Save : Operations.ExecuteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Delete");
+}
+
+export const ProjectRASCIMatrixTaskEntity = new Type<ProjectRASCIMatrixTaskEntity>("ProjectRASCIMatrixTask");
+export interface ProjectRASCIMatrixTaskEntity extends Entities.Entity {
+  Type: "ProjectRASCIMatrixTask";
+  parent: Entities.Lite<ProjectRASCIMatrixEntity> | null;
+  order: number;
+  task: string;
+  description: string | null;
+  roles: Entities.MList<RASCIMatrixTaskRoleEmbedded>;
+}
+
+export module ProjectRASCIMatrixTaskOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Delete");
+}
+
+export const ProjectRoleEntity = new Type<ProjectRoleEntity>("ProjectRole");
+export interface ProjectRoleEntity extends Entities.Entity {
+  Type: "ProjectRole";
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  name: string;
+  assignedTo: Entities.MList<Authorization.UserEntity>;
+}
+
+export module ProjectRoleOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectRoleEntity> = registerSymbol("Operation", "ProjectRoleOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectRoleEntity> = registerSymbol("Operation", "ProjectRoleOperation.Delete");
 }
 
 export module PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
 
+export const RasciFilterModel = new Type<RasciFilterModel>("RasciFilterModel");
+export interface RasciFilterModel extends Entities.ModelEntity {
+  Type: "RasciFilterModel";
+  task: string | null;
+  role: string | null;
+}
+
+export const RASCIMatrixTaskRoleEmbedded = new Type<RASCIMatrixTaskRoleEmbedded>("RASCIMatrixTaskRoleEmbedded");
+export interface RASCIMatrixTaskRoleEmbedded extends Entities.EmbeddedEntity {
+  Type: "RASCIMatrixTaskRoleEmbedded";
+  role: ProjectRoleEntity;
+  rASCI: string;
+}
+
+export const RASCIMatrixTemplateEntity = new Type<RASCIMatrixTemplateEntity>("RASCIMatrixTemplate");
+export interface RASCIMatrixTemplateEntity extends Entities.Entity {
+  Type: "RASCIMatrixTemplate";
+  name: string;
+  roles: Entities.MList<ProjectRoleEntity>;
+  tasks: Entities.MList<RASCIMatrixTemplateTaskEntity>;
+}
+
+export module RASCIMatrixTemplateOperation {
+  export const Clone : Operations.ConstructSymbol_From<RASCIMatrixTemplateEntity, RASCIMatrixTemplateEntity> = registerSymbol("Operation", "RASCIMatrixTemplateOperation.Clone");
+  export const Save : Operations.ExecuteSymbol<RASCIMatrixTemplateEntity> = registerSymbol("Operation", "RASCIMatrixTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<RASCIMatrixTemplateEntity> = registerSymbol("Operation", "RASCIMatrixTemplateOperation.Delete");
+}
+
+export const RASCIMatrixTemplateTaskEntity = new Type<RASCIMatrixTemplateTaskEntity>("RASCIMatrixTemplateTask");
+export interface RASCIMatrixTemplateTaskEntity extends Entities.Entity {
+  Type: "RASCIMatrixTemplateTask";
+  parent: Entities.Lite<RASCIMatrixTemplateEntity> | null;
+  order: number;
+  task: string;
+  description: string | null;
+  roles: Entities.MList<RASCIMatrixTaskRoleEmbedded>;
+}
+
+export module RASCIMatrixTemplateTaskOperation {
+  export const Save : Operations.ExecuteSymbol<RASCIMatrixTemplateTaskEntity> = registerSymbol("Operation", "RASCIMatrixTemplateTaskOperation.Save");
+  export const Delete : Operations.DeleteSymbol<RASCIMatrixTemplateTaskEntity> = registerSymbol("Operation", "RASCIMatrixTemplateTaskOperation.Delete");
+}
+
 export module RasciMessage {
   export const RASCITemplate = new MessageKey("RasciMessage", "RASCITemplate");
   export const ConfigRoles = new MessageKey("RasciMessage", "ConfigRoles");
   export const PleaseSelectRequiredRoles = new MessageKey("RasciMessage", "PleaseSelectRequiredRoles");
-}
-
-export const RasciTaskEntity = new Type<RasciTaskEntity>("RasciTask");
-export interface RasciTaskEntity extends Entities.Entity {
-  Type: "RasciTask";
-  parent: Entities.Lite<ProjectRASCIMatrixEntity> | null;
-  order: number;
-  task: string;
-  description: string | null;
-  roles: Entities.MList<TaskRoleEmbedded>;
-}
-
-export module RasciTaskOperation {
-  export const Save : Operations.ExecuteSymbol<RasciTaskEntity> = registerSymbol("Operation", "RasciTaskOperation.Save");
-  export const Delete : Operations.DeleteSymbol<RasciTaskEntity> = registerSymbol("Operation", "RasciTaskOperation.Delete");
+  export const Filters = new MessageKey("RasciMessage", "Filters");
 }
 
 export module ResourcePlanMessage {
@@ -301,13 +358,6 @@ export const TaskAbsenceMixin = new Type<TaskAbsenceMixin>("TaskAbsenceMixin");
 export interface TaskAbsenceMixin extends Entities.MixinEntity {
   Type: "TaskAbsenceMixin";
   isBookableAsAbsenceTime: boolean;
-}
-
-export const TaskRoleEmbedded = new Type<TaskRoleEmbedded>("TaskRoleEmbedded");
-export interface TaskRoleEmbedded extends Entities.EmbeddedEntity {
-  Type: "TaskRoleEmbedded";
-  role: Project.ProjectPositionEntity;
-  rASCI: string;
 }
 
 export const UserSkillCertificateEmbedded = new Type<UserSkillCertificateEmbedded>("UserSkillCertificateEmbedded");

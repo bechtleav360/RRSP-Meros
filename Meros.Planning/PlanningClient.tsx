@@ -13,7 +13,7 @@ import { CheckboxLine, FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, NewItemPosition, ProjectRASCIMatrixEntity, ProjectRASCIMatrixOperation, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, UserSkillEntity, WBSItemEntity } from './Meros.Planning'
+import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, NewItemPosition, ProjectRASCIMatrixEntity, ProjectRASCIMatrixOperation, ProjectRoleEntity, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, UserSkillEntity, WBSItemEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -39,7 +39,18 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Templates/UserSkill'), { modalSize: "xl" }));
   Navigator.addSettings(new EntitySettings(AbsenceTimeEntity, m => import('./Templates/AbsenceTime')));
   Navigator.addSettings(new EntitySettings(AbsenceTimeEmailModel, m => import('./Templates/AbsenceTimeEmail')));  
+  Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate')));
   Navigator.addSettings(new EntitySettings(ProjectRASCIMatrixEntity, m => import('./Templates/ProjectRasciMatrix')));
+  Navigator.addSettings(new EntitySettings(ProjectRoleEntity, m => import('./Templates/ProjectRole')));
+
+
+  Constructor.registerConstructor(ProjectRASCIMatrixEntity, async props => {
+    var template = await Finder.find<RASCIMatrixTemplateEntity>({queryName: RASCIMatrixTemplateEntity});
+    if (template == null)
+      return ProjectRASCIMatrixEntity.New({project: props?.project});
+
+    return await Operations.API.constructFromLite(template, ProjectRASCIMatrixOperation.CreateFromTemplate, props?.project);
+  });
 
 
   Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
@@ -73,21 +84,11 @@ export function start(options: { routes: RouteObject[] }) {
     defaultOrders: [{ token: WBSItemEntity.token(a => a.code), orderType: 'Ascending' }]
   });
 
-  Operations.addSettings(new EntityOperationSettings(ProjectRASCIMatrixOperation.Clone, {
+  Operations.addSettings(new EntityOperationSettings(RASCIMatrixTemplateOperation.Clone, {
     color: "info",
     icon: "clone",
     isVisible: e => false,
-    contextual: {
-      isVisible: e => true,
-      onClick: async eoc => {
-        var proj = await getProject();
-        
-        if(proj == null)
-          return undefined;
-   
-        eoc.defaultClick(proj);
-      },
-    }
+    contextual: { isVisible: e => true}
 
   }));
  
