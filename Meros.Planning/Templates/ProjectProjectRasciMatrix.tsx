@@ -1,8 +1,11 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
+import * as Constructor  from '@framework/Constructor'
+import * as Navigator from '@framework/Navigator'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProtocolAccess } from '../../Meros.Project/Meros.Project';
 import { ProjectRASCIMatrixEntity } from '../Meros.Planning';
+import { toLite } from '@framework/Signum.Entities';
 
 
 export default function ProjectProjectRasciMatrix(p: { ctx: TypeContext<ProjectEntity>}) {
@@ -10,10 +13,9 @@ export default function ProjectProjectRasciMatrix(p: { ctx: TypeContext<ProjectE
 
   return (<>
     <h3>{ProjectRASCIMatrixEntity.nicePluralName()}</h3>
-    <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} 
-      findOptions={{ queryName: ProjectRASCIMatrixEntity, filterOptions: [{ token: ProjectRASCIMatrixEntity.token(a => a.project), value: ctx.value }] }}
-      onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
-    />
+    <SearchValueLine create='ifNull' ctx={ctx} valueToken={ProjectEntity.token(a => a.entity).expression<ProjectRASCIMatrixEntity>("RASCIMatrix")} deps={[ctx.frame?.refreshCount]}
+      onCreate={() => Constructor.construct(ProjectRASCIMatrixEntity, {project: toLite(ctx.value)}).then(entity => entity && Navigator.view(entity))}
+        onExplored={() => ctx.frame?.frameComponent.forceUpdate()} />    
   </>
   );
 }

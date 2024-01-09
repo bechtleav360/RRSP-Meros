@@ -9,6 +9,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { EntityTableController } from '@framework/Lines/EntityTable';
 import { KeyNames } from '@framework/Components';
+import { AutoFocus } from '@framework/Components/AutoFocus';
 
 export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMatrixEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -24,9 +25,8 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
 
   return (
     <div>
-      <div className='row'>
-        <div className='col-3'><AutoLine ctx={ctx.subCtx(s => s.project, {formGroupStyle: 'Basic'})} formGroupHtmlAttributes={{className:"ms-1"}} readOnly/></div>
-        <div className='col-9'><fieldset>
+      <AutoLine ctx={ctx.subCtx(s => s.name)} />
+      <fieldset>
         <legend>{RasciMessage.Filters.niceToString()}</legend>
         <div className="row ">
           <div className="col-sm-6">
@@ -36,13 +36,11 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
             <AutoLine ctx={modelCtx.subCtx(s => s.role)} onChange={forceUpdate}/>
           </div>
         </div>
-      </fieldset>
-      </div>
-      </div>
-      
+      </fieldset>   
       
       <fieldset>
         <EntityTable ref={tableRef} avoidFieldSet create ctx={ctx.subCtx(p => p.tasks)} 
+        createOnBlurLastRow
         firstColumnHtmlAttributes={{ style: { width: "4%", padding: 0 } }}
         filterRows={(ctxs: TypeContext<RASCIMatrixTemplateTaskEntity>[]) => ctxs.filter(ctx => modelCtx.value.task != null ? ctx.value.task.toUpperCase().contains(modelCtx.value.task.toUpperCase()) : true)} 
         columns={EntityTable.typedColumns<RASCIMatrixTemplateTaskEntity>([
@@ -75,7 +73,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
           </div>
           <div>{RASCIMatrixTemplateEntity.nicePropertyName(t => t.tasks)}</div>
           </div>,
-          template: (ectx) => <TextBoxLine             
+          template: (ectx) => <AutoFocus delay={100}><TextBoxLine             
             ctx={ectx.subCtx(r => r.task)}             
             extraButtons={ebc => <a href='#' style={{marginLeft: 1, marginRight: 2}} className="sf-line-button input-group-text" title={RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.description)}
             onClick={e => {
@@ -95,7 +93,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
                   e.preventDefault();
                   tableRef.current!.createLastRow();
                 }
-              }}} />,
+              }}} /></AutoFocus>,
           headerHtmlAttributes: { style: { width: `${textWidth}%` } },
           cellHtmlAttributes: ectx => ({ style: { padding : 0 } }),
         },

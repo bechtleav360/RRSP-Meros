@@ -66,7 +66,11 @@ public class RASCIMatrixTaskRoleEmbedded : EmbeddedEntity
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectRASCIMatrixEntity : Entity
 {
+    [UniqueIndex]
     public Lite<ProjectEntity> Project { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<ProjectRoleEntity> Roles { get; set; } = [];
@@ -76,7 +80,7 @@ public class ProjectRASCIMatrixEntity : Entity
     public MList<ProjectRASCIMatrixTaskEntity> Tasks { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project}");
+    public override string ToString() => As.Expression(() => Name);
 }
 
 [AutoInit]

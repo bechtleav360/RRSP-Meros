@@ -7,8 +7,8 @@ public static class RasciMatrixLogic
 {
 
     [AutoExpressionField]
-    public static IQueryable<ProjectRASCIMatrixEntity> RASCIMatrix(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectRASCIMatrixEntity>().Where(a => a.Project.Is(e)));
+    public static ProjectRASCIMatrixEntity? RASCIMatrix(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<ProjectRASCIMatrixEntity>().Where(a => a.Project.Is(e)).SingleOrDefault());
 
     public static void Start(SchemaBuilder sb)
     {
@@ -54,6 +54,7 @@ public static class RasciMatrixLogic
                 {
                     Entity = e,
                     e.Id,
+                    e.Name,
                     e.Project
                 });
 
@@ -141,6 +142,7 @@ public static class RasciMatrixLogic
                     return new ProjectRASCIMatrixEntity
                     {
                         Project = project,
+                        Name = e.Name,
                         Roles = e.Roles.Select(r => rolesDic.GetOrThrow(r.Name)).ToMList(),
                         Tasks = e.Tasks.Select(t => new ProjectRASCIMatrixTaskEntity { Task = t.Task, Description = t.Description, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = rolesDic.GetOrThrow(r.Role.Name) }).ToMList() }).ToMList(),
                     };

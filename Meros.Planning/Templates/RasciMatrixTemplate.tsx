@@ -9,6 +9,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { EntityTableController } from '@framework/Lines/EntityTable';
 import { KeyNames } from '@framework/Components';
+import { AutoFocus } from '@framework/Components/AutoFocus';
 
 export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTemplateEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -24,7 +25,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.name)} formGroupHtmlAttributes={{className:"ms-1"}}/>
+      <AutoLine ctx={ctx.subCtx(s => s.name)} />
       <fieldset>
         <legend>{RasciMessage.Filters.niceToString()}</legend>
         <div className="row ">
@@ -38,6 +39,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
       </fieldset>
       <fieldset>
         <EntityTable ref={tableRef} avoidFieldSet create ctx={ctx.subCtx(p => p.tasks)} 
+        createOnBlurLastRow
         firstColumnHtmlAttributes={{ style: { width: "4%", padding: 0 } }}
         filterRows={(ctxs: TypeContext<RASCIMatrixTemplateTaskEntity>[]) => ctxs.filter(ctx => modelCtx.value.task != null ? ctx.value.task.toUpperCase().contains(modelCtx.value.task.toUpperCase()) : true)} 
         columns={EntityTable.typedColumns<RASCIMatrixTemplateTaskEntity>([
@@ -70,7 +72,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
           </div>
           <div>{RASCIMatrixTemplateEntity.nicePropertyName(t => t.tasks)}</div>
           </div>,
-          template: (ectx) => <TextBoxLine             
+          template: (ectx) => <AutoFocus delay={100}><TextBoxLine             
             ctx={ectx.subCtx(r => r.task)}             
             extraButtons={ebc => <a href='#' style={{marginLeft: 1, marginRight: 2}} className="sf-line-button input-group-text" title={RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.description)}
             onClick={e => {
@@ -90,7 +92,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                   e.preventDefault();
                   tableRef.current!.createLastRow();
                 }
-              }}} />,
+              }}} /></AutoFocus>,
           headerHtmlAttributes: { style: { width: `${textWidth}%` } },
           cellHtmlAttributes: ectx => ({ style: { padding : 0 } }),
         },

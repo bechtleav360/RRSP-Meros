@@ -147,6 +147,7 @@ export const ProjectRASCIMatrixEntity = new Type<ProjectRASCIMatrixEntity>("Proj
 export interface ProjectRASCIMatrixEntity extends Entities.Entity {
   Type: "ProjectRASCIMatrix";
   project: Entities.Lite<Project.ProjectEntity>;
+  name: string;
   roles: Entities.MList<ProjectRoleEntity>;
   tasks: Entities.MList<ProjectRASCIMatrixTaskEntity>;
 }
