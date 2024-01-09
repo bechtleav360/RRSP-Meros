@@ -181,6 +181,8 @@ public static class WorkLogReminderLogic
                 .Select(gr => KeyValuePair.Create(gr.Key, new { duration = gr.Sum(a => a.Duration), locked = gr.First().Locked() }))
                 .ToDictionaryEx();
 
+        var daysLockStatus = Database.Query<UserDayStateEntity>().Where(ud => ud.User.Is(wlrc.User) && firstMonday <= ud.Date && ud.Date <= maxDate).ToDictionary(ud => ud.Date);
+
         List<DateDuration> incompleteWorkingWeeks = new List<DateDuration>();
         for (DateOnly monday = firstMonday; monday <= maxDate; monday = monday.AddDays(7))
         {
@@ -192,7 +194,7 @@ public static class WorkLogReminderLogic
 
             var week = weekStart.WeekNumber();
             var days = weekStart.To(endWeek.AddDays(1))
-                        .Select(d => new DateDuration { Date = d, Duration = workLogs.TryGetC(d)?.duration ?? 0, Week = week, NotLocked = !(workLogs.TryGetC(d)?.locked ?? false)})
+                        .Select(d => new DateDuration { Date = d, Duration = workLogs.TryGetC(d)?.duration ?? 0, Week = week, NotLocked = !(daysLockStatus.TryGetC(d)?.Locked ?? false)})
                         .ToList();
 
             if (days.Where(a => a.Date.DayOfWeek.IsWeekend()).All(a => a.Duration == 0))
