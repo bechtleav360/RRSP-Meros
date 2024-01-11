@@ -316,9 +316,9 @@ public static class DocumentQMLogic
                 }
 
                 worksheetPart.Worksheet.Save();
-                workbookPart.Workbook.Save();
-                return stream.ToArray();
+                workbookPart.Workbook.Save();                
             }
+            return stream.ToArray();
         }
     }
 

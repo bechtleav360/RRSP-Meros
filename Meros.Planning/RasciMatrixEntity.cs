@@ -143,7 +143,8 @@ public enum RasciMessage
     RASCITemplate,
     ConfigRoles,
     PleaseSelectRequiredRoles,
-    Filters
+    Filters,
+    ApplyFilter
 }
 
 public class RasciFilterModel : ModelEntity

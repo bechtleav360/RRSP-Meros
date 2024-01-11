@@ -21,7 +21,8 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
   }, []);
   
   var ctx = p.ctx.subCtx({ labelColumns: 2 });
-  var textWidth = 100 - 4 - ctx.value.roles.length * 6;
+  var rasciWidth = 4;
+  var textWidth = 100 - 4 - ctx.value.roles.length * rasciWidth;
 
   return (
     <div>
@@ -29,16 +30,20 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
       <fieldset>
         <legend>{RasciMessage.Filters.niceToString()}</legend>
         <div className="row ">
-          <div className="col-sm-6">
-            <AutoLine ctx={modelCtx.subCtx(s => s.task)} onChange={forceUpdate}/>
+          <div className="col-sm-5">
+            <AutoLine ctx={modelCtx.subCtx(s => s.task)} />
           </div>
-          <div className="col-sm-6">
-            <AutoLine ctx={modelCtx.subCtx(s => s.role)} onChange={forceUpdate}/>
+          <div className="col-sm-5">
+            <AutoLine ctx={modelCtx.subCtx(s => s.role)} />
+          </div>
+          <div className="col-sm-2">
+            <button className='btn btn-sm btn-success' style={{float:'right'}} onClick={forceUpdate}>{RasciMessage.ApplyFilter.niceToString()}</button>
           </div>
         </div>
       </fieldset>
       <fieldset>
         <EntityTable ref={tableRef} avoidFieldSet create ctx={ctx.subCtx(p => p.tasks)} 
+        theadClasses='sticky-top'        
         createOnBlurLastRow
         firstColumnHtmlAttributes={{ style: { width: "4%", padding: 0 } }}
         filterRows={(ctxs: TypeContext<RASCIMatrixTemplateTaskEntity>[]) => ctxs.filter(ctx => modelCtx.value.task != null ? ctx.value.task.toUpperCase().contains(modelCtx.value.task.toUpperCase()) : true)} 
@@ -101,7 +106,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
           header: <div style={{writingMode: 'vertical-lr'}}>
             <div><small>{r.element.name}</small></div> 
           </div>,
-          headerHtmlAttributes: { style: { width: "6%" } },
+          headerHtmlAttributes: { style: { width: `${rasciWidth}%` } },
           cellHtmlAttributes: ectx => ({ style: { padding : 0 } }),
           template: (ectx) => {
             var itemContext = mlistItemContext(ectx.subCtx(r => r.roles)).singleOrNull(a=> is(a.value.role, r.element));
