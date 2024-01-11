@@ -168,7 +168,7 @@ export function start(options: { routes: RouteObject[] }) {
 
 export namespace API {
   export function exportDocumentQMToExcel(project: Lite<ProjectEntity>) {
-    ajaxPostRaw({ url: `/api/promt/exportDocumentQMToExcel` }, project)
+    ajaxPostRaw({ url: `/api/iso/exportDocumentQMToExcel` }, project)
       .then(response => saveFile(response));
   }
 }

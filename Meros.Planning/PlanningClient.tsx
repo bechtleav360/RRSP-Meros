@@ -199,6 +199,11 @@ export namespace API {
   export function addWBSItem(request: WBSItemRequest) : Promise<boolean> {
     return ajaxPost({ url: `/api/planning/addWBSItem`}, request);
   }
+
+  export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>) {
+    ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
+      .then(response => saveFile(response));
+  }
 }
 
 interface SavePlanRequest {

@@ -173,12 +173,18 @@ export module ProjectRASCIMatrixTaskOperation {
   export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Delete");
 }
 
+export const ProjectRoleAssignedToEmbedded = new Type<ProjectRoleAssignedToEmbedded>("ProjectRoleAssignedToEmbedded");
+export interface ProjectRoleAssignedToEmbedded extends Entities.EmbeddedEntity {
+  Type: "ProjectRoleAssignedToEmbedded";
+  user: Entities.Lite<Entities.Entity>;
+}
+
 export const ProjectRoleEntity = new Type<ProjectRoleEntity>("ProjectRole");
 export interface ProjectRoleEntity extends Entities.Entity {
   Type: "ProjectRole";
   project: Entities.Lite<Project.ProjectEntity> | null;
   name: string;
-  assignedTo: Entities.MList<Authorization.UserEntity>;
+  assignedTo: Entities.MList<ProjectRoleAssignedToEmbedded>;
 }
 
 export module ProjectRoleOperation {
@@ -238,6 +244,7 @@ export module RasciMessage {
   export const ConfigRoles = new MessageKey("RasciMessage", "ConfigRoles");
   export const PleaseSelectRequiredRoles = new MessageKey("RasciMessage", "PleaseSelectRequiredRoles");
   export const Filters = new MessageKey("RasciMessage", "Filters");
+  export const ApplyFilter = new MessageKey("RasciMessage", "ApplyFilter");
 }
 
 export module ResourcePlanMessage {

@@ -10,7 +10,7 @@ namespace Meros.ISO;
 
 public class IsoController : ControllerBase
 {
-    [HttpPost("api/promt/exportDocumentQMToExcel")]
+    [HttpPost("api/iso/exportDocumentQMToExcel")]
     public FileStreamResult ExportDocumentQMToExcel([FromBody, Required] Lite<ProjectEntity> project)
     {
         byte[] binaryFile = DocumentQMLogic.CreateExcel(project);

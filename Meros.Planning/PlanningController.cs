@@ -109,6 +109,17 @@ public class ProMTController : ControllerBase
     {
         return WBSItemLogic.AddWBSItem(request);
     }
+
+    [HttpPost("api/planning/exportRASCIToExcel")]
+    public FileStreamResult ExportRASCIToExcel([FromBody, Required] Lite<ProjectRASCIMatrixEntity> rasci)
+    {
+        var entity = rasci.Retrieve();
+        byte[] binaryFile = RasciMatrixLogic.CreateExcel(entity);
+
+        var fileName = $"{entity.Name}.xlsx";
+
+        return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
+    }
 }
 
 public class WBSItemInfo

@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-01-11": ["export RASCI matrix to excel"],
   "2024-01-05": ["add RASCI matrix"],
   "2023-12-14": ["send a copy of absence Email to user", "add is task bookable for absence time"],
   "2023-12-07": ["add project WBS visual editor"],

@@ -3,13 +3,14 @@ import { TypeContext, AutoLine, EntityTable, EntityTableColumn, ReadonlyBinding,
 import { ProjectRASCIMatrixEntity, ProjectRoleEntity, RASCIMatrixTemplateEntity, RASCIMatrixTemplateTaskEntity, RASCIMatrixTaskRoleEmbedded, RasciFilterModel, RasciMessage, } from '../Meros.Planning';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { mlistItemContext } from '@framework/TypeContext';
-import { JavascriptMessage, MList, getToString, is, newMListElement } from '@framework/Signum.Entities';
+import { JavascriptMessage, MList, getToString, is, newMListElement, toLite } from '@framework/Signum.Entities';
 import { MListElementBinding } from '@framework/Reflection';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { EntityTableController } from '@framework/Lines/EntityTable';
 import { KeyNames } from '@framework/Components';
 import { AutoFocus } from '@framework/Components/AutoFocus';
+import { API } from '../PlanningClient';
 
 export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMatrixEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -26,7 +27,19 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.name)} />
+      <div className="row ">
+        <div className="col-sm-10">
+          <AutoLine ctx={ctx.subCtx(s => s.name)} />
+        </div>
+        <div className="col-sm-2">
+          <button className="btn btn-sm btn-outline-success" style={{float:'right'}} onClick={e => {
+            e.preventDefault();
+            API.exportRASCIToExcel(toLite(ctx.value));
+          }}>
+            <FontAwesomeIcon icon="download" /> Download Excel
+          </button>
+        </div>
+      </div>
       <fieldset>
         <legend>{RasciMessage.Filters.niceToString()}</legend>
         <div className="row ">
@@ -37,7 +50,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
             <AutoLine ctx={modelCtx.subCtx(s => s.role)} />
           </div>
           <div className="col-sm-2">
-            <button className='btn btn-sm btn-success' style={{float:'right'}} onClick={forceUpdate}>{RasciMessage.ApplyFilter.niceToString()}</button>
+            <button className='btn btn-sm btn-success' style={{float:'right'}} onClick={forceUpdate}><FontAwesomeIcon icon="filter" /> {RasciMessage.ApplyFilter.niceToString()}</button>
           </div>
         </div>
       </fieldset>   
