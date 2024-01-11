@@ -125,16 +125,11 @@ public class ProjectRoleEntity : Entity
     public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectRoleAssignedToEmbedded> AssignedTo { get; set; } = [];
+    [ImplementedBy(typeof(UserEntity), typeof(ExternalProjectMemberEntity))]
+    public MList<Entity> AssignedTo { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
-}
-
-public class ProjectRoleAssignedToEmbedded : EmbeddedEntity
-{
-    [ImplementedBy(typeof(UserEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<Entity> User { get; set; }
 }
 
 [AutoInit]

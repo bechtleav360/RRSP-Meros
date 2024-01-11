@@ -173,18 +173,12 @@ export module ProjectRASCIMatrixTaskOperation {
   export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Delete");
 }
 
-export const ProjectRoleAssignedToEmbedded = new Type<ProjectRoleAssignedToEmbedded>("ProjectRoleAssignedToEmbedded");
-export interface ProjectRoleAssignedToEmbedded extends Entities.EmbeddedEntity {
-  Type: "ProjectRoleAssignedToEmbedded";
-  user: Entities.Lite<Entities.Entity>;
-}
-
 export const ProjectRoleEntity = new Type<ProjectRoleEntity>("ProjectRole");
 export interface ProjectRoleEntity extends Entities.Entity {
   Type: "ProjectRole";
   project: Entities.Lite<Project.ProjectEntity> | null;
   name: string;
-  assignedTo: Entities.MList<ProjectRoleAssignedToEmbedded>;
+  assignedTo: Entities.MList<Entities.Entity>;
 }
 
 export module ProjectRoleOperation {
