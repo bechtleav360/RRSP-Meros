@@ -3,23 +3,16 @@ import { TypeContext, AutoLine, TextAreaLine, PropertyRoute } from '@framework/L
 import { InvestmentEntity, InvestmentMessage, OrderPositionInvestmentMixin } from '../Meros.Investment';
 import { EntityLink, SearchValue, SearchValueLine } from '@framework/Search';
 import { useInDB } from '@framework/Finder';
-//import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 import { OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { useAPIWithReload } from '@framework/Hooks';
+import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 
 export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }) {
-  var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: p.ctx.value.state != 'Draft' && p.ctx.value.state != 'Rejected' ? true : undefined });
-
-  var ctxBasic = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  //var [typeHelp, reloadTypeHelp] = useAPIWithReload(() => HelpClient.API.type(ctx.value.Type), []);
+  var readOnly = p.ctx.value.state != 'Draft' && p.ctx.value.state != 'Rejected' && p.ctx.value.state != 'Generated' ? true : undefined;
+  var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: readOnly });
 
   var next = useInDB(ctx.value, InvestmentEntity.token(i => i.entity).expression<InvestmentEntity>("Next"));
-
-  // function getHelp(route: PropertyRoute) : string {    
-  //   var help = typeHelp?.properties.single(pr => pr.element.property.path == route.propertyPath()).element;
-  //   return help?.description ?? "Help is not defined";
-  // }
 
   return (
     <div>
@@ -30,9 +23,7 @@ export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }) {
       </div>}
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(b => b.project)} readOnly 
-            //formGroupHtmlAttributes={{title: getHelp(InvestmentEntity.tryPropertyRoute(i => i.project)!)}} 
-            />
+          <AutoLine ctx={ctx.subCtx(b => b.project)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.title)} />
           <AutoLine ctx={ctx.subCtx(b => b.projectName)} />
           <AutoLine ctx={ctx.subCtx(b => b.projectManager)} />
@@ -70,20 +61,36 @@ export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }) {
       </div>
       <fieldset>
         <legend>Business Case</legend>
-        <div className='row'>
-          <div className='col-sm-6'>
-            <AutoLine ctx={ctxBasic.subCtx(b => b.description)} />
-            <AutoLine ctx={ctxBasic.subCtx(b => b.initialSituation)} mandatory />
-            <AutoLine ctx={ctxBasic.subCtx(b => b.targetSituation)} mandatory />
-            <AutoLine ctx={ctxBasic.subCtx(b => b.addedValue)} mandatory />
-          </div>
-          <div className='col-sm-6'>
-            <AutoLine ctx={ctxBasic.subCtx(b => b.affectedComponentsAndOrProcesses)} mandatory />
-            <AutoLine ctx={ctxBasic.subCtx(b => b.solutionVariants)} mandatory />
-            <AutoLine ctx={ctxBasic.subCtx(b => b.solution)} mandatory />
-            <AutoLine ctx={ctxBasic.subCtx(b => b.risk)} mandatory />
-          </div>
-        </div>
+        <label>{InvestmentEntity.nicePropertyName(t => t.description)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.description)} mandatory />
+        <br/>
+
+        <label>{InvestmentEntity.nicePropertyName(t => t.initialSituation)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.initialSituation)} mandatory />
+        <br/>
+
+        <label>{InvestmentEntity.nicePropertyName(t => t.targetSituation)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.targetSituation)} mandatory />
+        <br/>
+
+        <label>{InvestmentEntity.nicePropertyName(t => t.addedValue)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.addedValue)} mandatory />
+        <br/>
+
+        <label>{InvestmentEntity.nicePropertyName(t => t.affectedComponentsAndOrProcesses)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.affectedComponentsAndOrProcesses)} mandatory />
+        <br/>
+
+        <label>{InvestmentEntity.nicePropertyName(t => t.solutionVariants)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.solutionVariants)} mandatory />
+        <br/>
+
+        <label>{InvestmentEntity.nicePropertyName(t => t.solution)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.solution)} mandatory />
+        <br/>
+
+        <label>{InvestmentEntity.nicePropertyName(t => t.risk)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.risk)} mandatory />
       </fieldset>
     </div>
   );

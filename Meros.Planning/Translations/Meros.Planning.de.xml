@@ -177,6 +177,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="RasciMessage">
+    <Member Name="ApplyFilter" Description="Filter anwenden" />
     <Member Name="ConfigRoles" Description="Rollen konfigurieren" />
     <Member Name="Filters" Description="Filter" />
     <Member Name="PleaseSelectRequiredRoles" Description="Bitte wählen Sie die gewünschten Rollen aus" />

@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.EMMA;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -128,6 +129,7 @@ public static class InvestmentLogic
 
             FileTypeLogic.Register(InvestmentFileType.ReportFile, investmentReportFileFolder);
 
+            WordModelLogic.RegisterWordModel<InvestmentWordModel>(null);
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.Projects).StaticPropertyValidation += (op, pi) =>
             {
@@ -296,13 +298,14 @@ public static class InvestmentLogic
 
             new Execute(InvestmentOperation.Save)
             {
-                FromStates = { InvestmentState.Draft, InvestmentState.Rejected },
+                FromStates = { InvestmentState.Draft, InvestmentState.Rejected, InvestmentState.Generated },
                 ToStates = { InvestmentState.Draft },
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, _) => 
                 {
                     e.State = InvestmentState.Draft;
+                    e.GeneratedFile = null;
                 },
             }.Register();
 
@@ -313,9 +316,11 @@ public static class InvestmentLogic
                 Execute = (e, _) =>
                 {
                     e.State = InvestmentState.Generated;
+                    var model = new InvestmentWordModel(e);
+
                     var template = WordTemplateLogic.TemplatesByEntityType.Value.GetOrThrow(e.GetType(), InvestmentMessage.InvestmentTemplateIsNotCreated.NiceToString()).First();
 
-                    var file = template.CreateReportFileContent(e);
+                    var file = model.CreateReportFileContent();
                     e.GeneratedFile = new FilePathEmbedded(InvestmentFileType.ReportFile, file.FileName, file.Bytes);
                     e.Save();
                 },
@@ -666,5 +671,17 @@ public class InvestmentRejectEmailModel : EmailModel<InvestmentEntity>
             eord.Kind = r.Kind;
             return eord;
         }).ToList();
+    }
+}
+
+public class InvestmentWordModel : WordModel<InvestmentEntity>
+{
+    public InvestmentWordModel(InvestmentEntity e) : base(e)
+    {
+    }
+
+    public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
+    {
+        return HtmlToWordConverter.HtmlToWord(html, p);
     }
 }
