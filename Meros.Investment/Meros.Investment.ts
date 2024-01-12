@@ -7,6 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
@@ -50,6 +51,20 @@ export interface InvestmentEntity extends Entities.Entity {
   project: Entities.Lite<Project.ProjectEntity> | null;
   rejectComment: string | null;
   approver: Entities.Lite<Authorization.UserEntity> | null;
+  initialSituation: string | null;
+  targetSituation: string | null;
+  addedValue: string | null;
+  affectedComponentsAndOrProcesses: string | null;
+  solutionVariants: string | null;
+  solution: string | null;
+  risk: string | null;
+  attachments: Entities.MList<Files.FilePathEmbedded>;
+  generatedFile: Files.FilePathEmbedded | null;
+}
+
+export module InvestmentFileType {
+  export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "InvestmentFileType.ReportFile");
+  export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "InvestmentFileType.Attachment");
 }
 
 export module InvestmentMessage {
@@ -77,12 +92,14 @@ export module InvestmentMessage {
   export const PricePerHourIsNotDefinedInConfiguration = new MessageKey("InvestmentMessage", "PricePerHourIsNotDefinedInConfiguration");
   export const TotalDays = new MessageKey("InvestmentMessage", "TotalDays");
   export const HRSupervisorIsNotConfigured = new MessageKey("InvestmentMessage", "HRSupervisorIsNotConfigured");
+  export const InvestmentTemplateIsNotCreated = new MessageKey("InvestmentMessage", "InvestmentTemplateIsNotCreated");
 }
 
 export module InvestmentOperation {
   export const Create : Operations.ConstructSymbol_Simple<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Create");
   export const Clone : Operations.ConstructSymbol_From<InvestmentEntity, InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Clone");
   export const Save : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Save");
+  export const Generate : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Generate");
   export const RequestToApprove : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.RequestToApprove");
   export const Approve : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Approve");
   export const Reject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Reject");
@@ -95,6 +112,7 @@ export module InvestmentOperation {
 export const InvestmentState = new EnumType<InvestmentState>("InvestmentState");
 export type InvestmentState =
   "Draft" |
+  "Generated" |
   "Requested" |
   "Approved" |
   "Rejected" |

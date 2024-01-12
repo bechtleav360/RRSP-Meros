@@ -2,6 +2,7 @@ using Meros.Project;
 using Meros.Project.Orders;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Files;
 using Signum.Word;
 
 namespace Meros.Investment;
@@ -14,7 +15,7 @@ public class InvestmentEntity : Entity
     public DateOnly RequestDate { get; set; }
     public DateOnly PlannedStartDate { get; set; }
     public DateOnly PlannedEndDate { get; set; }
-       
+
     [StringLengthValidator(Max = 200)]
     [UniqueIndex]
     public string Title { get; set; }
@@ -25,7 +26,7 @@ public class InvestmentEntity : Entity
     [NotNullValidator]
     public Lite<UserEntity>? ProjectManager { get; set; }
 
-    [StringLengthValidator(MultiLine =true)]
+    [StringLengthValidator(MultiLine = true)]
     public string Description { get; set; }
 
     public InvestmentState State { get; set; }
@@ -45,6 +46,35 @@ public class InvestmentEntity : Entity
 
     public Lite<UserEntity>? Approver { get; set; }
 
+    [StringLengthValidator(MultiLine = true)]
+    public string? InitialSituation { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? TargetSituation { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? AddedValue { get; set; }
+
+    [Description("Affected components and/or processes")]
+    [StringLengthValidator(MultiLine = true)]
+    public string? AffectedComponentsAndOrProcesses { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? SolutionVariants { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Solution { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Risk { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    [DefaultFileType(nameof(InvestmentFileType.Attachment), nameof(InvestmentFileType))]
+    public MList<FilePathEmbedded> Attachments { get; set; } = new MList<FilePathEmbedded>();
+
+    [DefaultFileType(nameof(InvestmentFileType.ReportFile), nameof(InvestmentFileType))]
+    public FilePathEmbedded? GeneratedFile { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Title);
 
@@ -62,6 +92,27 @@ public class InvestmentEntity : Entity
         if (pi.Name == nameof(PlannedEndDate) && PlannedStartDate.Year != PlannedEndDate.Year)
             return InvestmentMessage.PlannedStartDateAndPlannedEndDateShouldBeInSameYear.NiceToString(pi.NiceName());
 
+        if (pi.Name == nameof(InitialSituation) && InitialSituation.IsNullOrEmpty())
+            return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(TargetSituation) && TargetSituation.IsNullOrEmpty())
+            return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(AddedValue) && AddedValue.IsNullOrEmpty())
+            return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(AffectedComponentsAndOrProcesses) && AffectedComponentsAndOrProcesses.IsNullOrEmpty())
+            return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(SolutionVariants) && SolutionVariants.IsNullOrEmpty())
+            return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(Solution) && Solution.IsNullOrEmpty())
+            return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(Risk) && Risk.IsNullOrEmpty())
+            return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
+
         return base.PropertyValidation(pi);
     }
 }
@@ -72,6 +123,7 @@ public static class InvestmentOperation
     public static readonly ConstructSymbol<InvestmentEntity>.Simple Create;
     public static readonly ConstructSymbol<InvestmentEntity>.From<InvestmentEntity> Clone;
     public static readonly ExecuteSymbol<InvestmentEntity> Save;
+    public static readonly ExecuteSymbol<InvestmentEntity> Generate;
     public static readonly ExecuteSymbol<InvestmentEntity> RequestToApprove;
     public static readonly ExecuteSymbol<InvestmentEntity> Approve;
     public static readonly ExecuteSymbol<InvestmentEntity> Reject;
@@ -111,12 +163,14 @@ public enum InvestmentMessage
     InternalProjectCustomerIsNotDefinedInConfiguration,
     PricePerHourIsNotDefinedInConfiguration,
     TotalDays,
-    HRSupervisorIsNotConfigured
+    HRSupervisorIsNotConfigured,
+    InvestmentTemplateIsNotCreated
 }
 
 public enum InvestmentState
 {
     Draft,
+    Generated,
     Requested,
     Approved,
     Rejected,
@@ -198,4 +252,11 @@ public class InternalProjectModel : ModelEntity
 
     public Lite<WordTemplateEntity> DLNTemplate { get; set; }
     public Lite<UserEntity> SignatureEmailReceiver { get; set; }
+}
+
+[AutoInit]
+public static class InvestmentFileType
+{
+    public static readonly FileTypeSymbol ReportFile;
+    public static readonly FileTypeSymbol Attachment;
 }
