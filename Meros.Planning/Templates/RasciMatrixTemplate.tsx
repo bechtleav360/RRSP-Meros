@@ -115,13 +115,22 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                 var itemContext = mlistItemContext(ectx.subCtx(r => r.roles)).singleOrNull(a => is(a.value.role, r.element));
                 var mctx = itemContext ?? createElementContext(ectx.subCtx(e => e.roles), RASCIMatrixTaskRoleEmbedded.New({ role: r.element }));
                 return <TextBoxLine ctx={mctx.subCtx(a => a.rASCI)} mandatory={false} formGroupHtmlAttributes={{ style: { marginLeft: 3, marginRight: 3 } }}
-                  onChange={e => {
+                  onChange={e => {                   
                     if (!mctx.value.rASCI) {
                       if (itemContext) {
                         ectx.value.roles.remove((itemContext.binding as MListElementBinding<RASCIMatrixTaskRoleEmbedded>).getMListElement());
                         ectx.value.modified = true;
                       }
                     } else {
+                      var newVal = e.newValue as string;
+                      var oldVal = e.oldValue as string;
+                      var dif = newVal?.length > oldVal?.length ? (e.newValue as string).replace(e.oldValue, '').toUpperCase() : undefined;
+                      if(dif && e.oldValue?.contains(dif))
+                      {
+                        mctx.value.rASCI = e.oldValue;
+                        return;
+                      }
+
                       if (mctx.value.rASCI.match(/[^rRaAsScCiI\s]/gm)) {
                         mctx.value.rASCI = e.oldValue;
                         return;

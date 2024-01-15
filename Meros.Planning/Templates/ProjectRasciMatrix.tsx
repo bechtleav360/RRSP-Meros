@@ -138,6 +138,15 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
                         ectx.value.modified = true;
                       }
                     } else {
+                      var newVal = e.newValue as string;
+                      var oldVal = e.oldValue as string;
+                      var dif = newVal?.length > oldVal?.length ? (e.newValue as string).replace(e.oldValue, '').toUpperCase() : undefined;
+                      if(dif && e.oldValue?.contains(dif))
+                      {
+                        mctx.value.rASCI = e.oldValue;
+                        return;
+                      }
+
                       if (mctx.value.rASCI.match(/[^rRaAsScCiI\s]/gm)) {
                         mctx.value.rASCI = e.oldValue;
                         return;
