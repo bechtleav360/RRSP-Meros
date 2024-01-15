@@ -1,4 +1,5 @@
 using Meros.Project.Customers;
+using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;
 
@@ -32,6 +33,9 @@ public class StatementOfWorkEntity : Entity
 
     [DefaultFileType(nameof(StatementOfWorkFileType.ReportFile), nameof(StatementOfWorkFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<UserEntity>> Editors { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

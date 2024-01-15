@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, EntityTable, TypeContext, AutoLine } from '@framework/Lines'
+import { EntityLine, EntityTable, TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
 import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceEntity, StatementOfWorkServiceTemplateEntity } from '../Meros.StatementOfWork';
 import { TextBlockLine } from './TextBlock';
 import { toLite } from '@framework/Signum.Entities';
@@ -60,6 +60,8 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
           <FileLine ctx={ctx.subCtx(w => w.generatedFile)} hideIfNull />
         </div>
       </div>
+      <EntityStrip ctx={ctx.subCtx(r => r.editors, {formGroupStyle:'LabelColumns', labelColumns: 1})} />
+
 
       <Tabs defaultActiveKey="calculations" >
         <Tab eventKey="calculations" title={StatementOfWorkMessage.Calculations.niceToString()} >

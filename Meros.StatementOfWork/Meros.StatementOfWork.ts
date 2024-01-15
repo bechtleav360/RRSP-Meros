@@ -9,6 +9,7 @@ import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
 export const StatementOfWorkEntity = new Type<StatementOfWorkEntity>("StatementOfWork");
@@ -23,6 +24,7 @@ export interface StatementOfWorkEntity extends Entities.Entity {
   contractValue: number;
   perDayPrice: number;
   generatedFile: Files.FilePathEmbedded | null;
+  editors: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export module StatementOfWorkFileType {
