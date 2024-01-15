@@ -201,10 +201,12 @@ public static class WorkLogReminderLogic
                 days.RemoveAll(a => a.Date.DayOfWeek.IsWeekend());
 
             var numDays = days.Count(a => !a.Date.DayOfWeek.IsWeekend());
-
-            var avgWorkOnDays = days.Sum(a => a.Duration) / numDays;
-            if (avgWorkOnDays < awd * percentage || days.Any(d => d.NotLocked))
-                incompleteWorkingWeeks.AddRange(days);
+            if(numDays > 0)
+            {
+                var avgWorkOnDays = days.Sum(a => a.Duration) / numDays;
+                if (avgWorkOnDays < awd * percentage || days.Any(d => d.NotLocked))
+                    incompleteWorkingWeeks.AddRange(days);
+            }
         }
         wlrc.StartDate = incompleteWorkingWeeks.Any() ? incompleteWorkingWeeks.Min(dd => dd.Date) : maxDate/*.WeekStart(DayOfWeek.Monday)*/;
         var oldReminderLevel = wlrc.ReminderLevel;
