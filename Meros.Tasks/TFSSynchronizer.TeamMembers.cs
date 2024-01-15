@@ -50,6 +50,9 @@ public partial class TFSSynchronizer
                 ProjectAccess = ProjectAccessType.Write,
             }).SaveList().Count;
 
+            this.project.ProjectMembers().Where(pm => pm.Deleted && shouldUsers.Contains(pm.User)).UnsafeUpdate(pm => pm.Deleted, pm => false);
+            var recovered = this.project.ProjectMembers().Count(pm => pm.Deleted && shouldUsers.Contains(pm.User));
+
             var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User)).ToList();
 
             toDelete.ForEach(a =>
@@ -65,7 +68,7 @@ public partial class TFSSynchronizer
                 }
             });
 
-            return added + toDelete.Count;
+            return added + toDelete.Count + recovered;
         }
     }
 

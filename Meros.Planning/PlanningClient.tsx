@@ -39,8 +39,8 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Templates/UserSkill'), { modalSize: "xl" }));
   Navigator.addSettings(new EntitySettings(AbsenceTimeEntity, m => import('./Templates/AbsenceTime')));
   Navigator.addSettings(new EntitySettings(AbsenceTimeEmailModel, m => import('./Templates/AbsenceTimeEmail')));  
-  Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate')));
-  Navigator.addSettings(new EntitySettings(ProjectRASCIMatrixEntity, m => import('./Templates/ProjectRasciMatrix')));
+  Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate'), {modalSize: 'xl'}));
+  Navigator.addSettings(new EntitySettings(ProjectRASCIMatrixEntity, m => import('./Templates/ProjectRasciMatrix'), {modalSize: 'xl'}));
   Navigator.addSettings(new EntitySettings(ProjectRoleEntity, m => import('./Templates/ProjectRole')));
 
 
@@ -198,6 +198,11 @@ export namespace API {
 
   export function addWBSItem(request: WBSItemRequest) : Promise<boolean> {
     return ajaxPost({ url: `/api/planning/addWBSItem`}, request);
+  }
+
+  export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>) {
+    ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
+      .then(response => saveFile(response));
   }
 }
 

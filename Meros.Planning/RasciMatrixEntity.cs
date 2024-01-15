@@ -125,7 +125,8 @@ public class ProjectRoleEntity : Entity
     public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<UserEntity> AssignedTo { get; set; } = [];
+    [ImplementedBy(typeof(UserEntity), typeof(ExternalProjectMemberEntity))]
+    public MList<Entity> AssignedTo { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -143,7 +144,8 @@ public enum RasciMessage
     RASCITemplate,
     ConfigRoles,
     PleaseSelectRequiredRoles,
-    Filters
+    Filters,
+    ApplyFilter
 }
 
 public class RasciFilterModel : ModelEntity

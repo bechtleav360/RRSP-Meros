@@ -178,7 +178,7 @@ export interface ProjectRoleEntity extends Entities.Entity {
   Type: "ProjectRole";
   project: Entities.Lite<Project.ProjectEntity> | null;
   name: string;
-  assignedTo: Entities.MList<Authorization.UserEntity>;
+  assignedTo: Entities.MList<Entities.Entity>;
 }
 
 export module ProjectRoleOperation {
@@ -238,6 +238,7 @@ export module RasciMessage {
   export const ConfigRoles = new MessageKey("RasciMessage", "ConfigRoles");
   export const PleaseSelectRequiredRoles = new MessageKey("RasciMessage", "PleaseSelectRequiredRoles");
   export const Filters = new MessageKey("RasciMessage", "Filters");
+  export const ApplyFilter = new MessageKey("RasciMessage", "ApplyFilter");
 }
 
 export module ResourcePlanMessage {

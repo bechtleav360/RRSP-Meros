@@ -411,8 +411,8 @@ public static class PlanningLogic
                 worksheetPart.Worksheet.Append(rows.ToSheetDataWithIndexes());
                 worksheetPart.Worksheet.Save();
                 workbookPart.Workbook.Save();
-                return stream.ToArray();
             }
+            return stream.ToArray();
         }
     }
 
@@ -529,8 +529,8 @@ public static class PlanningLogic
                 worksheetPart.Worksheet.Append(rows.ToSheetDataWithIndexes());
                 worksheetPart.Worksheet.Save();
                 workbookPart.Workbook.Save();
-                return stream.ToArray();
             }
+            return stream.ToArray();
         }
     }
 }

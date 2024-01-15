@@ -17,8 +17,13 @@
     <Member Name="TargetRejectedBy0" Description="[Target] wurde von {0} abgelehnt." />
   </Type>
   <Type Name="InvestmentEntity" Description="Investition">
+    <Member Name="AddedValue" Description="Mehrwert (Vorteile)" />
+    <Member Name="AffectedComponentsAndOrProcesses" Description="Betroffene Komponenten und/oder Prozesse" />
     <Member Name="Approver" Description="Genehmiger" />
+    <Member Name="Attachments" Description="Anhänge" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="GeneratedFile" Description="Generierte Datei" />
+    <Member Name="InitialSituation" Description="Ausgangslage" />
     <Member Name="Members" Description="Mitglieder" />
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
@@ -29,9 +34,17 @@
     <Member Name="RejectComment" Description="Kommentar ablehnen" />
     <Member Name="RequestDate" Description="Datum der Anfrage" />
     <Member Name="Requester" Description="Antragsteller" />
+    <Member Name="Risk" Description="Risiko" />
+    <Member Name="Solution" Description="Lösung" />
+    <Member Name="SolutionVariants" Description="Lösungsvarianten" />
     <Member Name="State" Description="Zustand" />
+    <Member Name="TargetSituation" Description="Soll-Situation" />
     <Member Name="Title" Description="Titel" />
     <Member Name="TotalHours" Description="Stunden insgesamt" />
+  </Type>
+  <Type Name="InvestmentFileType">
+    <Member Name="Attachment" Description="Anhang" />
+    <Member Name="ReportFile" Description="Berichtsdatei" />
   </Type>
   <Type Name="InvestmentMessage">
     <Member Name="AlreadyAssigned" Description="Bereits zugewiesen" />
@@ -46,6 +59,7 @@
     <Member Name="InvestmentIsNotApproved" Description="Investition ist nicht genehmigt" />
     <Member Name="InvestmentPlannedDurationDoesntMatchWithBookableFrom" Description="Die geplante Investitionsdauer stimmt nicht mit der buchbaren über." />
     <Member Name="InvestmentPlannedDurationDoesntMatchWithBookableTo" Description="Die geplante Dauer der Investition stimmt nicht mit der Buchbarkeit überein." />
+    <Member Name="InvestmentTemplateIsNotCreated" Description="Investitionsvorlage wird nicht erstellt" />
     <Member Name="MoreThanOneProjectIsSelected" Description="Es ist mehr als ein Projekt ausgewählt" />
     <Member Name="Next" Description="Nächster" />
     <Member Name="PlannedStartDateAndPlannedEndDateShouldBeInSameYear" Description="Geplantes Startdatum und geplantes Enddatum sollten im selben Jahr liegen" />
@@ -67,6 +81,7 @@
     <Member Name="Create" Description="Erstellen" />
     <Member Name="CreateNewProject" Description="Neues Projekt erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Generate" Description="Generieren" />
     <Member Name="Reject" Description="Ablehnen" />
     <Member Name="RequestToApprove" Description="Antrag auf Genehmigung" />
     <Member Name="Save" Description="Speichern" />
@@ -75,6 +90,7 @@
     <Member Name="Approved" Description="Genehmigt" />
     <Member Name="Archived" Description="Archiviert" />
     <Member Name="Draft" Description="Entwurf " />
+    <Member Name="Generated" Description="Generiert" />
     <Member Name="Rejected" Description="Abgelehnt" />
     <Member Name="Requested" Description="Angefordert" />
   </Type>

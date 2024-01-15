@@ -101,12 +101,33 @@
     <Member Name="Time" Description="Zeit" />
   </Type>
   <Type Name="ProjectRASCIMatrixEntity" Description="Projekt RASCI-Matrix" PluralDescription="Projekt RASCI-Matrizen" Gender="f">
+    <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Roles" Description="Rollen" />
     <Member Name="Tasks" Description="Aufgaben" />
   </Type>
   <Type Name="ProjectRASCIMatrixOperation">
-    <Member Name="Clone" Description="Klonen" />
+    <Member Name="CreateFromTemplate" Description="Aus Vorlage erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectRASCIMatrixTaskEntity" Description="Projekt-RASCI-Matrix-Aufgabe" PluralDescription="Aufgaben der RASCI-Matrix">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Task" Description="Aufgabe" />
+  </Type>
+  <Type Name="ProjectRASCIMatrixTaskOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectRoleEntity" Description="Projektrolle" PluralDescription="Projekt-Rollen">
+    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="ProjectRoleOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -126,21 +147,41 @@
   <Type Name="PublicHolidayTask">
     <Member Name="SyncWorkLogs" Description="Arbeitsprotokolle synchronisieren" />
   </Type>
-  <Type Name="RasciMessage">
-    <Member Name="ConfigRoles" Description="Rollen konfigurieren" />
-    <Member Name="PleaseSelectRequiredRoles" Description="Bitte wählen Sie die gewünschten Rollen aus" />
-    <Member Name="RASCITemplate" Description="RASCI-Vorlage" />
+  <Type Name="RasciFilterModel" Description="Rasci-Filter">
+    <Member Name="Role" Description="Rolle" />
+    <Member Name="Task" Description="Aufgabe" />
   </Type>
-  <Type Name="RasciTaskEntity" Description="Rasci-Aufgabe">
+  <Type Name="RASCIMatrixTaskRoleEmbedded" Description="RASCI-Matrix-Aufgabenrolle">
+    <Member Name="RASCI" Description="RASCI" />
+    <Member Name="Role" Description="Rolle" />
+  </Type>
+  <Type Name="RASCIMatrixTemplateEntity" Description="RASCI-Matrixvorlage" PluralDescription="RASCI-Matrix-Vorlagen">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Tasks" Description="Aufgaben" />
+  </Type>
+  <Type Name="RASCIMatrixTemplateOperation">
+    <Member Name="Clone" Description="Klonen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RASCIMatrixTemplateTaskEntity" Description="RASCI-Matrix-Vorlagenaufgabe" PluralDescription="Aufgaben der RASCI-Matrixvorlage">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Order" Description="Bestellung" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Roles" Description="Rollen" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
-  <Type Name="RasciTaskOperation">
+  <Type Name="RASCIMatrixTemplateTaskOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RasciMessage">
+    <Member Name="ApplyFilter" Description="Filter anwenden" />
+    <Member Name="ConfigRoles" Description="Rollen konfigurieren" />
+    <Member Name="Filters" Description="Filter" />
+    <Member Name="PleaseSelectRequiredRoles" Description="Bitte wählen Sie die gewünschten Rollen aus" />
+    <Member Name="RASCITemplate" Description="RASCI-Vorlage" />
   </Type>
   <Type Name="ResourcePlanMessage">
     <Member Name="AddProjects" Description="Projekte hinzufügen" />
@@ -237,10 +278,6 @@
   </Type>
   <Type Name="TaskAbsenceMixin">
     <Member Name="IsBookableAsAbsenceTime" Description="Ist als Abwesenheitszeit buchbar" />
-  </Type>
-  <Type Name="TaskRoleEmbedded" Description="Rolle der Aufgabe">
-    <Member Name="RASCI" Description="RASCI" />
-    <Member Name="Role" Description="Rolle" />
   </Type>
   <Type Name="UserSkillCertificateEmbedded" Description="Benutzer-Skill-Zertifikat ">
     <Member Name="CertificateFile" Description="Zertifikatsdatei" />

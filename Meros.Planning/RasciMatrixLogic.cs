@@ -1,5 +1,11 @@
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml;
 using Meros.Project;
 using Meros.Project.Customers;
+using Signum.Excel;
+using System.IO;
+using Microsoft.VisualStudio.Services.Common;
 
 namespace Meros.Planning;
 
@@ -166,4 +172,196 @@ public static class RasciMatrixLogic
             }.Register();
         }
     }
+
+    public static byte[] CreateExcel(ProjectRASCIMatrixEntity rasciMatrix)
+    {
+        ExcelPermission.PlainExcel.AssertAuthorized();
+
+        using (MemoryStream stream = new MemoryStream())
+        {
+            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook))
+            {
+                WorkbookPart workbookPart = document.AddWorkbookPart();
+                workbookPart.Workbook = new Workbook();
+
+                WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+                worksheetPart.Worksheet = new Worksheet();
+
+                // Adding style
+                WorkbookStylesPart stylePart = workbookPart.AddNewPart<WorkbookStylesPart>();
+                stylePart.Stylesheet = GenerateStylesheet();
+                stylePart.Stylesheet.Save();
+
+                // Setting up columns
+                Columns columns = new Columns(
+                    new DocumentFormat.OpenXml.Spreadsheet.Column
+                    {
+                        Min = 1,
+                        Max = 1,
+                        Width = 50,
+                        CustomWidth = true
+                    },
+                    new DocumentFormat.OpenXml.Spreadsheet.Column
+                    {
+                        Min = 2,
+                        Max = (UInt32)rasciMatrix.Roles.Count() + 1,
+                        Width = 10,                            
+                        CustomWidth = true
+                    }
+                );                
+
+                worksheetPart.Worksheet.AppendChild(columns);
+
+                Sheets sheets = workbookPart.Workbook.AppendChild(new Sheets());
+
+                Sheet sheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = 1, Name = "RASCI Matrix" };
+
+                sheets.Append(sheet);
+
+                workbookPart.Workbook.Save();
+
+                SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+                // project
+                Row row = new Row();
+
+                row.Append(
+                    ConstructCell("Projekt", CellValues.String, 2),
+                    ConstructCell($"{rasciMatrix.Project}", CellValues.String, 1)
+                );
+
+                sheetData.AppendChild(row);
+                sheetData.AppendChild(new Row());
+
+                // header
+                row = new Row();
+                var cells = new List<Cell>
+                {
+                    ConstructCell("Rolle / Aufgabe", CellValues.String, 2)
+                };
+                rasciMatrix.Roles.ForEach(role => cells.Add(ConstructCell(role.Name, CellValues.String, 3)));
+                row.Append(cells);
+
+                sheetData.AppendChild(row);
+
+                // data rows
+                foreach (var task in rasciMatrix.Tasks!)
+                {
+                    row = new Row();
+                    var rowCells = new List<Cell>
+                    {
+                        ConstructCell(task.Task, CellValues.String, task.Roles.Count == 0 ? 4 : 1U)
+                    };
+                    
+                    rasciMatrix.Roles.ForEach(role => 
+                    {
+                        var rasci = task.Roles.FirstOrDefault(tr => tr.Role.Is(role))?.RASCI ?? "";
+                        rowCells.Add(ConstructCell(rasci, CellValues.String, 1));
+                    });
+
+                    row.Append(rowCells);
+
+                    sheetData.AppendChild(row);
+                }
+
+                worksheetPart.Worksheet.Save();
+                workbookPart.Workbook.Save();
+            }
+            return stream.ToArray();
+        }
+    }
+
+    private static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
+    {
+        return new Cell()
+        {
+            CellValue = new CellValue(value),
+            DataType = new EnumValue<CellValues>(dataType),
+            StyleIndex = styleIndex
+        };
+    }
+
+    private static Stylesheet GenerateStylesheet()
+    {
+        Fonts fonts = new Fonts(
+            new Font( // Index 0 - default
+                new FontSize() { Val = 10 }
+            ),
+            new Font( // Index 1 - header
+                new FontSize() { Val = 10 },
+                new Bold(),
+                new Color() { Rgb = "FFFFFF" }
+            ),
+            new Font( // Index 2 - body bold
+                new FontSize() { Val = 10 },
+                new Bold()
+            ));
+
+        Fills fills = new Fills(
+                new Fill(new PatternFill() { PatternType = PatternValues.None }), // Index 0 - default
+                new Fill(new PatternFill() { PatternType = PatternValues.Gray125 }), // Index 1 - default
+                new Fill(new PatternFill(new ForegroundColor { Rgb = new HexBinaryValue() { Value = "66666666" } })
+                { PatternType = PatternValues.Solid }) // Index 2 - header
+            );
+
+        Borders borders = new Borders(
+                new Border(), // index 0 default
+                new Border( // index 1 black border
+                    new LeftBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
+                    new RightBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
+                    new TopBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
+                    new BottomBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
+                    new DiagonalBorder())
+            );
+
+        CellFormats cellFormats = new CellFormats(
+                new CellFormat(), // default
+                new CellFormat
+                {
+                    FontId = 0,
+                    FillId = 0,
+                    BorderId = 0,
+                    ApplyBorder = true,
+                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
+                }, // 1 body
+                new CellFormat
+                {
+                    FontId = 1,
+                    FillId = 2,
+                    BorderId = 1,
+                    ApplyFill = true,
+                    Alignment = new Alignment() { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center }
+                }, // 2 header
+                new CellFormat
+                {
+                    FontId = 1,
+                    FillId = 2,
+                    BorderId = 1,
+                    ApplyFill = true,
+                    Alignment = new Alignment() { TextRotation = (UInt32Value)180,  Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center }
+                }, // 3 vertical header
+                new CellFormat
+                {
+                    FontId = 2,
+                    FillId = 0,
+                    BorderId = 0,
+                    ApplyBorder = true,
+                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
+                }, // 4 bold body
+                new CellFormat
+                {
+                    FontId = 0,
+                    FillId = 0,
+                    BorderId = 1,
+                    ApplyBorder = true,
+                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top, WrapText = true }
+                } // 5 wrap text
+
+            );
+
+        Stylesheet styleSheet = new Stylesheet(fonts, fills, borders, cellFormats);
+
+        return styleSheet;
+    }
+
 }

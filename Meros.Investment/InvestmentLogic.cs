@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.EMMA;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -17,6 +18,7 @@ using Signum.Authorization.ActiveDirectory.Azure;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
+using Signum.Word;
 using System.Globalization;
 
 namespace Meros.Investment;
@@ -76,7 +78,9 @@ public static class InvestmentLogic
         Func<Lite<UserEntity>?> getInvestmentApproverConfig, 
         Func<Lite<UserEntity>?> getHRSupervisorConfig,
         Func<Lite<CustomerEntity>?> getInternalProjectCustomerConfig,
-        Func<decimal?> getPricePerHourConfig)
+        Func<decimal?> getPricePerHourConfig,
+        IFileTypeAlgorithm investmentAttachmentFolder,
+        IFileTypeAlgorithm investmentReportFileFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -120,6 +124,12 @@ public static class InvestmentLogic
             AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentSent, InvestmentAlertMessage.TargetHasBeenSentForApproval);
             AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentApproved, InvestmentAlertMessage.TargetApprovedBy0);
             AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentRejected, InvestmentAlertMessage.TargetRejectedBy0);
+
+            FileTypeLogic.Register(InvestmentFileType.Attachment, investmentAttachmentFolder);
+
+            FileTypeLogic.Register(InvestmentFileType.ReportFile, investmentReportFileFolder);
+
+            WordModelLogic.RegisterWordModel<InvestmentWordModel>(null);
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.Projects).StaticPropertyValidation += (op, pi) =>
             {
@@ -288,19 +298,37 @@ public static class InvestmentLogic
 
             new Execute(InvestmentOperation.Save)
             {
-                FromStates = { InvestmentState.Draft, InvestmentState.Rejected },
+                FromStates = { InvestmentState.Draft, InvestmentState.Rejected, InvestmentState.Generated },
                 ToStates = { InvestmentState.Draft },
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, _) => 
                 {
                     e.State = InvestmentState.Draft;
+                    e.GeneratedFile = null;
+                },
+            }.Register();
+
+            new Execute(InvestmentOperation.Generate)
+            {
+                FromStates = { InvestmentState.Draft, InvestmentState.Rejected },
+                ToStates = { InvestmentState.Generated },
+                Execute = (e, _) =>
+                {
+                    e.State = InvestmentState.Generated;
+                    var model = new InvestmentWordModel(e);
+
+                    var template = WordTemplateLogic.TemplatesByEntityType.Value.GetOrThrow(e.GetType(), InvestmentMessage.InvestmentTemplateIsNotCreated.NiceToString()).First();
+
+                    var file = model.CreateReportFileContent();
+                    e.GeneratedFile = new FilePathEmbedded(InvestmentFileType.ReportFile, file.FileName, file.Bytes);
+                    e.Save();
                 },
             }.Register();
 
             new Execute(InvestmentOperation.RequestToApprove)
             {
-                FromStates = { InvestmentState.Draft},
+                FromStates = { InvestmentState.Generated},
                 ToStates = { InvestmentState.Requested},
                 Execute = (e, _) => 
                 {
@@ -329,6 +357,16 @@ public static class InvestmentLogic
 
                         emails.ForEach(email =>
                         {
+                            email.Attachments.AddRange(new EmailAttachmentEmbedded
+                            {
+                                File = new FilePathEmbedded(InvestmentFileType.ReportFile, e.GeneratedFile!)
+                            });
+
+                            e.Attachments.ForEach(mpa => email.Attachments.AddRange(new EmailAttachmentEmbedded
+                            {
+                                File = new FilePathEmbedded(mpa.FileType, mpa)
+                            }));
+
                             email.SendMail();
                         });
                     }
@@ -557,7 +595,7 @@ public static class InvestmentLogic
 
             new Delete(InvestmentOperation.Delete)
             {
-                FromStates = { InvestmentState.Draft, InvestmentState.Rejected, InvestmentState.Requested, InvestmentState.Approved, InvestmentState.Archived},
+                FromStates = { InvestmentState.Draft, InvestmentState.Generated, InvestmentState.Rejected, InvestmentState.Requested, InvestmentState.Approved, InvestmentState.Archived},
                 Delete = (e, _) => { e.Delete(); },
             }.Register();
         }
@@ -633,5 +671,17 @@ public class InvestmentRejectEmailModel : EmailModel<InvestmentEntity>
             eord.Kind = r.Kind;
             return eord;
         }).ToList();
+    }
+}
+
+public class InvestmentWordModel : WordModel<InvestmentEntity>
+{
+    public InvestmentWordModel(InvestmentEntity e) : base(e)
+    {
+    }
+
+    public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
+    {
+        return HtmlToWordConverter.HtmlToWord(html, p);
     }
 }

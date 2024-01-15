@@ -48,6 +48,12 @@ export function start(options: { routes: RouteObject[] }) {
     iconColor: "#FF8F00"
   }));
 
+  Operations.addSettings(new EntityOperationSettings(InvestmentOperation.Generate, {
+    hideOnCanExecute: true,
+    icon: "file-pdf",
+    color: "warning",
+  }));
+
   Operations.addSettings(new EntityOperationSettings(InvestmentOperation.RequestToApprove, {
     hideOnCanExecute: true,
     icon: "send",

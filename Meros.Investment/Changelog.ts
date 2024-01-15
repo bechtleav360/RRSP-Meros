@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-01-12": ["add Business case fields and pdf report"],
   "2023-12-14": ["avoid validation when closing order position", "add Invest code and title to email subject"],
   "2023-12-05": ["send email on request, approvement and rejection"],
   "2023-11-28": ["add project name", "set description as new project description", "activate new order"],
