@@ -9,8 +9,9 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
-import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPositionEntity, ProjectState } from './Meros.Project';
+import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPhase, ProjectPositionEntity, ProjectState, ProtocolAccess } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { EntitySettings } from '@framework/Navigator';
@@ -19,6 +20,12 @@ import * as CustomersClient from './Customers/CustomersClient';
 import * as OrdersClient from './Orders/OrdersClient';
 import ProjectMember from './Templates/ProjectMember';
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
+import { TypeContext } from '@framework/Lines';
+import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
+import { SearchControl } from '@framework/Search';
+import { classes } from '@framework/Globals';
+import { useAPI } from '@framework/Hooks';
+import * as AppContext from "@framework/AppContext"
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -154,6 +161,16 @@ export function start() {
     ]
   });
 
+  addProjectItem('Planning', {
+    order: 1, title: 'Basic', icon: "circle-info",
+    component: ctx => <div>
+      <label>{ProjectEntity.nicePropertyName(t => t.description)}</label>
+      <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.description)} />
+    </div>
+  });
+
+  addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
+
   OrdersClient.start();
   CustomersClient.start();
 }
@@ -204,6 +221,15 @@ export function SyncTypeIcon(p: { syncType: string }) {
   }
 }
 
+export function SyncTypeIconName(p: { syncType: string }): IconProp {
+  switch (p.syncType) {
+    case 'Confluence': return ["fab", 'confluence'];
+    case 'JIRA': return ["fab", 'jira'];
+    case 'TFS': return 'cloud';
+    default: return 'question';
+  }
+}
+
 export module API {
   export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
     return ajaxPost({ url: `/api/notificationConfig` }, target);
@@ -240,4 +266,117 @@ export interface OutlookEvent {
 interface ProjectSecret {
   project: Lite<ProjectEntity>;
   secretKey: string;
+}
+
+export interface ProjectItem {
+  order: number;
+  title: string;
+  icon?: IconProp;
+  component: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
+}
+
+const ProjectItems: { [P in ProjectPhase]?: ProjectItem[] } = {};
+
+export function addProjectItem(phase: ProjectPhase, item: ProjectItem) {
+  if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
+    return;
+  var a = ProjectItems[phase];
+  if (a)
+    a.push(item);
+  else
+    ProjectItems[phase] = [item];
+}
+
+export namespace Options {
+  export let HasSyncIntegration = (p: ProjectEntity) => false;
+  export let GetProtocolAccess: (p: ProjectEntity) => Promise<ProtocolAccess>;
+  export let ProjectMemberCheckbox: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
+}
+
+export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext<ProjectEntity> }) {
+  console.log(p.phase);
+  var ctx = p.ctx;
+  const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.phase]?.orderBy(i => i.order).firstOrNull()?.title);
+
+  console.log(p.phase);
+  var selectedItem = ProjectItems[p.phase]?.single(item => item.title == selected);
+
+  return (<div>
+    <div className='row'>
+      <div className='col-2 px-1'>
+        <nav className="nav nav-pills flex-column">
+          {ProjectItems[p.phase]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
+        </nav>
+      </div>
+      <div className='col-10 px-2' style={{ border: 0, borderLeft: 1, borderColor: "#e5e5e5", borderStyle: 'solid' }} key={selected as string}>
+        {selectedItem && selectedItem.component(p.ctx)}
+      </div>
+    </div>
+  </div>)
+}
+
+function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
+  var ctx = p.ctx;
+  var protocolAccess = useAPI(() => Options.GetProtocolAccess != null ? Options.GetProtocolAccess(ctx.value) :
+    ctx.value.isNew ? Promise.resolve(ProtocolAccess.value("None")) :
+      Finder.getResultTable({
+        queryName: ProjectMemberEntity,
+        filterOptions: [
+          { token: ProjectMemberEntity.token(a => a.project), value: ctx.value },
+          { token: ProjectMemberEntity.token(a => a.user), value: AppContext.currentUser }
+        ],
+        columnOptions: [{ token: ProjectMemberEntity.token(a => a.entity.protocolAccess) }],
+        columnOptionsMode: "ReplaceAll"
+      }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None")),
+    [ctx.value]);
+
+  if (ctx.value.isNew)
+    return null;
+
+  return <div>
+    <SearchControl findOptions={{
+      queryName: ProjectMemberEntity,
+      filterOptions: [
+        { token: ProjectMemberEntity.token(a => a.project), value: ctx.value },
+        {
+          token: ProjectMemberEntity.token(a => a.entity.user).getToString(),
+          operation: "Contains",
+          value: null,
+          pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
+        }
+      ],
+    }}
+      create={!Options.HasSyncIntegration(ctx.value)}
+      onCreate={() =>
+        Finder.find<UserEntity>({
+          queryName: UserEntity,
+          filterOptions: [{
+            token: UserEntity.token(a => a.entity).expression("Projects").notAny(),
+            value: ctx.value,
+          }]
+        }).then(u => Navigator.view(ProjectMemberEntity.New({
+          project: toLite(ctx.value),
+          protocolAccess: "Read",
+          projectAccess: "Write",
+          user: u
+        })))
+      } />
+    {Options.ProjectMemberCheckbox?.(ctx)}
+    <hr />
+    <h4>{ProjectMessage.ExternalProjectMembersForMeetingProtocols.niceToString()} </h4>
+    <SearchControl findOptions={{
+      queryName: ExternalProjectMemberEntity,
+      filterOptions: [
+        { token: ExternalProjectMemberEntity.token(a => a.project), value: ctx.value, frozen: true },
+        {
+          token: ExternalProjectMemberEntity.token(a => a.entity).getToString(),
+          operation: "Contains",
+          value: null,
+          pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
+        }
+      ],
+    }}
+      create={protocolAccess == "Write"}
+    />
+  </div>;
 }

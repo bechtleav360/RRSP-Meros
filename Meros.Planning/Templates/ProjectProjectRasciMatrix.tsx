@@ -11,11 +11,10 @@ import { toLite } from '@framework/Signum.Entities';
 export default function ProjectProjectRasciMatrix(p: { ctx: TypeContext<ProjectEntity>}) {
   var ctx = p.ctx;
 
-  return (<>
-    <h3>{ProjectRASCIMatrixEntity.nicePluralName()}</h3>
+  return (<fieldset>
+    <legend>{ProjectRASCIMatrixEntity.nicePluralName()}</legend>
     <SearchValueLine create='ifNull' ctx={ctx} valueToken={ProjectEntity.token(a => a.entity).expression<ProjectRASCIMatrixEntity>("RASCIMatrix")} deps={[ctx.frame?.refreshCount]}
       onCreate={() => Constructor.construct(ProjectRASCIMatrixEntity, {project: toLite(ctx.value)}).then(entity => entity && Navigator.view(entity))}
         onExplored={() => ctx.frame?.frameComponent.forceUpdate()} />    
-  </>
-  );
+  </fieldset>);
 }

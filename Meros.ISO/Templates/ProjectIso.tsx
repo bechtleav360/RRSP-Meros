@@ -10,6 +10,7 @@ import { OperationButton } from '@framework/Operations/EntityOperations';
 export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx = p.ctx;
   var isoMixin = getMixin(ctx.value, ProjectIsoMixin);
+
   var eocCreateIsoDocuments = EntityOperationContext.fromTypeContext(ctx, DocumentQMOperation.CreateISODocuments);
 
   return (
@@ -25,7 +26,7 @@ export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }) {
             <AutoLine ctx={ectx.subCtx(i => i.iSO9001ProjectType)} readOnly />
             <EntityLine ctx={ectx.subCtx(i => i.isoReportCreator)} />
           </div>
-          <div className="col-sm-2">
+          {!ctx.value.isNew && <div className="col-sm-2">
             {eocCreateIsoDocuments && (isoMixin.iSO9001Settings?.iSO9001ProjectType == 'ISO9001UseBFP' || isoMixin.iSO9001Settings?.iSO9001ProjectType == 'ISO9001UseSEF') &&
               <OperationButton eoc={eocCreateIsoDocuments} size={"sm" as any} className=""></OperationButton>}
             <SearchValueLine ctx={ctx} findOptions={{
@@ -34,10 +35,10 @@ export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }) {
               filterOptions: [{ token: DocumentQMEntity.token(d => d.project), value: ctx.value }]
             }} />
 
-          </div>
+          </div>}
         </div>}
       />
-      <SearchControl
+      {!ctx.value.isNew && <SearchControl
         create={false}
         findOptions={{
           queryName: ISOReportEntity,
@@ -45,7 +46,7 @@ export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }) {
             { token: ISOReportEntity.token(a => a.project), value: ctx.value },
           ],
         }}
-      />
+      />}
     </div>
 
   );

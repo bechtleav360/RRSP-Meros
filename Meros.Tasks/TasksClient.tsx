@@ -34,10 +34,9 @@ import { TaskHtmlViewer } from './Templates/TaskHtmlEditor';
 import * as Widgets from '@framework/Frames/Widgets';
 import WorkingNotificationConfigWidget from './Templates/WorkingNotificationConfigWidget';
 import { findIconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { OutlookEvent, SyncTypeIcon, green, red, violet, yellow } from '../Meros.Project/ProjectClient'
+import { Options, OutlookEvent, SyncTypeIcon, green, red, violet, yellow } from '../Meros.Project/ProjectClient'
 import { AccessTokenEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { ProgressModal } from './Templates/ProgressModal';
-import * as Project from '../Meros.Project/Templates/Project'
 import { classes } from '@framework/Globals';
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
@@ -47,7 +46,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   registerChangeLogModule("Meros.Task", () => import("./Changelog"));
 
-  Project.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, ProjectTaskMixin).syncIntegration != null;
+  Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, ProjectTaskMixin).syncIntegration != null;
 
   options.routes.push({ path: "/board/:boardId/:boardName?", element: <ImportComponent onImport={() => import("./Board/BoardPage")} /> });
   Navigator.addSettings(new EntitySettings(BoardEntity, b => import('./Templates/Board')));

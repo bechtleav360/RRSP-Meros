@@ -18,7 +18,7 @@ import { API } from './ProjectClient';
 
 export async function encryptData(key: CryptoKey, data: string, vector?: Uint8Array): Promise<string> {
   vector = vector ?? crypto.getRandomValues(new Uint8Array(16));
-  var result = await crypto.subtle. encrypt({ name: "AES-CBC", iv: vector }, key, encode(data));
+  var result = await crypto.subtle.encrypt({ name: "AES-CBC", iv: vector }, key, encode(data));
 
   var packedResult = JSON.stringify({
     cipher: pack(result),

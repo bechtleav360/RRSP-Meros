@@ -6,14 +6,14 @@ import { AccessTokenProtocol, PushConfluenceEmbedded } from '../Meros.Protocol';
 
 export default function PushConfluence(p: { ctx: TypeContext<PushConfluenceEmbedded> }) {
   var ctx = p.ctx;
-  var proj = p.ctx.findParent(ProjectEntity);
-
+  var proj = p.ctx.findParent(ProjectEntity);  
+  
   return (
     <div>
       <AutoLine ctx={ctx.subCtx(b => b.url)} />
       <AutoLine ctx={ctx.subCtx(b => b.spaceKey)} />
       <AutoLine ctx={ctx.subCtx(b => b.parentPageId)} />
-      <SearchValueLine ctx={ctx} findOptions={{
+      {!ctx.value.isNew && <SearchValueLine ctx={ctx} findOptions={{
         queryName: AccessTokenEntity, filterOptions:
           [
             {
@@ -24,7 +24,7 @@ export default function PushConfluence(p: { ctx: TypeContext<PushConfluenceEmbed
             },
             { token: AccessTokenEntity.token(a => a.accessTokenType), value: AccessTokenProtocol.Confluence }
           ],
-      }} />
+      }} />}
     </div>
   );
 }

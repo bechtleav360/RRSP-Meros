@@ -15,15 +15,15 @@ export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity>
           <div>
             <div className="row">
               <div className="col-sm-6">
-                <EntityLine ctx={rctx.subCtx(a => a.riskManager)} />
+                <AutoLine ctx={rctx.subCtx(a => a.riskManager)} />
                 <AutoLine ctx={rctx.subCtx(a => a.projectOverallValue)} />
               </div>
               <div className="col-sm-6">
-                <EntityLine ctx={rctx.subCtx(a => a.riskCategoryTable)} mandatory />
-                <EntityLine ctx={rctx.subCtx(a => a.chanceCategoryTable)} mandatory />
+                <AutoLine ctx={rctx.subCtx(a => a.riskCategoryTable)} mandatory />
+                <AutoLine ctx={rctx.subCtx(a => a.chanceCategoryTable)} mandatory />
               </div>
             </div>
-            <SearchControl
+            {!ctx.value.isNew && <SearchControl
               ctx={ctx}
               create={false}
               findOptions={{
@@ -32,7 +32,7 @@ export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity>
                   { token: ProjectRiskEntity.token(a => a.project), value: ctx.value },
                 ],
               }}
-            />
+            />}
           </div>
         );
 

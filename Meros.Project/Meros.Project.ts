@@ -234,6 +234,9 @@ export module ProjectMessage {
   export const AnErrorInChangePasswordProcessOccuredPleaseTryAgain = new MessageKey("ProjectMessage", "AnErrorInChangePasswordProcessOccuredPleaseTryAgain");
   export const ProjectHasNotEncryptionPassword = new MessageKey("ProjectMessage", "ProjectHasNotEncryptionPassword");
   export const ThisPasswordIsNoLongerValid = new MessageKey("ProjectMessage", "ThisPasswordIsNoLongerValid");
+  export const Planning = new MessageKey("ProjectMessage", "Planning");
+  export const Execution = new MessageKey("ProjectMessage", "Execution");
+  export const Configuration = new MessageKey("ProjectMessage", "Configuration");
 }
 
 export module ProjectOperation {
@@ -242,6 +245,13 @@ export module ProjectOperation {
   export const Save : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Delete");
 }
+
+export const ProjectPhase = new EnumType<ProjectPhase>("ProjectPhase");
+export type ProjectPhase =
+  "Planning" |
+  "Execution" |
+  "Billing" |
+  "Configuration";
 
 export const ProjectPositionEntity = new Type<ProjectPositionEntity>("ProjectPosition");
 export interface ProjectPositionEntity extends Entities.Entity {

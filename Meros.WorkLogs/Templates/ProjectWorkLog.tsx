@@ -10,8 +10,8 @@ import { WorkLogEntity } from '../Meros.WorkLogs';
 export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx = p.ctx;
 
-  return (<>
-    <h3>{ProjectMessage.Billing.niceToString()}</h3>
+  return (<fieldset>
+    <legend>{ProjectMessage.Billing.niceToString()}</legend>
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{ queryName: CustomerEntity, filterOptions: [{ token: CustomerEntity.token(e => e.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
@@ -65,6 +65,6 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }) {
       label={ProjectMessage.WorklogsWithoutOrderPosition.niceToString()}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
-  </>
+  </fieldset>
   );
 }

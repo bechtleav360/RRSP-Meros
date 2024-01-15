@@ -10,8 +10,9 @@ export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx = p.ctx;
   var taskMixin = getMixin(ctx.value, ProjectTaskMixin);
 
-  return (<>
-    <h3>{ProjectMessage.Working.niceToString()}</h3>
+  return (
+  <fieldset>
+    <legend>{ProjectMessage.Working.niceToString()}</legend>
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{ queryName: BoardEntity, filterOptions: [{ token: BoardEntity.token(a => a.project), value: ctx.value }] }}
       create={taskMixin.syncIntegration == null}
@@ -32,8 +33,7 @@ export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }) {
       findOptions={{ queryName: DynamicTaskScriptEntity, filterOptions: [{ token: DynamicTaskScriptEntity.token(a => a.project), value: ctx.value }] }}
       create={taskMixin.syncIntegration == null}
     />
-  </>
-  );
+  </fieldset>);
 }
 
 

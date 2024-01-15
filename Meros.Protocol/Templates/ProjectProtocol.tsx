@@ -9,8 +9,8 @@ import { MeetingProtocolEntity, ProjectProtocolMixin, ProtocolPointEntity } from
 export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess }) {
   var ctx = p.ctx;
 
-  return (<>
-    <h3>{MeetingProtocolEntity.nicePluralName()}</h3>
+  return (<fieldset>
+    <legend>{MeetingProtocolEntity.nicePluralName()}</legend>
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create={p.protocolAccess == "Write"}
       findOptions={{ queryName: MeetingProtocolEntity, filterOptions: [{ token: MeetingProtocolEntity.token(a => a.project), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
@@ -19,5 +19,5 @@ export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, pr
       findOptions={{ queryName: ProtocolPointEntity, filterOptions: [{ token: ProtocolPointEntity.token(a => a.project), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
-  </>);
+  </fieldset>);
 }
