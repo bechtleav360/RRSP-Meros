@@ -4,6 +4,7 @@
     <Member Name="ContractValue" Description="Auftragswert" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Duration" Description="Dauer" />
+    <Member Name="Editors" Description="Redakteure" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="Name" Description="Name" />
     <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
