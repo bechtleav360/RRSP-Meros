@@ -11,6 +11,7 @@ import AutoLineModal from '@framework/AutoLineModal';
 import { getProject } from '../Meros.Project/ProjectClient'
 import { OrderPositionEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
+import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 
 
 
@@ -134,6 +135,10 @@ export function start(options: { routes: RouteObject[] }) {
         />]);
     }
   });
+
+  Finder.registerPropertyFormatter(InvestmentEntity.tryPropertyRoute(a => a.description),
+  new Finder.CellFormatter((val, ctx) => <HtmlViewer text={val} />, true));
+
 }
 
 export namespace API {
