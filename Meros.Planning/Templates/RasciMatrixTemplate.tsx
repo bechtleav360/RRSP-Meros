@@ -87,7 +87,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
               property: p => p.isHeader,
               template: ectx => <div className='d-flex align-items-center'>
                 <AutoLine ctx={ectx.subCtx(r => r.isHeader)} onChange={forceUpdate}/>
-                {ectx.value.isHeader && <a className='ms-2' href="#" onClick={e => {
+                {ectx.value.isHeader && <a className='ms-2' href="#" style={{visibility: modelCtx.value.task ? 'hidden' : undefined}} onClick={e => {
                   e.preventDefault();
                   setCollapsedHeaders(list => {
                     if (list.some(l => is(l, ectx.value)))

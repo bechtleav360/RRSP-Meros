@@ -113,6 +113,7 @@
   </Type>
   <Type Name="ProjectRASCIMatrixTaskEntity" Description="Projekt-RASCI-Matrix-Aufgabe" PluralDescription="Aufgaben der RASCI-Matrix">
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="IsHeader" Description="Ist Kopfzeile" />
     <Member Name="Order" Description="Bestellung" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Roles" Description="Rollen" />
@@ -167,6 +168,7 @@
   </Type>
   <Type Name="RASCIMatrixTemplateTaskEntity" Description="RASCI-Matrix-Vorlagenaufgabe" PluralDescription="Aufgaben der RASCI-Matrixvorlage">
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="IsHeader" Description="Ist Kopfzeile" />
     <Member Name="Order" Description="Bestellung" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Roles" Description="Rollen" />
