@@ -14,6 +14,8 @@ import { AutoFocus } from '@framework/Components/AutoFocus';
 export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTemplateEntity> }) {
   const forceUpdate = useForceUpdate();
 
+  const [collapsedHeaders, setCollapsedHeaders] = React.useState<Array<RASCIMatrixTemplateTaskEntity>>([]);
+
   const tableRef = React.useRef<EntityTableController>(null);
 
   var modelCtx = React.useMemo(() => {
@@ -23,6 +25,26 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
   var ctx = p.ctx.subCtx({ labelColumns: 2 });
   var rasciWidth = 4;
   var textWidth = 100 - 4 - ctx.value.roles.length * rasciWidth;
+
+  function getHeader(item: RASCIMatrixTemplateTaskEntity) : RASCIMatrixTemplateTaskEntity | undefined {
+    if(!item.isNew) {
+      return ctx.value.tasks.orderByDescending(t => t.element.order).firstOrNull(t => t.element.order != null && t.element.order <= item.order && t.element.isHeader)?.element;
+    } else {
+      return undefined;
+    }
+  }
+
+  function getHeaderTasks(item: RASCIMatrixTemplateTaskEntity) : RASCIMatrixTemplateTaskEntity[] {
+    var list : RASCIMatrixTemplateTaskEntity[] = [];  
+    var listFinished = false;    
+    ctx.value.tasks.filter(t => t.element.order > item.order).forEach(t => {
+      if(!listFinished){
+        listFinished = t.element.isHeader;
+        list.push(t.element);
+      }
+    });
+    return list;
+  }
 
   return (
     <div>
@@ -46,8 +68,38 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
           theadClasses='sticky-top'
           createOnBlurLastRow
           firstColumnHtmlAttributes={{ style: { width: "4%", padding: 0 } }}
-          filterRows={(ctxs: TypeContext<RASCIMatrixTemplateTaskEntity>[]) => ctxs.filter(ctx => modelCtx.value.task != null ? ctx.value.task.toUpperCase().contains(modelCtx.value.task.toUpperCase()) : true)}
+          filterRows={(ctxs: TypeContext<RASCIMatrixTemplateTaskEntity>[]) => ctxs.filter(tCtx => {
+            var item = tCtx.value;
+            if(modelCtx.value.task == null) {
+              if(item.isHeader)
+                return true;
+              var header = getHeader(item);
+              return !header || !collapsedHeaders.some(h => is(h, header));
+            } else {
+              if(item.isHeader)
+                return getHeaderTasks(item).some(t => t.task.toUpperCase().contains(modelCtx.value.task!.toUpperCase()));
+              
+              return item.task.toUpperCase().contains(modelCtx.value.task.toUpperCase());
+            }
+          })}
           columns={EntityTable.typedColumns<RASCIMatrixTemplateTaskEntity>([
+            {
+              property: p => p.isHeader,
+              template: ectx => <div className='d-flex align-items-center'>
+                <AutoLine ctx={ectx.subCtx(r => r.isHeader)} onChange={forceUpdate}/>
+                {ectx.value.isHeader && <a className='ms-2' href="#" onClick={e => {
+                  e.preventDefault();
+                  setCollapsedHeaders(list => {
+                    if (list.some(l => is(l, ectx.value)))
+                      return [...list.filter(l => !is(l, ectx.value))];
+                    return [...list, ectx.value];
+                  });
+                }}><FontAwesomeIcon icon={collapsedHeaders.some(c => is(c, ectx.value)) ? "chevron-right" : "chevron-down"} /></a>}
+              </div>,
+              header: <div style={{ writingMode: 'vertical-lr' }}>
+              <div><small>{RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.isHeader)}</small></div>
+            </div>
+            },            
             {
               property: p => p.task,
               header: <div className='h-100 d-flex flex-column justify-content-between' >
@@ -93,7 +145,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                     }).then(m => forceUpdate());
                   }}><FontAwesomeIcon icon='ellipsis' /></a>}
                 valueHtmlAttributes={{
-                  title: ectx.value.description ?? undefined, style: { fontWeight: ectx.value.roles.length == 0 ? 'bold' : undefined },
+                  title: ectx.value.description ?? undefined, style: { fontWeight: ectx.value.isHeader ? 'bold' : undefined },
                   onKeyDown: e => {
                     if (e.ctrlKey && e.key == KeyNames.enter) {
                       e.preventDefault();
@@ -111,7 +163,9 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
               </div>,
               headerHtmlAttributes: { style: { width: `${rasciWidth}%` } },
               cellHtmlAttributes: ectx => ({ style: { padding: 0 } }),
-              template: (ectx) => {
+              template: (ectx, row) => {                  
+                if(ectx.value.isHeader)
+                  return null;
                 var itemContext = mlistItemContext(ectx.subCtx(r => r.roles)).singleOrNull(a => is(a.value.role, r.element));
                 var mctx = itemContext ?? createElementContext(ectx.subCtx(e => e.roles), RASCIMatrixTaskRoleEmbedded.New({ role: r.element }));
                 return <TextBoxLine ctx={mctx.subCtx(a => a.rASCI)} mandatory={false} formGroupHtmlAttributes={{ style: { marginLeft: 3, marginRight: 3 } }}

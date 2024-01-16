@@ -7,7 +7,7 @@
     <Member Name="Editors" Description="Redakteure" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="Name" Description="Name" />
-    <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
+    <Member Name="NumberOfUsers" Description="Benutzeranzahl" />
     <Member Name="PerDayPrice" Description="Preis pro Tag" />
     <Member Name="Services" Description="Dienste" />
     <Member Name="WordTemplate" Description="Word-Vorlage" />
@@ -43,7 +43,7 @@
   <Type Name="StatementOfWorkModel" Description="Leistungsbeschreibung">
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Name" Description="Name" />
-    <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
+    <Member Name="NumberOfUsers" Description="Benutzeranzahl" />
     <Member Name="RequiredServices" Description="Erforderliche Dienstleistungen" />
   </Type>
   <Type Name="StatementOfWorkOperation">
@@ -59,7 +59,7 @@
     <Member Name="Contribute" Description="Beitragen" />
     <Member Name="Dependencies" Description="Abhängigkeiten" />
     <Member Name="InitialSituation" Description="Ausgangslage" />
-    <Member Name="NumberOfUsers" Description="Anzahl der Benutzer" />
+    <Member Name="NumberOfUsers" Description="Benutzeranzahl" />
     <Member Name="Order" Description="Bestellung" />
     <Member Name="Parent" Description="Übergeordnete" />
     <Member Name="RequiredStaff" Description="Benötigtes Personal" />

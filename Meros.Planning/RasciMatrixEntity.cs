@@ -43,6 +43,8 @@ public class RASCIMatrixTemplateTaskEntity : Entity, ICanBeOrdered
 
     [StringLengthValidator(Max = 400, MultiLine = true)]
     public string? Description { get; set; }
+    
+    public bool IsHeader { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<RASCIMatrixTaskRoleEmbedded> Roles { get; set; } = [];
@@ -104,6 +106,8 @@ public class ProjectRASCIMatrixTaskEntity : Entity, ICanBeOrdered
 
     [StringLengthValidator(Max = 400, MultiLine = true)]
     public string? Description { get; set; }
+
+    public bool IsHeader { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<RASCIMatrixTaskRoleEmbedded> Roles { get; set; } = [];

@@ -165,6 +165,7 @@ export interface ProjectRASCIMatrixTaskEntity extends Entities.Entity {
   order: number;
   task: string;
   description: string | null;
+  isHeader: boolean;
   roles: Entities.MList<RASCIMatrixTaskRoleEmbedded>;
 }
 
@@ -225,6 +226,7 @@ export interface RASCIMatrixTemplateTaskEntity extends Entities.Entity {
   order: number;
   task: string;
   description: string | null;
+  isHeader: boolean;
   roles: Entities.MList<RASCIMatrixTaskRoleEmbedded>;
 }
 

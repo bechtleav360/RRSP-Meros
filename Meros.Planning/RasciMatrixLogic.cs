@@ -89,7 +89,7 @@ public static class RasciMatrixLogic
                 {
                     Name = "Clone " + e.Name,
                     Roles = e.Roles.ToMList(),
-                    Tasks = e.Tasks.Select(t => new RASCIMatrixTemplateTaskEntity { Task = t.Task, Description = t.Description, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = r.Role }).ToMList() }).ToMList(),
+                    Tasks = e.Tasks.Select(t => new RASCIMatrixTemplateTaskEntity { Task = t.Task, Description = t.Description, IsHeader = t.IsHeader, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = r.Role }).ToMList() }).ToMList(),
                 }
             }.Register();
 
@@ -150,7 +150,7 @@ public static class RasciMatrixLogic
                         Project = project,
                         Name = e.Name,
                         Roles = e.Roles.Select(r => rolesDic.GetOrThrow(r.Name)).ToMList(),
-                        Tasks = e.Tasks.Select(t => new ProjectRASCIMatrixTaskEntity { Task = t.Task, Description = t.Description, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = rolesDic.GetOrThrow(r.Role.Name) }).ToMList() }).ToMList(),
+                        Tasks = e.Tasks.Select(t => new ProjectRASCIMatrixTaskEntity { Task = t.Task, Description = t.Description, IsHeader = t.IsHeader, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = rolesDic.GetOrThrow(r.Role.Name) }).ToMList() }).ToMList(),
                     };
                 }
             }.Register();
@@ -250,7 +250,7 @@ public static class RasciMatrixLogic
                     row = new Row();
                     var rowCells = new List<Cell>
                     {
-                        ConstructCell(task.Task, CellValues.String, task.Roles.Count == 0 ? 4 : 1U)
+                        ConstructCell(task.Task, CellValues.String, task.IsHeader ? 4 : 1U)
                     };
                     
                     rasciMatrix.Roles.ForEach(role => 
