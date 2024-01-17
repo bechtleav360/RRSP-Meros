@@ -100,6 +100,7 @@ export interface DayPlanEntity extends Entities.Entity {
   isHolidayFromCalendar: boolean;
   outlookAbsenceTime: number;
   otherAbsenceTime: number;
+  upcomingProjectsTime: number;
   remainingTime: number;
 }
 
@@ -276,6 +277,7 @@ export module ResourcePlanMessage {
   export const ShowFilter = new MessageKey("ResourcePlanMessage", "ShowFilter");
   export const HideFilter = new MessageKey("ResourcePlanMessage", "HideFilter");
   export const PublicHolidays0 = new MessageKey("ResourcePlanMessage", "PublicHolidays0");
+  export const TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders = new MessageKey("ResourcePlanMessage", "TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders");
 }
 
 export const ResourcePlanModel = new Type<ResourcePlanModel>("ResourcePlanModel");

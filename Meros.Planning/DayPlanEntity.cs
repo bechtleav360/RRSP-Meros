@@ -26,6 +26,9 @@ public class DayPlanEntity : Entity
     public decimal OtherAbsenceTime { get; set; }
 
     [Unit("Hours")]
+    public decimal UpcomingProjectsTime { get; set; }
+
+    [Unit("Hours")]
     public decimal RemainingTime { get; set; }
 
     protected override void PreSaving(PreSavingContext ctx)
@@ -43,6 +46,7 @@ public class DayPlanEntity : Entity
                 - (IsHolidayFromCalendar ? AvailableTime : 0)
                 - OutlookAbsenceTime
                 - OtherAbsenceTime
+                - UpcomingProjectsTime
                 - ProjectPlans.Sum(a => a.Time);
 
         base.PreSaving(ctx);
@@ -194,7 +198,9 @@ public enum ResourcePlanMessage
     ShowFilter,
     HideFilter,
     [Description("Public Holidays {0}")]
-    PublicHolidays0
+    PublicHolidays0,
+    [Description("These are projects that are currently being planned, such as projects that arise from winning tenders.")]
+    TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders
 }
 
 

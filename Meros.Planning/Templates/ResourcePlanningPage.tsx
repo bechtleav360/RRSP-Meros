@@ -670,6 +670,47 @@ function ResourcePlanner(p: {
     });
     forceUpdate();
   }
+
+  function handleChangeUpcomingProjectTime(range: PlanRange, rawValue: number, user?: Lite<UserEntity>) {
+    var val = toTotalHours(rawValue, user ? 1 : p.users.length, range);
+
+    var newUserList = user ? [user] : [...p.users];
+
+    var newDaily = round2(val / (range.workingDays * newUserList.length));
+
+    newUserList.forEach(u => {
+      var key = liteKey(u);
+      range.days.forEach(d => {
+        var dp = p.dayPlans[d]?.[key];
+        if (dp) {
+          if (dp.availableTime > 0) {
+            dp.upcomingProjectsTime = newDaily;
+            recalculateRemaining(dp);
+          }
+        }
+      });
+
+      range.days.forEach(d => {
+        var dp = p.dayPlans[d]?.[key];
+        if (dp && dp.remainingTime < 0) {
+          range.days.forEach(d2 => {
+            if (dp.remainingTime < 0) {
+              var dp2 = p.dayPlans[d2]?.[key];
+              if (dp2 && dp2.remainingTime > 0) {
+                var inc = Math.min(-dp.remainingTime, dp2.remainingTime);
+                dp.upcomingProjectsTime -= inc;
+                recalculateRemaining(dp);
+                dp2.upcomingProjectsTime += inc;
+                recalculateRemaining(dp2);
+              }
+            }
+          });
+        }
+      });
+    });
+    forceUpdate();
+  }
+
   function check(val : number){
 
     if (val != 0 && val < 0.0001) {
@@ -1256,6 +1297,80 @@ function ResourcePlanner(p: {
     );
   }
 
+  function renderUpcomingProjects() {
+    return (
+      <>
+        <tr>
+          <td  >
+            <div className="d-flex justify-content-between">
+              <span>
+                {renderChevron("UpcomingProjects")}
+                <strong>{DayPlanEntity.nicePropertyName(d => d.upcomingProjectsTime)}</strong> 
+              </span>
+            </div>
+            <small style={{ display: "block", color: "gray", marginLeft:25, maxWidth: 400}} >{ResourcePlanMessage.TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders.niceToString()}</small>
+          </td>
+          <td></td>
+
+          {
+            ranges.map(range => {
+              var dayPlans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull();
+
+              var rawUpcomingProjectsTime = round2(dayPlans.sum(dp => (dp.upcomingProjectsTime)));
+
+              return (
+                <td key={range.start} className="align-middle" style={{ padding: '2px' }} >
+                  <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
+                    format={format}
+                    value={toValueType(rawUpcomingProjectsTime, p.users.length, range.workingDays)}
+                    onChange={val => handleChangeUpcomingProjectTime(range, val ?? 0)}
+                    htmlAttributes={{
+                      style: {
+                        backgroundColor: gradient.getColor(range.availableTime ? rawUpcomingProjectsTime / range.availableTime : 0).toString(),
+                        opacity: range.isFullyAvailable ? undefined : 0,
+
+                      }
+                    }}
+                  />
+                </td>);
+            })
+          }
+
+        </tr >
+
+        {
+          showDetail['UpcomingProjects'] && p.group && p.users.map(u =>
+            <tr key={u.id} className="table-light">
+              <td className="ps-5" >
+                <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
+              </td>
+              <td></td>
+
+              {ranges.map(range => {
+                var dayPlans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(dp => is(dp.user, u));
+
+                var rawUserUpcomingProjectsTime = round2(dayPlans.sum(dp => dp.upcomingProjectsTime));
+
+                return (<td key={range.start} className="align-middle" style={{ padding: '2px'}} >
+                  <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
+                    format={format}
+                    value={toValueType(rawUserUpcomingProjectsTime, 1, range.workingDays)}
+                    onChange={val => handleChangeUpcomingProjectTime(range, val ?? 0, u)}
+                    htmlAttributes={{
+                      style: {
+                        backgroundColor: gradient.getColor(range.availableTime ? rawUserUpcomingProjectsTime / range.availableTime : 0).toString(),
+                        opacity: range.isFullyAvailable ? undefined : 0,
+                      }                      
+                    }}
+                  />
+                </td>)
+              })}
+            </tr>)
+        }
+      </>
+    );
+  }
+
   function updateDefaultWeeklyValue(val: number) {
     switch (p.model.valueType) {
       case 'TotalHours':
@@ -1690,6 +1805,7 @@ function ResourcePlanner(p: {
             {renderHolidayAndAbsences()}
             {renderProjects()}
             {renderOtherProjects()}
+            {renderUpcomingProjects()}
             {renderRemainingTime()}
           </tbody>
         </table>}
@@ -1968,7 +2084,8 @@ async function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeekly
 }
 
 function recalculateRemaining(p: DayPlanEntity) {
-  p.remainingTime = p.availableTime - (p.isHolidayFromCalendar ? p.availableTime : 0) - (p.outlookAbsenceTime ?? 0) - (p.otherAbsenceTime ?? 0) - p.projectPlans.sum(a => a.element.time);
+  p.remainingTime = p.availableTime - (p.isHolidayFromCalendar ? p.availableTime : 0) - (p.outlookAbsenceTime ?? 0) - (p.otherAbsenceTime ?? 0) 
+    - p.projectPlans.sum(a => a.element.time) - p.upcomingProjectsTime;
   p.modified = true;
 }
 
