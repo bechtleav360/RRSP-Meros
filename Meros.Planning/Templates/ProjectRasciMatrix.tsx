@@ -16,8 +16,10 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
   const forceUpdate = useForceUpdate();
 
   const [collapsedHeaders, setCollapsedHeaders] = React.useState<Array<ProjectRASCIMatrixTaskEntity>>([]);
+  const [taskHasFocus, setTaskHasFocus] = React.useState(false);
 
   const tableRef = React.useRef<EntityTableController>(null);
+  var headerBackground = '#eae9e990';
 
   var modelCtx = React.useMemo(() => {
     return TypeContext.root(RasciFilterModel.New()).subCtx({ labelColumns: 4 });
@@ -56,6 +58,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
         <div className="col-sm-2">
           <button className="btn btn-sm btn-outline-success" style={{ float: 'right' }} onClick={e => {
             e.preventDefault();
+            setTaskHasFocus(false);
             API.exportRASCIToExcel(toLite(ctx.value));
           }}>
             <FontAwesomeIcon icon="download" /> Download Excel
@@ -99,10 +102,12 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
           columns={EntityTable.typedColumns<ProjectRASCIMatrixTaskEntity>([
             {
               property: p => p.isHeader,
+              cellHtmlAttributes: ectx => ({ style: { backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
               template: ectx => <div className='d-flex align-items-center'>
                 <AutoLine ctx={ectx.subCtx(r => r.isHeader)} onChange={forceUpdate}/>
                 {ectx.value.isHeader && <a className='ms-2' href="#" style={{visibility: modelCtx.value.task ? 'hidden' : undefined}} onClick={e => {
                   e.preventDefault();
+                  setTaskHasFocus(false);
                   setCollapsedHeaders(list => {
                     if (list.some(l => is(l, ectx.value)))
                       return [...list.filter(l => !is(l, ectx.value))];
@@ -144,7 +149,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
                 </div>
                 <div>{ProjectRASCIMatrixEntity.nicePropertyName(t => t.tasks)}</div>
               </div>,
-              template: (ectx) => <AutoFocus delay={100}><TextBoxLine
+              template: (ectx) => <AutoFocus disabled={!taskHasFocus}><TextBoxLine
                 ctx={ectx.subCtx(r => r.task)}
                 extraButtons={ebc => <a href='#' style={{ marginLeft: 1, marginRight: 2 }} className="sf-line-button input-group-text" title={RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.description)}
                   onClick={e => {
@@ -160,6 +165,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
                   }}><FontAwesomeIcon icon='ellipsis' /></a>}
                 valueHtmlAttributes={{
                   title: ectx.value.description ?? undefined, style: { fontWeight: ectx.value.isHeader ? 'bold' : undefined },
+                  onFocus:() => setTaskHasFocus(true),
                   onKeyDown: e => {
                     if (e.ctrlKey && e.key == KeyNames.enter) {
                       e.preventDefault();
@@ -168,7 +174,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
                   }
                 }} /></AutoFocus>,
               headerHtmlAttributes: { style: { width: `${textWidth}%` } },
-              cellHtmlAttributes: ectx => ({ style: { padding: 0 } }),
+              cellHtmlAttributes: ectx => ({ style: { padding: 0, backgroundColor: ectx.value.isHeader ? headerBackground : undefined }}),
             },
             ...ctx.value.roles.filter(r => modelCtx.value.role != null ? r.element.name.toUpperCase().contains(modelCtx.value.role.toUpperCase()) : true).map<EntityTableColumn<ProjectRASCIMatrixTaskEntity>>(r => ({
               property: p => p.roles,
@@ -178,7 +184,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
 
               </div>,
               headerHtmlAttributes: { style: { width: `${rasciWidth}%` } },
-              cellHtmlAttributes: ectx => ({ style: { padding: 0 } }),
+              cellHtmlAttributes: ectx => ({ style: { padding: 0, backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
               template: (ectx) => {
                 if(ectx.value.isHeader)
                   return null;

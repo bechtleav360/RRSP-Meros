@@ -15,8 +15,10 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
   const forceUpdate = useForceUpdate();
 
   const [collapsedHeaders, setCollapsedHeaders] = React.useState<Array<RASCIMatrixTemplateTaskEntity>>([]);
+  const [taskHasFocus, setTaskHasFocus] = React.useState(false);
 
   const tableRef = React.useRef<EntityTableController>(null);
+  var headerBackground = '#eae9e990';
 
   var modelCtx = React.useMemo(() => {
     return TypeContext.root(RasciFilterModel.New()).subCtx({ labelColumns: 4 });
@@ -85,10 +87,12 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
           columns={EntityTable.typedColumns<RASCIMatrixTemplateTaskEntity>([
             {
               property: p => p.isHeader,
+              cellHtmlAttributes: ectx => ({ style: { backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
               template: ectx => <div className='d-flex align-items-center'>
                 <AutoLine ctx={ectx.subCtx(r => r.isHeader)} onChange={forceUpdate}/>
                 {ectx.value.isHeader && <a className='ms-2' href="#" style={{visibility: modelCtx.value.task ? 'hidden' : undefined}} onClick={e => {
                   e.preventDefault();
+                  setTaskHasFocus(false);
                   setCollapsedHeaders(list => {
                     if (list.some(l => is(l, ectx.value)))
                       return [...list.filter(l => !is(l, ectx.value))];
@@ -101,7 +105,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
             </div>
             },            
             {
-              property: p => p.task,
+              property: p => p.task,              
               header: <div className='h-100 d-flex flex-column justify-content-between' >
                 <div className='d-flex justify-content-end'>
                   {RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.roles)}
@@ -130,8 +134,8 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                 </div>
                 <div>{RASCIMatrixTemplateEntity.nicePropertyName(t => t.tasks)}</div>
               </div>,
-              template: (ectx) => <AutoFocus delay={100}><TextBoxLine
-                ctx={ectx.subCtx(r => r.task)}
+              template: (ectx) => <AutoFocus disabled={!taskHasFocus} ><TextBoxLine 
+                ctx={ectx.subCtx(r => r.task)}                
                 extraButtons={ebc => <a href='#' style={{ marginLeft: 1, marginRight: 2 }} className="sf-line-button input-group-text" title={RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.description)}
                   onClick={e => {
                     e.preventDefault();
@@ -145,6 +149,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                     }).then(m => forceUpdate());
                   }}><FontAwesomeIcon icon='ellipsis' /></a>}
                 valueHtmlAttributes={{
+                  onFocus:() => setTaskHasFocus(true),
                   title: ectx.value.description ?? undefined, style: { fontWeight: ectx.value.isHeader ? 'bold' : undefined },
                   onKeyDown: e => {
                     if (e.ctrlKey && e.key == KeyNames.enter) {
@@ -154,7 +159,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                   }
                 }} /></AutoFocus>,
               headerHtmlAttributes: { style: { width: `${textWidth}%` } },
-              cellHtmlAttributes: ectx => ({ style: { padding: 0 } }),
+              cellHtmlAttributes: ectx => ({ style: { padding: 0, backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
             },
             ...ctx.value.roles.filter(r => modelCtx.value.role != null ? r.element.name.toUpperCase().contains(modelCtx.value.role.toUpperCase()) : true).map<EntityTableColumn<RASCIMatrixTemplateTaskEntity>>(r => ({
               property: p => p.roles,
@@ -162,7 +167,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                 <div><small>{r.element.name}</small></div>
               </div>,
               headerHtmlAttributes: { style: { width: `${rasciWidth}%` } },
-              cellHtmlAttributes: ectx => ({ style: { padding: 0 } }),
+              cellHtmlAttributes: ectx => ({ style: { padding: 0, backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
               template: (ectx, row) => {                  
                 if(ectx.value.isHeader)
                   return null;
