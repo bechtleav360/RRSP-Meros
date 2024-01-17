@@ -552,7 +552,7 @@ function ResourcePlanner(p: {
 
               if (!plan.isHolidayFromCalendar) {
                 projectLabels?.map(pl => {
-                  var defPlan = defaultPlans?.filter(dp => is(dp.user, u) && is(dp.project, pl.project) && is(dp.label, pl.label)).firstOrNull();
+                  var defPlan = defaultPlans?.filter(dp => is(dp.user, u) && is(dp.project, pl.project) && is(dp.label, pl.label) && dp.time > 0).firstOrNull();
                   if (defPlan != null && !plan.projectPlans.some(pp => is(pl.project, pp.element.project) && is(pl!.label, pp.element.label))) {
                     plan.projectPlans.push(newMListElement(ProjectPlanEmbedded.New({ project: pl.project, label: pl.label, time: defPlan.time / 5 })));
                   }
@@ -1276,6 +1276,16 @@ function ResourcePlanner(p: {
     value = updateDefaultWeeklyValue(value);
 
     var plan = defaultPlans!.filter(dp => is(dp.user, user) && is(dp.project, projectLabel.project) && is(dp.label, projectLabel.label)).firstOrNull();
+    if(value == 0)
+    {
+      if(plan != null) {
+        Operations.API.deleteEntity(plan, DefaultWeeklyProjectPlanOperation.Delete).then(() => {
+          defaultPlans?.remove(plan!);
+        });    
+      }
+      return;
+    }
+
     if (plan == null) {
       plan = DefaultWeeklyProjectPlanEntity.New({
         user: user,
