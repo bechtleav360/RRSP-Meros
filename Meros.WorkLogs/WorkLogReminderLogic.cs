@@ -194,7 +194,17 @@ public static class WorkLogReminderLogic
 
             var week = weekStart.WeekNumber();
             var days = weekStart.To(endWeek.AddDays(1))
-                        .Select(d => new DateDuration { Date = d, Duration = workLogs.TryGetC(d)?.duration ?? 0, Week = week, NotLocked = !(daysLockStatus.TryGetC(d)?.Locked ?? false)})
+                        .Select(d => {
+                            var duration = workLogs.TryGetC(d)?.duration ?? 0;
+                            var locked = d.DayOfWeek.IsWeekend() && duration == 0 ? true : daysLockStatus.TryGetC(d)?.Locked ?? false;
+                            return new DateDuration
+                            {
+                                Date = d,
+                                Duration = duration,
+                                Week = week,
+                                NotLocked = !locked
+                            };
+                            })
                         .ToList();
 
             if (days.Where(a => a.Date.DayOfWeek.IsWeekend()).All(a => a.Duration == 0))
