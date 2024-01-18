@@ -42,7 +42,7 @@
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Project" Description="Projekt" />
   </Type>
-  <Type Name="ExternalBillableConceptEntity" Description="externe abrechenbare Konzept" PluralDescription="Externe abrechenbare Konzepte" Gender="n">
+  <Type Name="ExternalBillableConceptEntity" Description="externes abrechenbare Konzept" PluralDescription="Externe abrechenbare Konzepte" Gender="n">
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="BilledOn" Description="Abgerechnet am" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
@@ -59,7 +59,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ExternalProjectMemberEntity" Description="externe Projektmitglied" PluralDescription="Externe Projektmitglieder" Gender="n">
+  <Type Name="ExternalProjectMemberEntity" Description="externes Projektmitglied" PluralDescription="Externe Projektmitglieder" Gender="n">
     <Member Name="Abbreviation" Description="Anrede" />
     <Member Name="Company" Description="Firma" />
     <Member Name="Deleted" Description="Gelöscht" />
