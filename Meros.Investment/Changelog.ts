@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-01-18": ["fix investment filed appearance in order position"],
   "2024-01-15": ["add help icon"],
   "2024-01-12": ["add Business case fields and pdf report"],
   "2023-12-14": ["avoid validation when closing order position", "add Invest code and title to email subject"],
