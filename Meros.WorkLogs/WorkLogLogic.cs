@@ -485,8 +485,6 @@ public static class WorkLogLogic
 
                 if (op.AvoidBookingOverLimit)
                     throw new InvalidOperationException(OrderMessage.OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1.NiceToString(op, op.Responsible));
-
-                return orderPosition;
             }
         }
 
