@@ -17,9 +17,12 @@ namespace Meros.WorkLogs;
 public static class WorkLogLogic
 {
     [AutoExpressionField]
+    public static OrderPositionType BillingType(this WorkLogEntity wl) =>
+        As.Expression(() => (wl.Billable == null ? OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type).InSql());
+
+    [AutoExpressionField]
     public static DateTime? MyLastWorkLog(this TaskEntity task) =>
         As.Expression(() => task.WorkLogs().Where(a => a.User.Is(UserEntity.Current)).DisableQueryFilter().Max(a => (DateTime?)a.CreationDate));
-
 
     [AutoExpressionField]
     public static DateTime? MyLastTransition(this TaskEntity task) =>
@@ -299,6 +302,7 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.ProductiveTime(), OrderMessage.ProductiveTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType());
             
             QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs"; 
             QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
@@ -314,6 +318,7 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((TaskEntity t) => t.WorkLogsRecursive(), WorkLogMessage.WorkLogsRecursive);
             QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHours(), WorkLogMessage.WorkedHours);
             QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHoursRecursive(), WorkLogMessage.WorkedHoursRecursive);
+            
 
 
             Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
