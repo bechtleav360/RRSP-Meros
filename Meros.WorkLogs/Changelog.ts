@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-01-19": ["fix worklog reminder"],
   "2024-01-18": ["fix worklog reminder for weekends", "fix order overbooking"],
   "2024-01-15": ["fix reminder task exception"],
   "2024-01-09": ["fix closed day reminder bug"],

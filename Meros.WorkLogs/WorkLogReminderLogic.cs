@@ -190,7 +190,7 @@ public static class WorkLogReminderLogic
             if (maxDate < endWeek)
                 endWeek = maxDate;
             
-            var weekStart = monday < wlrc.StartDate ? wlrc.StartDate : monday;
+            var weekStart = monday;
 
             var week = weekStart.WeekNumber();
             var days = weekStart.To(endWeek.AddDays(1))
