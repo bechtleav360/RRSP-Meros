@@ -11,7 +11,7 @@ import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
-import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPhase, ProjectPositionEntity, ProjectState, ProtocolAccess } from './Meros.Project';
+import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPhase, ProjectPositionEntity, ProjectState, ProtocolAccess } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { EntitySettings } from '@framework/Navigator';
@@ -40,7 +40,7 @@ export function start() {
 
   Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
 
-  Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), { modalSize: 'xl' }));
+  Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), { isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalSize: 'xl' }));
   Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
   Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
   Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));

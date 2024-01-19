@@ -81,6 +81,7 @@ public static class ProjectLogic
               });
 
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.EnableEncryption), PropertyAllowed.Read);
+            PermissionLogic.RegisterTypes(typeof(ProjectPermission));
 
             QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers) ;
             QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), ProjectMessage.BillingUsers);

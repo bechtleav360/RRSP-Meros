@@ -246,6 +246,10 @@ export module ProjectOperation {
   export const Delete : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Delete");
 }
 
+export module ProjectPermission {
+  export const CanCreateProject : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.CanCreateProject");
+}
+
 export const ProjectPhase = new EnumType<ProjectPhase>("ProjectPhase");
 export type ProjectPhase =
   "Planning" |

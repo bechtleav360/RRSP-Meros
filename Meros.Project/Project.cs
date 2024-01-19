@@ -401,3 +401,9 @@ public class StakeholderEmailRecipientsModel : ModelEntity
 
     public string AccessToken { get; set; }
 }
+
+[AutoInit]
+public static class ProjectPermission
+{
+    public static PermissionSymbol CanCreateProject;
+}
