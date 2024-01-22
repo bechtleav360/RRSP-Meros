@@ -336,7 +336,7 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Estimate" Description="Schätzung" />
     <Member Name="IsBookable" Description="Ist buchbar" />
-    <Member Name="IsEpic" Description="Ist episch" />
+    <Member Name="IsEpic" Description="Ist Epic" />
     <Member Name="IsRoadmap" Description="Ist Roadmap" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Project" Description="Projekt" />
