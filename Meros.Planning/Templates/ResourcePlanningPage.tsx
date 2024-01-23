@@ -1388,6 +1388,7 @@ function ResourcePlanner(p: {
   }
 
   function setUserDefaultPlan(user: Lite<UserEntity>, projectLabel: ProjectLabelInfo, value: number) {
+    
     value = updateDefaultWeeklyValue(value);
 
     var plan = defaultPlans!.filter(dp => is(dp.user, user) && is(dp.project, projectLabel.project) && is(dp.label, projectLabel.label)).firstOrNull();
@@ -1396,6 +1397,7 @@ function ResourcePlanner(p: {
       if(plan != null) {
         Operations.API.deleteEntity(plan, DefaultWeeklyProjectPlanOperation.Delete).then(() => {
           defaultPlans?.remove(plan!);
+          forceUpdate();
         });    
       }
       return;
@@ -1414,6 +1416,7 @@ function ResourcePlanner(p: {
     Operations.API.executeEntity(plan, DefaultWeeklyProjectPlanOperation.Save).then(pack => {
       defaultPlans?.remove(plan!);
       defaultPlans?.push(pack.entity)
+      forceUpdate();
     });
   }
 

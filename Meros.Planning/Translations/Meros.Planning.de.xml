@@ -73,6 +73,7 @@
     <Member Name="OutlookAbsenceTime" Description="Outlook-Abwesenheitszeit" />
     <Member Name="ProjectPlans" Description="Projektpläne" />
     <Member Name="RemainingTime" Description="Verbleibende Zeit" />
+    <Member Name="UpcomingProjectsTime" Description="Zeit für anstehende Projekte" />
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="DayPlanOperation">
@@ -215,6 +216,7 @@
     <Member Name="SumInHours" Description="Summe in Stunden" />
     <Member Name="SyncOutlookVacations" Description="Synchronisieren von Outlook-Ferien" />
     <Member Name="ThereAreSomeUnsavedPlansContinueAnyway" Description="Es gibt einige nicht gespeicherte Pläne, fahren Sie trotzdem fort?" />
+    <Member Name="TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders" Description="Hierbei handelt es sich um Projekte, die derzeit in Planung sind, z. B. Projekte, die sich aus gewonnenen Ausschreibungen ergeben." />
     <Member Name="TimePerWeek" Description="Zeit pro Woche" />
     <Member Name="UnsavedPlans" Description="Nicht gespeicherte Pläne" />
     <Member Name="WorkLoads" Description="Arbeitsbelastung" />

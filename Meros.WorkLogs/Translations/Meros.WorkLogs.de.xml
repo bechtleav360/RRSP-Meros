@@ -351,9 +351,9 @@
   <Type Name="WorkLocationLogMessage">
     <Member Name="AtHome" Description="Zu Hause" />
     <Member Name="AtTheOffice" Description="Im Büro" />
-    <Member Name="WhereDidYouWork0" Description="Wo hast du am {0} gearbeitet?" />
+    <Member Name="WhereDidYouWork0" Description="Wo hast du {0} gearbeitet?" />
     <Member Name="WhereDoYouWorkToday" Description="Wo arbeitest du heute?" />
-    <Member Name="WhereWillYouBeWorking0" Description="Wo wirst du am {0} arbeiten?" />
+    <Member Name="WhereWillYouBeWorking0" Description="Wo wirst du {0} arbeiten?" />
     <Member Name="WorkLocation" Description="Arbeitsort" />
     <Member Name="WorkLocations" Description="Arbeitsorte" />
   </Type>
