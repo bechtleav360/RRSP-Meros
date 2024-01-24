@@ -1,7 +1,7 @@
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 
-namespace Meros.Planning;
+namespace Meros.Planning.WBS;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class WBSItemEntity : Entity
@@ -29,9 +29,9 @@ public class WBSItemEntity : Entity
     public string? SkillOrArea { get; set; }
 
     public bool IsRoadmap { get; set; }
-    
+
     public bool IsEpic { get; set; }
-    
+
     public bool IsBookable { get; set; }
 
     public Lite<WBSItemEntity>? Parent { get; set; }

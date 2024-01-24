@@ -13,7 +13,7 @@ import { CheckboxLine, FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, NewItemPosition, ProjectRASCIMatrixEntity, ProjectRASCIMatrixOperation, ProjectRoleEntity, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, UserSkillEntity, WBSItemEntity } from './Meros.Planning'
+import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ProjectRASCIMatrixEntity, ProjectRASCIMatrixOperation, ProjectRoleEntity, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, UserSkillEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -31,8 +31,6 @@ export function start(options: { routes: RouteObject[] }) {
   options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
   options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Templates/SkillMatrixPage")} /> });
   options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
-  options.routes.push({ path: "/WBS/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WBSTableEditorPage")} /> });
-  options.routes.push({ path: "/WBSVisualEditor/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WBSVisualEditorPage")} /> });
 
   Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Templates/SkillGroup'), { modalSize: "md" }));
   Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));
@@ -79,10 +77,6 @@ export function start(options: { routes: RouteObject[] }) {
     ]);
   });
 
-  Finder.addSettings({
-    queryName: WBSItemEntity,
-    defaultOrders: [{ token: WBSItemEntity.token(a => a.code), orderType: 'Ascending' }]
-  });
 
   Operations.addSettings(new EntityOperationSettings(RASCIMatrixTemplateOperation.Clone, {
     color: "info",
@@ -153,7 +147,7 @@ export function start(options: { routes: RouteObject[] }) {
     formatter: qt => {
       return new Finder.CellFormatter((cell) => <span><FontAwesomeIcon icon={cell ? "user-xmark" : "check"} title={cell} /></span>, false, "centered-cell");
     }
-  });
+  });  
 }
 
 export function syncOutlookEvents() {
@@ -192,14 +186,6 @@ export namespace API {
     return ajaxGet({ url: "/api/planning/getAbsenceEmailRecipients/" });
   }
 
-  export function getWBS(project: Lite<ProjectEntity>): Promise<WBSItemInfo[]> {
-    return ajaxGet({ url: `/api/planning/getWBS/${project.id}` });
-  }
-
-  export function addWBSItem(request: WBSItemRequest) : Promise<boolean> {
-    return ajaxPost({ url: `/api/planning/addWBSItem`}, request);
-  }
-
   export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>) {
     ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
       .then(response => saveFile(response));
@@ -209,15 +195,4 @@ export namespace API {
 interface SavePlanRequest {
   model: ResourcePlanRequest;
   plans: Array<DayPlanEntity>;
-}
-
-export interface WBSItemInfo {
-  entity: WBSItemEntity;
-  level: number;
-}
-
-export interface WBSItemRequest {
-  node: Lite<WBSItemEntity> | null;
-  project: Lite<ProjectEntity>;
-  position: NewItemPosition;
 }

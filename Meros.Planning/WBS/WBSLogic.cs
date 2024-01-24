@@ -6,11 +6,10 @@ using Microsoft.VisualStudio.Services.Common;
 using Signum.Authorization;
 using System;
 using System.Collections.ObjectModel;
-using static Meros.Planning.WBSItemLogic;
 
-namespace Meros.Planning;
+namespace Meros.Planning.WBS;
 
-public static class WBSItemLogic
+public static class WBSLogic
 {
 
     [AutoExpressionField]
@@ -23,7 +22,6 @@ public static class WBSItemLogic
         {
             sb.Include<WBSItemEntity>()
                 .WithExpressionFrom((ProjectEntity p) => p.WBSItems())
-                //.WithUniqueIndex((WBSItemEntity e) => new { e.Project, e.Route }, e => e.Route.HasValue)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -81,11 +79,11 @@ public static class WBSItemLogic
             newItem.Parent = request.Position == NewItemPosition.Child ? wbs.ToLite() : wbs.Parent;
             newItem.DeliveryItem = request.Position.ToString();
 
-            if(request.Position == NewItemPosition.SiblingBefore)
+            if (request.Position == NewItemPosition.SiblingBefore)
                 newItem.Route = parentRoute.GetDescendant(previousRoute, wbs.Route);
-            else if(request.Position == NewItemPosition.SiblingAfter)
+            else if (request.Position == NewItemPosition.SiblingAfter)
                 newItem.Route = parentRoute.GetDescendant(wbs.Route, nextRoute);
-            else if(request.Position == NewItemPosition.Child)
+            else if (request.Position == NewItemPosition.Child)
                 newItem.Route = wbs.Route.GetDescendant(lastChild, SqlHierarchyId.Null);
         }
 
@@ -112,9 +110,9 @@ public static class WBSItemLogic
             {
                 CanBeNew = true,
                 CanBeModified = true,
-                Execute = (e, _) => 
-                {                    
-                    if(e.IsNew)
+                Execute = (e, _) =>
+                {
+                    if (e.IsNew)
                     {
                         e.SetRoute();
                         e.SetReadonly(w => w.Code, e.Route.ToString().RemoveStart(1).Replace("/", "."));
@@ -125,7 +123,7 @@ public static class WBSItemLogic
                         if (!e.Parent.Is(oldParent))
                         {
                             e.Save();
-                        
+
                             using (var ec = new EntityCache())
                             {
                                 EntityCache.Add(e);
@@ -161,7 +159,7 @@ public static class WBSRouteFixer
     public static void FixRoutes(Lite<ProjectEntity> project)
     {
         var wbs = Database.Query<WBSItemEntity>().Where(w => w.Project.Is(project)).OrderBy(w => w.Route).ToList();
-        
+
         var list = wbs.Select(w => new ItemInfo { Lite = w.ToLite(), Parent = w.Parent, OldRoute = w.Route }).ToList();
 
         var parentDic = list.ToDictionary(l => l.Lite);
@@ -176,14 +174,14 @@ public static class WBSRouteFixer
 
         var dic = changed.ToDictionary(l => l.Lite.Id, l => l.NewRoute);
 
-        var updateList  = wbs.Where(w => dic.ContainsKey(w.Id)).ToList();
+        var updateList = wbs.Where(w => dic.ContainsKey(w.Id)).ToList();
 
         foreach (var item in updateList)
         {
             item.Route = dic.GetOrThrow(item.Id);
             item.Code = dic.GetOrThrow(item.Id).ToString().RemoveStart(1).Replace("/", ".");
             item.Save();
-        }        
+        }
     }
 
     static void SetHierarhyId(ObservableCollection<Node<ItemInfo>> tree, SqlHierarchyId newParent)

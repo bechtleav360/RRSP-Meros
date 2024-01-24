@@ -3,8 +3,7 @@ import { TypeContext, AutoLine, EntityLine, EntityTable, TextBoxLine, EntityComb
 import { useAPI, useForceUpdate, useSize } from '@framework/Hooks'
 import { Entity, EntityControlMessage, getToString, is, isLite, JavascriptMessage, Lite, liteKey, newMListElement, OperationMessage, toLite } from '@framework/Signum.Entities'
 import { classes } from '@framework/Globals'
-import { NewItemPosition, WBSItemEntity, WBSItemOperation, WBSMessage, WBSModel } from '../Meros.Planning'
-import { API, WBSItemInfo } from '../PlanningClient'
+import { API, WBSItemInfo } from '../WBSClient'
 import { UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { KeyNames } from '@framework/Components'
 import { AutoFocus } from '@framework/Components/AutoFocus'
@@ -12,16 +11,17 @@ import { GraphExplorer } from '@framework/Reflection'
 import * as Operations from '@framework/Operations'
 import * as Navigator from '@framework/Navigator'
 import { useParams } from 'react-router'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { newLite } from '@framework/Reflection';
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
-import './Planning.css'
+import './WBS.css'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { Color } from '@framework/Basics/Color'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { defaultExecuteEntity, defaultExecuteLite } from '@framework/Operations/EntityOperations'
 import MessageModal from '@framework/Modals/MessageModal'
+import { NewItemPosition, WBSItemEntity, WBSItemOperation, WBSMessage, WBSModel } from '../Meros.Planning.WBS'
 
 interface Cell {
   row: number;

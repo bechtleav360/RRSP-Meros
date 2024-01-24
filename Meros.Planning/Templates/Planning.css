@@ -22,8 +22,4 @@
     z-index: 2;
 }
 
-.animated-rect {
-    transition: transform 0.3s ease, width 0.3s ease;
-}
-
 

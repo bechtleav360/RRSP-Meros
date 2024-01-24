@@ -3,8 +3,7 @@ import { TypeContext, AutoLine, EntityLine, EntityTable, TextBoxLine, EntityComb
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, isMListElement, newMListElement, parseLite } from '@framework/Signum.Entities'
 import { classes } from '@framework/Globals'
-import { WBSItemEntity, WBSItemOperation, WBSMessage, WBSModel } from '../Meros.Planning'
-import { API, WBSItemInfo } from '../PlanningClient'
+import { API, WBSItemInfo } from '../WBSClient'
 import { UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { KeyNames } from '@framework/Components'
 import { AutoFocus } from '@framework/Components/AutoFocus'
@@ -12,8 +11,9 @@ import { GraphExplorer } from '@framework/Reflection'
 import * as Operations from '@framework/Operations'
 import * as Navigator from '@framework/Navigator'
 import { useParams } from 'react-router'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { newLite } from '@framework/Reflection';
+import { WBSItemEntity, WBSItemOperation, WBSMessage, WBSModel } from '../Meros.Planning.WBS'
+import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 
 interface Cell {
   row: number;
