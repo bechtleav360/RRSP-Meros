@@ -33,7 +33,7 @@ export interface AgendaPointEmbedded extends Entities.EmbeddedEntity {
 export const MeetingProtocolEmailTemplateType = new EnumType<MeetingProtocolEmailTemplateType>("MeetingProtocolEmailTemplateType");
 export type MeetingProtocolEmailTemplateType =
   "Internal" |
-  "Exteranl";
+  "External";
 
 export const MeetingProtocolEntity = new Type<MeetingProtocolEntity>("MeetingProtocol");
 export interface MeetingProtocolEntity extends Entities.Entity {

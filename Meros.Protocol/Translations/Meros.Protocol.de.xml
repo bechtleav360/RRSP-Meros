@@ -8,7 +8,7 @@
     <Member Name="Index" Description="Index" />
   </Type>
   <Type Name="MeetingProtocolEmailTemplateType" Description="E-Mail-Vorlagentyp für Besprechungsprotokolle">
-    <Member Name="Exteranl" Description="Exteranl" />
+    <Member Name="External" Description="Extern" />
     <Member Name="Internal" Description="Intern" />
   </Type>
   <Type Name="MeetingProtocolEntity" Description="Besprechungsprotokoll" Gender="n">

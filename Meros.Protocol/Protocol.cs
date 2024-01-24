@@ -279,7 +279,7 @@ public class ProtocolEmailRecipientsModel : ModelEntity
 public enum MeetingProtocolEmailTemplateType
 {
     Internal,
-    Exteranl
+    External
 }
 
 public class ProjectSecretKeyModel : ModelEntity

@@ -45,7 +45,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DocumentQMCriteriaEntity" Description="Dokument-QM-Kriterien" Gender="n">
+  <Type Name="DocumentQMCriteriaEntity" Description="Dokument-QM-Kriterium" PluralDescription="Dokument-QM-Kriterien" Gender="n">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Document" Description="Dokument" />
     <Member Name="Link" Description="Link" />
