@@ -43,6 +43,8 @@ export interface VideoEntity extends Entities.Entity, ITextWithImagesEntity {
   category: Entities.Lite<VideoCategoryEntity>;
   description: string;
   content: string | null;
+  restrictAccess: boolean;
+  allowedRoles: Entities.MList<Entities.Lite<Authorization.RoleEntity>>;
   order: number;
   duration: string /*TimeSpan*/ | null;
 }

@@ -1,5 +1,6 @@
 using Signum.Authorization;
 using Signum.Files;
+using Signum.Utilities.Reflection;
 
 namespace Meros.Videos;
 
@@ -28,6 +29,11 @@ public class VideoEntity : Entity, ITextWithImagesEntity
     [StringLengthValidator(MultiLine = true)]
     public string? Content { get; set; }
 
+    public bool RestrictAccess { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<RoleEntity>> AllowedRoles { get; set; } = [];
+
     string? ITextWithImagesEntity.TextWithImages
     {
         get => Content;
@@ -48,6 +54,10 @@ public class VideoEntity : Entity, ITextWithImagesEntity
 
         if (pi.Name == nameof(Video) && Video == null && !Content.HasText())
             return VideoMessage.VideoShouldHaveValueWhenContentIsNull.NiceToString();
+
+        if (pi.Name == nameof(AllowedRoles) && RestrictAccess && AllowedRoles.Count == 0)
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(),
+                ReflectionTools.GetPropertyInfo((VideoEntity v) => v.RestrictAccess).NiceName());
 
         return base.PropertyValidation(pi);
     }

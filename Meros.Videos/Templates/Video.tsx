@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityLine, TypeContext, AutoLine, TextBoxLine, TimeLine } from '@framework/Lines'
+import { EntityLine, TypeContext, AutoLine, TextBoxLine, TimeLine, CheckboxLine, EntityStrip } from '@framework/Lines'
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { DocumentationImageEntity, VideoEntity } from '../Meros.Videos';
 import { CustomHtmlEditor } from './CustomHtmlEditor';
@@ -14,6 +14,8 @@ export default function Video(p: { ctx: TypeContext<VideoEntity> }) {
           <AutoLine ctx={ctx.subCtx(s => s.name)} />
           <AutoLine ctx={ctx.subCtx(s => s.description)} />
           <FileLine ctx={ctx.subCtx(s => s.thumbnail)} accept="image/*" helpText="Recommended size: 238px x 134px" />
+          <CheckboxLine ctx={ctx.subCtx(s => s.restrictAccess)} inlineCheckbox="block"
+            helpText={<div className="ms-2"><EntityStrip ctx={ctx.subCtx(s => s.allowedRoles, { formGroupStyle: 'LabelColumns', labelColumns:4 })} /></div>} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.shortDescription)} />
