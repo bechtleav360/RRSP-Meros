@@ -1,0 +1,35 @@
+import * as React from 'react'
+import { RouteObject } from 'react-router'
+import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
+import * as Navigator from '@framework/Navigator'
+import * as Finder from '@framework/Finder'
+import * as Constructor from '@framework/Constructor'
+import * as Operations from '@framework/Operations'
+import { EntitySettings } from '@framework/Navigator';
+import { SprintDayEntity, SprintEntity, SprintMessage, SprintOperation } from './Meros.Planning.Sprint';
+import * as AppContext from "@framework/AppContext"
+import { getProject } from '../../Meros.Project/ProjectClient';
+
+export function start(options: { routes: RouteObject[] }) {
+
+  options.routes.push({ path: "/sprint/:sprintId?", element: <ImportComponent onImport={() => import("./Templates/SprintViewerPage")} /> });
+  Navigator.addSettings(new EntitySettings(SprintEntity, m => import('./Templates/Sprint')));
+  Navigator.addSettings(new EntitySettings(SprintDayEntity, m => import('./Templates/SprintDay'), { isCreable: 'Never' }));
+
+  Finder.addSettings({
+    queryName: SprintEntity,
+    formatters: {
+      "SprintChart": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/sprint/${val}`, e)}>{SprintMessage.WarRoom.niceToString()} </a>, true)
+    },
+  });
+
+  Constructor.registerConstructor(SprintEntity, async props => {
+    var proj = props?.project ?? await getProject()
+
+    if (proj == null)
+      return undefined;
+
+    return await Operations.API.constructFromLite(proj, SprintOperation.CreateSprintFromProject);
+  });
+
+}

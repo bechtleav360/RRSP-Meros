@@ -1,0 +1,72 @@
+//////////////////////////////////
+//Auto-generated. Do NOT modify!//
+//////////////////////////////////
+
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
+import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
+import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
+import * as Project from '../../Meros.Project/Meros.Project'
+import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
+
+
+export const MoodLevel = new EnumType<MoodLevel>("MoodLevel");
+export type MoodLevel =
+  "Great" |
+  "Good" |
+  "SoSo" |
+  "Bad" |
+  "Worst";
+
+export const ProjectSprintMixin = new Type<ProjectSprintMixin>("ProjectSprintMixin");
+export interface ProjectSprintMixin extends Entities.MixinEntity {
+  Type: "ProjectSprintMixin";
+  sprintSetting: SprintConfigurationEmbedded | null;
+}
+
+export const SprintConfigurationEmbedded = new Type<SprintConfigurationEmbedded>("SprintConfigurationEmbedded");
+export interface SprintConfigurationEmbedded extends Entities.EmbeddedEntity {
+  Type: "SprintConfigurationEmbedded";
+  duration: number;
+  startDate: string /*DateOnly*/;
+}
+
+export const SprintDayEntity = new Type<SprintDayEntity>("SprintDay");
+export interface SprintDayEntity extends Entities.Entity {
+  Type: "SprintDay";
+  sprint: Entities.Lite<SprintEntity>;
+  user: Entities.Lite<Authorization.UserEntity>;
+  date: string /*DateOnly*/;
+  mood: MoodLevel;
+  tasks: Entities.MList<Entities.Lite<Tasks.TaskEntity>>;
+}
+
+export module SprintDayOperation {
+  export const Save : Operations.ExecuteSymbol<SprintDayEntity> = registerSymbol("Operation", "SprintDayOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SprintDayEntity> = registerSymbol("Operation", "SprintDayOperation.Delete");
+}
+
+export const SprintEntity = new Type<SprintEntity>("Sprint");
+export interface SprintEntity extends Entities.Entity {
+  Type: "Sprint";
+  project: Entities.Lite<Project.ProjectEntity>;
+  number: number;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
+
+export module SprintMessage {
+  export const Week0 = new MessageKey("SprintMessage", "Week0");
+  export const Person = new MessageKey("SprintMessage", "Person");
+  export const WeeklyTarget = new MessageKey("SprintMessage", "WeeklyTarget");
+  export const SelectTask = new MessageKey("SprintMessage", "SelectTask");
+  export const WarRoom = new MessageKey("SprintMessage", "WarRoom");
+  export const ProjectSprintConfigurationIsEmpty = new MessageKey("SprintMessage", "ProjectSprintConfigurationIsEmpty");
+}
+
+export module SprintOperation {
+  export const CreateSprintFromProject : Operations.ConstructSymbol_From<SprintEntity, Project.ProjectEntity> = registerSymbol("Operation", "SprintOperation.CreateSprintFromProject");
+  export const Save : Operations.ExecuteSymbol<SprintEntity> = registerSymbol("Operation", "SprintOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SprintEntity> = registerSymbol("Operation", "SprintOperation.Delete");
+}
+

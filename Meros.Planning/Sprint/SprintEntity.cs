@@ -1,0 +1,93 @@
+using Meros.Project;
+using Meros.Tasks;
+using Signum.Authorization;
+
+namespace Meros.Planning.Sprint;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class SprintEntity : Entity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public int Number { get; set; }
+
+    public DateOnly StartDate { get; set; }
+
+    public DateOnly EndDate { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project} {Number}, {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}");
+}
+
+[AutoInit]
+public static class SprintOperation
+{
+    public static readonly ConstructSymbol<SprintEntity>.From<ProjectEntity> CreateSprintFromProject;
+    public static readonly ExecuteSymbol<SprintEntity> Save;
+    public static readonly DeleteSymbol<SprintEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class SprintDayEntity : Entity
+{
+    public Lite<SprintEntity> Sprint { get; set; }
+
+    public Lite<UserEntity> User { get; set; }
+
+    public DateOnly Date { get; set; }
+
+    public MoodLevel Mood { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<TaskEntity>> Tasks { get; set; } = [];
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{User} {Date.ToShortDateString()}");
+}
+
+[AutoInit]
+public static class SprintDayOperation
+{
+    public static readonly ExecuteSymbol<SprintDayEntity> Save;
+    public static readonly DeleteSymbol<SprintDayEntity> Delete;
+}
+
+public class SprintConfigurationEmbedded : EmbeddedEntity
+{
+    [Unit("W")]
+    public int Duration { get; set; }
+
+    public DateOnly StartDate { get; set; }
+}
+
+
+public class ProjectSprintMixin : MixinEntity
+{
+    ProjectSprintMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+    public SprintConfigurationEmbedded? SprintSetting { get; set; }
+}
+
+public enum MoodLevel
+{
+    Great,
+    Good,
+    SoSo,
+    Bad,
+    Worst
+}
+
+public enum SprintMessage
+{
+    [Description("Week {0}")]
+    Week0,
+    Person, 
+    WeeklyTarget,
+    [Description("Select task ...")]
+    SelectTask,
+    WarRoom,
+    ProjectSprintConfigurationIsEmpty,
+}
