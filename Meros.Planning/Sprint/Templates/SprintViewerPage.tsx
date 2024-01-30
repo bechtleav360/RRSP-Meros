@@ -59,7 +59,7 @@ export default function SprintViewerPage() {
     <div>
       <div className="row align-items-end">
         <div className="col-sm-5">
-          <div className='d-flex align-items-center'><h5><strong className='me-1'>{SprintEntity.niceName()}</strong><EntityLink lite={toLite(sprint)} /></h5> </div>
+          <div className='d-flex align-items-center' style={{ overflow: 'hidden' }}><h5><strong className='me-1'>{SprintEntity.niceName()}</strong><EntityLink lite={toLite(sprint)} style={{ overflow: 'hidden' }} /></h5> </div>
         </div>
         <div className="col-sm-7 d-flex">
           <a className="me-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w - 1); }} style={arrowStyle(weekNumber > 1)}>
@@ -72,7 +72,7 @@ export default function SprintViewerPage() {
         </div>
       </div>
       <div className={classes("mt-3")} >
-        <table className="table table-bordered">
+        <table className="table table-bordered" style={{ tableLayout: 'fixed', wordWrap: 'break-word' }}>
           <thead className="table-primary">
             <tr >
               <th style={{ width: '13%' }}>{SprintMessage.Person.niceToString()}</th>
@@ -165,7 +165,7 @@ function SprintDay(p: {
 }
 function Task(p: { task: Lite<TaskEntity> }) {
   return (
-    <div className="card m-1 p-1" >
+    <div className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow:'ellipsis' }} >
       <small><EntityLink lite={p.task} /></small>
     </div>
   );
