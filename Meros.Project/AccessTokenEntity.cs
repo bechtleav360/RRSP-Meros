@@ -7,7 +7,7 @@ public class AccessTokenEntity : Entity
 
     public Lite<ProjectEntity>? Project { get; set; }
 
-    [StringLengthValidator(Min = 10, Max = 100), Format(FormatAttribute.Password)]
+    [StringLengthValidator(Min = 10, Max = 300), Format(FormatAttribute.Password)]
     public string PersonalAccessToken { get; set; }
 
     public string? Email { get; set; }

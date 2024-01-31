@@ -1,11 +1,8 @@
 import * as React from 'react'
-import { TypeContext, EntityDetail, AutoLine, EntityLine } from '@framework/Lines'
-import { SearchControl, SearchValueLine } from '@framework/Search'
+import { TypeContext, EntityDetail, AutoLine } from '@framework/Lines'
+import { SearchControl } from '@framework/Search'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { getMixin } from '@framework/Signum.Entities';
-import { EntityOperationContext } from '@framework/Operations';
-import { OperationButton } from '@framework/Operations/EntityOperations';
-import { ProjectSprintMixin, SprintConfigurationEmbedded, SprintEntity } from '../Meros.Planning.Sprint';
+import { ProjectSprintMixin, ProjectTeamEntity, SprintConfigurationEmbedded, SprintEntity } from '../Meros.Planning.Sprint';
 import { useInDB } from '../../../../Framework/Signum/React/Finder';
 
 export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }) {
@@ -19,6 +16,12 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }) {
           <div className="col-sm-4">
             <AutoLine ctx={ectx.subCtx(i => i.duration)} />
             <AutoLine ctx={ectx.subCtx(i => i.startDate)} />
+          </div>
+          <div className="col-sm-8">
+            {!ctx.value.isNew && <fieldset className="my-0 pt-0">
+              <legend className='mt-0 pt-0 pb-2'>{ProjectTeamEntity.nicePluralName()}</legend>
+              <SearchControl findOptions={{ queryName: ProjectTeamEntity, filterOptions: [{ token: ProjectTeamEntity.token(t => t.project), value: ctx.value, frozen: true }] }} />
+            </fieldset>}
           </div>
         </div>}
       />

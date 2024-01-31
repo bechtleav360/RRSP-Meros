@@ -15,7 +15,7 @@ export default function Sprint(p: { ctx: TypeContext<SprintEntity> }) {
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.startDate)} readOnly />
-          <AutoLine ctx={ctx.subCtx(s => s.endDate)} readOnly />
+          <AutoLine ctx={ctx.subCtx(s => s.endDate)} />
         </div>
       </div>
       {!ctx.value.isNew && <SearchControl findOptions={{

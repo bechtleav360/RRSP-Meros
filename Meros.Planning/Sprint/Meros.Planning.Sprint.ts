@@ -8,6 +8,7 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
+import * as Planning from '../Meros.Planning'
 
 
 export const MoodLevel = new EnumType<MoodLevel>("MoodLevel");
@@ -22,6 +23,19 @@ export const ProjectSprintMixin = new Type<ProjectSprintMixin>("ProjectSprintMix
 export interface ProjectSprintMixin extends Entities.MixinEntity {
   Type: "ProjectSprintMixin";
   sprintSetting: SprintConfigurationEmbedded | null;
+}
+
+export const ProjectTeamEntity = new Type<ProjectTeamEntity>("ProjectTeam");
+export interface ProjectTeamEntity extends Entities.Entity {
+  Type: "ProjectTeam";
+  project: Entities.Lite<Project.ProjectEntity>;
+  name: string;
+  members: Entities.MList<Entities.Lite<Project.ProjectMemberEntity>>;
+}
+
+export module ProjectTeamOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Delete");
 }
 
 export const SprintConfigurationEmbedded = new Type<SprintConfigurationEmbedded>("SprintConfigurationEmbedded");
@@ -53,6 +67,16 @@ export interface SprintEntity extends Entities.Entity {
   number: number;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
+}
+
+export const SprintFilterModel = new Type<SprintFilterModel>("SprintFilterModel");
+export interface SprintFilterModel extends Entities.ModelEntity {
+  Type: "SprintFilterModel";
+  sprint: SprintEntity;
+  member: Entities.Lite<Project.ProjectMemberEntity> | null;
+  team: Entities.Lite<ProjectTeamEntity> | null;
+  role: Entities.Lite<Planning.ProjectRoleEntity> | null;
+  task: string | null;
 }
 
 export module SprintMessage {

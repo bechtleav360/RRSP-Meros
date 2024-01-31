@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-01-31": ["add sprint filters"],
   "2024-01-26": ["add sprint", "add sprint configuration", "add War room"],
   "2024-01-23": ["fix set 0 to Time Per Week"],
   "2024-01-17": ["fix resource planning Time = 0 exception", "add upcoming projects time to resource planning"],
