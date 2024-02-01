@@ -1,6 +1,6 @@
 import * as React from 'react'
-import { useAPI, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, getToString, is, liteKey, newMListElement, toLite } from '@framework/Signum.Entities'
+import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { JavascriptMessage, Lite, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes } from '@framework/Globals'
 import * as Operations from '@framework/Operations'
 import * as Finder from '@framework/Finder'
@@ -9,7 +9,7 @@ import { useParams } from 'react-router'
 import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
 import { fetchEntities } from '@framework/Finder'
-import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel } from '../Meros.Planning.Sprint'
+import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -17,87 +17,136 @@ import { TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { currentUser } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
 import { ProjectRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
+import { newLite } from '@framework/Reflection'
+import { useLocation } from 'react-router'
+import { QueryString } from '../../../../Framework/Signum/React/QueryString'
+import * as AppContext from '@framework/AppContext'
+import { IconProp } from "@fortawesome/fontawesome-svg-core";
 
 export default function SprintViewerPage() {
   const params = useParams();
-  const sprintId = params.sprintId;
+  const projectId = params.projectId!;
+  const location = useLocation();
 
   const forceUpdate = useForceUpdate();
 
   const [weekNumber, setWeekNumber] = React.useState(1);
 
-  var sprint = useAPI(signal => sprintId == null ? Promise.resolve(null) : Navigator.API.fetchEntity(SprintEntity, sprintId), [sprintId]);
+  const [model, setModel] = React.useState<SprintFilterModel>(SprintFilterModel.New());
+  React.useEffect(() => {
+    var m = getSprintModelFromSearch(location.search, projectId);
+    if (!m.sprint) {
+      Finder.fetchLites({
+        queryName: SprintEntity,
+        filterOptions: [
+          { token: SprintEntity.token(s => s.project.id), value: projectId },
+          { token: SprintEntity.token(s => s.startDate), operation: 'LessThanOrEqual', value: DateTime.now().toISODate() },
+          { token: SprintEntity.token(s => s.endDate), operation: 'GreaterThanOrEqual', value: DateTime.now().toISODate() },
+        ]
+      }).then(list => {
+        m.sprint = list.firstOrNull();
+        setModel(m);
+      });
+    }
+    else {
+      setModel(m);
+    }
+  }, [projectId]);
 
-  var model = React.useMemo(() => {
-    var m = SprintFilterModel.New({ sprint: sprint!});
-    return m;
-  }, [sprint]);
+  const [sprint, reloadSprint] = useAPIWithReload(signal => model.sprint && Navigator.API.fetch(model.sprint), [model.sprint], { avoidReset:true });
+
+  React.useEffect(() => {
+    var sm = getSprintModelFromSearch(location.search, projectId);
+    if (
+      !is(model.sprint, sm.sprint) ||
+      model.task != sm.task ||
+      !is(model.member, sm.member) ||
+      !is(model.team, sm.team) ||
+      !is(model.role, sm.role))
+      AppContext.navigate(`/sprint/${projectId}?` + getSearchFromSprintModel(model), { replace: true });
+  }, [model.sprint, model.task, model.member, model.team, model.role]);
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
-  var members = useAPI(signal => sprint == null ? Promise.resolve(null) : fetchEntities({
+  var members = useAPI(signal => fetchEntities({
     queryName: ProjectMemberEntity,
     filterOptions: [
-      { token: ProjectMemberEntity.token(s => s.project), value: sprint.project },
+      { token: ProjectMemberEntity.token(s => s.project.id), value: projectId },
       { token: ProjectMemberEntity.token(s => s.deleted), operation: 'DistinctTo', value: true },
-      { token: ProjectMemberEntity.token(s => s.entity.onlyForAccess), operation: 'DistinctTo', value: true}
+      { token: ProjectMemberEntity.token(s => s.entity.onlyForAccess), operation: 'DistinctTo', value: true }
     ]
-  }), [sprint]);
+  }), [projectId]);
 
-  var teams = useAPI(signal => sprint == null ? Promise.resolve(null) : Finder.getResultTableTyped({
+  var teams = useAPI(signal => Finder.getResultTableTyped({
     queryName: ProjectTeamEntity,
-    filterOptions: [{ token: ProjectTeamEntity.token(s => s.project), value: sprint.project }]
+    filterOptions: [{ token: ProjectTeamEntity.token(s => s.project.id), value: projectId }]
   }, {
     team: ProjectTeamEntity.token(t => t.entity),
     user: ProjectTeamEntity.token(t => t.entity.members).element().append(m => m.entity?.user)
-  }).then(list => list.toObject(t => liteKey(t.user!))), [sprint]);
+  }).then(list => list.toObject(t => liteKey(t.user!))), [projectId]);
 
-  var roles = useAPI(signal => sprint == null ? Promise.resolve(null) : Finder.getResultTableTyped({
+  var roles = useAPI(signal => Finder.getResultTableTyped({
     queryName: ProjectRoleEntity,
-    filterOptions: [{ token: ProjectRoleEntity.token(s => s.project), value: sprint.project }]
+    filterOptions: [{ token: ProjectRoleEntity.token(s => s.project!.id), value: projectId }]
   }, {
     role: ProjectRoleEntity.token(t => t.entity),
     assignedTo: ProjectRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
-  }).then(list => list.filter(r => r.assignedTo != null).toObject(t => liteKey(t.assignedTo!))), [sprint]);
+  }).then(list => list.filter(r => r.assignedTo != null).toObject(t => liteKey(t.assignedTo!))), [projectId]);
 
-  var sprintDays = useAPI(signal => model?.sprint == null ? Promise.resolve(null) : fetchEntities({
+  var sprintDays = useAPI(signal => model.sprint  && fetchEntities({
     queryName: SprintDayEntity,
-    filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: toLite(model.sprint)}]
-  }), [model?.sprint]);
+    filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
+  }), [model.sprint]);
 
   if (sprint === undefined || members === undefined || sprintDays === undefined || teams === undefined || roles === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
 
   var days: DateTime[] = [];
-  var startDate = model.sprint ? DateTime.fromISO(model.sprint.startDate) : null!;
-  var endDate = model.sprint ? DateTime.fromISO(model.sprint.endDate) : null!;
-  var sprintDuration = model.sprint ? endDate.diff(startDate, 'week').weeks : 0;
+  var startDate = sprint ? DateTime.fromISO(sprint.startDate) : null!;
+  var endDate = sprint ? DateTime.fromISO(sprint.endDate) : null!;
+  var sprintDuration = sprint ? endDate.diff(startDate, 'week').weeks : 0;
   var userLite = toLite(currentUser());
   var curentUserIsMember = members?.some(m => is(m.user, userLite));
+  var lockedWeek = sprint?.lockedWeeks.singleOrNull(w => w.element.weekNumber == weekNumber);
 
-  if(model.sprint)
+  if (sprint) {
     for (var i = 0; i < 6; i++) {
       days.push(startDate.plus({ week: weekNumber - 1 }).plus({ day: i }));
     }
+  }
 
   return (
     <div>
       <div className="row">
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(s => s.sprint)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { whiteSpace: 'nowrap' } }}
-            findOptions={{ queryName: SprintEntity, filterOptions: [{ token: SprintEntity.token(s => s.project), value: sprint?.project }] }} />
+            findOptions={{ queryName: SprintEntity, filterOptions: [{ token: SprintEntity.token(s => s.project.id), value: projectId, frozen: true }] }} />
         </div>
         <div className="col-sm-2 d-flex mt-4">
-          <a className="me-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w - 1); }} style={arrowStyle(weekNumber > 1)}>
-            <FontAwesomeIcon icon="circle-arrow-left" />
-          </a>
-          <h5 className="my-2" style={{ color: "navy" }}><strong>{SprintMessage.Week0.niceToString(weekNumber)}</strong></h5>
-          <a className="ms-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w + 1); }} style={arrowStyle(weekNumber < sprintDuration)}>
-            <FontAwesomeIcon icon="circle-arrow-right" />
-          </a>
+          {sprint && <>
+            <a className="me-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w - 1); }} style={arrowStyle(weekNumber > 1)}>
+              <FontAwesomeIcon icon="circle-arrow-left" />
+            </a>
+            <h5 className="my-2" style={{ color: "navy" }}><strong>{SprintMessage.Week0.niceToString(weekNumber)}</strong></h5>
+            <a className="ms-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w + 1); }} style={arrowStyle(weekNumber < sprintDuration)}>
+              <FontAwesomeIcon icon="circle-arrow-right" />
+            </a>
+            <a className="ms-4" href="#" style={arrowStyle(true)} onClick={e => {
+              e.preventDefault();
+              if (lockedWeek) {
+                sprint!.lockedWeeks.remove(lockedWeek);
+              } else {
+                sprint!.lockedWeeks.push(newMListElement(SprintWeekEntity.New({ weekNumber: weekNumber })));
+              }
+              sprint!.modified = true;
+              Operations.API.executeEntity(sprint!, SprintOperation.Save).then(p => reloadSprint());
+            }} >
+              <FontAwesomeIcon icon={lockedWeek ? "lock" : "lock-open"} color={lockedWeek ? "black" : "orange"} />
+            </a>
+          </>}
         </div>
         <div className="col-sm-1">
-          <AutoLine ctx={ctx.subCtx(s => s.task)} onChange={forceUpdate} readonly/>
+          <AutoLine ctx={ctx.subCtx(s => s.task)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(s => s.member)} onChange={forceUpdate} findOptions={{ queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(s => s.project), value: sprint?.project }] }} />
@@ -110,7 +159,7 @@ export default function SprintViewerPage() {
         </div>
       </div>
       {sprint && <div className={classes("mt-3")} style={{ maxHeight: '80vh', overflow: 'auto' }} >
-        <table className="table table-bordered" style={{ tableLayout: 'fixed', wordWrap: 'break-word', borderCollapse: 'separate', borderSpacing: 0 }}>
+        <table className="table table-bordered" style={{ tableLayout: 'fixed', wordWrap: 'break-word' }}>
           <thead className="table-primary" style={{ position: 'sticky', top: 0, zIndex:1 }}>
             <tr >
               <th style={{ width: '13%' }}>{SprintMessage.Person.niceToString()}</th>
@@ -132,6 +181,7 @@ export default function SprintViewerPage() {
                 return <td key={wd.day} ><SprintDay
                   sprintDay={sd}
                   project={sprint!.project}
+                  locked={lockedWeek != null}
                   onTaskSelected={tasks => {
                     if (sd == null) {
                       sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
@@ -173,6 +223,9 @@ export default function SprintViewerPage() {
               .filter(m => !model?.member ? true : is(m, model.member))
               .filter(m => !model?.team ? true : teams?.[liteKey(m.user)]?.team && is(teams?.[liteKey(m.user)].team, model.team))
               .filter(m => !model?.role ? true : roles?.[liteKey(m.user)]?.role && is(roles?.[liteKey(m.user)].role, model.role))
+              .filter(m => !model?.task ? true : 
+                sprintDays?.some(sd => is(sd.user, m.user) && days.some(d => d.toISODate() == sd.date) &&
+                  sd.tasks.some(t => getToString(t.element).toUpperCase().contains(model.task!.toUpperCase()))))
               .map(m => {
               return <tr key={m.id} >
                 <td className="ps-2" >
@@ -187,6 +240,7 @@ export default function SprintViewerPage() {
                   return <td key={wd.day} ><SprintDay
                     sprintDay={sd}
                     project={sprint!.project}
+                    locked={lockedWeek != null}
                     onTaskSelected={tasks => {
                       if (sd == null) {
                         sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
@@ -234,15 +288,16 @@ export default function SprintViewerPage() {
 function SprintDay(p: {
   sprintDay?: SprintDayEntity | null,
   project: Lite<ProjectEntity>,
+  locked: boolean,
   onTaskSelected: (task: Lite<TaskEntity>[]) => void,
   onMoodSelected?: (mood: MoodLevel) => void
 }) {
   var sd = p.sprintDay;
   return (
     <div>
-      {p.onMoodSelected && <MoodScale sprintDay={sd} onMoodSelected={p.onMoodSelected} />}
+      {p.onMoodSelected && <MoodScale sprintDay={sd} onMoodSelected={p.onMoodSelected} locked={p.locked} />}
       {sd?.tasks.map(t => <Task key={t.rowId} task={t.element} />)}
-      <a className="text-secondary" href="#" onClick={e => {
+      {!p.locked && <a className="text-secondary" href="#" onClick={e => {
         e.preventDefault();
         Finder.findMany({
           queryName: TaskEntity,
@@ -256,7 +311,7 @@ function SprintDay(p: {
           if (tasks?.length)
             p.onTaskSelected(tasks as Lite<TaskEntity>[]);
         });
-      }}><small>{SprintMessage.SelectTask.niceToString()}</small></a>
+      }}><small>{SprintMessage.SelectTask.niceToString()}</small></a>}
     </div>
   );
 }
@@ -268,16 +323,26 @@ function Task(p: { task: Lite<TaskEntity> }) {
   );
 }
 
-function MoodScale(p: { sprintDay?: SprintDayEntity | null, onMoodSelected: (mood: MoodLevel) => void }) {
+function MoodScale(p: { sprintDay?: SprintDayEntity | null, onMoodSelected: (mood: MoodLevel) => void, locked: boolean }) {
   var sd = p.sprintDay;
   var nullColor = '#e8ebeb';
+
+  function renderMood(mood: MoodLevel) {
+    var icon: IconProp = mood == 'Great' ? "face-grin" : mood == 'Good' ? "face-smile" : mood == 'SoSo' ? "face-meh" : mood == 'Bad' ? "face-angry" : "face-tired";
+    var color = sd == null || sd.mood != mood ? nullColor : sd.mood == 'Great' ? "green" : sd.mood == 'Good' ? "lightgreen" : sd.mood == 'SoSo' ? "gold" : sd.mood == 'Bad' ? "orange" : "red";
+    if (p.locked)
+      return <div className="me-2"><FontAwesomeIcon size={'2x'} icon={icon} color={color} /></div>;
+    return <div className="me-2"> <a href="#" onClick={e => { e.preventDefault(); p.onMoodSelected(mood); }} >
+      <FontAwesomeIcon size={'2x'} icon={icon} color={color} /></a></div>;
+  }
+
   return (
     <div className="d-flex">
-      <div className="me-2"> <a href="#" onClick={e => { e.preventDefault(); p.onMoodSelected('Great'); }} ><FontAwesomeIcon size={'2x'} icon="face-grin" color={sd?.mood == 'Great' ? 'green' : nullColor} /></a></div>
-      <div className="me-2"> <a href="#" onClick={e => { e.preventDefault(); p.onMoodSelected('Good'); }} ><FontAwesomeIcon size={'2x'} icon="face-smile" color={sd?.mood == 'Good' ? 'lightgreen' : nullColor} /></a></div>
-      <div className="me-2"> <a href="#" onClick={e => { e.preventDefault(); p.onMoodSelected('SoSo'); }} ><FontAwesomeIcon size={'2x'} icon="face-meh" color={sd?.mood == 'SoSo' ? 'gold' : nullColor} /></a></div>
-      <div className="me-2"> <a href="#" onClick={e => { e.preventDefault(); p.onMoodSelected('Bad'); }} ><FontAwesomeIcon size={'2x'} icon="face-angry" color={sd?.mood == 'Bad' ? 'orange' : nullColor} /></a></div>
-      <div className="me-2"> <a href="#" onClick={e => { e.preventDefault(); p.onMoodSelected('Worst'); }} ><FontAwesomeIcon size={'2x'} icon="face-tired" color={sd?.mood == 'Worst' ? 'red' : nullColor} /></a></div>
+      {renderMood('Great')}
+      {renderMood('Good')}
+      {renderMood('SoSo')}
+      {renderMood('Bad')}
+      {renderMood('Worst')}
     </div>
   );
 }
@@ -292,4 +357,28 @@ function arrowStyle(isEnabled: boolean): React.CSSProperties {
     opacity: isEnabled ? undefined : 0.2,
     pointerEvents: isEnabled ? undefined : "none"
   }
+}
+
+function getSprintModelFromSearch(search: string, projectId: string): SprintFilterModel {
+  var p = QueryString.parse(search);
+
+  var model = SprintFilterModel.New({
+    sprint: p.sprint ? parseLite(p.sprint) as Lite<SprintEntity> : undefined,
+    member: p.member ? parseLite(p.member) as Lite<ProjectMemberEntity> : undefined,
+    team: p.team? parseLite(p.team) as Lite<ProjectTeamEntity> : undefined,
+    role: p.role ? parseLite(p.role) as Lite<ProjectRoleEntity> : undefined,
+    task: p.task,
+  });
+
+  return model;
+}
+
+function getSearchFromSprintModel(model: SprintFilterModel): string {
+  return QueryString.stringify({
+    sprint: model.sprint && liteKey(model.sprint),
+    task: model.task,
+    member: model.member && liteKey(model.member),
+    team: model.team && liteKey(model.team),
+    role: model.role && liteKey(model.role),
+  });
 }

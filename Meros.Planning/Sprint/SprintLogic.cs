@@ -1,5 +1,6 @@
 using Meros.Project;
 using Meros.Tasks;
+using Microsoft.AspNetCore.Http;
 
 namespace Meros.Planning.Sprint;
 
@@ -24,6 +25,7 @@ public static class SprintLogic
             sb.Include<SprintEntity>()
                 .WithUniqueIndex(e => new {e.Project, e.Number})
                 .WithExpressionFrom((ProjectEntity p) => p.Sprints())
+                .WithVirtualMList(s => s.LockedWeeks, w => w.Sprint)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -32,10 +34,22 @@ public static class SprintLogic
                     e.Number,
                     e.StartDate,
                     e.EndDate,
-                    SprintChart = e.Id.ToString(),
+                    SprintChart = $"{e.Project.Id}",
                 });
 
             SprintGraph.Register();
+
+            sb.Include<SprintWeekEntity>()
+                  .WithUniqueIndex(s => new {s.Sprint, s.WeekNumber})
+                  .WithSave(SprintWeekOperation.Save)
+                  .WithDelete(SprintWeekOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Sprint,
+                      e.WeekNumber
+                  });
 
             sb.Include<SprintDayEntity>()
                   .WithSave(SprintDayOperation.Save)
@@ -74,10 +88,7 @@ public static class SprintLogic
             new ConstructFrom<ProjectEntity>(SprintOperation.CreateSprintFromProject)
             {
                 Construct = (project, args) => {
-                    var sprintSetting = project.Mixin<ProjectSprintMixin>().SprintSetting;
-                    if (sprintSetting == null)
-                        throw new InvalidOperationException(SprintMessage.ProjectSprintConfigurationIsEmpty.NiceToString());
-
+                    var sprintSetting = project.Mixin<ProjectSprintMixin>().SprintSetting ?? throw new InvalidOperationException(SprintMessage.ProjectSprintConfigurationIsEmpty.NiceToString());
                     var duration = sprintSetting.Duration * 7;
 
                     var lastSprint = project.Sprints().OrderByDescending(s => s.Number).FirstOrDefault();
@@ -96,7 +107,11 @@ public static class SprintLogic
             {
                 CanBeNew = true,
                 CanBeModified = true,
-                Execute = (e, _) => { },
+                Execute = (e, _) => 
+                {
+                    using (OperationLogic.AllowSave<SprintWeekEntity>())
+                        e.Save();
+                },
             }.Register();
 
             new Delete(SprintOperation.Delete)

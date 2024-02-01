@@ -15,6 +15,10 @@ public class SprintEntity : Entity
 
     public DateOnly EndDate { get; set; }
 
+    [Ignore, QueryableProperty, BindParent]
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SprintWeekEntity> LockedWeeks { get; set; } = [];
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Number}, {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}, {Project}");
 }
@@ -25,6 +29,27 @@ public static class SprintOperation
     public static readonly ConstructSymbol<SprintEntity>.From<ProjectEntity> CreateSprintFromProject;
     public static readonly ExecuteSymbol<SprintEntity> Save;
     public static readonly DeleteSymbol<SprintEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class SprintWeekEntity : Entity, ICanBeOrdered
+{
+    [NotNullValidator(Disabled = true)]
+    public Lite<SprintEntity> Sprint { get; set; }
+
+    public int Order { get; set; }
+    
+    public int WeekNumber { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Sprint} {WeekNumber}");
+}
+
+[AutoInit]
+public static class SprintWeekOperation
+{
+    public static readonly ExecuteSymbol<SprintWeekEntity> Save;
+    public static readonly DeleteSymbol<SprintWeekEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -96,7 +121,7 @@ public static class ProjectTeamOperation
 
 public class SprintFilterModel : ModelEntity
 {
-    public SprintEntity Sprint { get; set; }
+    public Lite<SprintEntity>? Sprint { get; set; }
     public Lite<ProjectMemberEntity>? Member { get; set; }
     public Lite<ProjectTeamEntity>? Team { get; set; }
     public Lite<ProjectRoleEntity>? Role { get; set; }

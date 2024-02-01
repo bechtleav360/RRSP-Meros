@@ -67,12 +67,13 @@ export interface SprintEntity extends Entities.Entity {
   number: number;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
+  lockedWeeks: Entities.MList<SprintWeekEntity>;
 }
 
 export const SprintFilterModel = new Type<SprintFilterModel>("SprintFilterModel");
 export interface SprintFilterModel extends Entities.ModelEntity {
   Type: "SprintFilterModel";
-  sprint: SprintEntity;
+  sprint: Entities.Lite<SprintEntity> | null;
   member: Entities.Lite<Project.ProjectMemberEntity> | null;
   team: Entities.Lite<ProjectTeamEntity> | null;
   role: Entities.Lite<Planning.ProjectRoleEntity> | null;
@@ -92,5 +93,18 @@ export module SprintOperation {
   export const CreateSprintFromProject : Operations.ConstructSymbol_From<SprintEntity, Project.ProjectEntity> = registerSymbol("Operation", "SprintOperation.CreateSprintFromProject");
   export const Save : Operations.ExecuteSymbol<SprintEntity> = registerSymbol("Operation", "SprintOperation.Save");
   export const Delete : Operations.DeleteSymbol<SprintEntity> = registerSymbol("Operation", "SprintOperation.Delete");
+}
+
+export const SprintWeekEntity = new Type<SprintWeekEntity>("SprintWeek");
+export interface SprintWeekEntity extends Entities.Entity {
+  Type: "SprintWeek";
+  sprint: Entities.Lite<SprintEntity>;
+  order: number;
+  weekNumber: number;
+}
+
+export module SprintWeekOperation {
+  export const Save : Operations.ExecuteSymbol<SprintWeekEntity> = registerSymbol("Operation", "SprintWeekOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SprintWeekEntity> = registerSymbol("Operation", "SprintWeekOperation.Delete");
 }
 

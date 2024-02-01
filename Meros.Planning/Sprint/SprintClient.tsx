@@ -9,10 +9,12 @@ import { EntitySettings } from '@framework/Navigator';
 import { ProjectTeamEntity, SprintDayEntity, SprintEntity, SprintMessage, SprintOperation } from './Meros.Planning.Sprint';
 import * as AppContext from "@framework/AppContext"
 import { getProject } from '../../Meros.Project/ProjectClient';
+import { liteKey } from '@framework/Signum.Entities';
+import { QueryString } from '../../../Framework/Signum/React/QueryString';
 
 export function start(options: { routes: RouteObject[] }) {
 
-  options.routes.push({ path: "/sprint/:sprintId?", element: <ImportComponent onImport={() => import("./Templates/SprintViewerPage")} /> });
+  options.routes.push({ path: "/sprint/:projectId?", element: <ImportComponent onImport={() => import("./Templates/SprintViewerPage")} /> });
   Navigator.addSettings(new EntitySettings(SprintEntity, m => import('./Templates/Sprint')));
   Navigator.addSettings(new EntitySettings(SprintDayEntity, m => import('./Templates/SprintDay'), { isCreable: 'Never' }));
   Navigator.addSettings(new EntitySettings(ProjectTeamEntity, m => import('./Templates/ProjectTeam')));
@@ -20,7 +22,7 @@ export function start(options: { routes: RouteObject[] }) {
   Finder.addSettings({
     queryName: SprintEntity,
     formatters: {
-      "SprintChart": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/sprint/${val}`, e)}>{SprintMessage.WarRoom.niceToString()} </a>, true)
+      "SprintChart": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/sprint/${val}?${QueryString.stringify({sprint: liteKey(ctx.row.entity!)})}`, e)}>{SprintMessage.WarRoom.niceToString()} </a>, true)
     },
   });
 
