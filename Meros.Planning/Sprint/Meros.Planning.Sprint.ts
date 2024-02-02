@@ -23,6 +23,11 @@ export const ProjectSprintMixin = new Type<ProjectSprintMixin>("ProjectSprintMix
 export interface ProjectSprintMixin extends Entities.MixinEntity {
   Type: "ProjectSprintMixin";
   sprintSetting: SprintConfigurationEmbedded | null;
+  importantLinks: string | null;
+  projectValues: string | null;
+  projectRules: string | null;
+  topicStorage: string | null;
+  fines: string | null;
 }
 
 export const ProjectTeamEntity = new Type<ProjectTeamEntity>("ProjectTeam");
@@ -87,6 +92,12 @@ export module SprintMessage {
   export const SelectTask = new MessageKey("SprintMessage", "SelectTask");
   export const WarRoom = new MessageKey("SprintMessage", "WarRoom");
   export const ProjectSprintConfigurationIsEmpty = new MessageKey("SprintMessage", "ProjectSprintConfigurationIsEmpty");
+  export const OnlyFirstDayOfTheWeekCouldBeSelected = new MessageKey("SprintMessage", "OnlyFirstDayOfTheWeekCouldBeSelected");
+  export const WhatResultsDidYouAchieveCompleteYesterday = new MessageKey("SprintMessage", "WhatResultsDidYouAchieveCompleteYesterday");
+  export const WhatResultsAreYouAchievingToday = new MessageKey("SprintMessage", "WhatResultsAreYouAchievingToday");
+  export const WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture = new MessageKey("SprintMessage", "WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture");
+  export const HowIsYourMotivationToday = new MessageKey("SprintMessage", "HowIsYourMotivationToday");
+  export const ActionTracker = new MessageKey("SprintMessage", "ActionTracker");
 }
 
 export module SprintOperation {

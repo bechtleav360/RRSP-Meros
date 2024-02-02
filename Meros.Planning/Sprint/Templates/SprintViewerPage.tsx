@@ -9,11 +9,12 @@ import { useParams } from 'react-router'
 import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
 import { fetchEntities } from '@framework/Finder'
-import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity } from '../Meros.Planning.Sprint'
+import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
+import { ProtocolPointEntity, ProtocolPointState } from '../../../Meros.Protocol/Meros.Protocol'
 import { currentUser } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
 import { ProjectRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
@@ -22,6 +23,9 @@ import { useLocation } from 'react-router'
 import { QueryString } from '../../../../Framework/Signum/React/QueryString'
 import * as AppContext from '@framework/AppContext'
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
+import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
+import HtmlViewer from '../../../Meros.Project/Templates/HtmlViewer'
+import { Color, Gradient } from '../../../../Framework/Signum/React/Basics/Color'
 
 export default function SprintViewerPage() {
   const params = useParams();
@@ -77,6 +81,14 @@ export default function SprintViewerPage() {
     ]
   }), [projectId]);
 
+  var notes = useAPI(signal => Finder.inDBMany(newLite(ProjectEntity, projectId), {
+    importantLinks: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.importantLinks),
+    projectValues: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.projectValues),
+    projectRules: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.projectRules),
+    topicStorage: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.topicStorage),
+    fines: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.fines),
+  }), [projectId]);
+
   var teams = useAPI(signal => Finder.getResultTableTyped({
     queryName: ProjectTeamEntity,
     filterOptions: [{ token: ProjectTeamEntity.token(s => s.project.id), value: projectId }]
@@ -98,7 +110,17 @@ export default function SprintViewerPage() {
     filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
   }), [model.sprint]);
 
-  if (sprint === undefined || members === undefined || sprintDays === undefined || teams === undefined || roles === undefined)
+  var protocolPoints = useAPI(signal => fetchEntities({
+    queryName: ProtocolPointEntity,
+    filterOptions: [
+      { token: ProtocolPointEntity.token(pp => pp.project.id), value: projectId },
+      { token: ProtocolPointEntity.token(pp => pp.type.id), value: 1 },
+      { token: ProtocolPointEntity.token(pp => pp.state), value: ProtocolPointState.value('Open') },
+    ]
+  }), [projectId]);
+
+  if (sprint === undefined || members === undefined || sprintDays === undefined ||
+    teams === undefined || roles === undefined || notes === undefined || protocolPoints === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
 
   var days: DateTime[] = [];
@@ -114,9 +136,17 @@ export default function SprintViewerPage() {
       days.push(startDate.plus({ week: weekNumber - 1 }).plus({ day: i }));
     }
   }
-
+  
   return (
     <div>
+      <div className='d-flex mb-2'>
+        {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.importantLinks), notes!.importantLinks!)}
+        {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectValues), notes!.projectValues!)}
+        {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectRules), notes!.projectRules!)}
+        {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.topicStorage), notes!.topicStorage!)}
+        {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.fines), notes!.fines!)}
+        <ActionTracker protocolPoints={protocolPoints} />
+      </div>
       <div className="row">
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(s => s.sprint)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { whiteSpace: 'nowrap' } }}
@@ -142,6 +172,22 @@ export default function SprintViewerPage() {
               Operations.API.executeEntity(sprint!, SprintOperation.Save).then(p => reloadSprint());
             }} >
               <FontAwesomeIcon icon={lockedWeek ? "lock" : "lock-open"} color={lockedWeek ? "black" : "orange"} />
+            </a>
+            <a className="ms-4" href="#" style={arrowStyle(true)} onClick={e => {
+              e.preventDefault();
+              MessageModal.show({
+                title: '',
+                icon: 'info',
+                message: <ul>
+                  <li>{SprintMessage.WhatResultsDidYouAchieveCompleteYesterday.niceToString()}</li>
+                  <li>{SprintMessage.WhatResultsAreYouAchievingToday.niceToString()}</li>
+                  <li>{SprintMessage.WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture.niceToString()}</li>
+                  <li>{SprintMessage.HowIsYourMotivationToday.niceToString()}</li>
+                </ul>,
+                buttons: 'ok'
+              });
+            }} >
+              <FontAwesomeIcon icon="question" color="navy" />
             </a>
           </>}
         </div>
@@ -381,4 +427,46 @@ function getSearchFromSprintModel(model: SprintFilterModel): string {
     team: model.team && liteKey(model.team),
     role: model.role && liteKey(model.role),
   });
+}
+
+function showProjectNote(title: string, body: string) {
+  return (
+    <button className='btn btn-sm btn-outline-secondary me-2' disabled={!body} onClick={e => {
+      e.preventDefault();
+      MessageModal.show({
+        title: title,
+        message: <HtmlViewer text={body} />,
+        buttons: 'ok',
+        style: 'info',
+        icon: 'info',
+        size: 'md',
+      });
+    }
+    }>{title}</button >
+  );  
+}
+
+function ActionTracker(p: { protocolPoints: ProtocolPointEntity[] }) {
+  var groups = p.protocolPoints.orderByDescending(pp => pp.priority).groupBy(pp => pp.priority ?? 0);
+  const gradient = new Gradient([
+    { value: 0, color: Color.parse('lightgreen')},
+    { value: 1, color: Color.parse("red") }
+  ]);
+
+  var maxPrio = p.protocolPoints.max(pp => pp.priority) ?? 1;
+
+  return (
+    <button className='btn btn-sm btn-outline-secondary me-2' disabled={p.protocolPoints.length == 0} onClick={e => {
+      e.preventDefault();
+      MessageModal.show({
+        title: SprintMessage.ActionTracker.niceToString(),
+        message: <>{groups.map(g => <div className='mb-2' key={g.key}>{g.elements.map(pp => <EntityLink key={pp.id} lite={toLite(pp)} color={gradient.getColor(pp.priority ?? 0 / maxPrio).toString()} />)}</div>)}</>,
+        buttons: 'ok',
+        style: 'info',
+        icon: 'info',
+        size: 'md',
+      });
+    }
+    }>{SprintMessage.ActionTracker.niceToString()}</button >
+  );
 }

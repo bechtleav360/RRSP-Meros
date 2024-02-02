@@ -14,6 +14,7 @@
     { "path": "../../Framework/Extensions/Signum.Chart" },
     { "path": "../Meros.Project" },
     { "path": "../Meros.Tasks" },
+    { "path": "../Meros.Protocol" },
     { "path": "../Meros.WorkLogs" }
   ]
 }

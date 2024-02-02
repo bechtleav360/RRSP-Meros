@@ -84,6 +84,14 @@ public class SprintConfigurationEmbedded : EmbeddedEntity
     public int Duration { get; set; }
 
     public DateOnly StartDate { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(StartDate) && StartDate.WeekStart() != StartDate)
+            return SprintMessage.OnlyFirstDayOfTheWeekCouldBeSelected.NiceToString();
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 
@@ -94,6 +102,21 @@ public class ProjectSprintMixin : MixinEntity
     {
     }
     public SprintConfigurationEmbedded? SprintSetting { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? ImportantLinks { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? ProjectValues { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? ProjectRules { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? TopicStorage { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Fines { get; set; }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -149,4 +172,15 @@ public enum SprintMessage
     SelectTask,
     WarRoom,
     ProjectSprintConfigurationIsEmpty,
+    OnlyFirstDayOfTheWeekCouldBeSelected,
+    [Description("What results did you achieve/complete yesterday?")]
+    WhatResultsDidYouAchieveCompleteYesterday,
+    [Description("What results are you achieving today?")]
+    WhatResultsAreYouAchievingToday,
+    [Description("What problems are you currently affected by or do you see in the future?")]
+    WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture,
+    [Description("How is your motivation today?")]
+    HowIsYourMotivationToday,
+    [Description("Action Tracker")]
+    ActionTracker
 }
