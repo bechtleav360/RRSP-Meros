@@ -96,6 +96,13 @@
     <Member Name="Afternoon" Description="Nachmittag" />
     <Member Name="Morning" Description="Morgen" />
   </Type>
+  <Type Name="MoodLevel" Description="Stimmungslage">
+    <Member Name="Bad" Description="Schlecht" />
+    <Member Name="Good" Description="Gut" />
+    <Member Name="Great" Description="Großartig" />
+    <Member Name="SoSo" Description="So so" />
+    <Member Name="Worst" Description="Schlechteste" />
+  </Type>
   <Type Name="ProjectPlanEmbedded" Description="Projektplan">
     <Member Name="Label" Description="Label" />
     <Member Name="Project" Description="Projekt" />
@@ -130,6 +137,23 @@
     <Member Name="Project" Description="Projekt" />
   </Type>
   <Type Name="ProjectRoleOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectSprintMixin">
+    <Member Name="Fines" Description="Regelbruch" />
+    <Member Name="ImportantLinks" Description="Wichtige Links" />
+    <Member Name="ProjectRules" Description="Projektregeln" />
+    <Member Name="ProjectValues" Description="Projektwerte" />
+    <Member Name="SprintSetting" Description="Sprint-Einstellung" />
+    <Member Name="TopicStorage" Description="Themenspeicher" />
+  </Type>
+  <Type Name="ProjectTeamEntity" Description="Projektteam" PluralDescription="Projektteams" Gender="n">
+    <Member Name="Members" Description="Mitglieder" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="ProjectTeamOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -277,6 +301,63 @@
     <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="SkillSubGroupOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="SprintConfigurationEmbedded" Description="Sprint-Konfiguration">
+    <Member Name="Duration" Description="Dauer" />
+    <Member Name="StartDate" Description="Startdatum" />
+  </Type>
+  <Type Name="SprintDayEntity" Description="Sprint-Tag" PluralDescription="Sprint-Tage" Gender="m">
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Mood" Description="Stimmung" />
+    <Member Name="Sprint" Description="Sprint" />
+    <Member Name="Tasks" Description="Aufgaben" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="SprintDayOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="SprintEntity" Description="Sprint" PluralDescription="Sprints" Gender="m">
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="LockedWeeks" Description="Gesperrte Wochen" />
+    <Member Name="Number" Description="Nummer" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="StartDate" Description="Startdatum" />
+  </Type>
+  <Type Name="SprintFilterModel" Description="Sprint-Filter">
+    <Member Name="Member" Description="Mitglied" />
+    <Member Name="Role" Description="Rolle" />
+    <Member Name="Sprint" Description="Sprint" />
+    <Member Name="Task" Description="Aufgabe" />
+    <Member Name="Team" Description="Team" />
+  </Type>
+  <Type Name="SprintMessage">
+    <Member Name="ActionTracker" Description="Action Tracker" />
+    <Member Name="HowIsYourMotivationToday" Description="Wie ist deine Motivation am heutigen Tag?" />
+    <Member Name="OnlyFirstDayOfTheWeekCouldBeSelected" Description="Nur der erste Tag der Woche konnte ausgewählt werden" />
+    <Member Name="Person" Description="Person" />
+    <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
+    <Member Name="SelectTask" Description="Aufgabe auswählen ..." />
+    <Member Name="WarRoom" Description="Kriegsraum" />
+    <Member Name="Week0" Description="Woche {0}" />
+    <Member Name="WeeklyTarget" Description="Wöchentliches Ziel" />
+    <Member Name="WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture" Description="Von welchen Probleme bist du aktuell betroffen oder siehst du in der Zukunft?" />
+    <Member Name="WhatResultsAreYouAchievingToday" Description="Welche Ergebnisse erreichst du heute?" />
+    <Member Name="WhatResultsDidYouAchieveCompleteYesterday" Description="Welche Ergebnisse hast du gestern erreicht / abgeschlossen?" />
+  </Type>
+  <Type Name="SprintOperation">
+    <Member Name="CreateSprintFromProject" Description="Sprint aus Projekt erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="SprintWeekEntity" Description="Sprint-Woche">
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Sprint" Description="Sprint" />
+    <Member Name="WeekNumber" Description="Wochennummer" />
+  </Type>
+  <Type Name="SprintWeekOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>

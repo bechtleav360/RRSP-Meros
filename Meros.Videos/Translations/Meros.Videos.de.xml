@@ -17,12 +17,14 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="VideoEntity" Description="Video" Gender="n">
+    <Member Name="AllowedRoles" Description="Erlaubte Rollen" />
     <Member Name="Category" Description="Kategorie" />
     <Member Name="Content" Description="Inhalt" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Duration" Description="Dauer" />
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Reihenfolge" />
+    <Member Name="RestrictAccess" Description="Zugang einschränken" />
     <Member Name="ShortDescription" Description="Kurzbeschreibung" />
     <Member Name="Thumbnail" Description="Miniaturansicht" />
     <Member Name="Video" Description="Video" />
