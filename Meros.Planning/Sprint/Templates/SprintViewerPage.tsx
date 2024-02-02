@@ -110,17 +110,8 @@ export default function SprintViewerPage() {
     filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
   }), [model.sprint]);
 
-  var protocolPoints = useAPI(signal => fetchEntities({
-    queryName: ProtocolPointEntity,
-    filterOptions: [
-      { token: ProtocolPointEntity.token(pp => pp.project.id), value: projectId },
-      { token: ProtocolPointEntity.token(pp => pp.type.id), value: 1 },
-      { token: ProtocolPointEntity.token(pp => pp.state), value: ProtocolPointState.value('Open') },
-    ]
-  }), [projectId]);
-
   if (sprint === undefined || members === undefined || sprintDays === undefined ||
-    teams === undefined || roles === undefined || notes === undefined || protocolPoints === undefined)
+    teams === undefined || roles === undefined || notes === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
 
   var days: DateTime[] = [];
@@ -145,7 +136,17 @@ export default function SprintViewerPage() {
         {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectRules), notes!.projectRules!)}
         {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.topicStorage), notes!.topicStorage!)}
         {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.fines), notes!.fines!)}
-        <ActionTracker protocolPoints={protocolPoints} />
+        <button className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
+          e.preventDefault();
+          MessageModal.show({
+            title: SprintMessage.ActionTracker.niceToString(),
+            message: <ActionTracker projectId={projectId} />,
+            buttons: 'ok',
+            style: 'info',
+            icon: 'info',
+          });
+        }
+        }>{SprintMessage.ActionTracker.niceToString()}</button >
       </div>
       <div className="row">
         <div className="col-sm-3">
@@ -446,27 +447,36 @@ function showProjectNote(title: string, body: string) {
   );  
 }
 
-function ActionTracker(p: { protocolPoints: ProtocolPointEntity[] }) {
-  var groups = p.protocolPoints.orderByDescending(pp => pp.priority).groupBy(pp => pp.priority ?? 0);
+function ActionTracker(p: { projectId: string }) {
+  const [refreshCount, setRefreshCount] = React.useState(0);
+
+  var protocolPoints = useAPI(signal => fetchEntities({
+    queryName: ProtocolPointEntity,
+    filterOptions: [
+      { token: ProtocolPointEntity.token(pp => pp.project.id), value: p.projectId },
+      { token: ProtocolPointEntity.token(pp => pp.type.id), value: 1 },
+      { token: ProtocolPointEntity.token(pp => pp.state), value: ProtocolPointState.value('Open') },
+    ]
+  }), [p.projectId, refreshCount], { avoidReset: true });
+
+  if (protocolPoints === undefined)
+    return JavascriptMessage.loading.niceToString();    
+
+  var groups = protocolPoints.orderByDescending(pp => pp.priority).groupBy(pp => pp.priority ?? 0);
   const gradient = new Gradient([
-    { value: 0, color: Color.parse('lightgreen')},
+    { value: 0, color: Color.parse('#efd1d1')},
     { value: 1, color: Color.parse("red") }
   ]);
 
-  var maxPrio = p.protocolPoints.max(pp => pp.priority) ?? 1;
+  var maxPrio = protocolPoints.max(pp => pp.priority) ?? 1;
 
   return (
-    <button className='btn btn-sm btn-outline-secondary me-2' disabled={p.protocolPoints.length == 0} onClick={e => {
-      e.preventDefault();
-      MessageModal.show({
-        title: SprintMessage.ActionTracker.niceToString(),
-        message: <>{groups.map(g => <div className='mb-2' key={g.key}>{g.elements.map(pp => <EntityLink key={pp.id} lite={toLite(pp)} color={gradient.getColor(pp.priority ?? 0 / maxPrio).toString()} />)}</div>)}</>,
-        buttons: 'ok',
-        style: 'info',
-        icon: 'info',
-        size: 'md',
-      });
-    }
-    }>{SprintMessage.ActionTracker.niceToString()}</button >
+    <div className='d-flex flex-column'>
+      {groups.map(g => <div className='mb-2' key={g.key} style={{ color: gradient.getColor(g.key / maxPrio).toString() }}><strong >{ProtocolPointEntity.nicePropertyName(pp => pp.priority)}: {g.key}</strong>
+        {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }} >
+          <small><EntityLink lite={toLite(pp)} onNavigated={() => setRefreshCount(i => i + 1)} /></small>
+        </div>)}
+      </div>)}
+    </div>
   );
 }
