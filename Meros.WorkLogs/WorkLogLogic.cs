@@ -614,7 +614,7 @@ public class WorkLogGraph : Graph<WorkLogEntity>
             CanExecute = wl => CheckWorklogCanModified(wl),
             Execute = (wl, _) =>
             {
-                if (wl.User.Is(UserEntity.Current) && wl.Locked())
+                if (wl.Locked())
                     throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
 
                 var isModified = GraphExplorer.IsGraphModified(wl);
@@ -973,7 +973,7 @@ Comment After: {wl.Comment}" : null,
 
         using (AuthLogic.Disable())
         {
-            if (!billingPart && wl.User.Is(UserEntity.Current) && wl.Locked())
+            if (!billingPart && wl.Locked())
                 return WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString();
 
             var limit = Clock.Today.MonthStart().AddMonths(-2);
