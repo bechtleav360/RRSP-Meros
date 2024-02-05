@@ -141,12 +141,10 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectSprintMixin">
-    <Member Name="Fines" Description="Regelbruch" />
     <Member Name="ImportantLinks" Description="Wichtige Links" />
     <Member Name="ProjectRules" Description="Projektregeln" />
     <Member Name="ProjectValues" Description="Projektwerte" />
     <Member Name="SprintSetting" Description="Sprint-Einstellung" />
-    <Member Name="TopicStorage" Description="Themenspeicher" />
   </Type>
   <Type Name="ProjectTeamEntity" Description="Projektteam" PluralDescription="Projektteams" Gender="n">
     <Member Name="Members" Description="Mitglieder" />
@@ -154,6 +152,15 @@
     <Member Name="Project" Description="Projekt" />
   </Type>
   <Type Name="ProjectTeamOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectTopicEntity" Description="Projektthema" Gender="n">
+    <Member Name="Fines" Description="Regelbruch" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="TopicStorage" Description="Themenspeicher" />
+  </Type>
+  <Type Name="ProjectTopicOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -340,7 +347,7 @@
     <Member Name="Person" Description="Person" />
     <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
     <Member Name="SelectTask" Description="Aufgabe auswählen ..." />
-    <Member Name="WarRoom" Description="Kriegsraum" />
+    <Member Name="WarRoom" Description="WarRoom" />
     <Member Name="Week0" Description="Woche {0}" />
     <Member Name="WeeklyTarget" Description="Wöchentliches Ziel" />
     <Member Name="WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture" Description="Von welchen Probleme bist du aktuell betroffen oder siehst du in der Zukunft?" />

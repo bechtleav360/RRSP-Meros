@@ -26,8 +26,6 @@ export interface ProjectSprintMixin extends Entities.MixinEntity {
   importantLinks: string | null;
   projectValues: string | null;
   projectRules: string | null;
-  topicStorage: string | null;
-  fines: string | null;
 }
 
 export const ProjectTeamEntity = new Type<ProjectTeamEntity>("ProjectTeam");
@@ -41,6 +39,19 @@ export interface ProjectTeamEntity extends Entities.Entity {
 export module ProjectTeamOperation {
   export const Save : Operations.ExecuteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Delete");
+}
+
+export const ProjectTopicEntity = new Type<ProjectTopicEntity>("ProjectTopic");
+export interface ProjectTopicEntity extends Entities.Entity {
+  Type: "ProjectTopic";
+  project: Entities.Lite<Project.ProjectEntity>;
+  topicStorage: string | null;
+  fines: string | null;
+}
+
+export module ProjectTopicOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectTopicEntity> = registerSymbol("Operation", "ProjectTopicOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectTopicEntity> = registerSymbol("Operation", "ProjectTopicOperation.Delete");
 }
 
 export const SprintConfigurationEmbedded = new Type<SprintConfigurationEmbedded>("SprintConfigurationEmbedded");

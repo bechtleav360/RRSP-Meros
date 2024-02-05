@@ -77,6 +77,16 @@ public static class SprintLogic
                       e.Name,
                       e.Project
                   });
+
+            sb.Include<ProjectTopicEntity>()
+                  .WithSave(ProjectTopicOperation.Save)
+                  .WithDelete(ProjectTopicOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Project
+                  });
         }
     }
 

@@ -111,12 +111,26 @@ public class ProjectSprintMixin : MixinEntity
 
     [StringLengthValidator(MultiLine = true)]
     public string? ProjectRules { get; set; }
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectTopicEntity : Entity
+{
+    [UniqueIndex]
+    public Lite<ProjectEntity> Project { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? TopicStorage { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? Fines { get; set; }
+}
+
+[AutoInit]
+public static class ProjectTopicOperation
+{
+    public static readonly ExecuteSymbol<ProjectTopicEntity> Save;
+    public static readonly DeleteSymbol<ProjectTopicEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, EntityDetail, AutoLine, DateTimeLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { ProjectSprintMixin, ProjectTeamEntity, SprintConfigurationEmbedded, SprintEntity, SprintMessage } from '../Meros.Planning.Sprint';
+import { ProjectSprintMixin, ProjectTeamEntity, ProjectTopicEntity, SprintConfigurationEmbedded, SprintEntity, SprintMessage } from '../Meros.Planning.Sprint';
 import { useInDB } from '../../../../Framework/Signum/React/Finder';
 import { DateTime } from 'luxon'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
@@ -65,14 +65,6 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }) {
           <div className='mt-2'>
             <label>{ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectRules)}</label>
             <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(ProjectSprintMixin).subCtx(s => s.projectRules)} />
-          </div>
-          <div className='mt-2'>
-            <label>{ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.topicStorage)}</label>
-            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(ProjectSprintMixin).subCtx(s => s.topicStorage)} />
-          </div>
-          <div className='mt-2'>
-            <label>{ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.fines)}</label>
-            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(ProjectSprintMixin).subCtx(s => s.fines)} />
           </div>
         </div>}
       />

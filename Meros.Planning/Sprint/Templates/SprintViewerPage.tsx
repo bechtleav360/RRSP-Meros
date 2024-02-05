@@ -5,16 +5,17 @@ import { classes } from '@framework/Globals'
 import * as Operations from '@framework/Operations'
 import * as Finder from '@framework/Finder'
 import * as Navigator from '@framework/Navigator'
+import * as Constructor from '@framework/Constructor'
 import { useParams } from 'react-router'
 import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
 import { fetchEntities } from '@framework/Finder'
-import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin } from '../Meros.Planning.Sprint'
+import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
-import { ProtocolPointEntity, ProtocolPointState } from '../../../Meros.Protocol/Meros.Protocol'
+import { ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { currentUser } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
 import { ProjectRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
@@ -26,6 +27,10 @@ import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import HtmlViewer from '../../../Meros.Project/Templates/HtmlViewer'
 import { Color, Gradient } from '../../../../Framework/Signum/React/Basics/Color'
+import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
+import ListCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin'
+import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin'
+import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin'
 
 export default function SprintViewerPage() {
   const params = useParams();
@@ -85,8 +90,6 @@ export default function SprintViewerPage() {
     importantLinks: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.importantLinks),
     projectValues: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.projectValues),
     projectRules: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.projectRules),
-    topicStorage: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.topicStorage),
-    fines: ProjectEntity.token(t => t.entity).mixin(ProjectSprintMixin).append(s => s.fines),
   }), [projectId]);
 
   var teams = useAPI(signal => Finder.getResultTableTyped({
@@ -134,8 +137,8 @@ export default function SprintViewerPage() {
         {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.importantLinks), notes!.importantLinks!)}
         {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectValues), notes!.projectValues!)}
         {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectRules), notes!.projectRules!)}
-        {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.topicStorage), notes!.topicStorage!)}
-        {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.fines), notes!.fines!)}
+        <ProjectTopic projectId={projectId} field={'Topic'} />
+        <ProjectTopic projectId={projectId} field={'Fines'} />
         <button className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
           e.preventDefault();
           MessageModal.show({
@@ -150,15 +153,19 @@ export default function SprintViewerPage() {
       </div>
       <div className="row">
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(s => s.sprint)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { whiteSpace: 'nowrap' } }}
-            findOptions={{ queryName: SprintEntity, filterOptions: [{ token: SprintEntity.token(s => s.project.id), value: projectId, frozen: true }] }} />
+          <EntityCombo ctx={ctx.subCtx(s => s.sprint)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { whiteSpace: 'nowrap' } }}
+            findOptions={{
+              queryName: SprintEntity,
+              orderOptions: [{ token: SprintEntity.token(s => s.number), orderType: 'Descending' }],
+              filterOptions: [{ token: SprintEntity.token(s => s.project.id), value: projectId, frozen: true }]
+            }} />
         </div>
         <div className="col-sm-2 d-flex mt-4">
           {sprint && <>
             <a className="me-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w - 1); }} style={arrowStyle(weekNumber > 1)}>
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
-            <h5 className="my-2" style={{ color: "navy" }}><strong>{SprintMessage.Week0.niceToString(weekNumber)}</strong></h5>
+            <h6 className="my-2" style={{ color: "navy" }}><strong>{SprintMessage.Week0.niceToString(weekNumber)}</strong></h6>
             <a className="ms-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w + 1); }} style={arrowStyle(weekNumber < sprintDuration)}>
               <FontAwesomeIcon icon="circle-arrow-right" />
             </a>
@@ -450,6 +457,7 @@ function showProjectNote(title: string, body: string) {
 function ActionTracker(p: { projectId: string }) {
   const [refreshCount, setRefreshCount] = React.useState(0);
 
+  var taskType = useAPI(() => Navigator.API.fetchEntity(ProtocolPointTypeEntity, 1), []);
   var protocolPoints = useAPI(signal => fetchEntities({
     queryName: ProtocolPointEntity,
     filterOptions: [
@@ -472,11 +480,61 @@ function ActionTracker(p: { projectId: string }) {
 
   return (
     <div className='d-flex flex-column'>
+      <div ><a href="#" style={{ float: 'right' }}  onClick={e => {
+        e.preventDefault();
+        Navigator.view(ProtocolPointEntity.New({ project: newLite(ProjectEntity, p.projectId), type: taskType, state: 'Open' })).then(p => p && setRefreshCount(i => i + 1));
+      }}><FontAwesomeIcon icon="plus-circle" /></a></div>
+      
       {groups.map(g => <div className='mb-2' key={g.key} style={{ color: gradient.getColor(g.key / maxPrio).toString() }}><strong >{ProtocolPointEntity.nicePropertyName(pp => pp.priority)}: {g.key}</strong>
         {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }} >
           <small><EntityLink lite={toLite(pp)} onNavigated={() => setRefreshCount(i => i + 1)} /></small>
         </div>)}
       </div>)}
     </div>
+  );
+}
+
+function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
+  const [topic, reloadTopic] = useAPIWithReload(() => fetchEntities({
+    queryName: ProjectTopicEntity,
+    filterOptions: [{ token: ProjectTopicEntity.token(s => s.project.id), value: p.projectId }]
+  }).then(list => list.singleOrNull() ?? Constructor.construct(ProjectTopicEntity, { project: newLite(ProjectEntity, p.projectId) })), [p.projectId], {avoidReset: true});
+  if (topic === undefined)
+    return JavascriptMessage.loading.niceToString();
+
+  var ctx = TypeContext.root(topic).subCtx({ formGroupStyle: 'Basic' });
+  var name = p.field == 'Topic' ? ProjectTopicEntity.nicePropertyName(pt => pt.topicStorage) : ProjectTopicEntity.nicePropertyName(pt => pt.fines);
+  return (
+    <button className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
+      e.preventDefault();
+      var oldValue = p.field == 'Topic' ? ctx.value.topicStorage : ctx.value.fines;
+      MessageModal.show({
+        title: name,
+        message: <div>
+          <label>{name}</label>
+          <HtmlEditorLine readOnly={ctx.readOnly} ctx={p.field == 'Topic' ? ctx.subCtx(pt => pt.topicStorage) : ctx.subCtx(pt => pt.fines)} plugins={[
+            new ListCommandsPlugin(),
+            new BasicCommandsPlugin(),
+            new LinksPlugin(),
+          ]} />
+        </div>,
+        buttons: 'ok_cancel',
+        style: 'info',
+        icon: 'info',
+      }).then(btn => {
+        if (btn == 'ok') {
+          Operations.API.executeEntity(topic, ProjectTopicOperation.Save).then(p => reloadTopic());
+        }
+        else {
+          if (p.field == 'Topic')
+            ctx.value.topicStorage = oldValue;
+          else
+            ctx.value.fines = oldValue;
+        }
+      });
+    }
+    }>
+      {name}
+    </button >
   );
 }
