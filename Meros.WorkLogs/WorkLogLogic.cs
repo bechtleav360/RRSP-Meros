@@ -614,7 +614,7 @@ public class WorkLogGraph : Graph<WorkLogEntity>
             CanExecute = wl => CheckWorklogCanModified(wl),
             Execute = (wl, _) =>
             {
-                if (wl.Locked())
+                if (wl.Locked() && wl.State == WorkLogState.Approved)
                     throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
 
                 var isModified = GraphExplorer.IsGraphModified(wl);
@@ -803,7 +803,7 @@ Comment After: {wl.Comment}" : null,
 
         new Execute(WorkLogOperation.Approve)
         {
-            CanExecute = wl => CheckWorklogCanAssess(wl),
+            CanExecute = wl => CheckWorklogCanAssess(wl, true),
 
             Execute = (e, args) =>
             {
@@ -840,7 +840,7 @@ Comment After: {wl.Comment}" : null,
 
         new Execute(WorkLogOperation.Reject)
         {
-            CanExecute = wl => CheckWorklogCanAssess(wl),
+            CanExecute = wl => CheckWorklogCanAssess(wl, false),
 
             Execute = (e, args) =>
             {
@@ -955,12 +955,15 @@ Comment After: {wl.Comment}" : null,
         }.Register();
     }
 
-    private static string? CheckWorklogCanAssess(WorkLogEntity wl)
+    private static string? CheckWorklogCanAssess(WorkLogEntity wl, bool isApproving)
     {
-        if (wl.State == WorkLogState.Approved)
-            return WorkLogMessage.AlreadyApproved.NiceToString();
+        if (!isApproving && wl.Billable?.Document != null)
+            return WorkLogMessage.WorkLogIsAssignedToBillableDocuments.NiceToString();
 
-            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project).RetrieveFromCache().BillingUsers().Any(bu => bu.Is(UserEntity.Current)))
+        if (isApproving && wl.State == WorkLogState.Approved)
+            return WorkLogMessage.AlreadyApproved.NiceToString();
+        
+        if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project).RetrieveFromCache().BillingUsers().Any(bu => bu.Is(UserEntity.Current)))
             return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
 
         return null;
@@ -973,7 +976,7 @@ Comment After: {wl.Comment}" : null,
 
         using (AuthLogic.Disable())
         {
-            if (!billingPart && wl.Locked())
+            if (!billingPart && wl.Locked() && wl.State == WorkLogState.Approved)
                 return WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString();
 
             var limit = Clock.Today.MonthStart().AddMonths(-2);

@@ -273,7 +273,7 @@ export default function SprintViewerPage() {
               })}
             </tr>}
             {curentUserIsMember && <tr><td style={{ background: 0, border: 0, padding: 2 }}></td></tr>}
-            {members?.filter(m => !is(m.user, userLite))
+            {members?.orderBy(m => getToString(m.user)).filter(m => !is(m.user, userLite))
               .filter(m => !model?.member ? true : is(m, model.member))
               .filter(m => !model?.team ? true : teams?.[liteKey(m.user)]?.team && is(teams?.[liteKey(m.user)].team, model.team))
               .filter(m => !model?.role ? true : roles?.[liteKey(m.user)]?.role && is(roles?.[liteKey(m.user)].role, model.role))
