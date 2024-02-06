@@ -347,7 +347,7 @@
     <Member Name="Person" Description="Person" />
     <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
     <Member Name="SelectTask" Description="Aufgabe auswählen ..." />
-    <Member Name="WarRoom" Description="WarRoom" />
+    <Member Name="WarRoom" Description="War Room" />
     <Member Name="Week0" Description="Woche {0}" />
     <Member Name="WeeklyTarget" Description="Wöchentliches Ziel" />
     <Member Name="WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture" Description="Von welchen Probleme bist du aktuell betroffen oder siehst du in der Zukunft?" />
