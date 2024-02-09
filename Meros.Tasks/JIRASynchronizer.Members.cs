@@ -28,7 +28,11 @@ public partial class JIRASynchronizer
 
             var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User)).ToList();
 
-            toDelete.ForEach(a => a.Delete());
+            toDelete.ForEach(a =>
+            {
+                a.Deleted = true;
+                a.Save();
+            });
 
             return added + toDelete.Count;
         }

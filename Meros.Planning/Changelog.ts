@@ -2,6 +2,7 @@ import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
   "2024-02-09": ["add project goal"],
+  "2024-02-07": ["war room changes"],
   "2024-02-05": ["add project topic"],
   "2024-02-02": ["add project notes"],
   "2024-02-01": ["add sprint week locking"],

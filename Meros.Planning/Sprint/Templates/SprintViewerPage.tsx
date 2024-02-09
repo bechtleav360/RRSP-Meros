@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, SearchMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes } from '@framework/Globals'
 import * as Operations from '@framework/Operations'
 import * as Finder from '@framework/Finder'
@@ -31,6 +31,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import ListCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin'
 import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin'
 import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin'
+import { stripHtml } from '../../../Meros.Project/ProjectClient'
 
 export default function SprintViewerPage() {
   const params = useParams();
@@ -129,6 +130,17 @@ export default function SprintViewerPage() {
     for (var i = 0; i < 6; i++) {
       days.push(startDate.plus({ week: weekNumber - 1 }).plus({ day: i }));
     }
+  }
+
+  function saveSprintDay(sd: SprintDayEntity) {
+    if (!sd.isNew)
+      sprintDays!.remove(sd);
+    sd.modified = true;
+
+    Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
+      sprintDays!.push(pack.entity);
+      forceUpdate();
+    });
   }
   
   return (
@@ -236,20 +248,13 @@ export default function SprintViewerPage() {
                   sprintDay={sd}
                   project={sprint!.project}
                   locked={lockedWeek != null}
+                  onSaveSprintDay={saveSprintDay}
                   onTaskSelected={tasks => {
                     if (sd == null) {
                       sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
                     }
-                    else {
-                      sprintDays?.remove(sd);
-                    }
                     tasks.forEach(t => sd!.tasks.push(newMListElement(t)));
-                    sd.modified = true;
-                    Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
-                      sprintDays?.push(pack.entity);
-                      forceUpdate();
-                    });
-
+                    saveSprintDay(sd);
                   }}
 
                   onMoodSelected={wd.weekday == 6 ? undefined : mood => {
@@ -259,21 +264,14 @@ export default function SprintViewerPage() {
                     if (sd == null) {
                       sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
                     }
-                    else {
-                      sprintDays?.remove(sd);
-                    }
                     sd.mood = mood;
-                    sd.modified = true;
-                    Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
-                      sprintDays?.push(pack.entity);
-                      forceUpdate();
-                    });
+                    saveSprintDay(sd);
                   }}
                 /></td>
               })}
             </tr>}
             {curentUserIsMember && <tr><td style={{ background: 0, border: 0, padding: 2 }}></td></tr>}
-            {members?.filter(m => !is(m.user, userLite))
+            {members?.orderBy(m => getToString(m.user)).filter(m => !is(m.user, userLite))
               .filter(m => !model?.member ? true : is(m, model.member))
               .filter(m => !model?.team ? true : teams?.[liteKey(m.user)]?.team && is(teams?.[liteKey(m.user)].team, model.team))
               .filter(m => !model?.role ? true : roles?.[liteKey(m.user)]?.role && is(roles?.[liteKey(m.user)].role, model.role))
@@ -295,6 +293,7 @@ export default function SprintViewerPage() {
                     sprintDay={sd}
                     project={sprint!.project}
                     locked={lockedWeek != null}
+                    onSaveSprintDay={saveSprintDay}
                     onTaskSelected={tasks => {
                       if (sd == null) {
                         sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
@@ -343,6 +342,7 @@ function SprintDay(p: {
   sprintDay?: SprintDayEntity | null,
   project: Lite<ProjectEntity>,
   locked: boolean,
+  onSaveSprintDay: (sd: SprintDayEntity) => void,
   onTaskSelected: (task: Lite<TaskEntity>[]) => void,
   onMoodSelected?: (mood: MoodLevel) => void
 }) {
@@ -350,13 +350,22 @@ function SprintDay(p: {
   return (
     <div>
       {p.onMoodSelected && <MoodScale sprintDay={sd} onMoodSelected={p.onMoodSelected} locked={p.locked} />}
-      {sd?.tasks.map(t => <Task key={t.rowId} task={t.element} />)}
+      {sd?.tasks.map(t => <Task key={t.rowId} task={t.element} sprintDay={sd!} onSave={p.onSaveSprintDay} />)}
       {!p.locked && <a className="text-secondary" href="#" onClick={e => {
         e.preventDefault();
         Finder.findMany({
           queryName: TaskEntity,
           includeDefaultFilters: false,
           filterOptions: [
+            {
+              groupOperation: "Or",
+              pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
+              filters: [
+                { token: "Entity.ToString", operation: "Contains" },
+                { token: "Entity.Id", operation: "EqualTo" },
+                { token: TaskEntity.token(a => a.project.entity!.name), operation: "Contains" },
+              ]
+            },
             { token: TaskEntity.token(t => t.project), value: p.project, frozen: true },
             { token: TaskEntity.token(t => t.state), value: TaskState.value('Active'), frozen: true },
             p.sprintDay ? { token: TaskEntity.token(t => t.entity).expression("SprintDays").all(), operation: 'DistinctTo', value: p.sprintDay, frozen: true } : undefined,
@@ -369,9 +378,16 @@ function SprintDay(p: {
     </div>
   );
 }
-function Task(p: { task: Lite<TaskEntity> }) {
+function Task(p: { task: Lite<TaskEntity>, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void }) {
   return (
-    <div className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow:'ellipsis' }} >
+    <div className="d-flex m-1 p-1 border" style={{ backgroundColor: 'white', overflow: 'hidden', textOverflow: 'ellipsis' }} >
+      <a className='me-1' href="#" onClick={e => {
+        e.preventDefault();
+
+        var task = p.sprintDay.tasks.single(t => is(t.element, p.task));
+        p.sprintDay.tasks.remove(task);        
+        p.onSave(p.sprintDay);
+      }}><FontAwesomeIcon icon='xmark' color='red' /></a>
       <small><EntityLink lite={p.task} /></small>
     </div>
   );
@@ -462,6 +478,7 @@ function ActionTracker(p: { projectId: string }) {
     queryName: ProtocolPointEntity,
     filterOptions: [
       { token: ProtocolPointEntity.token(pp => pp.project.id), value: p.projectId },
+      { token: ProtocolPointEntity.token(pp => pp.entity).expression("Following").count(), value: 0},
       { token: ProtocolPointEntity.token(pp => pp.type.id), value: 1 },
       { token: ProtocolPointEntity.token(pp => pp.state), value: ProtocolPointState.value('Open') },
     ]
@@ -486,8 +503,11 @@ function ActionTracker(p: { projectId: string }) {
       }}><FontAwesomeIcon icon="plus-circle" /></a></div>
       
       {groups.map(g => <div className='mb-2' key={g.key} style={{ color: gradient.getColor(g.key / maxPrio).toString() }}><strong >{ProtocolPointEntity.nicePropertyName(pp => pp.priority)}: {g.key}</strong>
-        {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }} >
-          <small><EntityLink lite={toLite(pp)} onNavigated={() => setRefreshCount(i => i + 1)} /></small>
+        {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }} onClick={e => {
+          Navigator.view(pp).then(() => setRefreshCount(i => i + 1));
+
+        }} title={stripHtml(pp.description)}>
+          <small >{stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
         </div>)}
       </div>)}
     </div>

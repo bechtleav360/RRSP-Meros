@@ -21,9 +21,10 @@ import { TypeContext, CheckboxLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
 import * as Operations from '@framework/Operations'
 import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
-import { EncryptedText, stripHtml } from '../RoadmapClient'
+import { EncryptedText } from '../RoadmapClient'
 import { LockedContent, useCryptoKey } from '../../Meros.Project/Cryptography'
 import { ProjectMessage } from '../../Meros.Project/Meros.Project'
+import { stripHtml } from '../../Meros.Project/ProjectClient'
 
 
 interface PlanDay {

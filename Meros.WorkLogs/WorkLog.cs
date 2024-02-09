@@ -228,6 +228,7 @@ public enum WorkLogMessage
     OrderPositionBookableFromDoesntAllowToBookBefore0,
     [Description("Order position bookable to, doesn't allow to book after {0}")]
     OrderPositionBookableToDoesntAllowToBookAfter0,
+    WorkLogIsAssignedToBillableDocuments
 }
 
 [AutoInit]

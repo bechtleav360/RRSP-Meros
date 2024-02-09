@@ -92,12 +92,6 @@ export function start(options: { routes: RouteObject[] }) {
     new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
 }
 
-export function stripHtml(html: string) {
-  let tmp = document.createElement("DIV");
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || "";
-}
-
 export function EncryptedEvent(p: { lite: Lite<EventEntity> }) {
 
   var event = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {

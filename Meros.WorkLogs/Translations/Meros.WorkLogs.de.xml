@@ -438,6 +438,7 @@
     <Member Name="UnlockTheDay" Description="Den Tag freischalten" />
     <Member Name="WorkedHours" Description="Arbeitszeiten" />
     <Member Name="WorkedHoursRecursive" Description="Arbeitsstunden rekursiv" />
+    <Member Name="WorkLogIsAssignedToBillableDocuments" Description="Arbeitsprotokoll wird abrechenbaren Belegen zugeordnet" />
     <Member Name="WorkLogsRecursive" Description="Arbeitsprotokolle rekursiv" />
     <Member Name="YouHaveNotBillingAccessInThisProject" Description="Sie haben keinen Abrechnungszugriff in diesem Projekt" />
   </Type>
