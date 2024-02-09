@@ -20,30 +20,6 @@ public interface IProjectScope : IEntity
     public string Title { get;}
 }
 
-[EntityKind(EntityKind.System, EntityData.Transactional)]
-public class ProjectScopeEditingEntity : Entity
-{
-    [StringLengthValidator(Max = 100)]
-    public string Target { get; set; }
-
-    public DateTime StartTime { get; set; }
-
-    public Lite<UserEntity> User { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string SignalRConnectionID { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} - {Target} - {StartTime}");
-}
-
-[AutoInit]
-public static class ProjectScopeEditingOperation
-{
-    public static readonly DeleteSymbol<ProjectScopeEditingEntity> Delete;
-}
-
-
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectGoalEntity : Entity, IProjectScope
 {
@@ -67,12 +43,19 @@ public class ProjectGoalEntity : Entity, IProjectScope
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
+    [StringLengthValidator(MultiLine = true)]
+    public string? KeyResults { get; set; }
+
+    public DateOnly? Deadline { get; set; }
+
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    public Lite<IProjectMember>? AcceptedBy { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? OtherInformation { get; set; }
+
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"G.{RouteId}");
-
-    [Ignore, QueryableProperty, BindParent]
-    [PreserveOrder, NoRepeatValidator]
-    public MList<GoalKeyResultEntity> KeyResults { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{RouteId} {Title}");
@@ -83,28 +66,6 @@ public static class ProjectGoalOperation
 {
     public static readonly ExecuteSymbol<ProjectGoalEntity> Save;
     public static readonly DeleteSymbol<ProjectGoalEntity> Delete;
-}
-
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class GoalKeyResultEntity : Entity, ICanBeOrdered
-{
-    [NotNullValidator(Disabled = true)]
-    public Lite<ProjectGoalEntity> Goal { get; set; }
-
-    [StringLengthValidator(Max = 200)]
-    public string Name { get; set; }
-
-    public int Order { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-}
-
-[AutoInit]
-public static class GoalKeyResultOperation
-{
-    public static readonly ExecuteSymbol<GoalKeyResultEntity> Save;
-    public static readonly DeleteSymbol<GoalKeyResultEntity> Delete;
 }
 
 public enum PSCMessage

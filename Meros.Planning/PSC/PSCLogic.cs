@@ -12,20 +12,7 @@ public static class PSCLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            sb.Include<ProjectScopeEditingEntity>()
-                .WithDelete(ProjectScopeEditingOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.StartTime,
-                    e.Target,
-                    e.SignalRConnectionID
-                });
-
             sb.Include<ProjectGoalEntity>()
-                .WithVirtualMList(e => e.KeyResults, kr => kr.Goal)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -36,16 +23,6 @@ public static class PSCLogic
                     e.Project,
                 });
             ProjectGoalGraph.Register();
-
-            sb.Include<GoalKeyResultEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Goal,
-                      e.Name
-                  });
-            GoalKeyResultGraph.Register();
 
             if (sb.WebServerBuilder != null)
             {
@@ -88,14 +65,11 @@ public static class PSCLogic
                         e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
                     }
 
-                    using (OperationLogic.AllowSave<GoalKeyResultEntity>())
+                    e.Save();
+                    using (var ec = new EntityCache())
                     {
-                        e.Save();
-                        using (var ec = new EntityCache())
-                        {
-                            EntityCache.Add(e);
-                            RouteFixer.FixRoutes<ProjectGoalEntity>(e.Project);
-                        }
+                        EntityCache.Add(e);
+                        RouteFixer.FixRoutes<ProjectGoalEntity>(e.Project);
                     }
                 },
             }.Register();
@@ -109,24 +83,6 @@ public static class PSCLogic
                         .ToList()
                         .ForEach(w => w.Delete());
                 },
-            }.Register();
-        }
-    }
-
-    public class GoalKeyResultGraph : Graph<GoalKeyResultEntity>
-    {
-        public static void Register()
-        {
-            new Execute(GoalKeyResultOperation.Save)
-            {
-                CanBeNew = true,
-                CanBeModified = true,
-                Execute = (e, _) => { },
-            }.Register();
-
-            new Delete(GoalKeyResultOperation.Delete)
-            {
-                Delete = (e, _) => { e.Delete(); },
             }.Register();
         }
     }

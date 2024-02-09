@@ -40,7 +40,10 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
       newGoal.parent = prevNewGoal.parent;
       newGoal.description = prevNewGoal.description;
       newGoal.summary = prevNewGoal.summary;
-      newGoal.keyResults = prevNewGoal.keyResults.map(kr => newMListElement(kr.element));
+      newGoal.keyResults = prevNewGoal.keyResults;
+      newGoal.deadline = prevNewGoal.deadline;
+      newGoal.acceptedBy = prevNewGoal.acceptedBy;
+      newGoal.otherInformation = prevNewGoal.otherInformation;
     }
     setNewGoalSaved(false);
     list.push(newGoal);
@@ -119,7 +122,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
             setExpandMode('CollapseAll');
           }}>{PSCMessage.CollapseAll.niceToString()}</button>
         </div>
-        <div className="col-sm-8">
+        <div className="col-sm-8 d-flex">
           { connections?.map((c, i) => <SmallProfilePhoto className='me-1' key={i} user={c.user} />)}
         </div>
       </div>
@@ -127,12 +130,15 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
         <thead className="table-secondary">
           <tr>
             <th style={{ width: '5%' }} ></th>
-            <th style={{ width: '5%' }} >{ProjectGoalEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.title)}</th>
-            <th style={{ width: '15%' }} >{ProjectGoalEntity.nicePropertyName(g => g.parent)}</th>
-            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.description)}</th>
-            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.summary)}</th>
-            <th style={{ width: '15%' }} >{ProjectGoalEntity.nicePropertyName(g => g.keyResults)}</th>
+            <th style={{ width: '4%' }} >{ProjectGoalEntity.nicePropertyName(g => g.routeId)}</th>
+            <th style={{ width: '12%' }} >{ProjectGoalEntity.nicePropertyName(g => g.title)}</th>
+            <th style={{ width: '9%' }} >{ProjectGoalEntity.nicePropertyName(g => g.parent)}</th>
+            <th style={{ width: '15%' }} >{ProjectGoalEntity.nicePropertyName(g => g.description)}</th>
+            <th style={{ width: '15%' }} >{ProjectGoalEntity.nicePropertyName(g => g.summary)}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.keyResults)}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.deadline)}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.acceptedBy)}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.otherInformation)}</th>
           </tr>
         </thead>
         <tbody>
@@ -216,8 +222,8 @@ function NodeWithChildren(p: {
           }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
         </td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.routeId)} readOnly />
-          {focusedUsers.length > 0 && <div className='d-flex' style={{ backgroundColor: focusedUsers.length > 1 ? 'red' : undefined }}>
-            {focusedUsers.map(u => <SmallProfilePhoto key={u.user.id} user={u.user} />)}
+          {focusedUsers.length > 0 && <div className='d-flex' style={{ backgroundColor: focusedUsers.length > 1 && !node.isNew ? 'red' : undefined }}>
+            {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
           </div>}
 
         </td>
@@ -233,7 +239,10 @@ function NodeWithChildren(p: {
           }} /></td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.description)} /></td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.summary)} /></td>
-        <td style={{ padding: '2px' }}><EntityStrip ctx={ctx.subCtx(g => g.keyResults)} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.keyResults)} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.deadline)} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.acceptedBy)} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} /></td>
       </tr>
       {isExpanded(node) && p.allNodes?.filter(g => !g.isNew && is(g.parent, node)).map(g => <NodeWithChildren key={g.id} node={g} allNodes={p.allNodes} level={p.level + 1}
         onSave={p.onSave}

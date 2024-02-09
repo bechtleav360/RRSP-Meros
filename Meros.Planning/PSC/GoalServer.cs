@@ -2,6 +2,7 @@ using Meros.Project;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Signum.API;
 using Signum.Authorization;
 using Signum.Cache;
 using System.Collections.Concurrent;
@@ -14,6 +15,8 @@ public static class GoalServer
 
     public static void Start(WebApplication app)
     {
+        ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);
+
         app.MapHub<GoalHub>("/api/goalhub");
 
         GoalHub = app.Services.GetService<IHubContext<GoalHub, IGoalClient>>()!;
