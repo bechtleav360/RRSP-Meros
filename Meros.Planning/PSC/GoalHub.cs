@@ -5,7 +5,6 @@ using System.Collections.Concurrent;
 
 namespace Meros.Planning.PSC;
 
-
 public interface IGoalClient
 {
     Task GoalChanged();
@@ -35,20 +34,14 @@ public class GoalHub : Hub<IGoalClient>
         return Connections.Values.Where(c => c.ProjectId == projectId).ToList();
     }
 
-    public class MiniLite
-    {
-        public int Id { get; set; }
-        public string Name { get; set; }
-    }
-
     public Task EnterGoal(string projectId, Lite<UserEntity> user)
     {
         var newCon = new GoalConnection { ConnectionId = Context.ConnectionId, ProjectId = projectId, User =  user};
         if (!Connections.TryAdd(Context.ConnectionId, newCon))
             throw new Exception();
-        
+        Groups.AddToGroupAsync(Context.ConnectionId, projectId);
         GoalServer.NotifySignalRClientsUsersChanged([projectId]);
-        return Groups.AddToGroupAsync(Context.ConnectionId, projectId);
+        return Task.CompletedTask;
     }
 
     public Task SetFocus(string projectId, string nodeId)
@@ -89,15 +82,15 @@ public class GoalHub : Hub<IGoalClient>
         {
             if (projectId != c.ProjectId)
                 throw new Exception();
+            Groups.RemoveFromGroupAsync(Context.ConnectionId, projectId);
             GoalServer.NotifySignalRClientsUsersChanged([c.ProjectId]);
         }
         else
             throw new Exception();
 
-        return Groups.RemoveFromGroupAsync(Context.ConnectionId, projectId);
+        return Task.CompletedTask;
     }
 }
-
 
 public class GoalConnection
 {

@@ -43,7 +43,6 @@ export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
 
 export module ProjectGoalOperation {
   export const Save : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Save");
-  export const RefreshId : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.RefreshId");
   export const Delete : Operations.DeleteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Delete");
 }
 

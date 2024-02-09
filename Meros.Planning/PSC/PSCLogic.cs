@@ -89,21 +89,13 @@ public static class PSCLogic
                     }
 
                     using (OperationLogic.AllowSave<GoalKeyResultEntity>())
-                        e.Save();
-                },
-            }.Register();
-
-            new Execute(ProjectGoalOperation.RefreshId)
-            {
-                CanBeNew = true,
-                CanBeModified = true,
-                Execute = (e, _) =>
-                {
-                    using (var ec = new EntityCache())
-                    using (OperationLogic.AllowSave<GoalKeyResultEntity>())
                     {
-                        EntityCache.Add(e);
-                        RouteFixer.FixRoutes<ProjectGoalEntity>(e.Project);
+                        e.Save();
+                        using (var ec = new EntityCache())
+                        {
+                            EntityCache.Add(e);
+                            RouteFixer.FixRoutes<ProjectGoalEntity>(e.Project);
+                        }
                     }
                 },
             }.Register();

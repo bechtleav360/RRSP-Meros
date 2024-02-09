@@ -20,10 +20,13 @@ import { GoalConnnection } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { PSCModal } from './PSCModal'
 
+type ExpandMode = "ExpandAll" | "CollapseAll";
+
 export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
   const conn = useSignalRConnection("/api/goalhub");
   const [newGoalSaved, setNewGoalSaved] = React.useState(false);
+  const [expandMode, setExpandMode] = React.useState<ExpandMode | undefined>(undefined);
 
   const [goals, reloadGoals] = useAPIWithReload((signal, oldData?: ProjectGoalEntity[]) => Finder.fetchEntities({
       queryName: ProjectGoalEntity,
@@ -49,8 +52,6 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
   const projectId = p.project.id!.toString();
 
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<GoalConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
-
-  const [focused, setFocused] = React.useState<ProjectGoalEntity | null>(null);
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterGoal", projectId, user),
@@ -86,15 +87,12 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
     return JavascriptMessage.loading.niceToString();
 
   function handleFocus(node: ProjectGoalEntity) {
-    setFocused(node);
     conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");    
   }
 
   function handleBlur(node: ProjectGoalEntity) {
     if (!node.isNew)
       handleSave(node);
-    setFocused(null);
-    conn?.send("LostFocus", projectId);
   }
 
   function handleSave(node: ProjectGoalEntity) {
@@ -109,8 +107,21 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
   return (
     <div>
-      <div className='d-flex mb-1'>
-        {connections?.map((c, i) => <SmallProfilePhoto className='me-1' key={i} user={c.user} />)}
+      <div className="row mb-1">
+        <div className="col-sm-4 d-flex">
+          <button className='btn btn-sm btn-outline-secondary' onClick={e => {
+            e.preventDefault();
+            setExpandMode('ExpandAll');
+          }}>{PSCMessage.ExpandAll.niceToString()}</button>
+
+          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+            e.preventDefault();
+            setExpandMode('CollapseAll');
+          }}>{PSCMessage.CollapseAll.niceToString()}</button>
+        </div>
+        <div className="col-sm-8">
+          { connections?.map((c, i) => <SmallProfilePhoto className='me-1' key={i} user={c.user} />)}
+        </div>
       </div>
       <table className="table">
         <thead className="table-secondary">
@@ -125,8 +136,14 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
           </tr>
         </thead>
         <tbody>
-          {goals?.filter(g => g.parent == null).map(g => <NodeWithChildren key={g.id ?? "new"} node={g} allNodes={goals} level={0}
-            onSave={e => handleSave(e)} onRefresh={reloadGoals} onFocuse={e => handleFocus(e)} onBlur={e => handleBlur(e)} connections={connections ?? []} />)}
+          {goals?.filter(g => g.parent == null || g.isNew).map(g => <NodeWithChildren key={g.id ?? "new"} node={g} allNodes={goals} level={0}
+            onSave={e => handleSave(e)} onRefresh={reloadGoals}
+            onFocuse={e => handleFocus(e)}
+            onBlur={e => handleBlur(e)}
+            connections={connections ?? []}
+            onExpand={() => setExpandMode(undefined)}
+            expandMode={expandMode}
+          />)}
         </tbody>
       </table>
     </div>
@@ -141,10 +158,19 @@ function NodeWithChildren(p: {
   onSave: (n: ProjectGoalEntity) => void,
   onFocuse: (n: ProjectGoalEntity) => void,
   onBlur: (n: ProjectGoalEntity) => void,
-  connections: GoalConnnection[]
+  connections: GoalConnnection[],
+  onExpand: () => void,
+  expandMode?: ExpandMode,
 }) {
-
   const [expandedItems, setExpandedItems] = React.useState<Array<ProjectGoalEntity>>([]);
+
+  React.useEffect(() => {
+    if (p.expandMode == 'ExpandAll')
+      setExpandedItems([p.node]);
+    else if (p.expandMode == 'CollapseAll')
+      setExpandedItems([]);
+  }, [p.expandMode]);
+
   var node = p.node;
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None' });
 
@@ -152,6 +178,7 @@ function NodeWithChildren(p: {
     return expandedItems.some(c => is(c, node))
   }
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
+  
   return (
     <>
       <tr key={node.id} onFocus={e => p.onFocuse(node)} onBlur={e => p.onBlur(node)}>
@@ -176,6 +203,7 @@ function NodeWithChildren(p: {
           }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
           {!node.isNew && <a href="#" style={{ marginLeft: p.level * 10, visibility: children(node, p.allNodes).length == 0 ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
+            p.onExpand();
             setExpandedItems(list => {
               if (list.some(l => is(l, node)))
                 return [...list.filter(l => !is(l, node))];
@@ -207,7 +235,15 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.summary)} /></td>
         <td style={{ padding: '2px' }}><EntityStrip ctx={ctx.subCtx(g => g.keyResults)} /></td>
       </tr>
-      {isExpanded(node) && p.allNodes?.filter(g => is(g.parent, node)).map(g => <NodeWithChildren key={g.id} node={g} allNodes={p.allNodes} level={p.level + 1} onSave={p.onSave} onRefresh={p.onRefresh} onFocuse={e => p.onFocuse(e)} onBlur={e => p.onBlur(e)} connections={p.connections} />)}
+      {isExpanded(node) && p.allNodes?.filter(g => !g.isNew && is(g.parent, node)).map(g => <NodeWithChildren key={g.id} node={g} allNodes={p.allNodes} level={p.level + 1}
+        onSave={p.onSave}
+        onRefresh={p.onRefresh}
+        onFocuse={e => p.onFocuse(e)}
+        onBlur={e => p.onBlur(e)}
+        connections={p.connections}
+        onExpand={p.onExpand}
+        expandMode={p.expandMode}
+      />)}
     </>
   );
 }
@@ -215,27 +251,3 @@ function NodeWithChildren(p: {
 function children(node: ProjectGoalEntity, list?: ProjectGoalEntity[]): ProjectGoalEntity[] {
   return list?.filter(n => is(n.parent, node)) ?? [];
 }
-
-
-//declare global {
-//  interface ProjectGoalEntity {
-//    children(list: ProjectGoalEntity[]): ProjectGoalEntity[];
-//  }
-//}
-
-//ProjectGoalEntity.prototype.children = function (list: ProjectGoalEntity[]): ProjectGoalEntity[] {
-//  return list.filter(n => is(n.parent, this));
-//}
-
-{
-  // 
-  /*<button className='btn btn-sm btn-outline-secondary' onClick={e => {*/
-}
-{/*  e.preventDefault();*/ }
-{/*  //setExpandedItems(goals.filter(g => children(g, goals).length));*/ }
-{/*}}>{PSCMessage.ExpandAll.niceToString()}</button>*/ }
-
-{/*<button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {*/ }
-{/*  e.preventDefault();*/ }
-{/*  //setExpandedItems([]);*/ }
-{/*}}>{PSCMessage.CollapseAll.niceToString()}</button>*/ }
