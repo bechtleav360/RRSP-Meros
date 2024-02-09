@@ -53,7 +53,7 @@ public partial class TFSSynchronizer
             this.project.ProjectMembers().Where(pm => pm.Deleted && shouldUsers.Contains(pm.User)).UnsafeUpdate(pm => pm.Deleted, pm => false);
             var recovered = this.project.ProjectMembers().Count(pm => pm.Deleted && shouldUsers.Contains(pm.User));
 
-            var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User)).ToList();
+            var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User) && !pm.DontDeleteOnSync).ToList();
 
             toDelete.ForEach(a =>
             {

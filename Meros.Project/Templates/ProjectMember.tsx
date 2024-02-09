@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AutoLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
+import { AutoLine, CheckboxLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import * as Navigator from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { ProjectMemberEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
@@ -69,6 +69,7 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
           </fieldset>
 
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
+          <AutoLine ctx={ctx.subCtx(w => w.dontDeleteOnSync)} />
           <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
           <AutoLine ctx={ctx.subCtx(w => w.hideInMyProject)} />
 

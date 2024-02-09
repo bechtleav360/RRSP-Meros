@@ -345,8 +345,7 @@ function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
           pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
         }
       ],
-    }}
-      create={!Options.HasSyncIntegration(ctx.value)}
+    }}      
       onCreate={() =>
         Finder.find<UserEntity>({
           queryName: UserEntity,
@@ -358,7 +357,8 @@ function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
           project: toLite(ctx.value),
           protocolAccess: "Read",
           projectAccess: "Write",
-          user: u
+          user: u,
+          dontDeleteOnSync: Options.HasSyncIntegration(ctx.value)
         })))
       } />
     {Options.ProjectMemberCheckbox?.(ctx)}

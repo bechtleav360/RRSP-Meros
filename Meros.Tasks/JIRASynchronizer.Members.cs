@@ -26,7 +26,7 @@ public partial class JIRASynchronizer
                 ProjectAccess = ProjectAccessType.Write,
             }).SaveList().Count;
 
-            var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User)).ToList();
+            var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User) && !pm.DontDeleteOnSync).ToList();
 
             toDelete.ForEach(a =>
             {

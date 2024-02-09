@@ -84,6 +84,9 @@ public class ProjectMemberEntity : Entity, IProjectMember
 
     public bool Deleted { get; set; }
 
+    [Description("Don't delete on Sync")]
+    public bool DontDeleteOnSync { get; set; }
+
     protected override bool IsPropertyReadonly(PropertyInfo pi)
     {
         if (pi.Name == nameof(Project) || pi.Name == nameof(User))

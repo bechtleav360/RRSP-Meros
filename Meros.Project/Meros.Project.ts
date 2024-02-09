@@ -169,6 +169,7 @@ export interface ProjectMemberEntity extends Entities.Entity, IProjectMember {
   onlyForAccess: boolean;
   hideInMyProject: boolean;
   deleted: boolean;
+  dontDeleteOnSync: boolean;
 }
 
 export module ProjectMemberOperation {
