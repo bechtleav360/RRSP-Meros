@@ -728,30 +728,37 @@ function ResourcePlanner(p: {
 
   function handleChangeProjectTime(range: PlanRange, project: Lite<ProjectEntity>, rawValue: number, label?: Lite<LabelEntity>, user?: Lite<UserEntity>) {
 
-    var val = toTotalHours(rawValue, user ? 1 : p.users.length, range);
+    var allUsersRangeValue = toTotalHours(rawValue, user ? 1 : p.users.length, range);
 
     var newUserList = user ? [user] : [...p.users];
+    var userRangeValue = allUsersRangeValue / newUserList.length;
 
     newUserList.forEach(u => {
+
+      var consumedVal = 0;
       var key = liteKey(u);
 
       var workingDays = range.days.filter(d => p.dayPlans[d]?.[key]?.availableTime);
-      var newDaily = round2((val ?? 0) / (workingDays.length * newUserList.length));
-
-      workingDays.forEach(d => {
+      var newDaily = round2((allUsersRangeValue ?? 0) / (workingDays.length * newUserList.length));
+      workingDays.forEach((d, i) => {
         var dp = p.dayPlans[d][key];
         var mle = dp.projectPlans.singleOrNull(a => is(a.element.project, project) && is(a.element.label, label));
-        if (newDaily == 0) {
+        var remainedValue = userRangeValue - consumedVal;
+        var dayValue = remainedValue > 0 ? Math.min(remainedValue, newDaily) : 0;
+        if ((i == workingDays.length - 1) && remainedValue > newDaily)
+          dayValue = remainedValue;
+        consumedVal += dayValue;
+        if (dayValue == 0) {
           if (mle)
             dp.projectPlans.remove(mle);
         } else {
           if (mle) {
-            mle.element.time = newDaily;
+            mle.element.time = dayValue;
             check(mle.element.time);
             mle.element.modified = true;
           }
           else
-            dp.projectPlans.push(newMListElement(ProjectPlanEmbedded.New({ time: newDaily, project: project, label: label })))
+            dp.projectPlans.push(newMListElement(ProjectPlanEmbedded.New({ time: dayValue, project: project, label: label })))
         }
         recalculateRemaining(dp);
       });
@@ -1851,7 +1858,7 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
       UserEntity.isLite(userOrGroup) ?
         { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
         ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.project), value: userOrGroup } :
-        { token: LabelEntity.token(a => a.project), value: group?.projects.map(p => p.element) ?? [] },
+          { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
       { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
       { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
       { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
@@ -1902,7 +1909,7 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       queryName: ProjectEntity,
       filterOptions: [
         { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
-        { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
+        project ? { token: ProjectEntity.token(a => a.entity), value: project } : { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: group!.projects.map(p => p.element) },
       ],
       columnOptionsMode: "ReplaceAll",
       columnOptions: [
