@@ -15,8 +15,6 @@ public static class GoalServer
 
     public static void Start(WebApplication app)
     {
-        ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);
-
         app.MapHub<GoalHub>("/api/goalhub");
 
         GoalHub = app.Services.GetService<IHubContext<GoalHub, IGoalClient>>()!;

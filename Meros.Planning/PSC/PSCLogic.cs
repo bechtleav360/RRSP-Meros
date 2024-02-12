@@ -2,6 +2,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.Planning.WBS;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
+using Signum.API;
 using System.Collections.ObjectModel;
 
 namespace Meros.Planning.PSC;
@@ -12,82 +13,37 @@ public static class PSCLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            sb.Include<ProjectGoalEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RouteId,
-                    e.Title,
-                    e.Project,
-                });
-            ProjectGoalGraph.Register();
-
             if (sb.WebServerBuilder != null)
             {
-                GoalServer.Start(sb.WebServerBuilder.WebApplication);
+                ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);
             }
+
+            GoalLogic.Start(sb);
+            RequirementLogic.Start(sb);
+            AssumptionLogic.Start(sb);
+            ConstrainLogic.Start(sb);
+            ServiceLogic.Start(sb);
         }
     }
 
-    public static SqlHierarchyId LastChild(SqlHierarchyId node, Lite<ProjectEntity> project)
+    public static SqlHierarchyId LastChild<T>(SqlHierarchyId node, Lite<ProjectEntity> project) where T : Entity, IProjectScope
     {
         using (ExecutionMode.Global())
-            return Database.Query<ProjectGoalEntity>()
+            return Database.Query<T>()
                 .Where(t => t.Project.Is(project) && (bool)(t.Route.GetAncestor(1) == node))
                 .Select(c => (SqlHierarchyId?)c.Route)
                 .OrderByDescending(n => n).FirstOrDefault() ?? SqlHierarchyId.Null;
     }
 
-    public static ProjectGoalEntity SetRoute(this ProjectGoalEntity node)
+    public static T SetRoute<T>(this T node) where T : Entity, IProjectScope
     {
         var parentRoute = node.Parent != null ? node.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-        var lastChild = LastChild(parentRoute, node.Project);
+        var lastChild = LastChild<T>(parentRoute, node.Project);
         node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
 
         return node;
     }
-
-    public class ProjectGoalGraph : Graph<ProjectGoalEntity>
-    {
-        public static void Register()
-        {
-            new Execute(ProjectGoalOperation.Save)
-            {
-                CanBeNew = true,
-                CanBeModified = true,
-                Execute = (e, _) => 
-                {
-                    if (e.IsNew)
-                    {
-                        e.SetRoute();
-                        e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
-                    }
-
-                    e.Save();
-                    using (var ec = new EntityCache())
-                    {
-                        EntityCache.Add(e);
-                        RouteFixer.FixRoutes<ProjectGoalEntity>(e.Project);
-                    }
-                },
-            }.Register();
-
-            new Delete(ProjectGoalOperation.Delete)
-            {
-                Delete = (e, _) => 
-                {
-                    Database.Query<ProjectGoalEntity>()
-                        .Where(w => w.Project.Is(e.Project) && w.RouteId!.StartsWith(e.RouteId!)).OrderByDescending(w => w.Route)
-                        .ToList()
-                        .ForEach(w => w.Delete());
-                },
-            }.Register();
-        }
-    }
 }
-
 
 public static class RouteFixer
 {

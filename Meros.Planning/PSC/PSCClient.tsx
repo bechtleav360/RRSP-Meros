@@ -8,7 +8,7 @@ export function start(options: { routes: RouteObject[] }) {
 
 }
 
-export interface GoalConnnection {
+export interface PSCConnnection {
   connectionId: string;
   projectId: string;
   user: Lite<UserEntity>;

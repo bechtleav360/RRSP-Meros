@@ -13,7 +13,7 @@ public interface IGoalClient
 
 public class GoalHub : Hub<IGoalClient>
 {
-    public static ConcurrentDictionary<string /*connectionId*/, GoalConnection> Connections { get; private set; } = [];
+    public static ConcurrentDictionary<string /*connectionId*/, PSCConnection> Connections { get; private set; } = [];
 
     public override Task OnConnectedAsync()
     {
@@ -29,14 +29,14 @@ public class GoalHub : Hub<IGoalClient>
         return base.OnDisconnectedAsync(exception);
     }
 
-    public List<GoalConnection> GetConnections(string projectId)
+    public List<PSCConnection> GetConnections(string projectId)
     {
         return Connections.Values.Where(c => c.ProjectId == projectId).ToList();
     }
 
     public Task EnterGoal(string projectId, Lite<UserEntity> user)
     {
-        var newCon = new GoalConnection { ConnectionId = Context.ConnectionId, ProjectId = projectId, User =  user};
+        var newCon = new PSCConnection { ConnectionId = Context.ConnectionId, ProjectId = projectId, User =  user};
         if (!Connections.TryAdd(Context.ConnectionId, newCon))
             throw new Exception();
         Groups.AddToGroupAsync(Context.ConnectionId, projectId);
@@ -56,23 +56,6 @@ public class GoalHub : Hub<IGoalClient>
         else
             throw new Exception();
 
-        GoalServer.NotifySignalRClientsUsersChanged([projectId]);
-        return Task.CompletedTask;
-    }
-
-    public Task LostFocus(string projectId)
-    {
-        if (Connections.TryGetValue(Context.ConnectionId, out var c))
-        {
-            if (projectId != c.ProjectId)
-                throw new Exception();
-            c.FocusedId = null;
-            GoalServer.NotifySignalRClientsUsersChanged([projectId]);
-        }
-        else
-            throw new Exception();
-
-      
         return Task.CompletedTask;
     }
 
@@ -90,12 +73,4 @@ public class GoalHub : Hub<IGoalClient>
 
         return Task.CompletedTask;
     }
-}
-
-public class GoalConnection
-{
-    public string ProjectId;
-    public string ConnectionId;
-    public Lite<UserEntity> User;
-    public string? FocusedId;
 }

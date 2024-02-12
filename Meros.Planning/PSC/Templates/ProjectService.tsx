@@ -1,0 +1,232 @@
+import * as React from 'react'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
+import * as Finder from '@framework/Finder'
+import * as Operations from '@framework/Operations'
+import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { PSCMessage, ProjectGoalEntity, ProjectServiceEntity, ProjectServiceOperation } from '../Meros.Planning.PSC'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
+import { GraphExplorer } from '@framework/Reflection'
+import { HubConnectionState } from '@microsoft/signalr'
+import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
+import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as AppContext from '@framework/AppContext'
+import { PSCConnnection } from '../PSCClient'
+import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
+
+type ExpandMode = "ExpandAll" | "CollapseAll";
+
+export default function ProjectServices(p: { project: Lite<ProjectEntity> }) {
+
+  const conn = useSignalRConnection("/api/Servicehub");
+  const [newNodeSaved, setNewNodeSaved] = React.useState(false);
+  const [expandMode, setExpandMode] = React.useState<ExpandMode | undefined>(undefined);
+
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectServiceEntity[]) => Finder.fetchEntities({
+    queryName: ProjectServiceEntity,
+    filterOptions: [{ token: ProjectServiceEntity.token(p => p.entity.project), value: p.project }],
+    orderOptions: [{ token: ProjectServiceEntity.token(p => p.entity.routeId), orderType: 'Ascending' }]
+  }).then(list => {
+    var newNode = ProjectServiceEntity.New({ project: p.project });
+    var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
+    if (prevNewNode && !newNodeSaved) {
+      newNode.title = prevNewNode.title;
+      newNode.parent = prevNewNode.parent;
+      newNode.description = prevNewNode.description;
+      newNode.owner = prevNewNode.owner;
+      newNode.estimation = prevNewNode.estimation;
+      newNode.otherInformation = prevNewNode.otherInformation;
+    }
+    setNewNodeSaved(false);
+    list.push(newNode);
+    return list;
+  }), [p.project], { avoidReset: true });
+
+  const user = toLite(AppContext.currentUser! as UserEntity);
+
+  const projectId = p.project.id!.toString();
+
+  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
+
+  useSignalRGroup(conn, {
+    enterGroup: co => co.send("EnterService", projectId, user),
+    exitGroup: co => co.send("ExitService", projectId),
+    deps: [projectId]
+  });
+
+  useSignalRCallback(conn, "ServiceChanged", () => reloadNodes(), []);
+  useSignalRCallback(conn, "ServiceUsersChanged", () => reloadConnections(), []);
+
+  if (nodes === undefined || connections === undefined)
+    return JavascriptMessage.loading.niceToString();
+
+  function handleFocus(node: ProjectServiceEntity) {
+    conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");    
+  }
+
+  function handleBlur(node: ProjectServiceEntity) {
+    if (!node.isNew)
+      handleSave(node);
+  }
+
+  function handleSave(node: ProjectServiceEntity) {
+    if (node.isNew)
+      setNewNodeSaved(true);
+    
+    GraphExplorer.propagateAll(node);
+    if (node.isNew || node.modified) {
+      Operations.API.executeEntity(node, ProjectServiceOperation.Save).then(g => reloadNodes());
+    }    
+  }
+
+  return (
+    <div>
+      <div className="row mb-1">
+        <div className="col-sm-4 d-flex">
+          <button className='btn btn-sm btn-outline-secondary' onClick={e => {
+            e.preventDefault();
+            setExpandMode('ExpandAll');
+          }}>{PSCMessage.ExpandAll.niceToString()}</button>
+
+          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+            e.preventDefault();
+            setExpandMode('CollapseAll');
+          }}>{PSCMessage.CollapseAll.niceToString()}</button>
+        </div>
+        <div className="col-sm-8 d-flex">
+          { connections?.map((c, i) => <SmallProfilePhoto className='me-1' key={i} user={c.user} />)}
+        </div>
+      </div>
+      <table className="table">
+        <thead className="table-secondary">
+          <tr>
+            <th style={{ width: '5%' }} ></th>
+            <th style={{ width: '5%' }} >{ProjectServiceEntity.nicePropertyName(g => g.routeId)}</th>
+            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.title)}</th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.parent)}</th>
+            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.description)}</th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.owner)}</th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.estimation)}</th>
+            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.otherInformation)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {nodes?.filter(g => g.parent == null || g.isNew).map(g => <NodeWithChildren key={g.id ?? "new"} node={g} allNodes={nodes} level={0}
+            onSave={e => handleSave(e)} onRefresh={reloadNodes}
+            onFocuse={e => handleFocus(e)}
+            onBlur={e => handleBlur(e)}
+            connections={connections ?? []}
+            onExpand={() => setExpandMode(undefined)}
+            expandMode={expandMode}
+          />)}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function NodeWithChildren(p: {
+  node: ProjectServiceEntity,
+  allNodes: ProjectServiceEntity[],
+  level: number,
+  onRefresh: () => void,
+  onSave: (n: ProjectServiceEntity) => void,
+  onFocuse: (n: ProjectServiceEntity) => void,
+  onBlur: (n: ProjectServiceEntity) => void,
+  connections: PSCConnnection[],
+  onExpand: () => void,
+  expandMode?: ExpandMode,
+}) {
+  const forceUpdate = useForceUpdate();
+  const [expandedItems, setExpandedItems] = React.useState<Array<ProjectServiceEntity>>([]);
+
+  React.useEffect(() => {
+    if (p.expandMode == 'ExpandAll')
+      setExpandedItems([p.node]);
+    else if (p.expandMode == 'CollapseAll')
+      setExpandedItems([]);
+  }, [p.expandMode]);
+
+  var node = p.node;
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None' });
+
+  function isExpanded(node: ProjectServiceEntity): Boolean {
+    return expandedItems.some(c => is(c, node))
+  }
+  var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
+  
+  return (
+    <>
+      <tr key={node.id} onFocus={e => p.onFocuse(node)} onBlur={e => p.onBlur(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
+        <td>
+          {!node.isNew && <a className='me-3' href="#" onClick={e => {
+            e.preventDefault();
+
+            MessageModal.show({
+              title: OperationMessage.Confirm.niceToString(),
+              message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(ctx.value)}</strong>),
+              buttons: "yes_no",
+              icon: "warning",
+              style: "warning",
+            }).then(result => {
+              if (result == 'yes') {
+                Operations.API.deleteEntity(ctx.value, ProjectServiceOperation.Delete).then(() => {
+                  Operations.notifySuccess();
+                  p.onRefresh();
+                });
+              }
+            });            
+          }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
+          {!node.isNew && <a href="#" style={{ marginLeft: p.level * 10, visibility: children(node, p.allNodes).length == 0 ? 'hidden' : undefined }} onClick={e => {
+            e.preventDefault();
+            p.onExpand();
+            setExpandedItems(list => {
+              if (list.some(l => is(l, node)))
+                return [...list.filter(l => !is(l, node))];
+              return [...list, node];
+            });
+          }}><FontAwesomeIcon icon={isExpanded(node) ? "chevron-down" : "chevron-right"} /></a>}
+          {node.isNew && <a href="#" onClick={e => {
+            e.preventDefault();
+            p.onSave(node);
+          }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
+        </td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.routeId)} readOnly />
+          {focusedUsers.length > 0 && <div className='d-flex' style={{ backgroundColor: focusedUsers.length > 1 && !node.isNew ? 'red' : undefined }}>
+            {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
+          </div>}
+
+        </td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><EntityLine ctx={ctx.subCtx(g => g.parent)}
+          findOptions={{
+            queryName: ProjectServiceEntity,
+            orderOptions: [{ token: ProjectServiceEntity.token(g => g.routeId), orderType: 'Ascending' }],
+            filterOptions: [
+              { token: ProjectServiceEntity.token(g => g.project), value: node.project, frozen: true },
+              { token: ProjectServiceEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
+            ]
+          }} onChange={forceUpdate}/></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.owner)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.estimation)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} /></td>
+      </tr>
+      {isExpanded(node) && p.allNodes?.filter(g => !g.isNew && is(g.parent, node)).map(g => <NodeWithChildren key={g.id} node={g} allNodes={p.allNodes} level={p.level + 1}
+        onSave={p.onSave}
+        onRefresh={p.onRefresh}
+        onFocuse={e => p.onFocuse(e)}
+        onBlur={e => p.onBlur(e)}
+        connections={p.connections}
+        onExpand={p.onExpand}
+        expandMode={p.expandMode}
+      />)}
+    </>
+  );
+}
+
+function children(node: ProjectServiceEntity, list?: ProjectServiceEntity[]): ProjectServiceEntity[] {
+  return list?.filter(n => is(n.parent, node)) ?? [];
+}

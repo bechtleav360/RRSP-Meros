@@ -1,24 +1,21 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, EntityStrip } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, OperationMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import * as Finder from '@framework/Finder'
-import * as Navigator from '@framework/Navigator'
 import * as Operations from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectGoalEntity, ProjectGoalOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, newLite } from '@framework/Reflection'
+import { GraphExplorer } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
-import { WBSMessage } from '../../WBS/Meros.Planning.WBS'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { GoalConnnection } from '../PSCClient'
+import { PSCConnnection } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { PSCModal } from './PSCModal'
+import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 
 type ExpandMode = "ExpandAll" | "CollapseAll";
 
@@ -39,7 +36,6 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
       newGoal.title = prevNewGoal.title;
       newGoal.parent = prevNewGoal.parent;
       newGoal.description = prevNewGoal.description;
-      newGoal.summary = prevNewGoal.summary;
       newGoal.keyResults = prevNewGoal.keyResults;
       newGoal.deadline = prevNewGoal.deadline;
       newGoal.acceptedBy = prevNewGoal.acceptedBy;
@@ -54,34 +50,13 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
   const projectId = p.project.id!.toString();
 
-  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<GoalConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
+  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterGoal", projectId, user),
     exitGroup: co => co.send("ExitGoal", projectId),
     deps: [projectId]
   });
-
-  React.useEffect(() => {
-
-    if (goals === undefined)
-      return;
-
-    function updateModified() {
-      goals?.forEach(g => {
-        if (!g.isNew) {
-          handleSave(g);
-        }
-      });
-    }
-
-    const handler = setInterval(() => {
-      updateModified();
-    }, 10000);
-
-    return () => clearInterval(handler);
-
-  }, [goals]);
 
   useSignalRCallback(conn, "GoalChanged", () => reloadGoals(), []);
   useSignalRCallback(conn, "GoalUsersChanged", () => reloadConnections(), []);
@@ -130,11 +105,10 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
         <thead className="table-secondary">
           <tr>
             <th style={{ width: '5%' }} ></th>
-            <th style={{ width: '4%' }} >{ProjectGoalEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '12%' }} >{ProjectGoalEntity.nicePropertyName(g => g.title)}</th>
-            <th style={{ width: '9%' }} >{ProjectGoalEntity.nicePropertyName(g => g.parent)}</th>
-            <th style={{ width: '15%' }} >{ProjectGoalEntity.nicePropertyName(g => g.description)}</th>
-            <th style={{ width: '15%' }} >{ProjectGoalEntity.nicePropertyName(g => g.summary)}</th>
+            <th style={{ width: '5%' }} >{ProjectGoalEntity.nicePropertyName(g => g.routeId)}</th>
+            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.title)}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.parent)}</th>
+            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.description)}</th>
             <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.keyResults)}</th>
             <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.deadline)}</th>
             <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.acceptedBy)}</th>
@@ -164,10 +138,11 @@ function NodeWithChildren(p: {
   onSave: (n: ProjectGoalEntity) => void,
   onFocuse: (n: ProjectGoalEntity) => void,
   onBlur: (n: ProjectGoalEntity) => void,
-  connections: GoalConnnection[],
+  connections: PSCConnnection[],
   onExpand: () => void,
   expandMode?: ExpandMode,
 }) {
+  const forceUpdate = useForceUpdate();
   const [expandedItems, setExpandedItems] = React.useState<Array<ProjectGoalEntity>>([]);
 
   React.useEffect(() => {
@@ -187,7 +162,7 @@ function NodeWithChildren(p: {
   
   return (
     <>
-      <tr key={node.id} onFocus={e => p.onFocuse(node)} onBlur={e => p.onBlur(node)}>
+      <tr key={node.id} onFocus={e => p.onFocuse(node)} onBlur={e => p.onBlur(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
         <td>
           {!node.isNew && <a className='me-3' href="#" onClick={e => {
             e.preventDefault();
@@ -227,8 +202,8 @@ function NodeWithChildren(p: {
           </div>}
 
         </td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} /></td>
-        <td style={{ padding: '2px' }}><EntityLine ctx={ctx.subCtx(g => g.parent)}
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={forceUpdate}
           findOptions={{
             queryName: ProjectGoalEntity,
             orderOptions: [{ token: ProjectGoalEntity.token(g => g.routeId), orderType: 'Ascending' }],
@@ -237,12 +212,11 @@ function NodeWithChildren(p: {
               { token: ProjectGoalEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
             ]
           }} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.description)} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.summary)} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.keyResults)} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.deadline)} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.acceptedBy)} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.keyResults)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.deadline)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><ProjectMemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={node.project} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} /></td>
       </tr>
       {isExpanded(node) && p.allNodes?.filter(g => !g.isNew && is(g.parent, node)).map(g => <NodeWithChildren key={g.id} node={g} allNodes={p.allNodes} level={p.level + 1}
         onSave={p.onSave}

@@ -1,0 +1,50 @@
+using Meros.Project;
+using Meros.Protocol;
+using Meros.Risk;
+using Microsoft.SqlServer.Types;
+
+namespace Meros.Planning.PSC;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectAssumptionEntity : Entity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public int? Number { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string Title { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    public Lite<IProjectMember>? ValidatedBy { get; set; }
+
+    public DateOnly? Deadline { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? ValidationStatus { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? OtherInformaiton { get; set; }
+
+    public bool IsRisk { get; set; }
+
+    public Lite<ProjectRiskEntity>? Risk { get; set; }
+
+    [AutoExpressionField]
+    public string UniqID => As.Expression(() => $"A.{Number}");
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Number} {Title}");
+}
+
+[AutoInit]
+public static class ProjectAssumptionOperation
+{
+    public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectAssumptionEntity> CreateRiskFromAssumption;
+    public static readonly ExecuteSymbol<ProjectAssumptionEntity> Save;
+    public static readonly DeleteSymbol<ProjectAssumptionEntity> Delete;
+}
+
