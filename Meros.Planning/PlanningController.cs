@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using Signum.Engine.Sync;
 using Meros.Project;
+using Aspose.Pdf.Operators;
 
 namespace Meros.Planning;
 
@@ -27,6 +28,14 @@ public class PlanningController : ControllerBase
             return (from g in pg.InDB()
                     from d in Database.Query<DayPlanEntity>()
                     where g.Users.Contains(d.User) && d.Date >= model.StartDate && d.Date <= model.EndDate
+                    select d).ToList();
+        }
+
+        if (model.UserOrGroup is Lite<ProjectEntity> proj)
+        {
+            return (from m in proj.InDB()
+                    from d in Database.Query<DayPlanEntity>()
+                    where m.InvolvedUsers().Any(pm => pm.Is(d.User)) && d.Date >= model.StartDate && d.Date <= model.EndDate
                     select d).ToList();
         }
 

@@ -75,7 +75,7 @@ public static class DayPlanOperation
 
 public class ResourcePlanModel : ModelEntity
 {
-    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity))]
+    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(ProjectEntity))]
     public Lite<Entity> UserOrGroup { get; set; }
 
     public string ViewType { get; set; }
@@ -95,7 +95,7 @@ public class ResourcePlanModel : ModelEntity
 
 public class ResourcePlanRequest : ModelEntity
 {
-    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity))]
+    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(ProjectEntity))]
     public Lite<Entity> UserOrGroup { get; set; }
 
     public ResourcePlanValueType ValueType { get; set; }

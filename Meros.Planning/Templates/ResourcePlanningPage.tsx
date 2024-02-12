@@ -3,7 +3,7 @@ import * as React from 'react'
 import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, AutoLine, EntityLine, EnumLine, OptionItem, CheckboxLine, DateTimeLine } from '@framework/Lines'
-import { useAPI, useForceUpdate } from '@framework/Hooks'
+import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import {
   DayPlanEntity, ProjectPlanEmbedded, ResourcePlanModel, ResourcePlanMessage,
   ResourcePlanValueType, ResourcePlanViewType, ResourcePlanRequest, DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanOperation
@@ -32,6 +32,7 @@ import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orde
 import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { billableLeftColor } from '../../Meros.WorkLogs/Templates/WorkLog'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
+import ProjectMember from '../../Meros.Project/Templates/ProjectMember'
 
 interface PlanPack {
   lastVersion: string;
@@ -74,12 +75,18 @@ export default function ResourcePlanningPage() {
 
   const [group, reloadGroup] = Navigator.useFetchInStateWithReload(PlanningGroupEntity.isLite(model.userOrGroup) ? model.userOrGroup : null);
 
+  const members = useAPI(() => !ProjectEntity.isLite(model.userOrGroup) ? Promise.resolve(null) : Finder.fetchEntities({
+    queryName: ProjectMemberEntity, filterOptions: [
+      { token: ProjectMemberEntity.token(pm => pm.project), value: model.userOrGroup },
+      { token: ProjectMemberEntity.token(pm => pm.entity.deleted), operation: 'DistinctTo', value: true },
+    ]
+  }), [model.userOrGroup], {avoidReset: true});
 
   const users: Lite<UserEntity>[] = model.userOrGroup == null ? [] :
-    UserEntity.isLite(model.userOrGroup) ? [model.userOrGroup] : 
-      group ? group.users.map(a => a.element).orderBy(u => getToString(u)) : [];
+    UserEntity.isLite(model.userOrGroup) ? [model.userOrGroup] :
+      group ? group.users.map(a => a.element).orderBy(u => getToString(u)) : members ? members.map(pm => pm.user) : [];
 
-  const sprintInfos = useAPI(() => getProjectSprintInfo(model.userOrGroup as Lite<UserEntity> | Lite<PlanningGroupEntity> | null, group), [model.userOrGroup, group]);
+  const sprintInfos = useAPI(() => getProjectSprintInfo(model.userOrGroup as Lite<UserEntity> | Lite<PlanningGroupEntity> | Lite<ProjectEntity> | null, group), [model.userOrGroup, group]);
 
   var contracts = useAPI(() => users == null ? Promise.resolve(null) : getContracts(users), [model.userOrGroup]);
 
@@ -454,6 +461,7 @@ function ResourcePlanner(p: {
   reloadGroup: () => void,
   showFilter: boolean;
 }) {
+  var listHasManyUsers = p.users.length > 1;
 
   const gradient = new Gradient([
     { value: 0, color: Color.White },
@@ -508,7 +516,7 @@ function ResourcePlanner(p: {
     getWorkLogs(p.users, p.model.startDate, p.model.endDate, Navigator.isViewable(OrderPositionEntity)),
     [p.model.userOrGroup, p.model.startDate, p.model.endDate, refreshKey, p.showWorkLog]);
 
-  const projectLabels = useAPI(() => getProjectsAndLabels(p.users, p.group), [p.model.userOrGroup, refreshKey]);
+  const projectLabels = useAPI(() => getProjectsAndLabels(p.users, p.group, ProjectEntity.isLite(p.model.userOrGroup) ? p.model.userOrGroup : null), [p.model.userOrGroup, refreshKey]);
 
   const [showDetail, setShowDetail] = React.useState<{ [title: string]: Boolean }>({});
 
@@ -1084,7 +1092,7 @@ function ResourcePlanner(p: {
 
   function renderChevron(name: string) {
     return (
-      p.group && < a href="#" onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
+      listHasManyUsers && <a href="#" onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
         style={{ marginLeft: "5px", color: "#d5dbe1" }}>
         <FontAwesomeIcon icon={showDetail[name] ? "chevron-down" : "chevron-right"} />&nbsp;
       </a>
@@ -1161,7 +1169,7 @@ function ResourcePlanner(p: {
         </tr >
 
         {
-          showDetail['AvialableTime'] && p.group && p.users.map(u => 
+          showDetail['AvialableTime'] && listHasManyUsers && p.users.map(u => 
               <tr key={u.id} className="table-light">
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
@@ -1253,7 +1261,7 @@ function ResourcePlanner(p: {
         </tr >
 
         {
-          showDetail['Holiday'] && p.group && p.users.map(u =>
+          showDetail['Holiday'] && listHasManyUsers && p.users.map(u =>
             <tr key={u.id} className="table-light">
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
@@ -1339,7 +1347,7 @@ function ResourcePlanner(p: {
         </tr >
 
         {
-          showDetail['UpcomingProjects'] && p.group && p.users.map(u =>
+          showDetail['UpcomingProjects'] && listHasManyUsers && p.users.map(u =>
             <tr key={u.id} className="table-light">
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
@@ -1434,7 +1442,7 @@ function ResourcePlanner(p: {
                     <span>
                       {renderChevron(projectLabelCaption)}
                       <EntityLink lite={projectLabel.project} /> {projectLabel.label && <EntityLink lite={projectLabel.label} />}
-                      {projectLabel.label == null && <a href="#" onClick={e => {
+                      {projectLabel.label == null && !ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" onClick={e => {
                         e.preventDefault();
                         removeProject(projectLabel.project).then(r => {
                           if (r) {
@@ -1502,7 +1510,7 @@ function ResourcePlanner(p: {
                   </td>);
                 })}
               </tr>
-              {showDetail[projectLabelCaption] && p.group && p.users.map(u => {
+              {showDetail[projectLabelCaption] && listHasManyUsers && p.users.map(u => {
                 var userDefualtPlan = projectDefaultPlans?.filter(dp => is(dp.user, u)).singleOrNull();
                 return (<tr key={u.id} className="table-light">
                   <td className="ps-5" >
@@ -1648,7 +1656,7 @@ function ResourcePlanner(p: {
           </tr>
         }
         {
-          showDetail['OtherProjects'] && p.group && p.users.map(u => <tr key={u.id} className="table-light">
+          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <tr key={u.id} className="table-light">
             <td className="ps-5">
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1722,7 +1730,7 @@ function ResourcePlanner(p: {
           })}
 
         </tr>
-        {showDetail['RemainingTime'] && p.group && p.users.map(u => {
+        {showDetail['RemainingTime'] && listHasManyUsers && p.users.map(u => {
           var userDefaultAvailable = getDefaultContract(u) * 5;
           var userDefaultRemained = defaultAvailable - (defaultPlans?.filter(dp => is(dp.user, u)).sum(d => d.time) ?? 0);
 
@@ -1770,13 +1778,13 @@ function ResourcePlanner(p: {
           <thead className="align-middle text-center" >
             <tr className="table-primary"  >
               <th style={{ minWidth: '250px' }} scope="col">{ProjectEntity.nicePluralName()}&nbsp;
-                <a href="#" onClick={e => {
+                {!ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" onClick={e => {
                   e.preventDefault();
                   addProjects().then(r => r && setRefreshKey(refreshKey + 1))
                 }}
                   style={{ marginLeft: "5px", color: "navy" }}>
                   <FontAwesomeIcon icon="circle-plus" />
-                </a>
+                </a>}
               </th>
               <th scope="col" >{ResourcePlanMessage.TimePerWeek.niceToString()}</th>
               {ranges.map(range => {
@@ -1828,7 +1836,7 @@ export interface SprintInfo {
   label: Lite<LabelEntity>;
 }
 
-async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<PlanningGroupEntity> | null, group: PlanningGroupEntity | null | undefined): Promise<ProjectSprintInfo[] | null> {
+async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<PlanningGroupEntity> | Lite<ProjectEntity> | null, group: PlanningGroupEntity | null | undefined): Promise<ProjectSprintInfo[] | null> {
 
   if (userOrGroup == null)
     return null;
@@ -1842,7 +1850,8 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
     filterOptions: [
       UserEntity.isLite(userOrGroup) ?
         { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
-        { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
+        ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.project), value: userOrGroup } :
+        { token: LabelEntity.token(a => a.project), value: group?.projects.map(p => p.element) ?? [] },
       { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
       { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
       { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
@@ -1883,18 +1892,17 @@ export interface ProjectLabelInfo {
   endDate?: string;
 } 
 
-async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGroupEntity | null | undefined): Promise<ProjectLabelInfo[]>{
+async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGroupEntity | null | undefined, project: Lite<ProjectEntity> | null): Promise<ProjectLabelInfo[]>{
 
   const canSeeOrders = Navigator.isViewable(OrderPositionEntity);
 
-
-  if (group) {
+  if (group || project) {
 
     var projects = Finder.getResultTable({
       queryName: ProjectEntity,
       filterOptions: [
         { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
-        { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: group.projects.map(p => p.element) },
+        { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
       ],
       columnOptionsMode: "ReplaceAll",
       columnOptions: [
@@ -1908,7 +1916,7 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
     var labels = Finder.getResultTable({
       queryName: LabelEntity,
       filterOptions: [
-        { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group.projects.map(p => p.element) },
+        { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
         { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
         { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
       ],
