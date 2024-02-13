@@ -13,44 +13,45 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCConnnection } from '../PSCClient'
+import { PSCConnnection, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 
 type ExpandMode = "ExpandAll" | "CollapseAll";
 
 export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) {
+  const user = toLite(AppContext.currentUser! as UserEntity);
+
+  const projectId = p.project.id!.toString();
 
   const conn = useSignalRConnection("/api/assumptionhub");
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
   const [expandMode, setExpandMode] = React.useState<ExpandMode | undefined>(undefined);
+  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
 
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectAssumptionEntity[]) => Finder.fetchEntities({
     queryName: ProjectAssumptionEntity,
     filterOptions: [{ token: ProjectAssumptionEntity.token(p => p.entity.project), value: p.project }],
     orderOptions: [{ token: ProjectAssumptionEntity.token(p => p.entity.number), orderType: 'Ascending' }]
   }).then(list => {
-    var newNode = ProjectAssumptionEntity.New({ project: p.project });
     var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
-    if (prevNewNode && !newNodeSaved) {
-      newNode.title = prevNewNode.title;
-      newNode.description = prevNewNode.description;
-      newNode.validatedBy = prevNewNode.validatedBy;
-      newNode.deadline = prevNewNode.deadline;
-      newNode.validationStatus = prevNewNode.validationStatus;
-      newNode.otherInformaiton = prevNewNode.otherInformaiton;
-      newNode.isRisk = prevNewNode.isRisk;
+    var newNode = prevNewNode && !newNodeSaved ? prevNewNode : ProjectAssumptionEntity.New({ project: p.project });
+    var editingItem = connections?.singleOrNull(c => c.focusedId != null && c.focusedId != "New" && is(c.user, user));
+    if (editingItem) {
+      var oldItem = oldData?.single(d => d.id == editingItem?.focusedId)!;
+      var newItem = list.single(d => d.id == editingItem?.focusedId);
+      newItem.title = oldItem.title;
+      newItem.description = oldItem.description;
+      newItem.validatedBy = oldItem.validatedBy;
+      newItem.deadline = oldItem.deadline;
+      newItem.validationStatus = oldItem.validationStatus;
+      newItem.otherInformaiton = oldItem.otherInformaiton;
+      newItem.isRisk = oldItem.isRisk;
     }
     setNewNodeSaved(false);
     list.push(newNode);
     return list;
   }), [p.project], { avoidReset: true });
-
-  const user = toLite(AppContext.currentUser! as UserEntity);
-
-  const projectId = p.project.id!.toString();
-
-  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterAssumption", projectId, user),
@@ -86,19 +87,10 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
   return (
     <div>
       <div className="row mb-1">
-        <div className="col-sm-4 d-flex">
-          <button className='btn btn-sm btn-outline-secondary' onClick={e => {
-            e.preventDefault();
-            setExpandMode('ExpandAll');
-          }}>{PSCMessage.ExpandAll.niceToString()}</button>
-
-          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
-            e.preventDefault();
-            setExpandMode('CollapseAll');
-          }}>{PSCMessage.CollapseAll.niceToString()}</button>
+        <div className="col-sm-4 d-flex">          
         </div>
         <div className="col-sm-8 d-flex">
-          { connections?.map((c, i) => <SmallProfilePhoto className='me-1' key={i} user={c.user} />)}
+          <CollaboratedUsers connections={connections} />
         </div>
       </div>
       <table className="table">
@@ -153,17 +145,17 @@ function NodeWithChildren(p: {
   }, [p.expandMode]);
 
   var node = p.node;
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None' });
-
+  var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
+  
   function isExpanded(node: ProjectAssumptionEntity): Boolean {
     return expandedItems.some(c => is(c, node))
   }
-  var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
   
   return (
-    <tr key={node.id} onFocus={e => p.onFocuse(node)} onBlur={e => p.onBlur(node)} style={!node.isNew && node.modified ?{ borderColor: 'orange', borderWidth: '2px'} : { }}>
+    <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} onBlur={e => !ctx.readOnly && p.onBlur(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
       <td>
-        {!node.isNew && <a className='me-3' href="#" onClick={e => {
+        {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
           e.preventDefault();
 
           MessageModal.show({

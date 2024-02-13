@@ -13,7 +13,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCConnnection } from '../PSCClient'
+import { PSCConnnection, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 
@@ -21,37 +21,40 @@ type ExpandMode = "ExpandAll" | "CollapseAll";
 
 export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
+  const user = toLite(AppContext.currentUser! as UserEntity);
+  const projectId = p.project.id!.toString();
+
   const conn = useSignalRConnection("/api/goalhub");
+
   const [newGoalSaved, setNewGoalSaved] = React.useState(false);
   const [expandMode, setExpandMode] = React.useState<ExpandMode | undefined>(undefined);
+  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
 
   const [goals, reloadGoals] = useAPIWithReload((signal, oldData?: ProjectGoalEntity[]) => Finder.fetchEntities({
       queryName: ProjectGoalEntity,
       filterOptions: [{ token: ProjectGoalEntity.token(p => p.entity.project), value: p.project }],
     orderOptions: [{ token: ProjectGoalEntity.token(p => p.entity.routeId), orderType: 'Ascending' }]
   }).then(list => {
-    var newGoal = ProjectGoalEntity.New({ project: p.project });
     var prevNewGoal = oldData?.singleOrNull(g => Boolean(g.isNew));
-    if (prevNewGoal && !newGoalSaved) {
-      newGoal.title = prevNewGoal.title;
-      newGoal.parent = prevNewGoal.parent;
-      newGoal.description = prevNewGoal.description;
-      newGoal.keyResults = prevNewGoal.keyResults;
-      newGoal.deadline = prevNewGoal.deadline;
-      newGoal.acceptedBy = prevNewGoal.acceptedBy;
-      newGoal.otherInformation = prevNewGoal.otherInformation;
+    var newGoal = prevNewGoal && !newGoalSaved ? prevNewGoal : ProjectGoalEntity.New({ project: p.project });
+    var editingItem = connections?.singleOrNull(c => c.focusedId != null && c.focusedId != "New" && is(c.user, user));
+    if (editingItem) {
+      var oldItem = oldData?.single(d => d.id == editingItem?.focusedId)!;
+      var newItem = list.single(d => d.id == editingItem?.focusedId);
+      newItem.title = oldItem.title;
+      newItem.parent = oldItem.parent;
+      newItem.description = oldItem.description;
+      newItem.keyResults = oldItem.keyResults;
+      newItem.deadline = oldItem.deadline;
+      newItem.acceptedBy = oldItem.acceptedBy;
+      newItem.otherInformation = oldItem.otherInformation;
     }
     setNewGoalSaved(false);
     list.push(newGoal);
     return list;
   }), [p.project], { avoidReset: true });
 
-  const user = toLite(AppContext.currentUser! as UserEntity);
-
-  const projectId = p.project.id!.toString();
-
-  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
-
+  
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterGoal", projectId, user),
     exitGroup: co => co.send("ExitGoal", projectId),
@@ -98,7 +101,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
           }}>{PSCMessage.CollapseAll.niceToString()}</button>
         </div>
         <div className="col-sm-8 d-flex">
-          { connections?.map((c, i) => <SmallProfilePhoto className='me-1' key={i} user={c.user} />)}
+          <CollaboratedUsers connections={connections} />
         </div>
       </div>
       <table className="table">
@@ -153,18 +156,20 @@ function NodeWithChildren(p: {
   }, [p.expandMode]);
 
   var node = p.node;
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None' });
+
+  var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
+
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
 
   function isExpanded(node: ProjectGoalEntity): Boolean {
     return expandedItems.some(c => is(c, node))
   }
-  var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
   
   return (
     <>
-      <tr key={node.id} onFocus={e => p.onFocuse(node)} onBlur={e => p.onBlur(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
+      <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} onBlur={e => !ctx.readOnly && p.onBlur(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
         <td>
-          {!node.isNew && <a className='me-3' href="#" onClick={e => {
+          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
 
             MessageModal.show({
