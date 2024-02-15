@@ -239,9 +239,9 @@ function GridCell(p: {
           findOptions={{
             queryName: WBSItemEntity,
             filterOptions: [
-              { token: WBSItemEntity.token(w => w.project), value: entity.project },
-              !entity.isNew ? { token: WBSItemEntity.token(w => w.entity), operation: 'DistinctTo', value: p.ctx.value } : undefined,
-              !entity.isNew ? { token: WBSItemEntity.token(w => w.code), operation: 'NotStartsWith', value: entity.code } : undefined
+              { token: WBSItemEntity.token(w => w.project), value: entity.project, frozen: true },
+              !entity.isNew ? { token: WBSItemEntity.token(w => w.entity), operation: 'DistinctTo', value: p.ctx.value, frozen: true } : undefined,
+              !entity.isNew ? { token: WBSItemEntity.token(w => w.code), operation: 'NotStartsWith', value: entity.code, frozen: true } : undefined
             ],
             orderOptions: [{ token: WBSItemEntity.token(w => w.code), orderType: 'Ascending' }]
           }} /> :

@@ -184,7 +184,7 @@ public enum SprintMessage
     WeeklyTarget,
     [Description("Select task ...")]
     SelectTask,
-    WarRoom,
+    SprintHUB,
     ProjectSprintConfigurationIsEmpty,
     OnlyFirstDayOfTheWeekCouldBeSelected,
     [Description("What results did you achieve/complete yesterday?")]

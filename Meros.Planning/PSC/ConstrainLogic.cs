@@ -1,6 +1,7 @@
 using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Risk;
+using Meros.Roadmap;
 
 namespace Meros.Planning.PSC;
 
@@ -41,6 +42,28 @@ public class ConstrainLogic
                 {
                     if (e.IsNew)
                         e.SetReadonly(w => w.Number, (Database.Query<ProjectConstrainEntity>().Where(p => p.Project.Is(e.Project)).Max(p => p.Number) ?? 0) + 1 );
+
+                    if (e.IsEvent && e.Event == null)
+                    {
+                        using (OperationLogic.AllowSave<EventEntity>())
+                        {
+                            var prjEvent = new EventEntity
+                            {
+                                Project = e.Project,
+                                Date = e.EventDate!.Value,
+                                Name = e.Title.Trim(),
+                                Description = e.Description,
+                            }.Save();
+                            e.Event= prjEvent.ToLite();
+                            e.Save();
+                        }
+                    }
+
+                    if (!e.IsEvent && e.Event != null)
+                    {
+                        e.Event = null;
+                        e.Save();
+                    }
                 },
             }.Register();
 

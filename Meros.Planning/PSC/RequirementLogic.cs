@@ -18,6 +18,18 @@ public class RequirementLogic
                 });
             ProjectRequirementGraph.Register();
 
+            sb.Include<EstimationSizeEntity>()
+                  .WithSave(SizeOperation.Save)
+                  .WithDelete(SizeOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Name,
+                      e.Min,
+                      e.Max
+                  });
+
             if (sb.WebServerBuilder != null)
             {
                 RequirementServer.Start(sb.WebServerBuilder.WebApplication);

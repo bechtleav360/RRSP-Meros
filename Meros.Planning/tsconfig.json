@@ -12,9 +12,11 @@
     { "path": "../../Framework/Extensions/Signum.Authorization" },
     { "path": "../../Framework/Extensions/Signum.Authorization.ActiveDirectory" },
     { "path": "../../Framework/Extensions/Signum.Chart" },
+    { "path": "../../Framework/Extensions/Signum.Help" },
     { "path": "../Meros.Project" },
     { "path": "../Meros.Tasks" },
     { "path": "../Meros.Risk" },
+    { "path": "../Meros.Roadmap" },
     { "path": "../Meros.Protocol" },
     { "path": "../Meros.WorkLogs" }
   ]

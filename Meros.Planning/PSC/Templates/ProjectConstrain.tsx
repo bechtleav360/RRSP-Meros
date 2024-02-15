@@ -1,181 +1,20 @@
-import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
-import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
-import * as Finder from '@framework/Finder'
-import * as Operations from '@framework/Operations'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCMessage, ProjectGoalEntity, ProjectConstrainEntity, ProjectConstrainOperation } from '../Meros.Planning.PSC'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer } from '@framework/Reflection'
-import { HubConnectionState } from '@microsoft/signalr'
-import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
-import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as AppContext from '@framework/AppContext'
-import { PSCConnnection, CollaboratedUsers } from '../PSCClient'
-import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import React from "react";
+import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { ProjectConstrainEntity, ProjectGoalEntity } from "../Meros.Planning.PSC";
 
-type ExpandMode = "ExpandAll" | "CollapseAll";
-
-export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
-
-  const user = toLite(AppContext.currentUser! as UserEntity);
-  const projectId = p.project.id!.toString();
-  const conn = useSignalRConnection("/api/Constrainhub");
-  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
-  const [newNodeSaved, setNewNodeSaved] = React.useState(false);
-  const [expandMode, setExpandMode] = React.useState<ExpandMode | undefined>(undefined);
-
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectConstrainEntity[]) => Finder.fetchEntities({
-    queryName: ProjectConstrainEntity,
-    filterOptions: [{ token: ProjectConstrainEntity.token(p => p.entity.project), value: p.project }],
-    orderOptions: [{ token: ProjectConstrainEntity.token(p => p.entity.number), orderType: 'Ascending' }]
-  }).then(list => {
-    var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newNode = prevNewNode && !newNodeSaved ? prevNewNode : ProjectConstrainEntity.New({ project: p.project });
-    var editingItem = connections?.singleOrNull(c => c.focusedId != null && c.focusedId != "New" && is(c.user, user));
-    if (editingItem) {
-      var oldItem = oldData?.single(d => d.id == editingItem?.focusedId)!;
-      var newItem = list.single(d => d.id == editingItem?.focusedId);
-      newItem.title = oldItem.title;
-      newItem.description = oldItem.description;
-      newItem.owner = oldItem.owner;
-      newItem.otherInformaiton = oldItem.otherInformaiton;
-    }
-    setNewNodeSaved(false);
-    list.push(newNode);
-    return list;
-  }), [p.project], { avoidReset: true });
-
-  useSignalRGroup(conn, {
-    enterGroup: co => co.send("EnterConstrain", projectId, user),
-    exitGroup: co => co.send("ExitConstrain", projectId),
-    deps: [projectId]
-  });
-
-  useSignalRCallback(conn, "ConstrainChanged", () => reloadNodes(), []);
-  useSignalRCallback(conn, "ConstrainUsersChanged", () => reloadConnections(), []);
-
-  if (nodes === undefined || connections === undefined)
-    return JavascriptMessage.loading.niceToString();
-
-  function handleFocus(node: ProjectConstrainEntity) {
-    conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");    
-  }
-
-  function handleBlur(node: ProjectConstrainEntity) {
-    if (!node.isNew)
-      handleSave(node);
-  }
-
-  function handleSave(node: ProjectConstrainEntity) {
-    if (node.isNew)
-      setNewNodeSaved(true);
-    
-    GraphExplorer.propagateAll(node);
-    if (node.isNew || node.modified) {
-      Operations.API.executeEntity(node, ProjectConstrainOperation.Save).then(g => reloadNodes());
-    }    
-  }
+export default function ProjectConstrain(p: { ctx: TypeContext<ProjectConstrainEntity> }) {
+  var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
 
   return (
     <div>
-      <div className="row mb-1">
-        <div className="col-sm-4 d-flex">
-        </div>
-        <div className="col-sm-8">
-          <CollaboratedUsers connections={connections} />
-        </div>
-      </div>
-      <table className="table">
-        <thead className="table-secondary">
-          <tr>
-            <th style={{ width: '5%' }} ></th>
-            <th style={{ width: '5%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.number)}</th>
-            <th style={{ width: '25%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.title)}</th>
-            <th style={{ width: '25%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.description)}</th>
-            <th style={{ width: '15%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.owner)}</th>
-            <th style={{ width: '25%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.otherInformaiton)}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"} node={g} allNodes={nodes} level={0}
-            onSave={e => handleSave(e)} onRefresh={reloadNodes}
-            onFocuse={e => handleFocus(e)}
-            onBlur={e => handleBlur(e)}
-            connections={connections ?? []}
-            onExpand={() => setExpandMode(undefined)}
-            expandMode={expandMode}
-          />)}
-        </tbody>
-      </table>
+      <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+      <AutoLine ctx={ctx.subCtx(s => s.title)} />
+      <AutoLine ctx={ctx.subCtx(s => s.description)} />
+      <AutoLine ctx={ctx.subCtx(s => s.owner)} />
+      <AutoLine ctx={ctx.subCtx(s => s.otherInformaiton)} />
+      <AutoLine ctx={ctx.subCtx(s => s.eventDate)} />
+      <AutoLine ctx={ctx.subCtx(s => s.isEvent)} />
+      <AutoLine ctx={ctx.subCtx(s => s.event)} />
     </div>
-  );
-}
-
-function NodeWithChildren(p: {
-  node: ProjectConstrainEntity,
-  allNodes: ProjectConstrainEntity[],
-  level: number,
-  onRefresh: () => void,
-  onSave: (n: ProjectConstrainEntity) => void,
-  onFocuse: (n: ProjectConstrainEntity) => void,
-  onBlur: (n: ProjectConstrainEntity) => void,
-  connections: PSCConnnection[],
-  onExpand: () => void,
-  expandMode?: ExpandMode,
-}) {
-  const forceUpdate = useForceUpdate();
-  const [expandedItems, setExpandedItems] = React.useState<Array<ProjectConstrainEntity>>([]);
-
-  React.useEffect(() => {
-    if (p.expandMode == 'ExpandAll')
-      setExpandedItems([p.node]);
-    else if (p.expandMode == 'CollapseAll')
-      setExpandedItems([]);
-  }, [p.expandMode]);
-
-  var node = p.node;
-  var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
-
-  return (
-    <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} onBlur={e => !ctx.readOnly && p.onBlur(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
-      <td>
-        {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
-          e.preventDefault();
-
-          MessageModal.show({
-            title: OperationMessage.Confirm.niceToString(),
-            message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(ctx.value)}</strong>),
-            buttons: "yes_no",
-            icon: "warning",
-            style: "warning",
-          }).then(result => {
-            if (result == 'yes') {
-              Operations.API.deleteEntity(ctx.value, ProjectConstrainOperation.Delete).then(() => {
-                Operations.notifySuccess();
-                p.onRefresh();
-              });
-            }
-          });
-        }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
-        {node.isNew && <a href="#" onClick={e => {
-          e.preventDefault();
-          p.onSave(node);
-        }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
-      </td>
-      <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.number)} readOnly />
-        {focusedUsers.length > 0 && <div className='d-flex' style={{ backgroundColor: focusedUsers.length > 1 && !node.isNew ? 'red' : undefined }}>
-          {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
-        </div>}
-      </td>
-      <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} /></td>
-      <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} /></td>
-      <td style={{ padding: '2px' }}><ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} /></td>
-      <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformaiton)} onChange={forceUpdate} /></td>
-    </tr>
   );
 }

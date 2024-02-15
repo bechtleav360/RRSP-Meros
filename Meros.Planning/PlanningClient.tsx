@@ -23,6 +23,8 @@ import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
 import { TaskEntity } from '../Meros.Tasks/Meros.Tasks'
 import { getProject } from '../Meros.Project/ProjectClient'
+import { ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceEstimationModel } from './PSC/Meros.Planning.PSC'
+import { WBSItemEntity } from './WBS/Meros.Planning.WBS'
 
 export function start(options: { routes: RouteObject[] }) {
 
@@ -41,6 +43,14 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(ProjectRASCIMatrixEntity, m => import('./Templates/ProjectRasciMatrix'), {modalSize: 'xl'}));
   Navigator.addSettings(new EntitySettings(ProjectRoleEntity, m => import('./Templates/ProjectRole')));
 
+  Navigator.addSettings(new EntitySettings(WBSItemEntity, m => import('./WBS/Templates/WBSItem')));
+
+  Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./PSC/Templates/ProjectGoal')));
+  Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./PSC/Templates/ProjectRequirement')));
+  Navigator.addSettings(new EntitySettings(ProjectConstrainEntity, m => import('./PSC/Templates/ProjectConstrain')));
+  Navigator.addSettings(new EntitySettings(ProjectAssumptionEntity, m => import('./PSC/Templates/ProjectAssumption')));
+  Navigator.addSettings(new EntitySettings(ProjectServiceEntity, m => import('./PSC/Templates/ProjectService')));
+  Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./PSC/Templates/ProjectServices'), { modalSize: 'sm' }));
 
   Constructor.registerConstructor(ProjectRASCIMatrixEntity, async props => {
     var template = await Finder.find<RASCIMatrixTemplateEntity>({queryName: RASCIMatrixTemplateEntity});
@@ -49,7 +59,6 @@ export function start(options: { routes: RouteObject[] }) {
 
     return await Operations.API.constructFromLite(template, ProjectRASCIMatrixOperation.CreateFromTemplate, props?.project);
   });
-
 
   Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
 
@@ -76,7 +85,6 @@ export function start(options: { routes: RouteObject[] }) {
       <CheckboxLine ctx={ctx.subCtx(TaskAbsenceMixin).subCtx(t => t.isBookableAsAbsenceTime)} inlineCheckbox="block" />
     ]);
   });
-
 
   Operations.addSettings(new EntityOperationSettings(RASCIMatrixTemplateOperation.Clone, {
     color: "info",
@@ -130,7 +138,6 @@ export function start(options: { routes: RouteObject[] }) {
       isVisible: () => false,
     }
   }));
-
 
   Finder.formatRules.push({
     name: "PresentStatus",

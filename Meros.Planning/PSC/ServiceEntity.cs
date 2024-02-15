@@ -23,8 +23,8 @@ public class ProjectServiceEntity : Entity, IProjectScope
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
-    [StringLengthValidator(Max = 100)]
-    public string? Owner { get; set; }
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    public Lite<IProjectMember>? Owner { get; set; }
 
     public int? Estimation { get; set; }
 
@@ -44,3 +44,21 @@ public static class ProjectServiceOperation
     public static readonly ExecuteSymbol<ProjectServiceEntity> Save;
     public static readonly DeleteSymbol<ProjectServiceEntity> Delete;
 }
+
+public class ServiceEstimationModel : ModelEntity
+{
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
+    public int NumberOfWeeks { get; set; }
+    [Unit("Hrs")]
+    public int HoursPerWeek { get; set; }
+    [Unit("PD")]
+    public int TotalValue{ get; set; }
+}
+
+public enum ProjectServiceMessage
+{
+    PD,
+    CalculateEstimation
+}
+

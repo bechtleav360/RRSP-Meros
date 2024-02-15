@@ -65,6 +65,12 @@
     <Member Name="Other" Description="Andere" />
     <Member Name="Vacation" Description="Urlaub" />
   </Type>
+  <Type Name="AssumptionStatus" Description="Status der Annahme">
+    <Member Name="Done" Description="Erledigt" />
+    <Member Name="InProgress" Description="In Bearbeitung" />
+    <Member Name="OnHold" Description="Zurückgestellt" />
+    <Member Name="Open" Description="Offen" />
+  </Type>
   <Type Name="DayPlanEntity" Description="Tagesplan" PluralDescription="Tag plen" Gender="m">
     <Member Name="AvailableTime" Description="Verfügbare Zeit" />
     <Member Name="Date" Description="Datum" />
@@ -92,9 +98,21 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="EstimationSizeEntity" Description="Schätzungsgröße">
+    <Member Name="Max" Description="Max" />
+    <Member Name="Min" Description="Min" />
+    <Member Name="Name" Description="Name" />
+  </Type>
   <Type Name="HalfDayType" Description="Halbtags-Typ">
     <Member Name="Afternoon" Description="Nachmittag" />
     <Member Name="Morning" Description="Morgen" />
+  </Type>
+  <Type Name="IProjectScope">
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
   </Type>
   <Type Name="MoodLevel" Description="Stimmungslage">
     <Member Name="Bad" Description="Schlecht" />
@@ -102,6 +120,57 @@
     <Member Name="Great" Description="Großartig" />
     <Member Name="SoSo" Description="So so" />
     <Member Name="Worst" Description="Schlechteste" />
+  </Type>
+  <Type Name="ProjectAssumptionEntity" Description="Projektannahme" PluralDescription="Annahmen zum Projekt">
+    <Member Name="Deadline" Description="Deadline" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="IsRisk" Description="Ist das Risiko" />
+    <Member Name="Number" Description="Nummer" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Risk" Description="Risiko" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+    <Member Name="ValidatedBy" Description="Prüfung durch" />
+    <Member Name="ValidationStatus" Description="Prüfungsstatus" />
+  </Type>
+  <Type Name="ProjectAssumptionOperation">
+    <Member Name="CreateRiskFromAssumption" Description="Risiko aus Annahme schaffen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectConstrainEntity" Description="Projektbeschränkung" PluralDescription="Einschränkungen des Projekts">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Event" Description="Ereignis" />
+    <Member Name="EventDate" Description="Ereignisdatum" />
+    <Member Name="IsEvent" Description="Ist Ereignis" />
+    <Member Name="Number" Description="Nummer" />
+    <Member Name="OtherInformaiton" Description="Andere Informationen" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ProjectConstrainOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectGoalEntity" Description="Projektziel" Gender="n">
+    <Member Name="AcceptedBy" Description="Abnahme durch" />
+    <Member Name="Deadline" Description="Deadline" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="KeyResults" Description="Wichtigste Ergebnisse" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ProjectGoalOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectPlanEmbedded" Description="Projektplan">
     <Member Name="Label" Description="Label" />
@@ -131,12 +200,55 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="ProjectRequirementEntity" Description="Projektanforderung" PluralDescription="Anforderungen an das Projekt">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="Goal" Description="Ziel" />
+    <Member Name="Ideal" Description="Ideal" />
+    <Member Name="InOut" Description="EIN / AUS" />
+    <Member Name="IsFunctional" Description="Ist funktional" />
+    <Member Name="Minimum" Description="Minimum" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Origin" Description="Herkunft" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="TargetGoals" Description="Zielvorgaben" />
+    <Member Name="TestCase" Description="Testfall" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ProjectRequirementOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProjectRoleEntity" Description="Projektrolle" PluralDescription="Projekt-Rollen">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />
   </Type>
   <Type Name="ProjectRoleOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectServiceEntity" Description="Projektdienst" PluralDescription="Projektdienste" Gender="m">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ProjectServiceMessage">
+    <Member Name="CalculateEstimation" Description="Schätzung berechnen" />
+    <Member Name="PD" Description="PT" />
+  </Type>
+  <Type Name="ProjectServiceOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -163,6 +275,12 @@
   <Type Name="ProjectTopicOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PSCMessage">
+    <Member Name="CollapseAll" Description="Alle einklappen" />
+    <Member Name="ExpandAll" Description="Alle aufklappen" />
+    <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
+    <Member Name="ProjectScopeCatalogue" Description="Katalog des Projektumfangs" />
   </Type>
   <Type Name="PublicHolidays">
     <Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
@@ -216,6 +334,21 @@
     <Member Name="Filters" Description="Filter" />
     <Member Name="PleaseSelectRequiredRoles" Description="Bitte wählen Sie die gewünschten Rollen aus" />
     <Member Name="RASCITemplate" Description="RASCI-Vorlage" />
+  </Type>
+  <Type Name="RequirementMessage">
+    <Member Name="Maximum" Description="Maximum" />
+    <Member Name="Minimum" Description="Minimum" />
+    <Member Name="PlanValue" Description="Planwert" />
+    <Member Name="RiskFactor" Description="Risikofaktor" />
+  </Type>
+  <Type Name="RequirementOrigin" Description="Herkunft des Bedarfs">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Internal" Description="Intern" />
+    <Member Name="Quality" Description="Qualität" />
+  </Type>
+  <Type Name="RequirementScope" Description="Umfang der Anforderungen">
+    <Member Name="IN" Description="EIN" />
+    <Member Name="OUT" Description="AUS" />
   </Type>
   <Type Name="ResourcePlanMessage">
     <Member Name="AddProjects" Description="Projekte hinzufügen" />
@@ -277,6 +410,17 @@
     <Member Name="Daily" Description="Täglich" />
     <Member Name="Monthly" Description="Monatlich" />
     <Member Name="Weekly" Description="Wöchentlich" />
+  </Type>
+  <Type Name="ServiceEstimationModel" Description="Service-Schätzung">
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="HoursPerWeek" Description="Stunden pro Woche" />
+    <Member Name="NumberOfWeeks" Description="Anzahl der Wochen" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="TotalValue" Description="Gesamtwert" />
+  </Type>
+  <Type Name="SizeOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="SkillCertificateFileType">
     <Member Name="Certificate" Description="Zertifikat" />
@@ -347,7 +491,7 @@
     <Member Name="Person" Description="Person" />
     <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
     <Member Name="SelectTask" Description="Aufgabe auswählen ..." />
-    <Member Name="WarRoom" Description="War Room" />
+    <Member Name="SprintHUB" Description="Sprint HUB" />
     <Member Name="Week0" Description="Woche {0}" />
     <Member Name="WeeklyTarget" Description="Wöchentliches Ziel" />
     <Member Name="WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture" Description="Von welchen Probleme bist du aktuell betroffen oder siehst du in der Zukunft?" />

@@ -22,7 +22,7 @@ export function start(options: { routes: RouteObject[] }) {
   Finder.addSettings({
     queryName: SprintEntity,
     formatters: {
-      "SprintChart": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/sprint/${val}?${QueryString.stringify({sprint: liteKey(ctx.row.entity!)})}`, e)}>{SprintMessage.WarRoom.niceToString()} </a>, true)
+      "SprintChart": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/sprint/${val}?${QueryString.stringify({ sprint: liteKey(ctx.row.entity!) })}`, e)}>{SprintMessage.SprintHUB.niceToString()} </a>, true)
     },
   });
 

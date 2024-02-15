@@ -7,7 +7,23 @@ import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
+import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 
+
+export const AssumptionStatus = new EnumType<AssumptionStatus>("AssumptionStatus");
+export type AssumptionStatus =
+  "Open" |
+  "InProgress" |
+  "Done" |
+  "OnHold";
+
+export const EstimationSizeEntity = new Type<EstimationSizeEntity>("EstimationSize");
+export interface EstimationSizeEntity extends Entities.Entity {
+  Type: "EstimationSize";
+  name: string;
+  min: number;
+  max: number;
+}
 
 export interface IProjectScope extends Entities.Entity {
   project: Entities.Lite<Project.ProjectEntity>;
@@ -25,8 +41,8 @@ export interface ProjectAssumptionEntity extends Entities.Entity {
   description: string | null;
   validatedBy: Entities.Lite<Project.IProjectMember> | null;
   deadline: string /*DateOnly*/ | null;
-  validationStatus: string | null;
-  otherInformaiton: string | null;
+  validationStatus: AssumptionStatus | null;
+  otherInformation: string | null;
   isRisk: boolean;
   risk: Entities.Lite<Risk.ProjectRiskEntity> | null;
 }
@@ -46,6 +62,9 @@ export interface ProjectConstrainEntity extends Entities.Entity {
   description: string | null;
   owner: Entities.Lite<Project.IProjectMember> | null;
   otherInformaiton: string | null;
+  isEvent: boolean;
+  eventDate: string /*DateOnly*/ | null;
+  event: Entities.Lite<Roadmap.EventEntity> | null;
 }
 
 export module ProjectConstrainOperation {
@@ -82,8 +101,8 @@ export interface ProjectRequirementEntity extends Entities.Entity, IProjectScope
   origin: RequirementOrigin;
   isFunctional: boolean;
   title: string;
-  targetGoal: Entities.Lite<ProjectGoalEntity> | null;
-  size: RequirementSize | null;
+  targetGoals: Entities.MList<Entities.Lite<ProjectGoalEntity>>;
+  estimation: EstimationSizeEntity | null;
   order: number | null;
   description: string | null;
   testCase: string | null;
@@ -105,9 +124,14 @@ export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
   routeId: string | null;
   title: string;
   description: string | null;
-  owner: string | null;
+  owner: Entities.Lite<Project.IProjectMember> | null;
   estimation: number | null;
   otherInformation: string | null;
+}
+
+export module ProjectServiceMessage {
+  export const PD = new MessageKey("ProjectServiceMessage", "PD");
+  export const CalculateEstimation = new MessageKey("ProjectServiceMessage", "CalculateEstimation");
 }
 
 export module ProjectServiceOperation {
@@ -122,21 +146,36 @@ export module PSCMessage {
   export const PleaseConfirmYouWantToDeleteNode0WithAllSubNodes = new MessageKey("PSCMessage", "PleaseConfirmYouWantToDeleteNode0WithAllSubNodes");
 }
 
+export module RequirementMessage {
+  export const Minimum = new MessageKey("RequirementMessage", "Minimum");
+  export const Maximum = new MessageKey("RequirementMessage", "Maximum");
+  export const PlanValue = new MessageKey("RequirementMessage", "PlanValue");
+  export const RiskFactor = new MessageKey("RequirementMessage", "RiskFactor");
+}
+
 export const RequirementOrigin = new EnumType<RequirementOrigin>("RequirementOrigin");
 export type RequirementOrigin =
+  "Customer" |
   "Internal" |
-  "External";
+  "Quality";
 
 export const RequirementScope = new EnumType<RequirementScope>("RequirementScope");
 export type RequirementScope =
   "IN" |
   "OUT";
 
-export const RequirementSize = new EnumType<RequirementSize>("RequirementSize");
-export type RequirementSize =
-  "XS" |
-  "S" |
-  "M" |
-  "L" |
-  "XL";
+export const ServiceEstimationModel = new Type<ServiceEstimationModel>("ServiceEstimationModel");
+export interface ServiceEstimationModel extends Entities.ModelEntity {
+  Type: "ServiceEstimationModel";
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+  numberOfWeeks: number;
+  hoursPerWeek: number;
+  totalValue: number;
+}
+
+export module SizeOperation {
+  export const Save : Operations.ExecuteSymbol<EstimationSizeEntity> = registerSymbol("Operation", "SizeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<EstimationSizeEntity> = registerSymbol("Operation", "SizeOperation.Delete");
+}
 

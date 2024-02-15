@@ -1,15 +1,16 @@
 import React from "react";
 import { TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
-import { SearchValueLine } from "../../../../Framework/Signum/React/Search";
+import { SearchControlLoaded, SearchValueController, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import { PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity } from "../Meros.Planning.PSC";
-import ProjectGoals from "./ProjectGoal";
+import ProjectGoals from "./ProjectGoals";
 import { toLite } from "@framework/Signum.Entities";
 import { PSCModal } from "./PSCModal";
-import ProjectRequirements from "./ProjectRequirement";
-import ProjectAssumptions from "./ProjectAssumption";
-import ProjectConstrains from "./ProjectConstrain";
-import ProjectServices from "./ProjectService";
+import ProjectRequirements from "./ProjectRequirements";
+import ProjectAssumptions from "./ProjectAssumptions";
+import ProjectConstrains from "./ProjectConstrains";
+import { ProjectServices } from "./ProjectServices";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
   return (
@@ -19,6 +20,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         findOptions={{ queryName: ProjectGoalEntity, filterOptions: [{ token: ProjectGoalEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         findButton={false}
         isLink
+        extraButtons={sc => [OpenModalButton(sc, ProjectGoalEntity.nicePluralName(), <ProjectGoals project={toLite(p.ctx.value)} />)]}
         onExplore={svc => PSCModal.show(ProjectGoalEntity.nicePluralName(), <ProjectGoals project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
       />
@@ -26,6 +28,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         findOptions={{ queryName: ProjectRequirementEntity, filterOptions: [{ token: ProjectRequirementEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         findButton={false}
         isLink
+        extraButtons={sc => [OpenModalButton(sc, ProjectRequirementEntity.nicePluralName(), <ProjectRequirements project={toLite(p.ctx.value)} />)]}
         onExplore={svc => PSCModal.show(ProjectRequirementEntity.nicePluralName(), <ProjectRequirements project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
       />
@@ -33,6 +36,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         findOptions={{ queryName: ProjectAssumptionEntity, filterOptions: [{ token: ProjectAssumptionEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         findButton={false}
         isLink
+        extraButtons={sc => [OpenModalButton(sc, ProjectAssumptionEntity.nicePluralName(), <ProjectAssumptions project={toLite(p.ctx.value)} />)]}
         onExplore={svc => PSCModal.show(ProjectAssumptionEntity.nicePluralName(), <ProjectAssumptions project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
       />
@@ -40,6 +44,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         findOptions={{ queryName: ProjectConstrainEntity, filterOptions: [{ token: ProjectConstrainEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         findButton={false}
         isLink
+        extraButtons={sc => [OpenModalButton(sc, ProjectConstrainEntity.nicePluralName(), <ProjectConstrains project={toLite(p.ctx.value)} />)]}
         onExplore={svc => PSCModal.show(ProjectConstrainEntity.nicePluralName(), <ProjectConstrains project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
       />
@@ -47,6 +52,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         findOptions={{ queryName: ProjectServiceEntity, filterOptions: [{ token: ProjectServiceEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         findButton={false}
         isLink
+        extraButtons={sc => [OpenModalButton(sc, ProjectServiceEntity.nicePluralName(), <ProjectServices project={toLite(p.ctx.value)} />)]}
         onExplore={svc => PSCModal.show(ProjectServiceEntity.nicePluralName(), <ProjectServices project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
       />
@@ -55,4 +61,12 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
   );
 }
 
+function OpenModalButton(sc: SearchValueController, name: string, modalComponent: React.ReactElement) {
+  return (<a className='ms-1' href="#" title={name}
+    onClick={e => {
+      e.preventDefault();
+      PSCModal.show(name, modalComponent).then(a => sc.refreshValue());
+    }}><FontAwesomeIcon icon='ellipsis' /></a>
+  );
+}
 

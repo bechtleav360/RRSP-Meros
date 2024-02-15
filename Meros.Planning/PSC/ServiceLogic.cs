@@ -40,12 +40,40 @@ public class ServiceLogic
                         e.SetRoute();
                         e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
                     }
-
+                    var oldEstimaiton = e.IsNew ? null : e.InDB(n => n.Estimation);
+                    var oldParent = e.IsNew ? null : e.InDB(n => n.Parent);
                     e.Save();
                     using (var ec = new EntityCache())
                     {
                         EntityCache.Add(e);
                         RouteFixer.FixRoutes<ProjectServiceEntity>(e.Project);
+                    }
+
+                    if (e.Parent != null && (e.IsNew || oldEstimaiton != e.Estimation || !e.Parent.Is(oldParent)))
+                    {
+
+                        var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+
+                        foreach (var item in parents)
+                        {
+                            var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
+                            if (val != item.Estimation)
+                            {
+                                item.Estimation = val;
+                                item.Save();
+                            }
+                        }
+                    }
+
+                    if (oldParent != null && !e.Parent.Is(oldParent))
+                    {
+                        var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(oldParent)).Sum(s => s.Estimation) ?? 0;
+                        var op = (ProjectServiceEntity)oldParent.Retrieve();
+                        if (op.Estimation != val)
+                        {
+                            op.Estimation = val;
+                            op.Save();
+                        }
                     }
                 },
             }.Register();

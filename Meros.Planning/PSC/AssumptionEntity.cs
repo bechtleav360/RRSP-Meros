@@ -23,11 +23,10 @@ public class ProjectAssumptionEntity : Entity
 
     public DateOnly? Deadline { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
-    public string? ValidationStatus { get; set; }
+    public AssumptionStatus? ValidationStatus { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? OtherInformaiton { get; set; }
+    public string? OtherInformation { get; set; }
 
     public bool IsRisk { get; set; }
 
@@ -46,5 +45,13 @@ public static class ProjectAssumptionOperation
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectAssumptionEntity> CreateRiskFromAssumption;
     public static readonly ExecuteSymbol<ProjectAssumptionEntity> Save;
     public static readonly DeleteSymbol<ProjectAssumptionEntity> Delete;
+}
+
+public enum AssumptionStatus
+{
+    Open,
+    InProgress,
+    Done,
+    OnHold
 }
 

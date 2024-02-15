@@ -27,9 +27,10 @@ public class ProjectRequirementEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string Title { get; set; }
 
-    public Lite<ProjectGoalEntity>? TargetGoal { get; set; }
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<ProjectGoalEntity>> TargetGoals { get; set; } = [];
 
-    public RequirementSize? Size { get; set; }
+    public EstimationSizeEntity? Estimation { get; set; }
 
     public int? Order { get; set; }
 
@@ -62,6 +63,27 @@ public static class ProjectRequirementOperation
     public static readonly DeleteSymbol<ProjectRequirementEntity> Delete;
 }
 
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class EstimationSizeEntity : Entity
+{
+    [StringLengthValidator(Max = 10)]
+    public string Name { get; set; }
+
+    public int Min { get; set; }
+    
+    public int Max { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Name} ({Min} - {Max})");
+}
+
+[AutoInit]
+public static class SizeOperation
+{
+    public static readonly ExecuteSymbol<EstimationSizeEntity> Save;
+    public static readonly DeleteSymbol<EstimationSizeEntity> Delete;
+}
+
 public enum RequirementScope
 {
     IN,
@@ -70,15 +92,15 @@ public enum RequirementScope
 
 public enum RequirementOrigin
 {
+    Customer,
     Internal,
-    External
+    Quality
 }
 
-public enum RequirementSize
+public enum RequirementMessage
 {
-    XS,
-    S,
-    M,
-    L,
-    XL
+    Minimum,
+    Maximum,
+    PlanValue,
+    RiskFactor
 }
