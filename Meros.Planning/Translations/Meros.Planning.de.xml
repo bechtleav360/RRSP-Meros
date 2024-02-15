@@ -208,7 +208,7 @@
     <Member Name="InOut" Description="EIN / AUS" />
     <Member Name="IsFunctional" Description="Ist funktional" />
     <Member Name="Minimum" Description="Minimum" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Origin" Description="Herkunft" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Project" Description="Projekt" />
@@ -232,7 +232,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectServiceEntity" Description="Projektdienst" PluralDescription="Projektdienste" Gender="m">
+  <Type Name="ProjectServiceEntity" Description="Projektdienstleistung" PluralDescription="Projektdienstleistungen" Gender="f">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
