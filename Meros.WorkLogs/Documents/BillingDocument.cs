@@ -149,7 +149,7 @@ public class OrderTemplateMixin : MixinEntity
     {
         if (pi.Name == nameof(AccountingKeyword) && string.IsNullOrEmpty(AccountingKeyword) && this.MainEntity is WordTemplateEntity &&
             ((WordTemplateEntity)this.MainEntity).Query != null &&
-            ((WordTemplateEntity)this.MainEntity).Query.Key == QueryUtils.GetKey(typeof(BillingDocumentFileEntity)))
+            ((WordTemplateEntity)this.MainEntity).Query!.Key == QueryUtils.GetKey(typeof(BillingDocumentFileEntity)))
         {
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
         }
