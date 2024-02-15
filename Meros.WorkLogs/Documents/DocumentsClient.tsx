@@ -41,7 +41,7 @@ export function start() {
       rep.replaceElement(a => a.props.id == "WordTemplateReplacer", d => [<EntityCombo ctx={ctx.subCtx(OrderDocumentMixin).subCtx(b => b.wordTemplate)} view labelColumns={4}
         findOptions={{
           queryName: WordTemplateEntity,
-          filterOptions: [{ token: WordTemplateEntity.token(a => a.query.key), value: BillingDocumentFileEntity.typeName }]
+          filterOptions: [{ token: WordTemplateEntity.token(a => a.query!.key), value: BillingDocumentFileEntity.typeName }]
         }}
       />]);
   });

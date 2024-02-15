@@ -811,7 +811,7 @@ public static class ProtocolLogic
 
         var columnTokens = table.Columns.ToDictionary(a => a.Column.Token);
 
-        string html = ProtocolTemplate.Value.Print(new TextTemplateParameters(pr, CultureInfo.GetCultureInfo("de-DE"), columnTokens, table.Rows)
+        string html = ProtocolTemplate.Value.Print(new TextTemplateParameters(pr, CultureInfo.GetCultureInfo("de-DE"), new QueryContext(qd, table))
         {
             IsHtml = true,
             Model = new MeetingProtocolHtmlModel(pr),
