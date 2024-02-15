@@ -4,7 +4,7 @@ using Meros.Risk;
 
 namespace Meros.Planning.PSC;
 
-public class AssumptionLogic
+public static class AssumptionLogic
 {
     public static void Start(SchemaBuilder sb)
     {

@@ -62,7 +62,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
 }
 
 function OpenModalButton(sc: SearchValueController, name: string, modalComponent: React.ReactElement) {
-  return (<a className='ms-1' href="#" title={name}
+  return (<a key={name} className='ms-1' href="#" title={name}
     onClick={e => {
       e.preventDefault();
       PSCModal.show(name, modalComponent).then(a => sc.refreshValue());

@@ -5,7 +5,7 @@ using Meros.Roadmap;
 
 namespace Meros.Planning.PSC;
 
-public class ConstrainLogic
+public static class ConstrainLogic
 {
     public static void Start(SchemaBuilder sb)
     {
