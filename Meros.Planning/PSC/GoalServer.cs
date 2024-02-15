@@ -19,7 +19,11 @@ public static class GoalServer
 
         GoalHub = app.Services.GetService<IHubContext<GoalHub, IGoalClient>>()!;
 
-        Schema.Current.EntityEvents<ProjectGoalEntity>().Saved += (e, args) => NotifyOnCommit(e.Project);
+        Schema.Current.EntityEvents<ProjectGoalEntity>().Saved += (e, args) => 
+        {
+            if(!PSC.GoalHub.IsFocused(e.Project.Id.ToString(), e.Id.ToString()))
+                NotifyOnCommit(e.Project);
+        };
         Schema.Current.EntityEvents<ProjectGoalEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Project).ToArray()); return null; };
 
         CacheLogic.BroadcastReceivers.Add("GoalChanged", args =>

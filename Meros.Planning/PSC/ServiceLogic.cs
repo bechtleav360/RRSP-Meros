@@ -1,6 +1,6 @@
 namespace Meros.Planning.PSC;
 
-public class ServiceLogic
+public static class ServiceLogic
 {
     public static void Start(SchemaBuilder sb)
     {

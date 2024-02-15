@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Spreadsheet;
-using Meros.Planning.WBS;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.API;

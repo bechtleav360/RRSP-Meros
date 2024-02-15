@@ -51,7 +51,7 @@ public class ServiceEstimationModel : ModelEntity
     public DateOnly EndDate { get; set; }
     public int NumberOfWeeks { get; set; }
     [Unit("Hrs")]
-    public int HoursPerWeek { get; set; }
+    public decimal HoursPerWeek { get; set; }
     [Unit("PD")]
     public int TotalValue{ get; set; }
 }
