@@ -3,6 +3,7 @@ using Signum.Authorization;
 using Signum.Utilities.Reflection;
 using Meros.Project;
 using static Meros.Tasks.TFSSynchronizer;
+using Signum.Utilities.NaturalLanguage;
 
 namespace Meros.Tasks;
 
@@ -67,6 +68,7 @@ public partial class JIRASynchronizer
     Dictionary<Guid, UserEntity> userByGuid = Database.Query<UserEntity>().SelectMany(u => u.Mixin<UserSyncMixin>().LegacyIds, (u, lid) => KeyValuePair.Create(lid, u)).ToDictionaryEx();
 
 
+    public static GermanDiacriticsRemover GermanCharacters = new GermanDiacriticsRemover();
     private UserEntity GetOrImportUser(JiraAuthor author)
     {
         var guid = CompleteGuid(author.AccountId!);
@@ -85,13 +87,17 @@ public partial class JIRASynchronizer
             null
             );
 
-            var username = new[] { firstName, lastName }.NotNull().ToString(".").Replace(" ", "").ToLower(); 
+            var username = new[] { firstName, lastName }.NotNull().ToString(".").Replace(" ", "").ToLower();
+            var usernameDE = GermanCharacters.RemoveDiacritics(username);
 
-            var user = userByUserName.TryGetC(username + "@bechtle.com") ?? userByUserName.GetOrCreate(username, uniqueName =>
+            var user = userByUserName.TryGetC(username + "@bechtle.com") ?? 
+            userByUserName.TryGetC(usernameDE + "@bechtle.com") ?? 
+            userByUserName.TryGetC(username) ?? 
+            userByUserName.GetOrCreate(usernameDE, uniqueName =>
             {
                 UserEntity newUser = ((ActiveDirectoryAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new TFSSyncroUserContext
                 {
-                    UserName = username,
+                    UserName = usernameDE,
                     EmailAddress = author.EmailAddress!,
                     FirstName = firstName,
                     LastName = lastName ?? "Unknown",
