@@ -38,9 +38,9 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
     var prevNewGoal = oldData?.singleOrNull(g => Boolean(g.isNew));
     var newGoal = prevNewGoal && !newGoalSaved ? prevNewGoal : ProjectGoalEntity.New({ project: p.project });
     var editingItem = connections?.singleOrNull(c => c.focusedId != null && c.focusedId != "New" && is(c.user, user));
-    if (editingItem) {
+    var newItem = list.singleOrNull(d => d.id == editingItem?.focusedId);
+    if (editingItem && newItem) {
       var oldItem = oldData?.single(d => d.id == editingItem?.focusedId)!;
-      var newItem = list.single(d => d.id == editingItem?.focusedId);
       newItem.title = oldItem.title;
       newItem.parent = oldItem.parent;
       newItem.description = oldItem.description;

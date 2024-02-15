@@ -36,9 +36,9 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
     var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
     var newNode = prevNewNode && !newNodeSaved ? prevNewNode : ProjectConstrainEntity.New({ project: p.project });
     var editingItem = connections?.singleOrNull(c => c.focusedId != null && c.focusedId != "New" && is(c.user, user));
-    if (editingItem) {
+    var newItem = list.singleOrNull(d => d.id == editingItem?.focusedId);
+    if (editingItem && newItem) {
       var oldItem = oldData?.single(d => d.id == editingItem?.focusedId)!;
-      var newItem = list.single(d => d.id == editingItem?.focusedId);
       newItem.title = oldItem.title;
       newItem.description = oldItem.description;
       newItem.owner = oldItem.owner;
