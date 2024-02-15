@@ -27,6 +27,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
   const conn = useSignalRConnection("/api/Servicehub");
+  const [focused, setFocused] = React.useState<ProjectServiceEntity | null>(null);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
   var project = useFetchInState(p.project);
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
@@ -71,12 +72,29 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
     return JavascriptMessage.loading.niceToString();
 
   function handleFocus(node: ProjectServiceEntity) {
-    conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");    
-  }
+    if (!focused) {
+      setFocused(node);
+      conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");
+      return;
+    }
 
-  function handleBlur(node: ProjectServiceEntity) {
-    if (!node.isNew)
-      handleSave(node);
+    if (is(focused, node))
+      return;
+
+    if (!focused.isNew) {
+      GraphExplorer.propagateAll(focused);
+      if (focused.modified) {
+        Operations.API.executeEntity(focused, ProjectServiceOperation.Save).then(g => {
+          nodes?.remove(focused);
+          nodes?.push(g.entity);
+          setFocused(node);
+          conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");
+          return;
+        });
+      }
+    }
+    setFocused(node);
+    conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");    
   }
 
   function handleSave(node: ProjectServiceEntity) {
@@ -125,7 +143,6 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
           {nodes?.filter(g => g.parent == null || g.isNew).map(g => <NodeWithChildren key={g.id ?? "new"} node={g} allNodes={nodes} level={0}
             onSave={e => handleSave(e)} onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
-            onBlur={e => handleBlur(e)}
             connections={connections ?? []}
             onExpand={() => setExpandMode(undefined)}
             expandMode={expandMode}
@@ -144,7 +161,6 @@ function NodeWithChildren(p: {
   onRefresh: () => void,
   onSave: (n: ProjectServiceEntity) => void,
   onFocuse: (n: ProjectServiceEntity) => void,
-  onBlur: (n: ProjectServiceEntity) => void,
   connections: PSCConnnection[],
   onExpand: () => void,
   expandMode?: ExpandMode,
@@ -170,7 +186,7 @@ function NodeWithChildren(p: {
   
   return (
     <>
-      <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} onBlur={e => !ctx.readOnly && p.onBlur(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
+      <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
         <td>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
@@ -244,7 +260,6 @@ function NodeWithChildren(p: {
         onSave={p.onSave}
         onRefresh={p.onRefresh}
         onFocuse={e => p.onFocuse(e)}
-        onBlur={e => p.onBlur(e)}
         connections={p.connections}
         onExpand={p.onExpand}
         expandMode={p.expandMode}

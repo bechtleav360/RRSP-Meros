@@ -19,7 +19,11 @@ public static class AssumptionServer
 
         AssumptionHub = app.Services.GetService<IHubContext<AssumptionHub, IAssumptionClient>>()!;
 
-        Schema.Current.EntityEvents<ProjectAssumptionEntity>().Saved += (e, args) => NotifyOnCommit(e.Project);
+        Schema.Current.EntityEvents<ProjectAssumptionEntity>().Saved += (e, args) => 
+        {
+            if (!PSC.AssumptionHub.IsFocused(e.Project.Id.ToString(), e.Id.ToString()))
+                NotifyOnCommit(e.Project);
+        };
         Schema.Current.EntityEvents<ProjectAssumptionEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Project).ToArray()); return null; };
 
         CacheLogic.BroadcastReceivers.Add("AssumptionChanged", args =>

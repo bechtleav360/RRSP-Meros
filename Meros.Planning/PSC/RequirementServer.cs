@@ -19,7 +19,12 @@ public static class RequirementServer
 
         RequirementHub = app.Services.GetService<IHubContext<RequirementHub, IRequirementClient>>()!;
 
-        Schema.Current.EntityEvents<ProjectRequirementEntity>().Saved += (e, args) => NotifyOnCommit(e.Project);
+        Schema.Current.EntityEvents<ProjectRequirementEntity>().Saved += (e, args) =>
+        {
+            if (!PSC.RequirementHub.IsFocused(e.Project.Id.ToString(), e.Id.ToString()))
+                NotifyOnCommit(e.Project);
+        };
+
         Schema.Current.EntityEvents<ProjectRequirementEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Project).ToArray()); return null; };
 
         CacheLogic.BroadcastReceivers.Add("RequirementChanged", args =>

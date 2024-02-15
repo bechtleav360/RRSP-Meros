@@ -19,7 +19,12 @@ public static class ServiceServer
 
         ServiceHub = app.Services.GetService<IHubContext<ServiceHub, IServiceClient>>()!;
 
-        Schema.Current.EntityEvents<ProjectServiceEntity>().Saved += (e, args) => NotifyOnCommit(e.Project);
+        Schema.Current.EntityEvents<ProjectServiceEntity>().Saved += (e, args) => 
+        {
+            if (!PSC.ServiceHub.IsFocused(e.Project.Id.ToString(), e.Id.ToString()))
+                NotifyOnCommit(e.Project);
+        };
+
         Schema.Current.EntityEvents<ProjectServiceEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Project).ToArray()); return null; };
 
         CacheLogic.BroadcastReceivers.Add("ServiceChanged", args =>

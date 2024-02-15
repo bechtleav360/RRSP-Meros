@@ -34,6 +34,11 @@ public class ConstrainHub : Hub<IConstrainClient>
         return Connections.Values.Where(c => c.ProjectId == projectId).ToList();
     }
 
+    public static bool IsFocused(string projectId, string nodeId)
+    {
+        return Connections.Values.Any(c => c.ProjectId == projectId && c.FocusedId == nodeId);
+    }
+
     public Task EnterConstrain(string projectId, Lite<UserEntity> user)
     {
         var newCon = new PSCConnection { ConnectionId = Context.ConnectionId, ProjectId = projectId, User =  user};

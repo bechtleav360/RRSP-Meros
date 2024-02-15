@@ -19,7 +19,11 @@ public static class ConstrainServer
 
         ConstrainHub = app.Services.GetService<IHubContext<ConstrainHub, IConstrainClient>>()!;
 
-        Schema.Current.EntityEvents<ProjectConstrainEntity>().Saved += (e, args) => NotifyOnCommit(e.Project);
+        Schema.Current.EntityEvents<ProjectConstrainEntity>().Saved += (e, args) => 
+        { 
+            if (!PSC.ConstrainHub.IsFocused(e.Project.Id.ToString(), e.Id.ToString())) 
+                NotifyOnCommit(e.Project); 
+        };
         Schema.Current.EntityEvents<ProjectConstrainEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Project).ToArray()); return null; };
 
         CacheLogic.BroadcastReceivers.Add("ConstrainChanged", args =>
