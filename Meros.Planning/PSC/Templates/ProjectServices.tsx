@@ -230,6 +230,7 @@ function NodeWithChildren(p: {
               if (!m)
                 return;
               node.estimation = m.totalValue;
+              node.modified = true;
               p.onSave(node);
             });            
           }} className="sf-line-button input-group-text" >
