@@ -8,6 +8,7 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
+import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
 export const AssumptionStatus = new EnumType<AssumptionStatus>("AssumptionStatus");
@@ -139,11 +140,33 @@ export module ProjectServiceOperation {
   export const Delete : Operations.DeleteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Delete");
 }
 
+export const PSCImportModel = new Type<PSCImportModel>("PSCImportModel");
+export interface PSCImportModel extends Entities.ModelEntity {
+  Type: "PSCImportModel";
+  project: Entities.Lite<Project.ProjectEntity>;
+  file: Files.FileEmbedded;
+}
+
+export const PSCImportResultModel = new Type<PSCImportResultModel>("PSCImportResultModel");
+export interface PSCImportResultModel extends Entities.ModelEntity {
+  Type: "PSCImportResultModel";
+  importedCount: number;
+  alreadyExistsCount: number;
+  errorCount: number;
+  errors: Array<string>;
+}
+
 export module PSCMessage {
   export const ProjectScopeCatalogue = new MessageKey("PSCMessage", "ProjectScopeCatalogue");
   export const ExpandAll = new MessageKey("PSCMessage", "ExpandAll");
   export const CollapseAll = new MessageKey("PSCMessage", "CollapseAll");
   export const PleaseConfirmYouWantToDeleteNode0WithAllSubNodes = new MessageKey("PSCMessage", "PleaseConfirmYouWantToDeleteNode0WithAllSubNodes");
+  export const ImportFromExcel = new MessageKey("PSCMessage", "ImportFromExcel");
+  export const ExportToExcel = new MessageKey("PSCMessage", "ExportToExcel");
+  export const _0RowsAreImported = new MessageKey("PSCMessage", "_0RowsAreImported");
+  export const _0RowsHaveErrorAndAreNotImported = new MessageKey("PSCMessage", "_0RowsHaveErrorAndAreNotImported");
+  export const _0RowsAlreadyExistAndAreNotImported = new MessageKey("PSCMessage", "_0RowsAlreadyExistAndAreNotImported");
+  export const ParentOf0NotFound = new MessageKey("PSCMessage", "ParentOf0NotFound");
 }
 
 export module RequirementMessage {

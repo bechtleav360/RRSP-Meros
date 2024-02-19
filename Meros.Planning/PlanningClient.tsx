@@ -25,6 +25,7 @@ import { TaskEntity } from '../Meros.Tasks/Meros.Tasks'
 import { getProject } from '../Meros.Project/ProjectClient'
 import { ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceEstimationModel } from './PSC/Meros.Planning.PSC'
 import { WBSItemEntity } from './WBS/Meros.Planning.WBS'
+import * as PSCClient from './PSC/PSCClient'
 
 export function start(options: { routes: RouteObject[] }) {
 
@@ -44,13 +45,6 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(ProjectRoleEntity, m => import('./Templates/ProjectRole')));
 
   Navigator.addSettings(new EntitySettings(WBSItemEntity, m => import('./WBS/Templates/WBSItem')));
-
-  Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./PSC/Templates/ProjectGoal')));
-  Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./PSC/Templates/ProjectRequirement')));
-  Navigator.addSettings(new EntitySettings(ProjectConstrainEntity, m => import('./PSC/Templates/ProjectConstrain')));
-  Navigator.addSettings(new EntitySettings(ProjectAssumptionEntity, m => import('./PSC/Templates/ProjectAssumption')));
-  Navigator.addSettings(new EntitySettings(ProjectServiceEntity, m => import('./PSC/Templates/ProjectService')));
-  Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./PSC/Templates/ProjectServices'), { modalSize: 'sm' }));
 
   Constructor.registerConstructor(ProjectRASCIMatrixEntity, async props => {
     var template = await Finder.find<RASCIMatrixTemplateEntity>({queryName: RASCIMatrixTemplateEntity});
@@ -155,6 +149,8 @@ export function start(options: { routes: RouteObject[] }) {
       return new Finder.CellFormatter((cell) => <span><FontAwesomeIcon icon={cell ? "user-xmark" : "check"} title={cell} /></span>, false, "centered-cell");
     }
   });  
+
+  PSCClient.start(options);
 }
 
 export function syncOutlookEvents() {

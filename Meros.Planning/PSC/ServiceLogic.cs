@@ -17,11 +17,6 @@ public static class ServiceLogic
                     e.Project,
                 });
             ProjectServiceGraph.Register();
-
-            if (sb.WebServerBuilder != null)
-            {
-                ServiceServer.Start(sb.WebServerBuilder.WebApplication);
-            }
         }
     }
 
@@ -35,23 +30,70 @@ public static class ServiceLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
-                    if (e.IsNew)
-                    {
-                        e.SetRoute();
-                        e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
-                    }
-                    var oldEstimaiton = e.IsNew ? null : e.InDB(n => n.Estimation);
-                    var oldParent = e.IsNew ? null : e.InDB(n => n.Parent);
-                    e.Save();
-                    using (var ec = new EntityCache())
-                    {
-                        EntityCache.Add(e);
-                        RouteFixer.FixRoutes<ProjectServiceEntity>(e.Project);
-                    }
+                    var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.Estimation });
+                    var isNew = e.IsNew;
+                    e.HandleSave();
 
-                    if (e.Parent != null && (e.IsNew || oldEstimaiton != e.Estimation || !e.Parent.Is(oldParent)))
+                    if (isNew)
                     {
+                        if (e.Parent != null)
+                        {
+                            var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
+                            foreach (var item in parents)
+                            {
+                                var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
+                                if (val != item.Estimation)
+                                {
+                                    item.Estimation = val;
+                                    item.Save();
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (!oldData!.Parent.Is(e.Parent))
+                        {
+                            if (oldData.Parent != null)
+                            {
+                                var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(oldData.Parent)).Sum(s => s.Estimation) ?? 0;
+                                var op = (ProjectServiceEntity)oldData.Parent.Retrieve();
+                                if (op.Estimation != val)
+                                {
+                                    op.Estimation = val;
+                                    op.Save();
+                                }
+                            }
+                        }
+
+                        if (e.Parent != null && (oldData.Estimation != e.Estimation || !e.Parent.Is(oldData.Parent)))
+                        {
+                            e.Save();
+                            var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+
+                            foreach (var item in parents)
+                            {
+                                var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
+                                if (val != item.Estimation)
+                                {
+                                    item.Estimation = val;
+                                    item.Save();
+                                }
+                            }
+                        }
+                    }
+                },
+            }.Register();
+
+            new Delete(ProjectServiceOperation.Delete)
+            {
+                Delete = (e, _) =>
+                {
+                    e.HandleDelete();
+
+                    if (e.Parent != null)
+                    {
                         var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                         foreach (var item in parents)
@@ -64,28 +106,6 @@ public static class ServiceLogic
                             }
                         }
                     }
-
-                    if (oldParent != null && !e.Parent.Is(oldParent))
-                    {
-                        var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(oldParent)).Sum(s => s.Estimation) ?? 0;
-                        var op = (ProjectServiceEntity)oldParent.Retrieve();
-                        if (op.Estimation != val)
-                        {
-                            op.Estimation = val;
-                            op.Save();
-                        }
-                    }
-                },
-            }.Register();
-
-            new Delete(ProjectServiceOperation.Delete)
-            {
-                Delete = (e, _) =>
-                {
-                    Database.Query<ProjectServiceEntity>()
-                        .Where(w => w.Project.Is(e.Project) && w.RouteId!.StartsWith(e.RouteId!)).OrderByDescending(w => w.Route)
-                        .ToList()
-                        .ForEach(w => w.Delete());
                 },
             }.Register();
         }

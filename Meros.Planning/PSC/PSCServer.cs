@@ -1,0 +1,79 @@
+using Aspose.Pdf;
+using Meros.Project;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Meros.Planning.PSC;
+
+public static class PSCServer
+{
+    public static IHubContext<PSCHub, IPSCClient> PSCHub { get; private set; } = null!;
+
+    public static void Start(WebApplication app)
+    {
+        app.MapHub<PSCHub>("/api/pschub");
+
+        PSCHub = app.Services.GetService<IHubContext<PSCHub, IPSCClient>>()!;
+
+        Schema.Current.EntityEvents<ProjectGoalEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ProjectGoalEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+
+        Schema.Current.EntityEvents<ProjectRequirementEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ProjectRequirementEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+
+        Schema.Current.EntityEvents<ProjectServiceEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ProjectServiceEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+
+        Schema.Current.EntityEvents<ProjectAssumptionEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ProjectAssumptionEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+
+        Schema.Current.EntityEvents<ProjectConstrainEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ProjectConstrainEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+    }
+
+    public static void NotifyOnCommit()
+    {      
+        Transaction.PostRealCommit -= Transaction_PostRealCommit;
+        Transaction.PostRealCommit += Transaction_PostRealCommit;
+    }
+
+    private static void Transaction_PostRealCommit(Dictionary<string, object> dic)
+    {
+        var pd= (Dictionary<string, List<string>>)dic["ParentDic"];
+        foreach (var key in pd.Keys)
+        {
+            NotifySignalRClientsReloadParents(key, pd[key].ToArray());
+        }
+    }
+
+    public static void NotifySignalRClientsReloadParents(string key, string[] parentIds)
+    {
+        if (PSCHub != null)
+        {
+            try
+            {
+                PSCHub.Clients.Group(key).ReloadParents(parentIds);
+            }
+            catch (Exception ex)
+            {
+                ex.LogException();
+            }
+        }
+    }
+
+    public static void NotifySignalRClientsUsersChanged(string key)
+    {
+        if (PSCHub != null)
+        {
+            try
+            {
+                PSCHub.Clients.Group(key).UsersChanged();
+            }
+            catch (Exception ex)
+            {
+                ex.LogException();
+            }
+        }
+    }
+}

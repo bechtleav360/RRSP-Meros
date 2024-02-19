@@ -3,6 +3,7 @@ using Meros.Planning.WBS;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
+using Signum.Files;
 
 namespace Meros.Planning.PSC;
 
@@ -26,13 +27,41 @@ public enum PSCMessage
     ExpandAll,
     CollapseAll,
     [Description("Please confirm you want to delete node {0} with all sub nodes.")]
-    PleaseConfirmYouWantToDeleteNode0WithAllSubNodes
+    PleaseConfirmYouWantToDeleteNode0WithAllSubNodes,
+    ImportFromExcel,
+    ExportToExcel,
+    [Description("{0} rows are imported.")]
+    _0RowsAreImported,
+    [Description("{0} rows have error and are not imported.")]
+    _0RowsHaveErrorAndAreNotImported,
+    [Description("{0} rows already exsit and are not imported.")]
+    _0RowsAlreadyExistAndAreNotImported,
+    [Description("Parent of {0} not found")]
+    ParentOf0NotFound,
 }
 
 public class PSCConnection
 {
-    public string ProjectId;
+    public string Key;
     public string ConnectionId;
     public Lite<UserEntity> User;
     public string? FocusedId;
+}
+
+public class PSCImportModel : ModelEntity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public FileEmbedded File { get; set; }
+}
+
+public class PSCImportResultModel : ModelEntity
+{
+    public int ImportedCount { get; set; }
+    
+    public int AlreadyExistsCount { get; set; }
+
+    public int ErrorCount { get; set; }
+
+    public List<string> Errors { get; set; } = [];
 }

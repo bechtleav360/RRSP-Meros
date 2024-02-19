@@ -13,21 +13,22 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCConnnection, CollaboratedUsers } from '../PSCClient'
+import { PSCConnection, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
-
-type ExpandMode = "ExpandAll" | "CollapseAll";
 
 export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
-  const conn = useSignalRConnection("/api/Constrainhub");
+  const hubKey = `${ProjectConstrainEntity.typeName}${projectId}`;
+
+  const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<ProjectConstrainEntity | null>(null);
-  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
+  const [changedParents, setChangedParents] = React.useState<{ [parentId: string]: number }>({ 'Null': 0 });
+  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
+    conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
-  const [expandMode, setExpandMode] = React.useState<ExpandMode | undefined>(undefined);
 
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectConstrainEntity[]) => Finder.fetchEntities({
     queryName: ProjectConstrainEntity,
@@ -36,10 +37,9 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
   }).then(list => {
     var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
     var newNode = prevNewNode && !newNodeSaved ? prevNewNode : ProjectConstrainEntity.New({ project: p.project });
-    var editingItem = connections?.singleOrNull(c => c.focusedId != null && c.focusedId != "New" && is(c.user, user));
-    var newItem = list.singleOrNull(d => d.id == editingItem?.focusedId);
-    if (editingItem && newItem) {
-      var oldItem = oldData?.single(d => d.id == editingItem?.focusedId)!;
+    var oldItem = oldData?.singleOrNull(c => !c.isNew && GraphExplorer.hasChanges(c));
+    var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+    if (oldItem && newItem) {
       newItem.title = oldItem.title;
       newItem.description = oldItem.description;
       newItem.owner = oldItem.owner;
@@ -50,16 +50,25 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
     setNewNodeSaved(false);
     list.push(newNode);
     return list;
-  }), [p.project], { avoidReset: true });
+  }), [p.project, changedParents['Null']], { avoidReset: true });
 
   useSignalRGroup(conn, {
-    enterGroup: co => co.send("EnterConstrain", projectId, user),
-    exitGroup: co => co.send("ExitConstrain", projectId),
-    deps: [projectId]
+    enterGroup: co => co.send("EnterPSC", hubKey, user),
+    exitGroup: co => co.send("ExitPSC", hubKey),
+    deps: []
   });
 
-  useSignalRCallback(conn, "ConstrainChanged", () => reloadNodes(), []);
-  useSignalRCallback(conn, "ConstrainUsersChanged", () => reloadConnections(), []);
+  useSignalRCallback(conn, "ReloadParents", (parents: string[]) => {
+    setChangedParents(oldDic => {
+      var newDic = { ...oldDic };
+      parents.forEach(pn => {
+        newDic[pn] = (newDic[pn] ?? 0) + 1;
+      });
+      return { ...newDic };
+    });
+  }, []);
+
+  useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
   if (nodes === undefined || connections === undefined)
     return JavascriptMessage.loading.niceToString();
@@ -67,27 +76,25 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
   function handleFocus(node: ProjectConstrainEntity) {
     if (!focused) {
       setFocused(node);
-      conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
       return;
     }
 
     if (is(focused, node))
       return;
 
-    if (!focused.isNew) {
-      GraphExplorer.propagateAll(focused);
-      if (focused.modified) {
-        Operations.API.executeEntity(focused, ProjectConstrainOperation.Save).then(g => {
-          nodes?.remove(focused);
-          nodes?.push(g.entity);
-          setFocused(node);
-          conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");
-          return;
-        });
-      }
+    if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
+      Operations.API.executeEntity(focused, ProjectConstrainOperation.Save).then(g => {
+        nodes?.remove(focused);
+        nodes?.push(g.entity);
+        setFocused(node);
+        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+        return;
+      });
     }
+
     setFocused(node);
-    conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");    
+    conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");    
   }
 
   function handleSave(node: ProjectConstrainEntity) {
@@ -95,7 +102,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
       setNewNodeSaved(true);
     
     GraphExplorer.propagateAll(node);
-    if (node.isNew || node.modified) {
+    if (node.isNew || GraphExplorer.hasChanges(node)) {
       Operations.API.executeEntity(node, ProjectConstrainOperation.Save).then(g => reloadNodes());
     }    
   }
@@ -123,12 +130,13 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
           </tr>
         </thead>
         <tbody>
-          {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"} node={g} allNodes={nodes} level={0}
+          {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"}
+            node={g}
+            level={0}
+            parentsRefreshCount={changedParents}
             onSave={e => handleSave(e)} onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
             connections={connections ?? []}
-            onExpand={() => setExpandMode(undefined)}
-            expandMode={expandMode}
           />)}
         </tbody>
       </table>
@@ -138,24 +146,14 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
 
 function NodeWithChildren(p: {
   node: ProjectConstrainEntity,
-  allNodes: ProjectConstrainEntity[],
   level: number,
+  parentsRefreshCount: { [parentId: string]: number }
   onRefresh: () => void,
   onSave: (n: ProjectConstrainEntity) => void,
   onFocuse: (n: ProjectConstrainEntity) => void,
-  connections: PSCConnnection[],
-  onExpand: () => void,
-  expandMode?: ExpandMode,
+  connections: PSCConnection[],
 }) {
   const forceUpdate = useForceUpdate();
-  const [expandedItems, setExpandedItems] = React.useState<Array<ProjectConstrainEntity>>([]);
-
-  React.useEffect(() => {
-    if (p.expandMode == 'ExpandAll')
-      setExpandedItems([p.node]);
-    else if (p.expandMode == 'CollapseAll')
-      setExpandedItems([]);
-  }, [p.expandMode]);
 
   var node = p.node;
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());

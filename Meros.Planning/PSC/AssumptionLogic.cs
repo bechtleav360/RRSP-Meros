@@ -21,11 +21,6 @@ public static class AssumptionLogic
                     e.Project,
                 });
             ProjectAssumptionGraph.Register();
-
-            if (sb.WebServerBuilder != null)
-            {
-                AssumptionServer.Start(sb.WebServerBuilder.WebApplication);
-            }
         }
     }
 
@@ -67,6 +62,9 @@ public static class AssumptionLogic
                         e.Risk = null;
                         e.Save();
                     }
+
+                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+                    pd.Add($"{TypeLogic.GetCleanName(e.GetType())}{e.Project.Id}", ["Null"]);
                 },
             }.Register();
 
@@ -75,6 +73,8 @@ public static class AssumptionLogic
                 Delete = (e, _) =>
                 {
                     e.Delete();
+                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+                    pd.Add($"{TypeLogic.GetCleanName(e.GetType())}{e.Project.Id}", ["Null"]);
                 },
             }.Register();
         }

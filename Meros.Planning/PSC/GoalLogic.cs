@@ -21,11 +21,6 @@ public static class GoalLogic
                     e.Project,
                 });
             ProjectGoalGraph.Register();
-
-            if (sb.WebServerBuilder != null)
-            {
-                GoalServer.Start(sb.WebServerBuilder.WebApplication);
-            }
         }
     }
 
@@ -39,18 +34,7 @@ public static class GoalLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
-                    if (e.IsNew)
-                    {
-                        e.SetRoute();
-                        e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
-                    }
-
-                    e.Save();
-                    using (var ec = new EntityCache())
-                    {
-                        EntityCache.Add(e);
-                        RouteFixer.FixRoutes<ProjectGoalEntity>(e.Project);
-                    }
+                    e.HandleSave();
                 },
             }.Register();
 
@@ -58,10 +42,7 @@ public static class GoalLogic
             {
                 Delete = (e, _) =>
                 {
-                    Database.Query<ProjectGoalEntity>()
-                        .Where(w => w.Project.Is(e.Project) && w.RouteId!.StartsWith(e.RouteId!)).OrderByDescending(w => w.Route)
-                        .ToList()
-                        .ForEach(w => w.Delete());
+                    e.HandleDelete();
                 },
             }.Register();
         }

@@ -24,7 +24,7 @@ public class ProjectRequirementEntity : Entity, IProjectScope
 
     public bool IsFunctional { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(MultiLine = true)]
     public string Title { get; set; }
 
     [PreserveOrder, NoRepeatValidator]

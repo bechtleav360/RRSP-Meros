@@ -2,20 +2,37 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { Lite } from '@framework/Signum.Entities';
-import { ajaxGet } from '../../../Framework/Signum/React/Services';
+import { ajaxGet, ajaxPost } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
+import { PSCImportModel, PSCImportResultModel, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceEstimationModel } from './Meros.Planning.PSC';
+import * as Navigator from '@framework/Navigator'
+import { EntitySettings } from '@framework/Navigator';
+
 
 export function start(options: { routes: RouteObject[] }) {
 
+  Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./Templates/ProjectGoal')));
+  Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));
+  Navigator.addSettings(new EntitySettings(ProjectConstrainEntity, m => import('./Templates/ProjectConstrain')));
+  Navigator.addSettings(new EntitySettings(ProjectAssumptionEntity, m => import('./Templates/ProjectAssumption')));
+  Navigator.addSettings(new EntitySettings(ProjectServiceEntity, m => import('./Templates/ProjectService')));
+  Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ProjectServices'), { modalSize: 'sm' }));
+  Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'sm' }));
 }
 
-export function CollaboratedUsers(p: { connections?: PSCConnnection[] | null }) {
+export namespace API {
+  export function importPSCFromExcel(model: PSCImportModel): Promise<PSCImportResultModel> {
+    return ajaxPost({ url: `/api/psc/importPSCFromExcel` }, model);
+  }
+}
+
+export function CollaboratedUsers(p: { connections?: PSCConnection[] | null }) {
   return (<div className='d-flex'>{p.connections?.map((c, i) => <span className='me-1' key={i} style={{ opacity: c.focusedId ? 1 : 0.5 }}><SmallProfilePhoto user={c.user} /></span>)}</div>)
 }
 
-export interface PSCConnnection {
+export interface PSCConnection {
+  key: string;
   connectionId: string;
-  projectId: string;
   user: Lite<UserEntity>;
   focusedId?: string;
 }

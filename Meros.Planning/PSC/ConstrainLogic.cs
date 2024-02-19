@@ -1,6 +1,3 @@
-using Meros.Project;
-using Meros.Project.Customers;
-using Meros.Risk;
 using Meros.Roadmap;
 
 namespace Meros.Planning.PSC;
@@ -22,11 +19,6 @@ public static class ConstrainLogic
                     e.Project,
                 });
             ProjectConstrainGraph.Register();
-
-            if (sb.WebServerBuilder != null)
-            {
-                ConstrainServer.Start(sb.WebServerBuilder.WebApplication);
-            }
         }
     }
 
@@ -64,6 +56,8 @@ public static class ConstrainLogic
                         e.Event = null;
                         e.Save();
                     }
+                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+                    pd.Add($"{TypeLogic.GetCleanName(e.GetType())}{e.Project.Id}", ["Null"]);
                 },
             }.Register();
 
@@ -72,6 +66,8 @@ public static class ConstrainLogic
                 Delete = (e, _) =>
                 {
                     e.Delete();
+                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+                    pd.Add($"{TypeLogic.GetCleanName(e.GetType())}{e.Project.Id}", ["Null"]);
                 },
             }.Register();
         }

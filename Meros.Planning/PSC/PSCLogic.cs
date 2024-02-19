@@ -1,6 +1,8 @@
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.API;
+using Signum.Entities;
+using Signum.Translation.Instances;
 using System.Collections.ObjectModel;
 
 namespace Meros.Planning.PSC;
@@ -14,6 +16,7 @@ public static class PSCLogic
             if (sb.WebServerBuilder != null)
             {
                 ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);
+                PSCServer.Start(sb.WebServerBuilder.WebApplication);
             }
 
             GoalLogic.Start(sb);
@@ -38,15 +41,65 @@ public static class PSCLogic
         var parentRoute = node.Parent != null ? node.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
         var lastChild = LastChild<T>(parentRoute, node.Project);
         node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
-
+        node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
         return node;
+    }
+
+    public static void HandleSave<T>(this T node) where T : Entity, IProjectScope
+    {
+        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Project.Id}";
+        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        if (node.IsNew)
+        {
+            node.SetRoute();
+            if(node.Parent != null)
+                parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+        }
+        else
+        {
+            var oldParent = node.InDB(n => n.Parent);
+
+            if (!oldParent.Is(node.Parent))
+            {
+                node.SetRoute();
+                node.Save();
+                using (var ec = new EntityCache())
+                {
+                    EntityCache.Add(node);
+                    RouteFixer.FixRoutes<T>(node.Project);
+                }
+                parentIds.Add(oldParent?.Id.ToString() ?? "Null");
+            }
+        }
+        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+        pd.Add(hubKey, parentIds);
+    }
+
+    public static void HandleDelete<T>(this T node) where T : Entity, IProjectScope
+    {
+        Database.Query<T>()
+            .Where(w => w.Project.Is(node.Project) && w.RouteId!.StartsWith(node.RouteId!)).OrderByDescending(w => w.Route)
+            .ToList()
+            .ForEach(w => w.Delete());
+        using (var ec = new EntityCache())
+        {
+            EntityCache.Add(node);
+            RouteFixer.FixRoutes<T>(node.Project);
+        }
+
+        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        if (node.Parent != null)
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+
+        pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Project.Id}", parentIds);
     }
 }
 
 public static class RouteFixer
 {
     public static void FixRoutes<T>(Lite<ProjectEntity> project) where T : Entity, IProjectScope
-    {
+    {   
         var nodes = Database.Query<T>().Where(w => w.Project.Is(project)).OrderBy(w => w.Route).ToList();
 
         var list = nodes.Select(node => new ProjectScopeNodeInfo { Lite = node.ToLite(), Parent = node.Parent, OldRoute = node.Route }).ToList();

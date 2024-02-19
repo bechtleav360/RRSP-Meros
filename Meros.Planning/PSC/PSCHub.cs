@@ -5,13 +5,13 @@ using System.Collections.Concurrent;
 
 namespace Meros.Planning.PSC;
 
-public interface IServiceClient
+public interface IPSCClient
 {
-    Task ServiceChanged();
-    Task ServiceUsersChanged();
+    Task ReloadParents(string[] parentIds);
+    Task UsersChanged();
 }
 
-public class ServiceHub : Hub<IServiceClient>
+public class PSCHub : Hub<IPSCClient>
 {
     public static ConcurrentDictionary<string /*connectionId*/, PSCConnection> Connections { get; private set; } = [];
 
@@ -23,40 +23,35 @@ public class ServiceHub : Hub<IServiceClient>
     public override Task OnDisconnectedAsync(Exception? exception)
     {
          if(Connections.TryRemove(Context.ConnectionId, out var c))
-            ServiceServer.NotifySignalRClientsUsersChanged([c.ProjectId]);
+            PSCServer.NotifySignalRClientsUsersChanged(c.Key);
         else
             throw new Exception();
         return base.OnDisconnectedAsync(exception);
     }
 
-    public List<PSCConnection> GetConnections(string projectId)
+    public List<PSCConnection> GetConnections(string key)
     {
-        return Connections.Values.Where(c => c.ProjectId == projectId).ToList();
+        return Connections.Values.Where(c => c.Key == key).ToList();
     }
 
-    public static bool IsFocused(string projectId, string nodeId)
+    public Task EnterPSC(string key, Lite<UserEntity> user)
     {
-        return Connections.Values.Any(c => c.ProjectId == projectId && c.FocusedId == nodeId);
-    }
-
-    public Task EnterService(string projectId, Lite<UserEntity> user)
-    {
-        var newCon = new PSCConnection { ConnectionId = Context.ConnectionId, ProjectId = projectId, User =  user};
+        var newCon = new PSCConnection { ConnectionId = Context.ConnectionId, Key = key, User =  user};
         if (!Connections.TryAdd(Context.ConnectionId, newCon))
             throw new Exception();
-        Groups.AddToGroupAsync(Context.ConnectionId, projectId);
-        ServiceServer.NotifySignalRClientsUsersChanged([projectId]);
+        Groups.AddToGroupAsync(Context.ConnectionId, key);
+        PSCServer.NotifySignalRClientsUsersChanged(key);
         return Task.CompletedTask;
     }
 
-    public Task SetFocus(string projectId, string nodeId)
+    public Task SetFocus(string key, string nodeId)
     {
         if(Connections.TryGetValue(Context.ConnectionId, out var c))
         {
-            if (projectId != c.ProjectId)
+            if (key != c.Key)
                 throw new Exception();
             c.FocusedId = nodeId;
-            ServiceServer.NotifySignalRClientsUsersChanged([projectId]);
+            PSCServer.NotifySignalRClientsUsersChanged(key);
         }
         else
             throw new Exception();
@@ -64,14 +59,14 @@ public class ServiceHub : Hub<IServiceClient>
         return Task.CompletedTask;
     }
 
-    public Task ExitService(string projectId)
+    public Task ExitPSC(string key)
     {
         if (Connections.TryRemove(Context.ConnectionId, out var c))
         {
-            if (projectId != c.ProjectId)
+            if (key != c.Key)
                 throw new Exception();
-            Groups.RemoveFromGroupAsync(Context.ConnectionId, projectId);
-            ServiceServer.NotifySignalRClientsUsersChanged([c.ProjectId]);
+            Groups.RemoveFromGroupAsync(Context.ConnectionId, key);
+            PSCServer.NotifySignalRClientsUsersChanged(c.Key);
         }
         else
             throw new Exception();

@@ -1,11 +1,12 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, EntityStrip, EntityCombo } from '@framework/Lines'
-import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, OperationMessage, getToString, is, newMListElement, toLite } from '@framework/Signum.Entities'
 import * as Finder from '@framework/Finder'
+import * as Navigator from '@framework/Navigator'
 import * as Operations from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementMessage } from '../Meros.Planning.PSC'
+import { PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
 import { GraphExplorer } from '@framework/Reflection'
@@ -13,10 +14,8 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCConnnection, CollaboratedUsers } from '../PSCClient'
+import { PSCConnection, CollaboratedUsers, API } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-
-type ExpandMode = "ExpandAll" | "CollapseAll";
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity> }) {
 
@@ -24,27 +23,30 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
+  const hubKey = `${ProjectRequirementEntity.typeName}${projectId}`;
 
-  const conn = useSignalRConnection("/api/requirementhub");
+  const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<ProjectRequirementEntity | null>(null);
 
-  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ? conn?.invoke<PSCConnnection[]>("GetConnections", projectId) : null, [conn?.state, projectId], { avoidReset: true });
+  const [changedParents, setChangedParents] = React.useState<{ [parentId: string]: number }>({ 'Null': 0 });
+  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
+    conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
-  const [expandMode, setExpandMode] = React.useState<ExpandMode | undefined>(undefined);
-
+  var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectRequirementEntity[]) => Finder.fetchEntities({
     queryName: ProjectRequirementEntity,
-    filterOptions: [{ token: ProjectRequirementEntity.token(p => p.entity.project), value: p.project }],
-    orderOptions: [{ token: ProjectRequirementEntity.token(p => p.entity.routeId), orderType: 'Ascending' }]
+    filterOptions: [
+      { token: ProjectRequirementEntity.token(p => p.entity.project), value: p.project },
+      { token: ProjectRequirementEntity.token(p => p.entity.parent), value: null }
+    ],
   }).then(list => {
+    list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
     var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
     var newNode = prevNewNode && !newNodeSaved ? prevNewNode : ProjectRequirementEntity.New({ project: p.project, inOut: 'IN', origin: 'Internal', isFunctional: true });
-    var editingItem = connections?.singleOrNull(c => c.focusedId != null && c.focusedId != "New" && is(c.user, user));
-    var newItem = list.singleOrNull(d => d.id == editingItem?.focusedId);
-    if (editingItem && newItem) {
-      var oldItem = oldData?.single(d => d.id == editingItem?.focusedId)!;
-
+    var oldItem = oldData?.singleOrNull(c => !c.isNew && GraphExplorer.hasChanges(c));
+    var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+    if (oldItem && newItem) {
       newItem.inOut = oldItem.inOut;
       newItem.origin = oldItem.origin;
       newItem.isFunctional = oldItem.isFunctional;
@@ -62,16 +64,25 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
     setNewNodeSaved(false);
     list.push(newNode);
     return list;
-  }), [p.project], { avoidReset: true });
+  }), [p.project, changedParents['Null']], { avoidReset: true });
 
   useSignalRGroup(conn, {
-    enterGroup: co => co.send("EnterRequirement", projectId, user),
-    exitGroup: co => co.send("ExitRequirement", projectId),
-    deps: [projectId]
+    enterGroup: co => co.send("EnterPSC", hubKey, user),
+    exitGroup: co => co.send("ExitPSC", hubKey),
+    deps: []
   });
 
-  useSignalRCallback(conn, "RequirementChanged", () => reloadNodes(), []);
-  useSignalRCallback(conn, "RequirementUsersChanged", () => reloadConnections(), []);
+  useSignalRCallback(conn, "ReloadParents", (parents: string[]) => {
+    setChangedParents(oldDic => {
+      var newDic = { ...oldDic };
+      parents.forEach(pn => {
+        newDic[pn] = (newDic[pn] ?? 0) + 1;
+      });
+      return { ...newDic };
+    });
+  }, []);
+
+  useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
   const planRef = React.useRef<HTMLInputElement | null>(null);
   const riskRef = React.useRef<HTMLInputElement | null>(null);
@@ -82,55 +93,66 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
   function handleFocus(node: ProjectRequirementEntity) {
     if (!focused) {
       setFocused(node);
-      conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
       return;
     }
 
     if (is(focused, node))
       return;
 
-    if (!focused.isNew) {
-      GraphExplorer.propagateAll(focused);
-      if (focused.modified) {
-        Operations.API.executeEntity(focused, ProjectRequirementOperation.Save).then(g => {
-          nodes?.remove(focused);
-          nodes?.push(g.entity);
-          setFocused(node);
-          conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");
-          return;
-        });
-      }
+    if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
+      Operations.API.executeEntity(focused, ProjectRequirementOperation.Save).then(g => {
+        nodes?.remove(focused);
+        nodes?.push(g.entity);
+        setFocused(node);
+        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+        return;
+      });
     }
+    
     setFocused(node);
-    conn?.send("SetFocus", projectId, node.id?.toString() ?? "New");    
+    conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");    
   }
 
   function handleSave(node: ProjectRequirementEntity) {
     if (node.isNew)
       setNewNodeSaved(true);
     
-    GraphExplorer.propagateAll(node);
-    if (node.isNew || node.modified) {
+    if (node.isNew || GraphExplorer.hasChanges(node)) {
       Operations.API.executeEntity(node, ProjectRequirementOperation.Save).then(g => reloadNodes());
     }    
   }
   var planValue = Math.round(nodes.sum(n => n.estimation?.max ?? 0) * (planRef.current ? Number(planRef.current.value) : 50) / 100 );
   return (
     <div>
-      <div className="row mb-1">
-        <div className="col-sm-4 d-flex">
-          <button className='btn btn-sm btn-outline-secondary' onClick={e => {
-            e.preventDefault();
-            setExpandMode('ExpandAll');
-          }}>{PSCMessage.ExpandAll.niceToString()}</button>
-
-          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
-            e.preventDefault();
-            setExpandMode('CollapseAll');
-          }}>{PSCMessage.CollapseAll.niceToString()}</button>
+      <div className="row mb-2">
+        <div className="col-sm-3 d-flex">
         </div>
-        <div className="col-sm-8 d-flex">
+        <div className="col-sm-7 d-flex">
           <CollaboratedUsers connections={connections} />
+        </div>
+        <div className="col-sm-2 d-flex justify-content-end">
+          <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
+            e.preventDefault();
+            var model = await Navigator.view(PSCImportModel.New({ project: p.project }));
+
+            if (!model)
+              return;
+
+            var res = await API.importPSCFromExcel(model);
+            await MessageModal.show({
+              title: "Import result",
+              message: <div className='p-2'>
+                {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsAreImported.niceToString(res.importedCount)}</div>}
+                {res.alreadyExistsCount > 0 && <div className='alert alert-warning'> {PSCMessage._0RowsAlreadyExistAndAreNotImported.niceToString(res.alreadyExistsCount)}</div>}
+                {res.errorCount > 0 && <div className='alert alert-danger'> {PSCMessage._0RowsHaveErrorAndAreNotImported.niceToString(res.errorCount)}</div>}
+                {res.errors.length > 0 && <div className='text-danger'> Errors:{res.errors.joinComma('\n')}</div>}
+              </div>,
+              buttons: 'ok'
+            })
+            if (res.importedCount > 0)
+              reloadNodes();
+          }}>{PSCMessage.ImportFromExcel.niceToString()}</button>
         </div>
       </div>
       <fieldset>
@@ -171,12 +193,13 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
           </tr>
         </thead>
         <tbody>
-          {nodes?.filter(g => g.parent == null || g.isNew).map(g => <NodeWithChildren key={g.id ?? "new"} node={g} allNodes={nodes} level={0}
+          {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"}
+            node={g}
+            level={0}
+            parentsRefreshCount={changedParents}
             onSave={e => handleSave(e)} onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
             connections={connections ?? []}
-            onExpand={() => setExpandMode(undefined)}
-            expandMode={expandMode}
           />)}
         </tbody>
       </table>
@@ -186,33 +209,51 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
 
 function NodeWithChildren(p: {
   node: ProjectRequirementEntity,
-  allNodes: ProjectRequirementEntity[],
   level: number,
+  parentsRefreshCount: {[parentId: string]:number}
   onRefresh: () => void,
   onSave: (n: ProjectRequirementEntity) => void,
   onFocuse: (n: ProjectRequirementEntity) => void,
-  connections: PSCConnnection[],
-  onExpand: () => void,
-  expandMode?: ExpandMode,
+  connections: PSCConnection[],
 }) {
-  const forceUpdate = useForceUpdate();
-  const [expandedItems, setExpandedItems] = React.useState<Array<ProjectRequirementEntity>>([]);
-
-  React.useEffect(() => {
-    if (p.expandMode == 'ExpandAll')
-      setExpandedItems([p.node]);
-    else if (p.expandMode == 'CollapseAll')
-      setExpandedItems([]);
-  }, [p.expandMode]);
-
   var node = p.node;
+  const forceUpdate = useForceUpdate();
+  const [expanded, setExpanded] = React.useState(false);
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const children = useAPI((signal, oldData?: ProjectRequirementEntity[]) => node.isNew ? Promise.resolve([]) : Finder.fetchEntities({
+    queryName: ProjectRequirementEntity,
+    filterOptions: [
+      { token: ProjectRequirementEntity.token(p => p.entity.project), value: node.project },
+      { token: ProjectRequirementEntity.token(p => p.entity.parent), value: node },
+    ],
+  }).then(list => {
+    list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
+    var oldItem = oldData?.singleOrNull(c => !c.isNew && GraphExplorer.hasChanges(c));
+    var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+    if (oldItem && newItem) {
+      newItem.inOut = oldItem.inOut;
+      newItem.origin = oldItem.origin;
+      newItem.isFunctional = oldItem.isFunctional;
+      newItem.title = oldItem.title;
+      newItem.targetGoals = oldItem.targetGoals.map(tg => newMListElement(tg.element));
+      newItem.parent = oldItem.parent;
+      newItem.estimation = oldItem.estimation;
+      newItem.order = oldItem.order;
+      newItem.description = oldItem.description;
+      newItem.testCase = oldItem.testCase;
+      newItem.ideal = oldItem.ideal;
+      newItem.goal = oldItem.goal;
+      newItem.minimum = oldItem.minimum;
+    }
+    return list;
+  }), [node.project, p.parentsRefreshCount[node.id?.toString()!]], { avoidReset: true });
+
+  if (children === undefined)
+    return <tr><td>{JavascriptMessage.loading.niceToString()}</td></tr>;
+  
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
-
-  function isExpanded(node: ProjectRequirementEntity): Boolean {
-    return expandedItems.some(c => is(c, node))
-  }
-  
+ 
   return (
     <>
       <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
@@ -235,15 +276,10 @@ function NodeWithChildren(p: {
               }
             });            
           }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
-          {!node.isNew && <a href="#" style={{ marginLeft: p.level * 10, visibility: children(node, p.allNodes).length == 0 ? 'hidden' : undefined }} onClick={e => {
+          {!node.isNew && <a href="#" style={{ visibility: children.length == 0 ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
-            p.onExpand();
-            setExpandedItems(list => {
-              if (list.some(l => is(l, node)))
-                return [...list.filter(l => !is(l, node))];
-              return [...list, node];
-            });
-          }}><FontAwesomeIcon icon={isExpanded(node) ? "chevron-down" : "chevron-right"} /></a>}
+            setExpanded(a => !a);
+          }}><FontAwesomeIcon icon={expanded ? "chevron-down" : "chevron-right"} /></a>}
           {node.isNew && <a href="#" onClick={e => {
             e.preventDefault();
             p.onSave(node);
@@ -283,18 +319,15 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.goal)} onChange={forceUpdate} /></td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.minimum)} onChange={forceUpdate} /></td>
       </tr>
-      {isExpanded(node) && p.allNodes?.filter(g => !g.isNew && is(g.parent, node)).map(g => <NodeWithChildren key={g.id} node={g} allNodes={p.allNodes} level={p.level + 1}
+      {expanded && children.map(n => <NodeWithChildren key={n.id}
+        node={n}
+        level={p.level + 1}
+        parentsRefreshCount={p.parentsRefreshCount}
         onSave={p.onSave}
         onRefresh={p.onRefresh}
         onFocuse={e => p.onFocuse(e)}
         connections={p.connections}
-        onExpand={p.onExpand}
-        expandMode={p.expandMode}
       />)}
     </>
   );
-}
-
-function children(node: ProjectRequirementEntity, list?: ProjectRequirementEntity[]): ProjectRequirementEntity[] {
-  return list?.filter(n => is(n.parent, node)) ?? [];
 }
