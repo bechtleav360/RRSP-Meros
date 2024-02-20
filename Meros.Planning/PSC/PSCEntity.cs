@@ -38,6 +38,12 @@ public enum PSCMessage
     _0RowsAlreadyExistAndAreNotImported,
     [Description("Parent of {0} not found")]
     ParentOf0NotFound,
+    [Description("Previous node of {0} not found")]
+    PreviousNodeOf0NotFound,
+    [Description("Because {0} is a root node and is missed, import process cannot continued and is stopped.")]
+    Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped,
+    ExcelTemplateIsNotDefined,
+    DownloadTemplate
 }
 
 public class PSCConnection

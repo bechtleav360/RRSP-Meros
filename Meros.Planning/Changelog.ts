@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-02-20": ["add import Project Requirement from excel", "fix performance issue", "fix parent search"],
   "2024-02-13": ["fix multi-user editing bug"],
   "2024-02-12": ["add project requirement, assumption, constrain, service", "add plan for project members in resource planning", "fix planning number rounding problem"],
   "2024-02-09": ["add project goal"],

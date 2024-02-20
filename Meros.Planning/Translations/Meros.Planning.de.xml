@@ -205,7 +205,7 @@
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="Goal" Description="Ziel" />
     <Member Name="Ideal" Description="Ideal" />
-    <Member Name="InOut" Description="EIN / AUS" />
+    <Member Name="InOut" Description="IN / OUT" />
     <Member Name="IsFunctional" Description="Ist funktional" />
     <Member Name="Minimum" Description="Minimum" />
     <Member Name="Order" Description="Reihenfolge" />
@@ -232,7 +232,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectServiceEntity" Description="Projektdienstleistung" PluralDescription="Projektdienstleistungen" Gender="f">
+  <Type Name="ProjectServiceEntity" Description="Projektdienstleistung">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
@@ -276,10 +276,30 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="PSCImportModel" Description="PSC-Import">
+    <Member Name="File" Description="Datei" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="PSCImportResultModel" Description="Ergebnis des PSC-Imports">
+    <Member Name="AlreadyExistsCount" Description="Bereits vorhandene Anzahl" />
+    <Member Name="ErrorCount" Description="Anzahl der Fehler" />
+    <Member Name="Errors" Description="Fehler" />
+    <Member Name="ImportedCount" Description="Importierte Anzahl" />
+  </Type>
   <Type Name="PSCMessage">
+    <Member Name="_0RowsAlreadyExistAndAreNotImported" Description="{0} Zeilen sind bereits vorhanden und werden nicht importiert." />
+    <Member Name="_0RowsAreImported" Description="{0} Zeilen werden importiert." />
+    <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
+    <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
     <Member Name="CollapseAll" Description="Alle einklappen" />
+    <Member Name="DownloadTemplate" Description="Vorlage herunterladen" />
+    <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
     <Member Name="ExpandAll" Description="Alle aufklappen" />
+    <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
+    <Member Name="ImportFromExcel" Description="Import aus Excel" />
+    <Member Name="ParentOf0NotFound" Description="Elternteil von {0} nicht gefunden" />
     <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
+    <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
     <Member Name="ProjectScopeCatalogue" Description="Katalog des Projektumfangs" />
   </Type>
   <Type Name="PublicHolidays">

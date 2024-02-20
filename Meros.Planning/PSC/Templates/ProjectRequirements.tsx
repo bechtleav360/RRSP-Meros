@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, EntityStrip, EntityCombo } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityStrip, EntityCombo, FindOptionsAutocompleteConfig, AutocompleteConfig } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, OperationMessage, getToString, is, newMListElement, toLite } from '@framework/Signum.Entities'
 import * as Finder from '@framework/Finder'
@@ -126,12 +126,14 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
   return (
     <div>
       <div className="row mb-2">
-        <div className="col-sm-3 d-flex">
+        <div className="col-sm-2 d-flex">
         </div>
-        <div className="col-sm-7 d-flex">
+        <div className="col-sm-6 d-flex">
           <CollaboratedUsers connections={connections} />
         </div>
-        <div className="col-sm-2 d-flex justify-content-end">
+        <div className="col-sm-4 d-flex justify-content-end">
+          <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => { e.preventDefault(); API.downloadExcelTemplate(); }}><FontAwesomeIcon icon="file-download" className="me-1" />{PSCMessage.DownloadTemplate.niceToString()}</button>
+
           <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
             e.preventDefault();
             var model = await Navigator.view(PSCImportModel.New({ project: p.project }));
@@ -146,7 +148,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
                 {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsAreImported.niceToString(res.importedCount)}</div>}
                 {res.alreadyExistsCount > 0 && <div className='alert alert-warning'> {PSCMessage._0RowsAlreadyExistAndAreNotImported.niceToString(res.alreadyExistsCount)}</div>}
                 {res.errorCount > 0 && <div className='alert alert-danger'> {PSCMessage._0RowsHaveErrorAndAreNotImported.niceToString(res.errorCount)}</div>}
-                {res.errors.length > 0 && <div className='text-danger'> Errors:{res.errors.joinComma('\n')}</div>}
+                {res.errors.length > 0 && <div className='text-danger'><h5>Errors</h5><ul> {res.errors.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
               </div>,
               buttons: 'ok'
             })
@@ -172,22 +174,22 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
           </tbody>
         </table>
       </fieldset>
-      <table className="table">
-        <thead className="table-secondary">
+      <table className="table " style={{ maxHeight: 550, overflow: 'auto', display: 'inline-block' }}>
+        <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.routeId)}</th>
             <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.inOut)}</th>
             <th style={{ width: '6%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.origin)}</th>
             <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.isFunctional)}</th>
-            <th style={{ width: '10%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.title)}</th>
-            <th style={{ width: '10%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.parent)}</th>
-            <th style={{ width: '10%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.targetGoals)}</th>
+            <th style={{ width: '13%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.title)}</th>
+            <th style={{ width: '9%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.parent)}</th>
+            <th style={{ width: '9%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.targetGoals)}</th>
             <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.estimation)}</th>
             <th style={{ width: '3%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.order)}</th>
-            <th style={{ width: '9%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.description)}</th>
-            <th style={{ width: '9%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.testCase)}</th>
-            <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.ideal)}</th>
+            <th style={{ width: '11%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.description)}</th>
+            <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.testCase)}</th>
+            <th style={{ width: '4%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.ideal)}</th>
             <th style={{ width: '4%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.goal)}</th>
             <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.minimum)}</th>
           </tr>
@@ -249,7 +251,7 @@ function NodeWithChildren(p: {
   }), [node.project, p.parentsRefreshCount[node.id?.toString()!]], { avoidReset: true });
 
   if (children === undefined)
-    return <tr><td>{JavascriptMessage.loading.niceToString()}</td></tr>;
+    return null;
   
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
@@ -295,14 +297,17 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.origin)} onChange={forceUpdate} /></td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.isFunctional)} onChange={forceUpdate} /></td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} /></td>
-        <td style={{ padding: '2px' }}><EntityLine ctx={ctx.subCtx(g => g.parent)} 
+        <td style={{ padding: '2px' }}><EntityLine ctx={ctx.subCtx(g => g.parent)}
+          itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }} 
           findOptions={{
             queryName: ProjectRequirementEntity,
             orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
             filterOptions: [
+              { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               { token: ProjectRequirementEntity.token(g => g.project), value: node.project, frozen: true },
               { token: ProjectRequirementEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
-            ]
+            ],
+            includeDefaultFilters: false
           }} onChange={forceUpdate}/></td>
         <td style={{ padding: '2px' }}><EntityStrip ctx={ctx.subCtx(g => g.targetGoals)}
           onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })} 
@@ -331,3 +336,4 @@ function NodeWithChildren(p: {
     </>
   );
 }
+

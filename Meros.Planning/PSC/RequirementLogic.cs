@@ -82,10 +82,10 @@ public static class RequirementLogic
                 result.ErrorCount = 0;
                 return result;
             }
-
+            var rootIsMissed = false;
             using (var tr = new Transaction())
             {
-                for (int i = 2; i <= rows.Count; i++)
+                for (int i = 2; i <= rows.Count && !rootIsMissed; i++)
                 {
                     var idCell = wsPart.CellByAddress($"A{i}");
                     var titleCell = wsPart.CellByAddress($"B{i}");
@@ -94,14 +94,14 @@ public static class RequirementLogic
                     if (idCell == null || titleCell == null)
                         continue;
 
-                    var id = document.GetCellValue(idCell)?.Trim();
+                    var id = document.GetCellValue(idCell)?.Trim().Trim('.');
                     var title = document.GetCellValue(titleCell)?.Trim();
                     var description = descriptionCell == null ? null : document.GetCellValue(descriptionCell)?.Trim();
 
                     if (id.IsNullOrEmpty() || title.IsNullOrEmpty())
                         continue;
 
-                    var node = Database.Query<ProjectRequirementEntity>().Where(n => n.Project.Is(model.Project) && n.RouteId == id).SingleOrDefault();
+                    var node = Database.Query<ProjectRequirementEntity>().Where(n => n.Project.Is(model.Project) && n.RouteId == id + ".").SingleOrDefault();
                     if (node != null)
                     {
                         result.AlreadyExistsCount++;
@@ -120,18 +120,40 @@ public static class RequirementLogic
                             continue;
                         }
                     }
-                    // todo: if id > 1 check prev id is available
 
-                    node = new ProjectRequirementEntity
+                    var prevRouteId = PreviousRoutId(id);
+                    if (prevRouteId != null)
                     {
-                        Project = model.Project,
-                        Parent = parent,
-                        Title = title,
-                        Description = description,
-                    }.Execute(ProjectRequirementOperation.Save);
-                    result.ImportedCount++;
+                        var prevNode = Database.Query<ProjectRequirementEntity>().Where(n => n.Project.Is(model.Project) && n.RouteId == prevRouteId + ".").SingleOrDefault()?.ToLite();
+                        if (prevNode == null)
+                        {
+                            result.ErrorCount++;
+                            result.Errors.Add(PSCMessage.PreviousNodeOf0NotFound.NiceToString(id));
+                            if(!id.Contains('.'))
+                            {
+                                result.Errors.Add(PSCMessage.Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped.NiceToString(prevRouteId));
+                                rootIsMissed = true;
+                            }
+                            continue;
+                        }
+                    }
 
+                    using (OperationLogic.AllowSave<ProjectRequirementEntity>())
+                        node = new ProjectRequirementEntity
+                        {
+                            Project = model.Project,
+                            Parent = parent,
+                            Title = title,
+                            Description = description,
+                        }.SetRoute().Save();
+                    result.ImportedCount++;
                 }
+                if(result.ImportedCount > 0)
+                {
+                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());                    
+                    pd.Add($"{TypeLogic.GetCleanName(typeof(ProjectRequirementEntity))}{model.Project.Id}", ["Null"]);
+                }
+
                 tr.Commit();
             }
 
@@ -144,5 +166,17 @@ public static class RequirementLogic
         return worksheetPart.Worksheet.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
     }
 
+    static string? PreviousRoutId(string inputStr)
+    {
+        var lastNumber = inputStr.Split('.').Last().ToInt();
+
+        if(lastNumber > 1 && inputStr.Contains("."))
+            return $"{inputStr.BeforeLast(".")}.{lastNumber - 1}";
+
+        if(lastNumber > 1)
+            return (lastNumber -1).ToString();
+
+        return null;
+    }
 }
 

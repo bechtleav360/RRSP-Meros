@@ -1,5 +1,8 @@
+using Meros.Protocol;
 using Microsoft.AspNetCore.Mvc;
+using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
+using System.IO;
 
 namespace Meros.Planning.PSC;
 
@@ -12,6 +15,17 @@ public class PSCController : ControllerBase
             return new PSCImportResultModel { ErrorCount = 1, Errors = ["File not found!"]  };
 
         return RequirementLogic.ImportFromExcel(model);
+    }
+
+    [HttpGet("api/psc/downloadExcelTemplate")]
+    public FileStreamResult DownloadExcelTemplate()
+    {
+        using (AuthLogic.Disable())
+        {
+            var file = PSCLogic.ExcelTemplate ?? throw new InvalidOperationException(PSCMessage.ExcelTemplateIsNotDefined.NiceToString());
+
+            return MimeMapping.GetFileStreamResult(new MemoryStream(file.BinaryFile), file.FileName);
+        }
     }
 
 }

@@ -2,6 +2,7 @@ using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.API;
 using Signum.Entities;
+using Signum.Files;
 using Signum.Translation.Instances;
 using System.Collections.ObjectModel;
 
@@ -9,10 +10,18 @@ namespace Meros.Planning.PSC;
 
 public static class PSCLogic
 {
-    public static void Start(SchemaBuilder sb)
+    static Func<FileEmbedded?> getExcelTemplate = null!;
+    public static FileEmbedded? ExcelTemplate
+    {
+        get { return getExcelTemplate(); }
+    }
+
+    public static void Start(SchemaBuilder sb, Func<FileEmbedded?> getExcelTemplateConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            getExcelTemplate = getExcelTemplateConfig;
+
             if (sb.WebServerBuilder != null)
             {
                 ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);

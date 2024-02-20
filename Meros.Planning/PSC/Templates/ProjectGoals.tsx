@@ -119,8 +119,8 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
           <CollaboratedUsers connections={connections} />
         </div>
       </div>
-      <table className="table">
-        <thead className="table-secondary">
+      <table className="table " style={{ maxHeight: 550, overflow: 'auto', display: 'inline-block' }}>
+        <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectGoalEntity.nicePropertyName(g => g.routeId)}</th>
@@ -184,7 +184,7 @@ function NodeWithChildren(p: {
   }), [node.project, p.parentsRefreshCount[node.id?.toString()!]], { avoidReset: true });
 
   if (children === undefined)
-    return <tr><td>{JavascriptMessage.loading.niceToString()}</td></tr>;
+    return null;
 
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
 
@@ -229,10 +229,12 @@ function NodeWithChildren(p: {
         </td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} /></td>
         <td style={{ padding: '2px' }}><EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={forceUpdate}
+          itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }} 
           findOptions={{
             queryName: ProjectGoalEntity,
             orderOptions: [{ token: ProjectGoalEntity.token(g => g.routeId), orderType: 'Ascending' }],
             filterOptions: [
+              { token: ProjectGoalEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               { token: ProjectGoalEntity.token(g => g.project), value: node.project, frozen: true },
               { token: ProjectGoalEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
             ]

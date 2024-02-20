@@ -117,8 +117,8 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
           <CollaboratedUsers connections={connections} />
         </div>
       </div>
-      <table className="table">
-        <thead className="table-secondary">
+      <table className="table " style={{ maxHeight: 550, overflow: 'auto', display: 'inline-block' }}>
+        <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.number)} </th>

@@ -167,6 +167,10 @@ export module PSCMessage {
   export const _0RowsHaveErrorAndAreNotImported = new MessageKey("PSCMessage", "_0RowsHaveErrorAndAreNotImported");
   export const _0RowsAlreadyExistAndAreNotImported = new MessageKey("PSCMessage", "_0RowsAlreadyExistAndAreNotImported");
   export const ParentOf0NotFound = new MessageKey("PSCMessage", "ParentOf0NotFound");
+  export const PreviousNodeOf0NotFound = new MessageKey("PSCMessage", "PreviousNodeOf0NotFound");
+  export const Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped = new MessageKey("PSCMessage", "Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped");
+  export const ExcelTemplateIsNotDefined = new MessageKey("PSCMessage", "ExcelTemplateIsNotDefined");
+  export const DownloadTemplate = new MessageKey("PSCMessage", "DownloadTemplate");
 }
 
 export module RequirementMessage {

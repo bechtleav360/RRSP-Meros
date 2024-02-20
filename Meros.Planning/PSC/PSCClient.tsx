@@ -1,12 +1,14 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
-import { Lite } from '@framework/Signum.Entities';
-import { ajaxGet, ajaxPost } from '../../../Framework/Signum/React/Services';
+import { Entity, Lite } from '@framework/Signum.Entities';
+import { ajaxGet, ajaxGetRaw, ajaxPost, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { PSCImportModel, PSCImportResultModel, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceEstimationModel } from './Meros.Planning.PSC';
 import * as Navigator from '@framework/Navigator'
 import { EntitySettings } from '@framework/Navigator';
+import { FindOptions } from '../../../Framework/Signum/React/Search';
+import { FindOptionsAutocompleteConfig } from '../../../Framework/Signum/React/Lines';
 
 
 export function start(options: { routes: RouteObject[] }) {
@@ -17,12 +19,17 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(ProjectAssumptionEntity, m => import('./Templates/ProjectAssumption')));
   Navigator.addSettings(new EntitySettings(ProjectServiceEntity, m => import('./Templates/ProjectService')));
   Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ProjectServices'), { modalSize: 'sm' }));
-  Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'sm' }));
+  Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'md' }));
 }
 
 export namespace API {
   export function importPSCFromExcel(model: PSCImportModel): Promise<PSCImportResultModel> {
     return ajaxPost({ url: `/api/psc/importPSCFromExcel` }, model);
+  }
+
+  export function downloadExcelTemplate() {
+    ajaxGetRaw({ url: `/api/psc/downloadExcelTemplate` })
+      .then(response => saveFile(response));
   }
 }
 
