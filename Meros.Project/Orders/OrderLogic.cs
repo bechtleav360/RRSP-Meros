@@ -3,6 +3,7 @@ using Meros.Project;
 using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;
+using System.Collections.Frozen;
 
 
 namespace Meros.Project.Orders;
@@ -122,19 +123,19 @@ public static class OrderLogic
     static EmailOwnerData DefaultAccountingReceiverOwnerData() => DefaultAccountReceiver.RetrieveAndRemember().EmailOwnerData;
 
 
-    static ResetLazy<Dictionary<Lite<OrderPositionEntity>, OrderPositionEntity>> OrderPositionCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<OrderPositionEntity>, OrderPositionEntity>> OrderPositionCache = null!;
     public static OrderPositionEntity RetrieveFromCache(this Lite<OrderPositionEntity> orderPosition)
     {
         return OrderPositionCache.Value.GetOrThrow(orderPosition);
     }
 
-    static ResetLazy<Dictionary<Lite<OrderEntity>, OrderEntity>> OrderCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<OrderEntity>, OrderEntity>> OrderCache = null!;
     public static OrderEntity RetrieveFromCache(this Lite<OrderEntity> order)
     {
         return OrderCache.Value.GetOrThrow(order);
     }
 
-    static ResetLazy<Dictionary<Lite<OrderEntity>, OrderTimeCategoryEntity>> DefaultOrderTimeCategoryCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<OrderEntity>, OrderTimeCategoryEntity>> DefaultOrderTimeCategoryCache = null!;
     public static OrderTimeCategoryEntity DefaultOrderTimeCategory(this Lite<OrderEntity> order)
     {
         return DefaultOrderTimeCategoryCache.Value.TryGetC(order) ?? 
@@ -211,11 +212,11 @@ public static class OrderLogic
                 );
 
             OrderPositionCache = sb.GlobalLazy(
-                () => Database.Query<OrderPositionEntity>().ToDictionaryEx(a => a.ToLite()),
+                () => Database.Query<OrderPositionEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(OrderPositionEntity)));
 
             OrderCache = sb.GlobalLazy(
-                () => Database.Query<OrderEntity>().ToDictionaryEx(a => a.ToLite()),
+                () => Database.Query<OrderEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(OrderEntity)));
 
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedTime(), OrderMessage.ConsumedTime);
@@ -273,7 +274,7 @@ public static class OrderLogic
               });
 
             DefaultOrderTimeCategoryCache = sb.GlobalLazy(
-                () => Database.Query<OrderTimeCategoryEntity>().Where(a=>a.IsDefault).ToDictionaryEx(a => a.Order),
+                () => Database.Query<OrderTimeCategoryEntity>().Where(a=>a.IsDefault).ToFrozenDictionaryEx(a => a.Order),
                 new InvalidateWith(typeof(OrderTimeCategoryEntity)));
 
             OrderPositionGraph.Register();

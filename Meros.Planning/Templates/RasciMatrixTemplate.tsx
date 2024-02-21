@@ -17,7 +17,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
   const [collapsedHeaders, setCollapsedHeaders] = React.useState<Array<RASCIMatrixTemplateTaskEntity>>([]);
   const [taskHasFocus, setTaskHasFocus] = React.useState(false);
 
-  const tableRef = React.useRef<EntityTableController>(null);
+  const tableRef = React.useRef<EntityTableController<RASCIMatrixTemplateTaskEntity, undefined>>(null);
   var headerBackground = '#eae9e990';
 
   var modelCtx = React.useMemo(() => {
@@ -84,7 +84,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
               return item.task.toUpperCase().contains(modelCtx.value.task.toUpperCase());
             }
           })}
-          columns={EntityTable.typedColumns<RASCIMatrixTemplateTaskEntity>([
+          columns={[
             {
               property: p => p.isHeader,
               cellHtmlAttributes: ectx => ({ style: { backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
@@ -161,7 +161,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
               headerHtmlAttributes: { style: { width: `${textWidth}%` } },
               cellHtmlAttributes: ectx => ({ style: { padding: 0, backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
             },
-            ...ctx.value.roles.filter(r => modelCtx.value.role != null ? r.element.name.toUpperCase().contains(modelCtx.value.role.toUpperCase()) : true).map<EntityTableColumn<RASCIMatrixTemplateTaskEntity>>(r => ({
+            ...ctx.value.roles.filter(r => modelCtx.value.role != null ? r.element.name.toUpperCase().contains(modelCtx.value.role.toUpperCase()) : true).map<EntityTableColumn<RASCIMatrixTemplateTaskEntity, undefined>>(r => ({
               property: p => p.roles,
               header: <div style={{ writingMode: 'vertical-lr' }}>
                 <div><small>{r.element.name}</small></div>
@@ -206,7 +206,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                 />
               },
             }))
-          ])}
+          ]}
         />
       </fieldset>
     </div>

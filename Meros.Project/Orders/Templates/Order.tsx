@@ -127,10 +127,10 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
             </div>
           }
           <h3>{ctx.niceName(a => a.timeCategories)}</h3>
-          <EntityTable ctx={ctx.subCtx(b => b.timeCategories)} find={false} avoidFieldSet columns={EntityTable.typedColumns<OrderTimeCategoryEntity>([
+          <EntityTable ctx={ctx.subCtx(b => b.timeCategories)} find={false} avoidFieldSet columns={[
             { property: a => a.isDefault },
             { property: a => a.name },
-          ])} />
+          ]} />
         </Tab>
       </Tabs>
     </div>

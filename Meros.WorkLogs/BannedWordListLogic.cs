@@ -1,13 +1,14 @@
 using Meros.Project;
 using Meros.Project.Customers;
 using Signum.Authorization;
+using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 
 namespace Meros.WorkLogs;
 
 public static class BannedWordListLogic
 {
-    public static ResetLazy<Dictionary<Lite<BannedWordListEntity>, HashSet<string>>> BannedWordListCache = null!;
+    public static ResetLazy<FrozenDictionary<Lite<BannedWordListEntity>, HashSet<string>>> BannedWordListCache = null!;
 
     public static void Start(SchemaBuilder sb)
     {
@@ -45,7 +46,7 @@ public static class BannedWordListLogic
 
 
                 return Database.Query<BannedWordListEntity>()
-                .ToDictionary(bw => bw.ToLite(),
+                .ToFrozenDictionary(bw => bw.ToLite(),
                 bt => Tokenize(bt.BannedWords).Concat(bt.IncludeAllUserNames ? userWords.Except(Tokenize(bt.ExeptTheWords)) : Enumerable.Empty<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase));
 
             }, new InvalidateWith(typeof(BannedWordListEntity), typeof(UserEntity)));

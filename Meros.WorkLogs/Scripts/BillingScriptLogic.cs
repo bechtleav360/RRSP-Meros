@@ -4,6 +4,7 @@ using Meros.Tasks;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
 using Meros.WorkLogs;
+using System.Collections.Frozen;
 
 namespace Meros.WorkLogs.Scripts;
 
@@ -78,7 +79,7 @@ public static class BillingScriptLogic
         }
     }
 
-    static ResetLazy<Dictionary<Lite<ProjectEntity>, List<BillingRuleEntity>>> BillingRulesCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, List<BillingRuleEntity>>> BillingRulesCache = null!;
     public static IEnumerable<BillingRuleEntity> BillingRulesFromCache(this Lite<ProjectEntity> project)
     {
         return BillingRulesCache.Value.TryGetC(project) ?? Enumerable.Empty<BillingRuleEntity>();
@@ -110,7 +111,7 @@ public static class BillingScriptLogic
     public static IQueryable<BillableUserGroupEntity> BillableUserGroups(this UserEntity e) =>
         As.Expression(() => Database.Query<BillableUserGroupEntity>().Where(a => a.Users.Contains(e.ToLite())));
 
-    static ResetLazy<Dictionary<Lite<BillableUserGroupEntity>, BillableUserGroupEntity>> BillableUserGroupsCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<BillableUserGroupEntity>, BillableUserGroupEntity>> BillableUserGroupsCache = null!;
     public static BillableUserGroupEntity RetrieveFromCache(this Lite<BillableUserGroupEntity> group)
     {
         return BillableUserGroupsCache.Value.GetOrThrow(group);
@@ -160,14 +161,14 @@ public static class BillingScriptLogic
 
 
             BillingRulesCache = sb.GlobalLazy(() => Database.Query<BillingRuleEntity>().Select(br => new { Rule = br, Route = (SqlHierarchyId?)br.IfTask!.Entity.Route, Project = br.BillingScript.Entity.Project })
-            .AgGroupToDictionary(a => a.Project, br => br.OrderBy(a => a.Rule.Order).Select(a =>
+            .AgGroupToFrozenDictionary(a => a.Project, br => br.OrderBy(a => a.Rule.Order).Select(a =>
             {
                 a.Rule.IfTaskRoute = a.Route;
                 return a.Rule;
             }).ToList()),
                 new InvalidateWith(typeof(BillingRuleEntity)));
 
-            BillableUserGroupsCache = sb.GlobalLazy(() => Database.Query<BillableUserGroupEntity>().ToDictionaryEx(a=>a.ToLite()),
+            BillableUserGroupsCache = sb.GlobalLazy(() => Database.Query<BillableUserGroupEntity>().ToFrozenDictionaryEx(a=>a.ToLite()),
              new InvalidateWith(typeof(BillableUserGroupEntity)));
 
             sb.Include<BillableUserGroupEntity>()

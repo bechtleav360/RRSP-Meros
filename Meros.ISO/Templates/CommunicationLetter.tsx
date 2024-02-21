@@ -27,7 +27,7 @@ export default function CommunicationLetter(p: { ctx: TypeContext<CommunicationL
       <label>{CommunicationLetterEntity.nicePropertyName(n => n.description)}</label>
       <HtmlEditorLine ctx={ctx.subCtx(cl => cl.description)} readOnly={ctx.readOnly} />
 
-      <EntityTable ctx={ctx.subCtx(n => n.items)} columns={EntityTable.typedColumns<CommunicationLetterItemEmbedded>([
+      <EntityTable ctx={ctx.subCtx(n => n.items)} columns={[
         {
           property: ectx => ectx.name,
           template: (ectx) => <AutoLine ctx={ectx.subCtx(c => c.name)} />,
@@ -53,7 +53,7 @@ export default function CommunicationLetter(p: { ctx: TypeContext<CommunicationL
           template: (ectx) => <FileLine ctx={ectx.subCtx(c => c.attachment)} />,
           headerHtmlAttributes: { style: { width: "15%" } },
         }
-      ])} />
+      ]} />
     </div>
   );
 }

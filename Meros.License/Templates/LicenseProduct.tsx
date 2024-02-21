@@ -28,10 +28,10 @@ export default function LicenseProduct(p: { ctx: TypeContext<LicenseProductEntit
             <EntityTable ctx={ctx.subCtx(w => w.licensekeyForUsers)}
               find={false} create={(p.ctx.subCtx(x => x.quantity).value > ctx.subCtx(w => w.licensekeyForUsers.length).value) ? true : false} avoidFieldSet view={true}
             firstColumnHtmlAttributes={{ style: { width: "50px" } }}
-            columns={EntityTable.typedColumns<LicensekeyForUserEmbedded>([
+            columns={[
               { property: d => d.user, template: rctx => <EntityLine ctx={rctx.subCtx(a => a.user)} />, headerHtmlAttributes: { style: { width: "100px" } } },
               { property: d => d.licensekey, template: rctx => <AutoLine ctx={rctx.subCtx(a => a.licensekey)} />, headerHtmlAttributes: { style: { width: "100px" } } },
-            ])} />
+            ]} />
           }
 
           {(p.licenseType != null  && p.licenseType.isForAllUsers) && LicenseMessage.TheLicenseTypeCanBeUsedByAllUsers.niceToString()}

@@ -12,6 +12,7 @@ using Meros.Project.Orders;
 using Meros.Project;
 using System;
 using Signum.Word;
+using System.Collections.Frozen;
 namespace Meros.WorkLogs;
 
 public static class WorkLogLogic
@@ -115,7 +116,7 @@ public static class WorkLogLogic
             e.ThisYearBillableAndProductive() / (5 * Clock.Now.WeekNumber() * e.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay) 
             : 0);
 
-    public static ResetLazy<Dictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
+    public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb)
     {
@@ -411,7 +412,7 @@ public static class WorkLogLogic
                       e.Locked,
                   });
 
-            SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
+            SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToFrozenDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
 
             Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Project));
             Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };

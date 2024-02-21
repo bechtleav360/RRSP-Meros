@@ -71,7 +71,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
               reload();
               return Promise.resolve(true);
             }}
-            columns={EntityTable.typedColumns<StatementOfWorkServiceEntity>([
+            columns={[
               {
                 property: s => s.serviceTemplate,
                 template: ectx => <EntityLine ctx={ectx.subCtx(s => s.serviceTemplate)}
@@ -172,7 +172,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
                 headerHtmlAttributes: { style: { width: "8%" } },
                 footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice * 21 * 12 * ctx.value.duration), { style: { fontWeight: 'bold' } }),
               },
-            ])} />
+            ]} />
           <div className="d-flex mt-2" style={{ float: 'right' }}>
             <div className="d-flex"><strong>{StatementOfWorkMessage.CustomerMonthlyRate.niceToString()}</strong>&nbsp; {renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 1.2), { style: { fontWeight: 'bold' } })}</div>
             <div className="d-flex ms-2"><strong>{StatementOfWorkMessage.ContractStartingFee.niceToString()}</strong>&nbsp; {renderNumber(ctx.value.services.sum(s => s.element.ticketPrice * s.element.numberOfUsers * 2), { style: { fontWeight: 'bold' } })}</div>
@@ -183,7 +183,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
         <Tab eventKey="texts" title={StatementOfWorkMessage.Texts.niceToString()}>
           {ctx.value.services.some(s => s.rowId == null) && <div className="alert alert-warning">{StatementOfWorkMessage.ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList.niceToString()}</div>}
           {!ctx.value.services.some(s => s.rowId == null) && <EntityTable ctx={ctx.subCtx(s => s.services)} find={false} move={false} remove={false}
-            columns={EntityTable.typedColumns<StatementOfWorkServiceEntity>([
+            columns={[
               {
                 property: s => s.serviceTemplate,
                 template: ectx => <EntityLine ctx={ectx.subCtx(s => s.serviceTemplate)} readOnly />,
@@ -219,7 +219,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
                 template: ectx => <TextBlockLine ctx={ectx.subCtx(s => s.assumptions)} origin={toLite(ectx.value, ectx.value.isNew)} propertyRoute={StatementOfWorkServiceEntity.tryPropertyRoute(s => s.assumptions)!} name={ctx.value.name} />,
                 headerHtmlAttributes: { style: { width: "14%" } },
               },
-            ])} />}
+            ]} />}
         </Tab>
       </Tabs>
 

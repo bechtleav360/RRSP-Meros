@@ -1,4 +1,5 @@
 using Meros.Project;
+using System.Collections.Frozen;
 
 namespace Meros.Risk;
 public static class RiskCategoryTableLogic
@@ -15,7 +16,7 @@ public static class RiskCategoryTableLogic
     public static IQueryable<ProjectEntity> ProjectsAsChance(this RiskCategoryTableEntity e) =>
         As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable.Is(e)));
 
-    static ResetLazy<Dictionary<Lite<RiskCategoryTableEntity>, RiskCategoryTableEntity>> RiskCategoryTableCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<RiskCategoryTableEntity>, RiskCategoryTableEntity>> RiskCategoryTableCache = null!;
     public static RiskCategoryTableEntity RetrieveFromCache(this Lite<RiskCategoryTableEntity> rct)
     {
         return RiskCategoryTableCache.Value.GetOrThrow(rct);
@@ -50,7 +51,7 @@ public static class RiskCategoryTableLogic
             //Lite.RegisterLiteModelConstructor((RiskCategoryEntity e) => new RiskCategoryLiteModel { Name = e.Name, Color = e.Color});
 
             RiskCategoryTableCache = sb.GlobalLazy(
-                () => Database.Query<RiskCategoryTableEntity>().ToDictionaryEx(a => a.ToLite()),
+                () => Database.Query<RiskCategoryTableEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(RiskCategoryTableEntity)));
 
             RiskCategoryTableGraph.Register();

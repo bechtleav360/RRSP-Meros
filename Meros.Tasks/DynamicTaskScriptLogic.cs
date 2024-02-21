@@ -1,10 +1,11 @@
 using Meros.Project;
+using System.Collections.Frozen;
 
 namespace Meros.Tasks;
 
 public static class DynamicTaskScriptLogic
 {
-    static ResetLazy<Dictionary<Lite<ProjectEntity>, List<DynamicTaskScriptEntity>>> DynamicTaskScripts = null!;
+    static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, List<DynamicTaskScriptEntity>>> DynamicTaskScripts = null!;
 
     public static void Start(SchemaBuilder sb)
     {
@@ -24,7 +25,7 @@ public static class DynamicTaskScriptLogic
                     e.Project,
                 });
 
-            DynamicTaskScripts = sb.GlobalLazy(() => Database.Query<DynamicTaskScriptEntity>().GroupToDictionary(a => a.Project), 
+            DynamicTaskScripts = sb.GlobalLazy(() => Database.Query<DynamicTaskScriptEntity>().GroupToFrozenDictionary(a => a.Project), 
                 new InvalidateWith(typeof(DynamicTaskScriptEntity)));
         }
     }

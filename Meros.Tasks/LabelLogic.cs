@@ -1,5 +1,6 @@
 using Meros.Project;
 using Signum.Authorization.Rules;
+using System.Collections.Frozen;
 
 namespace Meros.Tasks;
 
@@ -11,8 +12,8 @@ public static class LabelLogic
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this LabelEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Labels.Contains(e)));
 
-    public static ResetLazy<HashSet<LabelTypeEntity>> LabelTypesCache = null!;
-    public static ResetLazy<Dictionary<Lite<LabelEntity>, LabelEntity>> LabelCache = null!;
+    public static ResetLazy<FrozenSet<LabelTypeEntity>> LabelTypesCache = null!;
+    public static ResetLazy<FrozenDictionary<Lite<LabelEntity>, LabelEntity>> LabelCache = null!;
 
     public static void Start(SchemaBuilder sb)
     {
@@ -29,7 +30,7 @@ public static class LabelLogic
               });
 
 
-            LabelTypesCache = sb.GlobalLazy(() => Database.Query<LabelTypeEntity>().ToHashSet(), new InvalidateWith(typeof(LabelTypeEntity)));
+            LabelTypesCache = sb.GlobalLazy(() => Database.Query<LabelTypeEntity>().ToFrozenSet(), new InvalidateWith(typeof(LabelTypeEntity)));
 
             sb.Include<LabelEntity>()
               .WithUniqueIndex(l => new { l.Name, l.Project, l.Type }, l => l.State == LabelState.Active)
@@ -46,7 +47,7 @@ public static class LabelLogic
                   t.State,
               });
 
-            LabelCache = sb.GlobalLazy(() => Database.Query<LabelEntity>().ToDictionary(a => a.ToLite()), new InvalidateWith(typeof(LabelEntity)));
+            LabelCache = sb.GlobalLazy(() => Database.Query<LabelEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(LabelEntity)));
 
             LabelGraph.Register();
 

@@ -23,7 +23,7 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
         </div>
         <div className="col-sm-4">
           <EntityTable ctx={ctx.subCtx(b => b.categories)} create find={false} move={false} onChange={forceUpdate}
-            columns={EntityTable.typedColumns<RiskCategoryEntity>([
+            columns={[
               {
                 property: p => p.name,
                 template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.name)} />,
@@ -36,7 +36,7 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
               {
                 property: p => p.fontColor,
                 template: (ectx) => <div className="d-flex align-items-center"> <AutoLine ctx={ectx.subCtx(p => p.fontColor)} onChange={forceUpdate} />&nbsp; {ectx.value.fontColor && <FontAwesomeIcon icon="circle" color={ectx.value.fontColor} />}</div>,
-              }])
+              }]
             }
           />
         </div>
@@ -180,7 +180,7 @@ function RiskRangeEditor(p: { mlistCtx: TypeContext<MList<RiskRangeEmbedded>>, o
       return Promise.resolve(true);
     }}
 
-    columns={EntityTable.typedColumns<RiskRangeEmbedded>([
+    columns={[
       {
         property: p => p.name,
         template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.name)} />,
@@ -202,7 +202,7 @@ function RiskRangeEditor(p: { mlistCtx: TypeContext<MList<RiskRangeEmbedded>>, o
               p.onChange();
             }
           }} />,
-      }])
+      }]
     }
   />
 

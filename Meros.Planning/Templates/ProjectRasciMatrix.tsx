@@ -18,7 +18,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
   const [collapsedHeaders, setCollapsedHeaders] = React.useState<Array<ProjectRASCIMatrixTaskEntity>>([]);
   const [taskHasFocus, setTaskHasFocus] = React.useState(false);
 
-  const tableRef = React.useRef<EntityTableController>(null);
+  const tableRef = React.useRef<EntityTableController<ProjectRASCIMatrixTaskEntity, undefined>>(null);
   var headerBackground = '#eae9e990';
 
   var modelCtx = React.useMemo(() => {
@@ -99,7 +99,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
               return item.task.toUpperCase().contains(modelCtx.value.task.toUpperCase());
             }
           })}
-          columns={EntityTable.typedColumns<ProjectRASCIMatrixTaskEntity>([
+          columns={[
             {
               property: p => p.isHeader,
               cellHtmlAttributes: ectx => ({ style: { backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
@@ -176,7 +176,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
               headerHtmlAttributes: { style: { width: `${textWidth}%` } },
               cellHtmlAttributes: ectx => ({ style: { padding: 0, backgroundColor: ectx.value.isHeader ? headerBackground : undefined }}),
             },
-            ...ctx.value.roles.filter(r => modelCtx.value.role != null ? r.element.name.toUpperCase().contains(modelCtx.value.role.toUpperCase()) : true).map<EntityTableColumn<ProjectRASCIMatrixTaskEntity>>(r => ({
+            ...ctx.value.roles.filter(r => modelCtx.value.role != null ? r.element.name.toUpperCase().contains(modelCtx.value.role.toUpperCase()) : true).map<EntityTableColumn<ProjectRASCIMatrixTaskEntity, undefined>>(r => ({
               property: p => p.roles,
               header: <div style={{ writingMode: 'vertical-lr' }} title={r.element.assignedTo.map(m => getToString(m.element)).joinComma(',')}>
                 <div><small>{r.element.name}</small></div>
@@ -224,7 +224,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
                 />
               },
             }))
-          ])}
+          ]}
         />
       </fieldset>
     </div>

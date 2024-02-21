@@ -63,7 +63,7 @@ export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEnt
 
       {isGenerated &&
         <div>
-          <EntityTable ctx={ctx.subCtx(w => w.generatedFiles)} readOnly columns={EntityTable.typedColumns<BillingDocumentFileEntity>([
+          <EntityTable ctx={ctx.subCtx(w => w.generatedFiles)} readOnly columns={[
             { property: a => a.orderPosition },
             {
               property: a => a.user,
@@ -76,7 +76,7 @@ export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEnt
               },
             },
             { property: a => a.file },
-          ])} />
+          ]} />
           <MultiFileLine ctx={ctx.subCtx(w => w.signedFiles)} />
         </div>
       }

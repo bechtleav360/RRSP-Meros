@@ -111,7 +111,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
               {Options.RiskLink?.(ctx)}
             </span>}
-            columns={EntityTable.typedColumns<RiskOrIssueEmbedded>([
+            columns={[
               {
                 property: p => p.type,
                 template: (ectx, row) => <EnumLine ctx={ectx.subCtx(p => p.type)} initiallyFocused />,
@@ -127,7 +127,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
                 template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.mitigationMeasure)} />,
                 headerHtmlAttributes: { style: { width: "40%" } },
               },
-            ])}
+            ]}
           />
         </div>
         <div className="col-sm-6">
@@ -137,7 +137,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
               {Options.MilestoneLink?.(ctx) }              
             </span>}
 
-            columns={EntityTable.typedColumns<MilestoneEmbedded>([
+            columns={[
               {
                 property: p => p.milestone,
                 template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.milestone)} initiallyFocused />,
@@ -153,7 +153,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
                 template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.actualDate)} />,
                 headerHtmlAttributes: { style: { width: "20%" } },
               },
-            ])}
+            ]}
           />
         </div>
       </div>
@@ -161,7 +161,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
       <div className="row">
         <div className="col-sm-6">
           <EntityTable ctx={ctx.subCtx(p => p.lastImportantActivities)}
-            columns={EntityTable.typedColumns<CompletedActivityEmbedded>([
+            columns={[
               {
                 property: p => p.activity,
                 template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.activity)} initiallyFocused />,
@@ -172,7 +172,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
                 template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.completedOn)} />,
                 headerHtmlAttributes: { style: { width: "25%" } },
               },
-            ])}
+            ]}
           />
         </div>
         <div className="col-sm-6">
@@ -181,7 +181,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
               {Options.NextActivitiesLink?.(ctx)}
             </span>}
-            columns={EntityTable.typedColumns<NextActivityEmbedded>([
+            columns={[
               {
                 property: p => p.activity,
                 template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.activity)} initiallyFocused />,
@@ -192,7 +192,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
                 template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.targetDate)} />,
                 headerHtmlAttributes: { style: { width: "25%" } },
               },
-            ])}
+            ]}
           />
         </div>
       </div>
@@ -202,7 +202,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           {ProjectStatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
           {Options.PendingDecsisionLink?.(ctx)}
         </span>}
-        columns={EntityTable.typedColumns<PendingDecisionEmbedded>([
+        columns={[
           {
             property: p => p.description,
             template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.description)} initiallyFocused />,
@@ -223,7 +223,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.comment)} />,
             headerHtmlAttributes: { style: { width: "30%" } },
           },
-        ])}
+        ]}
       />
     </div>
   );

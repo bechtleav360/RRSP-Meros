@@ -1,6 +1,7 @@
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
+using System.Collections.Frozen;
 
 namespace Meros.Project;
 
@@ -160,7 +161,7 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((IProjectMember pm) => pm.Company);
             QueryLogic.Expressions.Register((IProjectMember pm) => pm.Abbreviation);
 
-            ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
+            ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
 
             sb.Schema.EntityEvents<UserEntity>().PreUnsafeDelete += query =>
             {
@@ -181,7 +182,7 @@ public static class ProjectLogic
         }
     }
 
-    static ResetLazy<Dictionary<Lite<ProjectEntity>, ProjectEntity>> ProjectCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, ProjectEntity>> ProjectCache = null!;
     public static ProjectEntity RetrieveFromCache(this Lite<ProjectEntity> project)
     {
         return ProjectCache.Value.GetOrThrow(project);

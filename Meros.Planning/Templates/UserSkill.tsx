@@ -22,7 +22,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }) {
 
       <EntityTable ctx={ctx.subCtx(s => s.certificates)}
         label={`${UserSkillEntity.nicePropertyName(s => s.certificates)} (${UserSkillMessage.Optional.niceToString()})`}
-        columns={EntityTable.typedColumns<UserSkillCertificateEmbedded>([
+        columns={[
           {
             property: p => p.title,
             headerHtmlAttributes: { style: { width: "35%" } },
@@ -43,7 +43,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }) {
             property: p => p.certificateFile,
             headerHtmlAttributes: { style: { width: "20%" } },
           }
-        ])}
+        ]}
       />
       <EntityTable ctx={ctx.subCtx(s => s.experiences)} />
       <EntityTable ctx={ctx.subCtx(s => s.trainings)} />

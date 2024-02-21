@@ -167,7 +167,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                 },
               });
           }}
-          columns={EntityTable.typedColumns<BillingRuleEntity>([
+          columns={[
             {
               property: ectx => ectx.ifLabels,
               template: (ectx, row) => <EntityStrip
@@ -283,7 +283,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   </div> : svl);
               }
             }
-          ])} /> :
+          ]} /> :
           <EntityAccordion
             ctx={ctx.subCtx(c => c.billingRules)}
             onChange={forceUpdate}

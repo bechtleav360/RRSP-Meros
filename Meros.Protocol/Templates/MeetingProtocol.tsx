@@ -211,7 +211,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   var ctx3 = ctx.subCtx({ labelColumns: 3 });
   var ctx6 = ctx.subCtx({ labelColumns: 3 });
 
-  const tableRef = React.useRef<EntityTableController>(null);
+  const tableRef = React.useRef<EntityTableController<ProtocolPointEntity, unknown>>(null);
   var autosaveColor = autoSaveInfo == undefined ? (corrupt ? "alert-warning" : undefined):
     autoSaveInfo.result == 'success' ? "alert-success" :
       autoSaveInfo.result == 'corrupt' ? "alert-warning" : "alert-danger";
@@ -338,7 +338,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
         </div>
       </div>
 
-      <EntityTable ctx={ctx.subCtx(p => p.participants)} columns={EntityTable.typedColumns<ParticipantEmbedded>([
+      <EntityTable ctx={ctx.subCtx(p => p.participants)} columns={[
         {
           property: p => p.member,
           template: (ectx, row) => <ProjectMemberLine ctx={ectx.subCtx(p => p.member)} project={ctx.value.project } 
@@ -381,7 +381,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
         {
           property: p => p.state,
         },
-      ])}
+      ]}
         onCreate={() => Promise.resolve(ParticipantEmbedded.New({ state: 'Present' }))}
       />
 
@@ -389,7 +389,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
         onCreate={() => Promise.resolve(AgendaPointEmbedded.New({ index: (ctx.value.agenda.lastOrNull()?.element.index ?? 0) + 1 }))}
         createOnBlurLastRow
         onChange={forceUpdate}
-        columns={EntityTable.typedColumns<AgendaPointEmbedded>([
+        columns={[
           {
             property: p => p.index,
             header: <span>{ctx.niceName(a => a.agenda[0].element.index)}
@@ -446,7 +446,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             headerHtmlAttributes: { style: { width: "100%" } },
             header: <span>{ctx.niceName(a => a.agenda[0].element.description)} <HTMLEditorHelp /> </span>
           },
-        ])}
+        ]}
       />
 
       <EntityTable ref={tableRef} ctx={ctx.subCtx(p => p.protocolPoints, { formSize: "xs" })}
@@ -474,7 +474,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           } : undefined,
           style: is(p.initiallyFocused, ctx.value) ? { backgroundColor: "lightyellow" } : undefined,
         })}
-        columns={EntityTable.typedColumns<ProtocolPointEntity>([
+        columns={[
           {
             property: p => p.decision,
             template: (ectx) => <EntityCombo ctx={ectx.subCtx(p => p.decision)} data={decision ?? []} mandatory={ectx.value.print ? true : "warning"} />,
@@ -620,7 +620,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.confluence)} />,
             headerHtmlAttributes: { style: { width: "2%" } },
           } : undefined,
-        ])}
+        ]}
       />
     </div>
   );
