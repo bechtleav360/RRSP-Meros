@@ -9,7 +9,7 @@ namespace Meros.Planning.PSC;
 
 public interface IProjectScope : IEntity
 {
-    public Lite<ProjectEntity> Project { get; }
+    public Lite<ProjectEntity>? Project { get; }
 
     public Lite<IProjectScope>? Parent { get; }
 
@@ -43,7 +43,8 @@ public enum PSCMessage
     [Description("Because {0} is a root node and is missed, import process cannot continued and is stopped.")]
     Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped,
     ExcelTemplateIsNotDefined,
-    DownloadTemplate
+    DownloadTemplate,
+    ImportFromServiceTemplate
 }
 
 public class PSCConnection

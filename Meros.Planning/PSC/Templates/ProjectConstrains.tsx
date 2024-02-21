@@ -85,8 +85,11 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
 
     if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
       Operations.API.executeEntity(focused, ProjectConstrainOperation.Save).then(g => {
-        nodes?.remove(focused);
-        nodes?.push(g.entity);
+        setChangedParents(oldDic => {
+          var newDic = { ...oldDic };
+          newDic['Null'] = newDic['Null'] + 1;
+          return { ...newDic };
+        });
         setFocused(node);
         conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
         return;

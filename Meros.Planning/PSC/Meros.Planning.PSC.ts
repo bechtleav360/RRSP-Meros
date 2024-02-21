@@ -27,7 +27,7 @@ export interface EstimationSizeEntity extends Entities.Entity {
 }
 
 export interface IProjectScope extends Entities.Entity {
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.ProjectEntity> | null;
   parent: Entities.Lite<IProjectScope> | null;
   routeId: string | null;
   title: string;
@@ -137,6 +137,7 @@ export module ProjectServiceMessage {
 
 export module ProjectServiceOperation {
   export const Save : Operations.ExecuteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Save");
+  export const ImportServiceTemplate : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectServiceOperation.ImportServiceTemplate");
   export const Delete : Operations.DeleteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Delete");
 }
 
@@ -171,6 +172,7 @@ export module PSCMessage {
   export const Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped = new MessageKey("PSCMessage", "Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped");
   export const ExcelTemplateIsNotDefined = new MessageKey("PSCMessage", "ExcelTemplateIsNotDefined");
   export const DownloadTemplate = new MessageKey("PSCMessage", "DownloadTemplate");
+  export const ImportFromServiceTemplate = new MessageKey("PSCMessage", "ImportFromServiceTemplate");
 }
 
 export module RequirementMessage {
@@ -199,6 +201,23 @@ export interface ServiceEstimationModel extends Entities.ModelEntity {
   numberOfWeeks: number;
   hoursPerWeek: number;
   totalValue: number;
+}
+
+export const ServiceTemplateEntity = new Type<ServiceTemplateEntity>("ServiceTemplate");
+export interface ServiceTemplateEntity extends Entities.Entity, IProjectScope {
+  Type: "ServiceTemplate";
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  parent: Entities.Lite<IProjectScope> | null;
+  routeId: string | null;
+  title: string;
+  description: string | null;
+  estimation: number | null;
+  otherInformation: string | null;
+}
+
+export module ServiceTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Delete");
 }
 
 export module SizeOperation {

@@ -90,8 +90,12 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
     if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
       Operations.API.executeEntity(focused, ProjectGoalOperation.Save).then(g => {
-        nodes?.remove(focused);
-        nodes?.push(g.entity);
+        setChangedParents(oldDic => {
+          var newDic = { ...oldDic };
+          var parentId = g.entity.parent?.id?.toString() ?? 'Null';
+          newDic[parentId] = (newDic[parentId] ?? 0) + 1;
+          return { ...newDic };
+        });
         setFocused(node);
         conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
         return;

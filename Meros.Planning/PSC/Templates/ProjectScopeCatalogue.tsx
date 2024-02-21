@@ -2,15 +2,18 @@ import React from "react";
 import { TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { SearchControlLoaded, SearchValueController, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity } from "../Meros.Planning.PSC";
+import { PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceTemplateEntity } from "../Meros.Planning.PSC";
 import ProjectGoals from "./ProjectGoals";
 import { toLite } from "@framework/Signum.Entities";
+import * as Finder from "@framework/Finder";
+import * as Navigator from "@framework/Navigator";
 import { PSCModal } from "./PSCModal";
 import ProjectRequirements from "./ProjectRequirements";
 import ProjectAssumptions from "./ProjectAssumptions";
 import ProjectConstrains from "./ProjectConstrains";
 import { ProjectServices } from "./ProjectServices";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { ServiceTemplates } from "./ServiceTemplates";
 
 export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
   return (
@@ -56,7 +59,10 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         onExplore={svc => PSCModal.show(ProjectServiceEntity.nicePluralName(), <ProjectServices project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
       />
-
+      {Navigator.isCreable(ServiceTemplateEntity, { customComponent: true, isEmbedded: true }) && <button className='btn btn-sm btn-outline-secondary' onClick={e => {
+        e.preventDefault();
+        PSCModal.show(ServiceTemplateEntity.nicePluralName(), <ServiceTemplates />)
+      }}>{ServiceTemplateEntity.nicePluralName()}</button>}
     </fieldset>
   );
 }

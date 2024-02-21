@@ -93,8 +93,12 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 
     if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
       Operations.API.executeEntity(focused, ProjectServiceOperation.Save).then(g => {
-        nodes?.remove(focused);
-        nodes?.push(g.entity);
+        setChangedParents(oldDic => {
+          var newDic = { ...oldDic };
+          var parentId = g.entity.parent?.id?.toString() ?? 'Null';
+          newDic[parentId] = (newDic[parentId] ?? 0) + 1;
+          return { ...newDic };
+        });
         setFocused(node);
         conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
         return;
@@ -113,14 +117,28 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
       Operations.API.executeEntity(node, ProjectServiceOperation.Save).then(g => reloadNodes());
     }    
   }
-  
+
+  function handleImport(e: React.MouseEvent) {
+    e.preventDefault();
+    Operations.API.executeLite(p.project, ProjectServiceOperation.ImportServiceTemplate).then(r => {
+      Operations.notifySuccess();
+      setChangedParents(oldDic => {
+        var newDic = { ...oldDic };
+        newDic['Null'] = newDic['Null'] + 1;
+        return { ...newDic };
+      });
+    });
+  }
   return (
     <div>
       <div className="row mb-1">
-        <div className="col-sm-4 d-flex">
+        <div className="col-sm-2 d-flex">
         </div>
         <div className="col-sm-8">
           <CollaboratedUsers connections={connections} />
+        </div>
+        <div className="col-sm-2 d-flex justify-content-end">
+          <button className='btn btn-sm btn-outline-secondary ' onClick={handleImport}>{PSCMessage.ImportFromServiceTemplate.niceToString()}</button>
         </div>
       </div>
       <table className="table " style={{ maxHeight: 550, overflow: 'auto', display: 'inline-block' }}>

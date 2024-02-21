@@ -42,7 +42,47 @@ public class ProjectServiceEntity : Entity, IProjectScope
 public static class ProjectServiceOperation
 {
     public static readonly ExecuteSymbol<ProjectServiceEntity> Save;
+    public static readonly ExecuteSymbol<ProjectEntity> ImportServiceTemplate;
     public static readonly DeleteSymbol<ProjectServiceEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ServiceTemplateEntity : Entity, IProjectScope
+{
+    public Lite<ProjectEntity>? Project { get; set; }
+
+    [ImplementedBy(typeof(ServiceTemplateEntity))]
+    public Lite<IProjectScope>? Parent { get; set; }
+
+    [InTypeScript(false)]
+    public SqlHierarchyId Route { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? RouteId { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string Title { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
+    public int? Estimation { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? OtherInformation { get; set; }
+
+    [AutoExpressionField]
+    public string UniqID => As.Expression(() => $"ST.{RouteId}");
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{RouteId} {Title}");
+}
+
+[AutoInit]
+public static class ServiceTemplateOperation
+{
+    public static readonly ExecuteSymbol<ServiceTemplateEntity> Save;
+    public static readonly DeleteSymbol<ServiceTemplateEntity> Delete;
 }
 
 public class ServiceEstimationModel : ModelEntity

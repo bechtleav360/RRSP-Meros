@@ -36,7 +36,7 @@ public static class PSCLogic
         }
     }
 
-    public static SqlHierarchyId LastChild<T>(SqlHierarchyId node, Lite<ProjectEntity> project) where T : Entity, IProjectScope
+    public static SqlHierarchyId LastChild<T>(SqlHierarchyId node, Lite<ProjectEntity>? project) where T : Entity, IProjectScope
     {
         using (ExecutionMode.Global())
             return Database.Query<T>()
@@ -56,7 +56,7 @@ public static class PSCLogic
 
     public static void HandleSave<T>(this T node) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Project.Id}";
+        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}";
         List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
         if (node.IsNew)
         {
@@ -101,13 +101,13 @@ public static class PSCLogic
         if (node.Parent != null)
             parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
 
-        pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Project.Id}", parentIds);
+        pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}", parentIds);
     }
 }
 
 public static class RouteFixer
 {
-    public static void FixRoutes<T>(Lite<ProjectEntity> project) where T : Entity, IProjectScope
+    public static void FixRoutes<T>(Lite<ProjectEntity>? project) where T : Entity, IProjectScope
     {   
         var nodes = Database.Query<T>().Where(w => w.Project.Is(project)).OrderBy(w => w.Route).ToList();
 
