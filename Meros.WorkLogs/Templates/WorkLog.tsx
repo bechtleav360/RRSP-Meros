@@ -207,7 +207,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
         }}
         create
         onCreate={() => Constructor.construct(TaskEntity, { title: ctx.value.eventInfo?.subject })}
-        onFind={() => Finder.find(fo({ withAlwaysOnTop: true }), {
+        onFind={() => Finder.find<TaskEntity>(fo({ withAlwaysOnTop: true }), {
           searchControlProps: {
             onCreate: scl => Finder.getPropsFromFilters(TaskEntity, scl.props.findOptions.filterOptions)
               .then(props => Constructor.constructPack(TaskEntity, { title: ctx.value.eventInfo?.subject, ...props }).then(pack => pack && Navigator.view(pack)))

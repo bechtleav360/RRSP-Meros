@@ -51,9 +51,9 @@ export function start(options: { routes: RouteObject[] }) {
 
   Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
     vr.replaceLine(a => a.protocolPoints, et => {
-      var columns = (et.props as EntityTableProps).columns!;
+      var columns = (et.props as EntityTableProps<ProtocolPointEntity, unknown>).columns!;
 
-      var index = columns.findIndex(a => typeof a.property == "function" && getLambdaMembers(a.property).last().name == "print");
+      var index = columns.findIndex(a => a && typeof a.property == "function" && getLambdaMembers(a.property).last().name == "print");
 
       columns.insertAt(index + 1, {
         header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
