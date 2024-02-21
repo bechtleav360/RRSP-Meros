@@ -121,7 +121,7 @@ export function ServiceTemplates() {
           <CollaboratedUsers connections={connections} />
         </div>
       </div>
-      <table className="table " style={{ maxHeight: 550, overflow: 'auto', display: 'inline-block' }}>
+      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 350, overflow: 'auto', display: 'inline-block' }}>
         <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>

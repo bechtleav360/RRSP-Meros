@@ -141,7 +141,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
           <button className='btn btn-sm btn-outline-secondary ' onClick={handleImport}>{PSCMessage.ImportFromServiceTemplate.niceToString()}</button>
         </div>
       </div>
-      <table className="table " style={{ maxHeight: 550, overflow: 'auto', display: 'inline-block' }}>
+      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 350, overflow: 'auto', display: 'inline-block' }}>
         <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
