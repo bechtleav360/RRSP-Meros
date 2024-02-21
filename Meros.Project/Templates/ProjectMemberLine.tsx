@@ -2,13 +2,14 @@ import React from "react";
 import { EntityLine, LineBaseProps, TypeContext } from "@framework/Lines";
 import { Lite } from "@framework/Signum.Entities";
 import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity } from "../Meros.Project";
+import { EntityLineProps } from "../../../Framework/Signum/React/Lines/EntityLine";
 
-export default function ProjectMemberLine({ ctx, project, ...p }: { ctx: TypeContext<IProjectMember | Lite<IProjectMember> | null>, project: Lite<ProjectEntity> } & Omit<LineBaseProps, "ctx">) {
+export default function ProjectMemberLine<T extends IProjectMember | Lite<IProjectMember> | null>({ project, ...p }: EntityLineProps<T> & { project: Lite<ProjectEntity> }) {
   return (
-    <EntityLine ctx={ctx} {...p}
-    findOptionsDictionary={{
-      [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: project }] },
-      [ExternalProjectMemberEntity.typeName]: {queryName: ExternalProjectMemberEntity,filterOptions: [{ token: ExternalProjectMemberEntity.token(a => a.project), value: project },]},
+    <EntityLine {...p as EntityLineProps<T>}
+      findOptionsDictionary={{
+        [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: project }] },
+        [ExternalProjectMemberEntity.typeName]: { queryName: ExternalProjectMemberEntity, filterOptions: [{ token: ExternalProjectMemberEntity.token(a => a.project), value: project },] },
       }}
     />
   );
