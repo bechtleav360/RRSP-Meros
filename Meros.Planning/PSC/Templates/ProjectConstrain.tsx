@@ -11,7 +11,7 @@ export default function ProjectConstrain(p: { ctx: TypeContext<ProjectConstrainE
       <AutoLine ctx={ctx.subCtx(s => s.title)} />
       <AutoLine ctx={ctx.subCtx(s => s.description)} />
       <AutoLine ctx={ctx.subCtx(s => s.owner)} />
-      <AutoLine ctx={ctx.subCtx(s => s.otherInformaiton)} />
+      <AutoLine ctx={ctx.subCtx(s => s.otherInformation)} />
       <AutoLine ctx={ctx.subCtx(s => s.eventDate)} />
       <AutoLine ctx={ctx.subCtx(s => s.isEvent)} />
       <AutoLine ctx={ctx.subCtx(s => s.event)} />

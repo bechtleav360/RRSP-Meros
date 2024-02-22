@@ -14,11 +14,21 @@ import ProjectConstrains from "./ProjectConstrains";
 import { ProjectServices } from "./ProjectServices";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ServiceTemplates } from "./ServiceTemplates";
+import { API } from "../PSCClient";
 
 export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
   return (
     <fieldset>
       <legend>{PSCMessage.ProjectScopeCatalogue.niceToString()}</legend>
+      {Navigator.isCreable(ServiceTemplateEntity, { customComponent: true, isEmbedded: true }) && <button className='btn btn-sm btn-outline-secondary' onClick={e => {
+        e.preventDefault();
+        PSCModal.show(ServiceTemplateEntity.nicePluralName(), <ServiceTemplates />)
+      }}>{ServiceTemplateEntity.nicePluralName()}</button>}
+      <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+        e.preventDefault();
+        API.exportPSCToExcel(toLite(p.ctx.value));
+      }}>{PSCMessage.ExportToExcel.niceToString()}</button>
+
       <SearchValueLine ctx={p.ctx}
         findOptions={{ queryName: ProjectGoalEntity, filterOptions: [{ token: ProjectGoalEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         findButton={false}
@@ -59,10 +69,6 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         onExplore={svc => PSCModal.show(ProjectServiceEntity.nicePluralName(), <ProjectServices project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
       />
-      {Navigator.isCreable(ServiceTemplateEntity, { customComponent: true, isEmbedded: true }) && <button className='btn btn-sm btn-outline-secondary' onClick={e => {
-        e.preventDefault();
-        PSCModal.show(ServiceTemplateEntity.nicePluralName(), <ServiceTemplates />)
-      }}>{ServiceTemplateEntity.nicePluralName()}</button>}
     </fieldset>
   );
 }

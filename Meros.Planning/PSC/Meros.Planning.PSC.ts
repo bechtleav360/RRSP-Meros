@@ -62,7 +62,7 @@ export interface ProjectConstrainEntity extends Entities.Entity {
   title: string;
   description: string | null;
   owner: Entities.Lite<Project.IProjectMember> | null;
-  otherInformaiton: string | null;
+  otherInformation: string | null;
   isEvent: boolean;
   eventDate: string /*DateOnly*/ | null;
   event: Entities.Lite<Roadmap.EventEntity> | null;

@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-02-22": ["export PSC to Excel"],
   "2024-02-21": ["add service template"],
   "2024-02-20": ["add import Project Requirement from excel", "fix performance issue", "fix parent search"],
   "2024-02-13": ["fix multi-user editing bug"],

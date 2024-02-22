@@ -2,13 +2,14 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { Entity, Lite } from '@framework/Signum.Entities';
-import { ajaxGet, ajaxGetRaw, ajaxPost, saveFile } from '../../../Framework/Signum/React/Services';
+import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { PSCImportModel, PSCImportResultModel, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceEstimationModel, ServiceTemplateEntity } from './Meros.Planning.PSC';
 import * as Navigator from '@framework/Navigator'
 import { EntitySettings } from '@framework/Navigator';
 import { FindOptions } from '../../../Framework/Signum/React/Search';
 import { FindOptionsAutocompleteConfig } from '../../../Framework/Signum/React/Lines';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 
 export function start(options: { routes: RouteObject[] }) {
@@ -32,6 +33,12 @@ export namespace API {
     ajaxGetRaw({ url: `/api/psc/downloadExcelTemplate` })
       .then(response => saveFile(response));
   }
+
+  export function exportPSCToExcel(project: Lite<ProjectEntity>) {
+    ajaxPostRaw({ url: `/api/psc/exportPSCToExcel` }, project)
+      .then(response => saveFile(response));
+  }
+
 }
 
 export function CollaboratedUsers(p: { connections?: PSCConnection[] | null }) {

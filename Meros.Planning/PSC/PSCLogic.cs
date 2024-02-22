@@ -1,10 +1,16 @@
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.API;
 using Signum.Entities;
+using Signum.Excel;
 using Signum.Files;
 using Signum.Translation.Instances;
 using System.Collections.ObjectModel;
+using System.IO;
+using Signum.Utilities.Reflection;
 
 namespace Meros.Planning.PSC;
 
@@ -103,6 +109,423 @@ public static class PSCLogic
 
         pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}", parentIds);
     }
+
+    public static byte[] CreateExcel(Lite<ProjectEntity> project)
+    {
+        ExcelPermission.PlainExcel.AssertAuthorized();
+
+        using (MemoryStream stream = new MemoryStream())
+        {
+            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook))
+            {
+                WorkbookPart workbookPart = document.AddWorkbookPart();
+                workbookPart.Workbook = new Workbook();
+                Sheets sheets = workbookPart.Workbook.AppendChild(new Sheets());
+
+                // Adding style
+                WorkbookStylesPart stylePart = workbookPart.AddNewPart<WorkbookStylesPart>();
+                stylePart.Stylesheet = GenerateStylesheet();
+                stylePart.Stylesheet.Save();
+
+                AddGoals(project, workbookPart, sheets);
+                AddRequirements(project, workbookPart, sheets);
+                AddAssumptions(project, workbookPart, sheets);
+                AddConstrains(project, workbookPart, sheets);
+                AddServices(project, workbookPart, sheets);
+
+                workbookPart.Workbook.Save();
+            }
+            return stream.ToArray();
+        }
+    }
+
+    private static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
+    {
+        Columns columns = new Columns();
+
+        foreach (var columnWidth in columnWidths)
+        {
+            DocumentFormat.OpenXml.Spreadsheet.Column column = new DocumentFormat.OpenXml.Spreadsheet.Column() { Min = (uint)columnWidth.Key, Max = (uint)columnWidth.Key, Width = columnWidth.Value, CustomWidth = true };
+            columns.Append(column);
+        }
+
+        worksheet.Append(columns);
+    }
+
+    private static void AddGoals(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    {
+        WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        worksheetPart.Worksheet = new Worksheet();
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { {1, 10}, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 10 }, { 7, 20 }, { 8, 40 } });
+
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectGoalEntity).NicePluralName() };
+        sheets.Append(newSheet);
+
+        SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+        // project
+        MergeCells mergeCells = new MergeCells();
+        mergeCells.Append(new MergeCell() { Reference = new StringValue("B1:H1") });
+        worksheetPart.Worksheet.Append(mergeCells);
+        Row projectRow = new Row();
+
+        projectRow.Append(
+            ConstructCell("Projekt", CellValues.String, 2),
+            ConstructCell($"{project}", CellValues.String, 5)
+        );
+
+        sheetData.AppendChild(projectRow);
+
+        sheetData.AppendChild(new Row());
+
+        // header
+        var hRow = new Row();
+        List<Cell> cells =
+        [
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.KeyResults).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.AcceptedBy).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+        ];
+        hRow.Append(cells);
+
+        sheetData.AppendChild(hRow);
+
+        // data rows
+        var goals = Database.Query<ProjectGoalEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).ToList();
+        foreach (var goal in goals)
+        {
+            var row = new Row();
+            List<Cell> rowCells =
+            [
+                ConstructCell(goal.UniqID, CellValues.String, 1),
+                ConstructCell(goal.RouteId!, CellValues.String, 1),
+                ConstructCell(goal.Title, CellValues.String, 5),
+                ConstructCell(goal.Description ?? "", CellValues.String, 5),
+                ConstructCell(goal.KeyResults ?? "", CellValues.String, 5),
+                ConstructCell(goal.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
+                ConstructCell(goal.AcceptedBy?.ToString() ?? "", CellValues.String, 1),
+                ConstructCell(goal.OtherInformation ?? "", CellValues.String, 5),
+            ];
+                    
+
+            row.Append(rowCells);
+
+            sheetData.AppendChild(row);
+        }
+        worksheetPart.Worksheet.Save();
+    }
+
+    private static void AddRequirements(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    {
+        WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        worksheetPart.Worksheet = new Worksheet();
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 10 }, { 4, 10 }, { 5, 10 }, { 6, 50 }, { 7, 20 }, { 8, 10 }, {9, 10 }, {10, 50 }, {11, 30 }, {12, 10 }, {13, 10 }, {14, 10 } });
+
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectRequirementEntity).NicePluralName() };
+        sheets.Append(newSheet);
+
+        SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+        // header
+        var hRow = new Row();
+        List<Cell> cells =
+        [
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.InOut).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Origin).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.IsFunctional).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.TargetGoals).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Estimation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Order).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.TestCase).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Ideal).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Goal).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Minimum).NiceName(), CellValues.String, 2),
+        ];
+        hRow.Append(cells);
+
+        sheetData.AppendChild(hRow);
+
+        // data rows
+        var nodes = Database.Query<ProjectRequirementEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).Select(pr => new { pr, Goals = pr.TargetGoals.Select(g => g.Entity.UniqID).ToString(", ") } ).ToList();
+        foreach (var node in nodes)
+        {
+            var row = new Row();
+            List<Cell> rowCells =
+                [
+                    ConstructCell(node.pr.UniqID, CellValues.String, 1),
+                    ConstructCell(node.pr.RouteId!, CellValues.String, 1),
+                    ConstructCell(node.pr.InOut.NiceToString()!, CellValues.String, 1),
+                    ConstructCell(node.pr.Origin.NiceToString()!, CellValues.String, 1),
+                    ConstructCell(node.pr.IsFunctional.ToString()!, CellValues.String, 1),
+                    ConstructCell(node.pr.Title, CellValues.String, 5),
+                    ConstructCell(node.Goals, CellValues.String, 5),
+                    ConstructCell(node.pr.Estimation?.ToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.pr.Order?.ToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.pr.Description ?? "", CellValues.String, 5),
+                    ConstructCell(node.pr.TestCase ?? "", CellValues.String, 5),
+                    ConstructCell(node.pr.Ideal ?? "", CellValues.String, 5),
+                    ConstructCell(node.pr.Goal ?? "", CellValues.String, 5),
+                    ConstructCell(node.pr.Minimum?? "", CellValues.String, 5),
+                ];
+
+            row.Append(rowCells);
+
+            sheetData.AppendChild(row);
+        }
+        worksheetPart.Worksheet.Save();
+    }
+
+    private static void AddAssumptions(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    {
+        WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        worksheetPart.Worksheet = new Worksheet();
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 15 }, { 7, 15 }, { 8, 50 } });
+
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectAssumptionEntity).NicePluralName() };
+        sheets.Append(newSheet);
+
+        SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+        // header
+        var hRow = new Row();
+        List<Cell> cells =
+        [
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.Number).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.ValidatedBy).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.ValidationStatus).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+        ];
+        hRow.Append(cells);
+
+        sheetData.AppendChild(hRow);
+
+        // data rows
+        var nodes = Database.Query<ProjectAssumptionEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Number).ToList();
+        foreach (var node in nodes)
+        {
+            var row = new Row();
+            List<Cell> rowCells =
+                [
+                    ConstructCell(node.UniqID, CellValues.String, 1),
+                    ConstructCell(node.Number.ToString()!, CellValues.String, 1),
+                    ConstructCell(node.Title, CellValues.String, 5),
+                    ConstructCell(node.Description ?? "", CellValues.String, 5),
+                    ConstructCell(node.ValidatedBy?.ToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.ValidationStatus?.NiceToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.OtherInformation?? "", CellValues.String, 5),
+                ];
+
+            row.Append(rowCells);
+
+            sheetData.AppendChild(row);
+        }
+        worksheetPart.Worksheet.Save();
+    }
+
+    private static void AddConstrains(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    {
+        WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        worksheetPart.Worksheet = new Worksheet();
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 50 } });
+
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectConstrainEntity).NicePluralName() };
+        sheets.Append(newSheet);
+
+        SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+        // header
+        var hRow = new Row();
+        List<Cell> cells =
+        [
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.Number).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+        ];
+        hRow.Append(cells);
+
+        sheetData.AppendChild(hRow);
+
+        // data rows
+        var nodes = Database.Query<ProjectConstrainEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Number).ToList();
+        foreach (var node in nodes)
+        {
+            var row = new Row();
+            List<Cell> rowCells =
+                [
+                    ConstructCell(node.UniqID, CellValues.String, 1),
+                    ConstructCell(node.Number.ToString()!, CellValues.String, 1),
+                    ConstructCell(node.Title, CellValues.String, 5),
+                    ConstructCell(node.Description ?? "", CellValues.String, 5),
+                    ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.OtherInformation?? "", CellValues.String, 5),
+                ];
+
+            row.Append(rowCells);
+
+            sheetData.AppendChild(row);
+        }
+        worksheetPart.Worksheet.Save();
+    }
+
+    private static void AddServices(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    {
+        WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        worksheetPart.Worksheet = new Worksheet();
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 15 }, {7, 50 }  });
+
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectServiceEntity).NicePluralName() };
+        sheets.Append(newSheet);
+
+        SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+        
+        // header
+        var hRow = new Row();
+        List<Cell> cells =
+        [
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Estimation).NiceName()} ({ProjectServiceMessage.PD.NiceToString()})" , CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+        ];
+        hRow.Append(cells);
+
+        sheetData.AppendChild(hRow);
+
+        // data rows
+        var nodes = Database.Query<ProjectServiceEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).ToList();
+        foreach (var node in nodes)
+        {
+            var row = new Row();
+            List<Cell> rowCells =
+                [
+                    ConstructCell(node.UniqID, CellValues.String, 1),
+                    ConstructCell(node.RouteId!, CellValues.String, 1),
+                    ConstructCell(node.Title, CellValues.String, 5),
+                    ConstructCell(node.Description ?? "", CellValues.String, 5),
+                    ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.Estimation?.ToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.OtherInformation ?? "", CellValues.String, 5),
+                ];
+
+            row.Append(rowCells);
+
+            sheetData.AppendChild(row);
+        }
+        worksheetPart.Worksheet.Save();
+    }
+
+    private static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
+    {
+        return new Cell()
+        {
+            CellValue = new CellValue(value),
+            DataType = new EnumValue<CellValues>(dataType),
+            StyleIndex = styleIndex
+        };
+    }
+
+    private static Stylesheet GenerateStylesheet()
+    {
+        Fonts fonts = new Fonts(
+            new Font( // Index 0 - default
+                new FontSize() { Val = 10 }
+            ),
+            new Font( // Index 1 - header
+                new FontSize() { Val = 10 },
+                new Bold(),
+                new Color() { Rgb = "FFFFFF" }
+            ),
+            new Font( // Index 2 - body bold
+                new FontSize() { Val = 10 },
+                new Bold()
+            ));
+
+        Fills fills = new Fills(
+                new Fill(new PatternFill() { PatternType = PatternValues.None }), // Index 0 - default
+                new Fill(new PatternFill() { PatternType = PatternValues.Gray125 }), // Index 1 - default
+                new Fill(new PatternFill(new ForegroundColor { Rgb = new HexBinaryValue() { Value = "66666666" } })
+                { PatternType = PatternValues.Solid }) // Index 2 - header
+            );
+
+        Borders borders = new Borders(
+                new Border(), // index 0 default
+                new Border( // index 1 black border
+                    new LeftBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
+                    new RightBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
+                    new TopBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
+                    new BottomBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
+                    new DiagonalBorder())
+            );
+
+        CellFormats cellFormats = new CellFormats(
+                new CellFormat(), // default
+                new CellFormat // 1 body
+                {
+                    FontId = 0,
+                    FillId = 0,
+                    BorderId = 0,
+                    ApplyBorder = true,
+                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
+                }, 
+                new CellFormat // 2 header
+                {
+                    FontId = 1,
+                    FillId = 2,
+                    BorderId = 1,
+                    ApplyFill = true,
+                    Alignment = new Alignment() { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center }
+                }, 
+                new CellFormat // 3 vertical header
+                {
+                    FontId = 1,
+                    FillId = 2,
+                    BorderId = 1,
+                    ApplyFill = true,
+                    Alignment = new Alignment() { TextRotation = (UInt32Value)180, Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center }
+                }, 
+                new CellFormat // 4 bold body
+                {
+                    FontId = 2,
+                    FillId = 0,
+                    BorderId = 0,
+                    ApplyBorder = true,
+                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
+                }, 
+                new CellFormat // 5 wrap text
+                {
+                    FontId = 0,
+                    FillId = 0,
+                    BorderId = 0,
+                    ApplyBorder = true,
+                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top, WrapText = true }
+                } 
+
+            );
+
+        Stylesheet styleSheet = new Stylesheet(fonts, fills, borders, cellFormats);
+
+        return styleSheet;
+    }
 }
 
 public static class RouteFixer
@@ -169,5 +592,4 @@ internal class ProjectScopeNodeInfo
     public SqlHierarchyId OldRoute { get; set; }
     public SqlHierarchyId NewRoute { get; set; }
 }
-
 

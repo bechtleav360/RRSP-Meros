@@ -25,7 +25,7 @@ public class ProjectConstrainEntity : Entity
     public Lite<IProjectMember>? Owner { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? OtherInformaiton { get; set; }
+    public string? OtherInformation { get; set; }
 
     public bool IsEvent { get; set; }
 

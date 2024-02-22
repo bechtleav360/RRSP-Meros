@@ -314,7 +314,7 @@ function NodeWithChildren(p: {
             includeDefaultFilters: false
           }} onChange={forceUpdate}/></td>
         <td style={{ padding: '2px' }}><EntityStrip ctx={ctx.subCtx(g => g.targetGoals)}
-          onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })} 
+          onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 140, whiteSpace: 'nowrap', overflow: 'clip' } })} 
         findOptions={{
           queryName: ProjectGoalEntity,
           orderOptions: [{ token: ProjectGoalEntity.token(g => g.routeId), orderType: 'Ascending' }],

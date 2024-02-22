@@ -43,7 +43,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
       newItem.title = oldItem.title;
       newItem.description = oldItem.description;
       newItem.owner = oldItem.owner;
-      newItem.otherInformaiton = oldItem.otherInformaiton;
+      newItem.otherInformation = oldItem.otherInformation;
       newItem.isEvent = oldItem.isEvent;
       newItem.eventDate = oldItem.eventDate;
     }
@@ -127,7 +127,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
             <th style={{ width: '25%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.title)}</th>
             <th style={{ width: '20%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.description)}</th>
             <th style={{ width: '15%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.owner)}</th>
-            <th style={{ width: '15%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.otherInformaiton)}</th>
+            <th style={{ width: '15%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.otherInformation)}</th>
             <th style={{ width: '10%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.eventDate)}</th>
             <th style={{ width: '5%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.isEvent)}</th>
           </tr>
@@ -196,7 +196,7 @@ function NodeWithChildren(p: {
       <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} /></td>
       <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} /></td>
       <td style={{ padding: '2px' }}><ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} /></td>
-      <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformaiton)} onChange={forceUpdate} /></td>
+      <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} /></td>
       <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.eventDate)} mandatory={ctx.value.isEvent} onChange={forceUpdate} /></td>
       <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.isEvent)} readOnly={ctx.value.eventDate == null ? true : undefined} onChange={forceUpdate} /></td>
     </tr>

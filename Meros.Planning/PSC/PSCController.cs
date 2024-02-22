@@ -1,3 +1,4 @@
+using Meros.Project;
 using Meros.Protocol;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
@@ -28,6 +29,15 @@ public class PSCController : ControllerBase
         }
     }
 
+    [HttpPost("api/psc/exportPSCToExcel")]
+    public FileStreamResult ExportPSCToExcel([FromBody, Required] Lite<ProjectEntity> project)
+    {
+        byte[] binaryFile = PSCLogic.CreateExcel(project);
+
+        var fileName = $"PSC - {project}.xlsx";
+
+        return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
+    }
 }
 
 
