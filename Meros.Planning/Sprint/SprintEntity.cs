@@ -184,6 +184,8 @@ public enum SprintMessage
     WeeklyTarget,
     [Description("Select task ...")]
     SelectTask,
+    CreateNewTask,
+    SelectParentTask,
     SprintHUB,
     ProjectSprintConfigurationIsEmpty,
     OnlyFirstDayOfTheWeekCouldBeSelected,

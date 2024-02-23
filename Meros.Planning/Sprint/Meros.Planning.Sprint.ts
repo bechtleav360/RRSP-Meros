@@ -101,6 +101,8 @@ export module SprintMessage {
   export const Person = new MessageKey("SprintMessage", "Person");
   export const WeeklyTarget = new MessageKey("SprintMessage", "WeeklyTarget");
   export const SelectTask = new MessageKey("SprintMessage", "SelectTask");
+  export const CreateNewTask = new MessageKey("SprintMessage", "CreateNewTask");
+  export const SelectParentTask = new MessageKey("SprintMessage", "SelectParentTask");
   export const SprintHUB = new MessageKey("SprintMessage", "SprintHUB");
   export const ProjectSprintConfigurationIsEmpty = new MessageKey("SprintMessage", "ProjectSprintConfigurationIsEmpty");
   export const OnlyFirstDayOfTheWeekCouldBeSelected = new MessageKey("SprintMessage", "OnlyFirstDayOfTheWeekCouldBeSelected");

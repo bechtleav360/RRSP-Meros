@@ -32,6 +32,9 @@ import ListCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEdit
 import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin'
 import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin'
 import { stripHtml } from '../../../Meros.Project/ProjectClient'
+import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import SelectorModal from '../../../../Framework/Signum/React/SelectorModal'
+import { DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
 
 export default function SprintViewerPage() {
   const params = useParams();
@@ -63,7 +66,7 @@ export default function SprintViewerPage() {
     }
   }, [projectId]);
 
-  const [sprint, reloadSprint] = useAPIWithReload(signal => model.sprint && Navigator.API.fetch(model.sprint), [model.sprint], { avoidReset:true });
+  const [sprint, reloadSprint] = useAPIWithReload(signal => model.sprint && Navigator.API.fetch(model.sprint), [model.sprint], { avoidReset: true });
 
   React.useEffect(() => {
     var sm = getSprintModelFromSearch(location.search, projectId);
@@ -109,13 +112,22 @@ export default function SprintViewerPage() {
     assignedTo: ProjectRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
   }).then(list => list.filter(r => r.assignedTo != null).toObject(t => liteKey(t.assignedTo!))), [projectId]);
 
-  var sprintDays = useAPI(signal => model.sprint  && fetchEntities({
+  var sprintDays = useAPI(signal => model.sprint && fetchEntities({
     queryName: SprintDayEntity,
     filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
   }), [model.sprint]);
 
+  const [taskDic, reloadTaskDic] = useAPIWithReload(signal => model.sprint && Finder.getResultTableTyped({
+    queryName: SprintDayEntity,
+    filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
+
+  }, {
+    task: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t),
+    column: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t.entity?.column?.name)
+  }).then(list => list.filter(t => t.task != null).toObjectDistinct(t => t.task.id?.toString()!, t => t.column)), [model.sprint], { avoidReset: true });
+
   if (sprint === undefined || members === undefined || sprintDays === undefined ||
-    teams === undefined || roles === undefined || notes === undefined)
+    teams === undefined || roles === undefined || notes === undefined || taskDic === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
 
   var days: DateTime[] = [];
@@ -142,7 +154,38 @@ export default function SprintViewerPage() {
       forceUpdate();
     });
   }
-  
+
+  function handleDragEnd(result: DropResult, provided: ResponderProvided) {
+
+    const { source, destination } = result;
+    if (!destination)
+      return;
+
+    if (source.droppableId == destination.droppableId) {
+      if (source.index == destination.index)
+        return;
+
+    } else {
+      var ssd = getSprintDayFromDragId(source.droppableId)!;
+      var task = ssd.tasks[source.index];
+      ssd.tasks.remove(task);
+
+      var dsd = getSprintDayFromDragId(destination.droppableId);
+      if (dsd == null) {
+        dsd = SprintDayEntity.New({ sprint: toLite(sprint!), user: parseLite(destination.droppableId.before('#')) as Lite<UserEntity>, date: destination.droppableId.after('#') });
+      }
+      dsd.tasks.push(newMListElement(task.element));
+      saveSprintDay(ssd);
+      saveSprintDay(dsd);
+    }
+  }
+
+  function getSprintDayFromDragId(id: string) {
+    var user = parseLite(id.before('#'));
+    var date = id.after('#');
+    return sprintDays?.singleOrNull(sd => sd.date == date && is(user, sd.user));
+  }
+
   return (
     <div>
       <div className='d-flex mb-2'>
@@ -224,90 +267,45 @@ export default function SprintViewerPage() {
           <EntityCombo ctx={ctx.subCtx(s => s.role)} onChange={forceUpdate} findOptions={{ queryName: ProjectRoleEntity, filterOptions: [{ token: ProjectRoleEntity.token(s => s.project), value: sprint?.project }] }} />
         </div>
       </div>
-      {sprint && <div className={classes("mt-3")} style={{ maxHeight: '80vh', overflow: 'auto' }} >
-        <table className="table table-bordered" style={{ tableLayout: 'fixed', wordWrap: 'break-word' }}>
-          <thead className="table-primary" style={{ position: 'sticky', top: 0, zIndex:1 }}>
-            <tr >
-              <th style={{ width: '13%' }}>{SprintMessage.Person.niceToString()}</th>
-              {days.map(wd => <th key={wd.day} style={{ width: '13%' }}>{wd.weekday < 6 ? `${wd.weekdayLong} - ${wd.toLocaleString()}` : SprintMessage.WeeklyTarget.niceToString()}</th>)}
-            </tr>
-          </thead>
-          <tbody className="table-light">
-            {curentUserIsMember && <tr><td style={{ background: 0, border: 0, padding: 2 }}></td></tr>}
-            {curentUserIsMember && <tr className='mb-2'>
-              <td className="ps-2" >
-                <div className="d-flex flex-column justify-content-center" style={{ minHeight: 100 }}>
-                  <div className="d-flex align-items-center"><SmallProfilePhoto user={userLite} className="me-2" /> {getToString(userLite)}</div>
-                  {teams?.[liteKey(userLite)] && <small className="ms-5">{getToString(teams?.[liteKey(userLite)].team)}</small>}
-                  {roles?.[liteKey(userLite)] && <small className="ms-5">{getToString(roles?.[liteKey(userLite)].role)}</small>}
-                </div>
-              </td>
-              {days.map(wd => {
-                var sd = sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.toISODate()).singleOrNull();
-                return <td key={wd.day} ><SprintDay
-                  sprintDay={sd}
-                  project={sprint!.project}
-                  locked={lockedWeek != null}
-                  onSaveSprintDay={saveSprintDay}
-                  onTaskSelected={tasks => {
-                    if (sd == null) {
-                      sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
-                    }
-                    tasks.forEach(t => sd!.tasks.push(newMListElement(t)));
-                    saveSprintDay(sd);
-                  }}
 
-                  onMoodSelected={wd.weekday == 6 ? undefined : mood => {
-                    if (sd?.mood == mood)
-                      return;
-
-                    if (sd == null) {
-                      sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
-                    }
-                    sd.mood = mood;
-                    saveSprintDay(sd);
-                  }}
-                /></td>
-              })}
-            </tr>}
-            {curentUserIsMember && <tr><td style={{ background: 0, border: 0, padding: 2 }}></td></tr>}
-            {members?.orderBy(m => getToString(m.user)).filter(m => !is(m.user, userLite))
-              .filter(m => !model?.member ? true : is(m, model.member))
-              .filter(m => !model?.team ? true : teams?.[liteKey(m.user)]?.team && is(teams?.[liteKey(m.user)].team, model.team))
-              .filter(m => !model?.role ? true : roles?.[liteKey(m.user)]?.role && is(roles?.[liteKey(m.user)].role, model.role))
-              .filter(m => !model?.task ? true : 
-                sprintDays?.some(sd => is(sd.user, m.user) && days.some(d => d.toISODate() == sd.date) &&
-                  sd.tasks.some(t => getToString(t.element).toUpperCase().contains(model.task!.toUpperCase()))))
-              .map(m => {
-              return <tr key={m.id} >
+      <DragDropContext onDragEnd={handleDragEnd}>
+        {sprint && <div className={classes("mt-3")} style={{ maxHeight: '80vh', overflow: 'auto' }}>
+          <table className="table table-bordered" style={{ tableLayout: 'fixed', wordWrap: 'break-word' }}>
+            <thead className="table-primary" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
+              <tr >
+                <th style={{ width: '13%' }}>{SprintMessage.Person.niceToString()}</th>
+                {days.map(wd => <th key={wd.day} style={{ width: '13%' }}>{wd.weekday < 6 ? `${wd.weekdayLong} - ${wd.toLocaleString()}` : SprintMessage.WeeklyTarget.niceToString()}</th>)}
+              </tr>
+            </thead>
+            <tbody className="table-light">
+              {curentUserIsMember && <tr><td style={{ background: 0, border: 0, padding: 2 }}></td></tr>}
+              {curentUserIsMember && <tr className='mb-2'>
                 <td className="ps-2" >
                   <div className="d-flex flex-column justify-content-center" style={{ minHeight: 100 }}>
-                    <div className="d-flex align-items-center"><SmallProfilePhoto user={m.user} className="me-2" /> {getToString(m.user)}</div>
-                    {teams?.[liteKey(m.user)] && <small className="ms-5">{getToString(teams?.[liteKey(m.user)].team)}</small>}
-                    {roles?.[liteKey(m.user)] && <small className="ms-5">{getToString(roles?.[liteKey(m.user)].role)}</small>}
+                    <div className="d-flex align-items-center"><SmallProfilePhoto user={userLite} className="me-2" /> {getToString(userLite)}</div>
+                    {teams?.[liteKey(userLite)] && <small className="ms-5">{getToString(teams?.[liteKey(userLite)].team)}</small>}
+                    {roles?.[liteKey(userLite)] && <small className="ms-5">{getToString(roles?.[liteKey(userLite)].role)}</small>}
                   </div>
                 </td>
                 {days.map(wd => {
-                  var sd = sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.toISODate()).singleOrNull();
+                  var sd = sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.toISODate()).singleOrNull();
+                  var gd = wd.weekday == 6 ? null : sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.endOf('week').plus({ 'days': -1 }).toISODate()).singleOrNull();
                   return <td key={wd.day} ><SprintDay
                     sprintDay={sd}
+                    goalsDay={gd}
                     project={sprint!.project}
                     locked={lockedWeek != null}
+                    taskDic={taskDic}
+                    user={userLite}
+                    date={wd}
                     onSaveSprintDay={saveSprintDay}
                     onTaskSelected={tasks => {
                       if (sd == null) {
-                        sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
-                      }
-                      else {
-                        sprintDays?.remove(sd);
+                        sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
                       }
                       tasks.forEach(t => sd!.tasks.push(newMListElement(t)));
-                      sd.modified = true;
-                      Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
-                        sprintDays?.push(pack.entity);
-                        forceUpdate();
-                      });
-
+                      saveSprintDay(sd);
+                      reloadTaskDic();
                     }}
 
                     onMoodSelected={wd.weekday == 6 ? undefined : mood => {
@@ -315,81 +313,183 @@ export default function SprintViewerPage() {
                         return;
 
                       if (sd == null) {
-                        sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
-                      }
-                      else {
-                        sprintDays?.remove(sd);
+                        sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
                       }
                       sd.mood = mood;
-                      sd.modified = true;
-                      Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
-                        sprintDays?.push(pack.entity);
-                        forceUpdate();
-                      });
+                      saveSprintDay(sd);
                     }}
                   /></td>
                 })}
-              </tr>
-            })}
-          </tbody>
-        </table>
-      </div>}
+              </tr>}
+              {curentUserIsMember && <tr><td style={{ background: 0, border: 0, padding: 2 }}></td></tr>}
+              {members?.orderBy(m => getToString(m.user)).filter(m => !is(m.user, userLite))
+                .filter(m => !model?.member ? true : is(m, model.member))
+                .filter(m => !model?.team ? true : teams?.[liteKey(m.user)]?.team && is(teams?.[liteKey(m.user)].team, model.team))
+                .filter(m => !model?.role ? true : roles?.[liteKey(m.user)]?.role && is(roles?.[liteKey(m.user)].role, model.role))
+                .filter(m => !model?.task ? true :
+                  sprintDays?.some(sd => is(sd.user, m.user) && days.some(d => d.toISODate() == sd.date) &&
+                    sd.tasks.some(t => getToString(t.element).toUpperCase().contains(model.task!.toUpperCase()))))
+                .map(m => {
+                  return <tr key={m.id} >
+                    <td className="ps-2" >
+                      <div className="d-flex flex-column justify-content-center" style={{ minHeight: 100 }}>
+                        <div className="d-flex align-items-center"><SmallProfilePhoto user={m.user} className="me-2" /> {getToString(m.user)}</div>
+                        {teams?.[liteKey(m.user)] && <small className="ms-5">{getToString(teams?.[liteKey(m.user)].team)}</small>}
+                        {roles?.[liteKey(m.user)] && <small className="ms-5">{getToString(roles?.[liteKey(m.user)].role)}</small>}
+                      </div>
+                    </td>
+                    {days.map(wd => {
+                      var sd = sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.toISODate()).singleOrNull();
+                      var gd = wd.weekday == 6 ? null : sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.endOf('week').plus({ 'days': -1 }).toISODate()).singleOrNull();
+                      return <td key={wd.day} ><SprintDay
+                        sprintDay={sd}
+                        goalsDay={gd}
+                        project={sprint!.project}
+                        locked={lockedWeek != null}
+                        taskDic={taskDic}
+                        user={m.user}
+                        date={wd}
+                        onSaveSprintDay={saveSprintDay}
+                        onTaskSelected={tasks => {
+                          if (sd == null) {
+                            sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
+                          }
+                          else {
+                            sprintDays?.remove(sd);
+                          }
+                          tasks.forEach(t => sd!.tasks.push(newMListElement(t)));
+                          sd.modified = true;
+                          Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
+                            sprintDays?.push(pack.entity);
+                            reloadTaskDic();
+                            forceUpdate();
+                          });
+
+                        }}
+
+                        onMoodSelected={wd.weekday == 6 ? undefined : mood => {
+                          if (sd?.mood == mood)
+                            return;
+
+                          if (sd == null) {
+                            sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
+                          }
+                          else {
+                            sprintDays?.remove(sd);
+                          }
+                          sd.mood = mood;
+                          sd.modified = true;
+                          Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
+                            sprintDays?.push(pack.entity);
+                            forceUpdate();
+                          });
+                        }}
+                      /></td>
+                    })}
+                  </tr>
+                })}
+            </tbody>
+          </table>
+        </div>}
+      </DragDropContext>
     </div>
   );
 }
 
 function SprintDay(p: {
-  sprintDay?: SprintDayEntity | null,
+  sprintDay: SprintDayEntity | null | undefined,
+  goalsDay: SprintDayEntity | null | undefined,
   project: Lite<ProjectEntity>,
   locked: boolean,
+  taskDic: { [key: string]: string | undefined } | null,
+  user: Lite<UserEntity>,
+  date: DateTime,
   onSaveSprintDay: (sd: SprintDayEntity) => void,
   onTaskSelected: (task: Lite<TaskEntity>[]) => void,
   onMoodSelected?: (mood: MoodLevel) => void
 }) {
   var sd = p.sprintDay;
+  var id = `${liteKey(p.user)}#${p.date.toISODate()}`;
   return (
-    <div>
-      {p.onMoodSelected && <MoodScale sprintDay={sd} onMoodSelected={p.onMoodSelected} locked={p.locked} />}
-      {sd?.tasks.map(t => <Task key={t.rowId} task={t.element} sprintDay={sd!} onSave={p.onSaveSprintDay} />)}
-      {!p.locked && <a className="text-secondary" href="#" onClick={e => {
-        e.preventDefault();
-        Finder.findMany({
-          queryName: TaskEntity,
-          includeDefaultFilters: false,
-          filterOptions: [
-            {
-              groupOperation: "Or",
-              pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
-              filters: [
-                { token: "Entity.ToString", operation: "Contains" },
-                { token: "Entity.Id", operation: "EqualTo" },
-                { token: TaskEntity.token(a => a.project.entity!.name), operation: "Contains" },
-              ]
-            },
-            { token: TaskEntity.token(t => t.project), value: p.project, frozen: true },
-            { token: TaskEntity.token(t => t.state), value: TaskState.value('Active'), frozen: true },
-            p.sprintDay ? { token: TaskEntity.token(t => t.entity).expression("SprintDays").all(), operation: 'DistinctTo', value: p.sprintDay, frozen: true } : undefined,
-          ]
-        }).then(tasks => {
-          if (tasks?.length)
-            p.onTaskSelected(tasks as Lite<TaskEntity>[]);
-        });
-      }}><small>{SprintMessage.SelectTask.niceToString()}</small></a>}
-    </div>
+    <Droppable droppableId={id}>
+      {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (
+        <div ref={provided.innerRef} {...provided.droppableProps} >
+          {p.onMoodSelected && <MoodScale sprintDay={sd} onMoodSelected={p.onMoodSelected} locked={p.locked} />}
+          {sd?.tasks.map((t, index) => <Task key={t.element.id} index={index} parentKey={id} task={t.element} column={p.taskDic?.[t.element.id?.toString()!]} sprintDay={sd!} onSave={p.onSaveSprintDay} />)}
+          {provided.placeholder}
+          {!p.locked && <div className='d-flex align-items-center'>
+
+            <a className="text-secondary" href="#" onClick={e => {
+              e.preventDefault();
+              Finder.findMany({
+                queryName: TaskEntity,
+                includeDefaultFilters: false,
+                filterOptions: [
+                  {
+                    groupOperation: "Or",
+                    pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
+                    filters: [
+                      { token: "Entity.ToString", operation: "Contains" },
+                      { token: "Entity.Id", operation: "EqualTo" },
+                      { token: TaskEntity.token(a => a.project.entity!.name), operation: "Contains" },
+                    ]
+                  },
+                  { token: TaskEntity.token(t => t.project), value: p.project, frozen: true },
+                  { token: TaskEntity.token(t => t.state), value: TaskState.value('Active'), frozen: true },
+                  p.sprintDay ? { token: TaskEntity.token(t => t.entity).expression("SprintDays").all(), operation: 'DistinctTo', value: p.sprintDay, frozen: true } : undefined,
+                ]
+              }).then(tasks => {
+                if (tasks?.length)
+                  p.onTaskSelected(tasks as Lite<TaskEntity>[]);
+              });
+            }}><small>{SprintMessage.SelectTask.niceToString()}</small></a>
+            <a className="text-secondary ms-4" href="#" title={SprintMessage.CreateNewTask.niceToString()} onClick={async e => {
+              e.preventDefault();
+              var newTask = await Constructor.construct(TaskEntity, { project: p.project, assignedTo: p.user });
+              if (!newTask)
+                return;
+              debugger;
+              if (p.goalsDay?.tasks?.length) {
+                let parent = await SelectorModal.chooseLite(TaskEntity, p.goalsDay.tasks.map(t => t.element), { title: SprintMessage.SelectParentTask.niceToString() });
+                if (parent) {
+                  newTask.fromTask = parent;
+                  newTask.fromTaskRelationship = 'Child';
+                }
+              }
+
+              var task = await Navigator.view(newTask);
+              if (task)
+                p.onTaskSelected([toLite(task)]);
+            }}><FontAwesomeIcon icon="plus" /></a>
+          </div>}
+        </div>)}
+    </Droppable >
+
   );
 }
-function Task(p: { task: Lite<TaskEntity>, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void }) {
+function Task(p: { task: Lite<TaskEntity>, index: number, parentKey: string, column: string | undefined, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void }) {
   return (
-    <div className="d-flex m-1 p-1 border" style={{ backgroundColor: 'white', overflow: 'hidden', textOverflow: 'ellipsis' }} >
-      <a className='me-1' href="#" onClick={e => {
-        e.preventDefault();
+    <Draggable draggableId={p.parentKey + p.task.id!.toString()} index={p.index}>
+      {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) => (
+        <div className="m-1 p-1 border bg-white" draggable={true}
+          ref={providedDraggable.innerRef}
+          {...providedDraggable.draggableProps}
+          {...providedDraggable.dragHandleProps}
+        >
+          <div className="d-flex" style={{ overflow: 'hidden', textOverflow: 'clip' }}>
+            <a className='me-1' href="#" onClick={e => {
+              e.preventDefault();
 
-        var task = p.sprintDay.tasks.single(t => is(t.element, p.task));
-        p.sprintDay.tasks.remove(task);        
-        p.onSave(p.sprintDay);
-      }}><FontAwesomeIcon icon='xmark' color='red' /></a>
-      <small><EntityLink lite={p.task} /></small>
-    </div>
+              var task = p.sprintDay.tasks.single(t => is(t.element, p.task));
+              p.sprintDay.tasks.remove(task);
+              p.onSave(p.sprintDay);
+            }}><FontAwesomeIcon icon='xmark' color='red' /></a>
+            <small><EntityLink lite={p.task} /></small>
+          </div>
+          <small><span className='badge bg-secondary'>{p.column}</span></small>
+        </div>
+      )}
+    </Draggable>
   );
 }
 
@@ -435,7 +535,7 @@ function getSprintModelFromSearch(search: string, projectId: string): SprintFilt
   var model = SprintFilterModel.New({
     sprint: p.sprint ? parseLite(p.sprint) as Lite<SprintEntity> : undefined,
     member: p.member ? parseLite(p.member) as Lite<ProjectMemberEntity> : undefined,
-    team: p.team? parseLite(p.team) as Lite<ProjectTeamEntity> : undefined,
+    team: p.team ? parseLite(p.team) as Lite<ProjectTeamEntity> : undefined,
     role: p.role ? parseLite(p.role) as Lite<ProjectRoleEntity> : undefined,
     task: p.task,
   });
@@ -467,7 +567,7 @@ function showProjectNote(title: string, body: string) {
       });
     }
     }>{title}</button >
-  );  
+  );
 }
 
 function ActionTracker(p: { projectId: string }) {
@@ -478,18 +578,18 @@ function ActionTracker(p: { projectId: string }) {
     queryName: ProtocolPointEntity,
     filterOptions: [
       { token: ProtocolPointEntity.token(pp => pp.project.id), value: p.projectId },
-      { token: ProtocolPointEntity.token(pp => pp.entity).expression("Following").count(), value: 0},
+      { token: ProtocolPointEntity.token(pp => pp.entity).expression("Following").count(), value: 0 },
       { token: ProtocolPointEntity.token(pp => pp.type.id), value: 1 },
       { token: ProtocolPointEntity.token(pp => pp.state), value: ProtocolPointState.value('Open') },
     ]
   }), [p.projectId, refreshCount], { avoidReset: true });
 
   if (protocolPoints === undefined)
-    return JavascriptMessage.loading.niceToString();    
+    return JavascriptMessage.loading.niceToString();
 
   var groups = protocolPoints.orderByDescending(pp => pp.priority).groupBy(pp => pp.priority ?? 0);
   const gradient = new Gradient([
-    { value: 0, color: Color.parse('#efd1d1')},
+    { value: 0, color: Color.parse('#efd1d1') },
     { value: 1, color: Color.parse("red") }
   ]);
 
@@ -497,11 +597,11 @@ function ActionTracker(p: { projectId: string }) {
 
   return (
     <div className='d-flex flex-column'>
-      <div ><a href="#" style={{ float: 'right' }}  onClick={e => {
+      <div ><a href="#" style={{ float: 'right' }} onClick={e => {
         e.preventDefault();
         Navigator.view(ProtocolPointEntity.New({ project: newLite(ProjectEntity, p.projectId), type: taskType, state: 'Open' })).then(p => p && setRefreshCount(i => i + 1));
       }}><FontAwesomeIcon icon="plus-circle" /></a></div>
-      
+
       {groups.map(g => <div className='mb-2' key={g.key} style={{ color: gradient.getColor(g.key / maxPrio).toString() }}><strong >{ProtocolPointEntity.nicePropertyName(pp => pp.priority)}: {g.key}</strong>
         {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }} onClick={e => {
           Navigator.view(pp).then(() => setRefreshCount(i => i + 1));
@@ -518,7 +618,7 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
   const [topic, reloadTopic] = useAPIWithReload(() => fetchEntities({
     queryName: ProjectTopicEntity,
     filterOptions: [{ token: ProjectTopicEntity.token(s => s.project.id), value: p.projectId }]
-  }).then(list => list.singleOrNull() ?? Constructor.construct(ProjectTopicEntity, { project: newLite(ProjectEntity, p.projectId) })), [p.projectId], {avoidReset: true});
+  }).then(list => list.singleOrNull() ?? Constructor.construct(ProjectTopicEntity, { project: newLite(ProjectEntity, p.projectId) })), [p.projectId], { avoidReset: true });
   if (topic === undefined)
     return JavascriptMessage.loading.niceToString();
 
