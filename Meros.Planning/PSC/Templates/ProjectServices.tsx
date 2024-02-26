@@ -19,6 +19,8 @@ import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Autho
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
 import { DateTime } from 'luxon'
 import { useFetchInState } from '../../../../Framework/Signum/React/Navigator'
+import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
+import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 
 export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 
@@ -78,8 +80,12 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
-  if (nodes === undefined || connections === undefined)
+  var typeHelp = useAPI(() => HelpClient.API.type(ProjectServiceEntity.typeName), []);
+
+  if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
+
+  var ctx = TypeContext.root(nodes.first());
 
   function handleFocus(node: ProjectServiceEntity) {
     if (!focused) {
@@ -146,12 +152,12 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectServiceEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.title)}</th>
-            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.parent)}</th>
-            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.description)}</th>
-            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.owner)}</th>
-            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.estimation)} ({ProjectServiceMessage.PD.niceToString()})</th>
-            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.otherInformation)}</th>
+            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.parent)} <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.owner)} <HelpIcon ctx={ctx.subCtx(p => p.owner)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.estimation)} ({ProjectServiceMessage.PD.niceToString()}) <HelpIcon ctx={ctx.subCtx(p => p.estimation)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.otherInformation)} <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} /></th>
           </tr>
         </thead>
         <tbody>

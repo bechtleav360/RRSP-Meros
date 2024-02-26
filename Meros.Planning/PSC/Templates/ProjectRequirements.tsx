@@ -6,7 +6,7 @@ import * as Finder from '@framework/Finder'
 import * as Navigator from '@framework/Navigator'
 import * as Operations from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementMessage } from '../Meros.Planning.PSC'
+import { PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
 import { GraphExplorer } from '@framework/Reflection'
@@ -16,6 +16,8 @@ import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorizatio
 import * as AppContext from '@framework/AppContext'
 import { PSCConnection, CollaboratedUsers, API } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
+import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
+import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity> }) {
 
@@ -84,11 +86,12 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
-  const planRef = React.useRef<HTMLInputElement | null>(null);
-  const riskRef = React.useRef<HTMLInputElement | null>(null);
+  var typeHelp = useAPI(() => HelpClient.API.type(ProjectRequirementEntity.typeName), []);
 
-  if (nodes === undefined || connections === undefined)
+  if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
+
+  var ctx = TypeContext.root(nodes.first());
 
   function handleFocus(node: ProjectRequirementEntity) {
     if (!focused) {
@@ -126,7 +129,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
       Operations.API.executeEntity(node, ProjectRequirementOperation.Save).then(g => reloadNodes());
     }    
   }
-  var planValue = Math.round(nodes.sum(n => n.estimation?.max ?? 0) * (planRef.current ? Number(planRef.current.value) : 50) / 100 );
+
   return (
     <div>
       <div className="row mb-2">
@@ -136,6 +139,15 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
           <CollaboratedUsers connections={connections} />
         </div>
         <div className="col-sm-4 d-flex justify-content-end">
+          <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => {
+            e.preventDefault();
+            MessageModal.show({
+              title: RequirementMessage.Summary.niceToString(),
+              message: <RequirementSummary project={p.project} />,
+              buttons: 'ok'
+            }).then();
+          }}><FontAwesomeIcon icon="list" className="me-1" />{RequirementMessage.Summary.niceToString()}</button>
+
           <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => { e.preventDefault(); API.downloadExcelTemplate(); }}><FontAwesomeIcon icon="file-download" className="me-1" />{PSCMessage.DownloadTemplate.niceToString()}</button>
 
           <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
@@ -161,41 +173,24 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
           }}>{PSCMessage.ImportFromExcel.niceToString()}</button>
         </div>
       </div>
-      <fieldset>
-        <legend>Summary</legend>
-        <table className="table table-bordered my-2">
-          <tbody>
-            <tr>
-              <th className="table-secondary" style={{ width: '7%' }}>{RequirementMessage.Minimum.niceToString()}</th>
-              <td className="table-light" style={{ width: '10%' }}><strong>{nodes.sum(n => n.estimation?.min ?? 0)}</strong></td>
-              <th className="table-secondary" style={{ width: '7%' }}>{RequirementMessage.Maximum.niceToString()}</th>
-              <td className="table-light" style={{ width: '10%' }}><strong>{nodes.sum(n => n.estimation?.max ?? 0)}</strong></td>
-              <th className="table-secondary" style={{ width: '7%' }}>{RequirementMessage.PlanValue.niceToString()}</th>
-              <td className="table-light" style={{ width: '10%' }}><input className='' style={{ maxWidth: 40, border: 0 }} ref={planRef} type='number' defaultValue={50} onChange={forceUpedate} />% = <strong>{planValue}</strong></td>
-              <th className="table-secondary" style={{ width: '7%' }}>{RequirementMessage.RiskFactor.niceToString()}</th>
-              <td className="table-light"><input className='' style={{ maxWidth: 40, border: 0 }} ref={riskRef} type='number' defaultValue={25} onChange={forceUpedate} />% = <strong>{Math.round(planValue * (riskRef.current ? Number(riskRef.current.value) : 25) / 100 + planValue)}</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </fieldset>
       <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 350, overflow: 'auto', display: 'inline-block' }} >
         <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.inOut)}</th>
-            <th style={{ width: '6%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.origin)}</th>
-            <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.isFunctional)}</th>
-            <th style={{ width: '13%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.title)}</th>
-            <th style={{ width: '9%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.parent)}</th>
-            <th style={{ width: '9%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.targetGoals)}</th>
-            <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.estimation)}</th>
-            <th style={{ width: '3%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.order)}</th>
-            <th style={{ width: '11%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.description)}</th>
-            <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.testCase)}</th>
-            <th style={{ width: '4%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.ideal)}</th>
-            <th style={{ width: '4%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.goal)}</th>
-            <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.minimum)}</th>
+            <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.inOut)} <HelpIcon ctx={ctx.subCtx(p => p.inOut)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '6%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.origin)} <HelpIcon ctx={ctx.subCtx(p => p.origin)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.isFunctional)} <HelpIcon ctx={ctx.subCtx(p => p.isFunctional)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '13%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '9%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.parent)} <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '9%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.targetGoals)} <HelpIcon ctx={ctx.subCtx(p => p.targetGoals)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.estimation)} <HelpIcon ctx={ctx.subCtx(p => p.estimation)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '3%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.order)} <HelpIcon ctx={ctx.subCtx(p => p.order)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '11%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '7%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.testCase)} <HelpIcon ctx={ctx.subCtx(p => p.testCase)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '4%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.ideal)} <HelpIcon ctx={ctx.subCtx(p => p.ideal)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '4%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.goal)} <HelpIcon ctx={ctx.subCtx(p => p.goal)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '5%' }} >{ProjectRequirementEntity.nicePropertyName(g => g.minimum)} <HelpIcon ctx={ctx.subCtx(p => p.minimum)} typeHelp={typeHelp} /></th>
           </tr>
         </thead>
         <tbody>
@@ -341,3 +336,51 @@ function NodeWithChildren(p: {
   );
 }
 
+function RequirementSummary(p: { project: Lite<ProjectEntity> }) {
+  const forceUpdate = useForceUpdate();
+  const model = React.useMemo(() => RequirementFilterModel.New(), []);
+  const planRef = React.useRef<HTMLInputElement | null>(null);
+  const riskRef = React.useRef<HTMLInputElement | null>(null);
+  var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'LabelColumns' });
+
+  var result = useAPI(() => Finder.getResultTableTyped({
+    queryName: ProjectRequirementEntity,
+    filterOptions: [
+      { token: ProjectRequirementEntity.token(pr => pr.entity.project), value: p.project },
+      model.scope ? { token: ProjectRequirementEntity.token(pr => pr.entity.inOut), value: model.scope } : undefined
+    ],
+    groupResults: true,
+  }, {
+    minimum: ProjectRequirementEntity.token(pr => pr.entity.estimation?.min).sum(),
+    maximum: ProjectRequirementEntity.token(pr => pr.entity.estimation?.max).sum(),
+  }), [model.scope], { avoidReset: true });
+
+  if (result === undefined)
+    return JavascriptMessage.loading.niceToString();
+
+  var planValue = Math.round((result.first().maximum ?? 0) * (planRef.current ? Number(planRef.current.value) : 50) / 100);
+
+  return (<div>
+    <AutoLine ctx={ctx.subCtx(m => m.scope)} onChange={forceUpdate} />
+    <table className="table table-bordered my-2">
+      <tbody>
+        <tr>
+          <th className="table-secondary" style={{ width: '40%' }}>{RequirementMessage.Minimum.niceToString()}</th>
+          <td className="table-light" ><strong>{result.first().minimum ?? 0}</strong></td>
+        </tr>
+        <tr>
+          <th className="table-secondary" style={{ width: '40%' }}>{RequirementMessage.Maximum.niceToString()}</th>
+          <td className="table-light" ><strong>{result.first().maximum ?? 0}</strong></td>
+        </tr>
+        <tr>
+          <th className="table-secondary" style={{ width: '40%' }}>{RequirementMessage.PlanValue.niceToString()}</th>
+          <td className="table-light" ><input className='' style={{ maxWidth: 40, border: 0 }} ref={planRef} type='number' defaultValue={50} onChange={forceUpdate} />% = <strong>{planValue}</strong></td>
+        </tr>
+        <tr>
+          <th className="table-secondary" style={{ width: '40%' }}>{RequirementMessage.RiskFactor.niceToString()}</th>
+          <td className="table-light"><input className='' style={{ maxWidth: 40, border: 0 }} ref={riskRef} type='number' defaultValue={25} onChange={forceUpdate} />% = <strong>{Math.round(planValue * (riskRef.current ? Number(riskRef.current.value) : 25) / 100 + planValue)}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>);
+}

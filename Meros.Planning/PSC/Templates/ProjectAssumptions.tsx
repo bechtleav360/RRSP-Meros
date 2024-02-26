@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
-import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import * as Finder from '@framework/Finder'
 import * as Operations from '@framework/Operations'
@@ -17,6 +17,7 @@ import { PSCConnection, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
+import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 
 export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) {
   const user = toLite(AppContext.currentUser! as UserEntity);
@@ -71,8 +72,12 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
-  if (nodes === undefined || connections === undefined)
+  var typeHelp = useAPI(() => HelpClient.API.type(ProjectAssumptionEntity.typeName), []);
+
+  if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
+
+  var ctx = TypeContext.root(nodes.first());
 
   function handleFocus(node: ProjectAssumptionEntity) {
     if (!focused) {
@@ -109,7 +114,6 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
       Operations.API.executeEntity(node, ProjectAssumptionOperation.Save).then(g => reloadNodes());
     }    
   }
-  var ctx = TypeContext.root(nodes.first());
 
   return (
     <div>
@@ -121,17 +125,17 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
         </div>
       </div>
       <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 350, overflow: 'auto', display: 'inline-block' }}>
-        <thead className="table-secondary sticky-top">
+        <thead className="table-light sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.number)} </th>
-            <th style={{ width: '20%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} /></th>
-            <th style={{ width: '20%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} /></th>
-            <th style={{ width: '13%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.validatedBy)} <HelpIcon ctx={ctx.subCtx(p => p.validatedBy)} /> </th>
-            <th style={{ width: '8%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.deadline)}<HelpIcon ctx={ctx.subCtx(p => p.deadline)} /></th>
-            <th style={{ width: '9%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.validationStatus)}<HelpIcon ctx={ctx.subCtx(p => p.validationStatus)} /></th>
-            <th style={{ width: '15%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.otherInformation)}<HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} /></th>
-            <th style={{ width: '5%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.isRisk)}<HelpIcon ctx={ctx.subCtx(p => p.isRisk)} /></th>
+            <th style={{ width: '20%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '20%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '13%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.validatedBy)} <HelpIcon ctx={ctx.subCtx(p => p.validatedBy)} typeHelp={typeHelp} /> </th>
+            <th style={{ width: '8%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.deadline)}<HelpIcon ctx={ctx.subCtx(p => p.deadline)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '9%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.validationStatus)}<HelpIcon ctx={ctx.subCtx(p => p.validationStatus)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '15%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.otherInformation)}<HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '5%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.isRisk)}<HelpIcon ctx={ctx.subCtx(p => p.isRisk)} typeHelp={typeHelp} /></th>
           </tr>
         </thead>
         <tbody>

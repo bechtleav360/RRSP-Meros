@@ -175,7 +175,14 @@ export module PSCMessage {
   export const ImportFromServiceTemplate = new MessageKey("PSCMessage", "ImportFromServiceTemplate");
 }
 
+export const RequirementFilterModel = new Type<RequirementFilterModel>("RequirementFilterModel");
+export interface RequirementFilterModel extends Entities.ModelEntity {
+  Type: "RequirementFilterModel";
+  scope: RequirementScope | null;
+}
+
 export module RequirementMessage {
+  export const Summary = new MessageKey("RequirementMessage", "Summary");
   export const Minimum = new MessageKey("RequirementMessage", "Minimum");
   export const Maximum = new MessageKey("RequirementMessage", "Maximum");
   export const PlanValue = new MessageKey("RequirementMessage", "PlanValue");

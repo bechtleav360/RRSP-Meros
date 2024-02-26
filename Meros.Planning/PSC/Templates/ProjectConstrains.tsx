@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
-import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import * as Finder from '@framework/Finder'
 import * as Operations from '@framework/Operations'
@@ -16,6 +16,8 @@ import * as AppContext from '@framework/AppContext'
 import { PSCConnection, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import * as HelpClient from '@extensions/Signum.Help/HelpClient';
+import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
 
 export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
 
@@ -69,9 +71,12 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
   }, []);
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
+  var typeHelp = useAPI(() => HelpClient.API.type(ProjectConstrainEntity.typeName), []);
 
-  if (nodes === undefined || connections === undefined)
+  if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
+
+  var ctx = TypeContext.root(nodes.first());
 
   function handleFocus(node: ProjectConstrainEntity) {
     if (!focused) {
@@ -123,13 +128,13 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
         <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
-            <th style={{ width: '5%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.number)}</th>
-            <th style={{ width: '25%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.title)}</th>
-            <th style={{ width: '20%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.description)}</th>
-            <th style={{ width: '15%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.owner)}</th>
-            <th style={{ width: '15%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.otherInformation)}</th>
-            <th style={{ width: '10%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.eventDate)}</th>
-            <th style={{ width: '5%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.isEvent)}</th>
+            <th style={{ width: '5%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.number)} </th>
+            <th style={{ width: '25%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '20%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '15%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.owner)} <HelpIcon ctx={ctx.subCtx(p => p.owner)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '15%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.otherInformation)} <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.eventDate)} <HelpIcon ctx={ctx.subCtx(p => p.eventDate)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '5%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.isEvent)} <HelpIcon ctx={ctx.subCtx(p => p.isEvent)} typeHelp={typeHelp} /></th>
           </tr>
         </thead>
         <tbody>

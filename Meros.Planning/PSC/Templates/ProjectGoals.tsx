@@ -16,6 +16,8 @@ import * as AppContext from '@framework/AppContext'
 import { PSCConnection, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import * as HelpClient from '@extensions/Signum.Help/HelpClient';
+import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
 
 export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
@@ -75,8 +77,12 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
-  if (nodes === undefined || connections === undefined)
+  var typeHelp = useAPI(() => HelpClient.API.type(ProjectGoalEntity.typeName), []);
+
+  if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
+
+  var ctx = TypeContext.root(nodes.first());
 
   function handleFocus(node: ProjectGoalEntity) {
     if (!focused) {
@@ -128,13 +134,13 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectGoalEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.title)}</th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.parent)}</th>
-            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.description)}</th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.keyResults)}</th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.deadline)}</th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.acceptedBy)}</th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.otherInformation)}</th>
+            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.parent)} <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.keyResults)} <HelpIcon ctx={ctx.subCtx(p => p.keyResults)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.deadline)} <HelpIcon ctx={ctx.subCtx(p => p.deadline)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.acceptedBy)} <HelpIcon ctx={ctx.subCtx(p => p.acceptedBy)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.otherInformation)} <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} /></th>
           </tr>
         </thead>
         <tbody>

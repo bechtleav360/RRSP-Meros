@@ -99,8 +99,14 @@ public enum RequirementOrigin
 
 public enum RequirementMessage
 {
+    Summary,
     Minimum,
     Maximum,
     PlanValue,
     RiskFactor
+}
+
+public class RequirementFilterModel : ModelEntity
+{
+    public RequirementScope? Scope { get; set; }
 }
