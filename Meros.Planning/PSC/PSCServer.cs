@@ -25,6 +25,9 @@ public static class PSCServer
         Schema.Current.EntityEvents<ProjectServiceEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<ProjectServiceEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
+        Schema.Current.EntityEvents<ProjectDeliverableEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ProjectDeliverableEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+
         Schema.Current.EntityEvents<ProjectAssumptionEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<ProjectAssumptionEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 

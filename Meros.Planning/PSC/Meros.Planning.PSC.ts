@@ -73,6 +73,23 @@ export module ProjectConstrainOperation {
   export const Delete : Operations.DeleteSymbol<ProjectConstrainEntity> = registerSymbol("Operation", "ProjectConstrainOperation.Delete");
 }
 
+export const ProjectDeliverableEntity = new Type<ProjectDeliverableEntity>("ProjectDeliverable");
+export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope {
+  Type: "ProjectDeliverable";
+  project: Entities.Lite<Project.ProjectEntity>;
+  parent: Entities.Lite<IProjectScope> | null;
+  routeId: string | null;
+  title: string;
+  description: string | null;
+  owner: Entities.Lite<Project.IProjectMember> | null;
+  otherInformation: string | null;
+}
+
+export module ProjectDeliverableOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Delete");
+}
+
 export const ProjectGoalEntity = new Type<ProjectGoalEntity>("ProjectGoal");
 export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectGoal";

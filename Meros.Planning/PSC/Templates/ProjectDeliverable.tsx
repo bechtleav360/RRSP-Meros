@@ -1,0 +1,18 @@
+import React from "react";
+import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { ProjectDeliverableEntity } from "../Meros.Planning.PSC";
+
+export default function ProjectDeliverable(p: { ctx: TypeContext<ProjectDeliverableEntity> }) {
+  var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
+
+  return (
+    <div>
+      <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+      <AutoLine ctx={ctx.subCtx(s => s.parent)} />
+      <AutoLine ctx={ctx.subCtx(s => s.title)} />
+      <AutoLine ctx={ctx.subCtx(s => s.description)} />
+      <AutoLine ctx={ctx.subCtx(s => s.owner)} />
+      <AutoLine ctx={ctx.subCtx(s => s.otherInformation)} />
+    </div>
+  );
+}

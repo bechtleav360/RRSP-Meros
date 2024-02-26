@@ -39,6 +39,7 @@ public static class PSCLogic
             AssumptionLogic.Start(sb);
             ConstrainLogic.Start(sb);
             ServiceLogic.Start(sb);
+            DeliverableLogic.Start(sb);
         }
     }
 

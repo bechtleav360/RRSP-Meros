@@ -2,7 +2,7 @@ import React from "react";
 import { TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { SearchControlLoaded, SearchValueController, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceTemplateEntity } from "../Meros.Planning.PSC";
+import { PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceTemplateEntity } from "../Meros.Planning.PSC";
 import ProjectGoals from "./ProjectGoals";
 import { toLite } from "@framework/Signum.Entities";
 import * as Finder from "@framework/Finder";
@@ -15,6 +15,7 @@ import { ProjectServices } from "./ProjectServices";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ServiceTemplates } from "./ServiceTemplates";
 import { API } from "../PSCClient";
+import ProjectDeliverables from "./ProjectDeliverables";
 
 export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
   return (
@@ -67,6 +68,14 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         isLink
         extraButtons={sc => [OpenModalButton(sc, ProjectServiceEntity.nicePluralName(), <ProjectServices project={toLite(p.ctx.value)} />)]}
         onExplore={svc => PSCModal.show(ProjectServiceEntity.nicePluralName(), <ProjectServices project={toLite(p.ctx.value)} />)
+          .then(() => Promise.resolve(true))}
+      />
+      <SearchValueLine ctx={p.ctx}
+        findOptions={{ queryName: ProjectDeliverableEntity, filterOptions: [{ token: ProjectDeliverableEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
+        findButton={false}
+        isLink
+        extraButtons={sc => [OpenModalButton(sc, ProjectDeliverableEntity.nicePluralName(), <ProjectDeliverables project={toLite(p.ctx.value)} />)]}
+        onExplore={svc => PSCModal.show(ProjectDeliverableEntity.nicePluralName(), <ProjectDeliverables project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
       />
     </fieldset>

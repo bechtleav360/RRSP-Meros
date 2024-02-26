@@ -264,7 +264,8 @@ function NodeWithChildren(p: {
   
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
- 
+  var isExpanded = expanded || p.expandedLevel > p.level;
+
   return (
     <>
       <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
@@ -290,7 +291,7 @@ function NodeWithChildren(p: {
           {!node.isNew && <a href="#" style={{ visibility: children.length == 0 ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
-          }}><FontAwesomeIcon icon={expanded ? "chevron-down" : "chevron-right"} /></a>}
+          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>}
           {node.isNew && <a href="#" onClick={e => {
             e.preventDefault();
             p.onSave(node);
@@ -333,7 +334,7 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.goal)} onChange={forceUpdate} /></td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.minimum)} onChange={forceUpdate} /></td>
       </tr>
-      {(expanded || p.expandedLevel > p.level) && children.map(n => <NodeWithChildren key={n.id}
+      {isExpanded && children.map(n => <NodeWithChildren key={n.id}
         node={n}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}
