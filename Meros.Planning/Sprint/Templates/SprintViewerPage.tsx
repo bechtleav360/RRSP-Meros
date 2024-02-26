@@ -164,7 +164,11 @@ export default function SprintViewerPage() {
     if (source.droppableId == destination.droppableId) {
       if (source.index == destination.index)
         return;
-
+      var ssd = getSprintDayFromDragId(source.droppableId)!;
+      var task = ssd.tasks[source.index];
+      ssd.tasks.remove(task);
+      ssd.tasks.insertAt(destination.index, newMListElement(task.element));
+      saveSprintDay(ssd);
     } else {
       var ssd = getSprintDayFromDragId(source.droppableId)!;
       var task = ssd.tasks[source.index];
@@ -174,7 +178,7 @@ export default function SprintViewerPage() {
       if (dsd == null) {
         dsd = SprintDayEntity.New({ sprint: toLite(sprint!), user: parseLite(destination.droppableId.before('#')) as Lite<UserEntity>, date: destination.droppableId.after('#') });
       }
-      dsd.tasks.push(newMListElement(task.element));
+      dsd.tasks.insertAt(destination.index, newMListElement(task.element));
       saveSprintDay(ssd);
       saveSprintDay(dsd);
     }
