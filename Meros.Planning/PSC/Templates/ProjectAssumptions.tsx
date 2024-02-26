@@ -124,7 +124,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
           <CollaboratedUsers connections={connections} />
         </div>
       </div>
-      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 350, overflow: 'auto', display: 'inline-block' }}>
+      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
         <thead className="table-light sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>

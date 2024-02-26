@@ -24,8 +24,10 @@ public interface IProjectScope : IEntity
 public enum PSCMessage
 {
     ProjectScopeCatalogue,
-    ExpandAll,
-    CollapseAll,
+    [Description("Expand level {0}")]
+    ExpandLevel0,
+    [Description("Collapse level {0}")]
+    CollapseLevel0,
     [Description("Please confirm you want to delete node {0} with all sub nodes.")]
     PleaseConfirmYouWantToDeleteNode0WithAllSubNodes,
     ImportFromExcel,

@@ -24,6 +24,7 @@ import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 
 export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 
+  const [expandedLevel, setExpandedLevel] = React.useState(1);
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectServiceEntity.typeName}${projectId}`;
@@ -138,16 +139,24 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
   return (
     <div>
       <div className="row mb-1">
-        <div className="col-sm-2 d-flex">
+        <div className="col-sm-4 d-flex">
+          <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => {
+            e.preventDefault();
+            setExpandedLevel(a => a + 1);
+          }}>{PSCMessage.ExpandLevel0.niceToString(expandedLevel)}</button>
+          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel == 1} onClick={e => {
+            e.preventDefault();
+            setExpandedLevel(a => a - 1);
+          }}>{PSCMessage.CollapseLevel0.niceToString(expandedLevel)}</button>
         </div>
-        <div className="col-sm-8">
+        <div className="col-sm-4 d-flex">
           <CollaboratedUsers connections={connections} />
         </div>
         <div className="col-sm-2 d-flex justify-content-end">
           <button className='btn btn-sm btn-outline-secondary ' onClick={handleImport}>{PSCMessage.ImportFromServiceTemplate.niceToString()}</button>
         </div>
       </div>
-      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 350, overflow: 'auto', display: 'inline-block' }}>
+      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
         <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
@@ -163,7 +172,8 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
         <tbody>
           {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"}
             node={g}
-            level={0}
+            level={1}
+            expandedLevel={expandedLevel}
             parentsRefreshCount={changedParents}
             onSave={e => handleSave(e)} onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
@@ -179,6 +189,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 function NodeWithChildren(p: {
   node: ProjectServiceEntity,
   level: number,
+  expandedLevel: number,
   parentsRefreshCount: { [parentId: string]: number }
   onRefresh: () => void,
   onSave: (n: ProjectServiceEntity) => void,
@@ -286,9 +297,10 @@ function NodeWithChildren(p: {
         /></td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} /></td>
       </tr>
-      {expanded && children.map(n => <NodeWithChildren key={n.id}
+      {(expanded || p.expandedLevel > p.level) && children.map(n => <NodeWithChildren key={n.id}
         node={n}
         level={p.level + 1}
+        expandedLevel={p.expandedLevel}
         parentsRefreshCount={p.parentsRefreshCount}
         onSave={p.onSave}
         onRefresh={p.onRefresh}

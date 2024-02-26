@@ -19,6 +19,7 @@ import { DateTime } from 'luxon'
 
 export function ServiceTemplates() {
 
+  const [expandedLevel, setExpandedLevel] = React.useState(1);
   const user = toLite(AppContext.currentUser! as UserEntity);
   const hubKey = `${ServiceTemplateEntity.typeName}`;
   const conn = useSignalRConnection("/api/pschub");
@@ -116,12 +117,20 @@ export function ServiceTemplates() {
     <div>
       <div className="row mb-1">
         <div className="col-sm-4 d-flex">
+          <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => {
+            e.preventDefault();
+            setExpandedLevel(a => a + 1);
+          }}>{PSCMessage.ExpandLevel0.niceToString(expandedLevel)}</button>
+          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel == 1} onClick={e => {
+            e.preventDefault();
+            setExpandedLevel(a => a - 1);
+          }}>{PSCMessage.CollapseLevel0.niceToString(expandedLevel)}</button>
         </div>
-        <div className="col-sm-8">
+        <div className="col-sm-4 d-flex">
           <CollaboratedUsers connections={connections} />
         </div>
       </div>
-      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 350, overflow: 'auto', display: 'inline-block' }}>
+      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
         <thead className="table-secondary sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
@@ -136,7 +145,8 @@ export function ServiceTemplates() {
         <tbody>
           {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"}
             node={g}
-            level={0}
+            level={1}
+            expandedLevel={expandedLevel}
             parentsRefreshCount={changedParents}
             onSave={e => handleSave(e)} onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
@@ -151,6 +161,7 @@ export function ServiceTemplates() {
 function NodeWithChildren(p: {
   node: ServiceTemplateEntity,
   level: number,
+  expandedLevel: number,
   parentsRefreshCount: { [parentId: string]: number }
   onRefresh: () => void,
   onSave: (n: ServiceTemplateEntity) => void,
@@ -255,9 +266,10 @@ function NodeWithChildren(p: {
         /></td>
         <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} /></td>
       </tr>
-      {expanded && children.map(n => <NodeWithChildren key={n.id}
+      {(expanded || p.expandedLevel > p.level) && children.map(n => <NodeWithChildren key={n.id}
         node={n}
         level={p.level + 1}
+        expandedLevel={p.expandedLevel}
         parentsRefreshCount={p.parentsRefreshCount}
         onSave={p.onSave}
         onRefresh={p.onRefresh}
