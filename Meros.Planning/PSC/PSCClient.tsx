@@ -4,12 +4,13 @@ import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/S
 import { Entity, Lite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { PSCImportModel, PSCImportResultModel, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceEstimationModel, ServiceTemplateEntity } from './Meros.Planning.PSC';
+import { PSCImportModel, PSCImportResultModel, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ProjectServiceOperation, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
 import * as Navigator from '@framework/Navigator'
+import * as Operations from '@framework/Operations'
 import { EntitySettings } from '@framework/Navigator';
 import { FindOptions } from '../../../Framework/Signum/React/Search';
 import { FindOptionsAutocompleteConfig } from '../../../Framework/Signum/React/Lines';
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { ProjectEntity, ProjectOperation } from '../../Meros.Project/Meros.Project';
 
 
 export function start(options: { routes: RouteObject[] }) {
@@ -22,6 +23,10 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(ServiceTemplateEntity, m => import('./Templates/ServiceTemplates')));
   Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ProjectServices'), { modalSize: 'sm' }));
   Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'md' }));
+
+  Operations.addSettings(new Operations.EntityOperationSettings(ProjectServiceOperation.ImportServiceTemplate, {
+    isVisible: e => false,
+  }));
 }
 
 export namespace API {
