@@ -145,7 +145,7 @@
     <Member Name="EventDate" Description="Ereignisdatum" />
     <Member Name="IsEvent" Description="Ist Ereignis" />
     <Member Name="Number" Description="Nummer" />
-    <Member Name="OtherInformaiton" Description="Andere Informationen" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Title" Description="Titel" />
@@ -250,6 +250,7 @@
   </Type>
   <Type Name="ProjectServiceOperation">
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="ImportServiceTemplate" Description="Service-Vorlage importieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectSprintMixin">
@@ -291,12 +292,13 @@
     <Member Name="_0RowsAreImported" Description="{0} Zeilen werden importiert." />
     <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
     <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
-    <Member Name="CollapseAll" Description="Alle einklappen" />
+    <Member Name="CollapseLevel0" Description="Ebene {0} ausblenden" />
     <Member Name="DownloadTemplate" Description="Vorlage herunterladen" />
     <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
-    <Member Name="ExpandAll" Description="Alle aufklappen" />
+    <Member Name="ExpandLevel0" Description="Ebene {0} erweitern " />
     <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
     <Member Name="ImportFromExcel" Description="Import aus Excel" />
+    <Member Name="ImportFromServiceTemplate" Description="Aus Servicevorlage importieren" />
     <Member Name="ParentOf0NotFound" Description="Elternteil von {0} nicht gefunden" />
     <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
@@ -355,11 +357,15 @@
     <Member Name="PleaseSelectRequiredRoles" Description="Bitte wählen Sie die gewünschten Rollen aus" />
     <Member Name="RASCITemplate" Description="RASCI-Vorlage" />
   </Type>
+  <Type Name="RequirementFilterModel" Description="Anforderungsfilter">
+    <Member Name="Scope" Description="Umfang" />
+  </Type>
   <Type Name="RequirementMessage">
     <Member Name="Maximum" Description="Maximum" />
     <Member Name="Minimum" Description="Minimum" />
     <Member Name="PlanValue" Description="Planwert" />
     <Member Name="RiskFactor" Description="Risikofaktor" />
+    <Member Name="Summary" Description="Zusammenfassung" />
   </Type>
   <Type Name="RequirementOrigin" Description="Herkunft des Bedarfs">
     <Member Name="Customer" Description="Kunde" />
@@ -367,8 +373,8 @@
     <Member Name="Quality" Description="Qualität" />
   </Type>
   <Type Name="RequirementScope" Description="Umfang der Anforderungen">
-    <Member Name="IN" Description="EIN" />
-    <Member Name="OUT" Description="AUS" />
+    <Member Name="IN" Description="IN" />
+    <Member Name="OUT" Description="OUT" />
   </Type>
   <Type Name="ResourcePlanMessage">
     <Member Name="AddProjects" Description="Projekte hinzufügen" />
@@ -438,6 +444,21 @@
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="TotalValue" Description="Gesamtwert" />
   </Type>
+  <Type Name="ServiceTemplateEntity" Description="Service-Vorlage">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ServiceTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="SizeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
@@ -506,10 +527,12 @@
   </Type>
   <Type Name="SprintMessage">
     <Member Name="ActionTracker" Description="Action Tracker" />
+    <Member Name="CreateNewTask" Description="Neue Aufgabe erstellen" />
     <Member Name="HowIsYourMotivationToday" Description="Wie ist deine Motivation am heutigen Tag?" />
     <Member Name="OnlyFirstDayOfTheWeekCouldBeSelected" Description="Nur der erste Tag der Woche konnte ausgewählt werden" />
     <Member Name="Person" Description="Person" />
     <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
+    <Member Name="SelectParentTask" Description="Übergeordnete Aufgabe auswählen" />
     <Member Name="SelectTask" Description="Aufgabe auswählen ..." />
     <Member Name="SprintHUB" Description="Sprint HUB" />
     <Member Name="Week0" Description="Woche {0}" />
