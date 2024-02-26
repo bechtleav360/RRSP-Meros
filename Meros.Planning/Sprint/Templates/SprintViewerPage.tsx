@@ -102,7 +102,7 @@ export default function SprintViewerPage() {
   }, {
     team: ProjectTeamEntity.token(t => t.entity),
     user: ProjectTeamEntity.token(t => t.entity.members).element().append(m => m.entity?.user)
-  }).then(list => list.toObject(t => liteKey(t.user!))), [projectId]);
+  }).then(list => list.groupToObject(t => liteKey(t.user!), t => t.team)), [projectId]);
 
   var roles = useAPI(signal => Finder.getResultTableTyped({
     queryName: ProjectRoleEntity,
@@ -110,7 +110,7 @@ export default function SprintViewerPage() {
   }, {
     role: ProjectRoleEntity.token(t => t.entity),
     assignedTo: ProjectRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
-  }).then(list => list.filter(r => r.assignedTo != null).toObject(t => liteKey(t.assignedTo!))), [projectId]);
+  }).then(list => list.filter(r => r.assignedTo != null).groupToObject(t => liteKey(t.assignedTo!), t => t.role)), [projectId]);
 
   var sprintDays = useAPI(signal => model.sprint && fetchEntities({
     queryName: SprintDayEntity,
@@ -287,8 +287,8 @@ export default function SprintViewerPage() {
                 <td className="ps-2" >
                   <div className="d-flex flex-column justify-content-center" style={{ minHeight: 100 }}>
                     <div className="d-flex align-items-center"><SmallProfilePhoto user={userLite} className="me-2" /> {getToString(userLite)}</div>
-                    {teams?.[liteKey(userLite)] && <small className="ms-5">{getToString(teams?.[liteKey(userLite)].team)}</small>}
-                    {roles?.[liteKey(userLite)] && <small className="ms-5">{getToString(roles?.[liteKey(userLite)].role)}</small>}
+                    {teams?.[liteKey(userLite)] && <small className="ms-5">{getToString(teams?.[liteKey(userLite)].first())}</small>}
+                    {roles?.[liteKey(userLite)] && <small className="ms-5">{getToString(roles?.[liteKey(userLite)].first())}</small>}
                   </div>
                 </td>
                 {days.map(wd => {
@@ -328,8 +328,8 @@ export default function SprintViewerPage() {
               {curentUserIsMember && <tr><td style={{ background: 0, border: 0, padding: 2 }}></td></tr>}
               {members?.orderBy(m => getToString(m.user)).filter(m => !is(m.user, userLite))
                 .filter(m => !model?.member ? true : is(m, model.member))
-                .filter(m => !model?.team ? true : teams?.[liteKey(m.user)]?.team && is(teams?.[liteKey(m.user)].team, model.team))
-                .filter(m => !model?.role ? true : roles?.[liteKey(m.user)]?.role && is(roles?.[liteKey(m.user)].role, model.role))
+                .filter(m => !model?.team ? true : teams?.[liteKey(m.user)] && is(teams?.[liteKey(m.user)].first(), model.team))
+                .filter(m => !model?.role ? true : roles?.[liteKey(m.user)] && is(roles?.[liteKey(m.user)].first(), model.role))
                 .filter(m => !model?.task ? true :
                   sprintDays?.some(sd => is(sd.user, m.user) && days.some(d => d.toISODate() == sd.date) &&
                     sd.tasks.some(t => getToString(t.element).toUpperCase().contains(model.task!.toUpperCase()))))
@@ -338,8 +338,8 @@ export default function SprintViewerPage() {
                     <td className="ps-2" >
                       <div className="d-flex flex-column justify-content-center" style={{ minHeight: 100 }}>
                         <div className="d-flex align-items-center"><SmallProfilePhoto user={m.user} className="me-2" /> {getToString(m.user)}</div>
-                        {teams?.[liteKey(m.user)] && <small className="ms-5">{getToString(teams?.[liteKey(m.user)].team)}</small>}
-                        {roles?.[liteKey(m.user)] && <small className="ms-5">{getToString(roles?.[liteKey(m.user)].role)}</small>}
+                        {teams?.[liteKey(m.user)] && <small className="ms-5">{getToString(teams?.[liteKey(m.user)].first())}</small>}
+                        {roles?.[liteKey(m.user)] && <small className="ms-5">{getToString(roles?.[liteKey(m.user)].first())}</small>}
                       </div>
                     </td>
                     {days.map(wd => {
