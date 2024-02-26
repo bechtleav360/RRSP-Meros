@@ -155,6 +155,21 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="ProjectDeliverableEntity" Description="Liefergegenstand" PluralDescription="Liefergegenstände" Gender="m">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ProjectDeliverableOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProjectGoalEntity" Description="Projektziel" Gender="n">
     <Member Name="AcceptedBy" Description="Abnahme durch" />
     <Member Name="Deadline" Description="Deadline" />
