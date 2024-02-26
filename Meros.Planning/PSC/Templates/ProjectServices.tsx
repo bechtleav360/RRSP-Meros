@@ -152,7 +152,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
         <div className="col-sm-4 d-flex">
           <CollaboratedUsers connections={connections} />
         </div>
-        <div className="col-sm-2 d-flex justify-content-end">
+        <div className="col-sm-4 d-flex justify-content-end">
           <button className='btn btn-sm btn-outline-secondary ' onClick={handleImport}>{PSCMessage.ImportFromServiceTemplate.niceToString()}</button>
         </div>
       </div>
