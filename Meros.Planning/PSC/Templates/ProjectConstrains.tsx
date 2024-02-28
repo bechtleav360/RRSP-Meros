@@ -125,7 +125,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
         </div>
       </div>
       <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
-        <thead className="table-secondary sticky-top">
+        <thead className="table-light sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectConstrainEntity.nicePropertyName(g => g.number)} </th>

@@ -18,6 +18,8 @@ import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Autho
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 
 export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> }) {
 
@@ -30,7 +32,6 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
   const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<ProjectDeliverableEntity | null>(null);
   const [newDeliverableSaved, setNewDeliverableSaved] = React.useState(false);
-  const [changedParents, setChangedParents] = React.useState<{ [parentId: string]: number }>({ 'Null': 0 });
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -38,7 +39,6 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
     queryName: ProjectDeliverableEntity,
     filterOptions: [
       { token: ProjectDeliverableEntity.token(p => p.entity.project), value: p.project },
-      { token: ProjectDeliverableEntity.token(p => p.entity.parent), value: null}
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -56,7 +56,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
     setNewDeliverableSaved(false);
     list.push(newDeliverable);
     return list;
-  }), [p.project, changedParents['Null']], { avoidReset: true });
+  }), [p.project], { avoidReset: true });
 
   
   useSignalRGroup(conn, {
@@ -65,15 +65,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
     deps: []
   });
 
-  useSignalRCallback(conn, "ReloadParents", (parents: string[]) => {
-    setChangedParents(oldDic => {
-      var newDic = { ...oldDic };
-      parents.forEach(pn => {
-        newDic[pn] = (newDic[pn] ?? 0) + 1;
-      });
-      return { ...newDic };
-    });
-  }, []);
+  useSignalRCallback(conn, "ReloadParents", (parents: string[]) => reloadNodes(), []);
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
@@ -96,13 +88,8 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
 
     if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
       Operations.API.executeEntity(focused, ProjectDeliverableOperation.Save).then(g => {
-        setChangedParents(oldDic => {
-          var newDic = { ...oldDic };
-          var parentId = g.entity.parent?.id?.toString() ?? 'Null';
-          newDic[parentId] = (newDic[parentId] ?? 0) + 1;
-          return { ...newDic };
-        });
         setFocused(node);
+        reloadNodes();
         conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
         return;
       });
@@ -138,7 +125,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
         </div>
       </div>
       <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
-        <thead className="table-secondary sticky-top">
+        <thead className="table-light sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.routeId)}</th>
@@ -150,14 +137,16 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
           </tr>
         </thead>
         <tbody>
-          {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"}
+          {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? "new"}
             node={g}
             level={1}
             expandedLevel={expandedLevel}
-            parentsRefreshCount={changedParents}
             onSave={e => handleSave(e)} onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
             connections={connections ?? []}
+            nodes={nodes}
+            focusedNode={focused}
+            typeHelp={typeHelp}
           />)}
         </tbody>
       </table>
@@ -169,38 +158,37 @@ function NodeWithChildren(p: {
   node: ProjectDeliverableEntity,
   level: number,
   expandedLevel: number,
-  parentsRefreshCount: { [parentId: string]: number}
   onRefresh: () => void,
   onSave: (n: ProjectDeliverableEntity) => void,
   onFocuse: (n: ProjectDeliverableEntity) => void,
   connections: PSCConnection[],
+  nodes: ProjectDeliverableEntity[],
+  focusedNode: ProjectDeliverableEntity | null,
+  typeHelp?: TypeHelpEntity
 }) {
   var node = p.node;
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
-  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const children = useAPI((signal, oldData?: ProjectDeliverableEntity[]) => node.isNew ? Promise.resolve([]) : Finder.fetchEntities({
-    queryName: ProjectDeliverableEntity,
-    filterOptions: [
-      { token: ProjectDeliverableEntity.token(p => p.entity.project), value: node.project },
-      { token: ProjectDeliverableEntity.token(p => p.entity.parent), value: node},
-    ],
-  }).then(list => {
-    list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var oldItem = oldData?.singleOrNull(c => !c.isNew && GraphExplorer.hasChanges(c));
-    var newItem = list.singleOrNull(d => d.id == oldItem?.id);
-    if (oldItem && newItem) {
-      newItem.title = oldItem.title;
-      newItem.parent = oldItem.parent;
-      newItem.description = oldItem.description;
-      newItem.owner = oldItem.owner;
-      newItem.otherInformation = oldItem.otherInformation;
-    }
-    return list;
-  }), [node.project, p.parentsRefreshCount[node.id?.toString()!]], { avoidReset: true });
 
-  if (children === undefined)
-    return null;
+  const [clickedColumn, setClickedColumn] = React.useState(0);
+  const children = p.nodes.filter(n => is(n.parent, node));
+  const hasChild = children.length > 0;
+  var editMode = is(p.focusedNode, node) || node.isNew;
+
+  function RetrunFocusable(child: React.ReactElement, index: number) {
+    if (index == clickedColumn)
+      return <AutoFocus >{child}</AutoFocus>
+    return child;
+  }
+
+  function BorderedText(ctx: TypeContext<string | null>) {
+
+    return <div className=''>
+      <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap' }}>
+        {ctx.value}
+      </div>
+    </div>
+  }
 
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
 
@@ -208,7 +196,7 @@ function NodeWithChildren(p: {
   var isExpanded = expanded || p.expandedLevel > p.level;
   return (
     <>
-      <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
+      <tr key={node.id} className='form-control-sm' onClick={e => { if (!ctx.readOnly) p.onFocuse(node); }} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
         <td>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
@@ -228,7 +216,7 @@ function NodeWithChildren(p: {
               }
             });            
           }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
-          {!node.isNew && <a href="#" style={{ visibility: children.length == 0 ? 'hidden' : undefined }} onClick={e => {
+          {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>}
@@ -237,14 +225,11 @@ function NodeWithChildren(p: {
             p.onSave(node);
           }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
         </td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.routeId)} readOnly />
-          {focusedUsers.length > 0 && <div className='d-flex' style={{ backgroundColor: focusedUsers.length > 1 && !node.isNew ? 'red' : undefined }}>
-            {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
-          </div>}
-
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
+          {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} /></td>
-        <td style={{ padding: '2px' }}><EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={forceUpdate}
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(1)}>{editMode ? RetrunFocusable(<AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, 1) : BorderedText(ctx.subCtx(g => g.title))}</td>
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(2)}><EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={forceUpdate}
           itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }} 
           findOptions={{
             queryName: ProjectDeliverableEntity,
@@ -255,19 +240,21 @@ function NodeWithChildren(p: {
               { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
             ]
           }} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} /></td>
-        <td style={{ padding: '2px' }}><ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)}>{editMode ? RetrunFocusable(<AutoLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />, 3) : BorderedText(ctx.subCtx(g => g.description))}</td>
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(4)}><ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(5)}>{editMode ? RetrunFocusable(<AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />, 5) : BorderedText(ctx.subCtx(g => g.otherInformation))}</td>
       </tr>
-      {isExpanded && children.map(n => <NodeWithChildren key={n.id}
+      {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
         node={n}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}
-        parentsRefreshCount={p.parentsRefreshCount}
         onSave={p.onSave}
         onRefresh={p.onRefresh}
         onFocuse={e => p.onFocuse(e)}
         connections={p.connections}
+        nodes={p.nodes}
+        focusedNode={p.focusedNode}
+        typeHelp={p.typeHelp}
       />)}
     </>
   );

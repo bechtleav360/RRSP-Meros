@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import * as Finder from '@framework/Finder'
@@ -16,6 +16,7 @@ import * as AppContext from '@framework/AppContext'
 import { CollaboratedUsers, PSCConnection } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { DateTime } from 'luxon'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 
 export function ServiceTemplates() {
 
@@ -24,7 +25,6 @@ export function ServiceTemplates() {
   const hubKey = `${ServiceTemplateEntity.typeName}`;
   const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<ServiceTemplateEntity | null>(null);
-  const [changedParents, setChangedParents] = React.useState<{ [parentId: string]: number }>({ 'Null': 0 });
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
@@ -35,7 +35,6 @@ export function ServiceTemplates() {
     queryName: ServiceTemplateEntity,
     filterOptions: [
       { token: ServiceTemplateEntity.token(p => p.entity.project), value: null},
-      { token: ServiceTemplateEntity.token(p => p.entity.parent), value: null }
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -53,7 +52,7 @@ export function ServiceTemplates() {
     setNewNodeSaved(false);
     list.push(newNode);
     return list;
-  }), [changedParents['Null']], { avoidReset: true });
+  }), [], { avoidReset: true });
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -61,15 +60,7 @@ export function ServiceTemplates() {
     deps: []
   });
 
-  useSignalRCallback(conn, "ReloadParents", (parents: string[]) => {
-    setChangedParents(oldDic => {
-      var newDic = { ...oldDic };
-      parents.forEach(pn => {
-        newDic[pn] = (newDic[pn] ?? 0) + 1;
-      });
-      return { ...newDic };
-    });
-  }, []);
+  useSignalRCallback(conn, "ReloadParents", (parents: string[]) => reloadNodes(), []);
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
@@ -87,14 +78,9 @@ export function ServiceTemplates() {
       return;
 
     if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
-      Operations.API.executeEntity(focused, ServiceTemplateOperation.Save).then(g => {
-        setChangedParents(oldDic => {
-          var newDic = { ...oldDic };
-          var parentId = g.entity.parent?.id?.toString() ?? 'Null';
-          newDic[parentId] = (newDic[parentId] ?? 0) + 1;          
-          return { ...newDic };
-        });
+      Operations.API.executeEntity(focused, ServiceTemplateOperation.Save).then(g => {        
         setFocused(node);
+        reloadNodes();
         conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
         return;
       });
@@ -131,7 +117,7 @@ export function ServiceTemplates() {
         </div>
       </div>
       <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
-        <thead className="table-secondary sticky-top">
+        <thead className="table-light sticky-top">
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.routeId)}</th>
@@ -143,14 +129,15 @@ export function ServiceTemplates() {
           </tr>
         </thead>
         <tbody>
-          {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"}
+          {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? "new"}
             node={g}
             level={1}
             expandedLevel={expandedLevel}
-            parentsRefreshCount={changedParents}
             onSave={e => handleSave(e)} onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
             connections={connections ?? []}
+            nodes={nodes}
+            focusedNode={focused}
           />)}
         </tbody>
       </table>
@@ -162,38 +149,35 @@ function NodeWithChildren(p: {
   node: ServiceTemplateEntity,
   level: number,
   expandedLevel: number,
-  parentsRefreshCount: { [parentId: string]: number }
   onRefresh: () => void,
   onSave: (n: ServiceTemplateEntity) => void,
   onFocuse: (n: ServiceTemplateEntity) => void,
   connections: PSCConnection[],
+  nodes: ServiceTemplateEntity[],
+  focusedNode: ServiceTemplateEntity | null,
 }) {
   var node = p.node;
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
-  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const children = useAPI((signal, oldData?: ServiceTemplateEntity[]) => node.isNew ? Promise.resolve([]) : Finder.fetchEntities({
-    queryName: ServiceTemplateEntity,
-    filterOptions: [
-      { token: ServiceTemplateEntity.token(p => p.entity.project), value: null },
-      { token: ServiceTemplateEntity.token(p => p.entity.parent), value: node },
-    ],
-  }).then(list => {
-    list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var oldItem = oldData?.singleOrNull(c => !c.isNew && GraphExplorer.hasChanges(c));
-    var newItem = list.singleOrNull(d => d.id == oldItem?.id);
-    if (oldItem && newItem) {
-      newItem.title = oldItem.title;
-      newItem.parent = oldItem.parent;
-      newItem.description = oldItem.description;
-      newItem.estimation = oldItem.estimation;
-      newItem.otherInformation = oldItem.otherInformation;
-    }
-    return list;
-  }), [p.parentsRefreshCount[node.id?.toString()!]], { avoidReset: true });
+  const [clickedColumn, setClickedColumn] = React.useState(0);
+  const children = p.nodes.filter(n => is(n.parent, node));
+  const hasChild = children.length > 0;
+  var editMode = is(p.focusedNode, node) || node.isNew;
 
-  if (children === undefined)
-    return null;
+  function FocusableItem(child: React.ReactElement, index: number) {
+    if (index == clickedColumn)
+      return <AutoFocus >{child}</AutoFocus>
+    return child;
+  }
+
+  function BorderedText(ctx: TypeContext<string | null>) {
+
+    return <div className=''>
+      <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap' }}>
+        {ctx.value}
+      </div>
+    </div>
+  }
 
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
@@ -201,7 +185,7 @@ function NodeWithChildren(p: {
 
   return (
     <>
-      <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
+      <tr key={node.id} className='form-control-sm' onClick={e => { if (!ctx.readOnly) p.onFocuse(node); }} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
         <td>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
@@ -221,7 +205,7 @@ function NodeWithChildren(p: {
               }
             });            
           }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
-          {!node.isNew && <a href="#" style={{ visibility: children.length == 0 ? 'hidden' : undefined }} onClick={e => {
+          {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>}
@@ -230,14 +214,12 @@ function NodeWithChildren(p: {
             p.onSave(node);
           }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
         </td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.routeId)} readOnly />
-          {focusedUsers.length > 0 && <div className='d-flex' style={{ backgroundColor: focusedUsers.length > 1 && !node.isNew ? 'red' : undefined }}>
-            {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
-          </div>}
-
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
+          {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} /></td>
-        <td style={{ padding: '2px' }}><EntityLine ctx={ctx.subCtx(g => g.parent)}
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(1)} >
+          {editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, 1) : BorderedText(ctx.subCtx(g => g.title))}</td>
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(2)} ><EntityLine ctx={ctx.subCtx(g => g.parent)}
           itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }} 
           findOptions={{
             queryName: ServiceTemplateEntity,
@@ -248,8 +230,9 @@ function NodeWithChildren(p: {
               { token: ServiceTemplateEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
             ]
           }} onChange={forceUpdate}/></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.estimation)} onChange={forceUpdate}
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)} >
+          {editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />, 3) : BorderedText(ctx.subCtx(g => g.description))}</td>
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(4)} ><AutoLine ctx={ctx.subCtx(g => g.estimation)} onChange={forceUpdate}
           extraButtons={() => <button onClick={async e => {
             e.preventDefault();
             var model = ServiceEstimationModel.New();
@@ -265,17 +248,19 @@ function NodeWithChildren(p: {
             </button>}
 
         /></td>
-        <td style={{ padding: '2px' }}><AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} /></td>
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(5)} >
+          {editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />, 5) : BorderedText(ctx.subCtx(g => g.otherInformation))}</td>
       </tr>
-      {isExpanded && children.map(n => <NodeWithChildren key={n.id}
+      {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
         node={n}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}
-        parentsRefreshCount={p.parentsRefreshCount}
         onSave={p.onSave}
         onRefresh={p.onRefresh}
         onFocuse={e => p.onFocuse(e)}
         connections={p.connections}
+        nodes={p.nodes}
+        focusedNode={p.focusedNode}
       />)}
     </>
   );
