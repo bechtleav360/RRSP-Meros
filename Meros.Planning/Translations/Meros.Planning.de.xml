@@ -124,7 +124,7 @@
   <Type Name="ProjectAssumptionEntity" Description="Projektannahme" PluralDescription="Annahmen zum Projekt">
     <Member Name="Deadline" Description="Deadline" />
     <Member Name="Description" Description="Beschreibung" />
-    <Member Name="IsRisk" Description="Ist das Risiko" />
+    <Member Name="IsRisk" Description="Ist ein Risiko" />
     <Member Name="Number" Description="Nummer" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Project" Description="Projekt" />
@@ -143,7 +143,7 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Event" Description="Ereignis" />
     <Member Name="EventDate" Description="Ereignisdatum" />
-    <Member Name="IsEvent" Description="Ist Ereignis" />
+    <Member Name="IsEvent" Description="Ist ein Ereignis" />
     <Member Name="Number" Description="Nummer" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />

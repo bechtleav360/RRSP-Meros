@@ -304,11 +304,11 @@ export function renderLabelGroupTitle(a: string): React.ReactElement<any, string
   return <div style={{ height: 20 }}>{a.startsWith(LabelWithNullType) ? "" : a}</div>;
 }
 
-export function groupLabelsByType(e: any): string {
-  var model = e.value.model as LabelLiteModel;
+export function groupLabelsByType(e: Lite<LabelEntity>): string {
+  var model = e.model as LabelLiteModel;
   if (model?.type)
     return getToString(model.type);
-  return LabelWithNullType + e.value.id.toString();
+  return LabelWithNullType + e.id!.toString();
 }
 
 function BillingRuleScript(p: {
