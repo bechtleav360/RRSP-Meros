@@ -295,6 +295,7 @@ public class TaskMoveOptionsModel : ModelEntity
     public Lite<ColumnEntity> Column { get; set; }
     public Lite<TaskEntity>? Next { get; set; }
     public Lite<TaskEntity>? Previous { get; set; }
+    public bool SetAsLastTask { get; set; }
 }
 
 public class TaskMoveProjectOptionsModel : ModelEntity
@@ -400,6 +401,8 @@ public enum TaskMessage
     AssignedWorkLogsDuraitonIsMoreThanBudget,
     [Description("Consumed {0} hours of {1} hours task budget ({2} hours remaining)")]    
     Consumed0Of1TaskBudget2Rmaining,        
+
+    MoveTo
 }
 
 public enum NotificationType

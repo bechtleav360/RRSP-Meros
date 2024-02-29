@@ -2,7 +2,8 @@ import * as React from 'react'
 import {
   TaskEntity, ColumnEntity, TaskMessage, TaskOperation, CommentEntity, CommentOperation, AttachmentEntity,
   AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
-  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectTaskMixin, TaskBudgetEmbedded
+  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectTaskMixin, TaskBudgetEmbedded,
+  TaskMoveOptionsModel
 } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine } from '@framework/Lines'
 import { SearchValue, SearchValueLine, EntityLink, FindOptions, SearchValueController, FilterOption, FilterOperation } from '@framework/Search'
@@ -46,6 +47,8 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
   const hidePriority = Finder.useInDB(p.ctx.value.project, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.hidePriority), [], { avoidReset: true });
 
   const dueDateState = Finder.useInDB(p.ctx.value.dueDate == null ? null : p.ctx.value, TaskEntity.token(a => a.entity).expression<DueDateState>("DueDateState"), [p.ctx.value.ticks], { avoidReset: true });
+
+  const columns = Finder.useFetchLites({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: p.ctx.value.project }] }, []);
 
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Active" ? undefined : true });
 
@@ -103,7 +106,21 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
           <Tabs id="appTabs">
             <Tab eventKey="basic" title="Basic" >
               <EntityLine ctx={ctx4.subCtx(t => t.project)} readOnly={true} onChange={forceUpdate} />
-              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: ctx.value.project }] }} />
+              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: ctx.value.project }] }}
+                extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && < a href="#" className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
+                  e.preventDefault();
+                  var newColumn = await SelectorModal.chooseLite(ColumnEntity, columns);
+                  if (newColumn) {
+                    var model = TaskMoveOptionsModel.New({
+                      column: newColumn,
+                      setAsLastTask: true,
+                    });
+
+                    Operations.API.executeLite(toLite(ctx.value), TaskOperation.Move, model)
+                      .then(pack => pack && ctx.frame?.onReload(pack));
+                  }
+                }}><FontAwesomeIcon icon='arrows-left-right' /></a>]}
+              />
               <AutoLine ctx={ctx4.subCtx(t => t.state)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }] }} />
               {!hidePriority && <EnumLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}

@@ -471,6 +471,7 @@ export module TaskMessage {
   export const InheritedLabelsWithoutType = new MessageKey("TaskMessage", "InheritedLabelsWithoutType");
   export const AssignedWorkLogsDuraitonIsMoreThanBudget = new MessageKey("TaskMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
   export const Consumed0Of1TaskBudget2Rmaining = new MessageKey("TaskMessage", "Consumed0Of1TaskBudget2Rmaining");
+  export const MoveTo = new MessageKey("TaskMessage", "MoveTo");
 }
 
 export const TaskMoveOptionsModel = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");
@@ -479,6 +480,7 @@ export interface TaskMoveOptionsModel extends Entities.ModelEntity {
   column: Entities.Lite<ColumnEntity>;
   next: Entities.Lite<TaskEntity> | null;
   previous: Entities.Lite<TaskEntity> | null;
+  setAsLastTask: boolean;
 }
 
 export const TaskMoveProjectOptionsModel = new Type<TaskMoveProjectOptionsModel>("TaskMoveProjectOptionsModel");

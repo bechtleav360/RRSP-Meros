@@ -875,7 +875,10 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     ChangeAssignedToAlerts(t, oldAssigned);
                 }
 
-                SetOrder(t, ops);
+                if(ops.SetAsLastTask)
+                    t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
+                else
+                    SetOrder(t, ops);
 
                 var trans = new TaskTransitionEntity
                 {
