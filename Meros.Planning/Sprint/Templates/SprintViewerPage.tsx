@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, SearchMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
-import { classes } from '@framework/Globals'
+import { classes, softCast } from '@framework/Globals'
 import * as Operations from '@framework/Operations'
 import * as Finder from '@framework/Finder'
 import * as Navigator from '@framework/Navigator'
@@ -14,7 +14,7 @@ import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMes
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
+import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { currentUser } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
 import { ProjectRoleEntity } from '../../Meros.Planning'
@@ -35,6 +35,13 @@ import { stripHtml } from '../../../Meros.Project/ProjectClient'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import SelectorModal from '../../../../Framework/Signum/React/SelectorModal'
 import { DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
+
+interface TaskInfo {
+  column?: string;
+  labels?: Lite<LabelEntity>[];
+  subTasks: number;
+  activeSubTasks: number;
+}
 
 export default function SprintViewerPage() {
   const params = useParams();
@@ -123,8 +130,16 @@ export default function SprintViewerPage() {
 
   }, {
     task: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t),
-    column: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t.entity?.column?.name)
-  }).then(list => list.filter(t => t.task != null).toObjectDistinct(t => t.task.id?.toString()!, t => t.column)), [model.sprint], { avoidReset: true });
+    column: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t.entity?.column?.name),
+    labels: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t.entity!.labels).separatedByComma(),
+    subTasks: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t.entity).expression("ChildTasks").count(),
+    activeSubTasks: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t.entity).expression("ActiveChildTasks").count(),
+  }).then(list => list.filter(t => t.task != null).toObjectDistinct(t => t.task.id?.toString()!, t => softCast<TaskInfo>({
+    column: t.column,
+    labels: (t.labels as Lite<LabelEntity>[]),
+    subTasks: t.subTasks,
+    activeSubTasks: t.activeSubTasks,
+  }))), [model.sprint], { avoidReset: true });
 
   if (sprint === undefined || members === undefined || sprintDays === undefined ||
     teams === undefined || roles === undefined || notes === undefined || taskDic === undefined)
@@ -322,6 +337,7 @@ export default function SprintViewerPage() {
                       sd.mood = mood;
                       saveSprintDay(sd);
                     }}
+                    onReload={() => reloadTaskDic()}
                   /></td>
                 })}
               </tr>}
@@ -358,17 +374,9 @@ export default function SprintViewerPage() {
                           if (sd == null) {
                             sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
                           }
-                          else {
-                            sprintDays?.remove(sd);
-                          }
                           tasks.forEach(t => sd!.tasks.push(newMListElement(t)));
-                          sd.modified = true;
-                          Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
-                            sprintDays?.push(pack.entity);
-                            reloadTaskDic();
-                            forceUpdate();
-                          });
-
+                          saveSprintDay(sd);
+                          reloadTaskDic();
                         }}
 
                         onMoodSelected={wd.weekday == 6 ? undefined : mood => {
@@ -378,16 +386,10 @@ export default function SprintViewerPage() {
                           if (sd == null) {
                             sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
                           }
-                          else {
-                            sprintDays?.remove(sd);
-                          }
                           sd.mood = mood;
-                          sd.modified = true;
-                          Operations.API.executeEntity(sd, SprintDayOperation.Save).then(pack => {
-                            sprintDays?.push(pack.entity);
-                            forceUpdate();
-                          });
+                          saveSprintDay(sd);
                         }}
+                        onReload={() => reloadTaskDic()}
                       /></td>
                     })}
                   </tr>
@@ -405,12 +407,13 @@ function SprintDay(p: {
   goalsDay: SprintDayEntity | null | undefined,
   project: Lite<ProjectEntity>,
   locked: boolean,
-  taskDic: { [key: string]: string | undefined } | null,
+  taskDic: { [key: string]: TaskInfo } | null,
   user: Lite<UserEntity>,
   date: DateTime,
   onSaveSprintDay: (sd: SprintDayEntity) => void,
   onTaskSelected: (task: Lite<TaskEntity>[]) => void,
-  onMoodSelected?: (mood: MoodLevel) => void
+  onMoodSelected?: (mood: MoodLevel) => void,
+  onReload: () => void
 }) {
   var sd = p.sprintDay;
   var id = `${liteKey(p.user)}#${p.date.toISODate()}`;
@@ -419,7 +422,15 @@ function SprintDay(p: {
       {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (
         <div ref={provided.innerRef} {...provided.droppableProps} >
           {p.onMoodSelected && <MoodScale sprintDay={sd} onMoodSelected={p.onMoodSelected} locked={p.locked} />}
-          {sd?.tasks.map((t, index) => <Task key={t.element.id} index={index} parentKey={id} task={t.element} column={p.taskDic?.[t.element.id?.toString()!]} sprintDay={sd!} onSave={p.onSaveSprintDay} />)}
+          {sd?.tasks.map((t, index) => <Task key={t.element.id}
+            index={index}
+            parentKey={id}
+            task={t.element}
+            taskInfo={p.taskDic?.[t.element.id?.toString()!]}
+            sprintDay={sd!}
+            onSave={p.onSaveSprintDay}
+            onReload={p.onReload}
+          />)}
           {provided.placeholder}
           {!p.locked && <div className='d-flex align-items-center'>
 
@@ -471,7 +482,8 @@ function SprintDay(p: {
 
   );
 }
-function Task(p: { task: Lite<TaskEntity>, index: number, parentKey: string, column: string | undefined, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void }) {
+function Task(p: { task: Lite<TaskEntity>, index: number, parentKey: string, taskInfo: TaskInfo | undefined, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void, onReload: () => void }) {
+  var isWeekly = DateTime.fromISO(p.sprintDay.date).weekday == 6;
   return (
     <Draggable draggableId={p.parentKey + p.task.id!.toString()} index={p.index}>
       {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) => (
@@ -488,9 +500,18 @@ function Task(p: { task: Lite<TaskEntity>, index: number, parentKey: string, col
               p.sprintDay.tasks.remove(task);
               p.onSave(p.sprintDay);
             }}><FontAwesomeIcon icon='xmark' color='red' /></a>
-            <small><EntityLink lite={p.task} /></small>
+            <small><EntityLink lite={p.task} onNavigated={() => p.onReload()} /></small>
           </div>
-          <small><span className='badge bg-secondary'>{p.column}</span></small>
+          <div className='d-flex justify-content-between'>
+            <small><span className='badge bg-secondary' title={p.taskInfo?.column}>{p.taskInfo?.column?.slice(0, 10)}</span></small>
+            {isWeekly && p.taskInfo && p.taskInfo.subTasks > 0 && <small><span className='badge bg-info'>{`${p.taskInfo.subTasks - p.taskInfo.activeSubTasks} / ${p.taskInfo.subTasks}`}</span></small>}
+            <div className='d-flex flex-column align-items-end' style={{ minWidth:50 }}>
+            {p.taskInfo?.labels?.map(l => {
+              var lm = l.model as LabelLiteModel;
+              return <small key={l.id}> <span className='badge' style={{ backgroundColor: lm.color ?? 'gray', color: Color.parse(lm.color || 'gray').opositePole().toString() }} title={lm.name} >{lm.name.slice(0, 10)}</span></small>;
+            })}
+            </div>
+          </div>
         </div>
       )}
     </Draggable>

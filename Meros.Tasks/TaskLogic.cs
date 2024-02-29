@@ -145,6 +145,9 @@ public static class TaskLogic
     public static IQueryable<TaskEntity> ChildTasks(this TaskEntity e) =>
     As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity));
 
+    [AutoExpressionField]
+    public static IQueryable<TaskEntity> ActiveChildTasks(this TaskEntity e) =>
+    As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity).Where(t => t.State == TaskState.Active));
 
     [AutoExpressionField]
     public static TaskEntity? ParentTask(this TaskEntity e) =>
@@ -292,6 +295,7 @@ public static class TaskLogic
 
             QueryLogic.Expressions.Register((SqlHierarchyId t) => t.ToString(), TaskMessage.ToStr.NiceToString, "ToString");
             QueryLogic.Expressions.Register((TaskEntity t) => t.ChildTasks(), TaskMessage.ChildTasks);
+            QueryLogic.Expressions.Register((TaskEntity t) => t.ActiveChildTasks());
             QueryLogic.Expressions.Register((TaskEntity t) => t.ParentTask(), TaskMessage.ParentTask);
             QueryLogic.Expressions.Register((TaskEntity t) => t.AncestorTasks(), TaskMessage.AncestorTasks);
             QueryLogic.Expressions.Register((TaskEntity t) => t.DescendantTasks(), TaskMessage.DescendantTasks);
