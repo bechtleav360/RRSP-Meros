@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, EntityStrip, EntityCombo, FindOptionsAutocompleteConfig, AutocompleteConfig, TextAreaLine, TextBoxLine, EnumLine, CheckboxLine, NumberLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, OperationMessage, getToString, is, newMListElement, toLite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, OperationMessage, getToString, is, newMListElement, toLite, toLiteFat } from '@framework/Signum.Entities'
 import * as Finder from '@framework/Finder'
 import * as Navigator from '@framework/Navigator'
 import * as Operations from '@framework/Operations'
@@ -33,7 +33,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
   const estimationSizes = Finder.useFetchAllLite(EstimationSizeEntity, []);
 
   const conn = useSignalRConnection("/api/pschub");
-  const [focused, setFocused] = React.useState<ProjectRequirementEntity | null>(null);
+  const [focused, setFocused] = React.useState<Lite<ProjectRequirementEntity> | null>(null);
 
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
@@ -90,7 +90,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
 
   function handleFocus(node: ProjectRequirementEntity) {
     if (!focused) {
-      setFocused(node);
+      setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
       return;
     }
@@ -98,17 +98,27 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
     if (is(focused, node))
       return;
 
-    if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
-      Operations.API.executeEntity(focused, ProjectRequirementOperation.Save).then(g => {
-        setFocused(node);
-        reloadNodes();
-        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-        return;
-      });
+    if (focused.id == null) {
+      setFocused(toLite(node, node.isNew));
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+      return;
     }
 
-    setFocused(node);
-    conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+    var fn = nodes?.singleOrNull(n => is(n, focused));
+    if (fn != null && GraphExplorer.hasChanges(fn)) {
+      Operations.API.executeEntity(fn, ProjectRequirementOperation.Save).then(g => {
+        setFocused(toLite(node, node.isNew));
+        var index = nodes?.findIndex(n => n.id == fn!.id);
+        if (index === undefined || index == -1)
+          throw "Saved node not found : " + fn!.routeId;
+
+        nodes![index] = g.entity;
+        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+      });    
+    } else {
+      setFocused(toLite(node, node.isNew));
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+    }
   }
 
   function handleSave(node: ProjectRequirementEntity) {
@@ -174,12 +184,12 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
       <div className='border' style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
         <table className="table">
           <tbody>
-            {nodes?.filter(n => n.parent == null || n.isNew).map(n => <NodeWithChildren key={n.id ?? "new"}
+            {nodes?.filter(n => n.parent == null || n.isNew).map(n => <NodeWithChildren key={n.id ?? n.temporalId}
               node={n}
               level={1}
               expandedLevel={expandedLevel}
               onSave={e => handleSave(e)} onRefresh={reloadNodes}
-              onFocuse={e => handleFocus(e)}
+              onFocus={e => handleFocus(e)}
               connections={connections ?? []}
               estimationSizes={estimationSizes}
               nodes={nodes}
@@ -200,21 +210,22 @@ function NodeWithChildren(p: {
   expandedLevel: number,
   onRefresh: () => void,
   onSave: (n: ProjectRequirementEntity) => void,
-  onFocuse: (n: ProjectRequirementEntity) => void,
+  onFocus: (n: ProjectRequirementEntity) => void,
   connections: PSCConnection[],
   estimationSizes: Lite<EstimationSizeEntity>[],
   nodes: ProjectRequirementEntity[],
-  focusedNode: ProjectRequirementEntity | null,
+  focusedNode: Lite<ProjectRequirementEntity>| null,
   typeHelp?: TypeHelpEntity
 }) {
   var node = p.node;
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
+  const [focusing, setFocusing] = React.useState(false);
 
   const [clickedColumn, setClickedColumn] = React.useState(0);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
-  var editMode = is(p.focusedNode, node) || node.isNew;
+  var editMode = node.isNew || is(p.focusedNode, node);
 
   function FocusableItem(child: React.ReactElement, index: number) {
     if (index == clickedColumn)
@@ -225,17 +236,17 @@ function NodeWithChildren(p: {
   function BorderedText(ctx: TypeContext<string | null>) {
 
     return <div className='form-group form-group-sm'>
-      <label className="label-sm">{ctx.niceName()}</label> <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>
+      <label className="label-sm">{ctx.niceName()}</label> {is(node, p.focusedNode) && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
       <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap' }}>
         {ctx.value}
       </div>
     </div>
   }
 
-  function ControlWithHelp(ctx: TypeContext<any>, child: React.ReactElement) {
+  function ControlWithHelp(ctx: TypeContext<any>, child: React.ReactNode) {
     return <div className='form-group form-group-sm'>
-      <label className="label-sm">{ctx.niceName()}</label> <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>
-      {child }
+      <label className="label-sm">{ctx.niceName()}</label> {is(node, p.focusedNode) && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
+      {child}
     </div>
   }
 
@@ -245,8 +256,22 @@ function NodeWithChildren(p: {
 
   return (
     <>
-      <tr key={node.id} className='form-control-sm' onClick={e => { if (!ctx.readOnly) p.onFocuse(node); }} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
-        <td style={{ width: '5%'}}>
+      <tr key={node.id} className='form-control-sm'
+        onBlur={e => setFocusing(false)}
+        onFocus={e => {
+          if (!ctx.readOnly && !focusing && !is(node, p.focusedNode)) {
+            setFocusing(true);
+            p.onFocus(node);
+          }
+        }}
+        onClick={e => {
+          if (!ctx.readOnly && !focusing && !is(node, p.focusedNode)) {
+            setFocusing(true);
+            p.onFocus(node);
+          }
+        }}
+        style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
+        <td style={{ width: '5%' }}>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
 
@@ -325,7 +350,7 @@ function NodeWithChildren(p: {
         expandedLevel={p.expandedLevel}
         onSave={p.onSave}
         onRefresh={p.onRefresh}
-        onFocuse={e => p.onFocuse(e)}
+        onFocus={e => p.onFocus(e)}
         connections={p.connections}
         estimationSizes={p.estimationSizes}
         nodes={p.nodes}

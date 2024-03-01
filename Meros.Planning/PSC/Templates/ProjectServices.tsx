@@ -30,7 +30,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectServiceEntity.typeName}${projectId}`;
   const conn = useSignalRConnection("/api/pschub");
-  const [focused, setFocused] = React.useState<ProjectServiceEntity | null>(null);
+  const [focused, setFocused] = React.useState<Lite<ProjectServiceEntity> | null>(null);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
@@ -81,7 +81,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 
   function handleFocus(node: ProjectServiceEntity) {
     if (!focused) {
-      setFocused(node);
+      setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
       return;
     }
@@ -89,17 +89,27 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
     if (is(focused, node))
       return;
 
-    if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
-      Operations.API.executeEntity(focused, ProjectServiceOperation.Save).then(g => {       
-        setFocused(node);
-        reloadNodes();
-        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-        return;
-      });
+    if (focused.id == null) {
+      setFocused(toLite(node, node.isNew));
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+      return;
     }
 
-    setFocused(node);
-    conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");    
+    var fn = nodes?.singleOrNull(n => is(n, focused));
+    if (fn != null && GraphExplorer.hasChanges(fn)) {
+      Operations.API.executeEntity(fn, ProjectServiceOperation.Save).then(g => {
+        setFocused(toLite(node, node.isNew));
+        var index = nodes?.findIndex(n => n.id == fn!.id);
+        if (index === undefined || index == -1)
+          throw "Saved node not found : " + fn!.routeId;
+
+        nodes![index] = g.entity;
+        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+      });
+    } else {
+      setFocused(toLite(node, node.isNew));
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+    }
   }
 
   function handleSave(node: ProjectServiceEntity) {
@@ -152,12 +162,12 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
           </tr>
         </thead>
         <tbody>
-          {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? "new"}
+          {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? g.temporalId}
             node={g}
             level={1}
             expandedLevel={expandedLevel}
             onSave={e => handleSave(e)} onRefresh={reloadNodes}
-            onFocuse={e => handleFocus(e)}
+            onFocus={e => handleFocus(e)}
             connections={connections ?? []}
             project={project}
             nodes={nodes}
@@ -175,15 +185,16 @@ function NodeWithChildren(p: {
   expandedLevel: number,
   onRefresh: () => void,
   onSave: (n: ProjectServiceEntity) => void,
-  onFocuse: (n: ProjectServiceEntity) => void,
+  onFocus: (n: ProjectServiceEntity) => void,
   connections: PSCConnection[],
   nodes: ProjectServiceEntity[],
-  focusedNode: ProjectServiceEntity | null,
+  focusedNode: Lite<ProjectServiceEntity> | null,
   project?: ProjectEntity | null
 }) {
   var node = p.node;
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
+  const [focusing, setFocusing] = React.useState(false);
 
   const [clickedColumn, setClickedColumn] = React.useState(0);
   const children = p.nodes.filter(n => is(n.parent, node));
@@ -211,7 +222,21 @@ function NodeWithChildren(p: {
 
   return (
     <>
-      <tr key={node.id} className='form-control-sm' onClick={e => { if (!ctx.readOnly) p.onFocuse(node); }} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
+      <tr key={node.id} className='form-control-sm'
+        onBlur={e => setFocusing(false)}
+        onFocus={e => {
+          if (!ctx.readOnly && !focusing && !is(node, p.focusedNode)) {
+            setFocusing(true);
+            p.onFocus(node);
+          }
+        }}
+        onClick={e => {
+          if (!ctx.readOnly && !focusing && !is(node, p.focusedNode)) {
+            setFocusing(true);
+            p.onFocus(node);
+          }
+        }}
+        style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
         <td>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
@@ -282,7 +307,7 @@ function NodeWithChildren(p: {
         expandedLevel={p.expandedLevel}
         onSave={p.onSave}
         onRefresh={p.onRefresh}
-        onFocuse={e => p.onFocuse(e)}
+        onFocus={e => p.onFocus(e)}
         connections={p.connections}
         project={p.project}
         nodes={p.nodes}

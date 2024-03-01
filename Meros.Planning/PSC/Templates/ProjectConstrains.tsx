@@ -26,7 +26,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
   const hubKey = `${ProjectConstrainEntity.typeName}${projectId}`;
 
   const conn = useSignalRConnection("/api/pschub");
-  const [focused, setFocused] = React.useState<ProjectConstrainEntity | null>(null);
+  const [focused, setFocused] = React.useState<Lite<ProjectConstrainEntity> | null>(null);
   const [changedParents, setChangedParents] = React.useState<{ [parentId: string]: number }>({ 'Null': 0 });
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
@@ -80,7 +80,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
 
   function handleFocus(node: ProjectConstrainEntity) {
     if (!focused) {
-      setFocused(node);
+      setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
       return;
     }
@@ -88,21 +88,27 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
     if (is(focused, node))
       return;
 
-    if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
-      Operations.API.executeEntity(focused, ProjectConstrainOperation.Save).then(g => {
-        setChangedParents(oldDic => {
-          var newDic = { ...oldDic };
-          newDic['Null'] = newDic['Null'] + 1;
-          return { ...newDic };
-        });
-        setFocused(node);
-        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-        return;
-      });
+    if (focused.id == null) {
+      setFocused(toLite(node, node.isNew));
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+      return;
     }
 
-    setFocused(node);
-    conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");    
+    var fn = nodes?.singleOrNull(n => is(n, focused));
+    if (fn != null && GraphExplorer.hasChanges(fn)) {
+      Operations.API.executeEntity(fn, ProjectConstrainOperation.Save).then(g => {
+        setFocused(toLite(node, node.isNew));
+        var index = nodes?.findIndex(n => n.id == fn!.id);
+        if (index === undefined || index == -1)
+          throw "Saved node not found : " + fn!.number;
+
+        nodes![index] = g.entity;
+        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+      });
+    } else {
+      setFocused(toLite(node, node.isNew));
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+    }
   }
 
   function handleSave(node: ProjectConstrainEntity) {
@@ -138,11 +144,12 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
           </tr>
         </thead>
         <tbody>
-          {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"}
+          {nodes?.map(g => <NodeWithChildren key={g.id ?? g.temporalId}
             node={g}
             level={0}
             parentsRefreshCount={changedParents}
-            onSave={e => handleSave(e)} onRefresh={reloadNodes}
+            onSave={e => handleSave(e)}
+            onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
             connections={connections ?? []}
           />)}

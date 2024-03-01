@@ -25,7 +25,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
   const hubKey = `${ProjectAssumptionEntity.typeName}${projectId}`;
 
   const conn = useSignalRConnection("/api/pschub");
-  const [focused, setFocused] = React.useState<ProjectAssumptionEntity | null>(null);
+  const [focused, setFocused] = React.useState<Lite<ProjectAssumptionEntity> | null>(null);
   const [changedParents, setChangedParents] = React.useState<{ [parentId: string]: number }>({ 'Null': 0 });
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
@@ -81,7 +81,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
 
   function handleFocus(node: ProjectAssumptionEntity) {
     if (!focused) {
-      setFocused(node);
+      setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
       return;
     }
@@ -89,22 +89,29 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
     if (is(focused, node))
       return;
 
-    if (!focused.isNew && GraphExplorer.hasChanges(focused)) {
-      Operations.API.executeEntity(focused, ProjectAssumptionOperation.Save).then(g => {
-        setChangedParents(oldDic => {
-          var newDic = { ...oldDic };
-          newDic['Null'] = newDic['Null'] + 1;
-          return { ...newDic };
-        });
-        setFocused(node);
-        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-        return;
-      });
+    if (focused.id == null) {
+      setFocused(toLite(node, node.isNew));
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+      return;
     }
 
-    setFocused(node);
-    conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");    
+    var fn = nodes?.singleOrNull(n => is(n, focused));
+    if (fn != null && GraphExplorer.hasChanges(fn)) {
+      Operations.API.executeEntity(fn, ProjectAssumptionOperation.Save).then(g => {
+        setFocused(toLite(node, node.isNew));
+        var index = nodes?.findIndex(n => n.id == fn!.id);
+        if (index === undefined || index == -1)
+          throw "Saved node not found : " + fn!.number;
+
+        nodes![index] = g.entity;
+        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+      });
+    } else {
+      setFocused(toLite(node, node.isNew));
+      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
+    }
   }
+
 
   function handleSave(node: ProjectAssumptionEntity) {
     if (node.isNew)
@@ -139,11 +146,12 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
           </tr>
         </thead>
         <tbody>
-          {nodes?.map(g => <NodeWithChildren key={g.id ?? "new"}
+          {nodes?.map(g => <NodeWithChildren key={g.id ?? g.temporalId}
             node={g}
             level={0}
             parentsRefreshCount={changedParents}
-            onSave={e => handleSave(e)} onRefresh={reloadNodes}
+            onSave={e => handleSave(e)}
+            onRefresh={reloadNodes}
             onFocuse={e => handleFocus(e)}
             connections={connections ?? []}
           />)}
