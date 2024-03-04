@@ -40,5 +40,6 @@ public class ProjectDeliverableEntity : Entity, IProjectScope
 public static class ProjectDeliverableOperation
 {
     public static readonly ExecuteSymbol<ProjectDeliverableEntity> Save;
+    public static readonly ExecuteSymbol<ProjectDeliverableEntity> CreateSibling;
     public static readonly DeleteSymbol<ProjectDeliverableEntity> Delete;
 }

@@ -37,6 +37,17 @@ public static class DeliverableLogic
                 },
             }.Register();
 
+            new Execute(ProjectDeliverableOperation.CreateSibling)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, args) =>
+                {
+                    var sibling = args.GetArg<Lite<ProjectDeliverableEntity>>().Retrieve();
+                    e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
             new Delete(ProjectDeliverableOperation.Delete)
             {
                 Delete = (e, _) =>

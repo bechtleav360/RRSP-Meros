@@ -1,4 +1,7 @@
 using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Meros.Planning.WBS;
+using Microsoft.SqlServer.Types;
 using Signum.Excel;
 using System.IO;
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
@@ -49,6 +52,17 @@ public static class RequirementLogic
                 Execute = (e, _) =>
                 {
                     e.HandleSave();
+                },
+            }.Register();
+
+            new Execute(ProjectRequirementOperation.CreateSibling)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, args) =>
+                {
+                    var sibling = args.GetArg<Lite<ProjectRequirementEntity>>().Retrieve();
+                    e.HandleCreateSibling(sibling);
                 },
             }.Register();
 

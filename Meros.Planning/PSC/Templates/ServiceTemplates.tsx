@@ -100,14 +100,20 @@ export function ServiceTemplates() {
     }
   }
 
-  function handleSave(node: ServiceTemplateEntity) {
-    if (node.isNew)
-      setNewNodeSaved(true);
-    
-    if (node.isNew || GraphExplorer.hasChanges(node)) {
-      Operations.API.executeEntity(node, ServiceTemplateOperation.Save).then(g => reloadNodes());
-    }    
-  }
+  function handleSave(node: ServiceTemplateEntity, sibling?: ServiceTemplateEntity) {
+    if (sibling) {
+      Operations.API.executeEntity(node, ServiceTemplateOperation.CreateSibling, toLite(sibling)).then(g => reloadNodes());
+    }
+
+    else {
+      if (node.isNew)
+        setNewNodeSaved(true);
+
+      if (node.isNew || GraphExplorer.hasChanges(node)) {
+        Operations.API.executeEntity(node, ServiceTemplateOperation.Save).then(g => reloadNodes());
+      }
+    }
+  }  
   
   return (
     <div>
@@ -129,13 +135,13 @@ export function ServiceTemplates() {
       <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
         <thead className="table-light sticky-top">
           <tr>
-            <th style={{ width: '5%' }} ></th>
-            <th style={{ width: '5%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.routeId)}</th>
+            <th style={{ width: '4%' }} ></th>
+            <th style={{ width: '7%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.routeId)}</th>
             <th style={{ width: '25%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.title)}</th>
             <th style={{ width: '10%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.parent)}</th>
             <th style={{ width: '25%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.description)}</th>
             <th style={{ width: '10%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.estimation)} ({ProjectServiceMessage.PD.niceToString()})</th>
-            <th style={{ width: '20%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.otherInformation)}</th>
+            <th style={{ width: '19%' }} >{ServiceTemplateEntity.nicePropertyName(g => g.otherInformation)}</th>
           </tr>
         </thead>
         <tbody>
@@ -143,7 +149,8 @@ export function ServiceTemplates() {
             node={g}
             level={1}
             expandedLevel={expandedLevel}
-            onSave={e => handleSave(e)} onRefresh={reloadNodes}
+            onSave={(e, s?) => handleSave(e, s)}
+            onRefresh={reloadNodes}
             onFocus={e => handleFocus(e)}
             connections={connections ?? []}
             nodes={nodes}
@@ -160,7 +167,7 @@ function NodeWithChildren(p: {
   level: number,
   expandedLevel: number,
   onRefresh: () => void,
-  onSave: (n: ServiceTemplateEntity) => void,
+  onSave: (n: ServiceTemplateEntity, s?: ServiceTemplateEntity) => void,
   onFocus: (n: ServiceTemplateEntity) => void,
   connections: PSCConnection[],
   nodes: ServiceTemplateEntity[],
@@ -240,6 +247,18 @@ function NodeWithChildren(p: {
           }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
         </td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
+          {!node.isNew && is(p.focusedNode, node) && <div className='d-flex flex-column my-1'>
+            <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+              e.preventDefault();
+              var child = ServiceTemplateEntity.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) });
+              p.onSave(child);
+            }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddChild.niceToString()}</button>
+            <button className='btn btn-sm btn-outline-secondary' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
+              e.preventDefault();
+              var sibling = ServiceTemplateEntity.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) });
+              p.onSave(sibling, node);
+            }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddSibling.niceToString()}</button>
+          </div>}
           {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(1)} >

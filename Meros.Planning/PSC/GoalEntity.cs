@@ -48,5 +48,6 @@ public class ProjectGoalEntity : Entity, IProjectScope
 public static class ProjectGoalOperation
 {
     public static readonly ExecuteSymbol<ProjectGoalEntity> Save;
+    public static readonly ExecuteSymbol<ProjectGoalEntity> CreateSibling;
     public static readonly DeleteSymbol<ProjectGoalEntity> Delete;
 }

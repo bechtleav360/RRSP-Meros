@@ -87,6 +87,7 @@ export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope
 
 export module ProjectDeliverableOperation {
   export const Save : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.CreateSibling");
   export const Delete : Operations.DeleteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Delete");
 }
 
@@ -106,6 +107,7 @@ export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
 
 export module ProjectGoalOperation {
   export const Save : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.CreateSibling");
   export const Delete : Operations.DeleteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Delete");
 }
 
@@ -131,6 +133,7 @@ export interface ProjectRequirementEntity extends Entities.Entity, IProjectScope
 
 export module ProjectRequirementOperation {
   export const Save : Operations.ExecuteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.CreateSibling");
   export const Delete : Operations.DeleteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.Delete");
 }
 
@@ -155,6 +158,7 @@ export module ProjectServiceMessage {
 export module ProjectServiceOperation {
   export const Save : Operations.ExecuteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Save");
   export const ImportServiceTemplate : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectServiceOperation.ImportServiceTemplate");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.CreateSibling");
   export const Delete : Operations.DeleteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Delete");
 }
 
@@ -190,6 +194,12 @@ export module PSCMessage {
   export const ExcelTemplateIsNotDefined = new MessageKey("PSCMessage", "ExcelTemplateIsNotDefined");
   export const DownloadTemplate = new MessageKey("PSCMessage", "DownloadTemplate");
   export const ImportFromServiceTemplate = new MessageKey("PSCMessage", "ImportFromServiceTemplate");
+  export const AddChild = new MessageKey("PSCMessage", "AddChild");
+  export const AddSibling = new MessageKey("PSCMessage", "AddSibling");
+  export const Child = new MessageKey("PSCMessage", "Child");
+  export const Sibling = new MessageKey("PSCMessage", "Sibling");
+  export const ChildOf0 = new MessageKey("PSCMessage", "ChildOf0");
+  export const SiblingOf0 = new MessageKey("PSCMessage", "SiblingOf0");
 }
 
 export const RequirementFilterModel = new Type<RequirementFilterModel>("RequirementFilterModel");
@@ -241,6 +251,7 @@ export interface ServiceTemplateEntity extends Entities.Entity, IProjectScope {
 
 export module ServiceTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.CreateSibling");
   export const Delete : Operations.DeleteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Delete");
 }
 

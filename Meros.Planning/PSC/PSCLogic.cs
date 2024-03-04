@@ -91,6 +91,35 @@ public static class PSCLogic
         pd.Add(hubKey, parentIds);
     }
 
+    public static void HandleCreateSibling<T>(this T node, T sibling) where T : Entity, IProjectScope
+    {
+        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}";
+        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        
+        var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+        var nextRoute = Database.Query<T>().Where(w => w.Project.Is(node.Project) && w.Parent.Is(node.Parent) &&
+            (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
+
+        node.Route = parentRoute.GetDescendant(sibling.Route, nextRoute);
+        node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
+        node.Save();
+
+        if(!nextRoute.Equals(SqlHierarchyId.Null))
+        {
+            using (var ec = new EntityCache())
+            {
+                EntityCache.Add(node);
+                RouteFixer.FixRoutes<T>(node.Project);
+            }
+        }
+
+        if (node.Parent != null)
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+
+        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+        pd.Add(hubKey, parentIds);
+    }
+
     public static void HandleDelete<T>(this T node) where T : Entity, IProjectScope
     {
         Database.Query<T>()

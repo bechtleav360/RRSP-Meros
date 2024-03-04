@@ -114,19 +114,25 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
 
         nodes![index] = g.entity;
         conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-      });    
+      });
     } else {
       setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
     }
   }
 
-  function handleSave(node: ProjectRequirementEntity) {
-    if (node.isNew)
-      setNewNodeSaved(true);
+  function handleSave(node: ProjectRequirementEntity, sibling?: ProjectRequirementEntity) {
+    if (sibling) {
+      Operations.API.executeEntity(node, ProjectRequirementOperation.CreateSibling, toLite(sibling)).then(g => reloadNodes());
+    }
 
-    if (node.isNew || GraphExplorer.hasChanges(node)) {
-      Operations.API.executeEntity(node, ProjectRequirementOperation.Save).then(g => reloadNodes());
+    else {
+      if (node.isNew)
+        setNewNodeSaved(true);
+
+      if (node.isNew || GraphExplorer.hasChanges(node)) {
+        Operations.API.executeEntity(node, ProjectRequirementOperation.Save).then(g => reloadNodes());
+      }
     }
   }
 
@@ -188,7 +194,8 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
               node={n}
               level={1}
               expandedLevel={expandedLevel}
-              onSave={e => handleSave(e)} onRefresh={reloadNodes}
+              onSave={(e, s?) => handleSave(e, s)}
+              onRefresh={reloadNodes}
               onFocus={e => handleFocus(e)}
               connections={connections ?? []}
               estimationSizes={estimationSizes}
@@ -209,12 +216,12 @@ function NodeWithChildren(p: {
   level: number,
   expandedLevel: number,
   onRefresh: () => void,
-  onSave: (n: ProjectRequirementEntity) => void,
+  onSave: (n: ProjectRequirementEntity, sibling?: ProjectRequirementEntity) => void,
   onFocus: (n: ProjectRequirementEntity) => void,
   connections: PSCConnection[],
   estimationSizes: Lite<EstimationSizeEntity>[],
   nodes: ProjectRequirementEntity[],
-  focusedNode: Lite<ProjectRequirementEntity>| null,
+  focusedNode: Lite<ProjectRequirementEntity> | null,
   typeHelp?: TypeHelpEntity
 }) {
   var node = p.node;
@@ -271,7 +278,7 @@ function NodeWithChildren(p: {
           }
         }}
         style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
-        <td style={{ width: '5%' }}>
+        <td style={{ width: '4%' }}>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
 
@@ -299,7 +306,19 @@ function NodeWithChildren(p: {
             p.onSave(node);
           }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
         </td>
-        <td style={{ width: '5%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
+          {!node.isNew && is(p.focusedNode, node) && <div className='d-flex flex-column my-1'>
+            <button className='btn btn-sm btn-outline-secondary mb-1'  title={PSCMessage.AddChild.niceToString()} onClick={e => {
+              e.preventDefault();
+              var child = ProjectRequirementEntity.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId), inOut: 'IN', origin: 'Internal', isFunctional: true });
+              p.onSave(child);
+            }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddChild.niceToString()}</button>
+            <button className='btn btn-sm btn-outline-secondary' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
+              e.preventDefault();
+              var sibling = ProjectRequirementEntity.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId), inOut: 'IN', origin: 'Internal', isFunctional: true });
+              p.onSave(sibling, node);
+            }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddSibling.niceToString()}</button>
+          </div>}
           {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(1)}>
@@ -307,7 +326,7 @@ function NodeWithChildren(p: {
           {ControlWithHelp(ctx.subCtx(g => g.origin), <AutoLine ctx={ctx.subCtx(g => g.origin)} onChange={forceUpdate} />)}
           {ControlWithHelp(ctx.subCtx(g => g.isFunctional), <CheckboxLine ctx={ctx.subCtx(g => g.isFunctional)} onChange={forceUpdate} inlineCheckbox='block' label={''} />)}
         </td>
-        <td style={{ width: '24%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(2)}>
+        <td style={{ width: '23%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(2)}>
           {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />), 2) : BorderedText(ctx.subCtx(g => g.title))}</td>
         <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)}>
           <div>

@@ -138,6 +138,17 @@ public static class ServiceLogic
                 },
             }.Register();
 
+            new Execute(ProjectServiceOperation.CreateSibling)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, args) =>
+                {
+                    var sibling = args.GetArg<Lite<ProjectServiceEntity>>().Retrieve();
+                    e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
             new Delete(ProjectServiceOperation.Delete)
             {
                 Delete = (e, _) =>
@@ -226,6 +237,17 @@ public static class ServiceLogic
                             }
                         }
                     }
+                },
+            }.Register();
+
+            new Execute(ServiceTemplateOperation.CreateSibling)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, args) =>
+                {
+                    var sibling = args.GetArg<Lite<ServiceTemplateEntity>>().Retrieve();
+                    e.HandleCreateSibling(sibling);
                 },
             }.Register();
 

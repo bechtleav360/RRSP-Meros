@@ -109,13 +109,19 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
     }
   }
 
-  function handleSave(node: ProjectDeliverableEntity) {
-    if (node.isNew)
-      setNewDeliverableSaved(true);
-    
-    if (node.isNew || GraphExplorer.hasChanges(node)) {
-      Operations.API.executeEntity(node, ProjectDeliverableOperation.Save).then(g => reloadNodes());
-    }    
+  function handleSave(node: ProjectDeliverableEntity, sibling?: ProjectDeliverableEntity) {
+    if (sibling) {
+      Operations.API.executeEntity(node, ProjectDeliverableOperation.CreateSibling, toLite(sibling)).then(g => reloadNodes());
+    }
+
+    else {
+      if (node.isNew)
+        setNewDeliverableSaved(true);
+
+      if (node.isNew || GraphExplorer.hasChanges(node)) {
+        Operations.API.executeEntity(node, ProjectDeliverableOperation.Save).then(g => reloadNodes());
+      }
+    }
   }
 
   return (
@@ -138,9 +144,9 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
       <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
         <thead className="table-light sticky-top">
           <tr>
-            <th style={{ width: '5%' }} ></th>
-            <th style={{ width: '5%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '25%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '4%' }} ></th>
+            <th style={{ width: '7%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.routeId)}</th>
+            <th style={{ width: '24%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
             <th style={{ width: '10%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.parent)} <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} /></th>
             <th style={{ width: '25%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
             <th style={{ width: '10%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.owner)} <HelpIcon ctx={ctx.subCtx(p => p.owner)} typeHelp={typeHelp} /></th>
@@ -152,7 +158,8 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
             node={g}
             level={1}
             expandedLevel={expandedLevel}
-            onSave={e => handleSave(e)} onRefresh={reloadNodes}
+            onSave={(e, s?) => handleSave(e, s)}
+            onRefresh={reloadNodes}
             onFocus={e => handleFocus(e)}
             connections={connections ?? []}
             nodes={nodes}
@@ -170,7 +177,7 @@ function NodeWithChildren(p: {
   level: number,
   expandedLevel: number,
   onRefresh: () => void,
-  onSave: (n: ProjectDeliverableEntity) => void,
+  onSave: (n: ProjectDeliverableEntity, s?: ProjectDeliverableEntity) => void,
   onFocus: (n: ProjectDeliverableEntity) => void,
   connections: PSCConnection[],
   nodes: ProjectDeliverableEntity[],
@@ -252,6 +259,18 @@ function NodeWithChildren(p: {
           }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
         </td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
+          {!node.isNew && is(p.focusedNode, node) && <div className='d-flex flex-column my-1'>
+            <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+              e.preventDefault();
+              var child = ProjectDeliverableEntity.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) });
+              p.onSave(child);
+            }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddChild.niceToString()}</button>
+            <button className='btn btn-sm btn-outline-secondary' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
+              e.preventDefault();
+              var sibling = ProjectDeliverableEntity.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) });
+              p.onSave(sibling, node);
+            }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddSibling.niceToString()}</button>
+          </div>}
           {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(1)}>{editMode ? RetrunFocusable(<AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, 1) : BorderedText(ctx.subCtx(g => g.title))}</td>

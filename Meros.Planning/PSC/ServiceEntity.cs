@@ -43,6 +43,7 @@ public static class ProjectServiceOperation
 {
     public static readonly ExecuteSymbol<ProjectServiceEntity> Save;
     public static readonly ExecuteSymbol<ProjectEntity> ImportServiceTemplate;
+    public static readonly ExecuteSymbol<ProjectServiceEntity> CreateSibling;
     public static readonly DeleteSymbol<ProjectServiceEntity> Delete;
 }
 
@@ -82,6 +83,7 @@ public class ServiceTemplateEntity : Entity, IProjectScope
 public static class ServiceTemplateOperation
 {
     public static readonly ExecuteSymbol<ServiceTemplateEntity> Save;
+    public static readonly ExecuteSymbol<ServiceTemplateEntity> CreateSibling;
     public static readonly DeleteSymbol<ServiceTemplateEntity> Delete;
 }
 
