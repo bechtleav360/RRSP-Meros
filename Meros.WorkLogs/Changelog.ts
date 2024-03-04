@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-03-04": ["fix worklog reminder"],
   "2024-02-28": ["fix billing rules"],
   "2024-02-02": ["fix editing locked work log"],
   "2024-01-19": ["fix worklog reminder"],

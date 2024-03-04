@@ -189,8 +189,8 @@ public static class WorkLogReminderLogic
             DateOnly endWeek = monday.AddDays(6);
             if (maxDate < endWeek)
                 endWeek = maxDate;
-            
-            var weekStart = monday;
+
+            var weekStart = monday < wlrc.StartDate ? wlrc.StartDate : monday;
 
             var week = weekStart.WeekNumber();
             var days = weekStart.To(endWeek.AddDays(1))
@@ -218,7 +218,11 @@ public static class WorkLogReminderLogic
                     incompleteWorkingWeeks.AddRange(days);
             }
         }
-        wlrc.StartDate = incompleteWorkingWeeks.Any() ? incompleteWorkingWeeks.Min(dd => dd.Date) : maxDate/*.WeekStart(DayOfWeek.Monday)*/;
+
+        var newStartDate = (incompleteWorkingWeeks.Any() ? incompleteWorkingWeeks.Min(dd => dd.Date) : maxDate).WeekStart(DayOfWeek.Monday); /*People with 20h contract could work only Mon and Tue*/
+        if (newStartDate > wlrc.StartDate)
+            wlrc.StartDate = newStartDate;
+
         var oldReminderLevel = wlrc.ReminderLevel;
         wlrc.ReminderLevel = CalculateReminderLevel(wlrc.StartDate.DaysTo(Clock.Today) - wlrc.CheckDistance);
         wlrc.Save();
