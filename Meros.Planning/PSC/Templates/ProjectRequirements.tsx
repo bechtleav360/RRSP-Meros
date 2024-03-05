@@ -21,6 +21,8 @@ import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
+import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
+
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity> }) {
 
@@ -29,6 +31,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectRequirementEntity.typeName}${projectId}`;
+  var hasWriteAccess = React.useMemo(() => ProjectRequirementEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const estimationSizes = Finder.useFetchAllLite(EstimationSizeEntity, []);
 
@@ -67,7 +70,8 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
       newItem.minimum = oldItem.minimum;
     }
     setNewNodeSaved(false);
-    list.push(newNode);
+    if (hasWriteAccess)
+      list.push(newNode);
     return list;
   }), [p.project], { avoidReset: true });
 
@@ -86,9 +90,10 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
   if (nodes === undefined || connections === undefined || typeHelp === undefined || estimationSizes === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  var ctx = TypeContext.root(nodes.first());
-
   function handleFocus(node: ProjectRequirementEntity) {
+    if (!hasWriteAccess)
+      return;
+
     if (!focused) {
       setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
@@ -164,7 +169,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
 
           <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => { e.preventDefault(); API.downloadExcelTemplate(); }}><FontAwesomeIcon icon="file-download" className="me-1" />{PSCMessage.DownloadTemplate.niceToString()}</button>
 
-          <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
+          {hasWriteAccess && <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
             e.preventDefault();
             var model = await Navigator.view(PSCImportModel.New({ project: p.project }));
 
@@ -184,13 +189,14 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
             })
             if (res.importedCount > 0)
               reloadNodes();
-          }}>{PSCMessage.ImportFromExcel.niceToString()}</button>
+          }}>{PSCMessage.ImportFromExcel.niceToString()}</button>}
         </div>
       </div>
       <div className='border' style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
         <table className="table">
           <tbody>
             {nodes?.filter(n => n.parent == null || n.isNew).map(n => <NodeWithChildren key={n.id ?? n.temporalId}
+              hasWriteAccess={hasWriteAccess}
               node={n}
               level={1}
               expandedLevel={expandedLevel}
@@ -212,6 +218,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
 }
 
 function NodeWithChildren(p: {
+  hasWriteAccess: boolean,
   node: ProjectRequirementEntity,
   level: number,
   expandedLevel: number,
@@ -232,7 +239,7 @@ function NodeWithChildren(p: {
   const [clickedColumn, setClickedColumn] = React.useState(0);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
-  var editMode = node.isNew || is(p.focusedNode, node);
+  var editMode = p.hasWriteAccess && (is(p.focusedNode, node) || node.isNew);
 
   function FocusableItem(child: React.ReactElement, index: number) {
     if (index == clickedColumn)
@@ -258,7 +265,7 @@ function NodeWithChildren(p: {
   }
 
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity)))) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
 
   return (
@@ -364,6 +371,7 @@ function NodeWithChildren(p: {
         </td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
+        hasWriteAccess={p.hasWriteAccess}
         node={n}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}

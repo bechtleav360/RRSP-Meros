@@ -22,6 +22,7 @@ import { useFetchInState } from '../../../../Framework/Signum/React/Navigator'
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
 import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 
@@ -29,6 +30,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectServiceEntity.typeName}${projectId}`;
+  var hasWriteAccess = React.useMemo(() => ProjectServiceEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
   const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<Lite<ProjectServiceEntity> | null>(null);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
@@ -58,7 +60,8 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
       newItem.otherInformation = oldItem.otherInformation;
     }
     setNewNodeSaved(false);
-    list.push(newNode);
+    if (hasWriteAccess)
+      list.push(newNode);
     return list;
   }), [p.project], { avoidReset: true });
 
@@ -77,9 +80,12 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  var ctx = TypeContext.root(nodes.first());
+  var ctx = nodes.length > 0 ? TypeContext.root(nodes.first()) : null;
 
   function handleFocus(node: ProjectServiceEntity) {
+    if (!hasWriteAccess)
+      return;
+
     if (!focused) {
       setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
@@ -151,7 +157,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
           <CollaboratedUsers connections={connections} />
         </div>
         <div className="col-sm-4 d-flex justify-content-end">
-          <button className='btn btn-sm btn-outline-secondary ' onClick={handleImport}>{PSCMessage.ImportFromServiceTemplate.niceToString()}</button>
+          {hasWriteAccess && <button className='btn btn-sm btn-outline-secondary ' onClick={handleImport}>{PSCMessage.ImportFromServiceTemplate.niceToString()}</button>}
         </div>
       </div>
       <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
@@ -159,16 +165,17 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
           <tr>
             <th style={{ width: '4%' }} ></th>
             <th style={{ width: '7%' }} >{ProjectServiceEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.parent)} <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.owner)} <HelpIcon ctx={ctx.subCtx(p => p.owner)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.estimation)} ({ProjectServiceMessage.PD.niceToString()}) <HelpIcon ctx={ctx.subCtx(p => p.estimation)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '19%' }} >{ProjectServiceEntity.nicePropertyName(g => g.otherInformation)} <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.title)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.parent)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '20%' }} >{ProjectServiceEntity.nicePropertyName(g => g.description)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.owner)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.owner)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '10%' }} >{ProjectServiceEntity.nicePropertyName(g => g.estimation)} ({ProjectServiceMessage.PD.niceToString()}) {ctx && <HelpIcon ctx={ctx.subCtx(p => p.estimation)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '19%' }} >{ProjectServiceEntity.nicePropertyName(g => g.otherInformation)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} />}</th>
           </tr>
         </thead>
         <tbody>
           {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? g.temporalId}
+            hasWriteAccess={hasWriteAccess}
             node={g}
             level={1}
             expandedLevel={expandedLevel}
@@ -187,6 +194,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 }
 
 function NodeWithChildren(p: {
+  hasWriteAccess: boolean,
   node: ProjectServiceEntity,
   level: number,
   expandedLevel: number,
@@ -206,7 +214,7 @@ function NodeWithChildren(p: {
   const [clickedColumn, setClickedColumn] = React.useState(0);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
-  var editMode = is(p.focusedNode, node) || node.isNew;
+  var editMode = p.hasWriteAccess && (is(p.focusedNode, node) || node.isNew);
 
   function FocusableItem(child: React.ReactElement, index: number) {
     if (index == clickedColumn)
@@ -224,7 +232,7 @@ function NodeWithChildren(p: {
   }
 
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity)))) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
 
   return (
@@ -303,7 +311,7 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)} >{editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />, 3) : BorderedText(ctx.subCtx(g => g.description))}</td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(4)} ><ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} /></td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(5)} ><AutoLine ctx={ctx.subCtx(g => g.estimation)} onChange={forceUpdate}
-          extraButtons={() => <button onClick={async e => {
+          extraButtons={() => p.hasWriteAccess && <button onClick={async e => {
             e.preventDefault();
             var model = ServiceEstimationModel.New({ startDate: p.project?.plannedStartDate!, endDate: p.project?.plannedEndDate!});
             Navigator.view(model).then(m => {
@@ -321,6 +329,7 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(6)} >{editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />, 6) : BorderedText(ctx.subCtx(g => g.otherInformation))}</td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
+        hasWriteAccess={p.hasWriteAccess}
         node={n}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}

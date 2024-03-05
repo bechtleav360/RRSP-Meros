@@ -17,12 +17,14 @@ import { CollaboratedUsers, PSCConnection } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { DateTime } from 'luxon'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export function ServiceTemplates() {
 
   const [expandedLevel, setExpandedLevel] = React.useState(1);
   const user = toLite(AppContext.currentUser! as UserEntity);
   const hubKey = `${ServiceTemplateEntity.typeName}`;
+  var hasWriteAccess = React.useMemo(() => ServiceTemplateEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
   const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<Lite<ServiceTemplateEntity> | null>(null);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
@@ -50,7 +52,8 @@ export function ServiceTemplates() {
       newItem.otherInformation = oldItem.otherInformation;
     }
     setNewNodeSaved(false);
-    list.push(newNode);
+    if (hasWriteAccess)
+      list.push(newNode);
     return list;
   }), [], { avoidReset: true });
 
@@ -68,6 +71,9 @@ export function ServiceTemplates() {
     return JavascriptMessage.loading.niceToString();
 
   function handleFocus(node: ServiceTemplateEntity) {
+    if (!hasWriteAccess)
+      return;
+
     if (!focused) {
       setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
@@ -146,6 +152,7 @@ export function ServiceTemplates() {
         </thead>
         <tbody>
           {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? g.temporalId}
+            hasWriteAccess={hasWriteAccess}
             node={g}
             level={1}
             expandedLevel={expandedLevel}
@@ -163,6 +170,7 @@ export function ServiceTemplates() {
 }
 
 function NodeWithChildren(p: {
+  hasWriteAccess: boolean,
   node: ServiceTemplateEntity,
   level: number,
   expandedLevel: number,
@@ -180,7 +188,7 @@ function NodeWithChildren(p: {
   const [clickedColumn, setClickedColumn] = React.useState(0);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
-  var editMode = is(p.focusedNode, node) || node.isNew;
+  var editMode = p.hasWriteAccess && (is(p.focusedNode, node) || node.isNew);
 
   function FocusableItem(child: React.ReactElement, index: number) {
     if (index == clickedColumn)
@@ -198,7 +206,7 @@ function NodeWithChildren(p: {
   }
 
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity)))) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
 
   return (
@@ -277,7 +285,7 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)} >
           {editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />, 3) : BorderedText(ctx.subCtx(g => g.description))}</td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(4)} ><AutoLine ctx={ctx.subCtx(g => g.estimation)} onChange={forceUpdate}
-          extraButtons={() => <button onClick={async e => {
+          extraButtons={() => p.hasWriteAccess && <button onClick={async e => {
             e.preventDefault();
             var model = ServiceEstimationModel.New();
             Navigator.view(model).then(m => {
@@ -296,6 +304,7 @@ function NodeWithChildren(p: {
           {editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />, 5) : BorderedText(ctx.subCtx(g => g.otherInformation))}</td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
+        hasWriteAccess={p.hasWriteAccess}
         node={n}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}

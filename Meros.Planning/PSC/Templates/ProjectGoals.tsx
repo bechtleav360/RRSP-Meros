@@ -19,6 +19,7 @@ import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLin
 import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
@@ -27,6 +28,8 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectGoalEntity.typeName}${projectId}`;
+
+  var hasWriteAccess = React.useMemo(() => ProjectGoalEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<Lite<ProjectGoalEntity> | null>(null);
@@ -55,7 +58,8 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
       newItem.otherInformation = oldItem.otherInformation;
     }
     setNewGoalSaved(false);
-    list.push(newGoal);
+    if (hasWriteAccess)
+      list.push(newGoal);
     return list;
   }), [p.project], { avoidReset: true });
 
@@ -75,9 +79,12 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  var ctx = TypeContext.root(nodes.first());
+  var ctx = nodes.length > 0 ? TypeContext.root(nodes.first()) : null;
 
   function handleFocus(node: ProjectGoalEntity) {
+    if (!hasWriteAccess)
+      return;
+
     if (!focused) {
       setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
@@ -147,17 +154,18 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
           <tr>
             <th style={{ width: '4%' }} ></th>
             <th style={{ width: '7%' }} >{ProjectGoalEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.parent)} <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '19%' }} >{ProjectGoalEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.keyResults)} <HelpIcon ctx={ctx.subCtx(p => p.keyResults)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.deadline)} <HelpIcon ctx={ctx.subCtx(p => p.deadline)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.acceptedBy)} <HelpIcon ctx={ctx.subCtx(p => p.acceptedBy)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.otherInformation)} <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '20%' }} >{ProjectGoalEntity.nicePropertyName(g => g.title)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.parent)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '19%' }} >{ProjectGoalEntity.nicePropertyName(g => g.description)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.keyResults)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.keyResults)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.deadline)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.deadline)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.acceptedBy)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.acceptedBy)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '10%' }} >{ProjectGoalEntity.nicePropertyName(g => g.otherInformation)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} />}</th>
           </tr>
         </thead>
         <tbody>
           {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? g.temporalId}
+            hasWriteAccess={hasWriteAccess}
             node={g}
             level={1}
             expandedLevel={expandedLevel}
@@ -175,6 +183,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 }
 
 function NodeWithChildren(p: {
+  hasWriteAccess: boolean,
   node: ProjectGoalEntity,
   level: number,
   expandedLevel: number,
@@ -193,7 +202,7 @@ function NodeWithChildren(p: {
   const [clickedColumn, setClickedColumn] = React.useState(0);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
-  var editMode = is(p.focusedNode, node) || node.isNew;
+  var editMode = p.hasWriteAccess && (is(p.focusedNode, node) || node.isNew);
 
   function FocusableItem(child: React.ReactElement, index: number) {
     if (index == clickedColumn)
@@ -211,7 +220,7 @@ function NodeWithChildren(p: {
   }
 
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity)))) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
   return (
     <>
@@ -292,6 +301,7 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(7)} >{editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />, 7) : BorderedText(ctx.subCtx(g => g.otherInformation))}</td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
+        hasWriteAccess={p.hasWriteAccess}
         node={n}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}

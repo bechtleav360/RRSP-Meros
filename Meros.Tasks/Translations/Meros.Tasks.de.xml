@@ -357,6 +357,7 @@
     <Member Name="InheritedLabelsWithoutType" Description="Vererbte Labels ohne Typ" />
     <Member Name="InheritedLabelsWithType" Description="Vererbte Label mit Typ" />
     <Member Name="Migrate" Description="Migrieren..." />
+    <Member Name="MoveTo" Description="Verschieben nach" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyApplicable" Description="Nur anwendbar" />
     <Member Name="OnlyFrom0" Description="Nur aus {0}" />
@@ -378,6 +379,7 @@
     <Member Name="Column" Description="Spalte" />
     <Member Name="Next" Description="Nächste" />
     <Member Name="Previous" Description="Vorherige" />
+    <Member Name="SetAsLastTask" Description="Als letzte Aufgabe festlegen" />
   </Type>
   <Type Name="TaskMoveProjectOptionsModel" Description="Projektoptionen für aufgabenverschieben">
     <Member Name="Project" Description="Projekt" />

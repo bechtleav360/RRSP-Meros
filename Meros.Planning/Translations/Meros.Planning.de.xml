@@ -167,6 +167,7 @@
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ProjectDeliverableOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -184,6 +185,7 @@
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ProjectGoalOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -235,6 +237,7 @@
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ProjectRequirementOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -264,6 +267,7 @@
     <Member Name="PD" Description="PT" />
   </Type>
   <Type Name="ProjectServiceOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="ImportServiceTemplate" Description="Service-Vorlage importieren" />
     <Member Name="Save" Description="Speichern" />
@@ -306,7 +310,11 @@
     <Member Name="_0RowsAlreadyExistAndAreNotImported" Description="{0} Zeilen sind bereits vorhanden und werden nicht importiert." />
     <Member Name="_0RowsAreImported" Description="{0} Zeilen werden importiert." />
     <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
+    <Member Name="AddChild" Description="Kind hinzufügen" />
+    <Member Name="AddSibling" Description="Geschwister hinzufügen" />
     <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
+    <Member Name="Child" Description="Kind" />
+    <Member Name="ChildOf0" Description="Kind von {0}" />
     <Member Name="CollapseLevel0" Description="Ebene {0} ausblenden" />
     <Member Name="DownloadTemplate" Description="Vorlage herunterladen" />
     <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
@@ -318,6 +326,8 @@
     <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
     <Member Name="ProjectScopeCatalogue" Description="Katalog des Projektumfangs" />
+    <Member Name="Sibling" Description="Geschwister" />
+    <Member Name="SiblingOf0" Description="Geschwister von {0}" />
   </Type>
   <Type Name="PublicHolidays">
     <Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
@@ -471,6 +481,7 @@
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ServiceTemplateOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>

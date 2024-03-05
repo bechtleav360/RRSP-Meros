@@ -18,11 +18,14 @@ import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Autho
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
 import * as HelpClient from '@extensions/Signum.Help/HelpClient';
+import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) {
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectAssumptionEntity.typeName}${projectId}`;
+
+  var hasWriteAccess = React.useMemo(() => ProjectAssumptionEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<Lite<ProjectAssumptionEntity> | null>(null);
@@ -50,7 +53,8 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
       newItem.isRisk = oldItem.isRisk;
     }
     setNewNodeSaved(false);
-    list.push(newNode);
+    if (hasWriteAccess)
+      list.push(newNode);
     return list;
   }), [p.project, changedParents['Null']], { avoidReset: true });
 
@@ -77,9 +81,13 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  var ctx = TypeContext.root(nodes.first());
+
+  var ctx = nodes.length > 0 ? TypeContext.root(nodes.first()) : null;
 
   function handleFocus(node: ProjectAssumptionEntity) {
+    if (!hasWriteAccess)
+      return;
+
     if (!focused) {
       setFocused(toLite(node, node.isNew));
       conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
@@ -136,17 +144,18 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
           <tr>
             <th style={{ width: '5%' }} ></th>
             <th style={{ width: '5%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.number)} </th>
-            <th style={{ width: '20%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.title)} <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '20%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.description)} <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '13%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.validatedBy)} <HelpIcon ctx={ctx.subCtx(p => p.validatedBy)} typeHelp={typeHelp} /> </th>
-            <th style={{ width: '8%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.deadline)}<HelpIcon ctx={ctx.subCtx(p => p.deadline)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '9%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.validationStatus)}<HelpIcon ctx={ctx.subCtx(p => p.validationStatus)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '15%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.otherInformation)}<HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} /></th>
-            <th style={{ width: '5%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.isRisk)}<HelpIcon ctx={ctx.subCtx(p => p.isRisk)} typeHelp={typeHelp} /></th>
+            <th style={{ width: '20%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.title)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '20%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.description)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '13%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.validatedBy)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.validatedBy)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '8%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.deadline)}{ctx && <HelpIcon ctx={ctx.subCtx(p => p.deadline)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '9%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.validationStatus)}{ctx && <HelpIcon ctx={ctx.subCtx(p => p.validationStatus)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '15%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.otherInformation)}{ctx && <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} />}</th>
+            <th style={{ width: '5%' }} >{ProjectAssumptionEntity.nicePropertyName(g => g.isRisk)}{ctx && <HelpIcon ctx={ctx.subCtx(p => p.isRisk)} typeHelp={typeHelp} />}</th>
           </tr>
         </thead>
         <tbody>
           {nodes?.map(g => <NodeWithChildren key={g.id ?? g.temporalId}
+            hasWriteAccess={hasWriteAccess}
             node={g}
             level={0}
             parentsRefreshCount={changedParents}
@@ -162,6 +171,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
 }
 
 function NodeWithChildren(p: {
+  hasWriteAccess: boolean,
   node: ProjectAssumptionEntity,
   level: number,
   parentsRefreshCount: { [parentId: string]: number }
@@ -173,7 +183,7 @@ function NodeWithChildren(p: {
   const forceUpdate = useForceUpdate();
   var node = p.node;
   var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity)))) ? true : undefined });
   
   return (
     <tr key={node.id} onFocus={e => !ctx.readOnly && p.onFocuse(node)} style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>

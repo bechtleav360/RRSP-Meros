@@ -30,42 +30,42 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
         API.exportPSCToExcel(toLite(p.ctx.value));
       }}>{PSCMessage.ExportToExcel.niceToString()}</button>
 
-      <SearchValueLine ctx={p.ctx}
+      {Navigator.isViewable(ProjectGoalEntity) && < SearchValueLine ctx={p.ctx}
         findOptions={{ queryName: ProjectGoalEntity, filterOptions: [{ token: ProjectGoalEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         isLink
         onExplore={svc => PSCModal.show(ProjectGoalEntity.nicePluralName(), <ProjectGoals project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
-      />
-      <SearchValueLine ctx={p.ctx}
+      />}
+      {Navigator.isViewable(ProjectRequirementEntity) && <SearchValueLine ctx={p.ctx}
         findOptions={{ queryName: ProjectRequirementEntity, filterOptions: [{ token: ProjectRequirementEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         isLink
         onExplore={svc => PSCModal.show(ProjectRequirementEntity.nicePluralName(), <ProjectRequirements project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
-      />
-      <SearchValueLine ctx={p.ctx}
+      />}
+      {Navigator.isViewable(ProjectAssumptionEntity) && <SearchValueLine ctx={p.ctx}
         findOptions={{ queryName: ProjectAssumptionEntity, filterOptions: [{ token: ProjectAssumptionEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         isLink
         onExplore={svc => PSCModal.show(ProjectAssumptionEntity.nicePluralName(), <ProjectAssumptions project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
-      />
-      <SearchValueLine ctx={p.ctx}
+      />}
+      {Navigator.isViewable(ProjectConstrainEntity) && <SearchValueLine ctx={p.ctx}
         findOptions={{ queryName: ProjectConstrainEntity, filterOptions: [{ token: ProjectConstrainEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         isLink
         onExplore={svc => PSCModal.show(ProjectConstrainEntity.nicePluralName(), <ProjectConstrains project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
-      />
-      <SearchValueLine ctx={p.ctx}
+      />}
+      {Navigator.isViewable(ProjectServiceEntity) && <SearchValueLine ctx={p.ctx}
         findOptions={{ queryName: ProjectServiceEntity, filterOptions: [{ token: ProjectServiceEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         isLink
         onExplore={svc => PSCModal.show(ProjectServiceEntity.nicePluralName(), <ProjectServices project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
-      />
-      <SearchValueLine ctx={p.ctx}
+      />}
+      {Navigator.isViewable(ProjectDeliverableEntity) && <SearchValueLine ctx={p.ctx}
         findOptions={{ queryName: ProjectDeliverableEntity, filterOptions: [{ token: ProjectDeliverableEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
         isLink
         onExplore={svc => PSCModal.show(ProjectDeliverableEntity.nicePluralName(), <ProjectDeliverables project={toLite(p.ctx.value)} />)
           .then(() => Promise.resolve(true))}
-      />
+      />}
     </fieldset>
   );
 }
