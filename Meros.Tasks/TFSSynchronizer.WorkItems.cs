@@ -103,20 +103,43 @@ public partial class TFSSynchronizer
             if (fieldValues.Field.ReferenceName != "System.AreaPath")
                 throw new UnexpectedValueException(fieldValues.Field.ReferenceName);
 
-            return fieldValues.Values.SingleEx().Value;
+            return fieldValues.Values.Select(a=>a.Value).ToList();
         });
 
-        var areaToTeam = teamToArea.Inverse();
+        List<string> errors = new();
 
-       // var areaToTeam = distinctAreas.ToDictionary(a => a, a =>
-       //{
-       //    var team = teamNames.SingleOrDefault(tn => a.TryAfter("\\") == tn) ??
-       //     teamNames.SingleEx(tn => a != null && a == tn.TryBefore(" Team"));
+        var areaToTeam = teamToArea.SelectMany(kvp => kvp.Value.Select(area =>  new { Area = area, Team = kvp.Key })).AgGroupToDictionary(a => a.Area, gr =>
+        {
+            if (gr.Count() == 1)
+                return gr.Single().Team;
 
-       //    teamNames.Remove(team);
+            errors.Add($"* Area '{gr.Key}' is associated with {gr.Count()} teams ({gr.CommaAnd(a => $"'{a.Team}'")}).");
 
-       //    return team;
-       //});
+            return null!;
+          
+        });
+
+        if (errors.Any())
+        {
+            var sync = this.project.Mixin<ProjectTaskMixin>().SyncIntegration!;
+
+            throw new InvalidOperationException("There are some Areas associated with many Teams:\n" +
+                errors.ToString("\n") +
+              $"\nDue to limitations in the TFS API this makes ambiguous to determine the Column (associated with the Team) for the Work Item (associated with the Area)." +
+              $"\nPlease ensure that the Area is only used in one Team ({ sync.Url}/{Uri.EscapeDataString(sync.ProjectName)} -> Project Settings -> Teams Configuration -> Areas Tab for each Team in the Title breadcrumb"); ;
+        }
+
+
+
+        // var areaToTeam = distinctAreas.ToDictionary(a => a, a =>
+        //{
+        //    var team = teamNames.SingleOrDefault(tn => a.TryAfter("\\") == tn) ??
+        //     teamNames.SingleEx(tn => a != null && a == tn.TryBefore(" Team"));
+
+        //    teamNames.Remove(team);
+
+        //    return team;
+        //});
 
         var allLabels = Database.Query<LabelEntity>().Where(a => a.Project.Is(project)).ToList();
         var simpleLabels = allLabels.Where(a => a.Type is not { Kind: LabelKind.Iteration or LabelKind.TaskType or LabelKind.Team }).AgGroupToDictionary(a => a.Name, gr => gr.MinBy(a => a.State)!);
@@ -133,6 +156,21 @@ public partial class TFSSynchronizer
             "Microsoft.VSTS.TCM.ReproSteps",
             "Microsoft.VSTS.Common.AcceptanceCriteria",
         };
+
+
+        ColumnEntity GetColumn(string rawAreaName, string boardColumn, string workItemType)
+        {
+            var team = areaToTeam!.TryGetC(rawAreaName);
+
+            if (team == null)
+            {
+                team = areaToTeam.OrderByDescending(a => a.Key.Length).FirstOrDefault(a => rawAreaName.StartsWith(a.Key + "\\")).Value;
+                if (team == null)
+                    throw new InvalidOperationException($"Unable to find any Team for the Area {rawAreaName}");
+            }
+
+            return columns.GetOrThrow(team).GetOrThrow(boardColumn).Where(c => c.LegacyWorkItemType != null && c.LegacyWorkItemType.Split(",").Any(wit => wit.Trim() == workItemType)).SingleEx();
+        }
 
         var should = workItems.Select(workItem =>
         {
@@ -162,7 +200,7 @@ public partial class TFSSynchronizer
                 .Select(t => simpleLabels.GetOrThrow(t.Trim())).ToList();
             }
 
-            var iterationName = ((string)workItem.Fields["System.IterationPath"]);
+            var iterationName = (string)workItem.Fields["System.IterationPath"];
 
             if (iterationName != null)
                 labels.Add(typeLabels.GetOrCreate(LabelKind.Iteration).GetOrThrow(iterationName));
@@ -174,6 +212,8 @@ public partial class TFSSynchronizer
             labels.Add(typeLabels.GetOrThrow(LabelKind.TaskType).GetOrThrow(workItemType));
 
             var identityRef = (IdentityRef)workItem.Fields["System.CreatedBy"];
+
+            
 
             return new TFSTaskInfo
             {
@@ -191,7 +231,7 @@ public partial class TFSSynchronizer
                 Description = description,
                 State = state,
                 Column = state != TaskState.Active ? null :
-                    boardColumn != null ? columns.GetOrThrow(areaToTeam.GetOrThrow(rawAreaName)).GetOrThrow(boardColumn).Where(c => c.LegacyWorkItemType != null && c.LegacyWorkItemType.Contains(workItemType)).SingleEx() :
+                    boardColumn != null ? GetColumn(rawAreaName, boardColumn, workItemType) :
                     GetEternity(),
                 Labels = labels.ToList(),
                 Effort = workItem.Fields.TryGetValue("Microsoft.VSTS.Scheduling.Effort", out var effort) ? (int?)(double?)effort : null,
