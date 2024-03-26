@@ -5,9 +5,8 @@ import { Entity, Lite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { PSCImportModel, PSCImportResultModel, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ProjectServiceOperation, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
-import * as Navigator from '@framework/Navigator'
-import * as Operations from '@framework/Operations'
-import { EntitySettings } from '@framework/Navigator';
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { FindOptions } from '../../../Framework/Signum/React/Search';
 import { FindOptionsAutocompleteConfig } from '../../../Framework/Signum/React/Lines';
 import { ProjectEntity, ProjectOperation } from '../../Meros.Project/Meros.Project';
@@ -25,7 +24,7 @@ export function start(options: { routes: RouteObject[] }) {
   Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ProjectServices'), { modalSize: 'sm' }));
   Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'md' }));
 
-  Operations.addSettings(new Operations.EntityOperationSettings(ProjectServiceOperation.ImportServiceTemplate, {
+  Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.ImportServiceTemplate, {
     isVisible: e => false,
   }));
 }

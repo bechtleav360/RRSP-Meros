@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, AutoLine, TextAreaLine, PropertyRoute } from '@framework/Lines';
 import { InvestmentEntity, InvestmentMessage, OrderPositionInvestmentMixin } from '../Meros.Investment';
 import { EntityLink, SearchValue, SearchValueLine } from '@framework/Search';
-import { useInDB } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { useAPIWithReload } from '@framework/Hooks';
@@ -13,7 +13,7 @@ export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }) {
   var readOnly = p.ctx.value.state != 'Draft' && p.ctx.value.state != 'Rejected' && p.ctx.value.state != 'Generated' ? true : undefined;
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: readOnly });
 
-  var next = useInDB(ctx.value, InvestmentEntity.token(i => i.entity).expression<InvestmentEntity>("Next"));
+  var next = Finder.useInDB(ctx.value, InvestmentEntity.token(i => i.entity).expression<InvestmentEntity>("Next"));
 
   return (
     <div>

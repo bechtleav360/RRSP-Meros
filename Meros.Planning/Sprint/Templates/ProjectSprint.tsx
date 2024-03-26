@@ -3,7 +3,7 @@ import { TypeContext, EntityDetail, AutoLine, DateTimeLine } from '@framework/Li
 import { SearchControl } from '@framework/Search'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { ProjectSprintMixin, ProjectTeamEntity, ProjectTopicEntity, SprintConfigurationEmbedded, SprintEntity, SprintMessage } from '../Meros.Planning.Sprint';
-import { useInDB } from '../../../../Framework/Signum/React/Finder';
+import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { DateTime } from 'luxon'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
 import { JavascriptMessage } from '@framework/Signum.Entities';
@@ -16,7 +16,7 @@ import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plug
 export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }) {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
-  var sprintCount = useInDB(ctx.value, ProjectEntity.token(p => p.entity).expression<SprintEntity[]>("Sprints").count(), [p.ctx.value]);
+  var sprintCount = Finder.useInDB(ctx.value, ProjectEntity.token(p => p.entity).expression<SprintEntity[]>("Sprints").count(), [p.ctx.value]);
   var plugins = [
     new ListCommandsPlugin(),
     new BasicCommandsPlugin(),
@@ -26,7 +26,7 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }) {
   return (
     <div>
       <EntityDetail ctx={ctx.subCtx(ProjectSprintMixin).subCtx(p => p.sprintSetting)} avoidFieldSet readOnly={sprintCount ? true : undefined}
-        getComponent={(ectx: TypeContext<SprintConfigurationEmbedded>) => <div>
+        getComponent={ectx => <div>
           <div className="row">
             <div className="col-sm-4">
               <AutoLine ctx={ectx.subCtx(i => i.duration)} />

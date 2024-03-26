@@ -1,11 +1,10 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { DateTime } from 'luxon'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Operations from '@framework/Operations'
-import * as Constructor from '@framework/Constructor'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
+import { Constructor } from '@framework/Constructor'
 import { Lite, getToString } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { classes } from '@framework/Globals';
@@ -15,7 +14,6 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ProjectRASCIMatrixEntity, ProjectRASCIMatrixOperation, ProjectRoleEntity, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, UserSkillEntity } from './Meros.Planning'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
-import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { PlanningGroupEntity, ProjectEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection'
@@ -112,7 +110,7 @@ export function start(options: { routes: RouteObject[] }) {
     icon: "trash"
   }));
 
-  Operations.addSettings(new Operations.EntityOperationSettings(AbsenceTimeOperation.SendEmail, {
+  Operations.addSettings(new EntityOperationSettings(AbsenceTimeOperation.SendEmail, {
     hideOnCanExecute: true,
     icon: "envelope",
     onClick: async eoc => {

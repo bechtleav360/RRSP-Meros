@@ -2,7 +2,7 @@ import * as React from 'react';
 import { DateTime } from 'luxon';
 import { TypeContext, AutoLine, CheckboxLine } from '@framework/Lines'
 import { SearchValue, FilterOption, ISimpleFilterBuilder, FilterOptionParsed, extractFilter, SearchControlLoaded } from '@framework/Search'
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { toLite } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { FilterConditionOption } from '@framework/FindOptions';

@@ -1,11 +1,10 @@
 import React from 'react'
 import { RouteObject } from 'react-router'
 import { DateTime } from 'luxon'
-import * as Navigator from '@framework/Navigator'
-import { EntitySettings } from '@framework/Navigator'
-import * as Operations from '@framework/Operations'
-import * as Constructor from '@framework/Constructor'
-import * as Finder from '@framework/Finder'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Operations, ContextualOperationSettings, EntityOperationSettings } from '@framework/Operations'
+import { Constructor } from '@framework/Constructor'
+import { Finder } from '@framework/Finder'
 import * as QuickLinks from '@framework/QuickLinks';
 import {
   BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentMessage, BillingDocumentOperation, BillingDocumentState, DelimitationDocumentEntity, DelimitationDocumentOperation, DelimitationLineEntity,
@@ -17,7 +16,6 @@ import { Lite, Entity } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { BillingQuery, CustomerMixin, WorkLogEntity } from '../Meros.WorkLogs';
 import { ajaxPostRaw, saveFile } from '@framework/Services';
-import { ContextualOperationSettings, EntityOperationSettings } from '@framework/Operations';
 import AutoLineModal from '@framework/AutoLineModal';
 import { ExternalBillableConceptEntity, OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers'

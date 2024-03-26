@@ -3,11 +3,11 @@ import { DateTime } from 'luxon'
 import { AccessTokenTask, ProjectWorkingOperation, SynchronizationEntity, SyncIntegrationEmbedded } from '../Meros.Tasks'
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import * as Finder from '@framework/Finder'
+import { Finder } from '@framework/Finder'
 import { useForceUpdate } from '@framework/Hooks';
-import { OperationButton } from '@framework/Operations/EntityOperations';
-import * as Navigator from '@framework/Navigator';
-import { EntityOperationContext, notifySuccess } from '@framework/Operations';
+import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations';
+import { Navigator } from '@framework/Navigator';
+import { Operations, EntityOperationContext } from '@framework/Operations';
 import { classes } from '@framework/Globals'
 import { AccessTokenEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 
@@ -58,7 +58,7 @@ function FullProject(p: { ctx: TypeContext<SyncIntegrationEmbedded>, onRefresh: 
       <OperationButton eoc={EntityOperationContext.fromTypeContext(projCtx, ProjectWorkingOperation.Sync)}
         onOperationClick={eoc => {
           eoc.onConstructFromSuccess = (pack => {
-            notifySuccess();
+            Operations.notifySuccess();
             return Navigator.view(pack!)
               .then(() => p.onRefresh());
           });

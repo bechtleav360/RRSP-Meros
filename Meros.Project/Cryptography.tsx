@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities';
 import AutoLineModal from '@framework/AutoLineModal';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { useAPI, useAPIWithReload, useDocumentEvent, useForceUpdate } from '@framework/Hooks';

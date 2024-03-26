@@ -1,8 +1,7 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
 import * as AppContext from "@framework/AppContext"
 import { EntityCombo } from '@framework/Lines';
 import { ImportComponent } from '@framework/ImportComponent'

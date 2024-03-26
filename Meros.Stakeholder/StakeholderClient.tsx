@@ -1,7 +1,6 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
+import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ImportComponent } from '@framework/ImportComponent'
 import {ProjectStakeholderTemplateEntity, StakeholderEntity, StakeholderLogEntity} from './Meros.Stakeholder'
 import { Lite } from '@framework/Signum.Entities'

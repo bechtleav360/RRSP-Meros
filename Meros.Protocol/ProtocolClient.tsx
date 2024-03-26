@@ -1,11 +1,9 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import { EntityOperationSettings } from '@framework/Operations'
-import * as Operations from '@framework/Operations'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
 import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite, is } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
@@ -82,7 +80,7 @@ export function start(options: { routes: RouteObject[] }) {
     isVisible: eoc => false,
   }));
 
-  Operations.addSettings(new Operations.EntityOperationSettings(MeetingProtocolOperation.SendEmail, {
+  Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.SendEmail, {
     icon: "envelope",
     onClick: async eoc => {
       Navigator.view(ProtocolEmailRecipientsModel.New({ protocol: eoc.getLite() }))
@@ -99,7 +97,7 @@ export function start(options: { routes: RouteObject[] }) {
     }
   }));
 
-  Operations.addSettings(new Operations.EntityOperationSettings(MeetingProtocolOperation.MigrateToAnotherProject, {
+  Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.MigrateToAnotherProject, {
     isVisible: () => false,
     contextual: {
       isVisible: () => true,
@@ -135,7 +133,7 @@ export function start(options: { routes: RouteObject[] }) {
     }
   }));
 
-  Operations.addSettings(new Operations.EntityOperationSettings(ProtocolPointOperation.MigrateToAnotherProject, {
+  Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.MigrateToAnotherProject, {
     isVisible: () => false,
     contextual: {
       isVisible: () => true,

@@ -2,11 +2,10 @@ import * as React from "react";
 import { RouteObject } from 'react-router'
 import { Lite } from "@framework/Signum.Entities";
 import { ImportComponent } from '@framework/ImportComponent'
-import * as Navigator from "@framework/Navigator";
-import * as Finder from "@framework/Finder";
-import * as Constructor from '@framework/Constructor'
-import * as Operations from '@framework/Operations'
-import { EntitySettings } from "@framework/Navigator";
+import { Navigator, EntitySettings } from "@framework/Navigator";
+import { Finder } from "@framework/Finder";
+import { Constructor } from '@framework/Constructor'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { ajaxGet, ajaxPost } from "@framework/Services";
 import { PropertyRoute } from "@framework/Lines";
 import AutoLineModal from "@framework/AutoLineModal";
@@ -14,7 +13,6 @@ import { PropertyRouteEntity } from "@framework/Signum.Basics";
 import { StatementOfWorkModel, StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkOperation, TextBlockEntity, StatementOfWorkServiceTemplateEntity, StatementOfWorkServiceEntity } from "./Meros.StatementOfWork";
 import { QueryString } from "@framework/QueryString";
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
-import { EntityOperationSettings } from "@framework/Operations";
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 
 export function start(options: { routes: RouteObject[] }) {

@@ -7,14 +7,14 @@ import '../Board/board.css'
 import { Color } from '@framework/Basics/Color';
 import { defaultGray } from '../TasksClient';
 import { is, toLite } from '@framework/Signum.Entities';
-import { useInDBList } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var isIteration = ctx.value.type?.kind == "Iteration";
-  var projectLabelTypes = useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectTaskMixin).append(p => p.labelTypes).element(), [ctx.value.project]);
+  var projectLabelTypes = Finder.useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectTaskMixin).append(p => p.labelTypes).element(), [ctx.value.project]);
   
   return (
     <div>

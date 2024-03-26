@@ -1,9 +1,7 @@
-import { EntitySettings } from '@framework/Navigator'
-import * as Operations from '@framework/Operations'
-import * as Navigator from '@framework/Navigator'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { CustomerEntity, CustomerOperation } from './Meros.Project.Customers';
-import { EntityOperationSettings } from '@framework/Operations'
-import * as Finder from '@framework/Finder'
+import { Finder } from '@framework/Finder'
 import SelectorModal from '@framework/SelectorModal';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 

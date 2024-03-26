@@ -2,9 +2,9 @@ import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
-import * as Finder from '@framework/Finder'
-import * as Operations from '@framework/Operations'
-import * as Navigator from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Operations } from '@framework/Operations'
+import { Navigator } from '@framework/Navigator'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectGoalEntity, ProjectServiceEntity, ProjectServiceMessage, ProjectServiceOperation, ServiceEstimationModel } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -18,7 +18,6 @@ import { CollaboratedUsers, PSCConnection } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
 import { DateTime } from 'luxon'
-import { useFetchInState } from '../../../../Framework/Signum/React/Navigator'
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
 import * as HelpClient from '@extensions/Signum.Help/HelpClient';
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
@@ -36,7 +35,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
-  var project = useFetchInState(p.project);
+  var project = Navigator.useFetchInState(p.project);
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 

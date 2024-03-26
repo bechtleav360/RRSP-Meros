@@ -1,11 +1,10 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import * as Operations from '@framework/Operations'
-import { EntitySettings } from '@framework/Navigator';
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
+import { Operations } from '@framework/Operations'
 import { ProjectTeamEntity, SprintDayEntity, SprintEntity, SprintMessage, SprintOperation } from './Meros.Planning.Sprint';
 import * as AppContext from "@framework/AppContext"
 import { getProject } from '../../Meros.Project/ProjectClient';

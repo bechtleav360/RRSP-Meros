@@ -1,10 +1,10 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, EntityStrip } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import * as Constructor from '@framework/Constructor';
-import * as Navigator from '@framework/Navigator';
+import { Constructor } from '@framework/Constructor';
+import { Navigator } from '@framework/Navigator';
 import { getToString, Lite } from '@framework/Signum.Entities';
-import { useInDB } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { groupLabelsByType, LabelWithNullType, MatchMessage, MatchResult, WorkLogLabelsFilterOptions } from './BillingScript';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { BillableUserGroupEntity, BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Meros.WorkLogs.Scripts';
@@ -22,7 +22,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
   }
 
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
-  var project = useInDB(ctx.value.billingScript, BillingScriptEntity.token(bs => bs.project), [ctx.value.billingScript]);
+  var project = Finder.useInDB(ctx.value.billingScript, BillingScriptEntity.token(bs => bs.project), [ctx.value.billingScript]);
   return (
     <div>
       <h4>{BillingRuleMessage.Conditions.niceToString()}</h4>

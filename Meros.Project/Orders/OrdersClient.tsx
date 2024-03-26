@@ -1,9 +1,7 @@
 import React from 'react'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Operations from '@framework/Operations'
-import { EntityOperationSettings } from '@framework/Operations'
-import * as Finder from '@framework/Finder'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
+import { Finder } from '@framework/Finder'
 import { ExternalBillableConceptEntity, OrderBudgetModel, OrderEntity, OrderMessage, OrderOperation, OrderPositionBudgetModel, OrderPositionEntity, OrderPositionOperation, OrderPositionState, OrderState } from './Meros.Project.Orders';
 import { ifError } from '@framework/Globals'
 import { ValidationError } from '@framework/Services'

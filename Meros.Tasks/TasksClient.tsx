@@ -2,12 +2,10 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { DateTime } from 'luxon'
 import { ajaxPost, ajaxGet, ServiceError } from '@framework/Services';
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import { EntityOperationSettings } from '@framework/Operations'
-import * as Operations from '@framework/Operations'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
+import { Operations, EntityOperationSettings, EntityOperationGroup } from '@framework/Operations'
 import {
   BoardEntity, TaskEntity, ColumnEntity, LabelEntity, NotificationType, AttachmentType, TaskOperation, 
   TaskRelationshipType, LabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
@@ -205,7 +203,7 @@ export function start(options: { routes: RouteObject[] }) {
     color: "warning",
   }));
 
-  var groupDeleteBoard: Operations.EntityOperationGroup = { text: () => symbolNiceName(BoardOperation.Delete), key: "Delete", color: "danger" };
+  var groupDeleteBoard: EntityOperationGroup = { text: () => symbolNiceName(BoardOperation.Delete), key: "Delete", color: "danger" };
 
   Operations.addSettings(new EntityOperationSettings(ColumnOperation.ArchiveAllTasks, {
     color: "warning",
@@ -228,7 +226,7 @@ export function start(options: { routes: RouteObject[] }) {
     contextual: { isVisible: coc => !ProjectEntity.isLite(coc.context.lites[0]) }
   });
 
-  var groupDeleteLabel: Operations.EntityOperationGroup = { text: () => symbolNiceName(LabelOperation.Delete), key: "Delete", color: "danger" };
+  var groupDeleteLabel: EntityOperationGroup = { text: () => symbolNiceName(LabelOperation.Delete), key: "Delete", color: "danger" };
 
   Operations.addSettings(new EntityOperationSettings(LabelOperation.Delete, {
     group: groupDeleteLabel,
@@ -275,7 +273,7 @@ export function start(options: { routes: RouteObject[] }) {
     })
   }
 
-  var groupDeleteLabel: Operations.EntityOperationGroup = { text: () => symbolNiceName(TaskOperation.Delete), key: "Delete", color: "danger" };
+  var groupDeleteLabel: EntityOperationGroup = { text: () => symbolNiceName(TaskOperation.Delete), key: "Delete", color: "danger" };
 
   Operations.addSettings(new EntityOperationSettings(TaskOperation.Delete, {
     group: groupDeleteLabel,

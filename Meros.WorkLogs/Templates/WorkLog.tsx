@@ -9,23 +9,21 @@ import { useForceUpdate, useAPI, useAPIWithReload, useSize, Size } from '@framew
 import { DateTime, Duration } from 'luxon'
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { translate, scale } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
-import * as Finder from '@framework/Finder'
-import * as Navigator from '@framework/Navigator'
-import * as Constructor from '@framework/Constructor'
-import * as Operations from '@framework/Operations'
+import { Finder } from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { Constructor } from '@framework/Constructor'
+import { Operations, EntityOperationContext } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as SolidSVG from '@fortawesome/free-solid-svg-icons'
 import * as RegularSVG from '@fortawesome/free-regular-svg-icons'
 import './WorkLog.css'
-import { EntityOperationContext } from '@framework/Operations'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { GraphExplorer, QueryTokenString, toNumberFormat } from '@framework/Reflection'
 import MessageModal from '@framework/Modals/MessageModal'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { classes, Dic, softCast } from '@framework/Globals'
-import { useInDB } from '@framework/Finder'
 import { useDayDragAndDrop } from '../useDragAndDropDay'
-import { OperationButton } from '@framework/Operations/EntityOperations'
+import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
@@ -51,10 +49,10 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
   const task = Navigator.useFetchInState(ctx.value.task);
 
-  const workedHours = useInDB(ctx.value.task, TaskEntity.token(t => t.entity).expression<number>("WorkedHours"), [ctx.value.task]);
+  const workedHours = Finder.useInDB(ctx.value.task, TaskEntity.token(t => t.entity).expression<number>("WorkedHours"), [ctx.value.task]);
 
   const project = task?.project;
-  const workLogCommentMandatory = useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
+  const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
 
   const tfsProjects = useAPI(() => p.ctx.value.user == null ? Promise.resolve(null) : TFS_API.tfsProjects(p.ctx.value.user).then(res => res ?? null), [p.ctx.value.user?.id]);
 
@@ -295,7 +293,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
           create={false}
           remove={false}
           showAsCheckBox={true}
-          getComponent={(ectx: TypeContext<BillableEmbedded>) =>
+          getComponent={ectx =>
             <>
               <div className="row">
                 <div className="col-sm-9">

@@ -1,23 +1,21 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import { EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
-import * as Operations from '@framework/Operations'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
+import { Operations, EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine } from '@framework/Lines';
 import { ConsumedCostCell, ConsumedTimeCell, KeyIndicatorCell, OverallProgressCell } from './Templates/ProjectStatusReport';
-import { isPermissionAuthorized } from '@framework/AppContext';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, ProjectStatusReportEntity, ProjectStatusReportOperation, ProjectStatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.ProjectStatusReport'
 import { StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { getProject, getProjectCustomers } from '../Meros.Project/ProjectClient'
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
-import { OperationButton } from '@framework/Operations/EntityOperations'
+import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations'
+import { isPermissionAuthorized }from '@framework/AppContext'
 
 
 export function start(options: { routes: RouteObject[] }) {
@@ -43,7 +41,7 @@ export function start(options: { routes: RouteObject[] }) {
       ]);
   });
 
-  Operations.addSettings(new Operations.EntityOperationSettings(ProjectStatusReportOperation.SendEmail, {
+  Operations.addSettings(new EntityOperationSettings(ProjectStatusReportOperation.SendEmail, {
     icon: "envelope",
     onClick: async eoc => {
       Navigator.view(StakeholderEmailRecipientsModel.New({ project: eoc.entity.project }))
@@ -62,7 +60,7 @@ export function start(options: { routes: RouteObject[] }) {
     }
   }));
 
-  Operations.addSettings(new Operations.EntityOperationSettings(ProjectStatusReportOperation.AddProjectStatusReport, {
+  Operations.addSettings(new EntityOperationSettings(ProjectStatusReportOperation.AddProjectStatusReport, {
     icon: "plus",
     isVisible: () => false,
     onClick: async eoc => {

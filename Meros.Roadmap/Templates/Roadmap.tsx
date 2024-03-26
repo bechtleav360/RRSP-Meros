@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { EntityLine, EntityStrip, TypeContext, AutoLine, TextBoxLine } from '@framework/Lines'
 import * as AppContext from "@framework/AppContext"
-import * as Finder from "@framework/Finder"
+import { Finder } from "@framework/Finder"
 import { SearchControl } from '@framework/Search';
 import { EventEntity, RoadmapEntity, RoadmapMessage, RoadmapTopicEntity } from '../Meros.Roadmap';
 import { DecryptCtx, LockedContent, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';

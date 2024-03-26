@@ -3,7 +3,7 @@ import { useLocation, useParams, Link } from 'react-router-dom'
 import { EntityLine, TypeContext } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { SearchControl, SearchValue } from '@framework/Search';
-import { fetchEntities } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { RiskCategoryTableViewer } from './RiskCategoryTable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { auto } from '@popperjs/core';
@@ -12,9 +12,8 @@ import { saveFile } from '@framework/Services';
 import { Button } from 'react-bootstrap';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { newLite } from '@framework/Reflection';
-import * as Finder from '@framework/Finder';
-import * as Navigator from '@framework/Navigator';
-import * as Operations from '@framework/Operations'
+import { Navigator } from '@framework/Navigator';
+import { Operations } from '@framework/Operations'
 import ProjectRisk from './ProjectRisk';
 import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
@@ -38,7 +37,7 @@ export default function RiskManagementPage() {
     return m; 
   }, [url.projectId]);
 
-  var risks = useAPI(() => fetchEntities({
+  var risks = useAPI(() => Finder.fetchEntities({
     queryName: ProjectRiskEntity, filterOptions: [
       { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
       { token: ProjectRiskEntity.token(e => e.entity.status), value: "Active"}
@@ -50,14 +49,14 @@ export default function RiskManagementPage() {
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
-  var riskCategoryTable = useAPI(() => fetchEntities({
+  var riskCategoryTable = useAPI(() => Finder.fetchEntities({
     queryName: RiskCategoryTableEntity,
     filterOptions: [
       { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAsRisk").any(), value: model.project },
     ],
   }), [model.project]); 
 
-  var chanceCategoryTable = useAPI(() => fetchEntities({
+  var chanceCategoryTable = useAPI(() => Finder.fetchEntities({
     queryName: RiskCategoryTableEntity,
     filterOptions: [
       { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAsChance").any(), value: model.project },

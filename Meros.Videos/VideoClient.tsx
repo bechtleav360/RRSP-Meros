@@ -2,8 +2,7 @@ import * as React from "react";
 import { RouteObject } from 'react-router'
 import { Lite } from "@framework/Signum.Entities";
 import { ImportComponent } from '@framework/ImportComponent'
-import * as Navigator from "@framework/Navigator";
-import { EntitySettings } from "@framework/Navigator";
+import { Navigator, EntitySettings } from "@framework/Navigator";
 import { ajaxGet, ajaxPost } from "@framework/Services";
 import { VideoCategoryEntity, VideoEntity, VideoViewLogEntity } from "./Meros.Videos";
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'

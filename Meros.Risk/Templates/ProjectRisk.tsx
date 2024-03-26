@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Binding, EntityDetail, EntityLine, EntityTable, FetchAndRemember, TypeContext, AutoLine } from '@framework/Lines';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { EntityLink, SearchValueLine } from '@framework/Search';
 import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -109,7 +109,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
           <AutoLine ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate} />
           {ctx.value.milestone &&
             <>
-              <EntityDetail ctx={ctx.subCtx(b => b.milestone, { formSize: "sm" })} readOnly getComponent={(mctx: TypeContext<MilestoneEntity>) => {
+              <EntityDetail ctx={ctx.subCtx(b => b.milestone, { formSize: "sm" })} readOnly getComponent={mctx => {
                 return (
                   <div >
                     <EntityLink lite={ctx.value.milestone!} />
@@ -129,7 +129,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
           <AutoLine ctx={ctx.subCtx(b => b.origin)} />
           {ctx.value.protocolPoint &&
             <>
-              <EntityDetail ctx={ctx.subCtx(b => b.protocolPoint)} readOnly getComponent={(ppctx: TypeContext<ProtocolPointEntity>) => {
+              <EntityDetail ctx={ctx.subCtx(b => b.protocolPoint)} readOnly getComponent={ppctx => {
                 return (
                   <div >
                     <EntityLink lite={ctx.value.protocolPoint!} style={{ whiteSpace: 'break-spaces' }} />

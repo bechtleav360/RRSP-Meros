@@ -2,14 +2,13 @@ import * as React from 'react'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, SearchMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '@framework/Globals'
-import * as Operations from '@framework/Operations'
-import * as Finder from '@framework/Finder'
-import * as Navigator from '@framework/Navigator'
-import * as Constructor from '@framework/Constructor'
+import { Operations } from '@framework/Operations'
+import { Finder } from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { Constructor } from '@framework/Constructor'
 import { useParams } from 'react-router'
 import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
-import { fetchEntities } from '@framework/Finder'
 import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
@@ -88,7 +87,7 @@ export default function SprintViewerPage() {
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
-  var members = useAPI(signal => fetchEntities({
+  var members = useAPI(signal => Finder.fetchEntities({
     queryName: ProjectMemberEntity,
     filterOptions: [
       { token: ProjectMemberEntity.token(s => s.project.id), value: projectId },
@@ -119,7 +118,7 @@ export default function SprintViewerPage() {
     assignedTo: ProjectRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
   }).then(list => list.filter(r => r.assignedTo != null).groupToObject(t => liteKey(t.assignedTo!), t => t.role)), [projectId]);
 
-  var sprintDays = useAPI(signal => model.sprint && fetchEntities({
+  var sprintDays = useAPI(signal => model.sprint && Finder.fetchEntities({
     queryName: SprintDayEntity,
     filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
   }), [model.sprint]);
@@ -599,7 +598,7 @@ function ActionTracker(p: { projectId: string }) {
   const [refreshCount, setRefreshCount] = React.useState(0);
 
   var taskType = useAPI(() => Navigator.API.fetchEntity(ProtocolPointTypeEntity, 1), []);
-  var protocolPoints = useAPI(signal => fetchEntities({
+  var protocolPoints = useAPI(signal => Finder.fetchEntities({
     queryName: ProtocolPointEntity,
     filterOptions: [
       { token: ProtocolPointEntity.token(pp => pp.project.id), value: p.projectId },
@@ -640,7 +639,7 @@ function ActionTracker(p: { projectId: string }) {
 }
 
 function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
-  const [topic, reloadTopic] = useAPIWithReload(() => fetchEntities({
+  const [topic, reloadTopic] = useAPIWithReload(() => Finder.fetchEntities({
     queryName: ProjectTopicEntity,
     filterOptions: [{ token: ProjectTopicEntity.token(s => s.project.id), value: p.projectId }]
   }).then(list => list.singleOrNull() ?? Constructor.construct(ProjectTopicEntity, { project: newLite(ProjectEntity, p.projectId) })), [p.projectId], { avoidReset: true });

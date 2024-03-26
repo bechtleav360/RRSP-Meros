@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, AutoLine, TextAreaLine } from '@framework/Lines';
 import { InternalProjectModel, InvestmentEntity, InvestmentMessage, OrderPositionInvestmentMixin } from '../Meros.Investment';
 import { EntityLink, SearchValue, SearchValueLine } from '@framework/Search';
-import { useInDB } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { OrderEntity, OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs';
 

@@ -4,8 +4,8 @@ import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceEn
 import { Entity, Lite, is } from '@framework/Signum.Entities';
 import { API } from '../StatementOfWorkClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { SearchValueLine } from '@framework/Search';

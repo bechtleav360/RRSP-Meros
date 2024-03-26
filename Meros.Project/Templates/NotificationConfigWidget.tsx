@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities';
 import * as ProjectClient from '../ProjectClient';
 import { useAPIWithReload, useDocumentEvent } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getTypeNiceName } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { getTypeInfo } from '@framework/Reflection';
 import { classes } from '@framework/Globals';
 import { NotificationConfigEntity, NotificationConfigMessage, ProjectEntity } from '../Meros.Project';

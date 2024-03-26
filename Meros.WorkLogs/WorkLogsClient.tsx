@@ -3,19 +3,17 @@ import { RouteObject } from 'react-router'
 import { DateTime } from 'luxon'
 import { Tab } from 'react-bootstrap';
 import { ajaxPost, ValidationError, ServiceError } from '@framework/Services';
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import { AlternativeOperationSetting, EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
-import * as Operations from '@framework/Operations'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
+import { Operations, AlternativeOperationSetting, EntityOperationContext, EntityOperationSettings, ContextualOperationContext, ContextualOperationSettings } from '@framework/Operations'
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, toLite, getToString, is } from '@framework/Signum.Entities';
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
 import SelectorModal from '@framework/SelectorModal';
 import { getQueryKey, newLite, PropertyRoute, toNumberFormat } from '@framework/Reflection';
 import { classes, ifError } from '@framework/Globals';
-import { andClose, andNew } from '@framework/Operations/EntityOperations';
+import { EntityOperations } from '@framework/Operations/EntityOperations';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
@@ -431,7 +429,7 @@ export function start(options: { routes: RouteObject[] }) {
         orderPosition = op;
       }
       return oc.defaultClick(orderPosition).then(() => {
-        if (oc instanceof Operations.ContextualOperationContext)
+        if (oc instanceof ContextualOperationContext)
           oc.context.markRows({})
       });
     }
@@ -672,7 +670,7 @@ export function start(options: { routes: RouteObject[] }) {
     }
   }));
 
-  Operations.addSettings(new Operations.ContextualOperationSettings(WorkLogOperation.SetBillableLabelAndRecalculate, {
+  Operations.addSettings(new ContextualOperationSettings(WorkLogOperation.SetBillableLabelAndRecalculate, {
     hideOnCanExecute: true,
     icon: "tag",
     isVisible: coc => {
@@ -749,9 +747,9 @@ export function start(options: { routes: RouteObject[] }) {
   Operations.addSettings(new EntityOperationSettings(WorkLogOperation.Save, {
     hideOnCanExecute: true,    
     alternatives: eoc => [
-      andClose(eoc),
+      EntityOperations.andClose(eoc),
       andClone(eoc),
-      andNew(eoc, false),
+      EntityOperations.andNew(eoc, false),
     ]
   }));
 

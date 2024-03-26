@@ -9,7 +9,7 @@ export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity>
 
   return (
     <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
-      getComponent={(rctx: TypeContext<RiskManagementEmbedded>) => {
+      getComponent={rctx => {
 
         return (
           <div>

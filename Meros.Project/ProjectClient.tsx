@@ -1,9 +1,8 @@
 import * as React from 'react'
 import { ajaxPost } from '@framework/Services';
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import { EntityOperationSettings } from '@framework/Operations'
-import * as Operations from '@framework/Operations'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Lite, toLite, getToString, SearchMessage } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
@@ -14,7 +13,6 @@ import * as Widgets from '@framework/Frames/Widgets';
 import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPhase, ProjectPositionEntity, ProjectState, ProtocolAccess } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
-import { EntitySettings } from '@framework/Navigator';
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import * as CustomersClient from './Customers/CustomersClient';
 import * as OrdersClient from './Orders/OrdersClient';
@@ -26,6 +24,7 @@ import { SearchControl } from '@framework/Search';
 import { classes } from '@framework/Globals';
 import { useAPI } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
+import { isPermissionAuthorized }from '@framework/AppContext'
 
 export const defaultGray = "rgb(248, 249, 250)";
 
@@ -74,7 +73,7 @@ export function start() {
     hideOnCanExecute: true,
   }));
 
-  Operations.addSettings(new Operations.EntityOperationSettings(ProjectMemberOperation.CopyToAnotherProject, {
+  Operations.addSettings(new EntityOperationSettings(ProjectMemberOperation.CopyToAnotherProject, {
     isVisible: () => false,
     contextual: {
       isVisible: () => true,
@@ -103,7 +102,7 @@ export function start() {
     }
   }));
 
-  Operations.addSettings(new Operations.EntityOperationSettings(ExternalProjectMemberOperation.CopyToAnotherProject, {
+  Operations.addSettings(new EntityOperationSettings(ExternalProjectMemberOperation.CopyToAnotherProject, {
     isVisible: () => false,
     contextual: {
       isVisible: () => true,

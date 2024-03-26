@@ -5,10 +5,10 @@ import { Lite, is, getToString } from '@framework/Signum.Entities'
 import * as TasksClient from './TasksClient'
 import { NavDropdown } from 'react-bootstrap';
 import { useAPI } from '@framework/Hooks';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { BoardEntity, BoardMessage } from './Meros.Tasks';
 import { LinkContainer } from '@framework/Components';
-import * as Navigator from '@framework/Navigator';
+import { Navigator } from '@framework/Navigator';
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ProjectEntity } from '../Meros.Project/Meros.Project';

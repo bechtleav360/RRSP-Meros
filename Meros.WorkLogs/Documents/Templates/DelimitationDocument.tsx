@@ -3,8 +3,8 @@ import { AutoLine, TypeContext } from '@framework/Lines'
 import { SearchControl, SearchControlLoaded } from '@framework/Search';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { Button } from 'react-bootstrap';
-import * as Finder from '@framework/Finder';
-import * as Operations from '@framework/Operations';
+import { Finder } from '@framework/Finder';
+import { Operations } from '@framework/Operations';
 import { toLite } from '@framework/Signum.Entities';
 import { DelimitationDocumentEntity, DelimitationDocumentMessage, DelimitationLineEntity } from '../Meros.WorkLogs.Documents';
 import { WorkLogEntity, WorkLogOperation } from '../../Meros.WorkLogs';

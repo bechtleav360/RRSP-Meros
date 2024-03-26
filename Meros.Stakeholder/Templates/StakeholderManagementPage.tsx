@@ -6,7 +6,7 @@ import { SearchControl, SearchValue } from '@framework/Search';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { auto } from '@popperjs/core';
 import { AutoFocus } from '@framework/Components/AutoFocus';
-import { fetchEntities } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { newLite } from '@framework/Reflection';
 import * as WordClient from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
@@ -30,7 +30,7 @@ export default function StakeholderManagementPage() {
 
   var wordTemplate = useAPI(() => API.getContactListTemplate(model.project.id!.toString()), [model.project]);
 
-  var stakeholders = useAPI(() => fetchEntities({
+  var stakeholders = useAPI(() => Finder.fetchEntities({
     queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.project), value: model.project }]
   }), [model.project, refreshCount]);
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });

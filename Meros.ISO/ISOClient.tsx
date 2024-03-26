@@ -1,11 +1,9 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import { EntityOperationSettings } from '@framework/Operations'
-import * as Operations from '@framework/Operations'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
 import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
@@ -79,7 +77,7 @@ export function start(options: { routes: RouteObject[] }) {
 
   });
 
-  Operations.addSettings(new Operations.EntityOperationSettings(CommunicationLetterOperation.SendEmail, {
+  Operations.addSettings(new EntityOperationSettings(CommunicationLetterOperation.SendEmail, {
     icon: "envelope",
     onClick: async eoc => {
       Navigator.view(StakeholderEmailRecipientsModel.New({ project: eoc.entity.project }))

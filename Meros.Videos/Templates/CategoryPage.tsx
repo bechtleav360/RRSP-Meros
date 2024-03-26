@@ -2,7 +2,7 @@ import React from "react";
 import { useParams } from "react-router";
 import { useAPI, useAPIWithReload } from "@framework/Hooks";
 import { API } from "../VideoClient";
-import * as Navigator from "@framework/Navigator";
+import { Navigator } from "@framework/Navigator";
 import { VideoBoardThumbnail } from "./VideoBoard";
 import { VideoCategoryEntity } from "../Meros.Videos";
 

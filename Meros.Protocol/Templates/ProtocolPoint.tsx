@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { AutoLine, EntityLine, EntityCombo, TypeContext, FormGroup, CheckboxLine } from '@framework/Lines'
 import { EntityLink, SearchValueLine } from '@framework/Search';
-import * as Finder from '@framework/Finder';
-import * as Navigator from '@framework/Navigator';
+import { Finder } from '@framework/Finder';
+import { Navigator } from '@framework/Navigator';
 import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
 import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolTypeEntity } from '../Meros.Protocol';

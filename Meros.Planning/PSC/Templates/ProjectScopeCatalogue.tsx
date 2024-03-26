@@ -5,8 +5,8 @@ import { SearchControlLoaded, SearchValueController, SearchValueLine } from "../
 import { PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceTemplateEntity } from "../Meros.Planning.PSC";
 import ProjectGoals from "./ProjectGoals";
 import { toLite } from "@framework/Signum.Entities";
-import * as Finder from "@framework/Finder";
-import * as Navigator from "@framework/Navigator";
+import { Finder } from "@framework/Finder";
+import { Navigator } from "@framework/Navigator";
 import { PSCModal } from "./PSCModal";
 import ProjectRequirements from "./ProjectRequirements";
 import ProjectAssumptions from "./ProjectAssumptions";

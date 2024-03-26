@@ -20,7 +20,7 @@
 		<PackageReference Include="Aspose.PDF" Version="23.11.1" />
 		<PackageReference Include="Microsoft.SqlServer.Types" Version="160.1000.6" />
 		<PackageReference Include="Microsoft.TeamFoundationServer.Client" Version="16.205.1" />
-		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.4.0-beta">
+		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.4.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>

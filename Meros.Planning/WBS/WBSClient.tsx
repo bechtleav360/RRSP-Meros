@@ -1,11 +1,10 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { DateTime } from 'luxon'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Operations from '@framework/Operations'
-import * as Constructor from '@framework/Constructor'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
+import { Constructor } from '@framework/Constructor'
 import { Lite, getToString } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { classes } from '@framework/Globals';
@@ -14,7 +13,6 @@ import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
-import { EntityOperationSettings } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getQueryKey } from '@framework/Reflection'
 import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'

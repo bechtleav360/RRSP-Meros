@@ -4,7 +4,7 @@ import { getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useForceUpdate } from '@framework/Hooks';
-import { useInDBList } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { classes, softCast } from '@framework/Globals';
 import BillingRule, { createTask } from './BillingRule';
 import { EntityLink, FilterOption, SearchValueLine } from '@framework/Search';
@@ -50,11 +50,11 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
 
   const modelCtx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
-  var userGroups = useInDBList<BillableUserGroupEntity>(model.test?.user ?? null, UserEntity.token(u => u.entity).expression<BillableUserGroupEntity>("BillableUserGroups").element());
-  var ancestors = useInDBList<TaskEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<TaskEntity[]>("AncestorTasks").element());
-  var inheritedLabelsWithoutType = useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<LabelEntity[]>("InheritedLabelsWithoutType").element());
-  var inheritedLabelsWithType = useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<LabelEntity[]>("InheritedLabelsWithType").element());
-  var labels = useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity.labels).element());
+  var userGroups = Finder.useInDBList<BillableUserGroupEntity>(model.test?.user ?? null, UserEntity.token(u => u.entity).expression<BillableUserGroupEntity>("BillableUserGroups").element());
+  var ancestors = Finder.useInDBList<TaskEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<TaskEntity[]>("AncestorTasks").element());
+  var inheritedLabelsWithoutType = Finder.useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<LabelEntity[]>("InheritedLabelsWithoutType").element());
+  var inheritedLabelsWithType = Finder.useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<LabelEntity[]>("InheritedLabelsWithType").element());
+  var labels = Finder.useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity.labels).element());
 
   const scrolledRef = React.useRef(false);
 
@@ -102,7 +102,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
         onChange={forceUpdate}
         formSize="xs"
         formGroupHtmlAttributes={{ style: { backgroundColor: "#fff8e9", marginTop: "0px" } }}
-        getComponent={(ectx: TypeContext<BillingRuleEvalEmbedded>) =>
+        getComponent={ectx =>
           <div className="row">
             <div className={classes(tableMode ? "col-sm-4" : "col-sm-8")} >
               <EntityLine ctx={ectx.subCtx(c => c.task)}
@@ -291,7 +291,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
             avoidFieldSet
             initialSelectedIndex={p.billableRule ? ctx.value.billingRules.findIndex(mle => is(mle.element, p.billableRule)) : ctx.value.billingRules.findIndex(mle => mle.element.isNew)}
             getTitle={(ctx: TypeContext<BillingRuleEntity>) => <BillingRuleScript entity={ctx.value} matchResult={matchResults?.[ctx.index!]} notReachable={alwaysTrueIndex != -1 && ctx.index! > alwaysTrueIndex} />}
-            getComponent={(ctx: TypeContext<BillingRuleEntity>) => <BillingRule ctx={ctx} onForceUpdate={forceUpdate}
+            getComponent={ctx => <BillingRule ctx={ctx} onForceUpdate={forceUpdate}
               matchResult={matchResults?.[ctx.index!]} autoFocus={is(selected, ctx.value) && ctx.value.isNew} />}
           />}
       </div>

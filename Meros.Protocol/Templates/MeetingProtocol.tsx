@@ -3,9 +3,9 @@ import { DateTime } from 'luxon'
 import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, TextBoxLine, CheckboxLine, NumberLine } from '@framework/Lines'
 import { EntityLink } from '@framework/Search';
 import { CorruptMixin, getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities';
-import * as Navigator from '@framework/Navigator';
-import * as Finder from '@framework/Finder';
-import * as Operations from '@framework/Operations';
+import { Navigator } from '@framework/Navigator';
+import { Finder } from '@framework/Finder';
+import { Operations } from '@framework/Operations';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity, ProtocolExcelImportModel, MeetingProtocolOperation, ProjectProtocolMixin } from '../Meros.Protocol';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';

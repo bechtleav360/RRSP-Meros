@@ -8,8 +8,8 @@ import { UserState } from '@extensions/Signum.Authorization/Signum.Authorization
 import { KeyNames } from '@framework/Components'
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { GraphExplorer } from '@framework/Reflection'
-import * as Operations from '@framework/Operations'
-import * as Navigator from '@framework/Navigator'
+import { Operations } from '@framework/Operations'
+import { Navigator } from '@framework/Navigator'
 import { useParams } from 'react-router'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { newLite } from '@framework/Reflection';
@@ -19,7 +19,7 @@ import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextElli
 import { Color } from '@framework/Basics/Color'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { defaultExecuteEntity, defaultExecuteLite } from '@framework/Operations/EntityOperations'
+import { EntityOperations } from '@framework/Operations/EntityOperations'
 import MessageModal from '@framework/Modals/MessageModal'
 import { NewItemPosition, WBSItemEntity, WBSItemOperation, WBSMessage, WBSModel } from '../Meros.Planning.WBS'
 
