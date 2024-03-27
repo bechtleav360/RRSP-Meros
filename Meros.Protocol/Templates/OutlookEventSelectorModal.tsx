@@ -3,13 +3,13 @@ import { Calendar, luxonLocalizer, Views, Event, View } from 'react-big-calendar
 import { DateTime, Settings } from 'luxon'
 import "react-big-calendar/lib/css/react-big-calendar.css"
 import { useAPI } from '@framework/Hooks'
-import { getAccessToken } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
+import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { IModalProps, openModal } from '@framework/Modals'
 import { Modal } from 'react-bootstrap'
 import { BsSize } from '@framework/Components'
 import { JavascriptMessage } from '@framework/Signum.Entities'
-import { OutlookEvent } from '../../Meros.Project/ProjectClient'
-import { API } from '../ProtocolClient'
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { ProtocolClient } from '../ProtocolClient'
 import { OutlookEventSelectorMessage } from '../../Meros.Project/Meros.Project'
 
 interface OutlookEventSelectorModalProps extends IModalProps<any> {
@@ -22,7 +22,7 @@ interface OutlookEventSelectorModalProps extends IModalProps<any> {
 
 export default function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps) {
   const [show, setShow] = React.useState(true);
-  const [selected, setSelected] = React.useState<OutlookEvent | undefined>(undefined);
+  const [selected, setSelected] = React.useState<ProjectClient.OutlookEvent | undefined>(undefined);
 
   function handleOkClicked() {
     setShow(false);
@@ -93,7 +93,7 @@ export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: 
     }, [p.date]);
 
   const events = useAPI(signal =>
-    getAccessToken().then(at => API.getRangeEvents({ start: DateTime.fromJSDate(rangeStart).toISODate()!, end: DateTime.fromJSDate(rangeEnd).toISODate()!, authToken: at }, signal)
+    AzureADClient.getAccessToken().then(at => ProtocolClient.API.getRangeEvents({ start: DateTime.fromJSDate(rangeStart).toISODate()!, end: DateTime.fromJSDate(rangeEnd).toISODate()!, authToken: at }, signal)
       .then(events => events.map(e => outlookEventToCalendarEvent(e)))),
     [rangeStart, rangeEnd]);
 
@@ -125,7 +125,7 @@ export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: 
       p.onDoubleClickEvent(event);
   }
 
-  function outlookEventToCalendarEvent(ole: OutlookEvent): Event {
+  function outlookEventToCalendarEvent(ole: ProjectClient.OutlookEvent): Event {
     return {
       allDay: ole.isFullDay,
       title: ole.subject,
@@ -155,10 +155,10 @@ export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: 
   );
 }
 
-OutlookEventSelectorModal.selectEvent = (config?: OutlookEventSelectorConfig): Promise<OutlookEvent | undefined> => {
+OutlookEventSelectorModal.selectEvent = (config?: OutlookEventSelectorConfig): Promise<ProjectClient.OutlookEvent | undefined> => {
   const { title, message, size, dialogClassName, date } = config || {} as OutlookEventSelectorConfig;
 
-  return openModal<OutlookEvent>(<OutlookEventSelectorModal
+  return openModal<ProjectClient.OutlookEvent>(<OutlookEventSelectorModal
     title={title || OutlookEventSelectorMessage.OutlookEvents.niceToString()}
     message={message ?? OutlookEventSelectorMessage.PleaseSelectAnEvent.niceToString()}
     size={size}

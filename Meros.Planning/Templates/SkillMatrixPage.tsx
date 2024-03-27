@@ -11,7 +11,7 @@ import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { Color, Gradient } from '@framework/Basics/Color'
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { SkillGroupEntity, SkillLevel, SkillMatrixModel, SkillSubGroupEntity, UserSkillEntity, UserSkillMessage } from '../Meros.Planning'
 

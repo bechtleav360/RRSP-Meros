@@ -5,7 +5,7 @@ import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Lite, toLite, getToString, SearchMessage } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
@@ -14,10 +14,10 @@ import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, External
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
-import * as CustomersClient from './Customers/CustomersClient';
-import * as OrdersClient from './Orders/OrdersClient';
+import { CustomersClient } from './Customers/CustomersClient';
+import { OrdersClient } from './Orders/OrdersClient';
 import ProjectMember from './Templates/ProjectMember';
-import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient';
+import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { TypeContext } from '@framework/Lines';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { SearchControl } from '@framework/Search';
@@ -26,189 +26,269 @@ import { useAPI } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { isPermissionAuthorized }from '@framework/AppContext'
 
-export const defaultGray = "rgb(248, 249, 250)";
-
-export const green = "#27AE60"
-export const yellow = "#F39C12";
-export const red = "#CB4335";
-export const violet = "#7D3C98";
-
-export function start() {
-
-  registerChangeLogModule("Meros.Project", () => import("./Changelog"));
-
-  Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
-
-  Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), { isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalSize: 'xl' }));
-  Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
-  Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
-  Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
-  Navigator.addSettings(new EntitySettings(CompanyEntity, undefined, { autocompleteConstructor: "name" }));
-  Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
-
-
-  AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
-  AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
-  AlertToast.icons[ProjectAlert.NewProjectMember.key!] = <FontAwesomeIcon icon="users" color={green} />
-  AlertToast.icons[ProjectAlert.ProjectMemberRemoved.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
-
-  Widgets.onWidgets.push(ctx => {
-
-    var entity = ctx.ctx.value;
-
-    if (!entity.isNew)
-      if (ProjectEntity.isInstance(entity))
-        return <NotificationConfigWidget lite={toLite(entity)} />;
-
-    return undefined;
-  });
-
-  Operations.addSettings(new EntityOperationSettings(ProjectOperation.Archive, {
-    hideOnCanExecute: true,
-    confirmMessage: eoc => ProjectMessage.AreYouSureYouWantToArchiveTheProject0.niceToString(getToString(eoc.entity)),
-    color: "warning"
-  }));
-
-  Operations.addSettings(new EntityOperationSettings(ProjectOperation.Delete, {
-    hideOnCanExecute: true,
-  }));
-
-  Operations.addSettings(new EntityOperationSettings(ProjectMemberOperation.CopyToAnotherProject, {
-    isVisible: () => false,
-    contextual: {
-      isVisible: () => true,
-      onClick: coc => getOtherProject(coc.getValueFromSearchControl(ProjectMemberEntity.token(pm => pm.project))).then(project => {
-        if (project == null)
-          return;
-
-        return Operations.API.constructFromLite(coc.context.lites[0], coc.operationInfo.key, project).then(() => {
-          Operations.notifySuccess();
-          Navigator.view(project);
-        });
-      })
-    },
-    contextualFromMany: {
-      isVisible: () => true,
-      onClick: coc => getOtherProject(coc.getValueFromSearchControl(ProjectMemberEntity.token(pm => pm.project))).then(project => {
-        if (project == null)
-          return;
-
-        return Operations.API.constructFromMultiple(coc.context.lites, coc.operationInfo.key, {}, project).then(report => {
-          coc.context.markRows(report.errors);
-          Operations.notifySuccess();
-          Navigator.view(project);
-        });
-      })
-    }
-  }));
-
-  Operations.addSettings(new EntityOperationSettings(ExternalProjectMemberOperation.CopyToAnotherProject, {
-    isVisible: () => false,
-    contextual: {
-      isVisible: () => true,
-      onClick: coc => getOtherProject(coc.getValueFromSearchControl(ExternalProjectMemberEntity.token(pm => pm.project))).then(project => {
-        if (project == null)
-          return;
-
-        return Operations.API.constructFromLite(coc.context.lites[0], coc.operationInfo.key, project).then(() => {
-          Operations.notifySuccess();
-          Navigator.view(project);
-        });
-      })
-    },
-    contextualFromMany: {
-      isVisible: () => true,
-      onClick: coc => getOtherProject(coc.getValueFromSearchControl(ExternalProjectMemberEntity.token(pm => pm.project))).then(project => {
-        if (project == null)
-          return;
-
-        return Operations.API.constructFromMultiple(coc.context.lites, coc.operationInfo.key, {}, project).then(report => {
-          coc.context.markRows(report.errors);
-          Operations.notifySuccess();
-          Navigator.view(project);
-        });
-      })
-    }
-  }));
-
-  Finder.registerPropertyFormatter(ProjectEntity.tryPropertyRoute(a => a.description), new Finder.CellFormatter((cell, ctx) => {
-    return cell && <HtmlViewer text={cell} />;
-  }, true));
-
-  Finder.addSettings({
-    queryName: ProjectEntity,
-    defaultFilters: [
-      {
-        groupOperation: "Or",
-        pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
-        filters: [
-          { token: "Entity.Id", operation: "EqualTo" },
-          { token: "Entity.ToString", operation: "Contains" },
-          { token: ProjectEntity.token(a => a.entity.description), operation: "Contains" },
-        ]
+export namespace ProjectClient {
+  
+  export const defaultGray = "rgb(248, 249, 250)";
+  
+  export const green = "#27AE60"
+  export const yellow = "#F39C12";
+  export const red = "#CB4335";
+  export const violet = "#7D3C98";
+  
+  export function start() {
+  
+    ChangeLogClient.registerChangeLogModule("Meros.Project", () => import("./Changelog"));
+  
+    Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
+  
+    Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), { isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
+    Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
+    Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
+    Navigator.addSettings(new EntitySettings(CompanyEntity, undefined, { autocompleteConstructor: "name" }));
+    Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
+  
+  
+    AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
+    AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
+    AlertToast.icons[ProjectAlert.NewProjectMember.key!] = <FontAwesomeIcon icon="users" color={green} />
+    AlertToast.icons[ProjectAlert.ProjectMemberRemoved.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
+  
+    Widgets.onWidgets.push(ctx => {
+  
+      var entity = ctx.ctx.value;
+  
+      if (!entity.isNew)
+        if (ProjectEntity.isInstance(entity))
+          return <NotificationConfigWidget lite={toLite(entity)} />;
+  
+      return undefined;
+    });
+  
+    Operations.addSettings(new EntityOperationSettings(ProjectOperation.Archive, {
+      hideOnCanExecute: true,
+      confirmMessage: eoc => ProjectMessage.AreYouSureYouWantToArchiveTheProject0.niceToString(getToString(eoc.entity)),
+      color: "warning"
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(ProjectOperation.Delete, {
+      hideOnCanExecute: true,
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(ProjectMemberOperation.CopyToAnotherProject, {
+      isVisible: () => false,
+      contextual: {
+        isVisible: () => true,
+        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ProjectMemberEntity.token(pm => pm.project))).then(project => {
+          if (project == null)
+            return;
+  
+          return Operations.API.constructFromLite(coc.context.lites[0], coc.operationInfo.key, project).then(() => {
+            Operations.notifySuccess();
+            Navigator.view(project);
+          });
+        })
       },
-      {
-        pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
-        token: ProjectEntity.token(a => a.state),
-        value: ProjectState.value("Active"),
-      },
-      {
-        pinned: { active: "Checkbox_Unchecked", column: 2 },
-        token: ProjectEntity.token(a => a.entity.isInternalProject),
-        value: true
+      contextualFromMany: {
+        isVisible: () => true,
+        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ProjectMemberEntity.token(pm => pm.project))).then(project => {
+          if (project == null)
+            return;
+  
+          return Operations.API.constructFromMultiple(coc.context.lites, coc.operationInfo.key, {}, project).then(report => {
+            coc.context.markRows(report.errors);
+            Operations.notifySuccess();
+            Navigator.view(project);
+          });
+        })
       }
-    ]
-  });
-
-  addProjectItem('Planning', {
-    order: 1, title: 'Basic', icon: "circle-info",
-    component: ctx => <div>
-      <label>{ProjectEntity.nicePropertyName(t => t.description)}</label>
-      <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.description)} />
-    </div>
-  });
-
-  addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
-
-  OrdersClient.start();
-  CustomersClient.start();
-}
-
-export function getUserAbbreviation(firstName: string, lastName: string) {
-
-  var firstName = firstName.trim().toUpperCase().substring(0, 1);
-  var lastName = lastName.trim().toUpperCase().substring(0, 2);
-
-  return firstName + lastName;
-}
-
-export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined) {
-  if (!sourceProject)
-    return Promise.resolve();
-
-  return Finder.find<ProjectEntity>({
-    queryName: ProjectEntity,
-    filterOptions: [
-      { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true }
-    ]
-  });
-}
-
-export function getProject() {
-  return Finder.find<ProjectEntity>({
-    queryName: ProjectEntity,
-    filterOptions: [{
-      token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("UsersWithProtocolAccessWrite").any(), value: AuthClient.currentUser(),
-      pinned: { column: 3, row: 0, label: ProjectMessage.OnlyForMe.niceToString(), active: "Checkbox_Checked" }
-    }]
-  });
-}
-
-export function getProjectCustomers(proj: Lite<ProjectEntity>) {
-  return Finder.fetchLites({
-    queryName: CustomerEntity,
-    filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: proj }]
-  });
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(ExternalProjectMemberOperation.CopyToAnotherProject, {
+      isVisible: () => false,
+      contextual: {
+        isVisible: () => true,
+        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ExternalProjectMemberEntity.token(pm => pm.project))).then(project => {
+          if (project == null)
+            return;
+  
+          return Operations.API.constructFromLite(coc.context.lites[0], coc.operationInfo.key, project).then(() => {
+            Operations.notifySuccess();
+            Navigator.view(project);
+          });
+        })
+      },
+      contextualFromMany: {
+        isVisible: () => true,
+        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ExternalProjectMemberEntity.token(pm => pm.project))).then(project => {
+          if (project == null)
+            return;
+  
+          return Operations.API.constructFromMultiple(coc.context.lites, coc.operationInfo.key, {}, project).then(report => {
+            coc.context.markRows(report.errors);
+            Operations.notifySuccess();
+            Navigator.view(project);
+          });
+        })
+      }
+    }));
+  
+    Finder.registerPropertyFormatter(ProjectEntity.tryPropertyRoute(a => a.description), new Finder.CellFormatter((cell, ctx) => {
+      return cell && <HtmlViewer text={cell} />;
+    }, true));
+  
+    Finder.addSettings({
+      queryName: ProjectEntity,
+      defaultFilters: [
+        {
+          groupOperation: "Or",
+          pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
+          filters: [
+            { token: "Entity.Id", operation: "EqualTo" },
+            { token: "Entity.ToString", operation: "Contains" },
+            { token: ProjectEntity.token(a => a.entity.description), operation: "Contains" },
+          ]
+        },
+        {
+          pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
+          token: ProjectEntity.token(a => a.state),
+          value: ProjectState.value("Active"),
+        },
+        {
+          pinned: { active: "Checkbox_Unchecked", column: 2 },
+          token: ProjectEntity.token(a => a.entity.isInternalProject),
+          value: true
+        }
+      ]
+    });
+  
+    addProjectItem('Planning', {
+      order: 1, title: 'Basic', icon: "circle-info",
+      component: ctx => <div>
+        <label>{ProjectEntity.nicePropertyName(t => t.description)}</label>
+        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.description)} />
+      </div>
+    });
+  
+    addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
+  
+    OrdersClient.start();
+    CustomersClient.start();
+  }
+  
+  export function getUserAbbreviation(firstName: string, lastName: string) {
+  
+    var firstName = firstName.trim().toUpperCase().substring(0, 1);
+    var lastName = lastName.trim().toUpperCase().substring(0, 2);
+  
+    return firstName + lastName;
+  }
+  
+  export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined) {
+    if (!sourceProject)
+      return Promise.resolve();
+  
+    return Finder.find<ProjectEntity>({
+      queryName: ProjectEntity,
+      filterOptions: [
+        { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true }
+      ]
+    });
+  }
+  
+  export function getProject() {
+    return Finder.find<ProjectEntity>({
+      queryName: ProjectEntity,
+      filterOptions: [{
+        token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("UsersWithProtocolAccessWrite").any(), value: AuthClient.currentUser(),
+        pinned: { column: 3, row: 0, label: ProjectMessage.OnlyForMe.niceToString(), active: "Checkbox_Checked" }
+      }]
+    });
+  }
+  
+  export function getProjectCustomers(proj: Lite<ProjectEntity>) {
+    return Finder.fetchLites({
+      queryName: CustomerEntity,
+      filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: proj }]
+    });
+  }
+  
+  export function SyncTypeIconName(p: { syncType: string }): IconProp {
+    switch (p.syncType) {
+      case 'Confluence': return ["fab", 'confluence'];
+      case 'JIRA': return ["fab", 'jira'];
+      case 'TFS': return 'cloud';
+      default: return 'question';
+    }
+  }
+  
+  export module API {
+    export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
+      return ajaxPost({ url: `/api/notificationConfig` }, target);
+    }
+  
+    export function changeNotificationConfig(target: Lite<ProjectEntity>): Promise<void> {
+      return ajaxPost({ url: `/api/changeNotificationConfig` }, target);
+    }
+  
+    export function validateProjectSecret(projectSecret: ProjectSecret): Promise<boolean> {
+      return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
+    }
+  
+  }
+  
+  export interface NotificationResult {
+    overriden: boolean;
+    receiveNotifications: boolean;
+  }
+  
+  export interface OutlookEvent {
+    id: string;
+    seriesMasterId: string | null;
+    iCalUId: string | null;
+    subject: string;
+    start: string;
+    end: string;
+    isFullDay: boolean;
+    webLink: string;
+    isCancelled: boolean | null;
+    attendees: { emailAddress: string, name: string }[];
+  }
+  
+  interface ProjectSecret {
+    project: Lite<ProjectEntity>;
+    secretKey: string;
+  }
+  
+  export interface ProjectItem {
+    order: number;
+    title: string;
+    icon?: IconProp;
+    component: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
+  }
+  
+  
+  export function addProjectItem(phase: ProjectPhase, item: ProjectItem) {
+    if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
+      return;
+    var a = ProjectItems[phase];
+    if (a)
+      a.push(item);
+    else
+      ProjectItems[phase] = [item];
+  }
+  
+  export namespace Options {
+    export let HasSyncIntegration = (p: ProjectEntity) => false;
+    export let GetProtocolAccess: (p: ProjectEntity) => Promise<ProtocolAccess>;
+    export let ProjectMemberCheckbox: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
+  }
+   
+  export function stripHtml(html: string) {
+    let tmp = document.createElement("DIV");
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || "";
+  }
 }
 
 export function SyncTypeIcon(p: { syncType: string }) {
@@ -220,77 +300,7 @@ export function SyncTypeIcon(p: { syncType: string }) {
   }
 }
 
-export function SyncTypeIconName(p: { syncType: string }): IconProp {
-  switch (p.syncType) {
-    case 'Confluence': return ["fab", 'confluence'];
-    case 'JIRA': return ["fab", 'jira'];
-    case 'TFS': return 'cloud';
-    default: return 'question';
-  }
-}
-
-export module API {
-  export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
-    return ajaxPost({ url: `/api/notificationConfig` }, target);
-  }
-
-  export function changeNotificationConfig(target: Lite<ProjectEntity>): Promise<void> {
-    return ajaxPost({ url: `/api/changeNotificationConfig` }, target);
-  }
-
-  export function validateProjectSecret(projectSecret: ProjectSecret): Promise<boolean> {
-    return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
-  }
-
-}
-
-export interface NotificationResult {
-  overriden: boolean;
-  receiveNotifications: boolean;
-}
-
-export interface OutlookEvent {
-  id: string;
-  seriesMasterId: string | null;
-  iCalUId: string | null;
-  subject: string;
-  start: string;
-  end: string;
-  isFullDay: boolean;
-  webLink: string;
-  isCancelled: boolean | null;
-  attendees: { emailAddress: string, name: string }[];
-}
-
-interface ProjectSecret {
-  project: Lite<ProjectEntity>;
-  secretKey: string;
-}
-
-export interface ProjectItem {
-  order: number;
-  title: string;
-  icon?: IconProp;
-  component: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
-}
-
-const ProjectItems: { [P in ProjectPhase]?: ProjectItem[] } = {};
-
-export function addProjectItem(phase: ProjectPhase, item: ProjectItem) {
-  if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
-    return;
-  var a = ProjectItems[phase];
-  if (a)
-    a.push(item);
-  else
-    ProjectItems[phase] = [item];
-}
-
-export namespace Options {
-  export let HasSyncIntegration = (p: ProjectEntity) => false;
-  export let GetProtocolAccess: (p: ProjectEntity) => Promise<ProtocolAccess>;
-  export let ProjectMemberCheckbox: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
-}
+const ProjectItems: { [P in ProjectPhase]?: ProjectClient.ProjectItem[] } = {};
 
 export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext<ProjectEntity> }) {
   console.log(p.phase);
@@ -316,7 +326,7 @@ export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext
 
 function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx = p.ctx;
-  var protocolAccess = useAPI(() => Options.GetProtocolAccess != null ? Options.GetProtocolAccess(ctx.value) :
+  var protocolAccess = useAPI(() => ProjectClient.Options.GetProtocolAccess != null ? ProjectClient.Options.GetProtocolAccess(ctx.value) :
     ctx.value.isNew ? Promise.resolve(ProtocolAccess.value("None")) :
       Finder.getResultTable({
         queryName: ProjectMemberEntity,
@@ -344,7 +354,7 @@ function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
           pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
         }
       ],
-    }}      
+    }}
       onCreate={() =>
         Finder.find<UserEntity>({
           queryName: UserEntity,
@@ -357,10 +367,10 @@ function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
           protocolAccess: "Read",
           projectAccess: "Write",
           user: u,
-          dontDeleteOnSync: Options.HasSyncIntegration(ctx.value)
+          dontDeleteOnSync: ProjectClient.Options.HasSyncIntegration(ctx.value)
         })))
       } />
-    {Options.ProjectMemberCheckbox?.(ctx)}
+    {ProjectClient.Options.ProjectMemberCheckbox?.(ctx)}
     <hr />
     <h4>{ProjectMessage.ExternalProjectMembersForMeetingProtocols.niceToString()} </h4>
     <SearchControl findOptions={{
@@ -378,10 +388,4 @@ function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
       create={protocolAccess == "Write"}
     />
   </div>;
-}
-
-export function stripHtml(html: string) {
-  let tmp = document.createElement("DIV");
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || "";
 }

@@ -21,10 +21,10 @@ import { TypeContext, CheckboxLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
 import { Operations } from '@framework/Operations'
 import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
-import { EncryptedText } from '../RoadmapClient'
 import { LockedContent, useCryptoKey } from '../../Meros.Project/Cryptography'
 import { ProjectMessage } from '../../Meros.Project/Meros.Project'
-import { stripHtml } from '../../Meros.Project/ProjectClient'
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { EncryptedText } from '../RoadmapClient'
 
 
 interface PlanDay {
@@ -665,12 +665,12 @@ function RoadmapChart(p: {
                                 cursor={mouseCursor}
                                 onClick={e => handleClick(e, pp.lite)}
                               >
-                                {stripHtml(text.contains("\n") ? text.before("\n") : text)}
+                                {ProjectClient.stripHtml(text.contains("\n") ? text.before("\n") : text)}
                               </TextEllipsis>}
                             </EncryptedText>
 
                             <title>
-                              <EncryptedText project={p.roadmap.project} cryptoKey={p.cryptoKey} text={pp.description} >{text => text && stripHtml(text)}</EncryptedText>
+                              <EncryptedText project={p.roadmap.project} cryptoKey={p.cryptoKey} text={pp.description} >{text => text && ProjectClient.stripHtml(text)}</EncryptedText>
                             </title>
                           </g>
                         );

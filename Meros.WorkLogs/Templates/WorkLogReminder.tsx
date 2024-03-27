@@ -3,7 +3,7 @@ import { AutoLine, EntityLine, TypeContext, EntityStrip } from '@framework/Lines
 import { Tabs, Tab } from 'react-bootstrap';
 import { toLite } from '@framework/Signum.Entities';
 import { useAPI } from '@framework/Hooks';
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder';
 import { SearchControl } from '@framework/Search';
 import { WorkLogReminderChangeEntity, WorkLogReminderEntity } from '../Meros.WorkLogs';

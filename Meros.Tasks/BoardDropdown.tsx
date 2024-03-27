@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Link } from 'react-router-dom'
 import { Dic } from '@framework/Globals';
 import { Lite, is, getToString } from '@framework/Signum.Entities'
-import * as TasksClient from './TasksClient'
+import { TasksClient } from './TasksClient'
 import { NavDropdown } from 'react-bootstrap';
 import { useAPI } from '@framework/Hooks';
 import { Finder } from '@framework/Finder';

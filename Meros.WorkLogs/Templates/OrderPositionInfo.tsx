@@ -6,7 +6,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { EntityLink } from '@framework/Search';
 import { OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { TaskEntity } from '../../Meros.Tasks/Meros.Tasks';
-import { API } from '../WorkLogsClient';
+import { WorkLogsClient } from '../WorkLogsClient';
 import { BillableBehaviour } from '../Scripts/Meros.WorkLogs.Scripts';
 import { WorkLogMessage } from '../Meros.WorkLogs';
 
@@ -20,7 +20,7 @@ export interface OrderPositionInfoProps {
 export function OrderPositionInfo({ orderPosition, task, user, deps }: OrderPositionInfoProps) {
 
   const resp = useAPI(signal => orderPosition == null && task == null ? Promise.resolve(null) :
-    API.orderPositionInfo({ orderPosition: orderPosition!, task : task!, user }),
+    WorkLogsClient.API.orderPositionInfo({ orderPosition: orderPosition!, task : task!, user }),
     [orderPosition, task, user, ...deps],
     { avoidReset: true });
 

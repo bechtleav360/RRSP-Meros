@@ -15,7 +15,7 @@ import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
-import { currentUser } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
 import { ProjectRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
 import { newLite } from '@framework/Reflection'
@@ -30,7 +30,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import ListCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin'
 import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin'
 import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin'
-import { stripHtml } from '../../../Meros.Project/ProjectClient'
+import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import SelectorModal from '../../../../Framework/Signum/React/SelectorModal'
 import { DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
@@ -148,7 +148,7 @@ export default function SprintViewerPage() {
   var startDate = sprint ? DateTime.fromISO(sprint.startDate) : null!;
   var endDate = sprint ? DateTime.fromISO(sprint.endDate) : null!;
   var sprintDuration = sprint ? endDate.diff(startDate, 'week').weeks : 0;
-  var userLite = toLite(currentUser());
+  var userLite = toLite(AuthClient.currentUser());
   var curentUserIsMember = members?.some(m => is(m.user, userLite));
   var lockedWeek = sprint?.lockedWeeks.singleOrNull(w => w.element.weekNumber == weekNumber);
 
@@ -630,8 +630,8 @@ function ActionTracker(p: { projectId: string }) {
         {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }} onClick={e => {
           Navigator.view(pp).then(() => setRefreshCount(i => i + 1));
 
-        }} title={stripHtml(pp.description)}>
-          <small >{stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
+        }} title={ProjectClient.stripHtml(pp.description)}>
+          <small >{ProjectClient.stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
         </div>)}
       </div>)}
     </div>

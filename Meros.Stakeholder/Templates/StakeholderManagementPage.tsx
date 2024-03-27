@@ -8,11 +8,11 @@ import { auto } from '@popperjs/core';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { Finder } from '@framework/Finder';
 import { newLite } from '@framework/Reflection';
-import * as WordClient from '@extensions/Signum.Word/WordClient'
+import { WordClient } from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
 import { StakeholderDegreeOfAffectedness, StakeholderEntity, StakeholderMessage, StakeholderModel } from '../Meros.Stakeholder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { API } from '../StakeholderClient';
+import { StakeholderClient } from '../StakeholderClient';
 
 export default function StakeholderManagementPage() {
   const params = useParams();
@@ -28,7 +28,7 @@ export default function StakeholderManagementPage() {
     return m;
   }, [params.projectId]);
 
-  var wordTemplate = useAPI(() => API.getContactListTemplate(model.project.id!.toString()), [model.project]);
+  var wordTemplate = useAPI(() => StakeholderClient.API.getContactListTemplate(model.project.id!.toString()), [model.project]);
 
   var stakeholders = useAPI(() => Finder.fetchEntities({
     queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.project), value: model.project }]
@@ -60,7 +60,7 @@ export default function StakeholderManagementPage() {
               {
                 order: 10, button: <button className="btn btn-outline-success" disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
                   onClick={() => {
-                  WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.project }).then(response => {
+                  WordClient.StakeholderClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.project }).then(response => {
                     if (!response)
                       return;
 

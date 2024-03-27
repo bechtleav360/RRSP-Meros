@@ -3,7 +3,7 @@ import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { useAPI, useForceUpdate, useAPIWithReload, Size, useSize } from '@framework/Hooks'
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { toLite, Lite, is, getMixin, liteKey, getToString } from '@framework/Signum.Entities'
 import { newLite } from '@framework/Reflection'
 import * as AppContext from '@framework/AppContext'
@@ -16,8 +16,7 @@ import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { BillableDayModel, BillableDayRequestModel, WorkDayRequestModel, WorkLogEntity } from '../Meros.WorkLogs'
-import { defaultGray } from '../WorkLogsClient'
-import * as WorkLogsClient from '../WorkLogsClient'
+import { WorkLogsClient } from '../WorkLogsClient'
 import { UserWorkLogMixin } from '../Meros.WorkLogs'
 import { HourBlock, getOrderPositionTypeToColor, minMaxHours } from '../Templates/WorkLog'
 
@@ -66,11 +65,11 @@ export default function BillableDayPage() {
       
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <div style={{ display: "flex" }}>
-          <a href="#" onClick={e => handleDayClick(e, -1)} style={{ marginRight: "5px", color: defaultGray, cursor: "pointer", justifyContent: "flex-start" }} >
+          <a href="#" onClick={e => handleDayClick(e, -1)} style={{ marginRight: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start" }} >
             <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
           </a>
           <AutoLine ctx={ctx.subCtx(m => m.date)} onChange={forceUpdate} formGroupStyle="SrOnly" />
-          <a href="#" onClick={e => handleDayClick(e, +1)} style={{ marginLeft: "5px", color: defaultGray, cursor: "pointer", justifyContent: "flex-start"}} >
+          <a href="#" onClick={e => handleDayClick(e, +1)} style={{ marginLeft: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start"}} >
             <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
           </a>
    
@@ -229,7 +228,7 @@ function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEn
 
         <line x1={xRule.end('workLogs') - 1} x2={xRule.end('workLogs') - 1} width="1"
           y1={yRule.start('hours') - 35} y2={yRule.start('hours') + y(maxHour)}
-          stroke={defaultGray} />
+          stroke={WorkLogsClient.defaultGray} />
        
         {
           workingHours && workingHours.map(wp =>

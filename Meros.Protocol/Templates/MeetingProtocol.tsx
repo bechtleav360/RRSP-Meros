@@ -10,7 +10,7 @@ import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity, ProtocolExcelImportModel, MeetingProtocolOperation, ProjectProtocolMixin } from '../Meros.Protocol';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { EntityTableColumn, EntityTableController } from '@framework/Lines/EntityTable';
-import { getProtocolPointDefaultFilters, HTMLEditorHelp, API } from '../ProtocolClient';
+import { ProtocolClient, HTMLEditorHelp } from '../ProtocolClient';
 import { GraphExplorer, newLite } from '@framework/Reflection';
 import { assignServerChanges } from '@framework/EntityAssigner';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -20,7 +20,7 @@ import { Followers } from './ProtocolPoint';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { getDefaultKeyBinding } from 'draft-js';
-import { getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
+import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
@@ -110,7 +110,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
         { token: ProtocolPointEntity.token(a => a.project), value: ctx.value.project },
         { token: ProtocolPointEntity.token(a => a.date), operation: "LessThanOrEqual", value: ctx.value.date },
         ctx.value.isNew ? null : { token: ProtocolPointEntity.token(a => a.meetingProtocol), operation: "DistinctTo", value: ctx.value },
-        ...getProtocolPointDefaultFilters(false),
+        ...ProtocolClient.getProtocolPointDefaultFilters(false),
         {
           groupOperation: "And", pinned: { active: "Checkbox_Checked", label: ProtocolMessage.ShowOnlyActive.niceToString(), row: 1, column: 2 },
           filters: [
@@ -191,7 +191,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
     var model = await Navigator.view(ProtocolExcelImportModel.New({ project: ctx.value.project, type: ctx.value.type }));
     if (model == undefined)
       return;
-    var protocol = await API.importProtocolFromExcel(model);
+    var protocol = await ProtocolClient.API.importProtocolFromExcel(model);
 
     if (protocol == null)
       return;
@@ -225,7 +225,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           <div className="col-sm-6 d-flex align-items-center">
             <h2>{ProtocolMessage.ProtocolDetails.niceToString()}</h2>
             <button className="btn btn-xs btn-outline-secondary ms-3" style={{ height: 20, border: 0 }} onClick={handleImportExcel}><FontAwesomeIcon icon="file-excel" className="me-1" />{ProtocolMessage.Import.niceToString()}</button>
-            <button className="btn btn-xs btn-outline-secondary ms-3" style={{ height: 20, border: 0 }} onClick={e => { e.preventDefault(); API.downloadExcelTemplate(); }}><FontAwesomeIcon icon="file-download" className="me-1" />{ProtocolMessage.DownloadTemplate.niceToString()}</button>
+            <button className="btn btn-xs btn-outline-secondary ms-3" style={{ height: 20, border: 0 }} onClick={e => { e.preventDefault(); ProtocolClient.API.downloadExcelTemplate(); }}><FontAwesomeIcon icon="file-download" className="me-1" />{ProtocolMessage.DownloadTemplate.niceToString()}</button>
           </div>
         {autosaveColor && <div className="col-sm-6 d-flex justify-content-end">
           <div className={classes("alert", autosaveColor, "p-1 px-2 d-flex")}>
@@ -257,7 +257,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
           <TextBoxLine ctx={ctx3.subCtx(w => w.title)}
 
-            extraButtons={() => getMsalAccount() != null && <button className="btn" onClick={async () => {
+            extraButtons={() => AzureADClient.getMsalAccount() != null && <button className="btn" onClick={async () => {
 
             var event = await OutlookEventSelectorModal.selectEvent({ date: DateTime.now() });
             if (event == null)

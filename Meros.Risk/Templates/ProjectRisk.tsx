@@ -16,7 +16,7 @@ import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, Proj
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
-import { API } from '../RiskClient';
+import { RiskClient } from '../RiskClient';
 
 export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -30,7 +30,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
   }), [ctx.value.project, ctx.value.type]);
 
   var riskCategory = useAPI(() => ctx.value.probability == null || ctx.value.impact == null ? Promise.resolve(null) :
-    API.getRiskCategory(ctx.value.project.id?.toString()!, ctx.value.probability, ctx.value.impact).then(category => {
+    RiskClient.API.getRiskCategory(ctx.value.project.id?.toString()!, ctx.value.probability, ctx.value.impact).then(category => {
       ctx.value.category = toLite(category);
       return category;
     }), [ctx.value.project, ctx.value.impact, ctx.value.probability]);

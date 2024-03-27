@@ -3,7 +3,7 @@ import { TaskEntity, NotificationType, TaskTransitionEntity } from '../Meros.Tas
 import { TypeContext } from '@framework/Lines'
 import { EntityLink } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
-import { HistoryInfoUnion } from '../TasksClient';
+import { TasksClient } from '../TasksClient';
 import { liteKey, getToString } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon'
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
@@ -15,7 +15,7 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 
 export default function TaskHistory(p: {
   ctx: TypeContext<TaskEntity>,
-  history: HistoryInfoUnion[],
+  history: TasksClient.HistoryInfoUnion[],
   reload: () => void,
 }) {
   const forceUpdate = useForceUpdate();

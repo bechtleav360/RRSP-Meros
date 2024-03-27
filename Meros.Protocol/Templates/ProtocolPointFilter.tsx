@@ -7,7 +7,7 @@ import { toLite } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { FilterConditionOption } from '@framework/FindOptions';
 import { ProtocolPointFilterModel, ProtocolPointDeadlineRange, ProtocolPointEntity } from '../Meros.Protocol';
-import { currentUser } from '@extensions/Signum.Authorization/AuthClient';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
 interface ProtocolPointFilterProps {
@@ -48,7 +48,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
     };
 
     if (this.props.ctx.value.onlyMyTask)
-      f.filters.push({ token: ProtocolPointEntity.token(pp => pp.responsible).cast(ProjectMemberEntity).append(pm => pm.user), value: toLite(currentUser()) });
+      f.filters.push({ token: ProtocolPointEntity.token(pp => pp.responsible).cast(ProjectMemberEntity).append(pm => pm.user), value: toLite(AuthClient.currentUser()) });
     if (this.props.ctx.value.onlyAllParticipantsTask)
       f.filters.push({ token: ProtocolPointEntity.token(pp => pp.entity.isAll), value: true });
     return f;

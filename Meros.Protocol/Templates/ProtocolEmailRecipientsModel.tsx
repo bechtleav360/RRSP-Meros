@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { API } from '../ProtocolClient';
-import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
+import { ProtocolClient } from '../ProtocolClient';
+import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { ProtocolEmailRecipientsModel, ProtocolMessage } from '../Meros.Protocol';
 import { ProjectMessage } from '../../Meros.Project/Meros.Project';
 import AutoLineModal from '@framework/AutoLineModal';
@@ -15,12 +15,12 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
   var ctx = p.ctx;
 
   useAPI(() => {
-    if (getMsalAccount() == null) {
+    if (AzureADClient.getMsalAccount() == null) {
       ctx.value.accessToken = null!;
       return Promise.resolve(null);
     }
-    return getAccessToken()
-      .then(at => API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
+    return AzureADClient.getAccessToken()
+      .then(at => ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
         if (model != null) {
           ctx.value.participants = model.participants;
           ctx.value.stakeholders = model.stakeholders;
@@ -38,7 +38,7 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
         (ctx.value.participants.length == 0 && ctx.value.stakeholders.length == 0) ? <div>{ProtocolMessage.ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol.niceToString()} </div> :
           <div>
             <AutoLine ctx={ctx.subCtx(m => m.emailTemplateType)} labelColumns={4} onChange={forceUpdate} helpText={ctx.value.emailTemplateType && <button className='btn btn-sm btn-primary mt-1' onClick={async () => {              
-                var text = ctx.value.text ?? await API.getProtocolEmailBody(ProtocolEmailRecipientsModel.New({protocol : ctx.value.protocol, emailTemplateType : ctx.value.emailTemplateType}));
+                var text = ctx.value.text ?? await ProtocolClient.API.getProtocolEmailBody(ProtocolEmailRecipientsModel.New({protocol : ctx.value.protocol, emailTemplateType : ctx.value.emailTemplateType}));
                 if(text) {
                   ctx.value.text = text;
                   await AutoLineModal.show({

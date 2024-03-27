@@ -8,13 +8,13 @@ import {
 import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine } from '@framework/Lines'
 import { SearchValue, SearchValueLine, EntityLink, FindOptions, SearchValueController, FilterOption, FilterOperation } from '@framework/Search'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
 import { Finder } from '@framework/Finder';
 import { Tabs, Tab } from 'react-bootstrap';
 import { Binding } from '@framework/Reflection';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import * as TasksClient from '../TasksClient';
+import { TasksClient } from '../TasksClient';
 import { toLite, JavascriptMessage, ModifiableEntity, Lite, EntityControlMessage, getToString, getMixin } from '@framework/Signum.Entities';
 import TaskHistory from './TaskHistory';
 import TaskHtmlEditor from './TaskHtmlEditor';

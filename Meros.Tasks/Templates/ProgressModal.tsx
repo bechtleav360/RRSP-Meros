@@ -3,7 +3,7 @@ import { ProjectEntity } from "../../Meros.Project/Meros.Project";
 import { JavascriptMessage, Lite, getToString } from "@framework/Signum.Entities";
 import React from "react";
 import { useAPI, useInterval } from "@framework/Hooks";
-import { API } from "../TasksClient";
+import { TasksClient } from "../TasksClient";
 import { Modal } from 'react-bootstrap'
 import ProgressBar from '@framework/Components/ProgressBar';
 
@@ -19,7 +19,7 @@ export function ProgressModal(p: ProgressModalProps) {
 
   const tick = useInterval(200, 1, a => a + 1);
 
-  const state = useAPI(() => API.getSyncState(p.project.id!).then(ss => ss ?? null), [tick], { avoidReset: true });
+  const state = useAPI(() => TasksClient.API.getSyncState(p.project.id!).then(ss => ss ?? null), [tick], { avoidReset: true });
 
   React.useImperativeHandle(p.closeRef, () => ({
     close: () => setShow(false)
@@ -36,7 +36,7 @@ export function ProgressModal(p: ProgressModalProps) {
   }
 
   function handleCancelClick() {
-    API.cancelSync(p.project.id!);
+    TasksClient.API.cancelSync(p.project.id!);
   }
 
   return (

@@ -3,7 +3,7 @@ import { TypeContext, AutoLine, EntityLine, EntityTable, TextBoxLine, EntityComb
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, isMListElement, newMListElement, parseLite } from '@framework/Signum.Entities'
 import { classes } from '@framework/Globals'
-import { API, WBSItemInfo } from '../WBSClient'
+import { WBSClient } from '../WBSClient'
 import { UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { KeyNames } from '@framework/Components'
 import { AutoFocus } from '@framework/Components/AutoFocus'
@@ -42,7 +42,7 @@ export default function WBSPage() {
 
   var ctx = TypeContext.root(model);
 
-  var items = useAPI(signal => model?.project == null ? Promise.resolve(null) : API.getWBS(model.project), [model.project, refreshCount], { avoidReset: true });
+  var items = useAPI(signal => model?.project == null ? Promise.resolve(null) : WBSClient.API.getWBS(model.project), [model.project, refreshCount], { avoidReset: true });
 
   if (items === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
@@ -199,7 +199,7 @@ function GridCell(p: {
   isEditing: boolean, 
   onKeyDown: React.KeyboardEventHandler<HTMLDivElement>,
   onClicked: () => void, 
-  item: WBSItemInfo,
+  item: WBSClient.WBSItemInfo,
   onFinishEditing: () => void,
   onRefresh?: () => void,
 }) {

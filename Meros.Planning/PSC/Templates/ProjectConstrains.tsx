@@ -13,12 +13,12 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCConnection, CollaboratedUsers } from '../PSCClient'
+import { PSCClient, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
-import * as HelpClient from '@extensions/Signum.Help/HelpClient';
+import { HelpClient } from '@extensions/Signum.Help/HelpClient';
 import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
-import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
+import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
 
@@ -31,7 +31,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
   const [focused, setFocused] = React.useState<Lite<ProjectConstrainEntity> | null>(null);
   const [changedParents, setChangedParents] = React.useState<{ [parentId: string]: number }>({ 'Null': 0 });
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
-    conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
+    conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
 
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectConstrainEntity[]) => Finder.fetchEntities({
@@ -174,7 +174,7 @@ function NodeWithChildren(p: {
   onRefresh: () => void,
   onSave: (n: ProjectConstrainEntity) => void,
   onFocuse: (n: ProjectConstrainEntity) => void,
-  connections: PSCConnection[],
+  connections: PSCClient.PSCConnection[],
 }) {
   const forceUpdate = useForceUpdate();
 

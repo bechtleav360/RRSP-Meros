@@ -3,7 +3,7 @@ import { DropdownButton, Dropdown } from 'react-bootstrap'
 import * as d3 from 'd3'
 import { StyleContext, TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo, DateTimeLine, EnumLine, TextBoxLine, CheckboxLine, TimeLine } from '@framework/Lines'
 import { FindOptions, OrderOption, EntityLink } from '@framework/Search'
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { toLite, getMixin, is, JavascriptMessage, Lite, SaveChangesMessage, EntityControlMessage, getToString } from '@framework/Signum.Entities';
 import { useForceUpdate, useAPI, useAPIWithReload, useSize, Size } from '@framework/Hooks';
 import { DateTime, Duration } from 'luxon'
@@ -25,19 +25,19 @@ import { classes, Dic, softCast } from '@framework/Globals'
 import { useDayDragAndDrop } from '../useDragAndDropDay'
 import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
-import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
+import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
 import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayRequestModel, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectMemberEntity, ProjectState } from '../../Meros.Project/Meros.Project'
 import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskState } from '../../Meros.Tasks/Meros.Tasks'
-import { MS_API, TFSGitCommit, TFSProjects, TFS_API, getTaskAutocompleteConfig } from '../../Meros.Tasks/TasksClient'
-import { API, RenderWorkLogState, WorkLogProject } from '../WorkLogsClient'
+import { TasksClient } from '../../Meros.Tasks/TasksClient'
+import { RenderWorkLogState, WorkLogsClient } from '../WorkLogsClient'
 import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts'
 import { UserWorkLogMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
 import { FilterGroupOption } from '@framework/FindOptions'
 import { OrderPositionInfo } from './OrderPositionInfo'
 import { OrderEntity, OrderPositionEntity, OrderPositionType, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
-import { OutlookEvent } from '../../Meros.Project/ProjectClient'
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
@@ -54,7 +54,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
   const project = task?.project;
   const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
 
-  const tfsProjects = useAPI(() => p.ctx.value.user == null ? Promise.resolve(null) : TFS_API.tfsProjects(p.ctx.value.user).then(res => res ?? null), [p.ctx.value.user?.id]);
+  const tfsProjects = useAPI(() => p.ctx.value.user == null ? Promise.resolve(null) : TasksClient.TFS_API.tfsProjects(p.ctx.value.user).then(res => res ?? null), [p.ctx.value.user?.id]);
 
   function handleUpdateDuration() {
     var bh = ctx.value;
@@ -75,7 +75,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
     ctx.value.commentOriginal = ctx.value.comment;
 
-    API.translateComment(ctx.value.comment).then(tr => {
+    WorkLogsClient.API.translateComment(ctx.value.comment).then(tr => {
       ctx.value.comment = tr ?? ctx.value.comment;
       ctx.value.modified = true;
       forceUpdate();
@@ -84,11 +84,11 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
 
   const { size, setContainer } = useSize(100, 100);
 
-  const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
+  const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADClient.getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
   const ctxOtherWorkday = TypeContext.root(workDayModel, { formGroupStyle: "Basic" });
 
   React.useEffect(() => {
-    if ((!is(ctx.value.user, AuthClient.currentUser()) || getMsalAccount() == null) && workDayModel.showEvents) {
+    if ((!is(ctx.value.user, AuthClient.currentUser()) || AzureADClient.getMsalAccount() == null) && workDayModel.showEvents) {
       workDayModel.showEvents = false;
       forceUpdate();
     }
@@ -212,7 +212,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
           }
         })}
         findOptions={fo({ withAlwaysOnTop: true })}
-        autocomplete={getTaskAutocompleteConfig(fo({ withAlwaysOnTop: false }), 0)}
+        autocomplete={TasksClient.getTaskAutocompleteConfig(fo({ withAlwaysOnTop: false }), 0)}
         helpText={
           <>
             <div className="d-flex">
@@ -336,7 +336,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
       </div>
       <div className="row mt-2">
         <div className="col-sm-2 offset-sm-1 pt-2">
-          {getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
+          {AzureADClient.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
             label={<span>Show {<FontAwesomeIcon icon={"calendar-days"} style={{ fontSize: "20px", verticalAlign: "bottom", color: "##1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; forceUpdate(); }} inlineCheckbox />
@@ -377,17 +377,17 @@ export function minMaxHours(margin: number, array: ({ startTime: string; endTime
   };
 }
 
-export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size, project?: Lite<ProjectEntity>, user: UserEntity, forceUpdate: () => void, workDayModel: WorkDayModel, tfsProjects?: TFSProjects | null }) {
+export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size, project?: Lite<ProjectEntity>, user: UserEntity, forceUpdate: () => void, workDayModel: WorkDayModel, tfsProjects?: TasksClient.TFSProjects | null }) {
 
   const log = p.ctx.value;
 
 
   var otherUser = useRetrieveUser(p.workDayModel.compareWithUser);
 
-  var [otherWorkDay, reload] = useAPIWithReload<WorkLogProject[] | null>(() => p.workDayModel.compareWithUser == null || log.date == null ? Promise.resolve(null) : API.workDay(WorkDayRequestModel.New({ user: p.workDayModel.compareWithUser, date: log.date })),
+  var [otherWorkDay, reload] = useAPIWithReload<WorkLogsClient.WorkLogProject[] | null>(() => p.workDayModel.compareWithUser == null || log.date == null ? Promise.resolve(null) : WorkLogsClient.API.workDay(WorkDayRequestModel.New({ user: p.workDayModel.compareWithUser, date: log.date })),
     [log.date, p.workDayModel.compareWithUser, log.ticks], { avoidReset: true });
 
-  var [allWorkDay, reload] = useAPIWithReload<WorkLogProject[]>(() => log.date == null ? Promise.resolve([]) : API.workDay(WorkDayRequestModel.New({ user: log.user, date: log.date })), [log.date, log.user, log.ticks], { avoidReset: true });
+  var [allWorkDay, reload] = useAPIWithReload<WorkLogsClient.WorkLogProject[]>(() => log.date == null ? Promise.resolve([]) : WorkLogsClient.API.workDay(WorkDayRequestModel.New({ user: log.user, date: log.date })), [log.date, log.user, log.ticks], { avoidReset: true });
 
   var workDay = allWorkDay?.filter(wp => !is(wp.workLog, p.ctx.value));
 
@@ -548,7 +548,7 @@ export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size,
     return ({ task: task, title: subject.replace(regex, "") });
   }
 
-  async function handleOnClickEventClone(e: React.MouseEvent<SVGGElement>, oe: OutlookEvent) {
+  async function handleOnClickEventClone(e: React.MouseEvent<SVGGElement>, oe: ProjectClient.OutlookEvent) {
 
     var pair = await getTakFromTitle(oe.subject);
 
@@ -602,7 +602,7 @@ export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size,
 
   }
 
-  function handleOnClickCommitClone(e: React.MouseEvent<SVGGElement>, c: TFSGitCommit) {
+  function handleOnClickCommitClone(e: React.MouseEvent<SVGGElement>, c: TasksClient.TFSGitCommit) {
     e.preventDefault();
     e.stopPropagation();
 
@@ -786,12 +786,12 @@ export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size,
 
 export function GitCommits({ projects, date, x, width, yTime, onCommitButtonClick }:
   {
-    projects: TFSProjects, date: string, x: number; width: number,
+    projects: TasksClient.TFSProjects, date: string, x: number; width: number,
     yTime: (date: string) => number,
-    onCommitButtonClick: (me: React.MouseEvent<SVGGElement>, c: TFSGitCommit) => void,
+    onCommitButtonClick: (me: React.MouseEvent<SVGGElement>, c: TasksClient.TFSGitCommit) => void,
   }) {
 
-  const commitsByProject = React.useMemo<{ [project: string]: TFSGitCommit[] | undefined }>(() =>
+  const commitsByProject = React.useMemo<{ [project: string]: TasksClient.TFSGitCommit[] | undefined }>(() =>
     Dic.map(projects.projectGuids, (key, value) => Array.range(0, Math.ceil(value / 50.0)).map(a => key + "/" + a)).flatMap(as => as).toObject(a => a, a => undefined), [date, projects]);
   const forceUpdate = useForceUpdate();
 
@@ -799,7 +799,7 @@ export function GitCommits({ projects, date, x, width, yTime, onCommitButtonClic
     var ac = new AbortController();
     Dic.getKeys(commitsByProject).forEach(projGuid => {
 
-      TFS_API.tfsCommits({ commiterEmail: projects.emailAddress, date: date, projectGuid: projGuid.before("/"), fromRepo: parseInt(projGuid.after("/")) * 50, numRepos: 50 }, ac.signal)
+      TasksClient.TFS_API.tfsCommits({ commiterEmail: projects.emailAddress, date: date, projectGuid: projGuid.before("/"), fromRepo: parseInt(projGuid.after("/")) * 50, numRepos: 50 }, ac.signal)
         .then(commits => {
           if (!ac.signal.aborted) {
             commitsByProject[projGuid] = commits;
@@ -919,7 +919,7 @@ function getEndTime(end: DateTime, date: DateTime) {
 }
 
 interface OutlookEventInfo {
-  oe: OutlookEvent;
+  oe: ProjectClient.OutlookEvent;
   yStart: number;
   yEnd: number;
 }
@@ -927,11 +927,11 @@ interface OutlookEventInfo {
 export function OutlookEvents({ date, x, width, yTime, onEventButtonClick, typicalDay }:
   {
     date: string, x: number; width: number, yTime: (date: string) => number,
-    onEventButtonClick: (me: React.MouseEvent<SVGGElement>, oe: OutlookEvent) => void,
+    onEventButtonClick: (me: React.MouseEvent<SVGGElement>, oe: ProjectClient.OutlookEvent) => void,
     typicalDay: TypicalDayEmbedded
   }) {
 
-  const events = useAPI(signal => getAccessToken().then(at => MS_API.getEvents({ date, authToken: at }, signal)), [date]);
+  const events = useAPI(signal => AzureADClient.getAccessToken().then(at => TasksClient.MS_API.getEvents({ date, authToken: at }, signal)), [date]);
 
   if (events == null)
     return null;
@@ -996,7 +996,7 @@ export function OutlookEvents({ date, x, width, yTime, onEventButtonClick, typic
 
 
 export function EventBlock({ className, oe, x, y, width, height, onClick, onButtonClick }: {
-  className: string, oe: OutlookEvent,
+  className: string, oe: ProjectClient.OutlookEvent,
   x: number, y: number, width: number, height: number,
   onClick: (e: React.MouseEvent<SVGGElement>) => void;
   onButtonClick: (e: React.MouseEvent<SVGGElement>) => void;

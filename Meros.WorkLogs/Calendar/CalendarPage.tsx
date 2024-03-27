@@ -4,12 +4,12 @@ import { useParams } from 'react-router-dom'
 import { TypeContext, AutoLine, EntityLine, DateTimeLine } from '@framework/Lines'
 import { SearchControl, FilterOperation, OrderType, SearchControlHandler } from '@framework/Search'
 import { useForceUpdate, useAPIWithReload } from '@framework/Hooks'
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
 import { toLite } from '@framework/Signum.Entities'
 import { newLite, toNumberFormat } from '@framework/Reflection'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
+import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import './calendar.css'
 import { classes } from '@framework/Globals'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -20,10 +20,9 @@ import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
 import { getOrderPositionTypeToColor } from '../Templates/WorkLog'
 import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission } from '../Meros.WorkLogs'
-import { API, DayState, RenderWorkLogState } from '../WorkLogsClient'
+import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
-import { isPermissionAuthorized } from '@framework/AppContext'
 import { isPermissionAuthorized }from '@framework/AppContext'
 
 
@@ -79,11 +78,11 @@ export default function CalendarPage() {
 
   var ctx = TypeContext.root(model);
 
-  var [workingLogs, reloadWL] = useAPIWithReload(signal => API.workLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-  var [workLocationLogs, reloadWLL] = useAPIWithReload(signal => API.workLocationLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-  var [billingLogs, reloadBL] = useAPIWithReload(signal => API.billableWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-  var [productiveLogs, reloadPL] = useAPIWithReload(signal => API.productiveWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-  var [dayStates, reloadDS] = useAPIWithReload(signal => API.dayStates(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [workingLogs, reloadWL] = useAPIWithReload(signal => WorkLogsClient.API.workLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [workLocationLogs, reloadWLL] = useAPIWithReload(signal => WorkLogsClient.API.workLocationLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [billingLogs, reloadBL] = useAPIWithReload(signal => WorkLogsClient.API.billableWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [productiveLogs, reloadPL] = useAPIWithReload(signal => WorkLogsClient.API.productiveWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [dayStates, reloadDS] = useAPIWithReload(signal => WorkLogsClient.API.dayStates(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
 
 
   function fetchUser(orderType: OrderType, filterOperation?: FilterOperation, filterValue?: number | string) {
@@ -189,7 +188,7 @@ function CalendarTable(p: {
   workLocationLogs: { [date: string]: WorkLocationLogEntity } | undefined,
   billingLogs: { [date: string]: number } | undefined | null,
   productiveLogs: { [date: string]: number } | undefined | null,
-  dayStates: { [date: string]: DayState } | undefined | null,
+  dayStates: { [date: string]: WorkLogsClient.DayState } | undefined | null,
   showProgressbar : boolean,
   reload: () => void
 }) {

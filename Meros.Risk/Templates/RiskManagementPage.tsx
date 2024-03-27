@@ -7,7 +7,7 @@ import { Finder } from '@framework/Finder';
 import { RiskCategoryTableViewer } from './RiskCategoryTable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { auto } from '@popperjs/core';
-import * as WordClient from '@extensions/Signum.Word/WordClient'
+import { WordClient } from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
 import { Button } from 'react-bootstrap';
 import { AutoFocus } from '@framework/Components/AutoFocus';
@@ -19,7 +19,7 @@ import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../Meros.Risk';
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
-import { API } from '../RiskClient';
+import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 
 export default function RiskManagementPage() {
@@ -44,8 +44,8 @@ export default function RiskManagementPage() {
     ]
   }), [model.project, refreshCount]);
 
-  var wordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : API.getRiskTemplate(risks.first().id!.toString(), false), [risks]);
-  var percentWordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : API.getRiskTemplate(risks!.first().id!.toString(), true), [risks]);
+  var wordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : RiskClient.API.getRiskTemplate(risks.first().id!.toString(), false), [risks]);
+  var percentWordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : RiskClient.API.getRiskTemplate(risks!.first().id!.toString(), true), [risks]);
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 

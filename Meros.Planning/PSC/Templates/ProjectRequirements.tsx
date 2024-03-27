@@ -14,14 +14,14 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCConnection, CollaboratedUsers, API } from '../PSCClient'
+import { PSCClient, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
-import * as HelpClient from '@extensions/Signum.Help/HelpClient';
+import { HelpClient } from '@extensions/Signum.Help/HelpClient';
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
-import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
+import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity> }) {
@@ -39,7 +39,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
   const [focused, setFocused] = React.useState<Lite<ProjectRequirementEntity> | null>(null);
 
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
-    conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
+    conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -167,7 +167,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
             }).then();
           }}><FontAwesomeIcon icon="list" className="me-1" />{RequirementMessage.Summary.niceToString()}</button>
 
-          <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => { e.preventDefault(); API.downloadExcelTemplate(); }}><FontAwesomeIcon icon="file-download" className="me-1" />{PSCMessage.DownloadTemplate.niceToString()}</button>
+          <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => { e.preventDefault(); PSCClient.API.downloadExcelTemplate(); }}><FontAwesomeIcon icon="file-download" className="me-1" />{PSCMessage.DownloadTemplate.niceToString()}</button>
 
           {hasWriteAccess && <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
             e.preventDefault();
@@ -176,7 +176,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
             if (!model)
               return;
 
-            var res = await API.importPSCFromExcel(model);
+            var res = await PSCClient.API.importPSCFromExcel(model);
             await MessageModal.show({
               title: "Import result",
               message: <div className='p-2'>
@@ -225,7 +225,7 @@ function NodeWithChildren(p: {
   onRefresh: () => void,
   onSave: (n: ProjectRequirementEntity, sibling?: ProjectRequirementEntity) => void,
   onFocus: (n: ProjectRequirementEntity) => void,
-  connections: PSCConnection[],
+  connections: PSCClient.PSCConnection[],
   estimationSizes: Lite<EstimationSizeEntity>[],
   nodes: ProjectRequirementEntity[],
   focusedNode: Lite<ProjectRequirementEntity> | null,

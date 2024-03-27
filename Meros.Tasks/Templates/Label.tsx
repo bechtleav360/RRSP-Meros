@@ -5,7 +5,7 @@ import { SearchValueLine } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
 import '../Board/board.css'
 import { Color } from '@framework/Basics/Color';
-import { defaultGray } from '../TasksClient';
+import { TasksClient } from '../TasksClient';
 import { is, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
@@ -47,7 +47,7 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
         </div>
         <div className="col-sm-2">
           <ul className="task-tags mt-4">
-            <li className="task-tag" style={{ backgroundColor: ctx.value.color || defaultGray, color: Color.tryParse(ctx.value.color || defaultGray)?.opositePole().toString() || "black" }} title={ctx.value.name}>{(ctx.value.name || "").etc(20)}</li>
+            <li className="task-tag" style={{ backgroundColor: ctx.value.color || TasksClient.defaultGray, color: Color.tryParse(ctx.value.color || TasksClient.defaultGray)?.opositePole().toString() || "black" }} title={ctx.value.name}>{(ctx.value.name || "").etc(20)}</li>
           </ul>
         </div>
         <div className="col-sm-3">

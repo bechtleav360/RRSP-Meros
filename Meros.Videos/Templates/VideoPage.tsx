@@ -5,11 +5,11 @@ import { useAPIWithReload, useForceUpdate } from "@framework/Hooks";
 import { TypeContext } from "@framework/Lines";
 import { DocumentationImageEntity, VideoEntity } from "../Meros.Videos";
 import * as AppContext from "@framework/AppContext"
-import { API } from "../VideoClient";
+import { VideoClient } from "../VideoClient";
 import Modal from "react-bootstrap/Modal";
 import { IModalProps, openModal } from "@framework/Modals";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { getToString, JavascriptMessage, toLite } from "@framework/Signum.Entities";
 import { DateTime, Duration } from "luxon";
 import "./Videos.css"
@@ -22,8 +22,8 @@ import { Expander } from "@framework/AppContext";
 export default function VideoPage() {
   const params = useParams() as { videoId: string };
 
-  var [videos, reload] = useAPIWithReload(signal => API.getAllVideos(), []);
-  var [videoLogViews, reloadLogViews] = useAPIWithReload(signal => API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), [params.videoId], { avoidReset: true });
+  var [videos, reload] = useAPIWithReload(signal => VideoClient.API.getAllVideos(), []);
+  var [videoLogViews, reloadLogViews] = useAPIWithReload(signal => VideoClient.API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), [params.videoId], { avoidReset: true });
 
   var mainVideo = videos && videos.singleOrNull(a => a.id?.toString() == params.videoId);
 
@@ -114,11 +114,11 @@ export function VideoViewer(p: {
 }) {
 
   function handleOnPlay() {
-    API.setVideoStarted(toLite(p.video)).then(p.refresh);
+    VideoClient.API.setVideoStarted(toLite(p.video)).then(p.refresh);
   }
 
   function handleWatched() {
-    API.setVideoWatched(toLite(p.video)).then(p.refresh);
+    VideoClient.API.setVideoWatched(toLite(p.video)).then(p.refresh);
   }
 
   var url = AppContext.toAbsoluteUrl("/api/video/" + p.video.id);

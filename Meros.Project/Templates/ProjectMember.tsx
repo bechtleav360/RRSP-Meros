@@ -5,7 +5,7 @@ import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { ProjectMemberEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
 import { getMixin, getToString } from '@framework/Signum.Entities';
-import { getUserAbbreviation } from '../ProjectClient';
+import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 import { Finder } from '@framework/Finder';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
@@ -23,7 +23,7 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
     else {
       var user = await Navigator.API.fetch(ctx.value.user);
 
-      ctx.value.abbreviation = getUserAbbreviation(
+      ctx.value.abbreviation = ProjectClient.getUserAbbreviation(
         getMixin(user, UserProjectMixin).firstName ?? "",
         getMixin(user, UserProjectMixin).lastName ?? "");
     }

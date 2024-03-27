@@ -2,13 +2,13 @@ import * as React from 'react'
 import { EntityLine, EntityStrip, TypeContext, AutoLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { Navigator } from '@framework/Navigator';
-import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
+import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { AbsenceTimeEmailModel, AbsenceTimeMessage } from '../Meros.Planning';
 import { ProjectMessage, UserProjectMixin } from '../../Meros.Project/Meros.Project';
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { FileLine } from '@extensions/Signum.Files/Files';
-import { API } from '../PlanningClient';
-import { currentUser } from '@extensions/Signum.Authorization/AuthClient';
+import { PlanningClient } from '../PlanningClient';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getMixin, getToString } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
@@ -21,14 +21,14 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
 
   var personnelNumber = Finder.useInDB(ctx.value.user, UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.personnelNumber));
 
-  const emailRecipients = useAPI(() => API.getAbsenceEmailRecipients(), []); 
+  const emailRecipients = useAPI(() => PlanningClient.API.getAbsenceEmailRecipients(), []); 
 
   useAPI(() => {
-    if (getMsalAccount() == null) {
+    if (AzureADClient.getMsalAccount() == null) {
       ctx.value.accessToken = null!;
       return Promise.resolve(null);
     }
-    return getAccessToken()
+    return AzureADClient.getAccessToken()
       .then(at => {
         ctx.value.accessToken = at;
         forceUpdate();
