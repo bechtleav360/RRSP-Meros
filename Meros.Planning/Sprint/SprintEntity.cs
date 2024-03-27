@@ -188,7 +188,7 @@ public enum SprintMessage
     SelectParentTask,
     SprintHUB,
     ProjectSprintConfigurationIsEmpty,
-    OnlyFirstDayOfTheWeekCouldBeSelected,
+    OnlyTheFirstDayOfTheWeekCanBeSelected,
     [Description("What results did you achieve/complete yesterday?")]
     WhatResultsDidYouAchieveCompleteYesterday,
     [Description("What results are you achieving today?")]
