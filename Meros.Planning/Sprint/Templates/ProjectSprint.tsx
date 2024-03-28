@@ -37,7 +37,7 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }) {
                     await MessageModal.show({
                       style: 'error',
                       title: JavascriptMessage.error.niceToString(),
-                      message: SprintMessage.OnlyFirstDayOfTheWeekCouldBeSelected.niceToString(),
+                      message: SprintMessage.OnlyTheFirstDayOfTheWeekCanBeSelected.niceToString(),
                       icon: 'error',
                       buttons: 'ok'
                     });

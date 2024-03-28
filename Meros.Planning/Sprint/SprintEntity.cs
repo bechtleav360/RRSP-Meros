@@ -88,7 +88,7 @@ public class SprintConfigurationEmbedded : EmbeddedEntity
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(StartDate) && !StartDate.WeekStart().Equals(StartDate))
-            return SprintMessage.OnlyFirstDayOfTheWeekCouldBeSelected.NiceToString();
+            return SprintMessage.OnlyTheFirstDayOfTheWeekCanBeSelected.NiceToString();
 
         return base.PropertyValidation(pi);
     }
