@@ -51,7 +51,6 @@ export interface MeetingProtocolEntity extends Entities.Entity {
   attachments: Entities.MList<Files.FilePathEmbedded>;
   participants: Entities.MList<ParticipantEmbedded>;
   agenda: Entities.MList<AgendaPointEmbedded>;
-  protocolPoints: Entities.MList<ProtocolPointEntity>;
   generatedFile: Files.FilePathEmbedded | null;
   confluenceId: number | null;
   isConfidential: boolean;
@@ -67,7 +66,6 @@ export module MeetingProtocolOperation {
   export const CreateNextFromMeetingProtocol : Operations.ConstructSymbol_From<MeetingProtocolEntity, MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateNextFromMeetingProtocol");
   export const MigrateToAnotherProject : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.MigrateToAnotherProject");
   export const Save : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Save");
-  export const AutoSave : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.AutoSave");
   export const Generate : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Generate");
   export const SendToConfluence : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendToConfluence");
   export const SendEmail : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendEmail");
@@ -301,6 +299,7 @@ export interface ProtocolPointFilterModel extends Entities.ModelEntity {
 }
 
 export module ProtocolPointOperation {
+  export const CreateProtocolPointFromMeetingProtocol : Operations.ConstructSymbol_From<ProtocolPointEntity, MeetingProtocolEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol");
   export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
   export const CreateNextFromProtocolPoint : Operations.ConstructSymbol_From<ProtocolPointEntity, ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateNextFromProtocolPoint");
   export const Save : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Save");

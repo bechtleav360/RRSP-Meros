@@ -5,14 +5,8 @@ using Signum.Files;
 namespace Meros.Protocol;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-[Mixin(typeof(CorruptMixin))]
 public class MeetingProtocolEntity : Entity
 {
-    public MeetingProtocolEntity()
-    {
-        this.BindParent();
-    }
-
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
     public Lite<ProjectEntity> Project { get; set; }
@@ -48,10 +42,6 @@ public class MeetingProtocolEntity : Entity
     [PreserveOrder, NoRepeatValidator, BindParent]
     public MList<AgendaPointEmbedded> Agenda { get; set; } = new MList<AgendaPointEmbedded>();
 
-    [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
-    [BindParent]
-    public MList<ProtocolPointEntity> ProtocolPoints { get; set; } = new MList<ProtocolPointEntity>();
-
     [DefaultFileType(nameof(MeetingProtocolFileType.ReportFile), nameof(MeetingProtocolFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
 
@@ -79,7 +69,6 @@ public static class MeetingProtocolOperation
     public static readonly ConstructSymbol<MeetingProtocolEntity>.From<MeetingProtocolEntity> CreateNextFromMeetingProtocol;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> MigrateToAnotherProject;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Save;
-    public static readonly ExecuteSymbol<MeetingProtocolEntity> AutoSave;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Generate;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendToConfluence;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendEmail;

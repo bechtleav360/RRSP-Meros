@@ -37,13 +37,7 @@ interface AutoSaveInfo {
 export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEntity>, initiallyFocused?: Lite<ProtocolPointEntity> }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
-  const [autoSaveInfo, setAutoSaveInfo] = React.useState<AutoSaveInfo | undefined>(undefined);
-
   const htmlController = React.useRef<HtmlEditorController | undefined>(undefined);
-
-  const corrupt = React.useMemo<boolean>(() => {
-    return Boolean(getMixin(ctx.value, CorruptMixin).corrupt) || ctx.value.protocolPoints.some(pp => getMixin(pp.element, CorruptMixin).corrupt);
-  }, [ctx.value]);
 
   const forceUpdate = useForceUpdate();
   var responsibles = p.ctx.value.participants.map(a => a.element.member).notNull().map(m => toLite(m, false, m.abbreviation || undefined)).distinctBy(a => liteKey(a));
@@ -71,36 +65,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
   var types = useAPI(() => Navigator.API.fetchAll(ProtocolPointTypeEntity), []);
   const scrolledRef = React.useRef(false);
-
-  React.useEffect(() => {
-    setAutoSaveInfo(undefined);
-    let interval = setInterval(() => {
-      if (htmlController.current)
-        htmlController.current.saveHtml();
-      GraphExplorer.propagateAllWithoutCleaning(ctx.value);
-      if (ctx.value.modified) {
-        getMixin(ctx.value, CorruptMixin).corrupt = true;
-        getMixin(ctx.value, CorruptMixin).modified = true;
-        ctx.value.protocolPoints.forEach(pp => {
-          getMixin(pp.element, CorruptMixin).corrupt = true;
-          getMixin(pp.element, CorruptMixin).modified = true;
-        });
-        ctx.frame!.execute(() =>
-          Operations.API.executeEntity(ctx.value, MeetingProtocolOperation.AutoSave).then(pack => {
-            assignServerChanges(ctx.value, pack.entity);
-            setAutoSaveInfo({
-              time: DateTime.now(), result:
-                getMixin(ctx.value, CorruptMixin).corrupt || ctx.value.protocolPoints.some(pp => getMixin(pp.element, CorruptMixin).corrupt) ? 'corrupt' : 'success'
-            });
-            ctx.frame!.onReload();
-          }).catch(e => {
-            console.log(e);
-            setAutoSaveInfo({ time: DateTime.now(), result: 'error' });
-          }));
-      }
-    }, 5 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, [ctx.value]);
 
   async function handleFindProtocols() {
     const lites = await Finder.findMany<ProtocolPointEntity>({
@@ -196,15 +160,15 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
     if (protocol == null)
       return;
 
-    ctx.value.title = protocol.title;
-    ctx.value.date = protocol.date;
-    ctx.value.startTime = protocol.startTime;
-    ctx.value.endTime = protocol.endTime;
-    protocol.participants.map(p => ctx.value.participants.push(p));
-    protocol.agenda.map(a => ctx.value.agenda.push(a));
-    protocol.protocolPoints.map(pp => ctx.value.protocolPoints.push(pp));
-    fixSubIndexes(ctx.value);
-    ctx.value.modified = true;
+    //ctx.value.title = protocol.title;
+    //ctx.value.date = protocol.date;
+    //ctx.value.startTime = protocol.startTime;
+    //ctx.value.endTime = protocol.endTime;
+    //protocol.participants.map(p => ctx.value.participants.push(p));
+    //protocol.agenda.map(a => ctx.value.agenda.push(a));
+    //protocol.protocolPoints.map(pp => ctx.value.protocolPoints.push(pp));
+    //fixSubIndexes(ctx.value);
+    //ctx.value.modified = true;
     forceUpdate();
   }
 
@@ -212,12 +176,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   var ctx6 = ctx.subCtx({ labelColumns: 3 });
 
   const tableRef = React.useRef<EntityTableController<ProtocolPointEntity, unknown>>(null);
-  var autosaveColor = autoSaveInfo == undefined ? (corrupt ? "alert-warning" : undefined):
-    autoSaveInfo.result == 'success' ? "alert-success" :
-      autoSaveInfo.result == 'corrupt' ? "alert-warning" : "alert-danger";
-
-  var autosaveTime = autoSaveInfo ? ProtocolMessage.At0.niceToString(autoSaveInfo.time.toFormat("HH:mm")) : 
-    corrupt ? ProtocolMessage.LastTime.niceToString() : undefined;
 
   return (
     <div>
@@ -227,21 +185,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             <button className="btn btn-xs btn-outline-secondary ms-3" style={{ height: 20, border: 0 }} onClick={handleImportExcel}><FontAwesomeIcon icon="file-excel" className="me-1" />{ProtocolMessage.Import.niceToString()}</button>
             <button className="btn btn-xs btn-outline-secondary ms-3" style={{ height: 20, border: 0 }} onClick={e => { e.preventDefault(); ProtocolClient.API.downloadExcelTemplate(); }}><FontAwesomeIcon icon="file-download" className="me-1" />{ProtocolMessage.DownloadTemplate.niceToString()}</button>
           </div>
-        {autosaveColor && <div className="col-sm-6 d-flex justify-content-end">
-          <div className={classes("alert", autosaveColor, "p-1 px-2 d-flex")}>
-            <span>
-              <FontAwesomeIcon icon={"floppy-disk"} transform="up-3" />
-              <FontAwesomeIcon icon="arrows-rotate" transform="shrink-4 left-9 down-2" color="green"/>
-            </span><small>
-              {!autoSaveInfo ? (corrupt ? ProtocolMessage.AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors.niceToString(autosaveTime) : undefined) :
-                autoSaveInfo.result == 'success' ? ProtocolMessage.AutosavedSuccessfully0.niceToString(autosaveTime) :
-                  autoSaveInfo.result == 'corrupt' ? ProtocolMessage.AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors.niceToString(autosaveTime) :
-                    ProtocolMessage.ErrorWhenAutosaving0PleaseSaveManually.niceToString(autosaveTime)
-              }
-            </small>
-            </div>
-  
-          </div>}
         </div>
       <div className="row">
         <div className="col-sm-4">
@@ -404,7 +347,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                       .toObject(a => a.from.toString(), a => a.to);
 
                     ctx.value.agenda.forEach(a => { a.element.index = mapping[a.element.index]; a.element.modified = true; });
-                    ctx.value.protocolPoints.forEach(a => { a.element.agendaIndex = mapping[a.element.agendaIndex]; a.element.modified = true; });
+                    //ctx.value.protocolPoints.forEach(a => { a.element.agendaIndex = mapping[a.element.agendaIndex]; a.element.modified = true; });
                     forceUpdate();
                   }}
                   title={ProtocolMessage.FixIndexes.niceToString()}>
@@ -412,7 +355,9 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 </a>
               }
             </span>,
-            template: (ectx) => <NumberLine ctx={ectx.subCtx(p => p.index)} onChange={forceUpdate} valueHtmlAttributes={{ className: ctx.value.protocolPoints.some(a => a.element.agendaIndex == ectx.value.index) ? "text-success fw-bold" : "text-muted" }} />,
+            template: (ectx) => <NumberLine ctx={ectx.subCtx(p => p.index)} onChange={forceUpdate}
+              //valueHtmlAttributes={{ className: ctx.value.protocolPoints.some(a => a.element.agendaIndex == ectx.value.index) ? "text-success fw-bold" : "text-muted" }}
+            />,
             headerHtmlAttributes: { style: { minWidth: "100px" } },
           },
           {

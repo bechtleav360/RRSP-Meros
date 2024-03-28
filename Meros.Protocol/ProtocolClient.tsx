@@ -77,11 +77,7 @@ export namespace ProtocolClient {
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
       isVisible: eoc => false,
     }));
-  
-    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.AutoSave, {
-      isVisible: eoc => false,
-    }));
-  
+   
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.SendEmail, {
       icon: "envelope",
       onClick: async eoc => {
