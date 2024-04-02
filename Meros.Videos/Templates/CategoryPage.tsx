@@ -10,7 +10,7 @@ import { VideoCategoryEntity } from "../Meros.Videos";
 export default function CategoryPage() {
   const params = useParams() as { categoryId: string };
   var [videos, reload] = useAPIWithReload(signal => params.categoryId == null ? Promise.resolve(null) : VideoClient.API.getVideosInCategory(params.categoryId), [params.categoryId]);
-  var category = useAPI(() => params.categoryId == null ? Promise.resolve(null) : Navigator.VideoClient.API.fetchEntity(VideoCategoryEntity, params.categoryId), [params.categoryId]);
+  var category = useAPI(() => params.categoryId == null ? Promise.resolve(null) : Navigator.API.fetchEntity(VideoCategoryEntity, params.categoryId), [params.categoryId]);
   const [videoLogViews, reloadLogViews] = useAPIWithReload(signal => VideoClient.API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), []);
 
   return (
