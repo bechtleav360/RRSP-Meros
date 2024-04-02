@@ -480,8 +480,8 @@ export async function getMissingMembers(request: MissingMemberRequest): Promise<
     title: ProtocolMessage.MissedProjectMembers.niceToString(),
     message: <div>
       <p>{ProtocolMessage.ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject.niceToString()}</p>
-      {model.members.length > 0 && <div><strong>{ProjectMemberEntity.nicePluralName()}</strong><ul>{model.members.map(pm => <li key={pm.rowId}> {getToString(pm.element)} </li>)} </ul> </div>}
-      {model.externalMembers.length > 0 && <div><strong>{ExternalProjectMemberEntity.nicePluralName()}</strong><ul>{model.externalMembers.map(epm => <li key={epm.rowId}> {getToString(epm.element)} </li>)} </ul> </div>}
+      {model.members.length > 0 && <div><strong>{ProjectMemberEntity.nicePluralName()}</strong><ul>{model.members.map(pm => <li key={pm.element.id}>{getToString(pm.element)} {pm.element.id} </li>)} </ul> </div>}
+      {model.externalMembers.length > 0 && <div><strong>{ExternalProjectMemberEntity.nicePluralName()}</strong><ul>{model.externalMembers.map(epm => <li key={epm.element.id}> {getToString(epm.element)} {epm.element.id}</li>)} </ul> </div>}
     </div>,
     buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"plus"} />&nbsp;{ProtocolMessage.AddMembers.niceToString()}</span> : undefined,
     buttons: "yes_cancel",

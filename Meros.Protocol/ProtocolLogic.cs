@@ -422,9 +422,14 @@ public static class ProtocolLogic
 
     public static void CreateMissingMembers(MissingMembersModel model, Lite<ProjectEntity> project)
     {
+        var currentMembers = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(project)).Select(m => m.User).ToList();
         using (OperationLogic.AllowSave<ProjectMemberEntity>())
-            Database.Query<ProjectMemberEntity>()
-                .Where(pm => model.Members.Any(m => m.Is(pm)))
+        {
+
+            var list = Database.Query<ProjectMemberEntity>()
+                .Where(pm => model.Members.Any(m => m.Is(pm))).ToList();
+            
+            list.Where(pm => !currentMembers.Any(m => m.Is(pm.User)))
                 .Select(pm => new ProjectMemberEntity
                 {
                     Project = project,
@@ -441,9 +446,14 @@ public static class ProtocolLogic
                 .ToList()
                 .SaveList();
 
+        }
+        var currentExternalMembers = Database.Query<ExternalProjectMemberEntity>().Where(pm => pm.Project.Is(project)).ToList();
+
         using (OperationLogic.AllowSave<ExternalProjectMemberEntity>())
-            Database.Query<ExternalProjectMemberEntity>()
-                .Where(epm => model.ExternalMembers.Any(m => m.Is(epm)))
+        {
+            var list = Database.Query<ExternalProjectMemberEntity>()
+                .Where(epm => model.ExternalMembers.Any(m => m.Is(epm))).ToList();
+            list.Where(epm => currentExternalMembers.None(m => m.SimilarTo(epm)))
                 .Select(pm => new ExternalProjectMemberEntity
                 {
                     Project = project,
@@ -457,6 +467,7 @@ public static class ProtocolLogic
                 })
                 .ToList()
                 .SaveList();
+        }
     }
 
     public class MeetingProtocolGraph : Graph<MeetingProtocolEntity>
@@ -579,7 +590,7 @@ public static class ProtocolLogic
                     mp.Project = project;
 
                     var targetProjectMembers = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(project)).ToDictionaryEx(a => a.User);
-                    var targetExternalProjectMembers = Database.Query<ExternalProjectMemberEntity>().Where(m => m.Project.Is(project)).ToDictionaryEx(a => new { a.FirstName, a.LastName });
+                    var targetExternalProjectMembers = Database.Query<ExternalProjectMemberEntity>().Where(m => m.Project.Is(project)).ToList().DistinctBy(a => new { a.FirstName, a.LastName }).ToDictionaryEx(a => new { a.FirstName, a.LastName });
 
                     mp.Participants.ForEach(p =>
                     {
@@ -588,6 +599,8 @@ public static class ProtocolLogic
                             p.Member is ExternalProjectMemberEntity epm ? targetExternalProjectMembers.GetOrThrow(new { epm.FirstName, epm.LastName }) :
                             throw new UnexpectedValueException(p.Member);
                     });
+                    
+                    var pmDic = mp.ProtocolPoints.Where(pp => pp.Responsible != null).DistinctBy(pp => pp.Responsible).Select(pp => pp.Responsible!.Retrieve()).ToDictionary(r => r.ToLite());
 
                     mp.ProtocolPoints.ForEach(pp =>
                     {
@@ -595,10 +608,17 @@ public static class ProtocolLogic
 
                         if (pp.Responsible != null)
                         {
-                            pp.Responsible =
-                            pp.Responsible is Lite<ProjectMemberEntity> pm ? targetProjectMembers.GetOrThrow(pm.InDB(p => p.User)).ToLite() :
-                            pp.Responsible is Lite<ExternalProjectMemberEntity> epm ? targetExternalProjectMembers.GetOrThrow(epm.InDB(p => new { p.FirstName, p.LastName })).ToLite() :
-                            throw new UnexpectedValueException(pp.Responsible);
+                            if(pp.Responsible is Lite<ProjectMemberEntity> pm)
+                            {
+                                pp.Responsible = targetProjectMembers.GetOrThrow(((ProjectMemberEntity)pmDic.GetOrThrow(pm)).User).ToLite();
+                            }
+                            else if (pp.Responsible is Lite<ExternalProjectMemberEntity> epm) 
+                            {
+                                var f = (ExternalProjectMemberEntity)pmDic.GetOrThrow(epm);
+                                pp.Responsible = targetExternalProjectMembers.GetOrThrow(new { f.FirstName, f.LastName }).ToLite();
+                            }
+                            else 
+                                throw new UnexpectedValueException(pp.Responsible);
                         }
                     });
 
