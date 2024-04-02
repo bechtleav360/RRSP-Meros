@@ -72,6 +72,10 @@ export default function SprintViewerPage() {
     }
   }, [projectId]);
 
+  Navigator.useFillToString(model.team);
+  Navigator.useFillToString(model.role);
+  Navigator.useFillToString(model.member);
+
   const [sprint, reloadSprint] = useAPIWithReload(signal => model.sprint && Navigator.API.fetch(model.sprint), [model.sprint], { avoidReset: true });
 
   React.useEffect(() => {

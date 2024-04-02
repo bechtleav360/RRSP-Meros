@@ -8,8 +8,8 @@ export default function ProjectMemberLine<T extends IProjectMember | Lite<IProje
   return (
     <EntityLine {...p as EntityLineProps<T>}
       findOptionsDictionary={{
-        [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: project }] },
-        [ExternalProjectMemberEntity.typeName]: { queryName: ExternalProjectMemberEntity, filterOptions: [{ token: ExternalProjectMemberEntity.token(a => a.project), value: project },] },
+        [ProjectMemberEntity.typeName]: { queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(a => a.project), value: project, frozen: true }] },
+        [ExternalProjectMemberEntity.typeName]: { queryName: ExternalProjectMemberEntity, filterOptions: [{ token: ExternalProjectMemberEntity.token(a => a.project), value: project, frozen: true },] },
       }}
     />
   );

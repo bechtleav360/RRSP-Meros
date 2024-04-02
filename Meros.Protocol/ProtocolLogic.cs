@@ -441,9 +441,14 @@ public static class ProtocolLogic
 
     public static void CreateMissingMembers(MissingMembersModel model, Lite<ProjectEntity> project)
     {
+        var currentMembers = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(project)).Select(m => m.User).ToList();
         using (OperationLogic.AllowSave<ProjectMemberEntity>())
-            Database.Query<ProjectMemberEntity>()
-                .Where(pm => model.Members.Any(m => m.Is(pm)))
+        {
+
+            var list = Database.Query<ProjectMemberEntity>()
+                .Where(pm => model.Members.Any(m => m.Is(pm))).ToList();
+            
+            list.Where(pm => !currentMembers.Any(m => m.Is(pm.User)))
                 .Select(pm => new ProjectMemberEntity
                 {
                     Project = project,
@@ -460,9 +465,14 @@ public static class ProtocolLogic
                 .ToList()
                 .SaveList();
 
+        }
+        var currentExternalMembers = Database.Query<ExternalProjectMemberEntity>().Where(pm => pm.Project.Is(project)).ToList();
+
         using (OperationLogic.AllowSave<ExternalProjectMemberEntity>())
-            Database.Query<ExternalProjectMemberEntity>()
-                .Where(epm => model.ExternalMembers.Any(m => m.Is(epm)))
+        {
+            var list = Database.Query<ExternalProjectMemberEntity>()
+                .Where(epm => model.ExternalMembers.Any(m => m.Is(epm))).ToList();
+            list.Where(epm => currentExternalMembers.None(m => m.SimilarTo(epm)))
                 .Select(pm => new ExternalProjectMemberEntity
                 {
                     Project = project,
@@ -476,6 +486,7 @@ public static class ProtocolLogic
                 })
                 .ToList()
                 .SaveList();
+        }
     }
 
     public class MeetingProtocolGraph : Graph<MeetingProtocolEntity>
@@ -584,7 +595,7 @@ public static class ProtocolLogic
                     mp.Project = project;
 
                     var targetProjectMembers = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(project)).ToDictionaryEx(a => a.User);
-                    var targetExternalProjectMembers = Database.Query<ExternalProjectMemberEntity>().Where(m => m.Project.Is(project)).ToDictionaryEx(a => new { a.FirstName, a.LastName });
+                    var targetExternalProjectMembers = Database.Query<ExternalProjectMemberEntity>().Where(m => m.Project.Is(project)).ToList().DistinctBy(a => new { a.FirstName, a.LastName }).ToDictionaryEx(a => new { a.FirstName, a.LastName });
 
                     mp.Participants.ForEach(p =>
                     {
@@ -593,6 +604,8 @@ public static class ProtocolLogic
                             p.Member is ExternalProjectMemberEntity epm ? targetExternalProjectMembers.GetOrThrow(new { epm.FirstName, epm.LastName }) :
                             throw new UnexpectedValueException(p.Member);
                     });
+                    
+                    var pmDic = mp.ProtocolPoints.Where(pp => pp.Responsible != null).DistinctBy(pp => pp.Responsible).Select(pp => pp.Responsible!.Retrieve()).ToDictionary(r => r.ToLite());
 
                     using (OperationLogic.AllowSave<ProtocolPointEntity>())
                     {
