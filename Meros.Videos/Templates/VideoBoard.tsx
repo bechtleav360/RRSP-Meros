@@ -2,7 +2,7 @@ import React from "react";
 import { useAPIWithReload, useForceUpdate } from "@framework/Hooks";
 import { VideoEntity, VideoMessage } from "../Meros.Videos";
 import * as AppContext from "@framework/AppContext"
-import { API } from "../VideoClient";
+import { VideoClient } from "../VideoClient";
 import { FileImage } from "@extensions/Signum.Files/Files";
 import Modal from "react-bootstrap/Modal";
 import { IModalProps, openModal } from "@framework/Modals";
@@ -13,8 +13,8 @@ import { Duration } from "luxon";
 /*{videos.then(v => v ? v.map(vi => vi.name) : null)}*/
 export default function VideoBoard() {
 
-  const [videos, reload] = useAPIWithReload(signal => API.getAllVideos(), []);
-  const [videoLogViews, reloadLogViews] = useAPIWithReload(signal => API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), []);
+  const [videos, reload] = useAPIWithReload(signal => VideoClient.API.getAllVideos(), []);
+  const [videoLogViews, reloadLogViews] = useAPIWithReload(signal => VideoClient.API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), []);
 
   var countVideos = videos && videoLogViews && videos.filter(f => videoLogViews[f.id!.toString()] == null).length;
 

@@ -2,14 +2,13 @@ import * as React from 'react'
 import { AutoLine, EntityLine, EntityStrip, TypeContext, EntityBaseController, CheckboxLine, NumberLine } from '@framework/Lines'
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { EntityControlMessage, newMListElement, toLite } from '@framework/Signum.Entities';
-import * as Navigator from '@framework/Navigator';
+import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { useInDB } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { roundTwoDecimals } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
 import { Modal } from 'react-bootstrap';
 import { IModalProps, openModal } from '@framework/Modals';
-import * as Finder from '@framework/Finder'
 import { ExternalBillableConceptEntity, OrderEntity, OrderMessage, OrderPositionEntity } from '../Meros.Project.Orders';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import StackedProgressBar from '../../../Meros.Project/Templates/StackedProgressBar';
@@ -29,11 +28,11 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
     forceUpdate();
   }
 
-  var customer = useInDB(ctx.value.order, OrderEntity.token(o => o.entity.customer));
-  var externalConsumed = useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("ExternalConsumedTime"), [refreshKey], { avoidReset: true });
-  var externalBilled = useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("ExternalBilledTime"), [refreshKey], { avoidReset: true });
-  var internalConsumed = useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("InternalConsumedTime"), [refreshKey], { avoidReset: true });
-  var internalBilled = useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("InternalBilledTime"), [refreshKey], { avoidReset: true });  
+  var customer = Finder.useInDB(ctx.value.order, OrderEntity.token(o => o.entity.customer));
+  var externalConsumed = Finder.useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("ExternalConsumedTime"), [refreshKey], { avoidReset: true });
+  var externalBilled = Finder.useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("ExternalBilledTime"), [refreshKey], { avoidReset: true });
+  var internalConsumed = Finder.useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("InternalConsumedTime"), [refreshKey], { avoidReset: true });
+  var internalBilled = Finder.useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("InternalBilledTime"), [refreshKey], { avoidReset: true });  
 
   return (
     <div>

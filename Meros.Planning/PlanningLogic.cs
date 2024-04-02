@@ -10,6 +10,7 @@ using Signum.Engine.Sync;
 using Meros.WorkLogs;
 using Meros.Tasks;
 using Meros.Project;
+using System.Globalization;
 
 namespace Meros.Planning;
 public static class PlanningLogic
@@ -62,24 +63,26 @@ public static class PlanningLogic
             {
                 var year = Clock.Now.Year;
                 var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.Holidays.First().Date.Year == year);
-                
-                if(yearCalendar == null)
+
+                using (CultureInfoUtils.ChangeBothCultures(CultureInfo.GetCultureInfo("de-DE")))
                 {
-                    yearCalendar = new HolidayCalendarEntity
+                    if (yearCalendar == null)
                     {
-                        Name = ResourcePlanMessage.PublicHolidays0.NiceToString(year)
-                    };
+                        yearCalendar = new HolidayCalendarEntity
+                        {
+                            Name = ResourcePlanMessage.PublicHolidays0.NiceToString(year)
+                        };
 
-                    yearCalendar.Execute(HolidayCalendarOperation.Save);
+                        yearCalendar.Execute(HolidayCalendarOperation.Save);
 
-                    AddYearPublicHolidays(yearCalendar, year);                    
+                        AddYearPublicHolidays(yearCalendar, year);
+                    }
+
+                    SyncPlans(yearCalendar);
+
+                    if (HolidayTask != null)
+                        WorkLogLogic.SyncWorkLog(yearCalendar, HolidayTask, Clock.Now, Clock.Now.YearStart().ToDateOnly());
                 }
-
-                SyncPlans(yearCalendar);
-
-                if(HolidayTask != null)
-                    WorkLogLogic.SyncWorkLog(yearCalendar, HolidayTask, Clock.Now, Clock.Now.YearStart().ToDateOnly());
-                
                 return null;
             });
 

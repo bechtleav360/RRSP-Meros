@@ -5,16 +5,16 @@ import {
   BoardEntity, BoardFilterModel, BoardMessage, DueDateState
 } from '../Meros.Tasks'
 import { EntityLink } from '@framework/Search'
-import * as Finder from '@framework/Finder'
-import { BoardInfo, ColumnInfo, TaskInfo, defaultGray, WorkingNotificationResult, BoardNotificationResult, API, dueDateStateClass, taskCardElements } from '../TasksClient'
+import { Finder } from '@framework/Finder'
+import { TasksClient } from '../TasksClient'
 import { Lite, is, newMListElement, toLite, getToString } from '@framework/Signum.Entities'
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { FileImage } from '@extensions/Signum.Files/Files'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import './board.css'
-import * as Operations from '@framework/Operations'
-import * as Navigator from '@framework/Navigator'
+import { Operations } from '@framework/Operations'
+import { Navigator } from '@framework/Navigator'
 import { classes, ifError } from '@framework/Globals'
 import { EntityLine, TypeContext, EntityCombo, Binding } from '@framework/Lines'
 import { Color } from '@framework/Basics/Color'
@@ -29,9 +29,9 @@ import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { KeyNames } from '@framework/Components'
 
 export function Board(p: {
-  boardInfo: BoardInfo,
+  boardInfo: TasksClient.BoardInfo,
   filter: BoardFilterModel,
-  boardNotification: BoardNotificationResult | undefined;
+  boardNotification: TasksClient.BoardNotificationResult | undefined;
   reloadBoardInfo: () => void,
   reloadNotificationConfig: () => void,
 }) {
@@ -125,7 +125,7 @@ export function Board(p: {
   );
 }
 
-function matches(task: TaskInfo, filter: BoardFilterModel) {
+function matches(task: TasksClient.TaskInfo, filter: BoardFilterModel) {
   if (filter.assignedTo != null && !is(task.assignedTo, filter.assignedTo))
     return false;
 
@@ -147,12 +147,12 @@ function matches(task: TaskInfo, filter: BoardFilterModel) {
 }
 
 export function Column(p: {
-  columnInfo: ColumnInfo,
+  columnInfo: TasksClient.ColumnInfo,
   project: Lite<ProjectEntity>,
   createOpen: Lite<ColumnEntity> | null,
   reloadBoardInfo: () => void,
   reloadNotificationConfig: () => void,
-  notificationConfig: WorkingNotificationResult | undefined
+  notificationConfig: TasksClient.WorkingNotificationResult | undefined
   setCreateOpen: (c: Lite<ColumnEntity> | null) => void,
   filter: BoardFilterModel,
   hidePriority: boolean;
@@ -181,7 +181,7 @@ export function Column(p: {
     <div className={classes("column")}>
       <div className="d-flex">
         <h4>
-          <WorkingNotificationConfigIcon lite={p.columnInfo.lite} onClick={() => API.changeWorkingNotificationConfig(p.columnInfo.lite).then(() => p.reloadNotificationConfig())} result={p.notificationConfig}
+          <WorkingNotificationConfigIcon lite={p.columnInfo.lite} onClick={() => TasksClient.API.changeWorkingNotificationConfig(p.columnInfo.lite).then(() => p.reloadNotificationConfig())} result={p.notificationConfig}
             style={{ display: "inline-block", marginRight: "10px", width: "19px", textAlign: "center" }} />
           <EntityLink lite={p.columnInfo.lite} onNavigated={() => { p.reloadBoardInfo(); p.reloadNotificationConfig(); }} />
         </h4>
@@ -216,7 +216,7 @@ export function Column(p: {
   );
 }
 
-function createNewTask(columnInfo: ColumnInfo, filter: BoardFilterModel, title?: string): Promise<TaskEntity>  {
+function createNewTask(columnInfo: TasksClient.ColumnInfo, filter: BoardFilterModel, title?: string): Promise<TaskEntity>  {
   return Operations.API.constructFromLite(columnInfo.lite, TaskOperation.CreateTaskFromColumn, title )
     .then(pack => {
       var newTask = pack!.entity;
@@ -235,7 +235,7 @@ function createNewTask(columnInfo: ColumnInfo, filter: BoardFilterModel, title?:
 }
 
 export function CreateNewTextArea(p: {
-  columnInfo: ColumnInfo,
+  columnInfo: TasksClient.ColumnInfo,
   filter: BoardFilterModel,
   forMe: React.MutableRefObject<boolean>;
   reload: () => void;
@@ -291,9 +291,9 @@ export function CreateNewTextArea(p: {
 }
 
 export const Task = React.memo(function Task(p: {
-  taskInfo: TaskInfo,
+  taskInfo: TasksClient.TaskInfo,
   index: number;
-  columnInfo: ColumnInfo;
+  columnInfo: TasksClient.ColumnInfo;
   project: Lite<ProjectEntity>,
   reload: () => void,
   setForeground: () => void,
@@ -332,7 +332,7 @@ export const Task = React.memo(function Task(p: {
           {(ti.labels.length > 0) &&
             <ul className="task-tags">
               {ti.labels.map((t) =>
-                <li className="task-tag" style={{ backgroundColor: t.color || defaultGray, color: Color.parse(t.color || defaultGray).opositePole().toString() }} key={t.lite.id} title={getToString(t.lite)! + (t.labelType == null ? "" : " (" + getToString(t.labelType) + ")")}>{getToString(t.lite)!.etc(20)}</li>
+                <li className="task-tag" style={{ backgroundColor: t.color || TasksClient.defaultGray, color: Color.parse(t.color || TasksClient.defaultGray).opositePole().toString() }} key={t.lite.id} title={getToString(t.lite)! + (t.labelType == null ? "" : " (" + getToString(t.labelType) + ")")}>{getToString(t.lite)!.etc(20)}</li>
               )}
             </ul>
           }
@@ -346,7 +346,7 @@ export const Task = React.memo(function Task(p: {
                 .then(() => Operations.notifySuccess());
             }} />
             {React.cloneElement(< ul className="task-icons me-auto" />, undefined,
-              ...taskCardElements.map((f) => f(ti))
+              ...TasksClient.taskCardElements.map((f) => f(ti))
             )}
             <small className="task-id ms-2 mt-1">{ti.taskCode.after("-")}</small>
           </div>

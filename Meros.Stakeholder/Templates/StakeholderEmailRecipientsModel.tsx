@@ -2,9 +2,9 @@ import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
 import { StakeholderEntity, StakeholderMessage } from '../Meros.Stakeholder';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { getAccessToken, getMsalAccount } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
+import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { ProjectMessage, StakeholderEmailRecipientsModel } from '../../Meros.Project/Meros.Project';
-import { API } from '../StakeholderClient';
+import { StakeholderClient } from '../StakeholderClient';
 
 
 export default function StakeholderEmailRecipients(p: { ctx: TypeContext<StakeholderEmailRecipientsModel> }) {
@@ -12,12 +12,12 @@ export default function StakeholderEmailRecipients(p: { ctx: TypeContext<Stakeho
   var ctx = p.ctx;
 
   useAPI(() => {
-    if (getMsalAccount() == null) {
+    if (AzureADClient.getMsalAccount() == null) {
       ctx.value.accessToken = null!;
       return Promise.resolve(null);
     }
-    return getAccessToken()
-      .then(at => API.getStakeholderEmailRecipients(ctx.value.project).then(model => {
+    return AzureADClient.getAccessToken()
+      .then(at => StakeholderClient.API.getStakeholderEmailRecipients(ctx.value.project).then(model => {
         if (model != null) {
           ctx.value.stakeholders = model.stakeholders;
           ctx.value.accessToken = at;

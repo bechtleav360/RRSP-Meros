@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
-import * as Constructor  from '@framework/Constructor'
-import * as Navigator from '@framework/Navigator'
+import { Constructor } from '@framework/Constructor'
+import { Navigator } from '@framework/Navigator'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProtocolAccess } from '../../Meros.Project/Meros.Project';
 import { ProjectRASCIMatrixEntity } from '../Meros.Planning';

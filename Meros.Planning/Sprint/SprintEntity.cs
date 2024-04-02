@@ -88,7 +88,7 @@ public class SprintConfigurationEmbedded : EmbeddedEntity
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(StartDate) && !StartDate.WeekStart().Equals(StartDate))
-            return SprintMessage.OnlyFirstDayOfTheWeekCouldBeSelected.NiceToString();
+            return SprintMessage.OnlyTheFirstDayOfTheWeekCanBeSelected.NiceToString();
 
         return base.PropertyValidation(pi);
     }
@@ -188,7 +188,7 @@ public enum SprintMessage
     SelectParentTask,
     SprintHUB,
     ProjectSprintConfigurationIsEmpty,
-    OnlyFirstDayOfTheWeekCouldBeSelected,
+    OnlyTheFirstDayOfTheWeekCanBeSelected,
     [Description("What results did you achieve/complete yesterday?")]
     WhatResultsDidYouAchieveCompleteYesterday,
     [Description("What results are you achieving today?")]

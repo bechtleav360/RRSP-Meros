@@ -105,7 +105,7 @@ export module SprintMessage {
   export const SelectParentTask = new MessageKey("SprintMessage", "SelectParentTask");
   export const SprintHUB = new MessageKey("SprintMessage", "SprintHUB");
   export const ProjectSprintConfigurationIsEmpty = new MessageKey("SprintMessage", "ProjectSprintConfigurationIsEmpty");
-  export const OnlyFirstDayOfTheWeekCouldBeSelected = new MessageKey("SprintMessage", "OnlyFirstDayOfTheWeekCouldBeSelected");
+  export const OnlyTheFirstDayOfTheWeekCanBeSelected = new MessageKey("SprintMessage", "OnlyTheFirstDayOfTheWeekCanBeSelected");
   export const WhatResultsDidYouAchieveCompleteYesterday = new MessageKey("SprintMessage", "WhatResultsDidYouAchieveCompleteYesterday");
   export const WhatResultsAreYouAchievingToday = new MessageKey("SprintMessage", "WhatResultsAreYouAchievingToday");
   export const WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture = new MessageKey("SprintMessage", "WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture");

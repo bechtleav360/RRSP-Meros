@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { ColumnEntity, TaskEntity } from '../Meros.Tasks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities';
-import * as TasksClient from '../TasksClient';
+import { TasksClient } from '../TasksClient';
 import { useAPIWithReload, useDocumentEvent } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getTypeInfo } from '@framework/Reflection';

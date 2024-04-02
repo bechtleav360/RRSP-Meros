@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Binding, EntityDetail, EntityLine, EntityTable, FetchAndRemember, TypeContext, AutoLine } from '@framework/Lines';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { EntityLink, SearchValueLine } from '@framework/Search';
 import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -16,7 +16,7 @@ import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, Proj
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
-import { API } from '../RiskClient';
+import { RiskClient } from '../RiskClient';
 
 export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -30,7 +30,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
   }), [ctx.value.project, ctx.value.type]);
 
   var riskCategory = useAPI(() => ctx.value.probability == null || ctx.value.impact == null ? Promise.resolve(null) :
-    API.getRiskCategory(ctx.value.project.id?.toString()!, ctx.value.probability, ctx.value.impact).then(category => {
+    RiskClient.API.getRiskCategory(ctx.value.project.id?.toString()!, ctx.value.probability, ctx.value.impact).then(category => {
       ctx.value.category = toLite(category);
       return category;
     }), [ctx.value.project, ctx.value.impact, ctx.value.probability]);
@@ -109,7 +109,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
           <AutoLine ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate} />
           {ctx.value.milestone &&
             <>
-              <EntityDetail ctx={ctx.subCtx(b => b.milestone, { formSize: "sm" })} readOnly getComponent={(mctx: TypeContext<MilestoneEntity>) => {
+              <EntityDetail ctx={ctx.subCtx(b => b.milestone, { formSize: "sm" })} readOnly getComponent={mctx => {
                 return (
                   <div >
                     <EntityLink lite={ctx.value.milestone!} />
@@ -129,7 +129,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
           <AutoLine ctx={ctx.subCtx(b => b.origin)} />
           {ctx.value.protocolPoint &&
             <>
-              <EntityDetail ctx={ctx.subCtx(b => b.protocolPoint)} readOnly getComponent={(ppctx: TypeContext<ProtocolPointEntity>) => {
+              <EntityDetail ctx={ctx.subCtx(b => b.protocolPoint)} readOnly getComponent={ppctx => {
                 return (
                   <div >
                     <EntityLink lite={ctx.value.protocolPoint!} style={{ whiteSpace: 'break-spaces' }} />

@@ -4,14 +4,14 @@ import { useParams } from 'react-router-dom'
 import { useLocation } from 'react-router'
 import { useAPI, useForceUpdate, useSize, useUpdatedRef } from '@framework/Hooks'
 import { Entity, EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities'
-import { fetchEntities, getResultTableTyped } from '@framework/Finder'
+import { Finder } from '@framework/Finder'
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import "./RoadmapPage.css"
 import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapMessage, RoadmapModel, RoadmapOperation, RoadmapTopicEntity } from '../Meros.Roadmap'
 import { newLite } from '@framework/Reflection'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import * as Navigator from '@framework/Navigator'
+import { Navigator } from '@framework/Navigator'
 import { useThrottle } from '@framework/Hooks'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { softCast } from '@framework/Globals'
@@ -19,12 +19,12 @@ import { Color } from '@framework/Basics/Color'
 import { QueryString } from '@framework/QueryString'
 import { TypeContext, CheckboxLine } from '@framework/Lines'
 import * as AppContext from '@framework/AppContext'
-import * as Operations from '@framework/Operations'
+import { Operations } from '@framework/Operations'
 import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
-import { EncryptedText } from '../RoadmapClient'
 import { LockedContent, useCryptoKey } from '../../Meros.Project/Cryptography'
 import { ProjectMessage } from '../../Meros.Project/Meros.Project'
-import { stripHtml } from '../../Meros.Project/ProjectClient'
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { EncryptedText } from '../RoadmapClient'
 
 
 interface PlanDay {
@@ -89,19 +89,19 @@ export default function Roadmap() {
       AppContext.navigate("/roadmap/" + params.roadmapId + "?" + getSearchFromModel(model), { replace: true });
   }, [model.hideLines]);
 
-  var roadmap = useAPI(() => params == undefined || params.roadmapId == undefined ? Promise.resolve(null) : fetchEntities({
+  var roadmap = useAPI(() => params == undefined || params.roadmapId == undefined ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: RoadmapEntity,
     filterOptions: [{ token: RoadmapEntity.token(r => r.entity), value: newLite(RoadmapEntity, params.roadmapId) }]
   }).then(list => list.firstOrNull()), [params.roadmapId]);
 
   var cryptoKey = useCryptoKey(roadmap?.project);
 
-  var topics = useAPI(signal => roadmap == null ? Promise.resolve(undefined) : fetchEntities({
+  var topics = useAPI(signal => roadmap == null ? Promise.resolve(undefined) : Finder.fetchEntities({
     queryName: RoadmapTopicEntity,
     filterOptions: [{ token: RoadmapTopicEntity.token(t => t.roadmap), value: roadmap }]
   }), [roadmap, refreshCount], { avoidReset: true });
 
-  var protocolPoints = useAPI(signal => roadmap == null ? Promise.resolve(null) : getResultTableTyped({
+  var protocolPoints = useAPI(signal => roadmap == null ? Promise.resolve(null) : Finder.getResultTableTyped({
     queryName: ProtocolPointEntity,
     filterOptions: [{ token: ProtocolPointEntity.token(pp => pp.entity.milestone?.entity).mixin(MilestoneRoadmapMixin).append(m => m.roadmapTopic?.entity?.roadmap), value: roadmap }]
   }, {
@@ -665,12 +665,12 @@ function RoadmapChart(p: {
                                 cursor={mouseCursor}
                                 onClick={e => handleClick(e, pp.lite)}
                               >
-                                {stripHtml(text.contains("\n") ? text.before("\n") : text)}
+                                {ProjectClient.stripHtml(text.contains("\n") ? text.before("\n") : text)}
                               </TextEllipsis>}
                             </EncryptedText>
 
                             <title>
-                              <EncryptedText project={p.roadmap.project} cryptoKey={p.cryptoKey} text={pp.description} >{text => text && stripHtml(text)}</EncryptedText>
+                              <EncryptedText project={p.roadmap.project} cryptoKey={p.cryptoKey} text={pp.description} >{text => text && ProjectClient.stripHtml(text)}</EncryptedText>
                             </title>
                           </g>
                         );

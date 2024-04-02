@@ -2,39 +2,41 @@ import * as React from "react";
 import { RouteObject } from 'react-router'
 import { Lite } from "@framework/Signum.Entities";
 import { ImportComponent } from '@framework/ImportComponent'
-import * as Navigator from "@framework/Navigator";
-import { EntitySettings } from "@framework/Navigator";
+import { Navigator, EntitySettings } from "@framework/Navigator";
 import { ajaxGet, ajaxPost } from "@framework/Services";
 import { VideoCategoryEntity, VideoEntity, VideoViewLogEntity } from "./Meros.Videos";
-import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
+import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
-export function start(options: { routes: RouteObject[] }) {
-
-  registerChangeLogModule("Meros.Video", () => import("./Changelog"));
-
-  options.routes.push({ path: "/video/:videoId", element: <ImportComponent onImport={() => import("./Templates/VideoPage")} /> });
-  options.routes.push({ path: "/video/category/:categoryId", element: <ImportComponent onImport={() => import("./Templates/CategoryPage")} /> });
-  Navigator.addSettings(new EntitySettings(VideoEntity, v => import('./Templates/Video')));
-}
-
-export module API {
-  export function getAllVideos(): Promise<Array<VideoEntity>> {
-    return ajaxGet({ url: `/api/videos/all`});
+export namespace VideoClient {
+  
+  export function start(options: { routes: RouteObject[] }) {
+  
+    ChangeLogClient.registerChangeLogModule("Meros.Video", () => import("./Changelog"));
+  
+    options.routes.push({ path: "/video/:videoId", element: <ImportComponent onImport={() => import("./Templates/VideoPage")} /> });
+    options.routes.push({ path: "/video/category/:categoryId", element: <ImportComponent onImport={() => import("./Templates/CategoryPage")} /> });
+    Navigator.addSettings(new EntitySettings(VideoEntity, v => import('./Templates/Video')));
   }
-
-  export function getVideosInCategory(categoryId: string): Promise<Array<VideoEntity>> {
-    return ajaxGet({ url: `/api/videos/${categoryId}`});
-  }
-
-  export function setVideoStarted(request: Lite<VideoEntity>): Promise<void> {
-    return ajaxPost({ url: "/api/videoviewlog/start" }, request);
-  }
-
-  export function setVideoWatched(request: Lite<VideoEntity>): Promise<void> {
-      return ajaxPost({ url: "/api/videoviewlog/watched" }, request);
-  }
-
-  export function getVideoLogsByUser(): Promise<Array<Lite<VideoEntity>>> {
-    return ajaxGet({ url: "/api/videoviewlog"});
+  
+  export module API {
+    export function getAllVideos(): Promise<Array<VideoEntity>> {
+      return ajaxGet({ url: `/api/videos/all`});
+    }
+  
+    export function getVideosInCategory(categoryId: string): Promise<Array<VideoEntity>> {
+      return ajaxGet({ url: `/api/videos/${categoryId}`});
+    }
+  
+    export function setVideoStarted(request: Lite<VideoEntity>): Promise<void> {
+      return ajaxPost({ url: "/api/videoviewlog/start" }, request);
+    }
+  
+    export function setVideoWatched(request: Lite<VideoEntity>): Promise<void> {
+        return ajaxPost({ url: "/api/videoviewlog/watched" }, request);
+    }
+  
+    export function getVideoLogsByUser(): Promise<Array<Lite<VideoEntity>>> {
+      return ajaxGet({ url: "/api/videoviewlog"});
+    }
   }
 }

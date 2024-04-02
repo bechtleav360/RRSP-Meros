@@ -7,13 +7,13 @@ import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
 import { classes, Dic, softCast } from '@framework/Globals'
 import { EntityLink } from '@framework/Search'
 import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
-import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import "./Planning.css"
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
@@ -516,7 +516,7 @@ function getModelFromSearch(search: string): UserWorkLoadModel {
     startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate()!,
     endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
     viewType: p.viewType as ResourcePlanViewType ?? (viewType || "Monthly"),
-    userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(currentUser()) : undefined,
+    userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(AuthClient.currentUser()) : undefined,
   });
 
   return model;

@@ -1,13 +1,13 @@
 import * as React from 'react'
 import { AutoLine, EntityLine, EntityCombo, TypeContext, FormGroup, CheckboxLine } from '@framework/Lines'
 import { EntityLink, SearchValueLine } from '@framework/Search';
-import * as Finder from '@framework/Finder';
-import * as Navigator from '@framework/Navigator';
+import { Finder } from '@framework/Finder';
+import { Navigator } from '@framework/Navigator';
 import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
 import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolTypeEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
-import { HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
+import { ProtocolClient, HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { FileLine } from '@extensions/Signum.Files/Files';
@@ -101,7 +101,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
 
       {ctx.value.meetingProtocol && <SearchValueLine ctx={ctx}
         valueToken={ProtocolPointEntity.token("AgendaDescription")}
-        onRender={v =>  < ShowFormattedDescription
+        onRender={v =>  <ShowFormattedDescription
           data={v}
           project={ctx.value.project}
           htmlAttributes={{ style: { width: "100%", padding: "0 10px", border: "1px solid #ddd", backgroundColor: ctx.readOnly ? "#e9ecef" : "" } }}

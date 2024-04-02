@@ -2,10 +2,10 @@ import * as React from 'react'
 import { EntityCombo, EntityLine, PropertyRoute, TypeContext, AutoLine, LineBaseProps} from '@framework/Lines'
 import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceEntity, StatementOfWorkServiceTemplateEntity, TextBlockEntity } from '../Meros.StatementOfWork';
 import { Entity, Lite, is } from '@framework/Signum.Entities';
-import { API } from '../StatementOfWorkClient';
+import { StatementOfWorkClient } from '../StatementOfWorkClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { SearchValueLine } from '@framework/Search';
@@ -77,7 +77,7 @@ export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, ori
       }}
       create
       onCreate={() => {
-        return API.getPropertyRoute(p.propertyRoute!).then(pr => {
+        return StatementOfWorkClient.API.getPropertyRoute(p.propertyRoute!).then(pr => {
           if (!pr)
             return;
           return Promise.resolve(TextBlockEntity.New({ name: p.name, property: pr, origin: p.origin }));

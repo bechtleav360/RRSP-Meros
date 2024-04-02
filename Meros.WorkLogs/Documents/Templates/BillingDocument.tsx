@@ -4,7 +4,7 @@ import { SearchControl, SearchValueLine, EntityLink } from '@framework/Search'
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
 import { is, toLite } from '@framework/Signum.Entities';
 import { BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentState, OrderDocumentMixin, ResourceLedgerEntity } from '../Meros.WorkLogs.Documents';

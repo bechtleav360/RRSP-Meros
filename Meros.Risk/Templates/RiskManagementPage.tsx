@@ -3,24 +3,23 @@ import { useLocation, useParams, Link } from 'react-router-dom'
 import { EntityLine, TypeContext } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { SearchControl, SearchValue } from '@framework/Search';
-import { fetchEntities } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { RiskCategoryTableViewer } from './RiskCategoryTable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { auto } from '@popperjs/core';
-import * as WordClient from '@extensions/Signum.Word/WordClient'
+import { WordClient } from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
 import { Button } from 'react-bootstrap';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { newLite } from '@framework/Reflection';
-import * as Finder from '@framework/Finder';
-import * as Navigator from '@framework/Navigator';
-import * as Operations from '@framework/Operations'
+import { Navigator } from '@framework/Navigator';
+import { Operations } from '@framework/Operations'
 import ProjectRisk from './ProjectRisk';
 import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../Meros.Risk';
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
-import { API } from '../RiskClient';
+import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 
 export default function RiskManagementPage() {
@@ -38,26 +37,26 @@ export default function RiskManagementPage() {
     return m; 
   }, [url.projectId]);
 
-  var risks = useAPI(() => fetchEntities({
+  var risks = useAPI(() => Finder.fetchEntities({
     queryName: ProjectRiskEntity, filterOptions: [
       { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
       { token: ProjectRiskEntity.token(e => e.entity.status), value: "Active"}
     ]
   }), [model.project, refreshCount]);
 
-  var wordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : API.getRiskTemplate(risks.first().id!.toString(), false), [risks]);
-  var percentWordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : API.getRiskTemplate(risks!.first().id!.toString(), true), [risks]);
+  var wordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : RiskClient.API.getRiskTemplate(risks.first().id!.toString(), false), [risks]);
+  var percentWordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : RiskClient.API.getRiskTemplate(risks!.first().id!.toString(), true), [risks]);
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
-  var riskCategoryTable = useAPI(() => fetchEntities({
+  var riskCategoryTable = useAPI(() => Finder.fetchEntities({
     queryName: RiskCategoryTableEntity,
     filterOptions: [
       { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAsRisk").any(), value: model.project },
     ],
   }), [model.project]); 
 
-  var chanceCategoryTable = useAPI(() => fetchEntities({
+  var chanceCategoryTable = useAPI(() => Finder.fetchEntities({
     queryName: RiskCategoryTableEntity,
     filterOptions: [
       { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAsChance").any(), value: model.project },

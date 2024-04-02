@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo, EnumLine, CheckboxLine, TextAreaLine } from '@framework/Lines'
-import * as Finder from '@framework/Finder';
-import * as Navigator from '@framework/Navigator'
+import { Finder } from '@framework/Finder';
+import { Navigator } from '@framework/Navigator'
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';

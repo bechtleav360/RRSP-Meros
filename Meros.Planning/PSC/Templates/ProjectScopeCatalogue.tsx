@@ -5,8 +5,8 @@ import { SearchControlLoaded, SearchValueController, SearchValueLine } from "../
 import { PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceTemplateEntity } from "../Meros.Planning.PSC";
 import ProjectGoals from "./ProjectGoals";
 import { toLite } from "@framework/Signum.Entities";
-import * as Finder from "@framework/Finder";
-import * as Navigator from "@framework/Navigator";
+import { Finder } from "@framework/Finder";
+import { Navigator } from "@framework/Navigator";
 import { PSCModal } from "./PSCModal";
 import ProjectRequirements from "./ProjectRequirements";
 import ProjectAssumptions from "./ProjectAssumptions";
@@ -14,7 +14,7 @@ import ProjectConstrains from "./ProjectConstrains";
 import { ProjectServices } from "./ProjectServices";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ServiceTemplates } from "./ServiceTemplates";
-import { API } from "../PSCClient";
+import { PSCClient } from "../PSCClient";
 import ProjectDeliverables from "./ProjectDeliverables";
 
 export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
@@ -27,7 +27,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
       }}>{ServiceTemplateEntity.nicePluralName()}</button>}
       <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
         e.preventDefault();
-        API.exportPSCToExcel(toLite(p.ctx.value));
+        PSCClient.API.exportPSCToExcel(toLite(p.ctx.value));
       }}>{PSCMessage.ExportToExcel.niceToString()}</button>
 
       {Navigator.isViewable(ProjectGoalEntity) && < SearchValueLine ctx={p.ctx}

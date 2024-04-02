@@ -6,7 +6,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { ShowBillableItems } from './OrderPosition';
 import StackedProgressBar from '../../../Meros.Project/Templates/StackedProgressBar';
-import { useInDBMany } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { OrderEntity, OrderMessage, OrderPositionEntity, OrderTimeCategoryEntity } from '../Meros.Project.Orders';
@@ -19,7 +19,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
   const forceUpdate = useForceUpdate();
   const [refreshKey, setRefreshKey] = React.useState<number>(0);
 
-  var budget = useInDBMany(ctx.value, {
+  var budget = Finder.useInDBMany(ctx.value, {
     consumedCost: OrderEntity.token(op => op.entity).expression<number>("ConsumedCost"),
     billedCost: OrderEntity.token(op => op.entity).expression<number>("BilledCost"),
     remainingCost: OrderEntity.token(op => op.entity).expression<number>("RemainingCost"),

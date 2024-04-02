@@ -1,14 +1,14 @@
 import * as React from 'react'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities';
 import AutoLineModal from '@framework/AutoLineModal';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { useAPI, useAPIWithReload, useDocumentEvent, useForceUpdate } from '@framework/Hooks';
 import { IBinding } from '@framework/Reflection';
 import { FormGroup, PasswordLine, StyleContext, TypeContext } from '@framework/Lines';
 import { ProjectEntity, ProjectMessage } from './Meros.Project';
-import { API } from './ProjectClient';
+import { ProjectClient } from './ProjectClient';
 
  export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {
   var encoded = await crypto.subtle.digest({ name: "SHA-256" }, encode(pass));
@@ -143,7 +143,7 @@ export async function setPassword(project: Lite<ProjectEntity>) {
 
   var key = await getWebCryptoKey(password);
   var secret = await encryptData(key, "==Signum is very cool! :)|=<", numToUint8Array(project.id as number));
-  var res = await API.validateProjectSecret({ project: project, secretKey: secret });
+  var res = await ProjectClient.API.validateProjectSecret({ project: project, secretKey: secret });
   if (!res) {
     await MessageModal.show({
       message: ProjectMessage.ThePasswordIsNotCorrectPleaseTryAgain.niceToString(),

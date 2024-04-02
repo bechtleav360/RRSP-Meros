@@ -1,21 +1,19 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
-import * as Constructor from '@framework/Constructor'
-import { EntityOperationSettings } from '@framework/Operations'
-import * as Operations from '@framework/Operations'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
+import { Operations, EntityOperationSettings } from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
 import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite, is } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
 import ProtocolPointFilter from './Templates/ProtocolPointFilter';
 import { FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
-import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
+import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -31,472 +29,443 @@ import { useAPI } from '@framework/Hooks'
 import { MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolMixin, ProjectProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel, ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, ProjectEntity, ProjectMemberEntity, ProtocolAccess } from '../Meros.Project/Meros.Project'
-import { Options, OutlookEvent, getProject, getProjectCustomers } from '../Meros.Project/ProjectClient'
+import { ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { DateTime } from 'luxon'
 import ProtocolPoint from './Templates/ProtocolPoint'
 import { QueryToken } from '@framework/FindOptions'
-import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
+import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
-export function start(options: { routes: RouteObject[] }) { 
-
-  registerChangeLogModule("Meros.Protocol", () => import("./Changelog"));
+export namespace ProtocolClient {
   
-  Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
-
-
-  Navigator.addSettings(new EntitySettings(ProtocolTypeEntity, undefined, { allowWrapEntityLink: true }));
-
-  Navigator.addSettings(new EntitySettings(MeetingProtocolEntity, a => import('./Templates/MeetingProtocol'), {
-    modalSize: "xl", allowWrapEntityLink: true, stickyHeader: true,
-    onAssignServerChanges: (local: MeetingProtocolEntity, server: MeetingProtocolEntity) => {
-      getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
-      if (local.index == null)
-        local.index = server.index;
-    },
-  }));
-
-  Navigator.addSettings(new EntitySettings(ProtocolPointEntity, a => import('./Templates/ProtocolPoint'), {
-    isCreable: "Always",
-    onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
-      getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
-      local.project = server.project;
-      local.pointType = server.pointType;
-      local.date = server.date;
-    },
-  }));
-
-  Navigator.addSettings(new EntitySettings(ProtocolEmailRecipientsModel, t => import('./Templates/ProtocolEmailRecipientsModel'), { modalSize: "md" }));
-  Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone'), {
-      renderEntity: r => <EncryptedMilestone lite={toLite(r, r.isNew)} />,
-      renderLite: (lite, subStr) => <EncryptedMilestone lite={lite} />
+  export function start(options: { routes: RouteObject[] }) { 
+  
+    ChangeLogClient.registerChangeLogModule("Meros.Protocol", () => import("./Changelog"));
+    
+    Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
+  
+  
+    Navigator.addSettings(new EntitySettings(ProtocolTypeEntity, undefined, { allowWrapEntityLink: true }));
+  
+    Navigator.addSettings(new EntitySettings(MeetingProtocolEntity, a => import('./Templates/MeetingProtocol'), {
+      modalSize: "xl", allowWrapEntityLink: true, stickyHeader: true,
+      onAssignServerChanges: (local: MeetingProtocolEntity, server: MeetingProtocolEntity) => {
+        getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
+        if (local.index == null)
+          local.index = server.index;
+      },
     }));
-  Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
-  Navigator.addSettings(new EntitySettings(ProjectProtocolTemplateEntity, m => import('./Templates/ProjectProtocolTemplate')));
-
-  Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
-    isVisible: eoc => false,
-  }));
-
-  Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.AutoSave, {
-    isVisible: eoc => false,
-  }));
-
-  Operations.addSettings(new Operations.EntityOperationSettings(MeetingProtocolOperation.SendEmail, {
-    icon: "envelope",
-    onClick: async eoc => {
-      Navigator.view(ProtocolEmailRecipientsModel.New({ protocol: eoc.getLite() }))
-        .then(m => {
-          if (m && m.accessToken && (m.participants.length > 0 || m.stakeholders.length > 0)) {
-            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
-              .then(() => Operations.notifySuccess());
-          }})},
-    contextual: {
-      isVisible: () => false,
-    },
-    contextualFromMany: {
-      isVisible: () => false,
-    }
-  }));
-
-  Operations.addSettings(new Operations.EntityOperationSettings(MeetingProtocolOperation.MigrateToAnotherProject, {
-    isVisible: () => false,
-    contextual: {
-      isVisible: () => true,
-      onClick: async coc => {
-        var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(MeetingProtocolEntity.token(mp => mp.project)), true);
-        if (project == null)
-          return;
-
-        var model = await getMissingMembers({ meetings: coc.context.lites, project: project });
-        if (model == null)
-          return;
-
-        var e = await Operations.API.executeLite(coc.context.lites[0], coc.operationInfo.key, project, model);
-        Operations.notifySuccess();
-        Navigator.view(e);
-      }
-    },
-    contextualFromMany: {
-      isVisible: () => true,
-      onClick: async coc => {
-        var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(MeetingProtocolEntity.token(mp => mp.project)), true);
-        if (project == null)
-          return;
-
-        var model = await getMissingMembers({ meetings: coc.context.lites, project: project });
-        if (model == null)
-          return;
-
-        var report = await Operations.API.executeMultiple(coc.context.lites, coc.operationInfo.key, {}, project, model);
-        coc.context.markRows(report.errors);
-        Operations.notifySuccess();
-      }
-    }
-  }));
-
-  Operations.addSettings(new Operations.EntityOperationSettings(ProtocolPointOperation.MigrateToAnotherProject, {
-    isVisible: () => false,
-    contextual: {
-      isVisible: () => true,
-      onClick: async coc => {
-        var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(ProtocolPointEntity.token(pr => pr.project)), true);
-        if (project == null)
-          return;
-
-        var model = await getMissingMembers({ points: coc.context.lites, project: project });
-        if (model == null)
-          return;
-
-        var e = await Operations.API.executeLite(coc.context.lites[0], coc.operationInfo.key, project, model);
-        Operations.notifySuccess();
-        Navigator.view(e);
-      }
-    },
-    contextualFromMany: {
-      isVisible: () => true,
-      onClick: async coc => {
-        var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(ProtocolPointEntity.token(pr => pr.project)), true);
-        if (project == null)
-          return;
-
-        var model = await getMissingMembers({ points: coc.context.lites, project: project });
-        if (model == null)
-          return;
-
-        var report = await Operations.API.executeMultiple(coc.context.lites, coc.operationInfo.key, {} , project, model);
-        coc.context.markRows(report.errors);
-        Operations.notifySuccess();
-      }
-    }
-  }));
-
-  Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.Watch, {
-    hideOnCanExecute: true,
-    icon: "eye",
-    iconColor: "#2874A6"
-  }));
-
-  Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.Unwatch, {
-    hideOnCanExecute: true,
-    icon: "eye-slash",
-    iconColor: "#A04000"
-  }));
-
-  Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.CreateNextFromProtocolPoint, {
-    hideOnCanExecute: true,
-    icon: "clone",
-    iconColor: "#FF8F00"
-  }));
-
-  Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.Generate, {
-    hideOnCanExecute: true,
-    color: "warning",
-    icon: "gear"
-  }));
-
-  onWidgets.push(ctx => {
-
-    if (MeetingProtocolEntity.isInstance(ctx.ctx.value))
-      return <HTMLEditorHelp />;
-
-    return undefined;
-  });
-
-  Constructor.registerConstructor(MeetingProtocolEntity, async props => {
-    var proj = props?.project ?? await getProject()
-
-    if (proj == null)
-      return undefined;
-
-    var type = await selectProtocolType(proj);
-
-    if (type == null)
-      return undefined;
-
-    var customers = await getProjectCustomers(proj);
-
-    var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
-
-    if (cus == null && customers.length > 0)
-      return;
-
-    return await Operations.API.constructFromLite(proj, MeetingProtocolOperation.CreateMeetingProtocolFromProject, type, cus);
-  });
-
-  Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.CreateProtocolPointFromProject, {
-    isVisible: eoc => false,
-  }));
-
-  Constructor.registerConstructor(ProtocolPointEntity, async props => {
-    var proj = props?.project ?? await getProject();
-
-    if (proj == null)
-      return undefined;
-
-    return await Operations.API.constructFromLite(proj, ProtocolPointOperation.CreateProtocolPointFromProject, props?.milestone);
-  });
-
-  Finder.addSettings({
-    queryName: MeetingProtocolEntity,
-    hiddenColumns: [
-      { token: MeetingProtocolEntity.token(a => a.project.entity?.enableEncryption) },
-      { token: MeetingProtocolEntity.token(a => a.project) }
-    ],
-    defaultFilters: [{
-      groupOperation: "Or",
-      pinned: { label: JavascriptMessage.search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
-      filters: [
-        { token: MeetingProtocolEntity.token(a => a.title), operation: "Contains" },
-        { token: MeetingProtocolEntity.token(a => a.type.name), operation: "Contains" },
-        { token: MeetingProtocolEntity.token(a => a.project.entity?.name), operation: "Contains" },
-        { token: MeetingProtocolEntity.token(a => a.customer?.entity?.internalName), operation: "Contains" },
-      ]
-    },
-      {
-        token: ProtocolPointEntity.token(a => a.project),
-        pinned: { active: "WhenHasValue", column: 2 },
-      }],
-  });
-
   
-  Finder.registerPropertyFormatter(ProtocolPointEntity.tryPropertyRoute(a => a.meetingProtocol), new Finder.CellFormatter((a, ctx) => !a ? undefined :
-    <EntityLink lite={a} onNavigated={ctx.refresh} extraProps={{ initiallyFocused : ProtocolPointEntity.isLite(ctx.row.entity) ? ctx.row.entity : undefined}} />, false));
-
-  Finder.registerPropertyFormatter(ProtocolPointEntity.tryPropertyRoute(a => a.description),
-    new Finder.CellFormatter((val, ctx) => <ShowFormattedDescription data={val} ctx={ctx} />, true));
-
-  Finder.registerPropertyFormatter(MeetingProtocolEntity.tryPropertyRoute(a => a.agenda[0].element.description),
-    new Finder.CellFormatter((val, ctx) => <ShowFormattedDescription data={val} ctx={ctx} width={200} />, true));
-
-  Finder.registerPropertyFormatter(ProtocolPointEntity.tryPropertyRoute(a => a.responsible),
-    new Finder.CellFormatter((val, ctx) => <ShowResponsible data={val} ctx={ctx } />, true));
-
-  Finder.addSettings({
-    queryName: ProtocolPointEntity,
-    hiddenColumns: [
-      { token: ProtocolPointEntity.token(a => a.project.entity?.enableEncryption) },
-      { token: ProtocolPointEntity.token(a => a.project) },
-      { token: ProtocolPointEntity.token(a => a.entity.isAll) }
-    ],
-    formatters: {
-      "AgendaDescription": new Finder.CellFormatter((val, ctx) => <ShowFormattedDescription data={val} ctx={ctx} width={200} />, true)
-    },
-    defaultFilters: getProtocolPointDefaultFilters(true),
-    simpleFilterBuilder: sfbc => {
-      var model = ProtocolPointFilter.extract(sfbc.initialFilterOptions);
-      if (!model)
+    Navigator.addSettings(new EntitySettings(ProtocolPointEntity, a => import('./Templates/ProtocolPoint'), {
+      isCreable: "Always",
+      onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
+        getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
+        local.project = server.project;
+        local.pointType = server.pointType;
+        local.date = server.date;
+      },
+    }));
+  
+    Navigator.addSettings(new EntitySettings(ProtocolEmailRecipientsModel, t => import('./Templates/ProtocolEmailRecipientsModel'), { modalSize: "md" }));
+    Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone'), {
+        renderEntity: r => <EncryptedMilestone lite={toLite(r, r.isNew)} />,
+        renderLite: (lite, subStr) => <EncryptedMilestone lite={lite} />
+      }));
+    Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
+    Navigator.addSettings(new EntitySettings(ProjectProtocolTemplateEntity, m => import('./Templates/ProjectProtocolTemplate')));
+  
+    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
+      isVisible: eoc => false,
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.AutoSave, {
+      isVisible: eoc => false,
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.SendEmail, {
+      icon: "envelope",
+      onClick: async eoc => {
+        Navigator.view(ProtocolEmailRecipientsModel.New({ protocol: eoc.getLite() }))
+          .then(m => {
+            if (m && m.accessToken && (m.participants.length > 0 || m.stakeholders.length > 0)) {
+              Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
+                .then(() => Operations.notifySuccess());
+            }})},
+      contextual: {
+        isVisible: () => false,
+      },
+      contextualFromMany: {
+        isVisible: () => false,
+      }
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.MigrateToAnotherProject, {
+      isVisible: () => false,
+      contextual: {
+        isVisible: () => true,
+        onClick: async coc => {
+          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(MeetingProtocolEntity.token(mp => mp.project)), true);
+          if (project == null)
+            return;
+  
+          var model = await getMissingMembers({ meetings: coc.context.lites, project: project });
+          if (model == null)
+            return;
+  
+          var e = await Operations.API.executeLite(coc.context.lites[0], coc.operationInfo.key, project, model);
+          Operations.notifySuccess();
+          Navigator.view(e);
+        }
+      },
+      contextualFromMany: {
+        isVisible: () => true,
+        onClick: async coc => {
+          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(MeetingProtocolEntity.token(mp => mp.project)), true);
+          if (project == null)
+            return;
+  
+          var model = await getMissingMembers({ meetings: coc.context.lites, project: project });
+          if (model == null)
+            return;
+  
+          var report = await Operations.API.executeMultiple(coc.context.lites, coc.operationInfo.key, {}, project, model);
+          coc.context.markRows(report.errors);
+          Operations.notifySuccess();
+        }
+      }
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.MigrateToAnotherProject, {
+      isVisible: () => false,
+      contextual: {
+        isVisible: () => true,
+        onClick: async coc => {
+          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(ProtocolPointEntity.token(pr => pr.project)), true);
+          if (project == null)
+            return;
+  
+          var model = await getMissingMembers({ points: coc.context.lites, project: project });
+          if (model == null)
+            return;
+  
+          var e = await Operations.API.executeLite(coc.context.lites[0], coc.operationInfo.key, project, model);
+          Operations.notifySuccess();
+          Navigator.view(e);
+        }
+      },
+      contextualFromMany: {
+        isVisible: () => true,
+        onClick: async coc => {
+          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(ProtocolPointEntity.token(pr => pr.project)), true);
+          if (project == null)
+            return;
+  
+          var model = await getMissingMembers({ points: coc.context.lites, project: project });
+          if (model == null)
+            return;
+  
+          var report = await Operations.API.executeMultiple(coc.context.lites, coc.operationInfo.key, {} , project, model);
+          coc.context.markRows(report.errors);
+          Operations.notifySuccess();
+        }
+      }
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.Watch, {
+      hideOnCanExecute: true,
+      icon: "eye",
+      iconColor: "#2874A6"
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.Unwatch, {
+      hideOnCanExecute: true,
+      icon: "eye-slash",
+      iconColor: "#A04000"
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.CreateNextFromProtocolPoint, {
+      hideOnCanExecute: true,
+      icon: "clone",
+      iconColor: "#FF8F00"
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.Generate, {
+      hideOnCanExecute: true,
+      color: "warning",
+      icon: "gear"
+    }));
+  
+    onWidgets.push(ctx => {
+  
+      if (MeetingProtocolEntity.isInstance(ctx.ctx.value))
+        return <HTMLEditorHelp />;
+  
+      return undefined;
+    });
+  
+    Constructor.registerConstructor(MeetingProtocolEntity, async props => {
+      var proj = props?.project ?? await ProjectClient.getProject()
+  
+      if (proj == null)
         return undefined;
-      else
-        return <ProtocolPointFilter ctx={TypeContext.root(model)} onChange={sfbc.search} scl={sfbc.searchControl!} />
-    }
-  });
-
-  Options.GetProtocolAccess = p => {
-
-    if (p.isNew)
-      return Promise.resolve(ProtocolAccess.value("None"));
-
-    var ti = MeetingProtocolEntity.tryTypeInfo();
-    if (!ti)
-      return Promise.resolve(ProtocolAccess.value("None"));
-
-    if (ti.maxTypeAllowed == "Write")
-      return Promise.resolve(ProtocolAccess.value("Write"));
-
-    if (ti.maxTypeAllowed == "Read")
-      return Promise.resolve(ProtocolAccess.value("Read"));
-
-    return Finder.getResultTable({
-            queryName: ProjectMemberEntity,
-            filterOptions: [
-              { token: ProjectMemberEntity.token(a => a.project), value: p },
-              { token: ProjectMemberEntity.token(a => a.user), value: AppContext.currentUser }
-            ],
-            columnOptions: [{ token: ProjectMemberEntity.token(a => a.entity.protocolAccess) }],
-            columnOptionsMode: "ReplaceAll"
-          }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None"));
-  };
-
-  Finder.addSettings({
-    queryName: MilestoneEntity,
-    hiddenColumns: [
-      { token: MilestoneEntity.token(a => a.project) },
-      { token: MilestoneEntity.token(a => a.project.entity?.enableEncryption) }
-    ],
-  });
-
-  Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.name),
-    new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
-
-  Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.description),
-    new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
-}
-
-export function selectProtocolType(proj: Lite<ProjectEntity>) {
-  return Finder.fetchLites({
-    queryName: ProtocolTypeEntity,
-    filterOptions: [{ token: ProtocolTypeEntity.token(a => a.forProtocolPoint), value: false }]
-  })
-    .then(types => SelectorModal.chooseLite(ProtocolTypeEntity, types, {
-      buttonDisplay: lite => <span>{getToString(lite)} <SearchValue findOptions={{
-        queryName: MeetingProtocolEntity,
-        filterOptions: [
-          { token: MeetingProtocolEntity.token(a => a.project), value: proj },
-          { token: MeetingProtocolEntity.token(a => a.type), value: lite },
-        ]
-      }} /></span>
+  
+      var type = await selectProtocolType(proj);
+  
+      if (type == null)
+        return undefined;
+  
+      var customers = await ProjectClient.getProjectCustomers(proj);
+  
+      var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
+  
+      if (cus == null && customers.length > 0)
+        return;
+  
+      return await Operations.API.constructFromLite(proj, MeetingProtocolOperation.CreateMeetingProtocolFromProject, type, cus);
+    });
+  
+    Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.CreateProtocolPointFromProject, {
+      isVisible: eoc => false,
     }));
-}
-
-export function getProtocolPointDefaultFilters(showProject: boolean): FilterOption[] {
-  return softCast<(FilterOption | boolean)[]>([
-    {
-      groupOperation: "Or",
-      pinned: { label: () => ProtocolPointEntity.nicePropertyName(p => p.description), splitValue: true, active: "WhenHasValue", row:0, column: 0 },
-      filters: [
-        { token: "AgendaDescription", operation: "Contains" },
-        { token: "Description", operation: "Contains" },
+  
+    Constructor.registerConstructor(ProtocolPointEntity, async props => {
+      var proj = props?.project ?? await ProjectClient.getProject();
+  
+      if (proj == null)
+        return undefined;
+  
+      return await Operations.API.constructFromLite(proj, ProtocolPointOperation.CreateProtocolPointFromProject, props?.milestone);
+    });
+  
+    Finder.addSettings({
+      queryName: MeetingProtocolEntity,
+      hiddenColumns: [
+        { token: MeetingProtocolEntity.token(a => a.project.entity?.enableEncryption) },
+        { token: MeetingProtocolEntity.token(a => a.project) }
+      ],
+      defaultFilters: [{
+        groupOperation: "Or",
+        pinned: { label: JavascriptMessage.search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
+        filters: [
+          { token: MeetingProtocolEntity.token(a => a.title), operation: "Contains" },
+          { token: MeetingProtocolEntity.token(a => a.type.name), operation: "Contains" },
+          { token: MeetingProtocolEntity.token(a => a.project.entity?.name), operation: "Contains" },
+          { token: MeetingProtocolEntity.token(a => a.customer?.entity?.internalName), operation: "Contains" },
+        ]
+      },
+        {
+          token: ProtocolPointEntity.token(a => a.project),
+          pinned: { active: "WhenHasValue", column: 2 },
+        }],
+    });
+  
+    
+    Finder.registerPropertyFormatter(ProtocolPointEntity.tryPropertyRoute(a => a.meetingProtocol), new Finder.CellFormatter((a, ctx) => !a ? undefined :
+      <EntityLink lite={a} onNavigated={ctx.refresh} extraProps={{ initiallyFocused : ProtocolPointEntity.isLite(ctx.row.entity) ? ctx.row.entity : undefined}} />, false));
+  
+    Finder.registerPropertyFormatter(ProtocolPointEntity.tryPropertyRoute(a => a.description),
+      new Finder.CellFormatter((val, ctx) => <ShowFormattedDescription data={val} ctx={ctx} />, true));
+  
+    Finder.registerPropertyFormatter(MeetingProtocolEntity.tryPropertyRoute(a => a.agenda[0].element.description),
+      new Finder.CellFormatter((val, ctx) => <ShowFormattedDescription data={val} ctx={ctx} width={200} />, true));
+  
+    Finder.registerPropertyFormatter(ProtocolPointEntity.tryPropertyRoute(a => a.responsible),
+      new Finder.CellFormatter((val, ctx) => <ShowResponsible data={val} ctx={ctx } />, true));
+  
+    Finder.addSettings({
+      queryName: ProtocolPointEntity,
+      hiddenColumns: [
+        { token: ProtocolPointEntity.token(a => a.project.entity?.enableEncryption) },
+        { token: ProtocolPointEntity.token(a => a.project) },
+        { token: ProtocolPointEntity.token(a => a.entity.isAll) }
+      ],
+      formatters: {
+        "AgendaDescription": new Finder.CellFormatter((val, ctx) => <ShowFormattedDescription data={val} ctx={ctx} width={200} />, true)
+      },
+      defaultFilters: getProtocolPointDefaultFilters(true),
+      simpleFilterBuilder: sfbc => {
+        var model = ProtocolPointFilter.extract(sfbc.initialFilterOptions);
+        if (!model)
+          return undefined;
+        else
+          return <ProtocolPointFilter ctx={TypeContext.root(model)} onChange={sfbc.search} scl={sfbc.searchControl!} />
+      }
+    });
+  
+    ProjectClient.Options.GetProtocolAccess = p => {
+  
+      if (p.isNew)
+        return Promise.resolve(ProtocolAccess.value("None"));
+  
+      var ti = MeetingProtocolEntity.tryTypeInfo();
+      if (!ti)
+        return Promise.resolve(ProtocolAccess.value("None"));
+  
+      if (ti.maxTypeAllowed == "Write")
+        return Promise.resolve(ProtocolAccess.value("Write"));
+  
+      if (ti.maxTypeAllowed == "Read")
+        return Promise.resolve(ProtocolAccess.value("Read"));
+  
+      return Finder.getResultTable({
+              queryName: ProjectMemberEntity,
+              filterOptions: [
+                { token: ProjectMemberEntity.token(a => a.project), value: p },
+                { token: ProjectMemberEntity.token(a => a.user), value: AppContext.currentUser }
+              ],
+              columnOptions: [{ token: ProjectMemberEntity.token(a => a.entity.protocolAccess) }],
+              columnOptionsMode: "ReplaceAll"
+            }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None"));
+    };
+  
+    Finder.addSettings({
+      queryName: MilestoneEntity,
+      hiddenColumns: [
+        { token: MilestoneEntity.token(a => a.project) },
+        { token: MilestoneEntity.token(a => a.project.entity?.enableEncryption) }
+      ],
+    });
+  
+    Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.name),
+      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
+  
+    Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.description),
+      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
+  }
+  
+  export function selectProtocolType(proj: Lite<ProjectEntity>) {
+    return Finder.fetchLites({
+      queryName: ProtocolTypeEntity,
+      filterOptions: [{ token: ProtocolTypeEntity.token(a => a.forProtocolPoint), value: false }]
+    })
+      .then(types => SelectorModal.chooseLite(ProtocolTypeEntity, types, {
+        buttonDisplay: lite => <span>{getToString(lite)} <SearchValue findOptions={{
+          queryName: MeetingProtocolEntity,
+          filterOptions: [
+            { token: MeetingProtocolEntity.token(a => a.project), value: proj },
+            { token: MeetingProtocolEntity.token(a => a.type), value: lite },
+          ]
+        }} /></span>
+      }));
+  }
+  
+  export function getProtocolPointDefaultFilters(showProject: boolean): FilterOption[] {
+    return softCast<(FilterOption | boolean)[]>([
+      {
+        groupOperation: "Or",
+        pinned: { label: () => ProtocolPointEntity.nicePropertyName(p => p.description), splitValue: true, active: "WhenHasValue", row:0, column: 0 },
+        filters: [
+          { token: "AgendaDescription", operation: "Contains" },
+          { token: "Description", operation: "Contains" },
+        ]
+      },
+      {
+        token: ProtocolPointEntity.token(a => a.pointType),
+        pinned: { active: "WhenHasValue", row:0, column: 1 },
+      },
+      {
+        token: ProtocolPointEntity.token(a => a.responsible),
+        pinned: { active: "WhenHasValue", row: 0, column: 2 },
+      },
+      showProject && {
+        token: ProtocolPointEntity.token(a => a.project),
+        pinned: { active: "WhenHasValue", row: 0, column: 3 },
+      },
+      {
+        token: ProtocolPointEntity.token(a => a.date),
+        operation: "GreaterThanOrEqual",
+        pinned: { active: "WhenHasValue", column: 0, row: 1, label: () => ProtocolMessage.From.niceToString() },
+      },
+      {
+        token: ProtocolPointEntity.token(a => a.date),
+        operation: "LessThanOrEqual",
+        pinned: { active: "WhenHasValue", column: 1, row: 1, label: () => ProtocolMessage.To.niceToString() },
+      },
+    ]).filter(a => a) as FilterOption[];
+  }
+  
+  function getOtherProjectFromProtocol(sourceProject?: Lite<ProjectEntity> | undefined, onlyUnEncrypted?: boolean) {
+    if (!sourceProject)
+      return Promise.resolve();
+  
+    return Finder.find<ProjectEntity>({
+      queryName: ProjectEntity,
+      filterOptions: [
+        { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true },
+        !onlyUnEncrypted ? undefined : {token: ProjectEntity.token(a => a.entity.enableEncryption), operation: 'DistinctTo', value: true, frozen: true}
       ]
-    },
-    {
-      token: ProtocolPointEntity.token(a => a.pointType),
-      pinned: { active: "WhenHasValue", row:0, column: 1 },
-    },
-    {
-      token: ProtocolPointEntity.token(a => a.responsible),
-      pinned: { active: "WhenHasValue", row: 0, column: 2 },
-    },
-    showProject && {
-      token: ProtocolPointEntity.token(a => a.project),
-      pinned: { active: "WhenHasValue", row: 0, column: 3 },
-    },
-    {
-      token: ProtocolPointEntity.token(a => a.date),
-      operation: "GreaterThanOrEqual",
-      pinned: { active: "WhenHasValue", column: 0, row: 1, label: () => ProtocolMessage.From.niceToString() },
-    },
-    {
-      token: ProtocolPointEntity.token(a => a.date),
-      operation: "LessThanOrEqual",
-      pinned: { active: "WhenHasValue", column: 1, row: 1, label: () => ProtocolMessage.To.niceToString() },
-    },
-  ]).filter(a => a) as FilterOption[];
-}
-
-function getOtherProjectFromProtocol(sourceProject?: Lite<ProjectEntity> | undefined, onlyUnEncrypted?: boolean) {
-  if (!sourceProject)
-    return Promise.resolve();
-
-  return Finder.find<ProjectEntity>({
-    queryName: ProjectEntity,
-    filterOptions: [
-      { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true },
-      !onlyUnEncrypted ? undefined : {token: ProjectEntity.token(a => a.entity.enableEncryption), operation: 'DistinctTo', value: true, frozen: true}
-    ]
-  });
-}
-
-export function HTMLEditorHelp(p: { hideNewItem?: boolean }) {
-  return (
-    <OverlayTrigger
-      placement={"auto"}
-      overlay={
-        <Popover>
-          <div >
-            <table className="table table-sm bg-light m-0">
-              <tbody>
-                {!p.hideNewItem && <tr>
-                  <td className="text-cell">New item</td>
-                  <td className="text-cell">Ctrl + Enter</td>
-                </tr>}                
-                <tr>
-                  <td className="text-cell">Bold</td>
-                  <td className="text-cell">Ctrl + B</td>
-                </tr>
-                <tr>
-                  <td className="text-cell">Italic</td>
-                  <td className="text-cell">Ctrl + I</td>
-                </tr>
-                <tr>
-                  <td className="text-cell">Underline</td>
-                  <td className="text-cell">Ctrl + U</td>
-                </tr>
-                <tr>
-                  <td className="text-cell">Unordered List</td>
-                  <td className="text-cell">* + Space</td>
-                </tr>
-                <tr>
-                  <td className="text-cell">Ordered List</td>
-                  <td className="text-cell">1. + Space</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </Popover>
-      }>
-      <span>
-        <FontAwesomeIcon icon={"circle-question"} />
-      </span>
-    </OverlayTrigger>
-  );
-}
-
-export namespace API {
-  export function getMissingMembers(request: MissingMemberRequest): Promise<MissingMembersModel> {
-    return ajaxPost({ url: "/api/protocol/getMissingMembers" }, request);
+    });
+  }  
+ 
+  export namespace API {
+    export function getMissingMembers(request: MissingMemberRequest): Promise<MissingMembersModel> {
+      return ajaxPost({ url: "/api/protocol/getMissingMembers" }, request);
+    }
+  
+    export function getMeetingProtocolEmailRecipients(lite: Lite<MeetingProtocolEntity>): Promise<ProtocolEmailRecipientsModel> {
+      return ajaxGet({ url: `/api/protocol/getMeetingProtocolEmailRecipients/${lite.id}` });
+    }
+  
+    export function getProtocolEmailBody(model: ProtocolEmailRecipientsModel): Promise<string | null> {
+      return ajaxPost({ url: `/api/protocol/getProtocolEmailBody` }, model);
+    }
+  
+    export function importProtocolFromExcel(model: ProtocolExcelImportModel): Promise<MeetingProtocolEntity | null> {
+      return ajaxPost({ url: `/api/protocol/importProtocolFromExcel` }, model);
+    }
+  
+    export function downloadExcelTemplate() {
+      ajaxGetRaw({ url: `/api/protocol/downloadExcelTemplate` })
+        .then(response => saveFile(response));
+    }
+  
+    export function getRangeEvents(request: RangeEventsRequest, signal: AbortSignal): Promise<ProjectClient.OutlookEvent[]> {
+      return ajaxPost({ url: `/api/rangeEvents`, signal }, request);
+    }
   }
-
-  export function getMeetingProtocolEmailRecipients(lite: Lite<MeetingProtocolEntity>): Promise<ProtocolEmailRecipientsModel> {
-    return ajaxGet({ url: `/api/protocol/getMeetingProtocolEmailRecipients/${lite.id}` });
+  
+  export async function getMissingMembers(request: MissingMemberRequest): Promise<MissingMembersModel | null> {
+  
+    var model = await API.getMissingMembers(request);
+    if (model.members.length == 0 && model.externalMembers.length == 0)
+      return model;
+  
+    var answer = await MessageModal.show({
+      style: "warning",
+      title: ProtocolMessage.MissedProjectMembers.niceToString(),
+      message: <div>
+        <p>{ProtocolMessage.ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject.niceToString()}</p>
+        {model.members.length > 0 && <div><strong>{ProjectMemberEntity.nicePluralName()}</strong><ul>{model.members.map(pm => <li key={pm.rowId}> {getToString(pm.element)} </li>)} </ul> </div>}
+        {model.externalMembers.length > 0 && <div><strong>{ExternalProjectMemberEntity.nicePluralName()}</strong><ul>{model.externalMembers.map(epm => <li key={epm.rowId}> {getToString(epm.element)} </li>)} </ul> </div>}
+      </div>,
+      buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"plus"} />&nbsp;{ProtocolMessage.AddMembers.niceToString()}</span> : undefined,
+      buttons: "yes_cancel",
+    });
+  
+    return answer == "yes" ? model! : null;
   }
-
-  export function getProtocolEmailBody(model: ProtocolEmailRecipientsModel): Promise<string | null> {
-    return ajaxPost({ url: `/api/protocol/getProtocolEmailBody` }, model);
+  
+  export function ShowResponsible(p: {
+    data: Lite<IProjectMember>,
+    ctx?: Finder.CellFormatterContext,
+  }) {
+    var token = ProtocolPointEntity.token(a => a.entity.isAll).token;
+    var isAll = p.ctx?.row.columns[p.ctx.columns.indexOf(token)] as boolean;
+    return (<div>{isAll ? ProtocolMessage.AllParticipants.niceToString() : getToString(p.data)}</div>);
   }
-
-  export function importProtocolFromExcel(model: ProtocolExcelImportModel): Promise<MeetingProtocolEntity | null> {
-    return ajaxPost({ url: `/api/protocol/importProtocolFromExcel` }, model);
+  
+  
+  export interface MissingMemberRequest {
+    meetings?: Array<Lite<MeetingProtocolEntity>>;
+    points?: Array<Lite<ProtocolPointEntity>>;
+    project: Lite<ProjectEntity>;
   }
-
-  export function downloadExcelTemplate() {
-    ajaxGetRaw({ url: `/api/protocol/downloadExcelTemplate` })
-      .then(response => saveFile(response));
+  
+  export interface RangeEventsRequest {
+    authToken: string;
+    start: string;
+    end: string;
   }
-
-  export function getRangeEvents(request: RangeEventsRequest, signal: AbortSignal): Promise<OutlookEvent[]> {
-    return ajaxPost({ url: `/api/rangeEvents`, signal }, request);
-  }
-}
-
-export async function getMissingMembers(request: MissingMemberRequest): Promise<MissingMembersModel | null> {
-
-  var model = await API.getMissingMembers(request);
-  if (model.members.length == 0 && model.externalMembers.length == 0)
-    return model;
-
-  var answer = await MessageModal.show({
-    style: "warning",
-    title: ProtocolMessage.MissedProjectMembers.niceToString(),
-    message: <div>
-      <p>{ProtocolMessage.ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject.niceToString()}</p>
-      {model.members.length > 0 && <div><strong>{ProjectMemberEntity.nicePluralName()}</strong><ul>{model.members.map(pm => <li key={pm.element.id}>{getToString(pm.element)} {pm.element.id} </li>)} </ul> </div>}
-      {model.externalMembers.length > 0 && <div><strong>{ExternalProjectMemberEntity.nicePluralName()}</strong><ul>{model.externalMembers.map(epm => <li key={epm.element.id}> {getToString(epm.element)} {epm.element.id}</li>)} </ul> </div>}
-    </div>,
-    buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"plus"} />&nbsp;{ProtocolMessage.AddMembers.niceToString()}</span> : undefined,
-    buttons: "yes_cancel",
-  });
-
-  return answer == "yes" ? model! : null;
-}
-
-export function ShowResponsible(p: {
-  data: Lite<IProjectMember>,
-  ctx?: Finder.CellFormatterContext,
-}) {
-  var token = ProtocolPointEntity.token(a => a.entity.isAll).token;
-  var isAll = p.ctx?.row.columns[p.ctx.columns.indexOf(token)] as boolean;
-  return (<div>{isAll ? ProtocolMessage.AllParticipants.niceToString() : getToString(p.data)}</div>);
 }
 
 export function ShowFormattedDescription(p: {
@@ -564,14 +533,47 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
   return (<span >{decryptedData} {date}</span>);
 }
 
-export interface MissingMemberRequest {
-  meetings?: Array<Lite<MeetingProtocolEntity>>;
-  points?: Array<Lite<ProtocolPointEntity>>;
-  project: Lite<ProjectEntity>;
-}
-
-export interface RangeEventsRequest {
-  authToken: string;
-  start: string;
-  end: string;
+export function HTMLEditorHelp(p: { hideNewItem?: boolean }) {
+  return (
+    <OverlayTrigger
+      placement={"auto"}
+      overlay={
+        <Popover>
+          <div >
+            <table className="table table-sm bg-light m-0">
+              <tbody>
+                {!p.hideNewItem && <tr>
+                  <td className="text-cell">New item</td>
+                  <td className="text-cell">Ctrl + Enter</td>
+                </tr>}
+                <tr>
+                  <td className="text-cell">Bold</td>
+                  <td className="text-cell">Ctrl + B</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">Italic</td>
+                  <td className="text-cell">Ctrl + I</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">Underline</td>
+                  <td className="text-cell">Ctrl + U</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">Unordered List</td>
+                  <td className="text-cell">* + Space</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">Ordered List</td>
+                  <td className="text-cell">1. + Space</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Popover>
+      }>
+      <span>
+        <FontAwesomeIcon icon={"circle-question"} />
+      </span>
+    </OverlayTrigger>
+  );
 }

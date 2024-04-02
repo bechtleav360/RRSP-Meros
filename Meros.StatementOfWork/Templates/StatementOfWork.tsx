@@ -4,8 +4,8 @@ import { StatementOfWorkEntity, StatementOfWorkMessage, StatementOfWorkServiceEn
 import { TextBlockLine } from './TextBlock';
 import { toLite } from '@framework/Signum.Entities';
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks';
-import * as Navigator from '@framework/Navigator';
-import * as Finder from '@framework/Finder';
+import { Navigator } from '@framework/Navigator';
+import { Finder } from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
 import { Tabs, Tab } from 'react-bootstrap'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine';

@@ -3,13 +3,13 @@ import { TypeContext, AutoLine, EntityLine, EntityTable, TextBoxLine, EntityComb
 import { useAPI, useForceUpdate, useSize } from '@framework/Hooks'
 import { Entity, EntityControlMessage, getToString, is, isLite, JavascriptMessage, Lite, liteKey, newMListElement, OperationMessage, toLite } from '@framework/Signum.Entities'
 import { classes } from '@framework/Globals'
-import { API, WBSItemInfo } from '../WBSClient'
+import { WBSClient } from '../WBSClient'
 import { UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { KeyNames } from '@framework/Components'
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { GraphExplorer } from '@framework/Reflection'
-import * as Operations from '@framework/Operations'
-import * as Navigator from '@framework/Navigator'
+import { Operations } from '@framework/Operations'
+import { Navigator } from '@framework/Navigator'
 import { useParams } from 'react-router'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { newLite } from '@framework/Reflection';
@@ -19,7 +19,7 @@ import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextElli
 import { Color } from '@framework/Basics/Color'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { defaultExecuteEntity, defaultExecuteLite } from '@framework/Operations/EntityOperations'
+import { EntityOperations } from '@framework/Operations/EntityOperations'
 import MessageModal from '@framework/Modals/MessageModal'
 import { NewItemPosition, WBSItemEntity, WBSItemOperation, WBSMessage, WBSModel } from '../Meros.Planning.WBS'
 
@@ -50,7 +50,7 @@ export default function WBSVisualEditorPage() {
 
   var ctx = TypeContext.root(model);
 
-  var items = useAPI(signal => model?.project == null ? Promise.resolve(null) : API.getWBS(model.project), [model.project, refreshCount], { avoidReset: true });
+  var items = useAPI(signal => model?.project == null ? Promise.resolve(null) : WBSClient.API.getWBS(model.project), [model.project, refreshCount], { avoidReset: true });
 
   if (items === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
@@ -158,7 +158,7 @@ function WBSItem(p: {entity: WBSItemEntity, onSave: (e: WBSItemEntity) => void, 
 function WBSVisualEditor(p: {
   onReload: () => void,
   div: HTMLDivElement,
-  items: WBSItemInfo[],
+  items: WBSClient.WBSItemInfo[],
   project: Lite<ProjectEntity>,
   selected?: WBSItemEntity,
   onSelected: (e : WBSItemEntity | undefined) => void,
@@ -292,7 +292,7 @@ function WBSVisualEditor(p: {
   function renderAddNewItem(node: WBSItemEntity | null, x: number, y: number, width: number, height: number, mode: NewItemPosition) {
     return <svg x={x} y={y} width={width} height={height} cursor={mouseCursor}
       onMouseEnter={() => setHoveringItem({ id: node ? node.id! : 0, mode: mode })} onMouseLeave={() => setHoveringItem(null)}
-      onClick={() => { API.addWBSItem({ node: node ? toLite(node) : null, project: p.project, position: mode }).then(r => { if (r) p.onReload() }) }}>
+      onClick={() => { WBSClient.API.addWBSItem({ node: node ? toLite(node) : null, project: p.project, position: mode }).then(r => { if (r) p.onReload() }) }}>
       <title>{mode}</title>
       {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == mode ? 0.1 : 0} />}
       <FontAwesomeIcon
@@ -338,7 +338,7 @@ function WBSVisualEditor(p: {
     return height;
   }
 
-  function getNodeAndChildsLevel(node: WBSItemInfo) : number {
+  function getNodeAndChildsLevel(node: WBSClient.WBSItemInfo) : number {
     var level = node.level;
     var childs = p.items.filter(e => is(e.entity.parent, toLite(node.entity)));
     if(!collapsedItems.some(i => is(i, toLite(node.entity))))
@@ -349,7 +349,7 @@ function WBSVisualEditor(p: {
     return level;
   }
 
-  function renderChilds(childs: WBSItemInfo[], x: number, y: number) {
+  function renderChilds(childs: WBSClient.WBSItemInfo[], x: number, y: number) {
     var nextChildY = 0;
     var isParentCollapsed = childs?.length > 0 && collapsedItems.some(i => is(i, childs.first().entity.parent));
     return (<g transform={translate(x, y)}>

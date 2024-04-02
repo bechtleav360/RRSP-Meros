@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { AutoLine, EntityLine, TypeContext, FormGroup } from '@framework/Lines'
-import { useInDB } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
 import { useForceUpdate } from '@framework/Hooks';
 import { FileLine } from '@extensions/Signum.Files/Files';
@@ -10,7 +10,7 @@ import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine';
 export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBillableConceptEntity> }) {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ labelColumns:4 });
-  var pricePerHour = useInDB(ctx.value.orderPosition, OrderPositionEntity.token(op => op.entity.pricePerHour), [ctx.value.orderPosition]);
+  var pricePerHour = Finder.useInDB(ctx.value.orderPosition, OrderPositionEntity.token(op => op.entity.pricePerHour), [ctx.value.orderPosition]);
 
   function handleTotalPriceChange(val: number | null) {
     if (val && pricePerHour) {

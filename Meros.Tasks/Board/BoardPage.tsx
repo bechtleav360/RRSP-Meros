@@ -1,18 +1,18 @@
 import * as React from 'react'
-import * as Navigator from '@framework/Navigator'
+import { Navigator } from '@framework/Navigator'
 import { useLocation, useParams } from 'react-router-dom'
 import { BoardEntity, BoardMessage, ProjectTaskMixin, TaskEntity, TaskState } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchValue, EntityLink, FindOptions } from '@framework/Search'
 import { useAPIWithReload } from '@framework/Hooks'
-import { API, BoardInfo } from '../TasksClient'
+import { TasksClient } from '../TasksClient'
 import { getMixin, getToString, JavascriptMessage, SearchMessage } from '@framework/Signum.Entities'
 import { Board } from './Board'
 import { BoardFilterModel } from '../Meros.Tasks'
 import { LabelCombo, ExtraLabelsStrip } from '../Templates/LabelBuilder'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { useTitle } from '@framework/AppContext'
-import * as Finder from '@framework/Finder'
+import { Finder } from '@framework/Finder'
 import { BsColor } from '@framework/Components'
 import { FilterConditionOption } from '@framework/FindOptions'
 import { classes } from '@framework/Globals'
@@ -22,7 +22,7 @@ import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationC
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '@framework/useSignalR'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { NotificationConfigIcon } from '../../Meros.Project/Templates/NotificationConfigWidget'
-import * as ProjectClient from '../../Meros.Project/ProjectClient'
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
 
 export default function BoardPage() {
@@ -31,11 +31,11 @@ export default function BoardPage() {
 
   const [onlyBillable, setOnlyBillable] = React.useState<boolean | undefined>(undefined);
 
-  let [boardInfo, reloadBoardInfo] = useAPIWithReload(() => API.board(url.boardId, onlyBillable), [url.boardId, onlyBillable], { avoidReset: true });
+  let [boardInfo, reloadBoardInfo] = useAPIWithReload(() => TasksClient.API.board(url.boardId, onlyBillable), [url.boardId, onlyBillable], { avoidReset: true });
   if (boardInfo && boardInfo.lite.id!.toString().toLowerCase() != url.boardId!.toString().toLowerCase())
     boardInfo = undefined;
 
-  const [boardNotificationConfig, reloadNotificationConfig] = useAPIWithReload(() => API.boardNotificationConfig(newLite(BoardEntity, url.boardId)), [url.boardId], { avoidReset: true });
+  const [boardNotificationConfig, reloadNotificationConfig] = useAPIWithReload(() => TasksClient.API.boardNotificationConfig(newLite(BoardEntity, url.boardId)), [url.boardId], { avoidReset: true });
 
   function reloadAll() {
     reloadBoardInfo();
@@ -137,7 +137,7 @@ export default function BoardPage() {
   );
 }
 
-function getSearchValue(f: BoardFilterModel, boardInfo: BoardInfo, state: TaskState, color: BsColor, onChanged : ()=> void) {
+function getSearchValue(f: BoardFilterModel, boardInfo: TasksClient.BoardInfo, state: TaskState, color: BsColor, onChanged : ()=> void) {
 
 
   var fo: FindOptions = {

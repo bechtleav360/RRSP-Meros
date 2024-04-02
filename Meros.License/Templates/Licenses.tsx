@@ -133,7 +133,7 @@ export default function License(p: { ctx: TypeContext<LicenseEntity> }) {
             ctx={ctx.subCtx(a => a.products)}
             getTitle={(pctx: TypeContext<LicenseProductEntity>) => <span>{pctx.value.name} <strong>({pctx.value.licensekeyForUsers.length}/{pctx.value.quantity})</strong></span>}
               onChange={() => forceUpdate()}
-            getComponent={(pctx: TypeContext<LicenseProductEntity>) => <LicenseProduct ctx={pctx} licenseType={ctx.value.licenseType} onChangeValues={forceUpdate} />}
+            getComponent={pctx => <LicenseProduct ctx={pctx} licenseType={ctx.value.licenseType} onChangeValues={forceUpdate} />}
             />
           }
         </Tab>

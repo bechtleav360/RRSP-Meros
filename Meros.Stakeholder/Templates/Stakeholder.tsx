@@ -3,7 +3,7 @@ import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import { ProjectStakeholderMixin, StakeholderEntity, StakeholderLogEntity, StakeholderMessage } from '../Meros.Stakeholder';
 import { useForceUpdate } from '@framework/Hooks';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { getToString } from '@framework/Signum.Entities';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';

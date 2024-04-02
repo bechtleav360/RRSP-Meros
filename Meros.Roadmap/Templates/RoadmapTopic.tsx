@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityLine, EntityStrip, TypeContext, AutoLine, TextBoxLine } from '@framework/Lines'
-import { useInDBMany } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../Meros.Roadmap';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
@@ -9,7 +9,7 @@ import { JavascriptMessage } from '@framework/Signum.Entities';
 export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
-  var projectInfo = useInDBMany(ctx.value.roadmap, {
+  var projectInfo = Finder.useInDBMany(ctx.value.roadmap, {
     project: RoadmapEntity.token(r => r.project),
     isEncrypted: RoadmapEntity.token(r => r.project.entity?.enableEncryption)
   }, [ctx.value]);

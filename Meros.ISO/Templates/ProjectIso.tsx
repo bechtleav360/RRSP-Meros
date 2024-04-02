@@ -5,7 +5,7 @@ import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getMixin } from '@framework/Signum.Entities';
 import { DocumentQMEntity, DocumentQMOperation, ISO9001SettingsEmbedded, ISOReportEntity, ProjectIsoMixin } from '../Meros.ISO';
 import { EntityOperationContext } from '@framework/Operations';
-import { OperationButton } from '@framework/Operations/EntityOperations';
+import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations';
 
 export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx = p.ctx;
@@ -16,7 +16,7 @@ export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }) {
   return (
     <div>
       <EntityDetail ctx={ctx.subCtx(ProjectIsoMixin).subCtx(p => p.iSO9001Settings)} avoidFieldSet
-        getComponent={(ectx: TypeContext<ISO9001SettingsEmbedded>) => <div className="row">
+        getComponent={ectx => <div className="row">
           <div className="col-sm-6">
             <AutoLine ctx={ectx.subCtx(i => i.isAgile)} />
             <AutoLine ctx={ectx.subCtx(i => i.hasMoreThanTwoMembers)} />

@@ -2,21 +2,20 @@ import * as React from 'react'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, SearchMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '@framework/Globals'
-import * as Operations from '@framework/Operations'
-import * as Finder from '@framework/Finder'
-import * as Navigator from '@framework/Navigator'
-import * as Constructor from '@framework/Constructor'
+import { Operations } from '@framework/Operations'
+import { Finder } from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { Constructor } from '@framework/Constructor'
 import { useParams } from 'react-router'
 import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
-import { fetchEntities } from '@framework/Finder'
 import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
-import { currentUser } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
 import { ProjectRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
 import { newLite } from '@framework/Reflection'
@@ -31,7 +30,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import ListCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin'
 import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin'
 import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin'
-import { stripHtml } from '../../../Meros.Project/ProjectClient'
+import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import SelectorModal from '../../../../Framework/Signum/React/SelectorModal'
 import { DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
@@ -88,7 +87,7 @@ export default function SprintViewerPage() {
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
-  var members = useAPI(signal => fetchEntities({
+  var members = useAPI(signal => Finder.fetchEntities({
     queryName: ProjectMemberEntity,
     filterOptions: [
       { token: ProjectMemberEntity.token(s => s.project.id), value: projectId },
@@ -119,7 +118,7 @@ export default function SprintViewerPage() {
     assignedTo: ProjectRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
   }).then(list => list.filter(r => r.assignedTo != null).groupToObject(t => liteKey(t.assignedTo!), t => t.role)), [projectId]);
 
-  var sprintDays = useAPI(signal => model.sprint && fetchEntities({
+  var sprintDays = useAPI(signal => model.sprint && Finder.fetchEntities({
     queryName: SprintDayEntity,
     filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
   }), [model.sprint]);
@@ -149,7 +148,7 @@ export default function SprintViewerPage() {
   var startDate = sprint ? DateTime.fromISO(sprint.startDate) : null!;
   var endDate = sprint ? DateTime.fromISO(sprint.endDate) : null!;
   var sprintDuration = sprint ? endDate.diff(startDate, 'week').weeks : 0;
-  var userLite = toLite(currentUser());
+  var userLite = toLite(AuthClient.currentUser());
   var curentUserIsMember = members?.some(m => is(m.user, userLite));
   var lockedWeek = sprint?.lockedWeeks.singleOrNull(w => w.element.weekNumber == weekNumber);
 
@@ -599,7 +598,7 @@ function ActionTracker(p: { projectId: string }) {
   const [refreshCount, setRefreshCount] = React.useState(0);
 
   var taskType = useAPI(() => Navigator.API.fetchEntity(ProtocolPointTypeEntity, 1), []);
-  var protocolPoints = useAPI(signal => fetchEntities({
+  var protocolPoints = useAPI(signal => Finder.fetchEntities({
     queryName: ProtocolPointEntity,
     filterOptions: [
       { token: ProtocolPointEntity.token(pp => pp.project.id), value: p.projectId },
@@ -631,8 +630,8 @@ function ActionTracker(p: { projectId: string }) {
         {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }} onClick={e => {
           Navigator.view(pp).then(() => setRefreshCount(i => i + 1));
 
-        }} title={stripHtml(pp.description)}>
-          <small >{stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
+        }} title={ProjectClient.stripHtml(pp.description)}>
+          <small >{ProjectClient.stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
         </div>)}
       </div>)}
     </div>
@@ -640,7 +639,7 @@ function ActionTracker(p: { projectId: string }) {
 }
 
 function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
-  const [topic, reloadTopic] = useAPIWithReload(() => fetchEntities({
+  const [topic, reloadTopic] = useAPIWithReload(() => Finder.fetchEntities({
     queryName: ProjectTopicEntity,
     filterOptions: [{ token: ProjectTopicEntity.token(s => s.project.id), value: p.projectId }]
   }).then(list => list.singleOrNull() ?? Constructor.construct(ProjectTopicEntity, { project: newLite(ProjectEntity, p.projectId) })), [p.projectId], { avoidReset: true });

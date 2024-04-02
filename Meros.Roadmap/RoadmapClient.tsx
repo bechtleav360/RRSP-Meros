@@ -1,8 +1,7 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { EntitySettings } from '@framework/Navigator'
-import * as Navigator from '@framework/Navigator'
-import * as Finder from '@framework/Finder'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
 import * as AppContext from "@framework/AppContext"
 import { EntityCombo } from '@framework/Lines';
 import { ImportComponent } from '@framework/ImportComponent'
@@ -14,84 +13,86 @@ import { useAPI } from '@framework/Hooks'
 import { EncryptedProjectStringFormatter, LockedIcon, decryptData, useCryptoKey } from '../Meros.Project/Cryptography'
 import { DateTime } from 'luxon'
 import { ProjectEntity } from '../Meros.Project/Meros.Project'
-import { registerChangeLogModule } from '@framework/Basics/ChangeLogClient'
-export function start(options: { routes: RouteObject[] }) {
+import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
-  registerChangeLogModule("Meros.Roadmap", () => import("./Changelog"));
+export namespace RoadmapClient {
+  export function start(options: { routes: RouteObject[] }) {
 
-  options.routes.push({ path: "/roadmap/:roadmapId?", element: <ImportComponent onImport={() => import("./Templates/RoadmapPage")} /> });
+    ChangeLogClient.registerChangeLogModule("Meros.Roadmap", () => import("./Changelog"));
 
-  Navigator.addSettings(new EntitySettings(RoadmapEntity, m => import('./Templates/Roadmap'), {
-    renderEntity: r => <EncryptedRoadmap lite={toLite(r, r.isNew)} />,
-    renderLite: (lite, subStr) => <EncryptedRoadmap lite={lite} />
-  }));
+    options.routes.push({ path: "/roadmap/:roadmapId?", element: <ImportComponent onImport={() => import("./Templates/RoadmapPage")} /> });
 
-  Navigator.addSettings(new EntitySettings(RoadmapTopicEntity, m => import('./Templates/RoadmapTopic'), {
-    renderEntity: r => <EncryptedRoadmapTopic lite={toLite(r, r.isNew)} />,
-    renderLite: (lite, subStr) => <EncryptedRoadmapTopic lite={lite} />
-  }));
+    Navigator.addSettings(new EntitySettings(RoadmapEntity, m => import('./Templates/Roadmap'), {
+      renderEntity: r => <EncryptedRoadmap lite={toLite(r, r.isNew)} />,
+      renderLite: (lite, subStr) => <EncryptedRoadmap lite={lite} />
+    }));
 
-  Navigator.addSettings(new EntitySettings(EventEntity, m => import('./Templates/Event'), {
-    renderEntity: r => <EncryptedEvent lite={toLite(r, r.isNew)} />,
-    renderLite: (lite, subStr) => <EncryptedEvent lite={lite}  />
-  }));
+    Navigator.addSettings(new EntitySettings(RoadmapTopicEntity, m => import('./Templates/RoadmapTopic'), {
+      renderEntity: r => <EncryptedRoadmapTopic lite={toLite(r, r.isNew)} />,
+      renderLite: (lite, subStr) => <EncryptedRoadmapTopic lite={lite} />
+    }));
 
-  Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
-    vr.insertAfterLine(a => a.responsible, ctx => [
-      <EntityCombo ctx={ctx.subCtx(MilestoneRoadmapMixin).subCtx(m => m.roadmapTopic)}
-        findOptions={{
-          queryName: RoadmapTopicEntity,
-          filterOptions: [{ token: RoadmapTopicEntity.token(t => t.roadmap.entity?.project), value: ctx.value.project }]
-        }}
-      />]);
+    Navigator.addSettings(new EntitySettings(EventEntity, m => import('./Templates/Event'), {
+      renderEntity: r => <EncryptedEvent lite={toLite(r, r.isNew)} />,
+      renderLite: (lite, subStr) => <EncryptedEvent lite={lite} />
+    }));
 
-    vr.replaceFindOptions((fo, e) => fo.queryName == MilestoneEntity && e.type == EntityCombo, fo => {
-      fo.filterOptions?.push({ token: MilestoneEntity.token(m => m.entity).mixin(MilestoneRoadmapMixin).append(m => m.roadmapTopic), operation: 'DistinctTo', value: null})
+    Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
+      vr.insertAfterLine(a => a.responsible, ctx => [
+        <EntityCombo ctx={ctx.subCtx(MilestoneRoadmapMixin).subCtx(m => m.roadmapTopic)}
+          findOptions={{
+            queryName: RoadmapTopicEntity,
+            filterOptions: [{ token: RoadmapTopicEntity.token(t => t.roadmap.entity?.project), value: ctx.value.project }]
+          }}
+        />]);
+
+      vr.replaceFindOptions((fo, e) => fo.queryName == MilestoneEntity && e.type == EntityCombo, fo => {
+        fo.filterOptions?.push({ token: MilestoneEntity.token(m => m.entity).mixin(MilestoneRoadmapMixin).append(m => m.roadmapTopic), operation: 'DistinctTo', value: null })
+      });
+
+    })
+
+    Finder.addSettings({
+      queryName: RoadmapEntity,
+      hiddenColumns: [
+        { token: RoadmapEntity.token(a => a.project) },
+        { token: RoadmapEntity.token(a => a.project.entity?.enableEncryption) }
+      ],
+      formatters: {
+        "RoadmapChart": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/roadmap/${val}`, e)}>{RoadmapMessage.RoadmapChart.niceToString()} </a>, true)
+      },
     });
 
-  })
+    Finder.addSettings({
+      queryName: RoadmapTopicEntity,
+      hiddenColumns: [
+        { token: RoadmapTopicEntity.token(a => a.roadmap.entity?.project) },
+        { token: RoadmapTopicEntity.token(a => a.roadmap.entity?.project.entity?.enableEncryption) }
+      ],
+    });
 
-  Finder.addSettings({
-    queryName: RoadmapEntity,
-    hiddenColumns: [
-      { token: RoadmapEntity.token(a => a.project) },
-      { token: RoadmapEntity.token(a => a.project.entity?.enableEncryption) }
-    ],
-    formatters: {
-      "RoadmapChart": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/roadmap/${val}`, e)}>{RoadmapMessage.RoadmapChart.niceToString()} </a>, true)
-    },
-  });
+    Finder.addSettings({
+      queryName: EventEntity,
+      hiddenColumns: [
+        { token: EventEntity.token(a => a.project) },
+        { token: EventEntity.token(a => a.project.entity?.enableEncryption) }
+      ],
+    });
 
-  Finder.addSettings({
-    queryName: RoadmapTopicEntity,
-    hiddenColumns: [
-      { token: RoadmapTopicEntity.token(a => a.roadmap.entity?.project) },
-      { token: RoadmapTopicEntity.token(a => a.roadmap.entity?.project.entity?.enableEncryption) }
-    ],
-  });
+    Finder.registerPropertyFormatter(RoadmapEntity.tryPropertyRoute(r => r.name),
+      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
 
-  Finder.addSettings({
-    queryName: EventEntity,
-    hiddenColumns: [
-      { token: EventEntity.token(a => a.project) },
-      { token: EventEntity.token(a => a.project.entity?.enableEncryption) }
-    ],
-  });
+    Finder.registerPropertyFormatter(RoadmapTopicEntity.tryPropertyRoute(r => r.name),
+      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} projectToken={RoadmapTopicEntity.token(r => r.roadmap.entity?.project).token}
+      />, true));
 
-  Finder.registerPropertyFormatter(RoadmapEntity.tryPropertyRoute(r => r.name),
-    new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
+    Finder.registerPropertyFormatter(EventEntity.tryPropertyRoute(r => r.name),
+      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
 
-  Finder.registerPropertyFormatter(RoadmapTopicEntity.tryPropertyRoute(r => r.name),
-    new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} projectToken={RoadmapTopicEntity.token(r => r.roadmap.entity?.project).token}
-    />, true));
-
-  Finder.registerPropertyFormatter(EventEntity.tryPropertyRoute(r => r.name),
-    new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
-
-  Finder.registerPropertyFormatter(EventEntity.tryPropertyRoute(r => r.description),
-    new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
+    Finder.registerPropertyFormatter(EventEntity.tryPropertyRoute(r => r.description),
+      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
+  }
 }
-
 export function EncryptedEvent(p: { lite: Lite<EventEntity> }) {
 
   var event = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
@@ -156,7 +157,7 @@ export function EncryptedRoadmap(p: { lite: Lite<RoadmapEntity> }) {
 
   if (roadmap === undefined || cryptoKey === undefined || decryptedData === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
-  
+
   if (roadmap == null)
     return null;
 
@@ -179,3 +180,4 @@ export function EncryptedText(p: { project: Lite<ProjectEntity>, text: string, c
 
   return children(decryptedData);
 }
+

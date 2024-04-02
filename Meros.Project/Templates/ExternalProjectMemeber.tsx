@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
 import { ExternalProjectMemberEntity } from '../Meros.Project';
-import { getUserAbbreviation } from '../ProjectClient';
+import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 
 export default function ExternalProjectMember(p: { ctx: TypeContext<ExternalProjectMemberEntity> }) {
@@ -11,7 +11,7 @@ export default function ExternalProjectMember(p: { ctx: TypeContext<ExternalProj
 
   const forceUpdate = useForceUpdate();
   function refreshAbbreviation() {
-    ctx.value.abbreviation = getUserAbbreviation(
+    ctx.value.abbreviation = ProjectClient.getUserAbbreviation(
       ctx.value.firstName ?? "",
       ctx.value.lastName ?? "");
     ctx.value.modified = true;

@@ -10,7 +10,7 @@ import MessageModal from '@framework/Modals/MessageModal';
 import { EntityTableController } from '@framework/Lines/EntityTable';
 import { KeyNames } from '@framework/Components';
 import { AutoFocus } from '@framework/Components/AutoFocus';
-import { API } from '../PlanningClient';
+import { PlanningClient } from '../PlanningClient';
 
 export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMatrixEntity> }) {
   const forceUpdate = useForceUpdate();
@@ -59,7 +59,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
           <button className="btn btn-sm btn-outline-success" style={{ float: 'right' }} onClick={e => {
             e.preventDefault();
             setTaskHasFocus(false);
-            API.exportRASCIToExcel(toLite(ctx.value));
+            PlanningClient.API.exportRASCIToExcel(toLite(ctx.value));
           }}>
             <FontAwesomeIcon icon="download" /> Download Excel
           </button>

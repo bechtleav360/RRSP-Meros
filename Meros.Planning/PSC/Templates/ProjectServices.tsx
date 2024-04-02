@@ -2,9 +2,9 @@ import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
-import * as Finder from '@framework/Finder'
-import * as Operations from '@framework/Operations'
-import * as Navigator from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Operations } from '@framework/Operations'
+import { Navigator } from '@framework/Navigator'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectGoalEntity, ProjectServiceEntity, ProjectServiceMessage, ProjectServiceOperation, ServiceEstimationModel } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -14,15 +14,14 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { CollaboratedUsers, PSCConnection } from '../PSCClient'
+import { PSCClient, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
 import { DateTime } from 'luxon'
-import { useFetchInState } from '../../../../Framework/Signum/React/Navigator'
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
-import * as HelpClient from '@extensions/Signum.Help/HelpClient';
+import { HelpClient } from '@extensions/Signum.Help/HelpClient';
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
-import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
+import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
 
@@ -34,9 +33,9 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
   const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<Lite<ProjectServiceEntity> | null>(null);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
-    conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
+    conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
-  var project = useFetchInState(p.project);
+  var project = Navigator.useFetchInState(p.project);
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
@@ -201,7 +200,7 @@ function NodeWithChildren(p: {
   onRefresh: () => void,
   onSave: (n: ProjectServiceEntity, s?: ProjectServiceEntity) => void,
   onFocus: (n: ProjectServiceEntity) => void,
-  connections: PSCConnection[],
+  connections: PSCClient.PSCConnection[],
   nodes: ProjectServiceEntity[],
   focusedNode: Lite<ProjectServiceEntity> | null,
   project?: ProjectEntity | null

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { EntityCombo, EntityLine, TypeContext, AutoLine, TextBoxLine, TextAreaLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { MilestoneEntity, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';

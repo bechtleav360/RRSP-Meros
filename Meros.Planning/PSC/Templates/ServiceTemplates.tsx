@@ -2,9 +2,9 @@ import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
-import * as Finder from '@framework/Finder'
-import * as Operations from '@framework/Operations'
-import * as Navigator from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Operations } from '@framework/Operations'
+import { Navigator } from '@framework/Navigator'
 import { PSCMessage, ServiceTemplateEntity, ServiceTemplateOperation, ServiceEstimationModel, ProjectServiceMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
@@ -13,11 +13,11 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { CollaboratedUsers, PSCConnection } from '../PSCClient'
+import { PSCClient, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { DateTime } from 'luxon'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
-import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
+import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export function ServiceTemplates() {
 
@@ -28,7 +28,7 @@ export function ServiceTemplates() {
   const conn = useSignalRConnection("/api/pschub");
   const [focused, setFocused] = React.useState<Lite<ServiceTemplateEntity> | null>(null);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
-    conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
+    conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
   const [newNodeSaved, setNewNodeSaved] = React.useState(false);
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -177,7 +177,7 @@ function NodeWithChildren(p: {
   onRefresh: () => void,
   onSave: (n: ServiceTemplateEntity, s?: ServiceTemplateEntity) => void,
   onFocus: (n: ServiceTemplateEntity) => void,
-  connections: PSCConnection[],
+  connections: PSCClient.PSCConnection[],
   nodes: ServiceTemplateEntity[],
   focusedNode: Lite<ServiceTemplateEntity> | null,
 }) {

@@ -8,20 +8,20 @@ import {
 import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine } from '@framework/Lines'
 import { SearchValue, SearchValueLine, EntityLink, FindOptions, SearchValueController, FilterOption, FilterOperation } from '@framework/Search'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import * as AuthClient from '@extensions/Signum.Authorization/AuthClient';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
-import * as Finder from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { Tabs, Tab } from 'react-bootstrap';
 import { Binding } from '@framework/Reflection';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import * as TasksClient from '../TasksClient';
+import { TasksClient } from '../TasksClient';
 import { toLite, JavascriptMessage, ModifiableEntity, Lite, EntityControlMessage, getToString, getMixin } from '@framework/Signum.Entities';
 import TaskHistory from './TaskHistory';
 import TaskHtmlEditor from './TaskHtmlEditor';
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import './Task.css';
-import * as Operations from '@framework/Operations';
-import * as Navigator from '@framework/Navigator';
+import { Operations, EntityOperationContext } from '@framework/Operations';
+import { Navigator } from '@framework/Navigator';
 import { FileUploader } from '@extensions/Signum.Files/Files';
 import { IFile, FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { LabelCombo, ExtraLabelsStrip } from './LabelBuilder';
@@ -127,7 +127,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
               <DateTimeLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
               <EntityDetail ctx={ctx.subCtx(t => t.budget)} avoidFieldSet
-                getComponent={(ectx: TypeContext<TaskBudgetEmbedded>) => <div>
+                getComponent={ectx => <div>
                   <NumberLine ctx={ectx.subCtx(i => i.hours)} helpText={<CheckboxLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
                 </div>}
               />
@@ -326,7 +326,7 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
       {
         !p.ctx.readOnly &&
         <div className="btn-toolbar">
-          {Operations.EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button className="btn btn-light btn-sm" onClick={handleCreateRelatedTask}>
+          {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button className="btn btn-light btn-sm" onClick={handleCreateRelatedTask}>
             <FontAwesomeIcon icon="plus" /> {TaskEntity.nicePluralName()}
           </button>}
           {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button className="btn btn-light btn-sm" onClick={handleCreateRelationship}>

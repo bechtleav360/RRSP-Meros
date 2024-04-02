@@ -11,21 +11,21 @@ import {
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { Entity, getToString, is, isLite, Lite, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
-import * as Navigator from '@framework/Navigator'
-import * as Operations from '@framework/Operations'
-import * as Finder from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { Operations } from '@framework/Operations'
+import { Finder } from '@framework/Finder'
 import { classes, Dic, softCast } from '@framework/Globals'
 import MessageModal from '@framework/Modals/MessageModal'
 import SelectorModal from '@framework/SelectorModal'
 import { EntityLink, SearchValue } from '@framework/Search'
 import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
-import { currentUser } from '@extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Color, Gradient } from '@framework/Basics/Color'
 import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { API } from '../PlanningClient'
+import { PlanningClient } from '../PlanningClient'
 import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Tasks'
 import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation } from '../../Meros.Project/Meros.Project'
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
@@ -91,7 +91,7 @@ export default function ResourcePlanningPage() {
   var contracts = useAPI(() => users == null ? Promise.resolve(null) : getContracts(users), [model.userOrGroup]);
 
   const dayPlans = useAPI<PlanPack | null>((signal, oldData) => model.userOrGroup == null ? Promise.resolve(null) :
-    API.usersPlans(ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType })).then(array => {
+    PlanningClient.API.usersPlans(ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType })).then(array => {
       var result: PlanPack = {
         lastVersion: lastVersion,
         userOrGroup: model.userOrGroup!,
@@ -115,7 +115,7 @@ export default function ResourcePlanningPage() {
 
     var plans = Object.values(dayPlans!.dictionary).flatMap(dic => Object.values(dic));
 
-    API.savePlans({
+    PlanningClient.API.savePlans({
       model: ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType }),
       plans: plans.filter(a => clearAsNull(a)).notNull()
     })
@@ -126,7 +126,7 @@ export default function ResourcePlanningPage() {
 
     var plans = Object.values(dayPlans!.dictionary).flatMap(dic => Object.values(dic));
 
-    API.exportPlansToExcel({
+    PlanningClient.API.exportPlansToExcel({
       model: ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType }),
       plans: plans.filter(a => clearAsNull(a)).notNull()
     });
@@ -2141,7 +2141,7 @@ function getModelFromSearch(search: string): ResourcePlanModel {
     valueType: p.valueType as ResourcePlanValueType ?? (valueType || "TotalHours"),
     showWorkLog: p.showWorkLog != null ? Boolean(p.showWorkLog == "true") : Boolean(showWorkLog),
     showForecast: p.showForecast != null ? Boolean(p.showForecast == "true") : Boolean(showForecast),
-    userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(currentUser()) : undefined,
+    userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(AuthClient.currentUser()) : undefined,
   });
 
   return model;

@@ -5,16 +5,16 @@ import { SearchValueLine } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
 import '../Board/board.css'
 import { Color } from '@framework/Basics/Color';
-import { defaultGray } from '../TasksClient';
+import { TasksClient } from '../TasksClient';
 import { is, toLite } from '@framework/Signum.Entities';
-import { useInDBList } from '@framework/Finder';
+import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var isIteration = ctx.value.type?.kind == "Iteration";
-  var projectLabelTypes = useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectTaskMixin).append(p => p.labelTypes).element(), [ctx.value.project]);
+  var projectLabelTypes = Finder.useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectTaskMixin).append(p => p.labelTypes).element(), [ctx.value.project]);
   
   return (
     <div>
@@ -47,7 +47,7 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
         </div>
         <div className="col-sm-2">
           <ul className="task-tags mt-4">
-            <li className="task-tag" style={{ backgroundColor: ctx.value.color || defaultGray, color: Color.tryParse(ctx.value.color || defaultGray)?.opositePole().toString() || "black" }} title={ctx.value.name}>{(ctx.value.name || "").etc(20)}</li>
+            <li className="task-tag" style={{ backgroundColor: ctx.value.color || TasksClient.defaultGray, color: Color.tryParse(ctx.value.color || TasksClient.defaultGray)?.opositePole().toString() || "black" }} title={ctx.value.name}>{(ctx.value.name || "").etc(20)}</li>
           </ul>
         </div>
         <div className="col-sm-3">

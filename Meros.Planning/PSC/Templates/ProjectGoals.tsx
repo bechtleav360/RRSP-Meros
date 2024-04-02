@@ -2,8 +2,8 @@ import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
-import * as Finder from '@framework/Finder'
-import * as Operations from '@framework/Operations'
+import { Finder } from '@framework/Finder'
+import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectGoalEntity, ProjectGoalOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -13,13 +13,13 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCConnection, CollaboratedUsers } from '../PSCClient'
+import { PSCClient, CollaboratedUsers } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
-import * as HelpClient from '@extensions/Signum.Help/HelpClient';
+import { HelpClient } from '@extensions/Signum.Help/HelpClient';
 import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
-import * as AuthAdminClient from '@extensions/Signum.Authorization/AuthAdminClient'
+import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
@@ -35,7 +35,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
   const [focused, setFocused] = React.useState<Lite<ProjectGoalEntity> | null>(null);
   const [newGoalSaved, setNewGoalSaved] = React.useState(false);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
-    conn?.invoke<PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
+    conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectGoalEntity[]) => Finder.fetchEntities({
     queryName: ProjectGoalEntity,
@@ -190,7 +190,7 @@ function NodeWithChildren(p: {
   onRefresh: () => void,
   onSave: (n: ProjectGoalEntity, s?: ProjectGoalEntity) => void,
   onFocus: (n: ProjectGoalEntity) => void,
-  connections: PSCConnection[],
+  connections: PSCClient.PSCConnection[],
   nodes: ProjectGoalEntity[],
   focusedNode: Lite<ProjectGoalEntity> | null,
 }) {
