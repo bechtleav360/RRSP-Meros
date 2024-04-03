@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using Signum.API;
 using Meros.Project;
+using Signum.Alerts;
 
 namespace Meros.Protocol;
 
@@ -12,7 +13,7 @@ public class ProtocolController : ControllerBase
     [HttpPost("api/protocol/getMissingMembers")]
     public MissingMembersModel GetMissingMembers([FromBody, Required] MissingMemberRequest request)
     {
-        Expression<Func<IProjectMember, bool>> Already = ipm =>
+        Expression<Func<IProjectMember, bool>> IsMember = ipm =>
         ipm is ProjectMemberEntity ? Database.Query<ProjectMemberEntity>().Any(pm => pm.Project.Is(request.project) && pm.User.Is(((ProjectMemberEntity)ipm)!.User)) :
         ipm is ExternalProjectMemberEntity ? Database.Query<ExternalProjectMemberEntity>().Any(epm => epm.Project.Is(request.project) && epm.SimilarTo((ExternalProjectMemberEntity)ipm)) :
         false;
@@ -22,22 +23,22 @@ public class ProtocolController : ControllerBase
             var missedParticipants = Database.Query<MeetingProtocolEntity>()
                 .Where(mp => request.meetings.Contains(mp.ToLite()))
                 .SelectMany(mp => mp.Participants)
-                .Where(p => !Already.Evaluate(p.Member))
-                .Select(p => p.Member.ToLite())
+                .Where(p => !IsMember.Evaluate(p.Member))
+                .Select(p => p.Member)
                 .ToList();
 
             var missedResponsibles = Database.Query<ProtocolPointEntity>()
                 .Where(pp => request.meetings.Contains(pp.MeetingProtocol))
-                .Where(pp => pp.Responsible != null && !Already.Evaluate(pp.Responsible.Entity))
-                .Select(pp => pp.Responsible!)
+                .Where(pp => pp.Responsible != null && !IsMember.Evaluate(pp.Responsible.Entity))
+                .Select(pp => pp.Responsible!.Entity)
                 .ToList();
 
-            var combination = missedParticipants.Union(missedResponsibles).Distinct();
+            var combination = missedParticipants.Union(missedResponsibles).Distinct().OrderBy(p => p.ToString());
 
             return new MissingMembersModel
             {
-                Members = combination.OfType<Lite<ProjectMemberEntity>>().ToMList(),
-                ExternalMembers = combination.OfType<Lite<ExternalProjectMemberEntity>>().ToMList()
+                Members = combination.OfType<ProjectMemberEntity>().DistinctBy(m => m.User).Select(m => m.ToLite()).ToMList(),
+                ExternalMembers = combination.OfType<ExternalProjectMemberEntity>().DistinctBy(m => new {m.FirstName, m.LastName }).Select(m => m.ToLite()).ToMList()
             };
         }
 
@@ -45,14 +46,16 @@ public class ProtocolController : ControllerBase
         {
             var combination = Database.Query<ProtocolPointEntity>()
                 .Where(pp => request.points.Contains(pp.ToLite()))
-                .Where(pp => pp.Responsible != null && !Already.Evaluate(pp.Responsible.Entity))
-                .Select(pp => pp.Responsible!)
+                .Where(pp => pp.Responsible != null && !IsMember.Evaluate(pp.Responsible.Entity))
+                .Select(pp => pp.Responsible!.Entity)
+                .Distinct()
+                .OrderBy(pp => pp.ToString())
                 .ToMList();
 
             return new MissingMembersModel
             {
-                Members = combination.OfType<Lite<ProjectMemberEntity>>().ToMList(),
-                ExternalMembers = combination.OfType<Lite<ExternalProjectMemberEntity>>().ToMList()
+                Members = combination.OfType<ProjectMemberEntity>().DistinctBy(m => m.User).Select(m => m.ToLite()).ToMList(),
+                ExternalMembers = combination.OfType<ExternalProjectMemberEntity>().DistinctBy(m => new { m.FirstName, m.LastName }).Select(m => m.ToLite()).ToMList()
             };
         }
 

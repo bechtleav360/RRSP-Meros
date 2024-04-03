@@ -60,7 +60,7 @@ export default function StakeholderManagementPage() {
               {
                 order: 10, button: <button className="btn btn-outline-success" disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
                   onClick={() => {
-                  WordClient.StakeholderClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.project }).then(response => {
+                  WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.project }).then(response => {
                     if (!response)
                       return;
 
