@@ -77,7 +77,15 @@ export namespace ProtocolClient {
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
       isVisible: eoc => false,
     }));
-   
+
+    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.FixIndexes, {
+      isVisible: eoc => false,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.ImportFromExcel, {
+      isVisible: eoc => false,
+    }));
+
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.SendEmail, {
       icon: "envelope",
       onClick: async eoc => {
@@ -189,6 +197,10 @@ export namespace ProtocolClient {
       hideOnCanExecute: true,
       color: "warning",
       icon: "gear"
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.Move, {
+      isVisible: () => false
     }));
   
     onWidgets.push(ctx => {
@@ -406,10 +418,6 @@ export namespace ProtocolClient {
       return ajaxPost({ url: `/api/protocol/getProtocolEmailBody` }, model);
     }
   
-    export function importProtocolFromExcel(model: ProtocolExcelImportModel): Promise<MeetingProtocolEntity | null> {
-      return ajaxPost({ url: `/api/protocol/importProtocolFromExcel` }, model);
-    }
-  
     export function downloadExcelTemplate() {
       ajaxGetRaw({ url: `/api/protocol/downloadExcelTemplate` })
         .then(response => saveFile(response));
@@ -461,6 +469,13 @@ export namespace ProtocolClient {
     authToken: string;
     start: string;
     end: string;
+  }
+
+  export interface ProtocolConnection {
+    key: string;
+    connectionId: string;
+    user: Lite<UserEntity>;
+    focusedId?: string;
   }
 }
 

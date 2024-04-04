@@ -6,7 +6,7 @@ using Signum.Files;
 namespace Meros.Protocol;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProtocolPointEntity : Entity, ICanBeOrdered
+public class ProtocolPointEntity : Entity
 {
     static ProtocolPointEntity()
     {
@@ -39,7 +39,7 @@ public class ProtocolPointEntity : Entity, ICanBeOrdered
     [HiddenProperty]
     public bool Updating { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), ForceNullable]
     public string Description { get; set; }
 
     public ProtocolPointTypeEntity Type { get; set; }
@@ -56,8 +56,6 @@ public class ProtocolPointEntity : Entity, ICanBeOrdered
     
     public Lite<ProtocolPointEntity>? Previous { get; set; }
 
-    public int Order { get; set; }
-   
     public bool Confluence { get; set; }
 
     public Lite<MilestoneEntity>? Milestone { get; set; }
@@ -125,6 +123,7 @@ public static class ProtocolPointOperation
     public static readonly ConstructSymbol<ProtocolPointEntity>.From<ProjectEntity> CreateProtocolPointFromProject;
     public static readonly ConstructSymbol<ProtocolPointEntity>.From<ProtocolPointEntity> CreateNextFromProtocolPoint;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Save;
+    public static readonly ExecuteSymbol<ProtocolPointEntity> Move;
     public static readonly ExecuteSymbol<ProtocolPointEntity> MigrateToAnotherProject;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Watch;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Unwatch;
@@ -226,3 +225,8 @@ public enum ProtocolPointAlertMessage
     YouAreNoLongerAssignedToTarget,
 }
 
+public class ProtocolPointMoveModel : ModelEntity
+{
+    public int OldIndex { get; set; }
+    public int NewIndex { get; set; }
+}

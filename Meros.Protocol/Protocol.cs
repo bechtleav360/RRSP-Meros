@@ -72,6 +72,8 @@ public static class MeetingProtocolOperation
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Generate;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendToConfluence;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendEmail;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> FixIndexes;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> ImportFromExcel;
     public static readonly DeleteSymbol<MeetingProtocolEntity> Delete;
 }
 
@@ -284,4 +286,10 @@ public class ProjectSecretKeyModel : ModelEntity
 public static class AccessTokenProtocol
 {
     public static readonly AccessTokenTypeSymbol Confluence;
+}
+
+public class ProtocolModel : ModelEntity
+{
+    [PreserveOrder, NoRepeatValidator]
+    public MList<ProtocolPointEntity> ProtocolPoints { get; set; } = [];
 }

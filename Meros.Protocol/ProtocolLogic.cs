@@ -27,6 +27,10 @@ using Microsoft.Graph;
 using Microsoft.Graph.Models;
 using Filter = Signum.DynamicQuery.Filter;
 using Signum.Authorization.ActiveDirectory.Azure;
+using Signum.API;
+using Microsoft.VisualStudio.Services.Common;
+using System.Collections.Frozen;
+using DocumentFormat.OpenXml.EMMA;
 namespace Meros.Protocol;
 
 public static class ProtocolLogic
@@ -242,6 +246,11 @@ public static class ProtocolLogic
                     e.Customer,
                     e.Template
                 });
+
+            if (sb.WebServerBuilder != null)
+            {
+                ProtocolServer.Start(sb.WebServerBuilder.WebApplication);
+            }
         }
     }
 
@@ -307,14 +316,12 @@ public static class ProtocolLogic
             {
                 CanBeNew = true,
                 CanBeModified = true,
-                //CanExecute = e => e.MeetingProtocol != null ? ValidationMessage._0ShouldBeNull.NiceToString(ReflectionTools.GetPropertyInfo(() => e.MeetingProtocol).NiceName()) : null,
                 Execute = (e, _) =>
                 {
                     if (e.IsNew)
                     {
                         e.Description = e.Description.RemoveChars('\x2');
                         e.CreatedBy = UserEntity.Current;
-                        e.SubIndex = GetNextSubIndex(e.Project);
                         if (e.Previous != null)
                         {
                             var wu = e.Previous.Retrieve().WatchingUsers().ToList();
@@ -339,9 +346,23 @@ public static class ProtocolLogic
                     }
                     else
                     {
-                        var prevResponsible = e.InDB(pp => pp.Responsible);
+                        var oldData = e.InDB(pp => new { pp.Responsible, pp.AgendaIndex});
+                        e.Updating = true;
+
+                        if(oldData.AgendaIndex != e.AgendaIndex)
+                        {
+                            var list = Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(e.MeetingProtocol) && !pp.Is(e))
+                                .OrderBy(pp => pp.AgendaIndex).ThenBy(pp => pp.SubIndex).ToList();
+
+                            e.SubIndex = (list.Where(l => l.AgendaIndex == e.AgendaIndex).Max(l => (int?)l.SubIndex) ?? 0) + 1;
+                            e.Save();
+
+                            UpdateSubIndex(list.ToFrozenDictionaryEx(l => l.ToLite(), l => l.SubIndex), list.Where(pp => pp.AgendaIndex == oldData.AgendaIndex));
+                        }
+
                         e.Save();
-                        e.CreateResponsibleAlerts(prevResponsible);
+                        e.Updating = false;
+                        e.CreateResponsibleAlerts(oldData.Responsible);
 
                         if (e.WatchingUsers().Any())
                         {
@@ -353,6 +374,25 @@ public static class ProtocolLogic
                     CreateRisk?.Invoke(e);
 
                 },
+            }.Register();
+
+            new Execute(ProtocolPointOperation.Move)
+            {
+                CanBeModified = true,
+                Execute = (protocolPoint, args) =>
+                {
+                    var model = args.GetArg<ProtocolPointMoveModel>();
+                    var list = Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(protocolPoint.MeetingProtocol))
+                        .OrderBy(pp => pp.AgendaIndex).ThenBy(pp => pp.SubIndex).ToList();
+
+                    if (model.OldIndex < model.NewIndex)
+                        model.NewIndex--;
+                    var item = list[model.OldIndex];
+                    list.RemoveAt(model.OldIndex);
+                    list.Insert(model.NewIndex, item);
+
+                    UpdateSubIndex(list.ToFrozenDictionaryEx(l => l.ToLite(), l => l.SubIndex), list.Where(pp => pp.AgendaIndex == item.AgendaIndex));
+                }
             }.Register();
 
             new Execute(ProtocolPointOperation.MigrateToAnotherProject)
@@ -418,13 +458,27 @@ public static class ProtocolLogic
 
             new Delete(ProtocolPointOperation.Delete)
             {
-                CanDelete = e => e.MeetingProtocol != null ? ValidationMessage._0ShouldBeNull.NiceToString(ReflectionTools.GetPropertyInfo(() => e.MeetingProtocol).NiceName()) : null,
                 Delete = (e, _) =>
                 {
                     e.Delete();
+                    var list = Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(e.MeetingProtocol) && pp.AgendaIndex == e.AgendaIndex)
+                        .OrderBy(pp => pp.SubIndex).ToList();
+
+                    UpdateSubIndex(list.ToFrozenDictionaryEx(l => l.ToLite(), l => l.SubIndex), list);
                 },
             }.Register();
 
+        }
+
+        private static void UpdateSubIndex(FrozenDictionary<Lite<ProtocolPointEntity>, int> dic, IEnumerable<ProtocolPointEntity> list)
+        {
+            var subIndex = 1;
+            list.ForEach(l => l.SubIndex = subIndex++);
+            var changedList = list.Where(l => l.SubIndex != dic.GetOrThrow(l.ToLite()));
+            changedList.ForEach(l => l.Updating = true);
+            changedList.SaveList();
+            changedList.ForEach(l => l.Updating = false);
+            changedList.SaveList();
         }
     }
 
@@ -605,7 +659,7 @@ public static class ProtocolLogic
                             throw new UnexpectedValueException(p.Member);
                     });
                     
-                    var pmDic = mp.ProtocolPoints.Where(pp => pp.Responsible != null).DistinctBy(pp => pp.Responsible).Select(pp => pp.Responsible!.Retrieve()).ToDictionary(r => r.ToLite());
+                    var pmDic = mp.ProtocolPoints().Where(pp => pp.Responsible != null).DistinctBy(pp => pp.Responsible).Select(pp => pp.Responsible!.Retrieve()).ToDictionary(r => r.ToLite());
 
                     using (OperationLogic.AllowSave<ProtocolPointEntity>())
                     {
@@ -743,10 +797,56 @@ public static class ProtocolLogic
                 },
             }.Register();
 
+            new Execute(MeetingProtocolOperation.FixIndexes)
+            {
+                Execute = (pr, _) =>
+                {
+                    var mapping = pr.Agenda.Select((a, i) =>  new { from = a.Index, to = i + 1 }).ToDictionary(a => a.from, a => a.to);
+                    
+                    pr.Agenda.ForEach(a =>
+                    {
+                        a.Index = mapping[a.Index];
+                        a.Updating = true;
+                    });
+                    pr.Save();
+                    
+                    pr.Agenda.ForEach(a => a.Updating = false);
+                    pr.Save();
+
+                    using (OperationLogic.AllowSave<ProtocolPointEntity>())
+                    {
+                        var list = pr.ProtocolPoints().ToList();
+                        list.ForEach(a =>
+                        {
+                            a.AgendaIndex = mapping[a.AgendaIndex];
+                            a.Updating = true;
+                        });
+                        list.SaveList();
+
+                        list.ForEach(l => l.Updating = false);
+                        list.SaveList();
+                    }
+
+                    ProtocolServer.NotifySignalRClientsReloadEntities(pr.ToLite().Key());
+                },
+            }.Register();
+
+            new Execute(MeetingProtocolOperation.ImportFromExcel)
+            {
+                CanBeModified = true,
+                Execute = (pr, args) =>
+                {
+                    var model = args.GetArg<ProtocolExcelImportModel>();
+                    ImportFromExcel(pr, model);
+                    ProtocolServer.NotifySignalRClientsReloadEntities(pr.ToLite().Key());
+                },
+            }.Register();
+
             new Delete(MeetingProtocolOperation.Delete)
             {
                 Delete = (e, _) =>
                 {
+                    e.ProtocolPoints().ToList().ForEach(pp => pp.Delete());
                     e.Delete();
                 },
             }.Register();
@@ -884,161 +984,148 @@ public static class ProtocolLogic
         return text;
     }
 
-    public static MeetingProtocolEntity? ImportFromExcel(ProtocolExcelImportModel model)
+    public static void ImportFromExcel(MeetingProtocolEntity protocol, ProtocolExcelImportModel model)
     {
-        MeetingProtocolEntity? protocol = null;
+        using (var ms = new MemoryStream(model.File.BinaryFile))
+        using (var document = SpreadsheetDocument.Open(ms, false))
+        {
+            WorkbookPart workbookPart = document.WorkbookPart!;
 
-        //using (var ms = new MemoryStream(model.File.BinaryFile))
-        //using (var document = SpreadsheetDocument.Open(ms, false))
-        //{
-        //    WorkbookPart workbookPart = document.WorkbookPart!;
+            WorksheetPart wsPart = document.GetWorksheetPartBySheetName("Header");
 
-        //    WorksheetPart wsPart = document.GetWorksheetPartBySheetName("Header");
+            var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
-        //    var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            var header = data.Descendants<SpreadSheet.Row>().ElementAt(1).Elements<SpreadSheet.Cell>().ToArray();
 
-        //    var header = data.Descendants<SpreadSheet.Row>().ElementAt(1).Elements<SpreadSheet.Cell>().ToArray();
+            if (header[0].CellValue != null)
+                protocol.Title = document.GetCellValue(header[0]);
 
-        //    using (var tr = new Transaction())
-        //    {
-        //        protocol = new MeetingProtocolEntity()
-        //        {
-        //            Project = model.Project,
-        //            Type = model.Type,
-        //        };
+            if (header[1].CellValue != null)
+                protocol.Date = DateTime.FromOADate(double.Parse(document.GetCellValue(header[1])!)).ToDateOnly();
 
-        //        if (header[0].CellValue != null)
-        //            protocol.Title = document.GetCellValue(header[0]);
+            if (header[2].CellValue != null)
+                protocol.StartTime = TimeOnly.FromDateTime(DateTime.FromOADate(double.Parse(document.GetCellValue(header[2])!)));
 
-        //        if (header[1].CellValue != null)
-        //            protocol.Date = DateTime.FromOADate(double.Parse(document.GetCellValue(header[1])!)).ToDateOnly();
+            if (header[3].CellValue != null)
+                protocol.EndTime = TimeOnly.FromDateTime(DateTime.FromOADate(double.Parse(document.GetCellValue(header[3])!)));
 
-        //        if (header[2].CellValue != null)
-        //            protocol.StartTime = TimeOnly.FromDateTime(DateTime.FromOADate(double.Parse(document.GetCellValue(header[2])!)));
+            wsPart = document.GetWorksheetPartBySheetName("Participants");
 
-        //        if (header[3].CellValue != null)
-        //            protocol.EndTime = TimeOnly.FromDateTime(DateTime.FromOADate(double.Parse(document.GetCellValue(header[3])!)));
+            data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
-        //        wsPart = document.GetWorksheetPartBySheetName("Participants");
+            var participants = data.Descendants<SpreadSheet.Row>().ToList();
 
-        //        data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            var internalMembersByAbb = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
 
-        //        var participants = data.Descendants<SpreadSheet.Row>().ToList();
+            var externalMembersByAbb = Database.Query<ExternalProjectMemberEntity>().Where(m => m.Project.Is(model.Project) &&
+                m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
 
-        //        var internalMembersByAbb = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
+            for (int i = 2; i <= participants.Count; i++)
+            {
+                var participant = new ParticipantEmbedded();
 
-        //        var externalMembersByAbb = Database.Query<ExternalProjectMemberEntity>().Where(m => m.Project.Is(model.Project) &&
-        //            m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
+                var memberCell = wsPart.CellByAddress($"A{i}");
+                if (memberCell != null)
+                {
+                    var abb = document.GetCellValue(memberCell)!;
+                    var intMember = internalMembersByAbb.TryGetC(abb);
+                    if (intMember == null)
+                    {
+                        var extMember = externalMembersByAbb.TryGetC(abb);
+                        if (extMember == null)
+                            throw new ApplicationException(ProtocolMessage.The0IsNotDefinedAsInternalOrExternalProjectMember.NiceToString(abb));
+                        participant.Member = extMember.Retrieve();
+                    }
+                    else
+                    {
+                        participant.Member = intMember.Retrieve();
+                    }
+                }
 
-        //        for (int i = 2; i <= participants.Count(); i++)
-        //        {
-        //            var participant = new ParticipantEmbedded();
+                var stateCell = wsPart.CellByAddress($"B{i}");
+                if (stateCell != null)
+                    participant.State = (ParticupantState)Enum.Parse(typeof(ParticupantState), document.GetCellValue(stateCell)!);
 
-        //            var memberCell = wsPart.CellByAddress($"A{i}");
-        //            if (memberCell != null)
-        //            {
-        //                var abb = document.GetCellValue(memberCell)!;
-        //                var intMember = internalMembersByAbb.TryGetC(abb);
-        //                if (intMember == null)
-        //                {
-        //                    var extMember = externalMembersByAbb.TryGetC(abb);
-        //                    if (extMember == null)
-        //                        throw new ApplicationException(ProtocolMessage.The0IsNotDefinedAsInternalOrExternalProjectMember.NiceToString(abb));
-        //                    participant.Member = extMember.Retrieve();
-        //                }
-        //                else
-        //                {
-        //                    participant.Member = intMember.Retrieve();
-        //                }
-        //            }
+                protocol.Participants.Add(participant);
+            }
 
-        //            var stateCell = wsPart.CellByAddress($"B{i}");
-        //            if (stateCell != null)
-        //                participant.State = (ParticupantState)Enum.Parse(typeof(ParticupantState), document.GetCellValue(stateCell)!);
+            wsPart = document.GetWorksheetPartBySheetName("Agenda");
 
-        //            protocol.Participants.Add(participant);
-        //        }
+            data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
-        //        wsPart = document.GetWorksheetPartBySheetName("Agenda");
+            var agendaRows = data.Descendants<SpreadSheet.Row>().ToList();
 
-        //        data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            for (int i = 1; i < agendaRows.Count; i++)
+            {
+                var cells = agendaRows[i].Elements<SpreadSheet.Cell>().ToArray();
 
-        //        var agendaRows = data.Descendants<SpreadSheet.Row>().ToArray();
+                if (cells[0].CellValue != null)
+                {
+                    protocol.Agenda.Add(new AgendaPointEmbedded
+                    {
+                        Index = int.Parse(document.GetCellValue(cells[0])!),
+                        Description = document.GetCellValue(cells[1])!
+                    });
+                }
+            }
+            protocol.Save();
 
-        //        for (int i = 1; i < agendaRows.Count(); i++)
-        //        {
-        //            var cells = agendaRows[i].Elements<SpreadSheet.Cell>().ToArray();
+            wsPart = document.GetWorksheetPartBySheetName("ProtocolPoints");
 
-        //            if (cells[0].CellValue != null)
-        //            {
-        //                protocol.Agenda.Add(new AgendaPointEmbedded
-        //                {
-        //                    Index = int.Parse(document.GetCellValue(cells[0])!),
-        //                    Description = document.GetCellValue(cells[1])!
-        //                });
-        //            }
-        //        }
-        //        protocol.Execute(MeetingProtocolOperation.Save);
+            data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
-        //        wsPart = document.GetWorksheetPartBySheetName("ProtocolPoints");
+            var protocolPoints = data.Descendants<SpreadSheet.Row>().ToList();
 
-        //        data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            var decisionsDic = Database.Query<ProtocolPointDecisionEntity>().ToDictionary(d => d.Name, d => d.ToLite());
 
-        //        var protocolPoints = data.Descendants<SpreadSheet.Row>().ToList();
+            var pointTypesDic = Database.Query<ProtocolPointTypeEntity>().ToDictionary(t => t.Name);
 
-        //        var decisionsDic = Database.Query<ProtocolPointDecisionEntity>().ToDictionary(d => d.Name, d => d.ToLite());
+            var membersByAbb = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
 
-        //        var pointTypesDic = Database.Query<ProtocolPointTypeEntity>().ToDictionary(t => t.Name);
+            for (int i = 2; i <= protocolPoints.Count; i++)
+            {
+                var point = ProtocolPointFromMeetingProtocol(protocol);
 
-        //        var membersByAbb = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
+                var decisionCell = wsPart.CellByAddress($"A{i}");
+                if (decisionCell != null)
+                    point.Decision = decisionsDic.GetOrThrow(document.GetCellValue(decisionCell)!);
 
-        //        for (int i = 2; i <= protocolPoints.Count(); i++)
-        //        {
-        //            var point = ProtocolPointFromMeetingProtocol(protocol);
+                var isAllCell = wsPart.CellByAddress($"B{i}");
+                if (isAllCell != null)
+                    point.IsAll = bool.Parse(document.GetCellValue(isAllCell)!);
 
-        //            var decisionCell = wsPart.CellByAddress($"A{i}");
-        //            if (decisionCell != null)
-        //                point.Decision = decisionsDic.GetOrThrow(document.GetCellValue(decisionCell)!);
+                if (!point.IsAll)
+                {
+                    var resCell = wsPart.CellByAddress($"C{i}");
+                    if (resCell != null)
+                        point.Responsible = membersByAbb.GetOrThrow(document.GetCellValue(resCell)!);
+                }
 
-        //            var isAllCell = wsPart.CellByAddress($"B{i}");
-        //            if (isAllCell != null)
-        //                point.IsAll = bool.Parse(document.GetCellValue(isAllCell)!);
+                var indexCell = wsPart.CellByAddress($"D{i}");
+                if (indexCell != null)
+                    point.AgendaIndex = int.Parse(document.GetCellValue(indexCell)!);
 
-        //            if (!point.IsAll)
-        //            {
-        //                var resCell = wsPart.CellByAddress($"C{i}");
-        //                if (resCell != null)
-        //                    point.Responsible = membersByAbb.GetOrThrow(document.GetCellValue(resCell)!);
-        //            }
+                var descCell = wsPart.CellByAddress($"E{i}");
+                if (descCell != null)
+                    point.Description = document.GetCellValue(descCell)!;
 
-        //            var indexCell = wsPart.CellByAddress($"D{i}");
-        //            if (indexCell != null)
-        //                point.AgendaIndex = int.Parse(document.GetCellValue(indexCell)!);
+                var typeCell = wsPart.CellByAddress($"F{i}");
+                if (typeCell != null)
+                    point.Type = pointTypesDic.GetOrThrow(document.GetCellValue(typeCell)!);
 
-        //            var descCell = wsPart.CellByAddress($"E{i}");
-        //            if (descCell != null)
-        //                point.Description = document.GetCellValue(descCell)!;
+                var deadlineCell = wsPart.CellByAddress($"G{i}");
+                if (deadlineCell != null)
+                    point.Deadline = DateTime.FromOADate(double.Parse(document.GetCellValue(deadlineCell)!)).ToDateOnly();
 
-        //            var typeCell = wsPart.CellByAddress($"F{i}");
-        //            if (typeCell != null)
-        //                point.Type = pointTypesDic.GetOrThrow(document.GetCellValue(typeCell)!);
-
-        //            var deadlineCell = wsPart.CellByAddress($"G{i}");
-        //            if (deadlineCell != null)
-        //                point.Deadline = DateTime.FromOADate(double.Parse(document.GetCellValue(deadlineCell)!)).ToDateOnly();
-
-        //            var stateCell = wsPart.CellByAddress($"H{i}");
-        //            if (stateCell != null)
-        //            {
-        //                var str = document.GetCellValue(stateCell)!;
-        //                point.State = (ProtocolPointState)Enum.Parse(typeof(ProtocolPointState), str.Replace(" ", ""), true);
-        //            }
-        //            point.Execute(ProtocolPointOperation.Save);
-        //        }
-        //        tr.Commit();
-        //    }
-        //}
-        return protocol;
+                var stateCell = wsPart.CellByAddress($"H{i}");
+                if (stateCell != null)
+                {
+                    var str = document.GetCellValue(stateCell)!;
+                    point.State = (ProtocolPointState)Enum.Parse(typeof(ProtocolPointState), str.Replace(" ", ""), true);
+                }
+                point.Execute(ProtocolPointOperation.Save);
+            }
+        }
     }
 
     public static SpreadSheet.Cell? CellByAddress(this WorksheetPart worksheetPart, string cellAddress)
