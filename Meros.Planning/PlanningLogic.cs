@@ -269,13 +269,11 @@ public static class PlanningLogic
                   {
                       var oldValue = o.OutlookAbsenceTime;
                       o.OutlookAbsenceTime = n.OutlookAbsenceTime;
+                      o.OtherAbsenceTime = 0;
                       if (o.IsGraphModified)
                       {
                           if (o.IsHolidayFromCalendar)
-                          {
                               o.OutlookAbsenceTime = 0;
-                              o.OtherAbsenceTime = 0;
-                          }
                           else if (oldValue == 0 && o.OutlookAbsenceTime > 0)
                               changes.Add((n.Date, VacationChange.Inserted));
                           else if (oldValue > 0 && o.OutlookAbsenceTime == 0)
