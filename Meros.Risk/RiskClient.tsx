@@ -24,7 +24,7 @@ import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
 import * as MeetingProtocol from '../Meros.Protocol/Templates/MeetingProtocol'
 import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProjectRiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
-import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
+import { MeetingProtocolEntity, MilestoneEntity, ProtocolModel, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ProtocolClient } from '../Meros.Protocol/ProtocolClient'
 import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
@@ -49,29 +49,29 @@ export namespace RiskClient {
   
     Navigator.addSettings(new EntitySettings(ProjectRiskTemplateEntity, b => import('./Templates/ProjectRiskTemplate')));
   
-    //Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
-    //  vr.replaceLine(a => a.protocolPoints, et => {
-    //    var columns = (et.props as EntityTableProps<ProtocolPointEntity, unknown>).columns!;
+    Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
+      vr.replaceLine(ProtocolModel.propertyRouteAssert(a => a.protocolPoints), et => {
+        var columns = (et.props as EntityTableProps<ProtocolPointEntity, unknown>).columns!;
   
-    //    var index = columns.findIndex(a => a && typeof a.property == "function" && getLambdaMembers(a.property).last().name == "print");
+        var index = columns.findIndex(a => a && typeof a.property == "function" && getLambdaMembers(a.property).last().name == "print");
   
-    //    columns.insertAt(index + 1, {
-    //      header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
-    //      template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
-    //      headerHtmlAttributes: { style: { width: "2%" } },
-    //    });
+        columns.insertAt(index + 1, {
+          header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
+          template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
+          headerHtmlAttributes: { style: { width: "2%" } },
+        });
   
-    //    return [et];
-    //  });
-    //});
+        return [et];
+      });
+    });
   
     Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
       vr.insertAfterLine(m => m.color, ctx => [<AutoLine ctx={ctx.subCtx(MilestoneRiskMixin).subCtx(m => m.addToRisk)} />]);
     });
     
-    //Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
-    //  vr.insertAfterLine(pp => pp.print, ctx => [<CheckboxLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
-    //});
+    Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
+      vr.insertAfterLine(pp => pp.print, ctx => [<CheckboxLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
+    });
   
     Constructor.registerConstructor(ProjectRiskEntity, async props => {
       var proj = props?.project ?? await ProjectClient.getProject()
