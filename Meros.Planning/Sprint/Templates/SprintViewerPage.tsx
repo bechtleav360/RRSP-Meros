@@ -16,7 +16,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { AuthClient } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
-import { ProjectRoleEntity } from '../../Meros.Planning'
+import { DayPlanEntity, ProjectRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
 import { newLite } from '@framework/Reflection'
 import { useLocation } from 'react-router'
@@ -127,6 +127,16 @@ export default function SprintViewerPage() {
     filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
   }), [model.sprint]);
 
+  var absenceDays = useAPI(signal => sprint && Finder.fetchEntities({
+    queryName: DayPlanEntity,
+    filterOptions: [
+      { token: DayPlanEntity.token(dp => dp.user.entity).expression("Projects").any(), value: sprint.project },
+      { token: DayPlanEntity.token(dp => dp.date), operation: 'GreaterThanOrEqual', value: sprint.startDate },
+      { token: DayPlanEntity.token(dp => dp.date), operation: 'LessThanOrEqual', value: sprint.endDate },
+      { token: DayPlanEntity.token(dp => dp.entity).expression("IsAbsence"), value: true}
+    ]
+  }).then(list => list.groupToObject(l => l.date, l => l.user)), [sprint]);
+
   const [taskDic, reloadTaskDic] = useAPIWithReload(signal => model.sprint && Finder.getResultTableTyped({
     queryName: SprintDayEntity,
     filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
@@ -207,6 +217,8 @@ export default function SprintViewerPage() {
     var date = id.after('#');
     return sprintDays?.singleOrNull(sd => sd.date == date && is(user, sd.user));
   }
+
+  const absenceColor = '#ffb6c130';
 
   return (
     <div>
@@ -312,7 +324,7 @@ export default function SprintViewerPage() {
                 {days.map(wd => {
                   var sd = sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.toISODate()).singleOrNull();
                   var gd = wd.weekday == 6 ? null : sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.endOf('week').plus({ 'days': -1 }).toISODate()).singleOrNull();
-                  return <td key={wd.day} ><SprintDay
+                  return <td key={wd.day} style={{ backgroundColor: Boolean(absenceDays && absenceDays[wd.toISODate()!]?.some(u => is(u, userLite))) ? absenceColor : undefined }} ><SprintDay
                     sprintDay={sd}
                     goalsDay={gd}
                     project={sprint!.project}
@@ -364,7 +376,7 @@ export default function SprintViewerPage() {
                     {days.map(wd => {
                       var sd = sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.toISODate()).singleOrNull();
                       var gd = wd.weekday == 6 ? null : sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.endOf('week').plus({ 'days': -1 }).toISODate()).singleOrNull();
-                      return <td key={wd.day} ><SprintDay
+                      return <td key={wd.day} style={{ backgroundColor: Boolean(absenceDays && absenceDays[wd.toISODate()!]?.some(u => is(u, m.user))) ? absenceColor : undefined }}><SprintDay
                         sprintDay={sd}
                         goalsDay={gd}
                         project={sprint!.project}

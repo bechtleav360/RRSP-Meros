@@ -21,6 +21,9 @@ public static class PlanningLogic
         get { return getHolidayTask(); }
     }
 
+    [AutoExpressionField]
+    public static bool IsAbsence(this DayPlanEntity e) => As.Expression(() => e.IsHolidayFromCalendar || e.OutlookAbsenceTime > 0 || e.OtherAbsenceTime > 0);
+
     public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -42,6 +45,7 @@ public static class PlanningLogic
                     e.RemainingTime,
                 });
 
+            QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.IsAbsence());
 
             new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.SyncPlans)
             {
