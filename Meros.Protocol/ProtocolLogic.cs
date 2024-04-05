@@ -587,27 +587,31 @@ public static class ProtocolLogic
                         Customer = prot.Customer,
                         Participants = prot.Participants.Select(p => new ParticipantEmbedded { Member = p.Member, Position = p.Position, State = ParticupantState.Present }).ToMList(),
                         Agenda = prot.Agenda.Select(a => new AgendaPointEmbedded { Index = a.Index, Description = a.Description }).ToMList()
-                    }.Save();
+                    }.Execute(MeetingProtocolOperation.Save);
 
-                    prot.ProtocolPoints().Where(pp => pp.State == ProtocolPointState.InProgress || pp.State == ProtocolPointState.Open)
-                    .Where(pp => !Database.Query<ProtocolPointEntity>().Any(pp2 => pp2.Previous.Is(pp)))
-                    .Select(pp => new ProtocolPointEntity
-                    {
-                        MeetingProtocol = mp.ToLite(),
-                        Decision = pp.Decision,
-                        Responsible = pp.Responsible,
-                        AgendaIndex = pp.AgendaIndex,
-                        SubIndex = pp.SubIndex,
-                        Description = pp.Description,
-                        Type = pp.Type,
-                        Deadline = pp.Deadline,
-                        Priority = pp.Priority,
-                        State = pp.State,
-                        Print = pp.Print,
-                        Confluence = pp.Confluence,
-                        IsAll = pp.IsAll,
-                        Previous = pp.ToLite(),
-                    }).SaveList();
+                    using (OperationLogic.AllowSave<ProtocolPointEntity>())
+                        prot.ProtocolPoints().Where(pp => pp.State == ProtocolPointState.InProgress || pp.State == ProtocolPointState.Open)
+                        .Where(pp => !Database.Query<ProtocolPointEntity>().Any(pp2 => pp2.Previous.Is(pp)))
+                        .Select(pp => new ProtocolPointEntity
+                        {
+                            MeetingProtocol = mp.ToLite(),
+                            Project = mp.Project,
+                            PointType = mp.Type.ToLite(),
+                            Date = mp.Date,
+                            Decision = pp.Decision,
+                            Responsible = pp.Responsible,
+                            AgendaIndex = pp.AgendaIndex,
+                            SubIndex = pp.SubIndex,
+                            Description = pp.Description,
+                            Type = pp.Type,
+                            Deadline = pp.Deadline,
+                            Priority = pp.Priority,
+                            State = pp.State,
+                            Print = pp.Print,
+                            Confluence = pp.Confluence,
+                            IsAll = pp.IsAll,
+                            Previous = pp.ToLite(),
+                        }).SaveList();
                     return mp;
                 },
             }.Register();
@@ -622,13 +626,6 @@ public static class ProtocolLogic
                     {
                         e.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Project.Is(e.Project) && p.Type.Is(e.Type)).Max(a => a.Index) ?? 0) + 1;
                     }
-                    else
-                    {
-                        e.Agenda.ForEach(a => a.Updating = true);
-                    }
-                    e.Save();
-                    e.Agenda.ForEach(a => a.Updating = false);
-                    e.Save();
                 },
             }.Register();
 

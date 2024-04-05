@@ -199,6 +199,10 @@ export namespace ProtocolClient {
       icon: "gear"
     }));
 
+    Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol, {
+      isVisible: () => false
+    }));
+
     Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.Move, {
       isVisible: () => false
     }));

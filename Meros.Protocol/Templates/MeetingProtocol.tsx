@@ -626,23 +626,13 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                     onEditorFocus={(e, ref) => htmlController.current = ref}
                     onEditorBlur={(e, ref) => htmlController.current = undefined}
                     ctx={opt.ctx}
-                    htmlAttributes={{ style: { width: "100%" } }}
+                    htmlAttributes={{ style: { minHeight: 60, width: "100%" } }}
                     small
                     readOnly={ectx.readOnly || isReadOnly(ectx.value)}
                     toolbarButtons={() => <div />}
                     spellCheck
                     mandatory={true}
                     initiallyFocused={(!ectx.value.description || is(p.initiallyFocused, ectx.value)) ? 300 : undefined}
-
-                  //keyBindingFn={e => {
-                  //  if (e.ctrlKey && e.key == KeyNames.enter) {
-                  //    e.preventDefault();
-                  //    tableRef.current!.createLastRow();
-                  //    return "handled";
-                  //  }
-
-                  //  return getDefaultKeyBinding(e);
-                  //}}
                   />}
                 </div>);
               }} />,
