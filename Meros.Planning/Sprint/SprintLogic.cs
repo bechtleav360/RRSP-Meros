@@ -66,18 +66,6 @@ public static class SprintLogic
                       e.Mood
                   });
 
-            sb.Include<ProjectTeamEntity>()
-                  .WithSave(ProjectTeamOperation.Save)
-                  .WithDelete(ProjectTeamOperation.Delete)
-                  .WithUniqueIndex(e => new {e.Project, e.Name })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.Project
-                  });
-
             sb.Include<ProjectTopicEntity>()
                   .WithSave(ProjectTopicOperation.Save)
                   .WithDelete(ProjectTopicOperation.Delete)

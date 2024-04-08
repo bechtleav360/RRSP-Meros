@@ -1,3 +1,4 @@
+using Meros.Planning.Base;
 using Meros.Project;
 using Meros.Tasks;
 using Signum.Authorization;
@@ -133,35 +134,12 @@ public static class ProjectTopicOperation
     public static readonly DeleteSymbol<ProjectTopicEntity> Delete;
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectTeamEntity : Entity
-{
-    public Lite<ProjectEntity> Project { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectMemberEntity>> Members { get; set; } = [];
-
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-}
-
-[AutoInit]
-public static class ProjectTeamOperation
-{
-    public static readonly ExecuteSymbol<ProjectTeamEntity> Save;
-    public static readonly DeleteSymbol<ProjectTeamEntity> Delete;
-}
-
 public class SprintFilterModel : ModelEntity
 {
     public Lite<SprintEntity>? Sprint { get; set; }
     public Lite<ProjectMemberEntity>? Member { get; set; }
     public Lite<ProjectTeamEntity>? Team { get; set; }
-    public Lite<ProjectRoleEntity>? Role { get; set; }
+    public Lite<RASCIRoleEntity>? Role { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string? Task { get; set; }

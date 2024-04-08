@@ -9,14 +9,14 @@ import { Constructor } from '@framework/Constructor'
 import { useParams } from 'react-router'
 import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
-import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, ProjectTeamEntity, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
+import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { AuthClient } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
-import { DayPlanEntity, ProjectRoleEntity } from '../../Meros.Planning'
+import { DayPlanEntity, RASCIRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
 import { newLite } from '@framework/Reflection'
 import { useLocation } from 'react-router'
@@ -34,6 +34,7 @@ import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import SelectorModal from '../../../../Framework/Signum/React/SelectorModal'
 import { DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
+import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
 
 interface TaskInfo {
   column?: string;
@@ -115,11 +116,11 @@ export default function SprintViewerPage() {
   }).then(list => list.groupToObject(t => liteKey(t.user!), t => t.team)), [projectId]);
 
   var roles = useAPI(signal => Finder.getResultTableTyped({
-    queryName: ProjectRoleEntity,
-    filterOptions: [{ token: ProjectRoleEntity.token(s => s.project!.id), value: projectId }]
+    queryName: RASCIRoleEntity,
+    filterOptions: [{ token: RASCIRoleEntity.token(s => s.project!.id), value: projectId }]
   }, {
-    role: ProjectRoleEntity.token(t => t.entity),
-    assignedTo: ProjectRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
+    role: RASCIRoleEntity.token(t => t.entity),
+    assignedTo: RASCIRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
   }).then(list => list.filter(r => r.assignedTo != null).groupToObject(t => liteKey(t.assignedTo!), t => t.role)), [projectId]);
 
   var sprintDays = useAPI(signal => model.sprint && Finder.fetchEntities({
@@ -242,7 +243,7 @@ export default function SprintViewerPage() {
       </div>
       <div className="row">
         <div className="col-sm-3">
-          <EntityCombo ctx={ctx.subCtx(s => s.sprint)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { whiteSpace: 'nowrap' } }}
+          <EntityCombo ctx={ctx.subCtx(s => s.sprint)} onChange={() => setWeekNumber(1)} formGroupHtmlAttributes={{ style: { whiteSpace: 'nowrap' } }}
             findOptions={{
               queryName: SprintEntity,
               orderOptions: [{ token: SprintEntity.token(s => s.number), orderType: 'Descending' }],
@@ -298,7 +299,7 @@ export default function SprintViewerPage() {
           <EntityCombo ctx={ctx.subCtx(s => s.team)} onChange={forceUpdate} findOptions={{ queryName: ProjectTeamEntity, filterOptions: [{ token: ProjectTeamEntity.token(s => s.project), value: sprint?.project }] }} />
         </div>
         <div className="col-sm-2">
-          <EntityCombo ctx={ctx.subCtx(s => s.role)} onChange={forceUpdate} findOptions={{ queryName: ProjectRoleEntity, filterOptions: [{ token: ProjectRoleEntity.token(s => s.project), value: sprint?.project }] }} />
+          <EntityCombo ctx={ctx.subCtx(s => s.role)} onChange={forceUpdate} findOptions={{ queryName: RASCIRoleEntity, filterOptions: [{ token: RASCIRoleEntity.token(s => s.project), value: sprint?.project }] }} />
         </div>
       </div>
 
@@ -576,7 +577,7 @@ function getSprintModelFromSearch(search: string, projectId: string): SprintFilt
     sprint: p.sprint ? parseLite(p.sprint) as Lite<SprintEntity> : undefined,
     member: p.member ? parseLite(p.member) as Lite<ProjectMemberEntity> : undefined,
     team: p.team ? parseLite(p.team) as Lite<ProjectTeamEntity> : undefined,
-    role: p.role ? parseLite(p.role) as Lite<ProjectRoleEntity> : undefined,
+    role: p.role ? parseLite(p.role) as Lite<RASCIRoleEntity> : undefined,
     task: p.task,
   });
 

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityTable, EntityTableColumn, ReadonlyBinding, EntityStrip, TextBoxLine, TextAreaLine, MultiValueLine } from '@framework/Lines'
-import { ProjectRASCIMatrixEntity, ProjectRoleEntity, RASCIMatrixTemplateEntity, RASCIMatrixTemplateTaskEntity, RASCIMatrixTaskRoleEmbedded, RasciFilterModel, RasciMessage, ProjectRASCIMatrixTaskEntity, } from '../Meros.Planning';
+import { ProjectRASCIMatrixEntity, RASCIMatrixTemplateEntity, RASCIMatrixTemplateTaskEntity, RASCIMatrixTaskRoleEmbedded, RasciFilterModel, RasciMessage, ProjectRASCIMatrixTaskEntity, RASCIRoleEntity, } from '../Meros.Planning';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { mlistItemContext } from '@framework/TypeContext';
 import { JavascriptMessage, MList, getToString, is, newMListElement, toLite } from '@framework/Signum.Entities';
@@ -130,11 +130,11 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMat
                       MessageModal.show({
                         message: <EntityStrip vertical ctx={ctx.subCtx(s => s.roles)} onChange={forceUpdate}
                           findOptions={{
-                            queryName: ProjectRoleEntity,
-                            filterOptions: [{ token: ProjectRoleEntity.token(p => p.project), value: ctx.value.project }]
+                            queryName: RASCIRoleEntity,
+                            filterOptions: [{ token: RASCIRoleEntity.token(p => p.project), value: ctx.value.project }]
                           }
                           }
-                          onRemove={(role: ProjectRoleEntity) => {
+                          onRemove={(role: RASCIRoleEntity) => {
                             ctx.value.tasks.filter(t => t.element.roles.some(tr => is(tr.element.role, role))).forEach(t => {
                               var element = t.element.roles.filter(tr => is(tr.element.role, role)).first();
                               t.element.roles.remove(element);

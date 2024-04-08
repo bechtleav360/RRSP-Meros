@@ -11,6 +11,7 @@ using Meros.WorkLogs;
 using Meros.Tasks;
 using Meros.Project;
 using System.Globalization;
+using Meros.Planning.Base;
 
 namespace Meros.Planning;
 public static class PlanningLogic
@@ -28,6 +29,8 @@ public static class PlanningLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskPlanningMixin));
+
             getHolidayTask = getHolidyTaskConfig;
 
             sb.Include<DayPlanEntity>()
@@ -104,6 +107,7 @@ public static class PlanningLogic
                       e.Time
                   });
 
+            BaseLogic.Start(sb);
         }
     }
 

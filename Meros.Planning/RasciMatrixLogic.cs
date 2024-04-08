@@ -42,9 +42,9 @@ public static class RasciMatrixLogic
 
             RASCIMatrixTemplateTaskGraph.Register();
 
-            sb.Include<ProjectRoleEntity>()
-                  .WithSave(ProjectRoleOperation.Save)
-                  .WithDelete(ProjectRoleOperation.Delete)
+            sb.Include<RASCIRoleEntity>()
+                  .WithSave(RASCIRoleOperation.Save)
+                  .WithDelete(RASCIRoleOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -141,9 +141,9 @@ public static class RasciMatrixLogic
                 Construct = (e, args) => 
                 {
                     var project = args.GetArg<Lite<ProjectEntity>>();
-                    var projectRoles = Database.Query<ProjectRoleEntity>().Where(p => p.Project.Is(project)).ToList();
-                    e.Roles.Where(r => !projectRoles.Any(pr => pr.Name == r.Name)).Select(r => new ProjectRoleEntity { Project = project, Name = r.Name}).BulkInsertQueryIds(e => new {e.Project, e.Name });
-                    var rolesDic = Database.Query<ProjectRoleEntity>().Where(p => p.Project.Is(project)).ToDictionary(r => r.Name);
+                    var projectRoles = Database.Query<RASCIRoleEntity>().Where(p => p.Project.Is(project)).ToList();
+                    e.Roles.Where(r => !projectRoles.Any(pr => pr.Name == r.Name)).Select(r => new RASCIRoleEntity { Project = project, Name = r.Name}).BulkInsertQueryIds(e => new {e.Project, e.Name });
+                    var rolesDic = Database.Query<RASCIRoleEntity>().Where(p => p.Project.Is(project)).ToDictionary(r => r.Name);
 
                     return new ProjectRASCIMatrixEntity
                     {
