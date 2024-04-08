@@ -51,7 +51,6 @@ public class DayPlanEntity : Entity
 
         base.PreSaving(ctx);
     }
-
 }
 
 public class ProjectPlanEmbedded : EmbeddedEntity

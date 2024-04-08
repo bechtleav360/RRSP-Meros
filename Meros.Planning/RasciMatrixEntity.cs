@@ -12,7 +12,7 @@ public class RASCIMatrixTemplateEntity : Entity
     public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectRoleEntity> Roles { get; set; } = [];
+    public MList<RASCIRoleEntity> Roles { get; set; } = [];
 
     [Ignore, QueryableProperty, BindParent]
     [PreserveOrder, NoRepeatValidator]
@@ -59,7 +59,7 @@ public static class RASCIMatrixTemplateTaskOperation
 
 public class RASCIMatrixTaskRoleEmbedded : EmbeddedEntity
 {
-    public ProjectRoleEntity Role { get; set; }
+    public RASCIRoleEntity Role { get; set; }
 
     [StringLengthValidator(Max = 5)]
     public string RASCI { get; set; }
@@ -75,7 +75,7 @@ public class ProjectRASCIMatrixEntity : Entity
     public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectRoleEntity> Roles { get; set; } = [];
+    public MList<RASCIRoleEntity> Roles { get; set; } = [];
 
     [Ignore, QueryableProperty, BindParent]
     [PreserveOrder, NoRepeatValidator]
@@ -121,7 +121,7 @@ public static class ProjectRASCIMatrixTaskOperation
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectRoleEntity : Entity
+public class RASCIRoleEntity : Entity
 {
     public Lite<ProjectEntity>? Project { get; set; }
 
@@ -137,10 +137,10 @@ public class ProjectRoleEntity : Entity
 }
 
 [AutoInit]
-public static class ProjectRoleOperation
+public static class RASCIRoleOperation
 {
-    public static readonly ExecuteSymbol<ProjectRoleEntity> Save;
-    public static readonly DeleteSymbol<ProjectRoleEntity> Delete;
+    public static readonly ExecuteSymbol<RASCIRoleEntity> Save;
+    public static readonly DeleteSymbol<RASCIRoleEntity> Delete;
 }
 
 public enum RasciMessage

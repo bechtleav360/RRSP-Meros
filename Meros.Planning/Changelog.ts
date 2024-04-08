@@ -1,6 +1,8 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-04-05": ["show absence days on Sprint Hub"],
+  "2024-04-04": ["fix overlapping Outlook vacations with Absence Time"],
   "2024-03-04": ["add child and sibling to PSC"],
   "2024-03-01": ["fix ProjectRequirement performance problem"],
   "2024-02-23": ["in sprint HUB, add new task button and task drag and drop support", "add project deliverable"],

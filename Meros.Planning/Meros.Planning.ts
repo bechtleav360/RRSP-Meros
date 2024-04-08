@@ -9,6 +9,8 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as PSC from './PSC/Meros.Planning.PSC'
+import * as Base from './Base/Meros.Planning.Base'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
@@ -143,7 +145,7 @@ export interface ProjectRASCIMatrixEntity extends Entities.Entity {
   Type: "ProjectRASCIMatrix";
   project: Entities.Lite<Project.ProjectEntity>;
   name: string;
-  roles: Entities.MList<ProjectRoleEntity>;
+  roles: Entities.MList<RASCIRoleEntity>;
   tasks: Entities.MList<ProjectRASCIMatrixTaskEntity>;
 }
 
@@ -169,19 +171,6 @@ export module ProjectRASCIMatrixTaskOperation {
   export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Delete");
 }
 
-export const ProjectRoleEntity = new Type<ProjectRoleEntity>("ProjectRole");
-export interface ProjectRoleEntity extends Entities.Entity {
-  Type: "ProjectRole";
-  project: Entities.Lite<Project.ProjectEntity> | null;
-  name: string;
-  assignedTo: Entities.MList<Entities.Entity>;
-}
-
-export module ProjectRoleOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectRoleEntity> = registerSymbol("Operation", "ProjectRoleOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectRoleEntity> = registerSymbol("Operation", "ProjectRoleOperation.Delete");
-}
-
 export module PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
@@ -196,7 +185,7 @@ export interface RasciFilterModel extends Entities.ModelEntity {
 export const RASCIMatrixTaskRoleEmbedded = new Type<RASCIMatrixTaskRoleEmbedded>("RASCIMatrixTaskRoleEmbedded");
 export interface RASCIMatrixTaskRoleEmbedded extends Entities.EmbeddedEntity {
   Type: "RASCIMatrixTaskRoleEmbedded";
-  role: ProjectRoleEntity;
+  role: RASCIRoleEntity;
   rASCI: string;
 }
 
@@ -204,7 +193,7 @@ export const RASCIMatrixTemplateEntity = new Type<RASCIMatrixTemplateEntity>("RA
 export interface RASCIMatrixTemplateEntity extends Entities.Entity {
   Type: "RASCIMatrixTemplate";
   name: string;
-  roles: Entities.MList<ProjectRoleEntity>;
+  roles: Entities.MList<RASCIRoleEntity>;
   tasks: Entities.MList<RASCIMatrixTemplateTaskEntity>;
 }
 
@@ -236,6 +225,19 @@ export module RasciMessage {
   export const PleaseSelectRequiredRoles = new MessageKey("RasciMessage", "PleaseSelectRequiredRoles");
   export const Filters = new MessageKey("RasciMessage", "Filters");
   export const ApplyFilter = new MessageKey("RasciMessage", "ApplyFilter");
+}
+
+export const RASCIRoleEntity = new Type<RASCIRoleEntity>("RASCIRole");
+export interface RASCIRoleEntity extends Entities.Entity {
+  Type: "RASCIRole";
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  name: string;
+  assignedTo: Entities.MList<Entities.Entity>;
+}
+
+export module RASCIRoleOperation {
+  export const Save : Operations.ExecuteSymbol<RASCIRoleEntity> = registerSymbol("Operation", "RASCIRoleOperation.Save");
+  export const Delete : Operations.DeleteSymbol<RASCIRoleEntity> = registerSymbol("Operation", "RASCIRoleOperation.Delete");
 }
 
 export module ResourcePlanMessage {
@@ -358,6 +360,17 @@ export const TaskAbsenceMixin = new Type<TaskAbsenceMixin>("TaskAbsenceMixin");
 export interface TaskAbsenceMixin extends Entities.MixinEntity {
   Type: "TaskAbsenceMixin";
   isBookableAsAbsenceTime: boolean;
+}
+
+export const TaskPlanningMixin = new Type<TaskPlanningMixin>("TaskPlanningMixin");
+export interface TaskPlanningMixin extends Entities.MixinEntity {
+  Type: "TaskPlanningMixin";
+  requirements: Entities.MList<PSC.ProjectRequirementEntity>;
+  minimumEffort: number | null;
+  riskDerivenEffort: number | null;
+  plannedEffort: number | null;
+  assignedRole: Entities.Lite<Base.PlanningRoleEntity> | null;
+  deliverables: Entities.MList<PSC.ProjectDeliverableEntity>;
 }
 
 export const UserSkillCertificateEmbedded = new Type<UserSkillCertificateEmbedded>("UserSkillCertificateEmbedded");

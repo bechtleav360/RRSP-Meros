@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, EntityDetail, AutoLine, DateTimeLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { ProjectSprintMixin, ProjectTeamEntity, ProjectTopicEntity, SprintConfigurationEmbedded, SprintEntity, SprintMessage } from '../Meros.Planning.Sprint';
+import { ProjectSprintMixin, SprintEntity, SprintMessage } from '../Meros.Planning.Sprint';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { DateTime } from 'luxon'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
@@ -12,6 +12,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import ListCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin';
 import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin';
 import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin';
+import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base';
 
 export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }) {
   const forceUpdate = useForceUpdate();

@@ -51,7 +51,6 @@ export interface MeetingProtocolEntity extends Entities.Entity {
   attachments: Entities.MList<Files.FilePathEmbedded>;
   participants: Entities.MList<ParticipantEmbedded>;
   agenda: Entities.MList<AgendaPointEmbedded>;
-  protocolPoints: Entities.MList<ProtocolPointEntity>;
   generatedFile: Files.FilePathEmbedded | null;
   confluenceId: number | null;
   isConfidential: boolean;
@@ -67,10 +66,11 @@ export module MeetingProtocolOperation {
   export const CreateNextFromMeetingProtocol : Operations.ConstructSymbol_From<MeetingProtocolEntity, MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateNextFromMeetingProtocol");
   export const MigrateToAnotherProject : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.MigrateToAnotherProject");
   export const Save : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Save");
-  export const AutoSave : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.AutoSave");
   export const Generate : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Generate");
   export const SendToConfluence : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendToConfluence");
   export const SendEmail : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendEmail");
+  export const FixIndexes : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.FixIndexes");
+  export const ImportFromExcel : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.ImportFromExcel");
   export const Delete : Operations.DeleteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Delete");
 }
 
@@ -230,6 +230,12 @@ export module ProtocolMessage {
   export const EditEmailText = new MessageKey("ProtocolMessage", "EditEmailText");
 }
 
+export const ProtocolModel = new Type<ProtocolModel>("ProtocolModel");
+export interface ProtocolModel extends Entities.ModelEntity {
+  Type: "ProtocolModel";
+  protocolPoints: Entities.MList<ProtocolPointEntity>;
+}
+
 export module ProtocolPointAlert {
   export const ProtocolPointHasBeenModified : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.ProtocolPointHasBeenModified");
   export const FollowupProtocolPointHasBeenCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.FollowupProtocolPointHasBeenCreated");
@@ -283,7 +289,6 @@ export interface ProtocolPointEntity extends Entities.Entity {
   print: boolean;
   state: ProtocolPointState;
   previous: Entities.Lite<ProtocolPointEntity> | null;
-  order: number;
   confluence: boolean;
   milestone: Entities.Lite<MilestoneEntity> | null;
   attachment: Files.FilePathEmbedded | null;
@@ -300,10 +305,19 @@ export interface ProtocolPointFilterModel extends Entities.ModelEntity {
   onlyAllParticipantsTask: boolean;
 }
 
+export const ProtocolPointMoveModel = new Type<ProtocolPointMoveModel>("ProtocolPointMoveModel");
+export interface ProtocolPointMoveModel extends Entities.ModelEntity {
+  Type: "ProtocolPointMoveModel";
+  oldIndex: number;
+  newIndex: number;
+}
+
 export module ProtocolPointOperation {
+  export const CreateProtocolPointFromMeetingProtocol : Operations.ConstructSymbol_From<ProtocolPointEntity, MeetingProtocolEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol");
   export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
   export const CreateNextFromProtocolPoint : Operations.ConstructSymbol_From<ProtocolPointEntity, ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateNextFromProtocolPoint");
   export const Save : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Save");
+  export const Move : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Move");
   export const MigrateToAnotherProject : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.MigrateToAnotherProject");
   export const Watch : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Watch");
   export const Unwatch : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Unwatch");

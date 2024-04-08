@@ -8,6 +8,7 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
+import * as Base from '../Base/Meros.Planning.Base'
 import * as Planning from '../Meros.Planning'
 
 
@@ -26,19 +27,6 @@ export interface ProjectSprintMixin extends Entities.MixinEntity {
   importantLinks: string | null;
   projectValues: string | null;
   projectRules: string | null;
-}
-
-export const ProjectTeamEntity = new Type<ProjectTeamEntity>("ProjectTeam");
-export interface ProjectTeamEntity extends Entities.Entity {
-  Type: "ProjectTeam";
-  project: Entities.Lite<Project.ProjectEntity>;
-  name: string;
-  members: Entities.MList<Entities.Lite<Project.ProjectMemberEntity>>;
-}
-
-export module ProjectTeamOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Delete");
 }
 
 export const ProjectTopicEntity = new Type<ProjectTopicEntity>("ProjectTopic");
@@ -91,8 +79,8 @@ export interface SprintFilterModel extends Entities.ModelEntity {
   Type: "SprintFilterModel";
   sprint: Entities.Lite<SprintEntity> | null;
   member: Entities.Lite<Project.ProjectMemberEntity> | null;
-  team: Entities.Lite<ProjectTeamEntity> | null;
-  role: Entities.Lite<Planning.ProjectRoleEntity> | null;
+  team: Entities.Lite<Base.ProjectTeamEntity> | null;
+  role: Entities.Lite<Planning.RASCIRoleEntity> | null;
   task: string | null;
 }
 

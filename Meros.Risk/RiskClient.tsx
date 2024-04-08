@@ -24,7 +24,7 @@ import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { useAPI } from '@framework/Hooks'
 import * as MeetingProtocol from '../Meros.Protocol/Templates/MeetingProtocol'
 import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProjectRiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
-import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
+import { MeetingProtocolEntity, MilestoneEntity, ProtocolModel, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ProtocolClient } from '../Meros.Protocol/ProtocolClient'
 import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
@@ -50,7 +50,7 @@ export namespace RiskClient {
     Navigator.addSettings(new EntitySettings(ProjectRiskTemplateEntity, b => import('./Templates/ProjectRiskTemplate')));
   
     Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
-      vr.replaceLine(a => a.protocolPoints, et => {
+      vr.replaceLine(ProtocolModel.propertyRouteAssert(a => a.protocolPoints), et => {
         var columns = (et.props as EntityTableProps<ProtocolPointEntity, unknown>).columns!;
   
         var index = columns.findIndex(a => a && typeof a.property == "function" && getLambdaMembers(a.property).last().name == "print");

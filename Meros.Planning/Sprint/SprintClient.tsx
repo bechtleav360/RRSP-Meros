@@ -5,7 +5,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Constructor } from '@framework/Constructor'
 import { Operations } from '@framework/Operations'
-import { ProjectTeamEntity, SprintDayEntity, SprintEntity, SprintMessage, SprintOperation } from './Meros.Planning.Sprint';
+import { SprintDayEntity, SprintEntity, SprintMessage, SprintOperation } from './Meros.Planning.Sprint';
 import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
 import { liteKey } from '@framework/Signum.Entities';
@@ -18,7 +18,6 @@ export namespace SprintClient {
     options.routes.push({ path: "/sprint/:projectId?", element: <ImportComponent onImport={() => import("./Templates/SprintViewerPage")} /> });
     Navigator.addSettings(new EntitySettings(SprintEntity, m => import('./Templates/Sprint')));
     Navigator.addSettings(new EntitySettings(SprintDayEntity, m => import('./Templates/SprintDay'), { isCreable: 'Never' }));
-    Navigator.addSettings(new EntitySettings(ProjectTeamEntity, m => import('./Templates/ProjectTeam')));
   
     Finder.addSettings({
       queryName: SprintEntity,

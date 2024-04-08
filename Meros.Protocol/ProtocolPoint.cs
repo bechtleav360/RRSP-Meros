@@ -6,8 +6,7 @@ using Signum.Files;
 namespace Meros.Protocol;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-[Mixin(typeof(CorruptMixin))]
-public class ProtocolPointEntity : Entity, ICanBeOrdered
+public class ProtocolPointEntity : Entity
 {
     static ProtocolPointEntity()
     {
@@ -18,7 +17,6 @@ public class ProtocolPointEntity : Entity, ICanBeOrdered
     [NotNullValidator(DisabledInModelBinder = true)]
     public Lite<ProjectEntity> Project { get; set; }
 
-    [NotNullValidator(Disabled = true)]
     public Lite<MeetingProtocolEntity>? MeetingProtocol { get; set; }
 
     [NotNullValidator(DisabledInModelBinder = true)]
@@ -58,8 +56,6 @@ public class ProtocolPointEntity : Entity, ICanBeOrdered
     
     public Lite<ProtocolPointEntity>? Previous { get; set; }
 
-    public int Order { get; set; }
-   
     public bool Confluence { get; set; }
 
     public Lite<MilestoneEntity>? Milestone { get; set; }
@@ -88,21 +84,19 @@ public class ProtocolPointEntity : Entity, ICanBeOrdered
         if (pi.Name == nameof(DoneOn))
             return (pi, DoneOn).IsSetOnlyWhen(State == ProtocolPointState.Done);
 
-        if(pi.Name == nameof(AgendaIndex))
-        {
-            var prot = this.TryGetParentEntity<MeetingProtocolEntity>(); //In theory parent anr protocol should be the same, but initially there is parent but not protocol
-
-            if (prot == null && this.MeetingProtocol == null)
-            {
-                if (AgendaIndex != 0)
-                    return ValidationMessage._0ShouldBe1.NiceToString(pi.NiceName(), 0);
-            }
-            else
-            {
-                if (prot != null && !prot.Agenda.Any(a => a.Index == AgendaIndex))
-                    return ValidationMessage._0ShouldBe1.NiceToString(pi.NiceName(), prot.Agenda.CommaOr(a => a.Index.ToString()));
-            }
-        }
+        //if(pi.Name == nameof(AgendaIndex))
+        //{
+        //    if (prot == null && this.MeetingProtocol == null)
+        //    {
+        //        if (AgendaIndex != 0)
+        //            return ValidationMessage._0ShouldBe1.NiceToString(pi.NiceName(), 0);
+        //    }
+        //    else
+        //    {
+        //        if (!MeetingProtocol.Agenda.Any(a => a.Index == AgendaIndex))
+        //            return ValidationMessage._0ShouldBe1.NiceToString(pi.NiceName(), prot.Agenda.CommaOr(a => a.Index.ToString()));
+        //    }
+        //}
 
         if (pi.Name == nameof(Decision) && Decision == null && Print)
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
@@ -125,9 +119,11 @@ public enum ProtocolPointState
 [AutoInit]
 public static class ProtocolPointOperation
 {
+    public static readonly ConstructSymbol<ProtocolPointEntity>.From<MeetingProtocolEntity> CreateProtocolPointFromMeetingProtocol;
     public static readonly ConstructSymbol<ProtocolPointEntity>.From<ProjectEntity> CreateProtocolPointFromProject;
     public static readonly ConstructSymbol<ProtocolPointEntity>.From<ProtocolPointEntity> CreateNextFromProtocolPoint;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Save;
+    public static readonly ExecuteSymbol<ProtocolPointEntity> Move;
     public static readonly ExecuteSymbol<ProtocolPointEntity> MigrateToAnotherProject;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Watch;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Unwatch;
@@ -229,3 +225,8 @@ public enum ProtocolPointAlertMessage
     YouAreNoLongerAssignedToTarget,
 }
 
+public class ProtocolPointMoveModel : ModelEntity
+{
+    public int OldIndex { get; set; }
+    public int NewIndex { get; set; }
+}

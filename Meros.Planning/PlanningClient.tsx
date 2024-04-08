@@ -5,14 +5,14 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Constructor } from '@framework/Constructor'
-import { Lite, getToString } from '@framework/Signum.Entities'
+import { Lite, getMixin, getToString } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { classes } from '@framework/Globals';
-import { CheckboxLine, FindOptionsAutocompleteConfig } from '@framework/Lines';
+import { AutoLine, CheckboxLine, EntityLine, EntityStrip, FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ProjectRASCIMatrixEntity, ProjectRASCIMatrixOperation, ProjectRoleEntity, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, UserSkillEntity } from './Meros.Planning'
+import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ProjectRASCIMatrixEntity, ProjectRASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, TaskPlanningMixin, UserSkillEntity } from './Meros.Planning'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { PlanningGroupEntity, ProjectEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
@@ -21,9 +21,12 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { TaskEntity } from '../Meros.Tasks/Meros.Tasks'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
-import { ProjectAssumptionEntity, ProjectConstrainEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceEstimationModel } from './PSC/Meros.Planning.PSC'
+import { ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceEstimationModel } from './PSC/Meros.Planning.PSC'
 import { WBSItemEntity } from './WBS/Meros.Planning.WBS'
 import { PSCClient } from './PSC/PSCClient'
+import { BaseClient } from './Base/BaseClient'
+import { Tabs, Tab } from 'react-bootstrap';
+import { PlanningRoleEntity } from './Base/Meros.Planning.Base'
 
 export namespace PlanningClient {
   
@@ -42,7 +45,7 @@ export namespace PlanningClient {
     Navigator.addSettings(new EntitySettings(AbsenceTimeEmailModel, m => import('./Templates/AbsenceTimeEmail')));  
     Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(ProjectRASCIMatrixEntity, m => import('./Templates/ProjectRasciMatrix'), {modalSize: 'xl'}));
-    Navigator.addSettings(new EntitySettings(ProjectRoleEntity, m => import('./Templates/ProjectRole')));
+    Navigator.addSettings(new EntitySettings(RASCIRoleEntity, m => import('./Templates/RASCIRole')));
   
     Navigator.addSettings(new EntitySettings(WBSItemEntity, m => import('./WBS/Templates/WBSItem')));
   
@@ -78,6 +81,32 @@ export namespace PlanningClient {
       rep.insertAfterLine(u => u.alwaysOnTop, ctx => [
         <CheckboxLine ctx={ctx.subCtx(TaskAbsenceMixin).subCtx(t => t.isBookableAsAbsenceTime)} inlineCheckbox="block" />
       ]);
+      var ctx = rep.ctx.subCtx({ labelColumns: 3 });
+      rep.insertTabAfter('relationships', <Tab eventKey="planning" title={ProjectMessage.Planning.niceToString()}>
+        <EntityStrip ctx={ctx.subCtx(TaskPlanningMixin).subCtx(t => t.requirements)} findOptions={{
+          queryName: ProjectRequirementEntity,
+          filterOptions: [
+            { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+            { token: ProjectRequirementEntity.token(r => r.project), value: ctx.value.project, frozen: true },
+          ],
+          orderOptions: [{ token: ProjectRequirementEntity.token(r => r.routeId), orderType: 'Ascending' }]
+        }} />
+        <EntityLine ctx={ctx.subCtx(TaskPlanningMixin).subCtx(t => t.assignedRole)} findOptions={{
+          queryName: PlanningRoleEntity,
+          filterOptions: [{ token: PlanningRoleEntity.token(r => r.project), value: ctx.value.project, frozen: true }]
+        }} />
+        <AutoLine ctx={ctx.subCtx(TaskPlanningMixin).subCtx(t => t.minimumEffort)} />
+        <AutoLine ctx={ctx.subCtx(TaskPlanningMixin).subCtx(t => t.riskDerivenEffort)} />
+        <AutoLine ctx={ctx.subCtx(TaskPlanningMixin).subCtx(t => t.plannedEffort)} readOnly />
+        <EntityStrip ctx={ctx.subCtx(TaskPlanningMixin).subCtx(t => t.deliverables)} findOptions={{
+          queryName: ProjectDeliverableEntity,
+          filterOptions: [
+            { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+            { token: ProjectDeliverableEntity.token(r => r.project), value: ctx.value.project, frozen: true }
+          ],
+          orderOptions: [{ token: ProjectDeliverableEntity.token(r => r.routeId), orderType: 'Ascending' }]
+        }} />
+      </Tab>)
     });
   
     Operations.addSettings(new EntityOperationSettings(RASCIMatrixTemplateOperation.Clone, {
@@ -151,6 +180,7 @@ export namespace PlanningClient {
     });  
   
     PSCClient.start(options);
+    BaseClient.start(options);
   }
   
   export function syncOutlookEvents() {

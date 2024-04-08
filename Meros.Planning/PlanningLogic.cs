@@ -11,6 +11,7 @@ using Meros.WorkLogs;
 using Meros.Tasks;
 using Meros.Project;
 using System.Globalization;
+using Meros.Planning.Base;
 
 namespace Meros.Planning;
 public static class PlanningLogic
@@ -21,10 +22,15 @@ public static class PlanningLogic
         get { return getHolidayTask(); }
     }
 
+    [AutoExpressionField]
+    public static bool IsAbsence(this DayPlanEntity e) => As.Expression(() => e.IsHolidayFromCalendar || e.OutlookAbsenceTime > 0 || e.OtherAbsenceTime > 0);
+
     public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskPlanningMixin));
+
             getHolidayTask = getHolidyTaskConfig;
 
             sb.Include<DayPlanEntity>()
@@ -42,6 +48,7 @@ public static class PlanningLogic
                     e.RemainingTime,
                 });
 
+            QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.IsAbsence());
 
             new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.SyncPlans)
             {
@@ -100,6 +107,7 @@ public static class PlanningLogic
                       e.Time
                   });
 
+            BaseLogic.Start(sb);
         }
     }
 
@@ -269,13 +277,11 @@ public static class PlanningLogic
                   {
                       var oldValue = o.OutlookAbsenceTime;
                       o.OutlookAbsenceTime = n.OutlookAbsenceTime;
+                      o.OtherAbsenceTime = 0;
                       if (o.IsGraphModified)
                       {
                           if (o.IsHolidayFromCalendar)
-                          {
                               o.OutlookAbsenceTime = 0;
-                              o.OtherAbsenceTime = 0;
-                          }
                           else if (oldValue == 0 && o.OutlookAbsenceTime > 0)
                               changes.Add((n.Date, VacationChange.Inserted));
                           else if (oldValue > 0 && o.OutlookAbsenceTime == 0)

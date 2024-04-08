@@ -106,15 +106,6 @@ public class ProtocolController : ControllerBase
         return ProtocolLogic.GetProtocolEmailBody(model);
     }
 
-    [HttpPost("api/protocol/importProtocolFromExcel")]
-    public MeetingProtocolEntity? ImportProtocolFromExcel([FromBody, Required] ProtocolExcelImportModel model)
-    {
-        if (model.File == null)
-            return null;
-
-        return ProtocolLogic.ImportFromExcel(model);
-    }
-
     [HttpGet("api/protocol/downloadExcelTemplate")]
     public FileStreamResult DownloadExcelTemplate()
     {
