@@ -18,6 +18,7 @@ public class ProjectEntity : Entity
     public ProjectState State { get; set; }
 
     public DateOnly? PlannedStartDate { get; set; }
+
     public DateOnly? PlannedEndDate { get; set; }
 
     [Unit("€")]
