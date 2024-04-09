@@ -70,6 +70,7 @@ export module MeetingProtocolOperation {
   export const SendToConfluence : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendToConfluence");
   export const SendEmail : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendEmail");
   export const FixIndexes : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.FixIndexes");
+  export const SetPrint : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SetPrint");
   export const ImportFromExcel : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.ImportFromExcel");
   export const Delete : Operations.DeleteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Delete");
 }
