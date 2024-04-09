@@ -63,13 +63,16 @@ public class BPMController : ControllerBase
 
 
     [HttpPost("api/Project/update/")]
-    public ProjectRequestDTO UpdateProject([FromBody][Required] ProjectRequestDTO projectRequest)
+    public ProjectRequestDTO? UpdateProject([FromBody][Required] ProjectRequestDTO projectRequest)
     {
         var project = Database.Query<ProjectEntity>().Where(p => p.Id.ToString() == projectRequest.ProMTId).FirstOrDefault();
 
         var projectManager = Database.Query<UserEntity>().Where(u => u.Email == projectRequest.ProjectManagerEmail).Select(u => u.ToLite()).FirstOrDefault();
 
 
+        if (project == null)
+            return null;
+        
         project.Name = projectRequest.ProjectTitel;
         project.ProjectManager = projectManager;
         project.PlannedStartDate = projectRequest.StartDate;
