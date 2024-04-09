@@ -31,6 +31,7 @@ using Signum.API;
 using Microsoft.VisualStudio.Services.Common;
 using System.Collections.Frozen;
 using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Wordprocessing;
 namespace Meros.Protocol;
 
 public static class ProtocolLogic
@@ -349,7 +350,7 @@ public static class ProtocolLogic
                         var oldData = e.InDB(pp => new { pp.Responsible, pp.AgendaIndex});
                         e.Updating = true;
 
-                        if(oldData.AgendaIndex != e.AgendaIndex)
+                        if(oldData.AgendaIndex != e.AgendaIndex && e.MeetingProtocol != null)
                         {
                             var list = Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(e.MeetingProtocol) && !pp.Is(e))
                                 .OrderBy(pp => pp.AgendaIndex).ThenBy(pp => pp.SubIndex).ToList();
@@ -357,7 +358,7 @@ public static class ProtocolLogic
                             e.SubIndex = (list.Where(l => l.AgendaIndex == e.AgendaIndex).Max(l => (int?)l.SubIndex) ?? 0) + 1;
                             e.Save();
 
-                            UpdateSubIndex(list.ToFrozenDictionaryEx(l => l.ToLite(), l => l.SubIndex), list.Where(pp => pp.AgendaIndex == oldData.AgendaIndex));
+                            UpdateSubIndex(e.MeetingProtocol, oldData.AgendaIndex);
                         }
 
                         e.Save();
@@ -390,8 +391,14 @@ public static class ProtocolLogic
                     var item = list[model.OldIndex];
                     list.RemoveAt(model.OldIndex);
                     list.Insert(model.NewIndex, item);
-
-                    UpdateSubIndex(list.ToFrozenDictionaryEx(l => l.ToLite(), l => l.SubIndex), list.Where(pp => pp.AgendaIndex == item.AgendaIndex));
+                    var nlist = list.Where(pp => pp.AgendaIndex == item.AgendaIndex).ToList();
+                    var subIndex = 1;
+                    nlist.ForEach(l => l.SubIndex = subIndex++);
+                    var changedList = list.Where(l => l.IsGraphModified).ToList();
+                    changedList.ForEach(l => l.Updating = true);
+                    changedList.SaveList();
+                    changedList.ForEach(l => l.Updating = false);
+                    changedList.SaveList();
                 }
             }.Register();
 
@@ -461,24 +468,22 @@ public static class ProtocolLogic
                 Delete = (e, _) =>
                 {
                     e.Delete();
-                    var list = Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(e.MeetingProtocol) && pp.AgendaIndex == e.AgendaIndex)
-                        .OrderBy(pp => pp.SubIndex).ToList();
 
-                    UpdateSubIndex(list.ToFrozenDictionaryEx(l => l.ToLite(), l => l.SubIndex), list);
+                    if(e.MeetingProtocol != null)
+                        UpdateSubIndex(e.MeetingProtocol, e.AgendaIndex);
                 },
             }.Register();
 
         }
 
-        private static void UpdateSubIndex(FrozenDictionary<Lite<ProtocolPointEntity>, int> dic, IEnumerable<ProtocolPointEntity> list)
+        private static void UpdateSubIndex(Lite<MeetingProtocolEntity> mp, int ai)
         {
-            var subIndex = 1;
-            list.ForEach(l => l.SubIndex = subIndex++);
-            var changedList = list.Where(l => l.SubIndex != dic.GetOrThrow(l.ToLite()));
-            changedList.ForEach(l => l.Updating = true);
-            changedList.SaveList();
-            changedList.ForEach(l => l.Updating = false);
-            changedList.SaveList();
+            Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol!.Is(mp) && pp.AgendaIndex == ai)
+                .OrderBy(pp => pp.SubIndex)
+                .Select((pp, i) => new { pp, Index = i + 1 })
+                .UnsafeUpdatePart(a => a.pp)
+                .Set(pp => pp.SubIndex, a => a.Index)
+                .Execute();
         }
     }
 
@@ -828,6 +833,18 @@ public static class ProtocolLogic
                 },
             }.Register();
 
+            new Execute(MeetingProtocolOperation.SetPrint)
+            {
+                Execute = (pr, args) =>
+                {
+                    var print = args.GetArg<bool>();
+
+                    pr.ProtocolPoints().UnsafeUpdate(pp => pp.Print, pp => print);
+
+                    ProtocolServer.NotifySignalRClientsReloadEntities(pr.ToLite().Key());
+                },
+            }.Register();
+
             new Execute(MeetingProtocolOperation.ImportFromExcel)
             {
                 CanBeModified = true,
@@ -873,7 +890,7 @@ public static class ProtocolLogic
 
         ProtocolTemplate.Value.FillQueryTokens(tokens);
 
-        var columns = tokens.Distinct().Select(qt => new Column(qt, null)).ToList();
+        var columns = tokens.Distinct().Select(qt => new Signum.DynamicQuery.Column(qt, null)).ToList();
 
         var filters = new List<Filter> { new FilterCondition(QueryUtils.Parse("Entity", qd, 0), FilterOperation.EqualTo, pr.ToLite()) };
 

@@ -73,6 +73,7 @@ public static class MeetingProtocolOperation
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendToConfluence;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendEmail;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> FixIndexes;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> SetPrint;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> ImportFromExcel;
     public static readonly DeleteSymbol<MeetingProtocolEntity> Delete;
 }

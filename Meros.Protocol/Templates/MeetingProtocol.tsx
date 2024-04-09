@@ -72,7 +72,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   const user = toLite(AppContext.currentUser! as UserEntity);
   const hubKey = liteKey(toLite(ctx.value, ctx.value.isNew));
   const conn = useSignalRConnection("/api/protocolhub");
-  const [newNodeSaved, setNewNodeSaved] = React.useState(false);
+  const [savedNodeId, setSavedNodeId] = React.useState<string | null>(null);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<ProtocolClient.ProtocolConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
@@ -85,7 +85,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
     ]
   }).then(list => {
     var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newNode = prevNewNode && !newNodeSaved ? prevNewNode : ProtocolPointEntity.New({
+    var newNode = prevNewNode && savedNodeId != 'New' ? prevNewNode : ProtocolPointEntity.New({
       meetingProtocol: toLite(ctx.value),
       project: ctx.value.project,
       pointType: toLite(ctx.value.type),
@@ -97,7 +97,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
     newNode.subIndex = (list.filter(l => l.agendaIndex == newNode.agendaIndex).lastOrNull()?.subIndex ?? 0) + 1;
     var oldItem = oldData?.singleOrNull(c => !c.isNew && GraphExplorer.hasChanges(c));
     var newItem = list.singleOrNull(d => d.id == oldItem?.id);
-    if (oldItem && newItem) {
+    if (oldItem && newItem && savedNodeId != oldItem.id?.toString()) {
       newItem.decision = oldItem.decision;
       newItem.responsible = oldItem.responsible;
       newItem.isAll = oldItem.isAll;
@@ -111,7 +111,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
       newItem.previous = oldItem.previous;
       newItem.confluence = oldItem.confluence;
     }
-    setNewNodeSaved(false);
+    setSavedNodeId(null);
     list.push(newNode);
     return list;
   }), [p.ctx.value, types], { avoidReset: true });
@@ -160,7 +160,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
     var fn = protocolPoints?.singleOrNull(n => is(n, focused));
 
-    if (fn != null && GraphExplorer.hasChanges(fn) && fn.description != null && fn.agendaIndex) {
+    if (fn != null && GraphExplorer.hasChanges(fn) && fn.id?.toString() != savedNodeId && fn.description != null && fn.agendaIndex) {
+      setSavedNodeId(fn.id?.toString()!);
       Operations.API.executeEntity(fn, ProtocolPointOperation.Save).then(g => {
         setFocused(toLite(node, node.isNew));
         var index = protocolPoints?.findIndex(n => n.id == fn!.id);
@@ -179,10 +180,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
 
   function handleSave(node: ProtocolPointEntity) {
-    if (node.isNew)
-      setNewNodeSaved(true);
-
     if (node.isNew || GraphExplorer.hasChanges(node)) {
+      setSavedNodeId(node.isNew ? 'New' : node.id?.toString()!);
       Operations.API.executeEntity(node, ProtocolPointOperation.Save).then(g => reloadProtocolPoints());
     }
   }
@@ -674,10 +673,9 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
           {
             property: p => p.print,
-            header: <label style={{ whiteSpace: "nowrap" }} title={ProtocolPointEntity.nicePropertyName(p => p.print)}><input type="checkbox" checked={modelCtx.value.protocolPoints?.every(a => a.element.print)} className="form-check-input" onChange={() => {
-              var checked = modelCtx.value.protocolPoints?.every(a => a.element.print);
-              modelCtx.value.protocolPoints?.forEach(a => { a.element.print = !checked; a.element.modified = true; });
-              forceUpdate();
+            header: <label style={{ whiteSpace: "nowrap" }} title={ProtocolPointEntity.nicePropertyName(p => p.print)}><input type="checkbox" checked={modelCtx.value.protocolPoints?.filter(l => !l.element.isNew).every(a => a.element.print)} className="form-check-input" onChange={() => {
+              var checked = modelCtx.value.protocolPoints?.filter(l => !l.element.isNew).every(a => a.element.print);
+              Operations.API.executeEntity(ctx.value, MeetingProtocolOperation.SetPrint, !checked).then(res => reloadProtocolPoints());
             }} /> {ProtocolPointEntity.nicePropertyName(pp => pp.print).firstUpper()[0]} </label>,
 
             template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.print)} onChange={forceUpdate} readOnly={isReadOnly(ectx.value)} />,
