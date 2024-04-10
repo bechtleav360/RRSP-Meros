@@ -270,11 +270,13 @@ function NodeWithChildren(p: {
           {!node.isNew && is(p.focusedNode, node) && <div className='d-flex flex-column my-1'>
             <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
               e.preventDefault();
+              p.onSave(node);
               var child = ProjectDeliverableEntity.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) });
               p.onSave(child);
             }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddChild.niceToString()}</button>
             <button className='btn btn-sm btn-outline-secondary' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
               e.preventDefault();
+              p.onSave(node);
               var sibling = ProjectDeliverableEntity.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) });
               p.onSave(sibling, node);
             }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddSibling.niceToString()}</button>
