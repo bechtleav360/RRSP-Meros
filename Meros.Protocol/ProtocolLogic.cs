@@ -321,6 +321,7 @@ public static class ProtocolLogic
                 {
                     if (e.IsNew)
                     {
+                        e.SubIndex = (Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(e.MeetingProtocol) && pp.AgendaIndex == e.AgendaIndex).Max(pp => (int?)pp.SubIndex) ?? 0) + 1;
                         e.Description = e.Description.RemoveChars('\x2');
                         e.CreatedBy = UserEntity.Current;
                         if (e.Previous != null)
@@ -828,18 +829,6 @@ public static class ProtocolLogic
                         list.ForEach(l => l.Updating = false);
                         list.SaveList();
                     }
-
-                    ProtocolServer.NotifySignalRClientsReloadEntities(pr.ToLite().Key());
-                },
-            }.Register();
-
-            new Execute(MeetingProtocolOperation.SetPrint)
-            {
-                Execute = (pr, args) =>
-                {
-                    var print = args.GetArg<bool>();
-
-                    pr.ProtocolPoints().UnsafeUpdate(pp => pp.Print, pp => print);
 
                     ProtocolServer.NotifySignalRClientsReloadEntities(pr.ToLite().Key());
                 },

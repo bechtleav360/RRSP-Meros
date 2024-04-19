@@ -86,10 +86,6 @@ export namespace ProtocolClient {
       isVisible: eoc => false,
     }));
 
-    Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.SetPrint, {
-      isVisible: eoc => false,
-    }));
-
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.SendEmail, {
       icon: "envelope",
       onClick: async eoc => {
@@ -483,7 +479,7 @@ export namespace ProtocolClient {
     key: string;
     connectionId: string;
     user: Lite<UserEntity>;
-    focusedId?: string;
+    locked: Lite<ProtocolPointEntity>[];
   }
 }
 

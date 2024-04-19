@@ -33,6 +33,7 @@ import { EntityTableProps } from '@framework/Lines/EntityTable'
 import { getLambdaMembers } from '@framework/Reflection'
 import ProtocolPoint from '../Meros.Protocol/Templates/ProtocolPoint'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
+import { ProtocolPointTable } from '../Meros.Protocol/Templates/ProtocolPointTable'
 
 export namespace RiskClient {
   
@@ -50,18 +51,18 @@ export namespace RiskClient {
     Navigator.addSettings(new EntitySettings(ProjectRiskTemplateEntity, b => import('./Templates/ProjectRiskTemplate')));
   
     Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
-      vr.replaceLine(ProtocolModel.propertyRouteAssert(a => a.protocolPoints), et => {
-        var columns = (et.props as EntityTableProps<ProtocolPointEntity, unknown>).columns!;
-  
-        var index = columns.findIndex(a => a && typeof a.property == "function" && getLambdaMembers(a.property).last().name == "print");
-  
-        columns.insertAt(index + 1, {
-          header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
-          template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
-          headerHtmlAttributes: { style: { width: "2%" } },
-        });
-  
-        return [et];
+
+      vr.replaceElement(e => e.type == ProtocolPointTable, et => {
+
+        return [React.cloneElement(et, {
+          ...et.props,
+          extraColumns: [
+            ({
+              header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
+              template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
+              headerHtmlAttributes: { style: { width: "2%" } },
+            } satisfies EntityTableColumn<ProtocolPointEntity, unknown>)]
+        })];
       });
     });
   

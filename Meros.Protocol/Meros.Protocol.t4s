@@ -1,5 +1,9 @@
 import { FilterOption } from '@framework/Search';
 
-export interface ProtocolPointFilterModel{
+export interface ProtocolPointFilterModel {
    extraFilterOptions: FilterOption[];
+}
+
+export interface ProtocolPointEntity {
+  saving?: Promise<void> | "saved" | "error";
 }

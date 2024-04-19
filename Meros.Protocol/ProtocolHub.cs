@@ -44,13 +44,30 @@ public class ProtocolHub : Hub<IProtocolClient>
         return Task.CompletedTask;
     }
 
-    public Task SetFocus(string key, string nodeId)
+    public Task AddLock(string key, Lite<ProtocolPointEntity> lite)
     {
         if (Connections.TryGetValue(Context.ConnectionId, out var c))
         {
             if (key != c.Key)
                 throw new Exception();
-            c.FocusedId = nodeId;
+            if(!c.Locked.Contains(lite))
+                c.Locked.Add(lite);
+            ProtocolServer.NotifySignalRClientsUsersChanged(key);
+        }
+        else
+            throw new Exception();
+
+        return Task.CompletedTask;
+    }
+
+    public Task RemoveLock(string key, Lite<ProtocolPointEntity> lite)
+    {
+        if (Connections.TryGetValue(Context.ConnectionId, out var c))
+        {
+            if (key != c.Key)
+                throw new Exception();
+            if(c.Locked.Contains(lite))
+                c.Locked.Remove(lite);
             ProtocolServer.NotifySignalRClientsUsersChanged(key);
         }
         else
@@ -80,5 +97,5 @@ public class ProtocolConnection
     public string Key;
     public string ConnectionId;
     public Lite<UserEntity> User;
-    public string? FocusedId;
+    public List<Lite<ProtocolPointEntity>> Locked = [];
 }
