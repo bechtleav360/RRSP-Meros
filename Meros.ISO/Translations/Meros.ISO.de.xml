@@ -4,7 +4,7 @@
     <Member Name="Date" Description="Datum" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Items" Description="Punkte" />
-    <Member Name="LetterType" Description="Buchstabentyp" />
+    <Member Name="LetterType" Description="Brieftyp" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Title" Description="Titel" />
   </Type>
