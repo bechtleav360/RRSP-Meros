@@ -303,11 +303,9 @@ export function SyncTypeIcon(p: { syncType: string }) {
 const ProjectItems: { [P in ProjectPhase]?: ProjectClient.ProjectItem[] } = {};
 
 export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext<ProjectEntity> }) {
-  console.log(p.phase);
   var ctx = p.ctx;
   const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.phase]?.orderBy(i => i.order).firstOrNull()?.title);
 
-  console.log(p.phase);
   var selectedItem = ProjectItems[p.phase]?.single(item => item.title == selected);
 
   return (<div>

@@ -348,8 +348,6 @@ function CalendarTable(p: {
     return formatter.format(num);
   }
 
-  console.log(p.dayStates);
-
   return (
     <div>
       <table className="calendar-table" ref={tableRef}>
