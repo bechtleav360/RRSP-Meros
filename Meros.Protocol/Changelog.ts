@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-04-19": ["fix Protocol Points Collaboration"],
   "2024-04-04": ["add Collaboration feature to Protocol Points"],
   "2024-04-02": ["fix Migrate to another Project"],
   "2023-12-18": ["could edit protocol email before sending"],
