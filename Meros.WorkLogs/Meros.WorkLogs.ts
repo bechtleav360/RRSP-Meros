@@ -311,6 +311,7 @@ export module WorkLogMessage {
   export const OrderPositionBookableFromDoesntAllowToBookBefore0 = new MessageKey("WorkLogMessage", "OrderPositionBookableFromDoesntAllowToBookBefore0");
   export const OrderPositionBookableToDoesntAllowToBookAfter0 = new MessageKey("WorkLogMessage", "OrderPositionBookableToDoesntAllowToBookAfter0");
   export const WorkLogIsAssignedToBillableDocuments = new MessageKey("WorkLogMessage", "WorkLogIsAssignedToBillableDocuments");
+  export const YouCanNotChangeAnApprovedWorkLog = new MessageKey("WorkLogMessage", "YouCanNotChangeAnApprovedWorkLog");
 }
 
 export module WorkLogOperation {
@@ -333,6 +334,7 @@ export module WorklogPermission {
   export const ChangeOldWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.ChangeOldWorkLogs");
   export const AssessAllWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.AssessAllWorkLogs");
   export const UnlockApprovedDay : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.UnlockApprovedDay");
+  export const EditLockedWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.EditLockedWorkLogs");
 }
 
 export const WorkLogReminderChangeEntity = new Type<WorkLogReminderChangeEntity>("WorkLogReminderChange");

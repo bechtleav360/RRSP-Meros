@@ -228,7 +228,8 @@ public enum WorkLogMessage
     OrderPositionBookableFromDoesntAllowToBookBefore0,
     [Description("Order position bookable to, doesn't allow to book after {0}")]
     OrderPositionBookableToDoesntAllowToBookAfter0,
-    WorkLogIsAssignedToBillableDocuments
+    WorkLogIsAssignedToBillableDocuments,
+    YouCanNotChangeAnApprovedWorkLog
 }
 
 [AutoInit]
@@ -294,6 +295,7 @@ public static class WorklogPermission
     public static PermissionSymbol ChangeOldWorkLogs;
     public static PermissionSymbol AssessAllWorkLogs;
     public static PermissionSymbol UnlockApprovedDay;
+    public static PermissionSymbol EditLockedWorkLogs;
 }
 
 public enum BillingMessage
