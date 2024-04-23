@@ -287,6 +287,7 @@ function NodeWithChildren(p: {
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)} >
           {editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />, 3) : BorderedText(ctx.subCtx(g => g.description))}</td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(4)} ><AutoLine ctx={ctx.subCtx(g => g.estimation)} onChange={forceUpdate}
+          readOnly={hasChild ? true : undefined}
           extraButtons={() => p.hasWriteAccess && <button onClick={async e => {
             e.preventDefault();
             var model = ServiceEstimationModel.New();

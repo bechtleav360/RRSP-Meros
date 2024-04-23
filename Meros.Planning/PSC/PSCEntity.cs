@@ -54,7 +54,7 @@ public enum PSCMessage
     [Description("Child of {0}")]
     ChildOf0,
     [Description("Sibling of {0}")]
-    SiblingOf0
+    SiblingOf0,
 }
 
 public class PSCConnection

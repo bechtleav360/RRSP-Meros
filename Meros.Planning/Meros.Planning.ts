@@ -9,8 +9,6 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Project from '../Meros.Project/Meros.Project'
-import * as PSC from './PSC/Meros.Planning.PSC'
-import * as Base from './Base/Meros.Planning.Base'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
@@ -360,17 +358,6 @@ export const TaskAbsenceMixin = new Type<TaskAbsenceMixin>("TaskAbsenceMixin");
 export interface TaskAbsenceMixin extends Entities.MixinEntity {
   Type: "TaskAbsenceMixin";
   isBookableAsAbsenceTime: boolean;
-}
-
-export const TaskPlanningMixin = new Type<TaskPlanningMixin>("TaskPlanningMixin");
-export interface TaskPlanningMixin extends Entities.MixinEntity {
-  Type: "TaskPlanningMixin";
-  requirements: Entities.MList<PSC.ProjectRequirementEntity>;
-  minimumEffort: number | null;
-  riskDerivenEffort: number | null;
-  plannedEffort: number | null;
-  assignedRole: Entities.Lite<Base.PlanningRoleEntity> | null;
-  deliverables: Entities.MList<PSC.ProjectDeliverableEntity>;
 }
 
 export const UserSkillCertificateEmbedded = new Type<UserSkillCertificateEmbedded>("UserSkillCertificateEmbedded");

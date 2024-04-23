@@ -16,9 +16,7 @@ public class PlanningRoleEntity : Entity
 
     [Unit("PD")]
     [NumberIsValidator(ComparisonType.GreaterThan, 0), NumberIsValidator(ComparisonType.LessThanOrEqualTo, 5)]
-    public decimal Capacity { get; set; }
-
-    public bool IsRASCI { get; set; }
+    public decimal CapacityPerWeek { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

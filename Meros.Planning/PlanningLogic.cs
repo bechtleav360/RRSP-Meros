@@ -29,8 +29,6 @@ public static class PlanningLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskPlanningMixin));
-
             getHolidayTask = getHolidyTaskConfig;
 
             sb.Include<DayPlanEntity>()

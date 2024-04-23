@@ -11,6 +11,7 @@ using Signum.Translation.Instances;
 using System.Collections.ObjectModel;
 using System.IO;
 using Signum.Utilities.Reflection;
+using Meros.Planning.WorkPackage;
 
 namespace Meros.Planning.PSC;
 

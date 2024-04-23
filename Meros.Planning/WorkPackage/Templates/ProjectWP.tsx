@@ -1,0 +1,41 @@
+import React from "react";
+import { TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
+import { SearchControlLoaded, SearchValueController, SearchValueLine } from "../../../../Framework/Signum/React/Search";
+import { toLite } from "@framework/Signum.Entities";
+import { Finder } from "@framework/Finder";
+import { Navigator } from "@framework/Navigator";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMessage } from "../../WorkPackage/Meros.Planning.WorkPackage";
+import { PSCModal } from "../../PSC/Templates/PSCModal";
+import ProjectWorkPackages from "./ProjectWorkPackages";
+import { Constructor } from "../../../../Framework/Signum/React/Constructor";
+
+export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
+  var ctx = p.ctx.subCtx({ labelColumns:6 })
+  return (
+
+  <div className="row">
+    <div className="col-sm-6">
+        <fieldset>
+          <legend>{WorkPackageMessage.WorkPackages.niceToString()}</legend>
+          {Navigator.isViewable(WorkPackageConfigurationEntity) && <SearchValueLine ctx={ctx}
+            onCreate={() => Constructor.construct(WorkPackageConfigurationEntity, { project: toLite(ctx.value) }).then(entity => entity && Navigator.view(entity))}
+            valueToken={ProjectEntity.token(a => a.entity).expression<WorkPackageConfigurationEntity>("WorkPackageConfiguration")}
+            deps={[ctx.frame?.refreshCount]}
+            onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
+          />}
+          {Navigator.isViewable(ProjectWorkPackageEntity) && <SearchValueLine ctx={ctx}
+            findOptions={{ queryName: ProjectWorkPackageEntity, filterOptions: [{ token: ProjectWorkPackageEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
+            isLink
+            onExplore={svc => PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), <ProjectWorkPackages project={toLite(p.ctx.value)} />)
+              .then(() => Promise.resolve(true))}
+          />}
+        </fieldset>
+    </div>
+  </div>
+
+  );
+}
+
+

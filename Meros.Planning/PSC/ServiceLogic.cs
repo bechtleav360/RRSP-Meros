@@ -90,32 +90,25 @@ public static class ServiceLogic
                     {
                         if (e.Parent != null)
                         {
+                            e.Save();
                             var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
-                                var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
-                                if (val != item.Estimation)
-                                {
-                                    item.Estimation = val;
-                                    item.Save();
-                                }
+                                UpdateEstimation(item);
                             }
                         }
                     }
                     else
                     {
-                        if (!oldData!.Parent.Is(e.Parent))
+                        if (oldData!.Parent != null && !oldData!.Parent.Is(e.Parent))
                         {
-                            if (oldData.Parent != null)
+                            e.Save();
+                            var parents = Database.Query<ProjectServiceEntity>().Where(s => s.Project.Is(e.Project) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+
+                            foreach (var item in parents)
                             {
-                                var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(oldData.Parent)).Sum(s => s.Estimation) ?? 0;
-                                var op = (ProjectServiceEntity)oldData.Parent.Retrieve();
-                                if (op.Estimation != val)
-                                {
-                                    op.Estimation = val;
-                                    op.Save();
-                                }
+                                UpdateEstimation(item);
                             }
                         }
 
@@ -126,12 +119,7 @@ public static class ServiceLogic
 
                             foreach (var item in parents)
                             {
-                                var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
-                                if (val != item.Estimation)
-                                {
-                                    item.Estimation = val;
-                                    item.Save();
-                                }
+                                UpdateEstimation(item);
                             }
                         }
                     }
@@ -161,16 +149,18 @@ public static class ServiceLogic
 
                         foreach (var item in parents)
                         {
-                            var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
-                            if (val != item.Estimation)
-                            {
-                                item.Estimation = val;
-                                item.Save();
-                            }
+                            UpdateEstimation(item);
                         }
                     }
                 },
             }.Register();
+        }
+
+        private static void UpdateEstimation(ProjectServiceEntity item)
+        {
+            var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation) ?? 0;
+            if (val != item.Estimation)
+                item.InDB().UnsafeUpdate(s => s.Estimation, s => val);
         }
     }
 
@@ -192,32 +182,25 @@ public static class ServiceLogic
                     {
                         if (e.Parent != null)
                         {
+                            e.Save();
                             var parents = Database.Query<ServiceTemplateEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
-                                var val = Database.Query<ServiceTemplateEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
-                                if (val != item.Estimation)
-                                {
-                                    item.Estimation = val;
-                                    item.Save();
-                                }
+                                UpdateEstimation(item);
                             }
                         }
                     }
                     else
                     {
-                        if (!oldData!.Parent.Is(e.Parent))
+                        if (oldData!.Parent != null && !oldData!.Parent.Is(e.Parent))
                         {
-                            if (oldData.Parent != null)
+                            e.Save();
+                            var parents = Database.Query<ServiceTemplateEntity>().Where(s => s.Project.Is(e.Project) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+
+                            foreach (var item in parents)
                             {
-                                var val = Database.Query<ServiceTemplateEntity>().Where(s => s.Parent.Is(oldData.Parent)).Sum(s => s.Estimation) ?? 0;
-                                var op = (ProjectServiceEntity)oldData.Parent.Retrieve();
-                                if (op.Estimation != val)
-                                {
-                                    op.Estimation = val;
-                                    op.Save();
-                                }
+                                UpdateEstimation(item);
                             }
                         }
 
@@ -228,12 +211,7 @@ public static class ServiceLogic
 
                             foreach (var item in parents)
                             {
-                                var val = Database.Query<ServiceTemplateEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
-                                if (val != item.Estimation)
-                                {
-                                    item.Estimation = val;
-                                    item.Save();
-                                }
+                                UpdateEstimation(item);
                             }
                         }
                     }
@@ -263,16 +241,19 @@ public static class ServiceLogic
 
                         foreach (var item in parents)
                         {
-                            var val = Database.Query<ServiceTemplateEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation);
-                            if (val != item.Estimation)
-                            {
-                                item.Estimation = val;
-                                item.Save();
-                            }
+                            UpdateEstimation(item);
                         }
                     }
                 },
             }.Register();
         }
+
+        private static void UpdateEstimation(ServiceTemplateEntity item)
+        {
+            var val = Database.Query<ServiceTemplateEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation) ?? 0;
+            if (val != item.Estimation)
+                item.InDB().UnsafeUpdate(s => s.Estimation, s => val);
+        }
+
     }
 }

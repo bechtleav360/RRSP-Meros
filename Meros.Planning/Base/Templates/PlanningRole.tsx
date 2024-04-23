@@ -16,9 +16,8 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
           <AutoLine ctx={ctx.subCtx(s => s.team)} />
         </div>
         <div className="col-sm-6">
-          {ctx.value.project && < ProjectMemberLine ctx={ctx.subCtx(s => s.member)} project={ctx.value.project} />}
-          <AutoLine ctx={ctx.subCtx(s => s.capacity)} />
-          <AutoLine ctx={ctx.subCtx(s => s.isRASCI)} />
+          {ctx.value.project && <ProjectMemberLine ctx={ctx.subCtx(s => s.member)} project={ctx.value.project} />}
+          <AutoLine ctx={ctx.subCtx(s => s.capacityPerWeek)} />
         </div>
       </div>
     </div>

@@ -27,7 +27,7 @@ public static class BaseLogic
                       e.Id,
                       e.Name,
                       e.Member,
-                      e.Capacity,
+                      e.CapacityPerWeek,
                       e.Team,
                       e.Project
                   });

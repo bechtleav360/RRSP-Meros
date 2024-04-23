@@ -15,8 +15,7 @@ export interface PlanningRoleEntity extends Entities.Entity {
   name: string;
   team: Entities.Lite<ProjectTeamEntity>;
   member: Entities.Lite<Project.ProjectMemberEntity> | null;
-  capacity: number;
-  isRASCI: boolean;
+  capacityPerWeek: number;
 }
 
 export module PlanningRoleOperation {

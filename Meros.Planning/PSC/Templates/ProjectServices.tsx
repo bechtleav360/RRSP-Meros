@@ -311,7 +311,9 @@ function NodeWithChildren(p: {
           }} onChange={forceUpdate}/></td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)} >{editMode ? FocusableItem(<TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />, 3) : BorderedText(ctx.subCtx(g => g.description))}</td>
         <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(4)} ><ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} /></td>
-        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(5)} ><AutoLine ctx={ctx.subCtx(g => g.estimation)} onChange={forceUpdate}
+        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(5)} ><AutoLine ctx={ctx.subCtx(g => g.estimation)}
+          readOnly={hasChild ? true : undefined}
+          onChange={forceUpdate}
           extraButtons={() => p.hasWriteAccess && <button onClick={async e => {
             e.preventDefault();
             var model = ServiceEstimationModel.New({ startDate: p.project?.plannedStartDate!, endDate: p.project?.plannedEndDate!});
