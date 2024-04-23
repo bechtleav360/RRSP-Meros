@@ -65,7 +65,7 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
       { token: ProtocolPointEntity.token(pp => pp.entity.subIndex), orderType: 'Ascending' }
     ]
   }/*)*/).then(list => {
-    var modifiedPoints = p.model.protocolPoints?.filter(c => !c.element.isNew && c.element.modified && c.element.saving != 'saved');
+    var modifiedPoints = p.model.protocolPoints?.filter(c => !c.element.isNew && (c.element.modified || (c.element.mixins && Object.values(c.element.mixins).some(m => m.modified))) && c.element.saving != 'saved');
     modifiedPoints.forEach(mle => {
       var oldItem = mle.element;
       var newItem = list.singleOrNull(d => d.id == oldItem?.id);
@@ -82,6 +82,7 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
         newItem.state = oldItem.state;
         newItem.previous = oldItem.previous;
         newItem.confluence = oldItem.confluence;
+        newItem.mixins = structuredClone(oldItem.mixins);
         newItem.error = structuredClone(oldItem.error);
         newItem.saving = oldItem.saving;
         newItem.modified = true;
