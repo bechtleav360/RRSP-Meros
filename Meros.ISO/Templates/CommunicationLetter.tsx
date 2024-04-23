@@ -25,7 +25,7 @@ export default function CommunicationLetter(p: { ctx: TypeContext<CommunicationL
       <AutoLine ctx={ctx.subCtx(n => n.title, { labelColumns:2 })} />
 
       <label>{CommunicationLetterEntity.nicePropertyName(n => n.description)}</label>
-      <HtmlEditorLine ctx={ctx.subCtx(cl => cl.description)} readOnly={ctx.readOnly} />
+      <HtmlEditorLine ctx={ctx.subCtx(cl => cl.description)} readOnly={ctx.readOnly} mandatory />
 
       <EntityTable ctx={ctx.subCtx(n => n.items)} columns={[
         {
