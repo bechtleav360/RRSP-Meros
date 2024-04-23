@@ -30,8 +30,6 @@ public static class WorkPackageLogic
             ProjectWorkPackageGraph.Register();
 
             sb.Include<WorkPackageConfigurationEntity>()
-                  .WithSave(WorkPackageConfigurationOperation.Save)
-                  .WithDelete(WorkPackageConfigurationOperation.Delete)
                   .WithExpressionFrom((ProjectEntity p) => p.WorkPackageConfiguration())
                   .WithQuery(() => e => new
                   {
@@ -43,6 +41,30 @@ public static class WorkPackageLogic
                       e.WeeksPerDeliveryCycle,
                       e.PlanTolerance
                   });
+            WorkPackageConfigurationGraph.Register();
+        }
+    }
+
+    public class WorkPackageConfigurationGraph : Graph<WorkPackageConfigurationEntity>
+    {
+        public static void Register()
+        {
+            new Construct(WorkPackageConfigurationOperation.Create)
+            {
+                Construct = (_) => new WorkPackageConfigurationEntity { },
+            }.Register();
+
+            new Execute(WorkPackageConfigurationOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, _) => { },
+            }.Register();
+
+            new Delete(WorkPackageConfigurationOperation.Delete)
+            {
+                Delete = (e, _) => { e.Delete(); },
+            }.Register();
         }
     }
 

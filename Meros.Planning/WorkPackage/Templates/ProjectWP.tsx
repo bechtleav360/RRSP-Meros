@@ -20,6 +20,7 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
         <fieldset>
           <legend>{WorkPackageMessage.WorkPackages.niceToString()}</legend>
           {Navigator.isViewable(WorkPackageConfigurationEntity) && <SearchValueLine ctx={ctx}
+            create='ifNull'
             onCreate={() => Constructor.construct(WorkPackageConfigurationEntity, { project: toLite(ctx.value) }).then(entity => entity && Navigator.view(entity))}
             valueToken={ProjectEntity.token(a => a.entity).expression<WorkPackageConfigurationEntity>("WorkPackageConfiguration")}
             deps={[ctx.frame?.refreshCount]}
