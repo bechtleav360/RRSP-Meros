@@ -210,11 +210,7 @@ public static class AbsenceTimeLogic
                             if (model.Attachment != null)
                                 email.Attachments.AddRange(new EmailAttachmentEmbedded
                                 {
-                                    File = new FilePathEmbedded
-                                    {
-                                        FileName = model.Attachment.FileName,
-                                        BinaryFile = model.Attachment.BinaryFile
-                                    }
+                                    File = new FilePathEmbedded(AttachmentFileType.Attachment, model.Attachment.FileName, model.Attachment.BinaryFile)
                                 });
 
                             email.SendMail();
