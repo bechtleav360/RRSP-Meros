@@ -121,6 +121,17 @@
     <Member Name="SoSo" Description="So so" />
     <Member Name="Worst" Description="Schlechteste" />
   </Type>
+  <Type Name="PlanningRoleEntity" Description="Planung Rolle">
+    <Member Name="CapacityPerWeek" Description="Kapazität pro Woche" />
+    <Member Name="Member" Description="Mitglied" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Team" Description="Team" />
+  </Type>
+  <Type Name="PlanningRoleOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProjectAssumptionEntity" Description="Projektannahme" PluralDescription="Annahmen zum Projekt">
     <Member Name="Deadline" Description="Deadline" />
     <Member Name="Description" Description="Beschreibung" />
@@ -241,15 +252,6 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectRoleEntity" Description="Projektrolle" PluralDescription="Projekt-Rollen">
-    <Member Name="AssignedTo" Description="Zugewiesen an" />
-    <Member Name="Name" Description="Name" />
-    <Member Name="Project" Description="Projekt" />
-  </Type>
-  <Type Name="ProjectRoleOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="ProjectServiceEntity" Description="Projektdienstleistung">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Estimation" Description="Schätzung" />
@@ -279,6 +281,7 @@
     <Member Name="SprintSetting" Description="Sprint-Einstellung" />
   </Type>
   <Type Name="ProjectTeamEntity" Description="Projektteam" PluralDescription="Projektteams" Gender="n">
+    <Member Name="Color" Description="Farbe" />
     <Member Name="Members" Description="Mitglieder" />
     <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />
@@ -293,6 +296,32 @@
     <Member Name="TopicStorage" Description="Themenspeicher" />
   </Type>
   <Type Name="ProjectTopicOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectWorkPackageEntity" Description="Projektarbeitspaket" PluralDescription="Projektarbeitspakete" Gender="n">
+    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
+    <Member Name="Predecessors" Description="Vorgänger" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Purpose" Description="Zweck" />
+    <Member Name="Requirements" Description="Anforderungen" />
+    <Member Name="RiskDrivenEffort" Description="Risikoorientierter Aufwand" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="SprintNumber" Description="Sprint-Nummer" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Type" Description="Typ" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+    <Member Name="WeekNumber" Description="Wochennummer" />
+  </Type>
+  <Type Name="ProjectWorkPackageOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -381,6 +410,15 @@
     <Member Name="Filters" Description="Filter" />
     <Member Name="PleaseSelectRequiredRoles" Description="Bitte wählen Sie die gewünschten Rollen aus" />
     <Member Name="RASCITemplate" Description="RASCI-Vorlage" />
+  </Type>
+  <Type Name="RASCIRoleEntity" Description="RASCI-Rolle">
+    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="RASCIRoleOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="RequirementFilterModel" Description="Anforderungsfilter">
     <Member Name="Scope" Description="Umfang" />
@@ -555,7 +593,7 @@
     <Member Name="ActionTracker" Description="Action Tracker" />
     <Member Name="CreateNewTask" Description="Neue Aufgabe erstellen" />
     <Member Name="HowIsYourMotivationToday" Description="Wie ist deine Motivation am heutigen Tag?" />
-    <Member Name="OnlyFirstDayOfTheWeekCouldBeSelected" Description="Nur der erste Tag der Woche konnte ausgewählt werden" />
+    <Member Name="OnlyTheFirstDayOfTheWeekCanBeSelected" Description="Nur der erste Tag der Woche kann ausgewählt werden" />
     <Member Name="Person" Description="Person" />
     <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
     <Member Name="SelectParentTask" Description="Übergeordnete Aufgabe auswählen" />
@@ -663,5 +701,27 @@
   <Type Name="WBSModel" Description="WBS">
     <Member Name="Project" Description="Projekt" />
     <Member Name="WBSItems" Description="WBS-Positionen" />
+  </Type>
+  <Type Name="WorkPackageConfigurationEntity" Description="Arbeitspaket-Konfiguration">
+    <Member Name="HideWeekNumber" Description="Wochennummer ausblenden" />
+    <Member Name="PlanTolerance" Description="Plan-Toleranz" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="RiskDrivenEffortWeight" Description="Risikoabhängige Aufwandsgewichtung" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="WeeksPerDeliveryCycle" Description="Wochen pro Lieferzyklus" />
+    <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
+  </Type>
+  <Type Name="WorkPackageConfigurationOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="WorkPackageMessage">
+    <Member Name="WorkPackages" Description="Arbeitspakete" />
+  </Type>
+  <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
+    <Member Name="Epic" Description="Episch" />
+    <Member Name="Story" Description="Geschichte" />
+    <Member Name="Task" Description="Aufgabe" />
   </Type>
 </Translations>

@@ -24,7 +24,6 @@
     <Member Name="IsConfidential" Description="Ist vertraulich" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="Project" Description="Projekt" />
-    <Member Name="ProtocolPoints" Description="Protokollpunkte" />
     <Member Name="StartTime" Description="Startzeit" />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
@@ -35,11 +34,12 @@
     <Member Name="ReportFile" Description="Berichtsdatei" />
   </Type>
   <Type Name="MeetingProtocolOperation">
-    <Member Name="AutoSave" Description="Automatisch speichern" />
     <Member Name="CreateMeetingProtocolFromProject" Description="Besprechungsprotokoll aus Projekt erstellen" />
     <Member Name="CreateNextFromMeetingProtocol" Description="Weiteres aus Besprechungsprotokoll erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="FixIndexes" Description="Indizes korrigieren" />
     <Member Name="Generate" Description="Generieren" />
+    <Member Name="ImportFromExcel" Description="Import aus Excel" />
     <Member Name="MigrateToAnotherProject" Description="Migrieren zu einem anderen Projekt" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SendEmail" Description="E-Mail senden" />
@@ -169,6 +169,9 @@
     <Member Name="YouCanNotMigrateFromEncryptedProtocol" Description="Sie können nicht vom verschlüsselten Protokoll migrieren" />
     <Member Name="YouCanNotMigrateToEncryptedProject" Description="Sie können nicht zu einem verschlüsselten Projekt migrieren" />
   </Type>
+  <Type Name="ProtocolModel" Description="Protokoll">
+    <Member Name="ProtocolPoints" Description="Protokollpunkte" />
+  </Type>
   <Type Name="ProtocolPointAlert">
     <Member Name="FollowupProtocolPointHasBeenCreated" Description="Followup-Protokollpunkt wurde erstellt" />
     <Member Name="NewProtocolPointAssignedToYou" Description="Neuer Protokollpunkt, der Ihnen zugewiesen ist" />
@@ -210,7 +213,6 @@
     <Member Name="IsPrivate" Description="Ist privat" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
     <Member Name="Milestone" Description="Meilenstein" />
-    <Member Name="Order" Description="Reinfolge" />
     <Member Name="PointType" Description="Punkttyp" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />
@@ -226,11 +228,17 @@
     <Member Name="OnlyMyTask" Description="Nur meine Aufgabe" />
     <Member Name="Range" Description="Bereich" />
   </Type>
+  <Type Name="ProtocolPointMoveModel" Description="Protokollpunkt verschieben">
+    <Member Name="NewIndex" Description="Neuer Index" />
+    <Member Name="OldIndex" Description="Alter Index" />
+  </Type>
   <Type Name="ProtocolPointOperation">
     <Member Name="CreateNextFromProtocolPoint" Description="Vom Protokollpunkt aus den nächsten erstellen" />
+    <Member Name="CreateProtocolPointFromMeetingProtocol" Description="Protokollpunkt aus Besprechungsprotokoll erstellen" />
     <Member Name="CreateProtocolPointFromProject" Description="Protokollpunkt aus Projekt erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="MigrateToAnotherProject" Description="Migrieren zu einem anderen Projekt" />
+    <Member Name="Move" Description="Verschieben" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="Unwatch" Description="Nicht überwachen" />
     <Member Name="Watch" Description="Überwachen" />

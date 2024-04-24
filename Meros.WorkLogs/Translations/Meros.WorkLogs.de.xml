@@ -440,6 +440,7 @@
     <Member Name="WorkedHoursRecursive" Description="Arbeitsstunden rekursiv" />
     <Member Name="WorkLogIsAssignedToBillableDocuments" Description="Arbeitsprotokoll wird abrechenbaren Belegen zugeordnet" />
     <Member Name="WorkLogsRecursive" Description="Arbeitsprotokolle rekursiv" />
+    <Member Name="YouCanNotChangeAnApprovedWorkLog" Description="Sie können ein genehmigtes Arbeitsprotokoll nicht ändern" />
     <Member Name="YouHaveNotBillingAccessInThisProject" Description="Sie haben keinen Abrechnungszugriff in diesem Projekt" />
   </Type>
   <Type Name="WorkLogOperation">
@@ -460,6 +461,7 @@
   <Type Name="WorklogPermission">
     <Member Name="AssessAllWorkLogs" Description="Bewertung aller Arbeitsprotokolle" />
     <Member Name="ChangeOldWorkLogs" Description="Ändern alter Arbeitsprotokolle" />
+    <Member Name="EditLockedWorkLogs" Description="Gesperrte Arbeitsprotokolle bearbeiten" />
     <Member Name="UnlockApprovedDay" Description="Genehmigten Tag freischalten" />
   </Type>
   <Type Name="WorkLogReminderChangeEntity" Description="Arbeitsprotokollerinnerung Änderung">
