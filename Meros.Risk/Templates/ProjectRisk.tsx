@@ -192,7 +192,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) 
                     <input
                       readOnly={true}
                       type="text"
-                      autoComplete="asdfasf" /*Not in https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill*/
+                      autoComplete="off" 
                       className="form-control form-control-sm"
                       style={{ backgroundColor: riskCategory?.color ?? undefined, color: riskCategory?.fontColor ?? undefined }}
                       value={riskCategory?.name}

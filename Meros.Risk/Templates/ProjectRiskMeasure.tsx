@@ -34,7 +34,7 @@ export function ReadOnlyNumber(p: { label: string, value: number, format: string
         <input 
           readOnly={true}
           type="text"
-          autoComplete="asdfasf" /*Not in https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill*/
+          autoComplete="off" 
           className="numeric form-control form-control-sm"
           value={toNumberFormat(p.format).format(p.value)}
         />
