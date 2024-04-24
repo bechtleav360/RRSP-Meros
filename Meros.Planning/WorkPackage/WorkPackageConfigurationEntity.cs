@@ -8,8 +8,8 @@ public class WorkPackageConfigurationEntity : Entity
     [UniqueIndex]
     public Lite<ProjectEntity> Project { get; set; }
 
-    public int WorkingDaysPerWeek { get; set; }
-    public int WeeksPerDeliveryCycle { get; set; }
+    public int WorkingDaysPerWeek { get; set; } = 5;
+    public int WeeksPerDeliveryCycle { get; set; } = 3; 
     public DateOnly? StartDate { get; set; }
     
     [NumberBetweenValidator(0, 1), Format("p0")]
@@ -27,6 +27,7 @@ public class WorkPackageConfigurationEntity : Entity
 [AutoInit]
 public static class WorkPackageConfigurationOperation
 {
+    public static readonly ConstructSymbol<WorkPackageConfigurationEntity>.Simple Create;
     public static readonly ExecuteSymbol<WorkPackageConfigurationEntity> Save;
     public static readonly DeleteSymbol<WorkPackageConfigurationEntity> Delete;
 }
