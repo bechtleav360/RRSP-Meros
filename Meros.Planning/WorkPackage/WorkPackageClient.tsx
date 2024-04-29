@@ -10,10 +10,13 @@ import { FindOptions } from '../../../Framework/Signum/React/Search';
 import { FindOptionsAutocompleteConfig } from '../../../Framework/Signum/React/Lines';
 import { ProjectEntity, ProjectOperation } from '../../Meros.Project/Meros.Project';
 import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity } from './Meros.Planning.WorkPackage';
+import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
 
 export namespace WorkPackageClient {
   
   export function start(options: { routes: RouteObject[] }) {
+
+    options.routes.push({ path: "/workPackageDiagramm/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WorkPackageDiagramm")} /> });
 
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage')));
     Navigator.addSettings(new EntitySettings(WorkPackageConfigurationEntity, m => import('./Templates/WorkPackageConfiguration')));

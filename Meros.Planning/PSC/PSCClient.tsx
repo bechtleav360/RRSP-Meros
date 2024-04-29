@@ -52,10 +52,10 @@ export namespace PSCClient {
     key: string;
     connectionId: string;
     user: Lite<UserEntity>;
-    focusedId?: string;
+    locked: Lite<Entity>[];
   }
 }
 
 export function CollaboratedUsers(p: { connections?: PSCClient.PSCConnection[] | null }) {
-  return (<div className='d-flex'>{p.connections?.map((c, i) => <span className='me-1' key={i} style={{ opacity: c.focusedId ? 1 : 0.5 }}><SmallProfilePhoto user={c.user} /></span>)}</div>)
+  return (<div className='d-flex'>{p.connections?.map((c, i) => <span className='me-1' key={i} style={{ opacity: c.locked.length > 0 ? 1 : 0.5 }}><SmallProfilePhoto user={c.user} /></span>)}</div>)
 }

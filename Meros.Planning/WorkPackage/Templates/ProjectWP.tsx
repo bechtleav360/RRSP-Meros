@@ -10,6 +10,7 @@ import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMe
 import { PSCModal } from "../../PSC/Templates/PSCModal";
 import ProjectWorkPackages from "./ProjectWorkPackages";
 import { Constructor } from "../../../../Framework/Signum/React/Constructor";
+import * as AppContext from "@framework/AppContext"
 
 export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
@@ -32,6 +33,7 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
             onExplore={svc => PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), <ProjectWorkPackages project={toLite(p.ctx.value)} />)
               .then(() => Promise.resolve(true))}
           />}
+          <button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>
         </fieldset>
     </div>
   </div>

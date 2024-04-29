@@ -1,13 +1,15 @@
+using Meros.Protocol;
 using Microsoft.AspNetCore.SignalR;
 using Signum.Authorization;
 using Signum.Utilities;
 using System.Collections.Concurrent;
+using System.Linq;
 
 namespace Meros.Planning.PSC;
 
 public interface IPSCClient
 {
-    Task ReloadParents(string[] parentIds);
+    Task ReloadNodes();
     Task UsersChanged();
 }
 
@@ -44,13 +46,30 @@ public class PSCHub : Hub<IPSCClient>
         return Task.CompletedTask;
     }
 
-    public Task SetFocus(string key, string nodeId)
+    public Task AddLock(string key, Lite<Entity> lite)
     {
         if(Connections.TryGetValue(Context.ConnectionId, out var c))
         {
             if (key != c.Key)
                 throw new Exception();
-            c.FocusedId = nodeId;
+            if (!c.Locked.Contains(lite))
+                c.Locked.Add(lite);
+            PSCServer.NotifySignalRClientsUsersChanged(key);
+        }
+        else
+            throw new Exception();
+
+        return Task.CompletedTask;
+    }
+    
+    public Task RemoveLock(string key, Lite<Entity> lite)
+    {
+        if (Connections.TryGetValue(Context.ConnectionId, out var c))
+        {
+            if (key != c.Key)
+                throw new Exception();
+            if (c.Locked.Contains(lite))
+                c.Locked.Remove(lite);
             PSCServer.NotifySignalRClientsUsersChanged(key);
         }
         else

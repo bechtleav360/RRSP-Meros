@@ -62,7 +62,7 @@ public class PSCConnection
     public string Key;
     public string ConnectionId;
     public Lite<UserEntity> User;
-    public string? FocusedId;
+    public List<Lite<Entity>> Locked = [];
 }
 
 public class PSCImportModel : ModelEntity
