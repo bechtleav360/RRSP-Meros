@@ -1,5 +1,7 @@
 using Meros.Planning.Base;
 using Meros.Project;
+using Meros.Protocol;
+using Meros.Roadmap;
 using Meros.Tasks;
 using Signum.Authorization;
 
@@ -176,5 +178,9 @@ public enum SprintMessage
     [Description("How is your motivation today?")]
     HowIsYourMotivationToday,
     [Description("Action Tracker")]
-    ActionTracker
+    ActionTracker,
+    [Description("M")]
+    MilestonesShort,
+    [Description("E")]
+    EventsShort,
 }

@@ -99,6 +99,8 @@ export module SprintMessage {
   export const WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture = new MessageKey("SprintMessage", "WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture");
   export const HowIsYourMotivationToday = new MessageKey("SprintMessage", "HowIsYourMotivationToday");
   export const ActionTracker = new MessageKey("SprintMessage", "ActionTracker");
+  export const MilestonesShort = new MessageKey("SprintMessage", "MilestonesShort");
+  export const EventsShort = new MessageKey("SprintMessage", "EventsShort");
 }
 
 export module SprintOperation {
