@@ -9,6 +9,9 @@ import * as Project from '../../Meros.Project/Meros.Project'
 import * as PSC from '../PSC/Meros.Planning.PSC'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 
+export interface ProjectWorkPackageEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
 
 export const ProjectWorkPackageEntity = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
 export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectScope {
@@ -28,7 +31,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectS
   type: WorkPackageType | null;
   sprintNumber: number | null;
   weekNumber: number | null;
-  predecessors: Entities.MList<Entities.Lite<ProjectWorkPackageEntity>>;
+  prerequisites: Entities.MList<Entities.Lite<ProjectWorkPackageEntity>>;
   risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
 }
 
@@ -43,11 +46,12 @@ export interface WorkPackageConfigurationEntity extends Entities.Entity {
   Type: "WorkPackageConfiguration";
   project: Entities.Lite<Project.ProjectEntity>;
   workingDaysPerWeek: number;
-  weeksPerDeliveryCycle: number;
+  weeksPerSprint: number;
   startDate: string /*DateOnly*/ | null;
   planTolerance: number;
   riskDrivenEffortWeight: number;
   hideWeekNumber: boolean;
+  hidePastSprints: boolean;
 }
 
 export module WorkPackageConfigurationOperation {
@@ -58,6 +62,9 @@ export module WorkPackageConfigurationOperation {
 
 export module WorkPackageMessage {
   export const WorkPackages = new MessageKey("WorkPackageMessage", "WorkPackages");
+  export const Sprint0From1To2 = new MessageKey("WorkPackageMessage", "Sprint0From1To2");
+  export const WorkPackageDiagramm = new MessageKey("WorkPackageMessage", "WorkPackageDiagramm");
+  export const CycleDetectedInPredecessors = new MessageKey("WorkPackageMessage", "CycleDetectedInPredecessors");
 }
 
 export const WorkPackageType = new EnumType<WorkPackageType>("WorkPackageType");

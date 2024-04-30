@@ -1,4 +1,5 @@
 using Aspose.Pdf;
+using Meros.Planning.WorkPackage;
 using Meros.Project;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.SignalR;
@@ -36,6 +37,9 @@ public static class PSCServer
 
         Schema.Current.EntityEvents<ServiceTemplateEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<ServiceTemplateEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+
+        Schema.Current.EntityEvents<ProjectWorkPackageEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ProjectWorkPackageEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
     }
 
     public static void NotifyOnCommit()
@@ -49,17 +53,17 @@ public static class PSCServer
         var pd= (Dictionary<string, List<string>>)dic["ParentDic"];
         foreach (var key in pd.Keys)
         {
-            NotifySignalRClientsReloadParents(key, pd[key].ToArray());
+            NotifySignalRClientsReloadParents(key);
         }
     }
 
-    public static void NotifySignalRClientsReloadParents(string key, string[] parentIds)
+    public static void NotifySignalRClientsReloadParents(string key)
     {
         if (PSCHub != null)
         {
             try
             {
-                PSCHub.Clients.Group(key).ReloadParents(parentIds);
+                PSCHub.Clients.Group(key).ReloadNodes();
             }
             catch (Exception ex)
             {

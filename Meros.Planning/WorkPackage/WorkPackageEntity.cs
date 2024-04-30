@@ -57,7 +57,7 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
     public int? WeekNumber { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectWorkPackageEntity>> Predecessors { get; set; } = [];
+    public MList<Lite<ProjectWorkPackageEntity>> Prerequisites { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
@@ -67,6 +67,17 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{RouteId} {Title}");
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(Prerequisites) && Prerequisites.Count > 0)
+        {
+            if (WorkPackageLogic.DetectCycle(this, new HashSet<Lite<ProjectWorkPackageEntity>>()))
+                return WorkPackageMessage.CycleDetectedInPredecessors.NiceToString();
+        }
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 [AutoInit]
@@ -86,5 +97,9 @@ public enum WorkPackageType
 
 public enum WorkPackageMessage
 {
-    WorkPackages
+    WorkPackages,
+    [Description("Sprint {0} from {1} to {2}")]
+    Sprint0From1To2,
+    WorkPackageDiagramm,
+    CycleDetectedInPredecessors
 }

@@ -10,6 +10,33 @@ import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
+export interface ProjectGoalEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectRequirementEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectAssumptionEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectConstrainEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectDeliverableEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectServiceEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ServiceTemplateEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
 
 export const AssumptionStatus = new EnumType<AssumptionStatus>("AssumptionStatus");
 export type AssumptionStatus =

@@ -1,14 +1,14 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
+import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer } from '@framework/Reflection'
+import { GraphExplorer, MemberInfo } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
@@ -21,8 +21,12 @@ import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidge
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
+import { ValidationError } from '../../../../Framework/Signum/React/Services'
+import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 
 export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> }) {
+
+  const forceUpdate = useForceUpdate();
 
   const [expandedLevel, setExpandedLevel] = React.useState(1);
 
@@ -32,8 +36,6 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
   var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const conn = useSignalRConnection("/api/pschub");
-  const [focused, setFocused] = React.useState<Lite<ProjectDeliverableEntity> | null>(null);
-  const [newDeliverableSaved, setNewDeliverableSaved] = React.useState(false);
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -44,23 +46,28 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
+    var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
+    modifiedNodes?.forEach(oldItem => {
+      var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+      if (newItem) {
+        newItem.title = oldItem.title;
+        newItem.parent = oldItem.parent;
+        newItem.description = oldItem.description;
+        newItem.owner = oldItem.owner;
+        newItem.otherInformation = oldItem.otherInformation;
+        newItem.mixins = structuredClone(oldItem.mixins);
+        newItem.error = structuredClone(oldItem.error);
+        newItem.saving = oldItem.saving;
+        newItem.modified = true;
+      }
+    });
+
     var prevNewDeliverable = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newDeliverable = prevNewDeliverable && !newDeliverableSaved ? prevNewDeliverable : ProjectDeliverableEntity.New({ project: p.project });
-    var oldItem = oldData?.singleOrNull(c => !c.isNew && GraphExplorer.hasChanges(c));
-    var newItem = list.singleOrNull(d => d.id == oldItem?.id);
-    if (oldItem && newItem) {
-      newItem.title = oldItem.title;
-      newItem.parent = oldItem.parent;
-      newItem.description = oldItem.description;
-      newItem.owner = oldItem.owner;
-      newItem.otherInformation = oldItem.otherInformation;
-    }
-    setNewDeliverableSaved(false);
+    var newDeliverable = prevNewDeliverable && prevNewDeliverable.saving != 'saved' ? prevNewDeliverable : ProjectDeliverableEntity.New({ project: p.project });
     if (hasWriteAccess)
       list.push(newDeliverable);
     return list;
   }), [p.project], { avoidReset: true });
-
   
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -68,7 +75,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
     deps: []
   });
 
-  useSignalRCallback(conn, "ReloadParents", (parents: string[]) => reloadNodes(), []);
+  useSignalRCallback(conn, "ReloadNodes", () => reloadNodes(), []);
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
@@ -77,56 +84,33 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  var ctx = nodes.length > 0 ? TypeContext.root(nodes.first()) : null;
-
-  function handleFocus(node: ProjectDeliverableEntity) {
+  function handleFocus(node: Entity) {
     if (!hasWriteAccess)
       return;
 
-    if (!focused) {
-      setFocused(toLite(node, node.isNew));
-      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-      return;
-    }
-
-    if (is(focused, node))
-      return;
-
-    if (focused.id == null) {
-      setFocused(toLite(node, node.isNew));
-      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-      return;
-    }
-
-    var fn = nodes?.singleOrNull(n => is(n, focused));
-    if (fn != null && GraphExplorer.hasChanges(fn)) {
-      Operations.API.executeEntity(fn, ProjectDeliverableOperation.Save).then(g => {
-        setFocused(toLite(node, node.isNew));
-        var index = nodes?.findIndex(n => n.id == fn!.id);
-        if (index === undefined || index == -1)
-          throw "Saved node not found : " + fn!.routeId;
-
-        nodes![index] = g.entity;
-        conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-      });
-    } else {
-      setFocused(toLite(node, node.isNew));
-      conn?.send("SetFocus", hubKey, node.id?.toString() ?? "New");
-    }
+    if (!node.isNew)
+      conn?.send("AddLock", hubKey, toLite(node));
   }
 
-  function handleSave(node: ProjectDeliverableEntity, sibling?: ProjectDeliverableEntity) {
-    if (sibling) {
-      Operations.API.executeEntity(node, ProjectDeliverableOperation.CreateSibling, toLite(sibling)).then(g => reloadNodes());
-    }
+  function handleSaveAndRemoveLock(node: ProjectDeliverableEntity) {
+    var lite = toLite(node, node.isNew);
 
-    else {
-      if (node.isNew)
-        setNewDeliverableSaved(true);
-
-      if (node.isNew || GraphExplorer.hasChanges(node)) {
-        Operations.API.executeEntity(node, ProjectDeliverableOperation.Save).then(g => reloadNodes());
-      }
+    var { saving, ...cloned } = node;
+    if (node.isNew || (GraphExplorer.hasChanges(cloned))) {
+      node.saving = Operations.API.executeEntity(cloned, ProjectDeliverableOperation.Save).then(g => {
+        node.saving = "saved"
+        forceUpdate();
+        if (lite.id)
+          conn?.send("RemoveLock", hubKey, lite);
+      }, error => {
+        if (error instanceof ValidationError) {
+          GraphExplorer.setModelState(node, error.modelState, "");
+        }
+        node.saving = "error";
+        forceUpdate();
+      });
+    } else {
+      conn?.send("RemoveLock", hubKey, lite);
     }
   }
 
@@ -147,34 +131,24 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
           <CollaboratedUsers connections={connections} />
         </div>
       </div>
-      <table className="table " style={{ maxHeight: (window.visualViewport?.height ?? 600) - 220, overflow: 'auto', display: 'inline-block' }}>
-        <thead className="table-light sticky-top">
-          <tr>
-            <th style={{ width: '4%' }} ></th>
-            <th style={{ width: '7%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.routeId)}</th>
-            <th style={{ width: '24%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.title)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.title)} typeHelp={typeHelp} />}</th>
-            <th style={{ width: '10%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.parent)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.parent)} typeHelp={typeHelp} />}</th>
-            <th style={{ width: '25%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.description)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.description)} typeHelp={typeHelp} />}</th>
-            <th style={{ width: '10%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.owner)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.owner)} typeHelp={typeHelp} />}</th>
-            <th style={{ width: '20%' }} >{ProjectDeliverableEntity.nicePropertyName(g => g.otherInformation)} {ctx && <HelpIcon ctx={ctx.subCtx(p => p.otherInformation)} typeHelp={typeHelp} />}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? g.temporalId}
-            hasWriteAccess={hasWriteAccess}
-            node={g}
-            level={1}
-            expandedLevel={expandedLevel}
-            onSave={(e, s?) => handleSave(e, s)}
-            onRefresh={reloadNodes}
-            onFocus={e => handleFocus(e)}
-            connections={connections ?? []}
-            nodes={nodes}
-            focusedNode={focused}
-            typeHelp={typeHelp}
-          />)}
-        </tbody>
-      </table>
+      <div className='w-100 border' style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', display: 'inline-block' }}>
+        <table className="table">
+          <tbody>
+            {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? g.temporalId}
+              hasWriteAccess={hasWriteAccess}
+              node={g}
+              level={1}
+              expandedLevel={expandedLevel}
+              onRefresh={reloadNodes}
+              onFocus={e => handleFocus(e)}
+              onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
+              connections={connections ?? []}
+              nodes={nodes}
+              typeHelp={typeHelp}
+            />)}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -185,60 +159,94 @@ function NodeWithChildren(p: {
   level: number,
   expandedLevel: number,
   onRefresh: () => void,
-  onSave: (n: ProjectDeliverableEntity, s?: ProjectDeliverableEntity) => void,
   onFocus: (n: ProjectDeliverableEntity) => void,
+  onSaveAndRemoveLock: (n: ProjectDeliverableEntity, s?: ProjectDeliverableEntity) => void,
   connections: PSCClient.PSCConnection[],
   nodes: ProjectDeliverableEntity[],
-  focusedNode: Lite<ProjectDeliverableEntity> | null,
   typeHelp?: TypeHelpEntity
 }) {
   var node = p.node;
+  const user = toLite(AppContext.currentUser! as UserEntity);
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
   const [focusing, setFocusing] = React.useState(false);
 
-  const [clickedColumn, setClickedColumn] = React.useState(0);
+  const [clickedItem, setClickedItem] = React.useState<string | null>(null);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
-  var editMode = p.hasWriteAccess && (is(p.focusedNode, node) || node.isNew);
+  var editMode = p.hasWriteAccess && (isLockedByUser(node) || focusing || node.isNew);
 
-  function RetrunFocusable(child: React.ReactElement, index: number) {
-    if (index == clickedColumn)
+  function isReadOnly(entity: Entity) {
+    return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
+  }
+
+  function isLockedByUser(entity: Entity) {
+    return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, user)) ? true : undefined;
+  }
+
+  function FocusableItem(child: React.ReactElement, ctx: TypeContext<any | null>) {
+    if (clickedItem == ctx.niceName())
       return <AutoFocus >{child}</AutoFocus>
     return child;
   }
 
-  function BorderedText(ctx: TypeContext<string | null>) {
+  function BorderedText(ctx: TypeContext<any | null>, text?: string, extraStyle?: React.CSSProperties) {
 
-    return <div className=''>
-      <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap' }}>
-        {ctx.value}
+    return <div className='form-group form-group-sm' onClick={e => setClickedItem(ctx.niceName())}>
+      <label className="label-sm">{ctx.niceName()}</label>
+      <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap', ...extraStyle }}>
+        {text ?? ctx.value}
       </div>
     </div>
   }
 
-  var focusedUsers = p.connections.filter(c => node.isNew ? c.focusedId == "New" : c.focusedId == node.id!.toString());
+  function ControlWithHelp(ctx: TypeContext<any>, child: React.ReactNode) {
+    return <div className='form-group form-group-sm'>
+      <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node) && p.typeHelp && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
+      {child}
+      {errorMsg(node, ctx.memberInfo())}
+    </div>
+  }
 
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && p.connections.some(c => c.focusedId == node.id?.toString() && !is(c.user, toLite(AppContext.currentUser! as UserEntity)))) ? true : undefined });
+  function errorMsg(node: Entity, mi: MemberInfo) {
+    var ms = node.error;
+    var field = mi.name.toLowerCase();
+    var errMsg = ms && ms[field] && ms[field].length > 0 ? ms[field] : undefined;
+    if (!errMsg)
+      return null;
+    return <span className='text-danger' style={{ fontSize: 14 }}>{errMsg}</span>
+  }
+
+  var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
+
   return (
     <>
       <tr key={node.id} className='form-control-sm'
-        onBlur={e => setFocusing(false)}
-        onFocus={e => {
-          if (!ctx.readOnly && !focusing && !is(node, p.focusedNode)) {
-            setFocusing(true);
-            p.onFocus(node);
+
+        onBlur={e => {
+          if (e.relatedTarget == null || DomUtils.closest(e.target, "tr") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
+            setFocusing(false);
+            p.onSaveAndRemoveLock(ctx.value);
           }
         }}
+
         onClick={e => {
-          if (!ctx.readOnly && !focusing && !is(node, p.focusedNode)) {
+          if (!ctx.readOnly)
             setFocusing(true);
-            p.onFocus(node);
+        }}
+
+        onFocus={e => {
+          var tr = DomUtils.closest(e.target, "tr")!;
+
+          if (e.relatedTarget == null || tr != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
+            setFocusing(true);
+            p.onFocus(ctx.value);
           }
         }}
-        style={!node.isNew && node.modified ? { borderColor: 'orange', borderWidth: '2px' } : {}}>
-        <td>
+        style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
+        <td style={{ width: '4%' }}>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
 
@@ -261,55 +269,61 @@ function NodeWithChildren(p: {
             e.preventDefault();
             setExpanded(a => !a);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>}
-          {node.isNew && <a href="#" onClick={e => {
-            e.preventDefault();
-            p.onSave(node);
-          }}><FontAwesomeIcon icon="check-circle" color='primary' size='2x' /></a>}
+          {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
         </td>
-        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
-          {!node.isNew && is(p.focusedNode, node) && <div className='d-flex flex-column my-1'>
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {BorderedText(ctx.subCtx(c => c.routeId))}
+          {!node.isNew && isLockedByUser(node) && <div className='d-flex flex-column my-1'>
             <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
               e.preventDefault();
-              p.onSave(node);
+              p.onSaveAndRemoveLock(node);
               var child = ProjectDeliverableEntity.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) });
-              p.onSave(child);
+              Operations.API.executeEntity(child, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
             }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddChild.niceToString()}</button>
             <button className='btn btn-sm btn-outline-secondary' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
               e.preventDefault();
-              p.onSave(node);
+              p.onSaveAndRemoveLock(node);
               var sibling = ProjectDeliverableEntity.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) });
-              p.onSave(sibling, node);
+              Operations.API.executeEntity(sibling, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
             }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddSibling.niceToString()}</button>
           </div>}
           {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
-        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(1)}>{editMode ? RetrunFocusable(<AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, 1) : BorderedText(ctx.subCtx(g => g.title))}</td>
-        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(2)}><EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={forceUpdate}
-          itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }} 
-          findOptions={{
-            queryName: ProjectDeliverableEntity,
-            orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
-            filterOptions: [
-              { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-              { token: ProjectDeliverableEntity.token(g => g.project), value: node.project, frozen: true },
-              { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
-            ]
-          }} /></td>
-        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)}>{editMode ? RetrunFocusable(<AutoLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />, 3) : BorderedText(ctx.subCtx(g => g.description))}</td>
-        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(4)}><ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} /></td>
-        <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(5)}>{editMode ? RetrunFocusable(<AutoLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />, 5) : BorderedText(ctx.subCtx(g => g.otherInformation))}</td>
+        <td style={{ width: '30%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />), ctx.subCtx(g => g.title)) : BorderedText(ctx.subCtx(g => g.title), undefined, { minHeight: 50 })}
+        </td>
+        <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {ControlWithHelp(ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)}
+            onChange={forceUpdate}
+            itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
+            findOptions={{
+              queryName: ProjectDeliverableEntity,
+              orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
+              filterOptions: [
+                { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                { token: ProjectDeliverableEntity.token(g => g.project), value: node.project, frozen: true },
+                { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
+              ]
+            }} />)}
+          {ControlWithHelp(ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} helpText={errorMsg(node, ctx.memberInfo(g => g.owner))} />)}
+        </td>
+        <td style={{ width: '29%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.description), <TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />), ctx.subCtx(g => g.description)) : BorderedText(ctx.subCtx(g => g.description), undefined, { minHeight: 50 })}
+        </td>
+        <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.otherInformation), <TextAreaLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />), ctx.subCtx(g => g.otherInformation)) : BorderedText(ctx.subCtx(g => g.otherInformation), undefined, { minHeight: 50 })}
+        </td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
         hasWriteAccess={p.hasWriteAccess}
         node={n}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}
-        onSave={p.onSave}
+        onSaveAndRemoveLock={p.onSaveAndRemoveLock}
         onRefresh={p.onRefresh}
         onFocus={e => p.onFocus(e)}
         connections={p.connections}
         nodes={p.nodes}
-        focusedNode={p.focusedNode}
         typeHelp={p.typeHelp}
       />)}
     </>
