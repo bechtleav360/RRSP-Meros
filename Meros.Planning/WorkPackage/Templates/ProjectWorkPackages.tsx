@@ -1,7 +1,7 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, TextAreaLine, EntityStrip, EntityCombo } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, TextAreaLine, EntityStrip } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
+import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
@@ -15,11 +15,9 @@ import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorizatio
 import * as AppContext from '@framework/AppContext'
 import { PSCClient, CollaboratedUsers } from '../../PSC/PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
 import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
-import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import { PlanningRoleEntity, ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, WorkPackageConfigurationEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
@@ -129,9 +127,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity> })
   if (nodes === undefined || connections === undefined || typeHelp === undefined || configuration === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  var ctx = nodes.length > 0 ? TypeContext.root(nodes.first()) : null;
-
-  function handleFocus(node: ProjectWorkPackageEntity) {
+  function handleFocus(node: Entity) {
     if (!hasWriteAccess)
       return;
 
@@ -144,7 +140,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity> })
 
     var { saving, ...cloned } = node;
     if (node.isNew || (GraphExplorer.hasChanges(cloned))) {
-      node.saving = /*delay().then(() =>*/ Operations.API.executeEntity(cloned, ProjectWorkPackageOperation.Save)/*)*/.then(g => {
+      node.saving = Operations.API.executeEntity(cloned, ProjectWorkPackageOperation.Save).then(g => {
         node.saving = "saved"
         forceUpdate();
         if (lite.id)
@@ -213,7 +209,7 @@ function NodeWithChildren(p: {
   onSaveAndRemoveLock: (n: ProjectWorkPackageEntity) => void,
   connections: PSCClient.PSCConnection[],
   nodes: ProjectWorkPackageEntity[],
-  typeHelp?: TypeHelpEntity,
+  typeHelp: TypeHelpEntity | null | undefined,
   configuration?: WorkPackageConfigurationEntity | null,
   sprints: SprintInfo[],
 }) {
@@ -223,17 +219,16 @@ function NodeWithChildren(p: {
   const [expanded, setExpanded] = React.useState(false);
   const [focusing, setFocusing] = React.useState(false);
 
-  const [clickedColumn, setClickedColumn] = React.useState(0);
   const [clickedItem, setClickedItem] = React.useState<string | null>(null);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
   var editMode = p.hasWriteAccess && (isLockedByUser(node) || focusing || node.isNew);
 
-  function isReadOnly(entity: ProjectWorkPackageEntity) {
+  function isReadOnly(entity: Entity) {
     return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
   }
 
-  function isLockedByUser(entity: ProjectWorkPackageEntity) {
+  function isLockedByUser(entity: Entity) {
     return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, user)) ? true : undefined;
   }
 
@@ -246,7 +241,7 @@ function NodeWithChildren(p: {
   function BorderedText(ctx: TypeContext<any | null>, text?: string, extraStyle?: React.CSSProperties) {
 
     return <div className='form-group form-group-sm' onClick={e => setClickedItem(ctx.niceName())}>
-      <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node) && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
+      <label className="label-sm">{ctx.niceName()}</label>
       <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap', ...extraStyle}}>
         {text ?? ctx.value}
       </div>
@@ -255,13 +250,13 @@ function NodeWithChildren(p: {
 
   function ControlWithHelp(ctx: TypeContext<any>, child: React.ReactNode) {
     return <div className='form-group form-group-sm'>
-      <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node) && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
+      <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node) && p.typeHelp && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
       {child}
       {errorMsg(node, ctx.memberInfo())}
     </div>
   }
 
-  function errorMsg(node: ProjectWorkPackageEntity, mi: MemberInfo) {
+  function errorMsg(node: Entity, mi: MemberInfo) {
     var ms = node.error;
     var field = mi.name.toLowerCase();
     var errMsg = ms && ms[field] && ms[field].length > 0 ? ms[field] : undefined;
@@ -323,7 +318,8 @@ function NodeWithChildren(p: {
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-circle-down" : "chevron-circle-right"} /></a>}
           {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
         </td>
-        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {BorderedText(ctx.subCtx(c => c.routeId))}
           {!node.isNew && isLockedByUser(node) && <div className='d-flex flex-column my-1'>
             <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
               e.preventDefault();
@@ -340,7 +336,7 @@ function NodeWithChildren(p: {
           </div>}
           {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
-        <td style={{ width: '24%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(1)} >
+        <td style={{ width: '24%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />), ctx.subCtx(g => g.title)) : BorderedText(ctx.subCtx(g => g.title), undefined, { minHeight: 50 })}
           {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.sprintNumber), <DropdownList
             data={p.sprints}
@@ -355,7 +351,7 @@ function NodeWithChildren(p: {
               }
             }} />), ctx.subCtx(g => g.sprintNumber)) : BorderedText(ctx.subCtx(g => g.sprintNumber), node.sprintNumber ? p.sprints?.single(sp => sp.id == node.sprintNumber).name : undefined, { paddingLeft: 5 })}
         </td>
-        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(2)} >
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {ControlWithHelp(ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={forceUpdate}
             itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
             findOptions={{
@@ -375,11 +371,12 @@ function NodeWithChildren(p: {
               [ProjectTeamEntity.typeName]: { queryName: ProjectTeamEntity, filterOptions: [{ token: ProjectTeamEntity.token(g => g.project), value: node.project, frozen: true }] }
             }} />)}
         </td>
-        <td style={{ width: '30%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(3)} >
+        <td style={{ width: '30%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.description), <TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />), ctx.subCtx(g => g.description)) : BorderedText(ctx.subCtx(g => g.description), undefined, { minHeight: 50 })}
           {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.purpose), <TextAreaLine ctx={ctx.subCtx(g => g.purpose)} onChange={forceUpdate} />), ctx.subCtx(g => g.purpose)) : BorderedText(ctx.subCtx(g => g.purpose), undefined, { minHeight: 50 })}
         </td>
-        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(4)} >{ControlWithHelp(ctx.subCtx(g => g.requirements), <EntityStrip ctx={ctx.subCtx(g => g.requirements)} onChange={forceUpdate}
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {ControlWithHelp(ctx.subCtx(g => g.requirements), <EntityStrip ctx={ctx.subCtx(g => g.requirements)} onChange={forceUpdate}
           onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 160, whiteSpace: 'nowrap', overflow: 'clip' } })}
           onItemHtmlAttributes={a => ({ style: { maxWidth: 140, whiteSpace: 'nowrap', overflow: 'clip' } })}
           findOptions={{
@@ -389,13 +386,14 @@ function NodeWithChildren(p: {
               { token: ProjectRequirementEntity.token(g => g.project), value: node.project, frozen: true },
               { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
             ]
-          }} />)}</td>
-        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(5)} >
+            }} />)}
+        </td>
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {ControlWithHelp(ctx.subCtx(g => g.minimumEffort), <AutoLine ctx={ctx.subCtx(g => g.minimumEffort)} onChange={forceUpdate} readOnly={hasChild ? true : undefined} />)}
           {ControlWithHelp(ctx.subCtx(g => g.riskDrivenEffort), <AutoLine ctx={ctx.subCtx(g => g.riskDrivenEffort)} onChange={forceUpdate} readOnly={hasChild ? true : undefined} />)}
           {ControlWithHelp(ctx.subCtx(g => g.plannedEffort), <AutoLine ctx={ctx.subCtx(g => g.plannedEffort)} readOnly />)}
         </td>
-        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(6)} >
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {ControlWithHelp(ctx.subCtx(g => g.deliverables), <EntityStrip ctx={ctx.subCtx(g => g.deliverables)} onChange={forceUpdate}
             onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 160, whiteSpace: 'nowrap', overflow: 'clip' } })}
             onItemHtmlAttributes={a => ({ style: { maxWidth: 140, whiteSpace: 'nowrap', overflow: 'clip' } })}
@@ -417,7 +415,7 @@ function NodeWithChildren(p: {
               ]
             }} />)}
         </td>
-        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} onClick={e => setClickedColumn(7)} >
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {!p.configuration?.hideWeekNumber && ControlWithHelp(ctx.subCtx(g => g.weekNumber), <AutoLine ctx={ctx.subCtx(g => g.weekNumber)} />)}
           {ControlWithHelp(ctx.subCtx(g => g.prerequisites), <EntityStrip ctx={ctx.subCtx(g => g.prerequisites)} onChange={forceUpdate}
             onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 160, whiteSpace: 'nowrap', overflow: 'clip' } })}
