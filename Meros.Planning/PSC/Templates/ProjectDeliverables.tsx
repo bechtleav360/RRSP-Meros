@@ -176,6 +176,12 @@ function NodeWithChildren(p: {
   const hasChild = children.length > 0;
   var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || focusing || node.isNew);
 
+  function createRGB(level: number, rgb: number) {
+    const baseValue = 16;
+    let colorRGB = rgb + (level * baseValue);
+    colorRGB = colorRGB > 255 ? 255 : colorRGB;
+    return `rgb(${colorRGB},${colorRGB},${colorRGB})`;
+  }
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
@@ -205,7 +211,7 @@ function NodeWithChildren(p: {
           }
         }}
         style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
-        <td style={{ width: '4%' }}>
+        <td style={{ width: '4%', backgroundColor: createRGB(p.level, 112) }}>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
 
