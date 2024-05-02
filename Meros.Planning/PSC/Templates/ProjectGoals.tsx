@@ -13,7 +13,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml, createRGB } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
@@ -179,13 +179,6 @@ function NodeWithChildren(p: {
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
   var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || focusing || node.isNew);
-
-  function createRGB(level: number, rgb: number) {
-    const baseValue = 16;
-    let colorRGB = rgb + (level * baseValue);
-    colorRGB = colorRGB > 255 ? 255 : colorRGB;
-    return `rgb(${colorRGB},${colorRGB},${colorRGB})`;
-  }
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });

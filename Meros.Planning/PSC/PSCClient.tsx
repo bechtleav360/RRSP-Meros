@@ -114,3 +114,10 @@ export function errorMsg(node: Entity, mi: MemberInfo) {
     return null;
   return <span className='text-danger' style={{ fontSize: 14 }}>{errMsg}</span>
 }
+
+export function createRGB(level: number, rgb: number) {
+  const baseValue = 16;
+  let colorRGB = rgb + (level * baseValue);
+  colorRGB = colorRGB > 255 ? 255 : colorRGB;
+  return `rgb(${colorRGB},${colorRGB},${colorRGB})`;
+}
