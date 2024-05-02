@@ -13,7 +13,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
@@ -22,6 +22,7 @@ import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 
 export default function ProjectConstrains(p: { project: Lite<ProjectEntity> }) {
 
@@ -149,56 +150,14 @@ function NodeWithChildren(p: {
 }) {
 
   var node = p.node;
-  const user = toLite(AppContext.currentUser! as UserEntity);
   const forceUpdate = useForceUpdate();
   const [focusing, setFocusing] = React.useState(false);
 
   const [clickedItem, setClickedItem] = React.useState<string | null>(null);
-  var editMode = p.hasWriteAccess && (isLockedByUser(node) || focusing || node.isNew);
-
-  function isReadOnly(entity: Entity) {
-    return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
-  }
-
-  function isLockedByUser(entity: Entity) {
-    return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, user)) ? true : undefined;
-  }
-
-  function FocusableItem(child: React.ReactElement, ctx: TypeContext<any | null>) {
-    if (clickedItem == ctx.niceName())
-      return <AutoFocus >{child}</AutoFocus>
-    return child;
-  }
-
-  function BorderedText(ctx: TypeContext<any | null>, text?: string, extraStyle?: React.CSSProperties) {
-
-    return <div className='form-group form-group-sm' onClick={e => setClickedItem(ctx.niceName())}>
-      <label className="label-sm">{ctx.niceName()}</label>
-      <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap', ...extraStyle }}>
-        {text ?? ctx.value}
-      </div>
-    </div>
-  }
-
-  function ControlWithHelp(ctx: TypeContext<any>, child: React.ReactNode) {
-    return <div className='form-group form-group-sm'>
-      <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node) && p.typeHelp && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
-      {child}
-      {errorMsg(node, ctx.memberInfo())}
-    </div>
-  }
-
-  function errorMsg(node: Entity, mi: MemberInfo) {
-    var ms = node.error;
-    var field = mi.name.toLowerCase();
-    var errMsg = ms && ms[field] && ms[field].length > 0 ? ms[field] : undefined;
-    if (!errMsg)
-      return null;
-    return <span className='text-danger' style={{ fontSize: 14 }}>{errMsg}</span>
-  }
+  var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || focusing || node.isNew);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node)) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
 
   return (
     <tr key={node.id} className='form-control-sm'
@@ -250,18 +209,18 @@ function NodeWithChildren(p: {
         {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
       </td>
       <td style={{ width: '30%', padding: '2px' }}>
-        {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />), ctx.subCtx(g => g.title)) : BorderedText(ctx.subCtx(g => g.title), undefined, { minHeight: 50 })}
+        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == clickedItem) : BorderedText(ctx.subCtx(g => g.title), setClickedItem, undefined, { minHeight: 50 })}
       </td>
       <td style={{ width: '30%', padding: '2px' }}>
-        {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.description), <TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />), ctx.subCtx(g => g.description)) : BorderedText(ctx.subCtx(g => g.description), undefined, { minHeight: 50 })}
+        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
       </td>
       <td style={{ width: '10%', padding: '2px' }}>
-        {ControlWithHelp(ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} />)}
-        {ControlWithHelp(ctx.subCtx(g => g.eventDate), <AutoLine ctx={ctx.subCtx(g => g.eventDate)} mandatory={ctx.value.isEvent} onChange={forceUpdate} />)}
-        {ControlWithHelp(ctx.subCtx(g => g.isEvent), <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} readOnly={ctx.value.eventDate == null ? true : undefined} onChange={forceUpdate} inlineCheckbox='block' label='' />)}
+        {ControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+        {ControlWithHelp(node, ctx.subCtx(g => g.eventDate), <AutoLine ctx={ctx.subCtx(g => g.eventDate)} mandatory={ctx.value.isEvent} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+        {ControlWithHelp(node, ctx.subCtx(g => g.isEvent), <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} readOnly={ctx.value.eventDate == null ? true : undefined} onChange={forceUpdate} inlineCheckbox='block' label='' />, p.connections, p.typeHelp)}
       </td>
       <td style={{ width: '26%', padding: '2px' }}>
-        {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.otherInformation), <TextAreaLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />), ctx.subCtx(g => g.otherInformation)) : BorderedText(ctx.subCtx(g => g.otherInformation), undefined, { minHeight: 50 })}
+        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 50 })}
       </td>
     </tr>
   );

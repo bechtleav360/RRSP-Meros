@@ -13,7 +13,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
@@ -23,6 +23,7 @@ import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClien
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
+import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 
 export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
@@ -170,7 +171,6 @@ function NodeWithChildren(p: {
   typeHelp: TypeHelpEntity | null | undefined,
 }) {
   var node = p.node;
-  const user = toLite(AppContext.currentUser! as UserEntity);
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
   const [focusing, setFocusing] = React.useState(false);
@@ -178,51 +178,10 @@ function NodeWithChildren(p: {
   const [clickedItem, setClickedItem] = React.useState<string | null>(null);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
-  var editMode = p.hasWriteAccess && (isLockedByUser(node) || focusing || node.isNew);
-
-  function isReadOnly(entity: Entity) {
-    return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
-  }
-
-  function isLockedByUser(entity: Entity) {
-    return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, user)) ? true : undefined;
-  }
-
-  function FocusableItem(child: React.ReactElement, ctx: TypeContext<any | null>) {
-    if (clickedItem == ctx.niceName())
-      return <AutoFocus >{child}</AutoFocus>
-    return child;
-  }
-
-  function BorderedText(ctx: TypeContext<any | null>, text?: string, extraStyle?: React.CSSProperties) {
-
-    return <div className='form-group form-group-sm' onClick={e => setClickedItem(ctx.niceName())}>
-      <label className="label-sm">{ctx.niceName()}</label>
-      <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap', ...extraStyle }}>
-        {text ?? ctx.value}
-      </div>
-    </div>
-  }
-
-  function ControlWithHelp(ctx: TypeContext<any>, child: React.ReactNode) {
-    return <div className='form-group form-group-sm'>
-      <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node) && p.typeHelp && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
-      {child}
-      {errorMsg(node, ctx.memberInfo())}
-    </div>
-  }
-
-  function errorMsg(node: ProjectGoalEntity, mi: MemberInfo) {
-    var ms = node.error;
-    var field = mi.name.toLowerCase();
-    var errMsg = ms && ms[field] && ms[field].length > 0 ? ms[field] : undefined;
-    if (!errMsg)
-      return null;
-    return <span className='text-danger' style={{ fontSize: 14 }}>{errMsg}</span>
-  }
+  var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || focusing || node.isNew);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node)) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
   return (
     <>
@@ -274,8 +233,9 @@ function NodeWithChildren(p: {
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>}
           {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
         </td>
-        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >{BorderedText(ctx.subCtx(c => c.routeId))}
-          {!node.isNew && isLockedByUser(node) && <div className='d-flex flex-column my-1'>
+        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {BorderedText(ctx.subCtx(c => c.routeId))}
+          {!node.isNew && isLockedByUser(node, p.connections) && <div className='d-flex flex-column my-1'>
             <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
               e.preventDefault();
               p.onSaveAndRemoveLock(node);
@@ -292,10 +252,10 @@ function NodeWithChildren(p: {
           {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
         <td style={{ width: '24%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate}/>), ctx.subCtx(g => g.title)) : BorderedText(ctx.subCtx(g => g.title), undefined, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == clickedItem) : BorderedText(ctx.subCtx(g => g.title), setClickedItem, undefined, { minHeight: 50 })}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {ControlWithHelp(ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={forceUpdate}
+          {ControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={forceUpdate}
             itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
             findOptions={{
               queryName: ProjectGoalEntity,
@@ -305,18 +265,18 @@ function NodeWithChildren(p: {
                 { token: ProjectGoalEntity.token(g => g.project), value: node.project, frozen: true },
                 { token: ProjectGoalEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
               ]
-            }} />)}
-          {ControlWithHelp(ctx.subCtx(g => g.deadline), <AutoLine ctx={ctx.subCtx(g => g.deadline)} onChange={forceUpdate} />)}
-          {ControlWithHelp(ctx.subCtx(g => g.acceptedBy), <ProjectMemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={node.project} onChange={forceUpdate} />)}
+            }} />, p.connections, p.typeHelp)}
+          {ControlWithHelp(node, ctx.subCtx(g => g.deadline), <AutoLine ctx={ctx.subCtx(g => g.deadline)} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+          {ControlWithHelp(node, ctx.subCtx(g => g.acceptedBy), <ProjectMemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
         </td>
-        <td style={{ width: '24%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.description), <TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />), ctx.subCtx(g => g.description)) : BorderedText(ctx.subCtx(g => g.description), undefined, { minHeight: 50 })}
-        </td>
-        <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.keyResults), <TextAreaLine ctx={ctx.subCtx(g => g.keyResults)} onChange={forceUpdate} />), ctx.subCtx(g => g.keyResults)) : BorderedText(ctx.subCtx(g => g.keyResults), undefined, { minHeight: 50 })}
+        <td style={{ width: '22%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
         </td>
         <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.otherInformation), <TextAreaLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />), ctx.subCtx(g => g.otherInformation)) : BorderedText(ctx.subCtx(g => g.otherInformation), undefined, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.keyResults), <HtmlEditorLine ctx={ctx.subCtx(g => g.keyResults)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.keyResults).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.keyResults).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.keyResults), setClickedItem, { minHeight: 50 })}
+        </td>
+        <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 50 })}
         </td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
