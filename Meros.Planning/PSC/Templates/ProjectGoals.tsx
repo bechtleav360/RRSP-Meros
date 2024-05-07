@@ -24,6 +24,7 @@ import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
+import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 
 export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
 
@@ -184,6 +185,8 @@ function NodeWithChildren(p: {
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
 
+  var levelColor = createRGB(p.level, 112);
+
   return (
     <>
       <tr key={node.id} className='form-control-sm'
@@ -209,7 +212,7 @@ function NodeWithChildren(p: {
           }
         }}
         style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
-        <td style={{ width: '4%', backgroundColor: createRGB(p.level, 112) }}>
+        <td style={{ width: '4%', backgroundColor: levelColor }}>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
 
@@ -227,11 +230,11 @@ function NodeWithChildren(p: {
                 });
               }
             });            
-          }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
+          }}><FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
-          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>}
+          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >

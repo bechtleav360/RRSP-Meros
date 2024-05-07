@@ -24,6 +24,9 @@ import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClien
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
+import { PSCModal } from './PSCModal'
+import ProjectDeliverablesChart from './ProjectDeliverablesChart'
+import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 
 export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> }) {
 
@@ -128,8 +131,14 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity> })
             setExpandedLevel(a => a - 1);
           }}>{PSCMessage.CollapseLevel0.niceToString(expandedLevel)}</button>
         </div>
-        <div className="col-sm-4 d-flex">
+        <div className="col-sm-6 d-flex">
           <CollaboratedUsers connections={connections} />
+        </div>
+        <div className="col-sm-2 d-flex justify-content-end">
+          <button className="btn btn-sm btn-outline-secondary " onClick={e => {
+            e.preventDefault();
+            PSCModal.show(ProjectDeliverableEntity.nicePluralName(), <ProjectDeliverablesChart project={p.project} />)
+          }}><FontAwesomeIcon icon='chart-gantt' className='me-1' />{PSCMessage.Chart.niceToString()}</button>
         </div>
       </div>
       <div className='w-100 border' style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', display: 'inline-block' }}>
@@ -180,6 +189,8 @@ function NodeWithChildren(p: {
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
 
+  var levelColor = createRGB(p.level, 112);
+
   return (
     <>
       <tr key={node.id} className='form-control-sm'
@@ -205,7 +216,7 @@ function NodeWithChildren(p: {
           }
         }}
         style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
-        <td style={{ width: '4%', backgroundColor: createRGB(p.level, 112) }}>
+        <td style={{ width: '4%', backgroundColor: levelColor }}>
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
 
@@ -223,11 +234,11 @@ function NodeWithChildren(p: {
                 });
               }
             });            
-          }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
+          }}><FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
-          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>}
+          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >

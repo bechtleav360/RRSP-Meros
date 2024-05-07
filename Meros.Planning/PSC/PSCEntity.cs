@@ -55,6 +55,8 @@ public enum PSCMessage
     ChildOf0,
     [Description("Sibling of {0}")]
     SiblingOf0,
+    Chart,
+    RootNode,
 }
 
 public class PSCConnection
@@ -81,4 +83,12 @@ public class PSCImportResultModel : ModelEntity
     public int ErrorCount { get; set; }
 
     public List<string> Errors { get; set; } = [];
+}
+
+[InTypeScript(true)]
+public enum NewNodePosition
+{
+    SiblingBefore,
+    SiblingAfter,
+    Child
 }

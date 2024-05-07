@@ -60,6 +60,12 @@ export interface IProjectScope extends Entities.Entity {
   title: string;
 }
 
+export const NewNodePosition = new EnumType<NewNodePosition>("NewNodePosition");
+export type NewNodePosition =
+  "SiblingBefore" |
+  "SiblingAfter" |
+  "Child";
+
 export const ProjectAssumptionEntity = new Type<ProjectAssumptionEntity>("ProjectAssumption");
 export interface ProjectAssumptionEntity extends Entities.Entity {
   Type: "ProjectAssumption";
@@ -227,6 +233,8 @@ export module PSCMessage {
   export const Sibling = new MessageKey("PSCMessage", "Sibling");
   export const ChildOf0 = new MessageKey("PSCMessage", "ChildOf0");
   export const SiblingOf0 = new MessageKey("PSCMessage", "SiblingOf0");
+  export const Chart = new MessageKey("PSCMessage", "Chart");
+  export const RootNode = new MessageKey("PSCMessage", "RootNode");
 }
 
 export const RequirementFilterModel = new Type<RequirementFilterModel>("RequirementFilterModel");
