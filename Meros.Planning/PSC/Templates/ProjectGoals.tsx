@@ -25,8 +25,9 @@ import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
+import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 
-export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
+export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
   const forceUpdate = useForceUpdate();
 
@@ -74,6 +75,9 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity> }) {
     return list;
   }), [p.project], { avoidReset: true });
 
+  React.useImperativeHandle(p.innerRef, () => ({
+    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+  }), [p.innerRef, nodes]);
   
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -274,13 +278,28 @@ function NodeWithChildren(p: {
           {ControlWithHelp(node, ctx.subCtx(g => g.acceptedBy), <ProjectMemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
         </td>
         <td style={{ width: '22%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate}
+            initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem}
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+          />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
         </td>
         <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.keyResults), <HtmlEditorLine ctx={ctx.subCtx(g => g.keyResults)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.keyResults).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.keyResults).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.keyResults), setClickedItem, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.keyResults), <HtmlEditorLine ctx={ctx.subCtx(g => g.keyResults)} onBlur={forceUpdate}
+            initiallyFocused={ctx.subCtx(g => g.keyResults).niceName() == clickedItem}
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+          />, p.connections, p.typeHelp), ctx.subCtx(g => g.keyResults).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.keyResults), setClickedItem, { minHeight: 50 })}
         </td>
         <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate}
+            initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == clickedItem}
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+          />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 50 })}
         </td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}

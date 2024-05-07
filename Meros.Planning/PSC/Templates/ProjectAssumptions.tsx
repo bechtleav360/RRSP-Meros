@@ -1,14 +1,14 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, TextAreaLine, CheckboxLine } from '@framework/Lines'
+import { TypeContext, AutoLine, TextAreaLine, CheckboxLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCMessage, ProjectGoalEntity, ProjectAssumptionEntity, ProjectAssumptionOperation } from '../Meros.Planning.PSC'
+import { PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, MemberInfo } from '@framework/Reflection'
+import { GraphExplorer } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
@@ -16,17 +16,14 @@ import * as AppContext from '@framework/AppContext'
 import { BorderedHtml, BorderedText, CollaboratedUsers, ControlWithHelp, FocusableItem, PSCClient, isLockedByUser, isReadOnly } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
-import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
-import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import { HtmlViewer } from '../../../../Framework/Extensions/Signum.Help/Pages/EditableText'
+import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 
-export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) {
+export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
   const forceUpdate = useForceUpdate();
 
   const user = toLite(AppContext.currentUser! as UserEntity);
@@ -35,7 +32,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
 
   var hasWriteAccess = React.useMemo(() => ProjectAssumptionEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
-  const conn = useSignalRConnection("/api/pschub");
+    const conn = useSignalRConnection("/api/pschub");
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
@@ -68,6 +65,10 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity> }) 
       list.push(newNode);
     return list;
   }), [p.project], { avoidReset: true });
+
+  React.useImperativeHandle(p.innerRef, () => ({
+    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+  }), [p.innerRef, nodes]);
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -213,7 +214,12 @@ function NodeWithChildren(p: {
         {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, p.connections, p.typeHelp), clickedItem == ctx.subCtx(g => g.title).niceName()) : BorderedText(ctx.subCtx(g => g.title), setClickedItem, undefined, { minHeight: 50 })}
       </td>
       <td style={{ width: '35%', padding: '2px' }}>
-        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem} />, p.connections, p.typeHelp), clickedItem == ctx.subCtx(g => g.description).niceName()) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
+        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate}
+          initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem}
+          small
+          toolbarButtons={() => <div />}
+          spellCheck
+        />, p.connections, p.typeHelp), clickedItem == ctx.subCtx(g => g.description).niceName()) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
       </td>
       <td style={{ width: '10%', padding: '2px' }}>
         {ControlWithHelp(node, ctx.subCtx(g => g.validatedBy), <ProjectMemberLine ctx={ctx.subCtx(g => g.validatedBy)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
@@ -222,7 +228,12 @@ function NodeWithChildren(p: {
         {ControlWithHelp(node, ctx.subCtx(g => g.isRisk), <CheckboxLine ctx={ctx.subCtx(g => g.isRisk)} onChange={forceUpdate} inlineCheckbox='block' label='' />, p.connections, p.typeHelp)}
       </td>
       <td style={{ width: '22%', padding: '2px' }}>
-        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == clickedItem} />, p.connections, p.typeHelp), clickedItem == ctx.subCtx(g => g.otherInformation).niceName()) : BorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 50 })}
+        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate}
+          initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == clickedItem}
+          small
+          toolbarButtons={() => <div />}
+          spellCheck
+        />, p.connections, p.typeHelp), clickedItem == ctx.subCtx(g => g.otherInformation).niceName()) : BorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 50 })}
       </td>
     </tr>
   );

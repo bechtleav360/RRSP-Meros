@@ -29,8 +29,9 @@ import { translate } from '../../../../Framework/Extensions/Signum.Chart/D3Scrip
 import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import { Options, getUserInitials } from '../../../../Framework/Extensions/Signum.Authorization/Templates/UserCircle'
+import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 
-export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity> }) {
+export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
   const forceUpdate = useForceUpdate();
 
@@ -74,7 +75,11 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
     return list;
   }), [p.project], { avoidReset: true });
 
-  const [selectedItem, setSelectedItem] = React.useState <ProjectDeliverableEntity | undefined>(undefined);
+  React.useImperativeHandle(p.innerRef, () => ({
+    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+  }), [p.innerRef, nodes]);
+
+  const [selectedItem, setSelectedItem] = React.useState<ProjectDeliverableEntity | undefined>(undefined);
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
