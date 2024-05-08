@@ -13,7 +13,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, BorderedHtml, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp } from '../../PSC/PSCClient'
+import { PSCClient, CollaboratedUsers, BorderedHtml, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, handleDelete, createRGB } from '../../PSC/PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
 import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
@@ -28,6 +28,7 @@ import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
+import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 
 interface SprintInfo {
   id: number | null;
@@ -232,6 +233,9 @@ function NodeWithChildren(p: {
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
+
+  var levelColor = createRGB(p.level, 112);
+
   return (
     <>
       <tr key={node.id} className='form-control-sm'
@@ -257,29 +261,13 @@ function NodeWithChildren(p: {
           }
         }}
         style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
-        <td style={{ width: '4%' }}>
-          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
-            e.preventDefault();
-
-            MessageModal.show({
-              title: OperationMessage.Confirm.niceToString(),
-              message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(ctx.value)}</strong>),
-              buttons: "yes_no",
-              icon: "warning",
-              style: "warning",
-            }).then(result => {
-              if (result == 'yes') {
-                Operations.API.deleteEntity(ctx.value, ProjectWorkPackageOperation.Delete).then(() => {
-                  Operations.notifySuccess();
-                  p.onRefresh();
-                });
-              }
-            });
-          }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
+        <td style={{ width: '4%', backgroundColor: levelColor }}>
+          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.onRefresh, p.connections, p.nodes)}>
+            <FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
-          }}><FontAwesomeIcon icon={isExpanded ? "chevron-circle-down" : "chevron-circle-right"} /></a>}
+          }}><FontAwesomeIcon icon={isExpanded ? "chevron-circle-down" : "chevron-circle-right"} color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >

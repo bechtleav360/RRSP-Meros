@@ -1,10 +1,10 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
-import { Entity, Lite, is, toLite } from '@framework/Signum.Entities';
+import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getToString, is, toLite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { PSCImportModel, PSCImportResultModel, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ProjectServiceOperation, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
+import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ProjectServiceOperation, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { FindOptions } from '../../../Framework/Signum/React/Search';
@@ -16,12 +16,14 @@ import * as AppContext from '@framework/AppContext'
 import { HelpIcon } from '../../../Framework/Extensions/Signum.Help/HelpWidget';
 import { TypeHelpEntity } from '../../../Framework/Extensions/Signum.Help/Signum.Help';
 import { MemberInfo } from '@framework/Reflection';
+import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
+import { CollectionMessage } from '../../../Framework/Signum/React/Signum.External';
 
 export namespace PSCClient {
-  
-  
+
+
   export function start(options: { routes: RouteObject[] }) {
-  
+
     Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./Templates/ProjectGoal')));
     Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));
     Navigator.addSettings(new EntitySettings(ProjectConstrainEntity, m => import('./Templates/ProjectConstrain')));
@@ -31,29 +33,29 @@ export namespace PSCClient {
     Navigator.addSettings(new EntitySettings(ServiceTemplateEntity, m => import('./Templates/ServiceTemplates')));
     Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ProjectServices'), { modalSize: 'sm' }));
     Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'md' }));
-  
+
     Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.ImportServiceTemplate, {
       isVisible: e => false,
     }));
   }
-  
+
   export namespace API {
     export function importPSCFromExcel(model: PSCImportModel): Promise<PSCImportResultModel> {
       return ajaxPost({ url: `/api/psc/importPSCFromExcel` }, model);
     }
-  
+
     export function downloadExcelTemplate() {
       ajaxGetRaw({ url: `/api/psc/downloadExcelTemplate` })
         .then(response => saveFile(response));
     }
-  
+
     export function exportPSCToExcel(project: Lite<ProjectEntity>) {
       ajaxPostRaw({ url: `/api/psc/exportPSCToExcel` }, project)
         .then(response => saveFile(response));
     }
-  
+
   }
-  
+
   export interface PSCConnection {
     key: string;
     connectionId: string;
@@ -78,7 +80,7 @@ export function FocusableItem(child: React.ReactElement, isActive: boolean) {
   return isActive ? <AutoFocus >{child}</AutoFocus> : child;
 }
 
-export function BorderedText(ctx: TypeContext<any | null>, onClick?: (s : string) => void, text?: string, extraStyle?: React.CSSProperties) {
+export function BorderedText(ctx: TypeContext<any | null>, onClick?: (s: string) => void, text?: string, extraStyle?: React.CSSProperties) {
 
   return <div className='form-group form-group-sm' onClick={e => onClick ? onClick(ctx.niceName()) : undefined}>
     <label className="label-sm">{ctx.niceName()}</label>
@@ -100,7 +102,7 @@ export function BorderedHtml(ctx: TypeContext<any | null>, onClick: (s: string) 
 
 export function ControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined) {
   return <div className='form-group form-group-sm'>
-    <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node, connections, ) && typeHelp && <HelpIcon ctx={ctx} typeHelp={typeHelp}></HelpIcon>}
+    <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node, connections,) && typeHelp && <HelpIcon ctx={ctx} typeHelp={typeHelp}></HelpIcon>}
     {child}
     {errorMsg(node, ctx.memberInfo())}
   </div>
@@ -120,4 +122,35 @@ export function createRGB(level: number, rgb: number) {
   let colorRGB = rgb + (level * baseValue);
   colorRGB = colorRGB > 255 ? 255 : colorRGB;
   return `rgb(${colorRGB},${colorRGB},${colorRGB})`;
+}
+
+export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, node: IProjectScope, operationKey: string, onRefresh: () => void, connections: PSCClient.PSCConnection[] | null, nodes: IProjectScope[]) {
+  e.preventDefault();
+  var locked = connections!.flatMap(c => c.locked);
+  var lockedChilds = nodes.filter(n => !n.isNew && !is(n, toLite(node)) && locked.some(l => is(l, toLite(n))) && n.routeId!.startsWith(node.routeId!));
+  if (lockedChilds.length > 0) {
+    await MessageModal.show({
+      title: JavascriptMessage.error.niceToString(),
+      message: PSCMessage.YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0.niceToString().formatHtml(<div>{lockedChilds.map(c => <strong style={{ color: 'red' }} > {getToString(c)}</strong >).joinCommaHtml(CollectionMessage.And.niceToString())}</div>),
+      buttons: "ok",
+      icon: "error",
+      style: "error",
+    });
+    return;
+  }
+
+  var result = await MessageModal.show({
+    title: OperationMessage.Confirm.niceToString(),
+    message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(node)}</strong>),
+    buttons: "yes_no",
+    icon: "warning",
+    style: "warning",
+  });
+
+  if (result == 'yes') {
+    Operations.API.deleteEntity(node, operationKey).then(() => {
+      Operations.notifySuccess();
+      onRefresh();
+    });
+  }
 }

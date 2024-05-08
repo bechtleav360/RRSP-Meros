@@ -216,6 +216,7 @@ export module PSCMessage {
   export const ExpandLevel0 = new MessageKey("PSCMessage", "ExpandLevel0");
   export const CollapseLevel0 = new MessageKey("PSCMessage", "CollapseLevel0");
   export const PleaseConfirmYouWantToDeleteNode0WithAllSubNodes = new MessageKey("PSCMessage", "PleaseConfirmYouWantToDeleteNode0WithAllSubNodes");
+  export const YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0 = new MessageKey("PSCMessage", "YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0");
   export const ImportFromExcel = new MessageKey("PSCMessage", "ImportFromExcel");
   export const ExportToExcel = new MessageKey("PSCMessage", "ExportToExcel");
   export const _0RowsAreImported = new MessageKey("PSCMessage", "_0RowsAreImported");

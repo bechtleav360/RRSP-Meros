@@ -14,7 +14,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, ControlWithHelp, FocusableItem, BorderedHtml, createRGB } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, ControlWithHelp, FocusableItem, BorderedHtml, createRGB, handleDelete } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
@@ -264,24 +264,8 @@ function NodeWithChildren(p: {
         }}
         style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
         <td style={{ width: '4%', backgroundColor: levelColor }}>
-          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
-            e.preventDefault();
-
-            MessageModal.show({
-              title: OperationMessage.Confirm.niceToString(),
-              message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(ctx.value)}</strong>),
-              buttons: "yes_no",
-              icon: "warning",
-              style: "warning",
-            }).then(result => {
-              if (result == 'yes') {
-                Operations.API.deleteEntity(ctx.value, ProjectRequirementOperation.Delete).then(() => {
-                  Operations.notifySuccess();
-                  p.onRefresh();
-                });
-              }
-            });
-          }}><FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
+          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => handleDelete(e, node, ProjectRequirementOperation.Delete.key, p.onRefresh, p.connections, p.nodes)}>
+            <FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
