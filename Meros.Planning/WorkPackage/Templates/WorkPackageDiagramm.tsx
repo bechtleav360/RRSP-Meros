@@ -135,7 +135,7 @@ export default function WorkPackageDiagramm() {
           <h6>{project && <a href="#" className="" style={{ whiteSpace: 'nowrap' }} onClick={() => AppContext.navigate(Navigator.navigateRoute(project!))}>{getToString(project).etc(30)}</a>}</h6>
           <h6>{project && <a href="#" className="ms-3" onClick={e => {
             e.preventDefault();
-            PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), <ProjectWorkPackages project={project!} />).then(res => setRefreshCount(i => i + 1));
+            PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={project!} innerRef={ref} />).then(res => setRefreshCount(i => i + 1));
           }}>{ProjectWorkPackageEntity.nicePluralName()}</a>}</h6>
         </div>
       </div>
