@@ -13,7 +13,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml, createRGB, isReadOnly, errorMsg } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml, createRGB, isReadOnly, errorMsg, handleDelete } from '../PSCClient'
 import { urlProviders } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
@@ -102,14 +102,17 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
 
     var oldSelected = toLite(selectedItem);
     setSelectedItem(node);
-    conn?.send("AddLock", hubKey, toLite(node));
+
+    if (!isReadOnly(node, connections!)) {
+      conn?.send("AddLock", hubKey, toLite(node));
+    }
 
     if (connections?.filter(c => is(c.user, user) && c.locked.some(l => is(l, oldSelected)))) {
       conn?.send("RemoveLock", hubKey, oldSelected);
     }
   }
 
-  function handleSaveAndRemoveLock(node: ProjectDeliverableEntity) {
+  function handleSave(node: ProjectDeliverableEntity) {
     var lite = toLite(node, node.isNew);
 
     var { saving, ...cloned } = node;
@@ -117,8 +120,10 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
       node.saving = Operations.API.executeEntity(cloned, ProjectDeliverableOperation.Save).then(g => {
         node.saving = "saved"
         forceUpdate();
-        if (lite.id)
+        if (lite.id) {
+          setSelectedItem(undefined);
           conn?.send("RemoveLock", hubKey, lite);
+        }
       }, error => {
         if (error instanceof ValidationError) {
           GraphExplorer.setModelState(node, error.modelState, "");
@@ -127,6 +132,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
         forceUpdate();
       });
     } else {
+      setSelectedItem(undefined);
       conn?.send("RemoveLock", hubKey, lite);
     }
   }
@@ -141,12 +147,13 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
             {selectedItem && <NodeDetail
               hasWriteAccess={hasWriteAccess}
               entity={nodes.single(s => is(s, selectedItem))}
-              onSave={e => handleSaveAndRemoveLock(e)}
+              onSave={e => handleSave(e)}
               onDelete={() => {
                 setSelectedItem(undefined);
                 reloadNodes();
               }}
               connections={connections ?? []}
+              nodes={nodes}
               typeHelp={typeHelp}
             />}
           </div>
@@ -162,7 +169,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
             connections={connections ?? []}
             onRefresh={reloadNodes}
             onFocus={e => handleFocus(e)}
-            onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
+            onSaveAndRemoveLock={(e) => handleSave(e)}
           />}
         </div>
       </div>
@@ -493,6 +500,7 @@ function NodeDetail(p: {
   onSave: (e: ProjectDeliverableEntity) => void,
   onDelete: () => void,
   connections: PSCClient.PSCConnection[],
+  nodes: ProjectDeliverableEntity[],
   typeHelp?: TypeHelpEntity
 
 }) {
@@ -501,28 +509,11 @@ function NodeDetail(p: {
   return (
     <div>
       {!ctx.readOnly && <div>
-        <button className='btn btn-sm btn-primary my-4' onClick={e => {
+        <a className='btn btn-sm btn-primary my-4' onClick={e => {
           e.preventDefault();
           p.onSave(p.entity);
-        }}><FontAwesomeIcon icon="floppy-disk" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Save, ProjectDeliverableEntity).niceName}</button>
-
-        <button className='btn btn-sm btn-outline-danger ms-2' onClick={e => {
-
-          MessageModal.show({
-            title: OperationMessage.Confirm.niceToString(),
-            message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(ctx.value)}</strong>),
-            buttons: "yes_no",
-            icon: "warning",
-            style: "warning",
-          }).then(result => {
-            if (result == 'yes') {
-              Operations.API.deleteEntity(p.entity, ProjectDeliverableOperation.Delete).then(() => {
-                Operations.notifySuccess();
-                p.onDelete();
-              });
-            }
-          });
-        }}><FontAwesomeIcon icon="trash-can" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Delete, ProjectDeliverableEntity).niceName}</button>
+        }}><FontAwesomeIcon icon="floppy-disk" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Save, ProjectDeliverableEntity).niceName}</a>
+        <a className='btn btn-sm btn-danger ms-2' onClick={e => handleDelete(e, p.entity, ProjectDeliverableOperation.Delete.key, p.onDelete, p.connections, p.nodes)}><FontAwesomeIcon icon="trash-can" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Delete, ProjectDeliverableEntity).niceName}</a>
       </div>}
 
       <AutoLine ctx={ctx.subCtx(n => n.routeId)} readOnly />
@@ -539,8 +530,18 @@ function NodeDetail(p: {
           ]
         }} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.parent))} />
       <ProjectMemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.project} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />
-      {ControlWithHelp(p.entity, ctx.subCtx(n => n.description), <HtmlEditorLine ctx={ctx.subCtx(n => n.description)} />, p.connections, p.typeHelp)}
-      {ControlWithHelp(p.entity, ctx.subCtx(n => n.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(n => n.otherInformation)} />, p.connections, p.typeHelp)}
+      {ControlWithHelp(p.entity, ctx.subCtx(n => n.description), <HtmlEditorLine ctx={ctx.subCtx(n => n.description)}
+        readOnly={ctx.readOnly ? true : undefined}
+        small
+        toolbarButtons={() => <div />}
+        spellCheck
+      />, p.connections, p.typeHelp)}
+      {ControlWithHelp(p.entity, ctx.subCtx(n => n.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(n => n.otherInformation)}
+        readOnly={ctx.readOnly ? true : undefined}
+        small
+        toolbarButtons={() => <div />}
+        spellCheck
+      />, p.connections, p.typeHelp)}
     </div>
   );
 }
