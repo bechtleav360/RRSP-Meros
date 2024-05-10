@@ -10,14 +10,15 @@ export default function WorkPackageConfiguration(p: { ctx: TypeContext<WorkPacka
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+          <AutoLine ctx={ctx.subCtx(s => s.weeksPerSprint)} />
           <AutoLine ctx={ctx.subCtx(s => s.workingDaysPerWeek)} />
-          <AutoLine ctx={ctx.subCtx(s => s.weeksPerDeliveryCycle)} />
           <AutoLine ctx={ctx.subCtx(s => s.hideWeekNumber)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.riskDrivenEffortWeight)} />
           <AutoLine ctx={ctx.subCtx(s => s.planTolerance)} />
           <AutoLine ctx={ctx.subCtx(s => s.startDate)} />
+          <AutoLine ctx={ctx.subCtx(s => s.hidePastSprints)} />
         </div>
       </div>
     </div>

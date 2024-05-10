@@ -2,6 +2,9 @@ using Meros.Planning.PSC;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.API;
+using Signum.Authorization.Rules;
+using Signum.Authorization;
+using Signum.Utilities.DataStructures;
 
 namespace Meros.Planning.WorkPackage;
 
@@ -38,7 +41,7 @@ public static class WorkPackageLogic
                       e.Project,
                       e.StartDate,
                       e.WorkingDaysPerWeek,
-                      e.WeeksPerDeliveryCycle,
+                      e.WeeksPerSprint,
                       e.PlanTolerance
                   });
             WorkPackageConfigurationGraph.Register();
@@ -66,6 +69,28 @@ public static class WorkPackageLogic
                 Delete = (e, _) => { e.Delete(); },
             }.Register();
         }
+    }
+
+    public static bool DetectCycle(ProjectWorkPackageEntity wp, HashSet<Lite<ProjectWorkPackageEntity>> visited)
+    {
+        var lite = wp.ToLite(wp.IsNew);
+        if (visited.Contains(lite))
+        {
+            return true; // Cycle detected
+        }
+
+        visited.Add(lite);
+
+        foreach (var predecessor in wp.Prerequisites)
+        {
+            if (DetectCycle(predecessor.Retrieve(), new HashSet<Lite<ProjectWorkPackageEntity>>(visited))) // Use a new hashset to not maintain the state
+            {
+                return true;
+            }
+        }
+
+        visited.Remove(lite);
+        return false;
     }
 
     public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>

@@ -10,6 +10,33 @@ import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
+export interface ProjectGoalEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectRequirementEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectAssumptionEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectConstrainEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectDeliverableEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectServiceEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ServiceTemplateEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
 
 export const AssumptionStatus = new EnumType<AssumptionStatus>("AssumptionStatus");
 export type AssumptionStatus =
@@ -32,6 +59,12 @@ export interface IProjectScope extends Entities.Entity {
   routeId: string | null;
   title: string;
 }
+
+export const NewNodePosition = new EnumType<NewNodePosition>("NewNodePosition");
+export type NewNodePosition =
+  "SiblingBefore" |
+  "SiblingAfter" |
+  "Child";
 
 export const ProjectAssumptionEntity = new Type<ProjectAssumptionEntity>("ProjectAssumption");
 export interface ProjectAssumptionEntity extends Entities.Entity {
@@ -200,6 +233,8 @@ export module PSCMessage {
   export const Sibling = new MessageKey("PSCMessage", "Sibling");
   export const ChildOf0 = new MessageKey("PSCMessage", "ChildOf0");
   export const SiblingOf0 = new MessageKey("PSCMessage", "SiblingOf0");
+  export const Chart = new MessageKey("PSCMessage", "Chart");
+  export const RootNode = new MessageKey("PSCMessage", "RootNode");
 }
 
 export const RequirementFilterModel = new Type<RequirementFilterModel>("RequirementFilterModel");

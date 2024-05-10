@@ -9,7 +9,7 @@ public class WorkPackageConfigurationEntity : Entity
     public Lite<ProjectEntity> Project { get; set; }
 
     public int WorkingDaysPerWeek { get; set; } = 5;
-    public int WeeksPerDeliveryCycle { get; set; } = 3; 
+    public int WeeksPerSprint { get; set; } = 3; 
     public DateOnly? StartDate { get; set; }
     
     [NumberBetweenValidator(0, 1), Format("p0")]
@@ -18,7 +18,9 @@ public class WorkPackageConfigurationEntity : Entity
     [NumberBetweenValidator(0, 1), Format("p0")]
     public decimal RiskDrivenEffortWeight { get; set; } = 0.5M;
 
-    public bool HideWeekNumber { get; set; }
+    public bool HideWeekNumber { get; set; } = true;
+    
+    public bool HidePastSprints { get; set; } = true;
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Project}");

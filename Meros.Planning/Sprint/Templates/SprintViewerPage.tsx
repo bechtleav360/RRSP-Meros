@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, SearchMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, MList, SearchMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '@framework/Globals'
 import { Operations } from '@framework/Operations'
 import { Finder } from '@framework/Finder'
@@ -11,14 +11,14 @@ import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros
 import { DateTime } from 'luxon'
 import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { EntityLink } from '../../../../Framework/Signum/React/Search'
+import { EntityLink, SearchValueLine } from '../../../../Framework/Signum/React/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
-import { ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
+import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { AuthClient } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
 import { DayPlanEntity, RASCIRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
-import { newLite } from '@framework/Reflection'
+import { QueryTokenString, newLite } from '@framework/Reflection'
 import { useLocation } from 'react-router'
 import { QueryString } from '../../../../Framework/Signum/React/QueryString'
 import * as AppContext from '@framework/AppContext'
@@ -33,8 +33,9 @@ import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plug
 import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import SelectorModal from '../../../../Framework/Signum/React/SelectorModal'
-import { DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
+import { DragDropContext, Draggable, Droppable, DroppableProvided, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
+import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../../../Meros.Roadmap/Meros.Roadmap'
 
 interface TaskInfo {
   column?: string;
@@ -72,6 +73,24 @@ export default function SprintViewerPage() {
       setModel(m);
     }
   }, [projectId]);
+
+  var milestones = useAPI(() =>
+    Finder.fetchEntities({
+      queryName: MilestoneEntity,
+      filterOptions: [
+        { token: MilestoneEntity.token(m => m.project.id), value: projectId },
+      ]
+    })
+    , [projectId])?.groupBy(m => m.targetDate).toObject(gr => gr.key, gr => gr.elements.length);
+
+  var events = useAPI(() =>
+    Finder.fetchEntities({
+      queryName: EventEntity,
+      filterOptions: [
+        { token: EventEntity.token(e => e.project.id), value: projectId },
+      ]
+    })
+    , [projectId])?.groupBy(e => e.date).toObject(gr => gr.key, gr => gr.elements.length);
 
   Navigator.useFillToString(model.team);
   Navigator.useFillToString(model.role);
@@ -309,7 +328,61 @@ export default function SprintViewerPage() {
             <thead className="table-primary" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
               <tr >
                 <th style={{ width: '13%' }}>{SprintMessage.Person.niceToString()}</th>
-                {days.map(wd => <th key={wd.day} style={{ width: '13%' }}>{wd.weekday < 6 ? `${wd.weekdayLong} - ${wd.toLocaleString()}` : SprintMessage.WeeklyTarget.niceToString()}</th>)}
+                {days.map(wd => <th key={wd.day} style={{ width: '13%' }}>
+                  {wd.weekday < 6 ? `${wd.weekdayLong} - ${wd.toLocaleString()}` : SprintMessage.WeeklyTarget.niceToString()}
+                </th>)}
+              </tr>
+              <tr>
+                <th style={{ width: '13%' }}>{MilestoneEntity.niceName()} & {EventEntity.niceName()}</th>
+                {days.map(wd =>
+                  <td key={wd.day + "eventmilestone"}>
+                    <div style={{ display: 'flex' }}>
+                      <div title={MilestoneEntity.niceName()} style={{ width: '50%', display: "flex" }}>
+                        {milestones?.[wd.toISODate()!] && <>
+                          <span style={{ padding: "3px 0px" }}>{SprintMessage.MilestonesShort.niceToString()}: </span>
+                          <span>
+                            <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: "None" })} initialValue={milestones[wd.toISODate()!]}
+                              findOptions={{
+                              queryName: MilestoneEntity,
+                            filterOptions: [
+                              { token: MilestoneEntity.token(a => a.project.id), value: projectId, frozen: true },
+                              { token: MilestoneEntity.token(a => a.targetDate), value: wd, frozen: true },
+                              ],
+                              columnOptionsMode: "ReplaceAll",
+                              columnOptions: [
+                                { token: MilestoneEntity.token(e => e.entity.name) },
+                                { token: MilestoneEntity.token(e => e.entity.responsible) },
+                                { token: MilestoneEntity.token(e => e.entity.description) },
+                                { token: MilestoneEntity.token(e => e.entity).mixin(MilestoneRoadmapMixin).append(a => a.roadmapTopic) },
+                                { token: MilestoneEntity.token(e => e.entity.prerequisiteMilestone) },
+                              ],
+                          }} />
+                          </span>
+                        </>}
+                      </div>
+                      <div title={EventEntity.niceName()} style={{ width: '50%', display: "flex" }}>
+                        {events?.[wd.toISODate()!] && <>
+                          <span style={{ padding: "3px 0px" }}>{SprintMessage.EventsShort.niceToString()}: </span>
+                          <span>
+                            <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: "None" })} initialValue={events[wd.toISODate()!]}
+                              findOptions={{
+                              queryName: EventEntity,
+                              filterOptions: [
+                                { token: EventEntity.token(a => a.project.id), value: projectId, frozen: true },
+                                { token: EventEntity.token(a => a.date), value: wd, frozen: true },
+                              ],
+                              columnOptionsMode: "ReplaceAll",
+                              columnOptions: [
+                                { token: EventEntity.token(e => e.entity.name) },
+                                { token: EventEntity.token(e => e.entity.description) },
+                              ],
+                            }} />
+                          </span>
+                        </>}
+                      </div>
+                    </div>
+                  </td>
+                )}
               </tr>
             </thead>
             <tbody className="table-light">
