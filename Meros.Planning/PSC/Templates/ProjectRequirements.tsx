@@ -14,7 +14,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, ControlWithHelp, FocusableItem, BorderedHtml, createRGB } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, ControlWithHelp, FocusableItem, BorderedHtml, createRGB, handleDelete } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
@@ -26,9 +26,10 @@ import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
+import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 
 
-export default function ProjectRequirements(p: { project: Lite<ProjectEntity> }) {
+export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
   const forceUpdate = useForceUpdate();
 
@@ -84,6 +85,10 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity> })
       list.push(newNode);
     return list;
   }), [p.project], { avoidReset: true });
+
+  React.useImperativeHandle(p.innerRef, () => ({
+    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+  }), [p.innerRef, nodes]);
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -259,24 +264,8 @@ function NodeWithChildren(p: {
         }}
         style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
         <td style={{ width: '4%', backgroundColor: levelColor }}>
-          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
-            e.preventDefault();
-
-            MessageModal.show({
-              title: OperationMessage.Confirm.niceToString(),
-              message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(ctx.value)}</strong>),
-              buttons: "yes_no",
-              icon: "warning",
-              style: "warning",
-            }).then(result => {
-              if (result == 'yes') {
-                Operations.API.deleteEntity(ctx.value, ProjectRequirementOperation.Delete).then(() => {
-                  Operations.notifySuccess();
-                  p.onRefresh();
-                });
-              }
-            });
-          }}><FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
+          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => handleDelete(e, node, ProjectRequirementOperation.Delete.key, p.onRefresh, p.connections, p.nodes)}>
+            <FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
@@ -336,10 +325,20 @@ function NodeWithChildren(p: {
             }} onChange={forceUpdate} />, p.connections, p.typeHelp)}
         </td>
         <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate}
+            initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem}
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+          />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
         </td>
         <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.testCase), <HtmlEditorLine ctx={ctx.subCtx(g => g.testCase)} onBlur={forceUpdate} initiallyFocused={ctx.subCtx(g => g.testCase).niceName() == clickedItem} />, p.connections, p.typeHelp), ctx.subCtx(g => g.testCase).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.testCase), setClickedItem, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.testCase), <HtmlEditorLine ctx={ctx.subCtx(g => g.testCase)} onBlur={forceUpdate}
+            initiallyFocused={ctx.subCtx(g => g.testCase).niceName() == clickedItem}
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+          />, p.connections, p.typeHelp), ctx.subCtx(g => g.testCase).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.testCase), setClickedItem, { minHeight: 50 })}
         </td>
         <td style={{ width: '6%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           <div>
