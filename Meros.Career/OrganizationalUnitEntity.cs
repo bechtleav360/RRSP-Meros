@@ -29,7 +29,7 @@ public class PracticeEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public Lite<OrganizationalUnitEntity> Bar { get; set; }
+    public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

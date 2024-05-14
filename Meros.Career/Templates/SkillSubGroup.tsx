@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine } from '@framework/Lines'
-import { SkillSubGroupEntity } from '../Meros.Planning';
+import { SkillEntity } from '../Meros.Career';
 
-export default function SkillSubGroup(p: { ctx: TypeContext<SkillSubGroupEntity> }) {
+export default function Skill(p: { ctx: TypeContext<SkillEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

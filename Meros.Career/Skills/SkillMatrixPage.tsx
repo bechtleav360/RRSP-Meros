@@ -13,11 +13,11 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { Color, Gradient } from '@framework/Basics/Color'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { SkillGroupEntity, SkillLevel, SkillMatrixModel, SkillSubGroupEntity, UserSkillEntity, UserSkillMessage } from '../Meros.Planning'
+import { SkillEntity, SkillGroupEntity, SkillLevel, SkillMatrixModel, UserSkillEntity, UserSkillMessage } from '../Meros.Career'
 
 interface UserSkillInfo {
-  user : Lite<UserEntity>;
-  skillSubGroup: Lite<SkillSubGroupEntity>;
+  user: Lite<UserEntity>;
+  skill: Lite<SkillEntity>;
   skillSubGroupName: string
   skillSubGroupDescription: string;
   skillGroup: Lite<SkillGroupEntity>;
@@ -43,44 +43,35 @@ export default function SkillMatrixPage() {
     if (
       model.user != sm.user ||
       model.skillGroup != sm.skillGroup ||
-      model.skillSubGroup != sm.skillSubGroup ||
+      is(model.skill, sm.skill) ||
       model.level != sm.level)
       AppContext.navigate("/SkillMatrix?" + getSearchFromModel(model), { replace: true });
-  }, [model.user, model.skillGroup, model.skillSubGroup, model.level]);
+  }, [model.user, model.skillGroup, model.skill, model.level]);
 
-  const userSkills = useAPI(signal => Finder.getResultTable({
+  const userSkills = useAPI(signal => Finder.getResultTableTyped({
     queryName: UserSkillEntity,
     columnOptionsMode: "ReplaceAll",
-    columnOptions: [
-      { token: UserSkillEntity.token(a => a.user) },
-      { token: UserSkillEntity.token(a => a.skillSubGroup) },
-      { token: UserSkillEntity.token(a => a.skillSubGroup.name) },
-      { token: UserSkillEntity.token(a => a.skillSubGroup.description) },
-      { token: UserSkillEntity.token(a => a.skillSubGroup.group) },
-      { token: UserSkillEntity.token(a => a.title) },
-      { token: UserSkillEntity.token(a => a.level) },
-    ],
-  }).then(resut => resut.rows.map<UserSkillInfo>(r => ({
-    user: r.columns[0],
-    skillSubGroup: r.columns[1],
-    skillSubGroupName: r.columns[2],
-    skillSubGroupDescription: r.columns[3],
-    skillGroup: r.columns[4],
-    title: r.columns[5],
-    level: r.columns[6],
-    userSkill: r.entity as Lite<UserSkillEntity>
-  }))), [refreshCount], { avoidReset: true });
+  }, {
+    user: UserSkillEntity.token(a => a.user),
+    skill: UserSkillEntity.token(a => a.skill),
+    skillName: UserSkillEntity.token(a => a.skill.name),
+    skillDescription: UserSkillEntity.token(a => a.skill.description),
+    skillGroup: UserSkillEntity.token(a => a.skill.group),
+    title: UserSkillEntity.token(a => a.title),
+    level: UserSkillEntity.token(a => a.level),
+    userSkill: UserSkillEntity.token(a => a.entity),
+  }), [refreshCount], { avoidReset: true });
 
   if (userSkills == undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
 
   var skills = userSkills.filter(s => model.user ? is(s.user, model.user) : true &&
     model.skillGroup ? is(s.skillGroup, model.skillGroup) : true &&
-      model.skillSubGroup ? is(s.skillSubGroup, model.skillSubGroup) : true &&
-    model.level ? s.level == model.level : true &&
-      model.title ? s.title.toLowerCase().contains(model.title.toLowerCase()) : true).orderBy(s => s.skillGroup);
+      model.skill ? is(s.skill, model.skill) : true &&
+        model.level ? s.level == model.level : true &&
+          model.title ? s.title.toLowerCase().contains(model.title.toLowerCase()) : true).orderBy(s => s.skillGroup);
 
-  var skillGroups = skills.groupBy(s => getToString(s.skillGroup));
+  var skillGroups = skills.groupBy(s => liteKey(s.skillGroup));
 
   const gradient = new Gradient([
     {
@@ -101,7 +92,7 @@ export default function SkillMatrixPage() {
           <EntityLine ctx={ctx.subCtx(m => m.skillGroup)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
-          <EntityLine ctx={ctx.subCtx(m => m.skillSubGroup)} onChange={forceUpdate} />
+          <EntityLine ctx={ctx.subCtx(m => m.skill)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
           <AutoLine ctx={ctx.subCtx(m => m.level)} onChange={forceUpdate} />
@@ -128,14 +119,14 @@ export default function SkillMatrixPage() {
                   key={sg.key}
                   style={{ minWidth: 150, maxWidth: '200px!important' }}
                   scope="col"
-                  colSpan={sg.elements.groupBy(ge => ge.skillSubGroupName).length}>
+                  colSpan={sg.elements.groupBy(ge => liteKey(ge.skill)).length}>
                   <span style={{ whiteSpace: "pre" }}>{sg.key}</span>
                 </th>)}
               </tr>
               <tr className="table-primary">
-                {skillGroups?.flatMap(g => g.elements.groupBy(ge => ge.skillSubGroupName).map(ssg => <th
+                {skillGroups?.flatMap(g => g.elements.groupBy(ge => liteKey(ge.skill)).map(ssg => <th
                   key={ssg.key} style={{ maxWidth: '150px!important' }} scope="col">
-                  <span style={{ whiteSpace: "pre" }} title={ssg.elements.first().skillSubGroupDescription ?? ""}>{ssg.key}</span>
+                  <span style={{ whiteSpace: "pre" }} title={ssg.elements.first().skillDescription ?? ""}>{ssg.key}</span>
                 </th>))}
               </tr>
             </thead>
@@ -145,9 +136,9 @@ export default function SkillMatrixPage() {
                 return (
                   <tr key={user.id}>
                     <td><div className="d-flex align-items-center"><SmallProfilePhoto user={user} className="me-2" />{getToString(user)}</div></td>
-                    {skillGroups?.flatMap(sg => sg.elements.groupBy(sge => sge.skillSubGroupName).map(ssg => <td key={ssg.key} scope="col">
+                    {skillGroups?.flatMap(sg => sg.elements.groupBy(sge => liteKey(sge.skill)).map(ssg => <td key={ssg.key} scope="col">
                       <span>{ug.elements.filter(s => getToString(s.skillGroup) == sg.key &&
-                        s.skillSubGroupName == ssg.key).map(s => <div key={s.userSkill.id} title={SkillLevel.niceToString(s.level)} style={{ whiteSpace: 'nowrap'} }>
+                        liteKey(s.skill) == ssg.key).map(s => <div key={s.userSkill.id} title={SkillLevel.niceToString(s.level)} style={{ whiteSpace: 'nowrap' }}>
                           <FontAwesomeIcon className="me-1" icon="circle" color={gradient.getColor((SkillLevel.values().indexOf(s.level) + 1) * (1 / SkillLevel.values().length)).toString()} />
                           <a href=""
                           onClick={e => { e.preventDefault(); Navigator.view(s.userSkill).then(); }}
@@ -171,7 +162,7 @@ function getModelFromSearch(search: string): SkillMatrixModel {
   var model = SkillMatrixModel.New({
     user: p.user ? (parseLite(p.user) as Lite<UserEntity>) : undefined,
     skillGroup: p.skillGroup ? (parseLite(p.skillGroup) as Lite<SkillGroupEntity>) : undefined,
-    skillSubGroup: p.skillSubGroup ? (parseLite(p.skillSubGroup) as Lite<SkillSubGroupEntity>) : undefined,
+    skill: p.skill ? (parseLite(p.skill) as Lite<SkillEntity>) : undefined,
     level: p.level ? p.level as SkillLevel: undefined
   });
 
@@ -182,7 +173,7 @@ function getSearchFromModel(model: SkillMatrixModel): string {
   return QueryString.stringify({
     user: model.user ? liteKey(model.user) : undefined,
     skillGroup: model.skillGroup ? liteKey(model.skillGroup) : undefined,
-    skillSubGroup: model.skillSubGroup ? liteKey(model.skillSubGroup) : undefined,
+    skill: model.skill ? liteKey(model.skill) : undefined,
     level: model.level
   });
 }

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityLine, EntityTable, TypeContext, AutoLine } from '@framework/Lines'
-import { UserSkillCertificateEmbedded, UserSkillEntity, UserSkillMessage } from '../Meros.Planning';
+import { UserSkillEntity, UserSkillMessage } from '../Meros.Career';
 
 export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 3 });
@@ -12,7 +12,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }) {
           <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly />
         </div>
         <div className="col-sm-4">
-          <EntityLine ctx={ctx.subCtx(s => s.skillSubGroup)} />
+          <EntityLine ctx={ctx.subCtx(s => s.skill)} />
         </div>
         <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(s => s.level)} />

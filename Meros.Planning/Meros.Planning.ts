@@ -308,107 +308,10 @@ export type ResourcePlanViewType =
   "Weekly" |
   "Monthly";
 
-export module SkillCertificateFileType {
-  export const Certificate : Files.FileTypeSymbol = registerSymbol("FileType", "SkillCertificateFileType.Certificate");
-}
-
-export const SkillGroupEntity = new Type<SkillGroupEntity>("SkillGroup");
-export interface SkillGroupEntity extends Entities.Entity {
-  Type: "SkillGroup";
-  name: string;
-}
-
-export module SkillGroupOperation {
-  export const Save : Operations.ExecuteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Save");
-  export const Delete : Operations.DeleteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Delete");
-}
-
-export const SkillLevel = new EnumType<SkillLevel>("SkillLevel");
-export type SkillLevel =
-  "Beginner" |
-  "Intermediate" |
-  "Advanced" |
-  "Professional" |
-  "Master";
-
-export const SkillMatrixModel = new Type<SkillMatrixModel>("SkillMatrixModel");
-export interface SkillMatrixModel extends Entities.ModelEntity {
-  Type: "SkillMatrixModel";
-  user: Entities.Lite<Authorization.UserEntity> | null;
-  skillGroup: Entities.Lite<SkillGroupEntity> | null;
-  skillSubGroup: Entities.Lite<SkillSubGroupEntity> | null;
-  level: SkillLevel | null;
-  title: string | null;
-}
-
-export const SkillSubGroupEntity = new Type<SkillSubGroupEntity>("SkillSubGroup");
-export interface SkillSubGroupEntity extends Entities.Entity {
-  Type: "SkillSubGroup";
-  group: Entities.Lite<SkillGroupEntity>;
-  name: string;
-  description: string | null;
-}
-
-export module SkillSubGroupOperation {
-  export const Save : Operations.ExecuteSymbol<SkillSubGroupEntity> = registerSymbol("Operation", "SkillSubGroupOperation.Save");
-  export const Delete : Operations.DeleteSymbol<SkillSubGroupEntity> = registerSymbol("Operation", "SkillSubGroupOperation.Delete");
-}
-
 export const TaskAbsenceMixin = new Type<TaskAbsenceMixin>("TaskAbsenceMixin");
 export interface TaskAbsenceMixin extends Entities.MixinEntity {
   Type: "TaskAbsenceMixin";
   isBookableAsAbsenceTime: boolean;
-}
-
-export const UserSkillCertificateEmbedded = new Type<UserSkillCertificateEmbedded>("UserSkillCertificateEmbedded");
-export interface UserSkillCertificateEmbedded extends Entities.EmbeddedEntity {
-  Type: "UserSkillCertificateEmbedded";
-  title: string;
-  issuer: string | null;
-  date: string /*DateOnly*/ | null;
-  expireDate: string /*DateOnly*/ | null;
-  certificateFile: Files.FilePathEmbedded | null;
-}
-
-export const UserSkillEntity = new Type<UserSkillEntity>("UserSkill");
-export interface UserSkillEntity extends Entities.Entity {
-  Type: "UserSkill";
-  user: Entities.Lite<Authorization.UserEntity>;
-  skillSubGroup: SkillSubGroupEntity;
-  title: string;
-  level: SkillLevel;
-  certificates: Entities.MList<UserSkillCertificateEmbedded>;
-  experiences: Entities.MList<UserSkillExperienceEmbedded>;
-  trainings: Entities.MList<UserSkillTrainingEmbedded>;
-}
-
-export const UserSkillExperienceEmbedded = new Type<UserSkillExperienceEmbedded>("UserSkillExperienceEmbedded");
-export interface UserSkillExperienceEmbedded extends Entities.EmbeddedEntity {
-  Type: "UserSkillExperienceEmbedded";
-  title: string;
-  company: string | null;
-  from: string /*DateOnly*/ | null;
-  to: string /*DateOnly*/ | null;
-}
-
-export module UserSkillMessage {
-  export const Optional = new MessageKey("UserSkillMessage", "Optional");
-  export const SkillMatrix = new MessageKey("UserSkillMessage", "SkillMatrix");
-  export const MySkills = new MessageKey("UserSkillMessage", "MySkills");
-}
-
-export module UserSkillOperation {
-  export const Save : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Save");
-  export const Delete : Operations.DeleteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Delete");
-}
-
-export const UserSkillTrainingEmbedded = new Type<UserSkillTrainingEmbedded>("UserSkillTrainingEmbedded");
-export interface UserSkillTrainingEmbedded extends Entities.EmbeddedEntity {
-  Type: "UserSkillTrainingEmbedded";
-  title: string;
-  institue: string | null;
-  date: string /*DateOnly*/ | null;
-  duration: number | null;
 }
 
 export const UserWorkLoadModel = new Type<UserWorkLoadModel>("UserWorkLoadModel");

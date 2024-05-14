@@ -1,7 +1,8 @@
 using Signum.Authorization;
 using Signum.Files;
 
-namespace Meros.Planning;
+namespace Meros.Career;
+
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class SkillGroupEntity : Entity
@@ -22,7 +23,7 @@ public static class SkillGroupOperation
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class SkillSubGroupEntity : Entity
+public class SkillEntity : Entity
 {
     public Lite<SkillGroupEntity> Group { get; set; }
 
@@ -39,8 +40,8 @@ public class SkillSubGroupEntity : Entity
 [AutoInit]
 public static class SkillSubGroupOperation
 {
-    public static readonly ExecuteSymbol<SkillSubGroupEntity> Save;
-    public static readonly DeleteSymbol<SkillSubGroupEntity> Delete;
+    public static readonly ExecuteSymbol<SkillEntity> Save;
+    public static readonly DeleteSymbol<SkillEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -48,7 +49,7 @@ public class UserSkillEntity : Entity
 {
     public Lite<UserEntity> User { get; set; }
 
-    public SkillSubGroupEntity SkillSubGroup { get; set; }
+    public SkillEntity Skill { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Title { get; set; }
@@ -65,7 +66,7 @@ public class UserSkillEntity : Entity
     public MList<UserSkillTrainingEmbedded> Trainings { get; set; } = new MList<UserSkillTrainingEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{SkillSubGroup} - {Title}");
+    public override string ToString() => As.Expression(() => $"{Skill} - {Title}");
 }
 
 [AutoInit]
@@ -124,7 +125,7 @@ public class SkillMatrixModel : ModelEntity
     
     public Lite<SkillGroupEntity>? SkillGroup { get; set; }
 
-    public Lite<SkillSubGroupEntity>? SkillSubGroup { get; set; }
+    public Lite<SkillEntity>? Skill { get; set; }
     
     public SkillLevel? Level { get; set; }
 

@@ -1,6 +1,7 @@
 using Signum.Files;
 
-namespace Meros.Planning;
+namespace Meros.Career;
+
 public static class SkillLogic
 {
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
@@ -18,7 +19,7 @@ public static class SkillLogic
                 });
         }
 
-        sb.Include<SkillSubGroupEntity>()
+        sb.Include<SkillEntity>()
                   .WithUniqueIndex(s => new {s.Group, s.Name })
                   .WithSave(SkillSubGroupOperation.Save)
                   .WithDelete(SkillSubGroupOperation.Delete)
@@ -39,7 +40,7 @@ public static class SkillLogic
                       Entity = e,
                       e.Id,
                       e.User,
-                      e.SkillSubGroup,
+                      e.Skill,
                       e.Title,
                       e.Level
                   });

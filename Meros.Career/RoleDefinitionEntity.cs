@@ -31,8 +31,6 @@ public class RoleDefinitionEntity : Entity
     public override string ToString() => As.Expression(() => Name);
 }
 
-
-
 public class RoleTaskEmbedded : EmbeddedEntity
 {
     [StringLengthValidator(MultiLine = true)]
@@ -48,7 +46,7 @@ public class RoleRequirementsEmbedded : EmbeddedEntity
 }
 
 [AutoInit]
-public static class OrganizationalRoleOperation
+public static class RoleDefinitionOperation
 {
     public static readonly ExecuteSymbol<RoleDefinitionEntity> Save;
     public static readonly DeleteSymbol<RoleDefinitionEntity> Delete;
