@@ -14,7 +14,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml, createRGB, handleDelete } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
 import { DateTime } from 'luxon'
@@ -25,8 +25,11 @@ import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClien
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
+import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
+import { Color } from '../../../../Framework/Signum/React/Basics/Color'
+import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 
-export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
+export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
   const forceUpdate = useForceUpdate();
 
@@ -35,6 +38,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectServiceEntity.typeName}${projectId}`;
   var hasWriteAccess = React.useMemo(() => ProjectServiceEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+
   const conn = useSignalRConnection("/api/pschub");
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
@@ -72,6 +76,10 @@ export function ProjectServices(p: { project: Lite<ProjectEntity> }) {
       list.push(newNode);
     return list;
   }), [p.project], { avoidReset: true });
+
+  React.useImperativeHandle(p.innerRef, () => ({
+    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+  }), [p.innerRef, nodes]);
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -182,7 +190,6 @@ function NodeWithChildren(p: {
   project?: ProjectEntity | null
 }) {
   var node = p.node;
-  const user = toLite(AppContext.currentUser! as UserEntity);
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
   const [focusing, setFocusing] = React.useState(false);
@@ -190,58 +197,13 @@ function NodeWithChildren(p: {
   const [clickedItem, setClickedItem] = React.useState<string | null>(null);
   const children = p.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
-  var editMode = p.hasWriteAccess && (isLockedByUser(node) || focusing || node.isNew);
-
-  function isReadOnly(entity: Entity) {
-    return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
-  }
-
-  function isLockedByUser(entity: Entity) {
-    return !entity.isNew && p.connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, user)) ? true : undefined;
-  }
-
-  function FocusableItem(child: React.ReactElement, ctx: TypeContext<any | null>) {
-    if (clickedItem == ctx.niceName())
-      return <AutoFocus >{child}</AutoFocus>
-    return child;
-  }
-
-  function BorderedText(ctx: TypeContext<any | null>, text?: string, extraStyle?: React.CSSProperties) {
-
-    return <div className='form-group form-group-sm' onClick={e => setClickedItem(ctx.niceName())}>
-      <label className="label-sm">{ctx.niceName()}</label>
-      <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap', ...extraStyle }}>
-        {text ?? ctx.value}
-      </div>
-    </div>
-  }
-
-  function ControlWithHelp(ctx: TypeContext<any>, child: React.ReactNode) {
-    return <div className='form-group form-group-sm'>
-      <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node) && p.typeHelp && <HelpIcon ctx={ctx} typeHelp={p.typeHelp}></HelpIcon>}
-      {child}
-      {errorMsg(node, ctx.memberInfo())}
-    </div>
-  }
-
-  function errorMsg(node: Entity, mi: MemberInfo) {
-    var ms = node.error;
-    var field = mi.name.toLowerCase();
-    var errMsg = ms && ms[field] && ms[field].length > 0 ? ms[field] : undefined;
-    if (!errMsg)
-      return null;
-    return <span className='text-danger' style={{ fontSize: 14 }}>{errMsg}</span>
-  }
-  function createRGB(level: number, rgb: number) {
-    const baseValue = 16;
-    let colorRGB = rgb + (level * baseValue);
-    colorRGB = colorRGB > 255 ? 255 : colorRGB;
-    return `rgb(${colorRGB},${colorRGB},${colorRGB})`;
-  }
+  var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || focusing || node.isNew);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node)) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
+
+  var levelColor = createRGB(p.level, 112);
 
   return (
     <>
@@ -267,34 +229,18 @@ function NodeWithChildren(p: {
           }
         }}
         style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
-        <td style={{ width: '4%', backgroundColor: createRGB(p.level, 112) }}>
-          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => {
-            e.preventDefault();
-
-            MessageModal.show({
-              title: OperationMessage.Confirm.niceToString(),
-              message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(ctx.value)}</strong>),
-              buttons: "yes_no",
-              icon: "warning",
-              style: "warning",
-            }).then(result => {
-              if (result == 'yes') {
-                Operations.API.deleteEntity(ctx.value, ProjectServiceOperation.Delete).then(() => {
-                  Operations.notifySuccess();
-                  p.onRefresh();
-                });
-              }
-            });
-          }}><FontAwesomeIcon icon="xmark-circle" color='gray' /></a>}
+        <td style={{ width: '4%', backgroundColor: levelColor }}>
+          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => handleDelete(e, node, ProjectServiceOperation.Delete.key, p.onRefresh, p.connections, p.nodes)}>
+            <FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
-          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>}
+          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {BorderedText(ctx.subCtx(c => c.routeId))}
-          {!node.isNew && isLockedByUser(node) && <div className='d-flex flex-column my-1'>
+          {!node.isNew && isLockedByUser(node, p.connections) && <div className='d-flex flex-column my-1'>
             <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
               e.preventDefault();
               p.onSaveAndRemoveLock(node);
@@ -311,11 +257,10 @@ function NodeWithChildren(p: {
           {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
         </td>
         <td style={{ width: '30%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />), ctx.subCtx(g => g.title)) : BorderedText(ctx.subCtx(g => g.title), undefined, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == clickedItem) : BorderedText(ctx.subCtx(g => g.title), setClickedItem, undefined, { minHeight: 50 })}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {ControlWithHelp(ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)}
-            helpText={errorMsg(node, ctx.memberInfo(g => g.parent))}
+          {ControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)}
             itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
             findOptions={{
               queryName: ProjectServiceEntity,
@@ -325,10 +270,9 @@ function NodeWithChildren(p: {
                 { token: ProjectServiceEntity.token(g => g.project), value: node.project, frozen: true },
                 { token: ProjectServiceEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
               ]
-            }} onChange={forceUpdate} />)}
-          {ControlWithHelp(ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} />)}
-          {ControlWithHelp(ctx.subCtx(g => g.estimation), <AutoLine ctx={ctx.subCtx(g => g.estimation)}
-            helpText={errorMsg(node, ctx.memberInfo(g => g.estimation))}
+            }} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+          {ControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+          {ControlWithHelp(node, ctx.subCtx(g => g.estimation), <AutoLine ctx={ctx.subCtx(g => g.estimation)}
             readOnly={hasChild ? true : undefined}
             onChange={forceUpdate}
             extraButtons={() => p.hasWriteAccess && <button onClick={async e => {
@@ -344,13 +288,23 @@ function NodeWithChildren(p: {
             }} className="sf-line-button input-group-text" >
               <FontAwesomeIcon icon="ellipsis" />
             </button>}
-          />)}
+          />, p.connections, p.typeHelp)}
         </td>
         <td style={{ width: '30%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.description), <TextAreaLine ctx={ctx.subCtx(g => g.description)} onChange={forceUpdate} />), ctx.subCtx(g => g.description)) : BorderedText(ctx.subCtx(g => g.description), undefined, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate}
+            initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem}
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+          />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
         </td>
         <td style={{ width: '22%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {editMode ? FocusableItem(ControlWithHelp(ctx.subCtx(g => g.otherInformation), <TextAreaLine ctx={ctx.subCtx(g => g.otherInformation)} onChange={forceUpdate} />), ctx.subCtx(g => g.otherInformation)) : BorderedText(ctx.subCtx(g => g.otherInformation), undefined, { minHeight: 50 })}
+          {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate}
+            initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == clickedItem}
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+          />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 50 })}
         </td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}

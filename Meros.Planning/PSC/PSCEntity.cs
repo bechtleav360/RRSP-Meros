@@ -30,6 +30,8 @@ public enum PSCMessage
     CollapseLevel0,
     [Description("Please confirm you want to delete node {0} with all sub nodes.")]
     PleaseConfirmYouWantToDeleteNode0WithAllSubNodes,
+    [Description("You can not delete this node because some child of this node are locked by other users. Locked nodes route id are {0}")]
+    YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0,
     ImportFromExcel,
     ExportToExcel,
     [Description("{0} rows are imported.")]
@@ -55,6 +57,8 @@ public enum PSCMessage
     ChildOf0,
     [Description("Sibling of {0}")]
     SiblingOf0,
+    Chart,
+    RootNode,
 }
 
 public class PSCConnection
@@ -81,4 +85,12 @@ public class PSCImportResultModel : ModelEntity
     public int ErrorCount { get; set; }
 
     public List<string> Errors { get; set; } = [];
+}
+
+[InTypeScript(true)]
+public enum NewNodePosition
+{
+    SiblingBefore,
+    SiblingAfter,
+    Child
 }

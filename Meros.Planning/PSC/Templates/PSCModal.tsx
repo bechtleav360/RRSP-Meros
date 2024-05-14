@@ -1,17 +1,34 @@
 import React from "react";
 import { IModalProps, openModal } from "../../../../Framework/Signum/React/Modals";
 import { Modal } from 'react-bootstrap';
+import MessageModal from "../../../../Framework/Signum/React/Modals/MessageModal";
+import { JavascriptMessage } from "@framework/Signum.Entities";
+import { IHasChanges } from "../../../../Framework/Signum/React/TypeContext";
 
 interface PSCModalProps extends IModalProps<undefined> {
   title: string;
-  message: React.ReactElement
+  message: (ref: React.Ref<IHasChanges>) => React.ReactElement
 }
 
 export function PSCModal(p: PSCModalProps) {
 
   const [show, setShow] = React.useState(true);
 
-  function handleCancelClicked() {
+  var ref = React.useRef<IHasChanges>(null);
+
+  async function handleCancelClicked() {
+
+    if (ref.current?.entityHasChanges && ref.current.entityHasChanges()) {
+      var val = await MessageModal.show({
+        style: "warning", title: JavascriptMessage.loseCurrentChanges.niceToString(),
+        message: JavascriptMessage.loseCurrentChanges.niceToString(),
+        buttons: "yes_cancel"
+      });
+
+      if (val == "cancel")
+        return;
+    }
+
     setShow(false);
   }
 
@@ -28,12 +45,12 @@ export function PSCModal(p: PSCModalProps) {
         <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCancelClicked} />
       </div>
       <div className="modal-body">
-        {p.message}
+        {p.message(ref)}
       </div>
     </Modal>
   );
 }
 
-PSCModal.show = (title: string, message: React.ReactElement): Promise<null> => {
+PSCModal.show = (title: string, message: (ref: React.Ref<IHasChanges>) => React.ReactElement): Promise<null> => {
   return openModal(<PSCModal title={title} message={message} />).then(a => Promise.resolve(null));
 } 

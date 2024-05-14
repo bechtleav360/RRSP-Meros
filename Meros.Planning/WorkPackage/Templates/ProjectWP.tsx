@@ -30,10 +30,10 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
           {Navigator.isViewable(ProjectWorkPackageEntity) && <SearchValueLine ctx={ctx}
             findOptions={{ queryName: ProjectWorkPackageEntity, filterOptions: [{ token: ProjectWorkPackageEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), <ProjectWorkPackages project={toLite(p.ctx.value)} />)
+            onExplore={svc => PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={toLite(p.ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          <button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>
+          {/*<button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>*/}
         </fieldset>
     </div>
   </div>
