@@ -29,9 +29,18 @@ public class ContractProductEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => ProductName);
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(ProductVersion) && ProductType == ProductType.Publication && !ProductVersion.HasValue)
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, ProductType.Publication.NiceToString());
+
+        return base.PropertyValidation(pi);
+
+    }
 }
 
-[AutoInit]
+    [AutoInit]
 public static class ContractProductOperation
 {
     public static readonly ExecuteSymbol<ContractProductEntity> Save;
@@ -68,6 +77,13 @@ public enum AccessType
     API,
     [Description("Access via a digital certificate or token provided by the service provider")]
     CertificateOrToken,
+}
+
+public enum ContractProductMessage
+{
+    Users,
+    Data,
+    ProductActivation,
 }
 
 public class ProductPhysicalPlaceEmbedded : EmbeddedEntity

@@ -1,3 +1,21 @@
 ﻿.ContractModule {
     padding: 6px;
 }
+
+.rounded-badge-contract {
+    margin-left: auto; 
+    margin-right: auto;
+    color: white; 
+    border-radius: 60px !important;
+}
+
+.rounded-badge-contract span {
+    margin-left: auto;
+    margin-right: auto;
+    justify-content: center;
+    display: flex;
+}
+
+.rounded-badge-contract span svg {
+    padding: 5px 0px;
+}

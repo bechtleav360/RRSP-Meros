@@ -1,7 +1,8 @@
 import * as React from 'react'
 import { AutoLine, TypeContext } from '@framework/Lines'
-import { ContractProductEntity } from '../Meros.Contract';
+import { ContractProductEntity, ContractProductMessage, ProductActivationEntity } from '../Meros.Contract';
 import { Tabs, Tab } from 'react-bootstrap';
+import { SearchControl } from '../../../Framework/Signum/React/Search';
 
 export default function ContractProduct(p: { ctx: TypeContext<ContractProductEntity>, onChangeValues: () => void }) {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
@@ -11,9 +12,9 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctxBasic.subCtx(a => a.productName)} onChange={p.onChangeValues} />
-          <AutoLine ctx={ctxBasic.subCtx(a => a.productType)} onChange={p.onChangeValues} />
-          <AutoLine ctx={ctxBasic.subCtx(a => a.productVersion)} onChange={p.onChangeValues} />
+          <AutoLine ctx={ctxBasic.subCtx(a => a.productName)} onChange={p.onChangeValues} mandatory />
+          <AutoLine ctx={ctxBasic.subCtx(a => a.productType)} onChange={p.onChangeValues} mandatory />
+          {ctx.value.productType == "Publication" && <AutoLine ctx={ctxBasic.subCtx(a => a.productVersion)} onChange={p.onChangeValues} mandatory /> }
           <AutoLine ctx={ctxBasic.subCtx(a => a.quantityOfProducts)} onChange={p.onChangeValues} />
           <AutoLine ctx={ctxBasic.subCtx(a => a.totalAmount)} />
         </div>
@@ -22,26 +23,58 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
       </div>
 
 
-      <Tabs unmountOnExit mountOnEnter>
-        <Tab eventKey="place" title="Physikalischer Ort">
-          <fieldset>
-            <legend>Invoice Settings</legend>
+    <Tabs unmountOnExit mountOnEnter>
+        {ctx.value.productType == "Publication" &&
+          <Tab eventKey="place" title={ContractProductEntity.nicePropertyName(a => a.physicalPlace)} >
+            <div className="row">
+              <div className="col-sm-6">
+                <AutoLine ctx={ctxBasic.subCtx(a => a.physicalPlace?.street)} />
+                <AutoLine ctx={ctxBasic.subCtx(a => a.physicalPlace?.postalCode)} />
+                <AutoLine ctx={ctxBasic.subCtx(a => a.physicalPlace?.description)} />
+              </div>
+              <div className="col-sm-6">
+                <AutoLine ctx={ctxBasic.subCtx(a => a.physicalPlace?.houseNumber)} />
+                <AutoLine ctx={ctxBasic.subCtx(a => a.physicalPlace?.place)} />
+              </div>
+            </div>
+          </Tab>
+        }
+        {ctx.value.productType == "Publication" && 
+          <Tab eventKey="user" title={ContractProductMessage.Users.niceToString()}>
             <div className="row">
               <div className="col-sm-9">
               </div>
             </div>
-          </fieldset>
-        </Tab>
-        <Tab eventKey="user" title="Benutzer">
-          <fieldset>
-            <legend>Invoice Settings</legend>
+          </Tab>
+        }
+        {ctx.value.productType != "Publication" &&
+          <Tab eventKey="data" title={ContractProductMessage.Data.niceToString()}>
             <div className="row">
-              <div className="col-sm-9">
+              <div className="col-sm-12">
+                <AutoLine ctx={ctxBasic.subCtx(a => a.accessType)} mandatory />
               </div>
             </div>
-          </fieldset>
-        </Tab>
-      </Tabs>
-    </div>
+          </Tab>
+        }
+        {ctx.value.productType != "Publication" &&
+          <Tab eventKey="activation" title={ContractProductMessage.ProductActivation.niceToString()}>
+            <div className="row">
+              <div className="col-sm-12">
+                {!ctx.value.isNew &&
+                  <SearchControl
+                    findOptions={{
+                      queryName: ProductActivationEntity,
+                      filterOptions: [
+                        { token: ProductActivationEntity.token(a => a.product), value: ctx.value },
+                      ],
+                    }}
+                  />
+                }
+              </div>
+            </div>
+          </Tab>
+        }
+    </Tabs>
+  </div>
   );
 }
