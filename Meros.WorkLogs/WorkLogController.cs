@@ -140,22 +140,9 @@ public class WorkLogController : ControllerBase
 
         var translator = TranslationServer.Translators.OfType<DeepLTranslator>().SingleEx();
 
-        var listEng = new List<string>() { "de-DE", "en-GB", "en-US" };
+        var translations = translator.TranslateBatch(new List<string>() { comment }, "EN", "DE");
 
-        if (UserEntity.Current.InDB(u => u.CultureInfo) == null || listEng.Contains(UserEntity.Current.InDB(u => u.CultureInfo)!.Name))
-        {
-            var translations = translator.TranslateBatch(new List<string>() { comment }, "EN", "DE");
-
-            return translations != null ? translations.FirstOrDefault() : null;
-        }
-
-        else
-        {
-            var translations = translator.TranslateBatch(new List<string>() { comment }, UserEntity.Current.InDB(u => u.CultureInfo)!.Name, "DE");
-
-            return translations != null ? translations.FirstOrDefault() : null;
-        }
-
+        return translations != null ? translations.FirstOrDefault() : null;
     }
 
     [HttpPost("api/workDay")]
