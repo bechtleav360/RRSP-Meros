@@ -92,25 +92,6 @@ export default function SprintViewerPage() {
     })
     , [projectId])?.groupBy(e => e.date).toObject(gr => gr.key, gr => gr.elements.length);
 
-  Navigator.useFillToString(model.team);
-  Navigator.useFillToString(model.role);
-  Navigator.useFillToString(model.member);
-
-  const [sprint, reloadSprint] = useAPIWithReload(signal => model.sprint && Navigator.API.fetch(model.sprint), [model.sprint], { avoidReset: true });
-
-  React.useEffect(() => {
-    var sm = getSprintModelFromSearch(location.search, projectId);
-    if (
-      !is(model.sprint, sm.sprint) ||
-      model.task != sm.task ||
-      !is(model.member, sm.member) ||
-      !is(model.team, sm.team) ||
-      !is(model.role, sm.role))
-      AppContext.navigate(`/sprint/${projectId}?` + getSearchFromSprintModel(model), { replace: true });
-  }, [model.sprint, model.task, model.member, model.team, model.role]);
-
-  var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
-
   var members = useAPI(signal => Finder.fetchEntities({
     queryName: ProjectMemberEntity,
     filterOptions: [
@@ -142,10 +123,28 @@ export default function SprintViewerPage() {
     assignedTo: RASCIRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
   }).then(list => list.filter(r => r.assignedTo != null).groupToObject(t => liteKey(t.assignedTo!), t => t.role)), [projectId]);
 
+
+  Navigator.useFillToString(model.team);
+  Navigator.useFillToString(model.role);
+  Navigator.useFillToString(model.member);
+
+  const [sprint, reloadSprint] = useAPIWithReload(signal => model.sprint && Navigator.API.fetch(model.sprint), [model.sprint], { avoidReset: true });
+
+  React.useEffect(() => {
+    var sm = getSprintModelFromSearch(location.search, projectId);
+    if (
+      !is(model.sprint, sm.sprint) ||
+      model.task != sm.task ||
+      !is(model.member, sm.member) ||
+      !is(model.team, sm.team) ||
+      !is(model.role, sm.role))
+      AppContext.navigate(`/sprint/${projectId}?` + getSearchFromSprintModel(model), { replace: true });
+  }, [model.sprint, model.task, model.member, model.team, model.role]);
+
   var sprintDays = useAPI(signal => model.sprint && Finder.fetchEntities({
     queryName: SprintDayEntity,
     filterOptions: [{ token: SprintDayEntity.token(s => s.sprint), value: model.sprint }]
-  }), [model.sprint]);
+  }), [model.sprint], { avoidReset: true });
 
   var absenceDays = useAPI(signal => sprint && Finder.fetchEntities({
     queryName: DayPlanEntity,
@@ -153,9 +152,9 @@ export default function SprintViewerPage() {
       { token: DayPlanEntity.token(dp => dp.user.entity).expression("Projects").any(), value: sprint.project },
       { token: DayPlanEntity.token(dp => dp.date), operation: 'GreaterThanOrEqual', value: sprint.startDate },
       { token: DayPlanEntity.token(dp => dp.date), operation: 'LessThanOrEqual', value: sprint.endDate },
-      { token: DayPlanEntity.token(dp => dp.entity).expression("IsAbsence"), value: true}
+      { token: DayPlanEntity.token(dp => dp.entity).expression("IsAbsence"), value: true }
     ]
-  }).then(list => list.groupToObject(l => l.date, l => l.user)), [sprint]);
+  }).then(list => list.groupToObject(l => l.date, l => l.user)), [sprint], { avoidReset: true });
 
   const [taskDic, reloadTaskDic] = useAPIWithReload(signal => model.sprint && Finder.getResultTableTyped({
     queryName: SprintDayEntity,
@@ -185,6 +184,8 @@ export default function SprintViewerPage() {
   var userLite = toLite(AuthClient.currentUser());
   var curentUserIsMember = members?.some(m => is(m.user, userLite));
   var lockedWeek = sprint?.lockedWeeks.singleOrNull(w => w.element.weekNumber == weekNumber);
+
+  var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
   if (sprint) {
     for (var i = 0; i < 6; i++) {
@@ -262,7 +263,11 @@ export default function SprintViewerPage() {
       </div>
       <div className="row">
         <div className="col-sm-3">
-          <EntityCombo ctx={ctx.subCtx(s => s.sprint)} onChange={() => setWeekNumber(1)} formGroupHtmlAttributes={{ style: { whiteSpace: 'nowrap' } }}
+          <EntityCombo ctx={ctx.subCtx(s => s.sprint)} onChange={() => {
+            reloadSprint();
+            setWeekNumber(1);
+          }}
+            formGroupHtmlAttributes={{ style: { whiteSpace: 'nowrap' } }}
             findOptions={{
               queryName: SprintEntity,
               orderOptions: [{ token: SprintEntity.token(s => s.number), orderType: 'Descending' }],
@@ -343,20 +348,20 @@ export default function SprintViewerPage() {
                           <span>
                             <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: "None" })} initialValue={milestones[wd.toISODate()!]}
                               findOptions={{
-                              queryName: MilestoneEntity,
-                            filterOptions: [
-                              { token: MilestoneEntity.token(a => a.project.id), value: projectId, frozen: true },
-                              { token: MilestoneEntity.token(a => a.targetDate), value: wd, frozen: true },
-                              ],
-                              columnOptionsMode: "ReplaceAll",
-                              columnOptions: [
-                                { token: MilestoneEntity.token(e => e.entity.name) },
-                                { token: MilestoneEntity.token(e => e.entity.responsible) },
-                                { token: MilestoneEntity.token(e => e.entity.description) },
-                                { token: MilestoneEntity.token(e => e.entity).mixin(MilestoneRoadmapMixin).append(a => a.roadmapTopic) },
-                                { token: MilestoneEntity.token(e => e.entity.prerequisiteMilestone) },
-                              ],
-                          }} />
+                                queryName: MilestoneEntity,
+                                filterOptions: [
+                                  { token: MilestoneEntity.token(a => a.project.id), value: projectId, frozen: true },
+                                  { token: MilestoneEntity.token(a => a.targetDate), value: wd, frozen: true },
+                                ],
+                                columnOptionsMode: "ReplaceAll",
+                                columnOptions: [
+                                  { token: MilestoneEntity.token(e => e.entity.name) },
+                                  { token: MilestoneEntity.token(e => e.entity.responsible) },
+                                  { token: MilestoneEntity.token(e => e.entity.description) },
+                                  { token: MilestoneEntity.token(e => e.entity).mixin(MilestoneRoadmapMixin).append(a => a.roadmapTopic) },
+                                  { token: MilestoneEntity.token(e => e.entity.prerequisiteMilestone) },
+                                ],
+                              }} />
                           </span>
                         </>}
                       </div>
@@ -366,17 +371,17 @@ export default function SprintViewerPage() {
                           <span>
                             <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: "None" })} initialValue={events[wd.toISODate()!]}
                               findOptions={{
-                              queryName: EventEntity,
-                              filterOptions: [
-                                { token: EventEntity.token(a => a.project.id), value: projectId, frozen: true },
-                                { token: EventEntity.token(a => a.date), value: wd, frozen: true },
-                              ],
-                              columnOptionsMode: "ReplaceAll",
-                              columnOptions: [
-                                { token: EventEntity.token(e => e.entity.name) },
-                                { token: EventEntity.token(e => e.entity.description) },
-                              ],
-                            }} />
+                                queryName: EventEntity,
+                                filterOptions: [
+                                  { token: EventEntity.token(a => a.project.id), value: projectId, frozen: true },
+                                  { token: EventEntity.token(a => a.date), value: wd, frozen: true },
+                                ],
+                                columnOptionsMode: "ReplaceAll",
+                                columnOptions: [
+                                  { token: EventEntity.token(e => e.entity.name) },
+                                  { token: EventEntity.token(e => e.entity.description) },
+                                ],
+                              }} />
                           </span>
                         </>}
                       </div>
@@ -594,11 +599,11 @@ function Task(p: { task: Lite<TaskEntity>, index: number, parentKey: string, tas
           <div className='d-flex justify-content-between'>
             <small><span className='badge bg-secondary' title={p.taskInfo?.column}>{p.taskInfo?.column?.slice(0, 10)}</span></small>
             {isWeekly && p.taskInfo && p.taskInfo.subTasks > 0 && <small><span className='badge bg-info'>{`${p.taskInfo.subTasks - p.taskInfo.activeSubTasks} / ${p.taskInfo.subTasks}`}</span></small>}
-            <div className='d-flex flex-column align-items-end' style={{ minWidth:50 }}>
-            {p.taskInfo?.labels?.map(l => {
-              var lm = l.model as LabelLiteModel;
-              return <small key={l.id}> <span className='badge' style={{ backgroundColor: lm.color ?? 'gray', color: Color.parse(lm.color || 'gray').opositePole().toString() }} title={lm.name} >{lm.name.slice(0, 10)}</span></small>;
-            })}
+            <div className='d-flex flex-column align-items-end' style={{ minWidth: 50 }}>
+              {p.taskInfo?.labels?.map(l => {
+                var lm = l.model as LabelLiteModel;
+                return <small key={l.id}> <span className='badge' style={{ backgroundColor: lm.color ?? 'gray', color: Color.parse(lm.color || 'gray').opositePole().toString() }} title={lm.name} >{lm.name.slice(0, 10)}</span></small>;
+              })}
             </div>
           </div>
         </div>
