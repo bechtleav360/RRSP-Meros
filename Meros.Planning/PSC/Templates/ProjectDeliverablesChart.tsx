@@ -190,7 +190,7 @@ function NodesTree(p: {
   onSaveAndRemoveLock: (n: ProjectDeliverableEntity, s?: ProjectDeliverableEntity) => void,
 }) {
 
-  const [hoveringItem, setHoveringItem] = React.useState<{ id: string | number, mode: NewNodePosition } | null>(null);
+  const [hoveringItem, setHoveringItem] = React.useState<{ id: string | number, mode: NewNodePosition | 'All' } | null>(null);
   const [collapsedItems, setCollapsedItems] = React.useState<Array<Lite<ProjectDeliverableEntity>>>([]);
   const [projectIsCollapsed, setProjectIsCollapsed] = React.useState(false);
 
@@ -270,6 +270,7 @@ function NodesTree(p: {
         return (<g key={"root" + n.id} transform={translate(startX, startY)} className="animated-rect">
           <rect className="animated-rect"
             rx={7}
+            onMouseEnter={() => setHoveringItem({ id: n.id!, mode: 'All' })} onMouseLeave={() => setHoveringItem(null)}
             transform={translate(0, 0)}
             width={rectWidth}
             height={rectHeight}
@@ -281,6 +282,7 @@ function NodesTree(p: {
           />
           {focusedUsers?.length > 0 && getProfilePhotoSVG(focusedUsers.first().user, 20)}
           <TextEllipsis className="animated-rect"
+            onMouseEnter={() => setHoveringItem({ id: n.id!, mode: 'All' })} onMouseLeave={() => setHoveringItem(null)}
             transform={translate(10, rectHeight / 2)}
             textAnchor="start"
             maxWidth={rectWidth - 10}
@@ -325,11 +327,11 @@ function NodesTree(p: {
         Operations.API.executeEntity(child, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
       }}>
       <title>{PSCMessage.AddChild.niceToString()}</title>
-      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == 'Child' ? 0.1 : 0} />}
+      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && (hoveringItem?.mode == 'Child' || hoveringItem?.mode == 'All') ? 0.1 : 0} />}
       <FontAwesomeIcon
         icon={"chevron-square-down"}
         width={20} height={20} x={0} y={0} fill={'blue'}
-        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == 'Child' ? 1 : 0} />
+        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && (hoveringItem?.mode == 'Child' || hoveringItem?.mode == 'All') ? 1 : 0} />
     </svg>
   }
 
@@ -342,11 +344,11 @@ function NodesTree(p: {
         Operations.API.executeEntity(sibling, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
       }}>
       <title>{PSCMessage.AddSibling.niceToString()}</title>
-      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == 'SiblingAfter' ? 0.1 : 0} />}
+      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && (hoveringItem?.mode == 'SiblingAfter' || hoveringItem?.mode == 'All') ? 0.1 : 0} />}
       <FontAwesomeIcon
         icon={"chevron-square-right"}
         width={20} height={20} x={0} y={(height - 20) / 4 * 3} fill={'blue'}
-        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == 'SiblingAfter' ? 1 : 0} />
+        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && (hoveringItem?.mode == 'SiblingAfter' || hoveringItem?.mode == 'All') ? 1 : 0} />
     </svg>
   }
 
@@ -408,6 +410,7 @@ function NodesTree(p: {
 
         return (<g key={"root" + n.id} transform={translate(0, nodeStartY)} className="animated-rect">
           <rect className="animated-rect"
+            onMouseEnter={() => setHoveringItem({ id: n.id!, mode: 'All' })} onMouseLeave={() => setHoveringItem(null)}
             rx={7}
             transform={translate(0, 0)}
             width={rectWidth}
@@ -420,6 +423,7 @@ function NodesTree(p: {
           />
           {focusedUsers?.length > 0 && getProfilePhotoSVG(focusedUsers.first().user, 20)}
           <TextEllipsis className="animated-rect"
+            onMouseEnter={() => setHoveringItem({ id: n.id!, mode: 'All' })} onMouseLeave={() => setHoveringItem(null)}
             transform={translate(10, rectHeight / 2)}
             textAnchor="start"
             maxWidth={rectWidth - 10}
