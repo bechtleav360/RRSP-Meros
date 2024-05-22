@@ -38,6 +38,7 @@ import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
 import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../../../Meros.Roadmap/Meros.Roadmap'
 
 interface TaskInfo {
+  task: Lite<TaskEntity>;
   column?: string;
   labels?: Lite<LabelEntity>[];
   subTasks: number;
@@ -167,6 +168,7 @@ export default function SprintViewerPage() {
     subTasks: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t.entity).expression("ChildTasks").count(),
     activeSubTasks: SprintDayEntity.token(s => s.entity.tasks).element().append(t => t.entity).expression("ActiveChildTasks").count(),
   }).then(list => list.filter(t => t.task != null).toObjectDistinct(t => t.task.id?.toString()!, t => softCast<TaskInfo>({
+    task: t.task,
     column: t.column,
     labels: (t.labels as Lite<LabelEntity>[]),
     subTasks: t.subTasks,
@@ -519,7 +521,6 @@ function SprintDay(p: {
           {sd?.tasks.map((t, index) => <Task key={t.element.id}
             index={index}
             parentKey={id}
-            task={t.element}
             taskInfo={p.taskDic?.[t.element.id?.toString()!]}
             sprintDay={sd!}
             onSave={p.onSaveSprintDay}
@@ -576,10 +577,11 @@ function SprintDay(p: {
 
   );
 }
-function Task(p: { task: Lite<TaskEntity>, index: number, parentKey: string, taskInfo: TaskInfo | undefined, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void, onReload: () => void }) {
+function Task(p: { index: number, parentKey: string, taskInfo: TaskInfo | undefined, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void, onReload: () => void }) {
   var isWeekly = DateTime.fromISO(p.sprintDay.date).weekday == 6;
+  var task = p.taskInfo.task;
   return (
-    <Draggable draggableId={p.parentKey + p.task.id!.toString()} index={p.index}>
+    <Draggable draggableId={p.parentKey + task.id!.toString()} index={p.index}>
       {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) => (
         <div className="m-1 p-1 border bg-white" draggable={true}
           ref={providedDraggable.innerRef}
@@ -590,11 +592,13 @@ function Task(p: { task: Lite<TaskEntity>, index: number, parentKey: string, tas
             <a className='me-1' href="#" onClick={e => {
               e.preventDefault();
 
-              var task = p.sprintDay.tasks.single(t => is(t.element, p.task));
-              p.sprintDay.tasks.remove(task);
+              var t = p.sprintDay.tasks.single(t => is(t.element, task));
+              p.sprintDay.tasks.remove(t);
               p.onSave(p.sprintDay);
             }}><FontAwesomeIcon icon='xmark' color='red' /></a>
-            <small><EntityLink lite={p.task} onNavigated={() => p.onReload()} /></small>
+            <small><EntityLink lite={task} onNavigated={() => {
+              p.onReload();
+              }} /></small>
           </div>
           <div className='d-flex justify-content-between'>
             <small><span className='badge bg-secondary' title={p.taskInfo?.column}>{p.taskInfo?.column?.slice(0, 10)}</span></small>
