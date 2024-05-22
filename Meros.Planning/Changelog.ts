@@ -1,7 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
-  "2024-05-22": ["fix PSC export to Excel"],
+  "2024-05-22": ["fix PSC export to Excel", "Export deliverable diagram to svg"],
   "2024-05-21": ["fix Sprint refresh problem on Sprint Hub"],
   "2024-05-07": ["PSC changes"],
   "2024-04-23": ["fix Absence Time Email attachment"],

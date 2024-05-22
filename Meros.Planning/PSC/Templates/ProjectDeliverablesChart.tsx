@@ -30,12 +30,15 @@ import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Script
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import { Options, getUserInitials } from '../../../../Framework/Extensions/Signum.Authorization/Templates/UserCircle'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
   const forceUpdate = useForceUpdate();
+  const svgRef = React.useRef<SVGSVGElement>(null);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
+
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectDeliverableEntity.typeName}${projectId}`;
   var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
@@ -139,7 +142,23 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
 
   return (
     <div>
-      <CollaboratedUsers connections={connections} />
+
+      <div className="row">
+        <div className="col-sm-6">
+          <CollaboratedUsers connections={connections} />
+        </div>
+        <div className="col-sm-6 text-end">
+          <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
+            if (!svgRef.current)
+              return;
+
+            downloadChart(svgRef.current, getToString(p.project));
+          }}>
+            <FontAwesomeIcon icon="download" className="me-1" title={FileMessage.DownloadFile.niceToString()} />{FileMessage.DownloadFile.niceToString()}
+          </button>
+        </div>
+      </div>
+
       <div className="row mt-1">
         <div className="col-2" >
           <div className="me-1 p-2 h-100" style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', border: "1px solid gray" }}>
@@ -170,6 +189,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
             onRefresh={reloadNodes}
             onFocus={e => handleFocus(e)}
             onSaveAndRemoveLock={(e) => handleSave(e)}
+            svgRef={svgRef}
           />}
         </div>
       </div>
@@ -188,6 +208,7 @@ function NodesTree(p: {
   onRefresh: () => void,
   onFocus: (n: ProjectDeliverableEntity) => void,
   onSaveAndRemoveLock: (n: ProjectDeliverableEntity, s?: ProjectDeliverableEntity) => void,
+  svgRef: React.RefObject<SVGSVGElement>
 }) {
 
   const [hoveringItem, setHoveringItem] = React.useState<{ id: string | number, mode: NewNodePosition | 'All' } | null>(null);
@@ -231,6 +252,7 @@ function NodesTree(p: {
 
   var projectStartX = (chartWidth - rectWidth) / 2;
   return (<svg xmlns="http://www.w3.org/2000/svg"
+    ref={p.svgRef}
     width={chartWidth}
     height={chartHeight}
     shapeRendering={'crispEdges'}
@@ -549,3 +571,21 @@ function NodeDetail(p: {
     </div>
   );
 }
+
+const downloadChart = (svg: SVGSVGElement, title: string) => {
+
+  if (svg == null)
+    return;
+
+  const data = (new XMLSerializer()).serializeToString(svg);
+  const svgBlob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
+
+  const url = URL.createObjectURL(svgBlob);
+
+  const a = document.createElement('a');
+  a.download = `${title} ${ProjectDeliverableEntity.nicePluralName()}.svg`;
+  document.body.appendChild(a);
+  a.href = url;
+  a.click();
+  a.remove();
+};
