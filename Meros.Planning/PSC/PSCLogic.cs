@@ -12,6 +12,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using Signum.Utilities.Reflection;
 using Meros.Planning.WorkPackage;
+using HtmlAgilityPack;
 
 namespace Meros.Planning.PSC;
 
@@ -141,6 +142,7 @@ public static class PSCLogic
         pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}", parentIds);
     }
 
+
     public static byte[] CreateExcel(Lite<ProjectEntity> project)
     {
         ExcelPermission.PlainExcel.AssertAuthorized();
@@ -163,6 +165,7 @@ public static class PSCLogic
                 AddAssumptions(project, workbookPart, sheets);
                 AddConstrains(project, workbookPart, sheets);
                 AddServices(project, workbookPart, sheets);
+                AddDeliverables(project, workbookPart, sheets);
 
                 workbookPart.Workbook.Save();
             }
@@ -236,11 +239,11 @@ public static class PSCLogic
                 ConstructCell(goal.UniqID, CellValues.String, 1),
                 ConstructCell(goal.RouteId!, CellValues.String, 1),
                 ConstructCell(goal.Title, CellValues.String, 5),
-                ConstructCell(goal.Description ?? "", CellValues.String, 5),
-                ConstructCell(goal.KeyResults ?? "", CellValues.String, 5),
+                ConstructCell(ConvertHtmlToPlainText(goal.Description ?? ""), CellValues.String, 5),
+                ConstructCell(ConvertHtmlToPlainText(goal.KeyResults ?? ""), CellValues.String, 5),
                 ConstructCell(goal.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
                 ConstructCell(goal.AcceptedBy?.ToString() ?? "", CellValues.String, 1),
-                ConstructCell(goal.OtherInformation ?? "", CellValues.String, 5),
+                ConstructCell(ConvertHtmlToPlainText(goal.OtherInformation ?? ""), CellValues.String, 5),
             ];
                     
 
@@ -301,8 +304,8 @@ public static class PSCLogic
                     ConstructCell(node.Goals, CellValues.String, 5),
                     ConstructCell(node.pr.Estimation?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(node.pr.Order?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.pr.Description ?? "", CellValues.String, 5),
-                    ConstructCell(node.pr.TestCase ?? "", CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.pr.Description ?? ""), CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.pr.TestCase ?? ""), CellValues.String, 5),
                     ConstructCell(node.pr.Ideal ?? "", CellValues.String, 5),
                     ConstructCell(node.pr.Goal ?? "", CellValues.String, 5),
                     ConstructCell(node.pr.Minimum?? "", CellValues.String, 5),
@@ -353,11 +356,11 @@ public static class PSCLogic
                     ConstructCell(node.UniqID, CellValues.String, 1),
                     ConstructCell(node.Number.ToString()!, CellValues.String, 1),
                     ConstructCell(node.Title, CellValues.String, 5),
-                    ConstructCell(node.Description ?? "", CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                     ConstructCell(node.ValidatedBy?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(node.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
                     ConstructCell(node.ValidationStatus?.NiceToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.OtherInformation?? "", CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -403,9 +406,9 @@ public static class PSCLogic
                     ConstructCell(node.UniqID, CellValues.String, 1),
                     ConstructCell(node.Number.ToString()!, CellValues.String, 1),
                     ConstructCell(node.Title, CellValues.String, 5),
-                    ConstructCell(node.Description ?? "", CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                     ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.OtherInformation?? "", CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -452,10 +455,58 @@ public static class PSCLogic
                     ConstructCell(node.UniqID, CellValues.String, 1),
                     ConstructCell(node.RouteId!, CellValues.String, 1),
                     ConstructCell(node.Title, CellValues.String, 5),
-                    ConstructCell(node.Description ?? "", CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                     ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(node.Estimation?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.OtherInformation ?? "", CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
+                ];
+
+            row.Append(rowCells);
+
+            sheetData.AppendChild(row);
+        }
+        worksheetPart.Worksheet.Save();
+    }
+
+    private static void AddDeliverables(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    {
+        WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        worksheetPart.Worksheet = new Worksheet();
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 15 }, { 7, 50 } });
+
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectDeliverableEntity).NicePluralName() };
+        sheets.Append(newSheet);
+
+        SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+        // header
+        var hRow = new Row();
+        List<Cell> cells =
+        [
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+        ];
+        hRow.Append(cells);
+
+        sheetData.AppendChild(hRow);
+
+        // data rows
+        var nodes = Database.Query<ProjectDeliverableEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).ToList();
+        foreach (var node in nodes)
+        {
+            var row = new Row();
+            List<Cell> rowCells =
+                [
+                    ConstructCell(node.UniqID, CellValues.String, 1),
+                    ConstructCell(node.RouteId!, CellValues.String, 1),
+                    ConstructCell(node.Title, CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                    ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
+                    ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -556,6 +607,19 @@ public static class PSCLogic
         Stylesheet styleSheet = new Stylesheet(fonts, fills, borders, cellFormats);
 
         return styleSheet;
+    }
+
+    public static string ConvertHtmlToPlainText(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return string.Empty;
+        }
+
+        var htmlDoc = new HtmlDocument();
+        htmlDoc.LoadHtml(html);
+
+        return htmlDoc.DocumentNode.InnerText;
     }
 }
 
