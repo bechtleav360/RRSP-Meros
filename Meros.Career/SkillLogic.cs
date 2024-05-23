@@ -4,6 +4,11 @@ namespace Meros.Career;
 
 public static class SkillLogic
 {
+
+    [AutoExpressionField]
+    public static IQueryable<PracticeEntity> Practices(this Lite<SkillEntity> practice) =>
+        As.Expression(() => Database.Query<PracticeEntity>().Where(a => a.ImportantSkills.Contains(practice)));
+
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -41,7 +46,6 @@ public static class SkillLogic
                       e.Id,
                       e.User,
                       e.Skill,
-                      e.Title,
                       e.Level
                   });
 

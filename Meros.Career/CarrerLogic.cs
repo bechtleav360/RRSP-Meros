@@ -1,12 +1,11 @@
 namespace Meros.Career;
 
-public static class CarreerLogic
+public static class CarrerLogic
 {
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-
             sb.Include<OrganizationalUnitEntity>()
                   .WithSave(OrganizationalUnitOperation.Save)
                   .WithDelete(OrganizationalUnitOperation.Delete)
@@ -41,20 +40,32 @@ public static class CarreerLogic
                       e.Description,
                       e.Scope,
                       e.MaxHours,
-                      e.AssignmentDuiration,
+                      e.AssignmentDuration,
                   });
 
-            sb.Include<SkillsetEntity>()
-                  .WithSave(SkillsetOperation.Save)
-                  .WithDelete(SkillsetOperation.Delete)
+            sb.Include<SalaryRangeEntity>()
+                  .WithSave(SalaryRangeOperation.Save)
+                  .WithDelete(SalaryRangeOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
                       e.Id,
                       e.Name,
                       e.Level,
-                      e.OrganizationalUnit
                   });
+
+            sb.Include<PositionEntity>()
+                .WithSave(PositionOperation.Save)
+                .WithDelete(PositionOperation.Delete)
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Name,
+                    e.Description,
+                    e.Practice,
+                    e.SalaryRange,
+                });
         }
     }
 }

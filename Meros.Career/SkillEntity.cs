@@ -51,23 +51,14 @@ public class UserSkillEntity : Entity
 
     public SkillEntity Skill { get; set; }
 
-    [StringLengthValidator(Max = 100)]
-    public string Title { get; set; }
-
     public SkillLevel Level { get; set; }
 
-    [PreserveOrder, NoRepeatValidator]
-    public MList<UserSkillCertificateEmbedded> Certificates { get; set; } = new MList<UserSkillCertificateEmbedded>();
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<UserSkillExperienceEmbedded> Experiences { get; set; } = new MList<UserSkillExperienceEmbedded>();
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<UserSkillTrainingEmbedded> Trainings { get; set; } = new MList<UserSkillTrainingEmbedded>();
+    public SkillInterest? Interest { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Skill} - {Title}");
+    public override string ToString() => As.Expression(() => $"{Skill} - {User} : {Level}");
 }
+
 
 [AutoInit]
 public static class UserSkillOperation
@@ -76,60 +67,101 @@ public static class UserSkillOperation
     public static readonly DeleteSymbol<UserSkillEntity> Delete;
 }
 
-public class UserSkillCertificateEmbedded : EmbeddedEntity
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class EducationEntity : Entity
 {
-    [StringLengthValidator(Max = 100)]
-    public string Title { get; set; }
+    public EducationType Type { get; set; }
 
     [StringLengthValidator(Max = 100)]
-    public string? Issuer { get; set; }
+    public string Name { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
+    [Unit("Hrs")]
+    public decimal? Duration { get; set; }
+
+    public Lite<UserEntity> User { get; set; }
+
+    public Lite<SkillEntity> Skill { get; set; }
 
     public DateOnly? Date { get; set; }
 
     public DateOnly? ExpireDate { get; set; }
 
     [DefaultFileType(nameof(SkillCertificateFileType.Certificate), nameof(SkillCertificateFileType))]
-    public FilePathEmbedded? CertificateFile{ get; set; }
+    public FilePathEmbedded? CertificateFile { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
 }
 
-public class UserSkillExperienceEmbedded : EmbeddedEntity
+public enum EducationType
+{
+    Course,
+    Certificate
+}
+
+[AutoInit]
+public static class LearningOperation
+{
+    public static readonly ExecuteSymbol<EducationEntity> Save;
+    public static readonly DeleteSymbol<EducationEntity> Delete;
+}
+
+
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class ExperienceEntity : Entity
 {
     [StringLengthValidator(Max = 100)]
-    public string Title { get; set; }
+    public string ProjectName { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string? Company { get; set; }
 
-    public DateOnly? From { get; set;}
-    
-    public DateOnly? To { get; set;}
+    public DateOnly? From { get; set; }
+
+    public DateOnly? To { get; set; }
+
+    public Lite<UserEntity> User { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SkillEntity> UsedSkills { get; set; } = new MList<SkillEntity>();
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => ProjectName);
 }
 
-public class UserSkillTrainingEmbedded : EmbeddedEntity
+[AutoInit]
+public static class ExperienceOperation
 {
-    [StringLengthValidator(Max = 100)]
-    public string Title { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? Institue { get; set; }
-
-    public DateOnly? Date { get; set;}
-
-    [Unit("Hrs")]
-    public decimal? Duration { get; set; }
+    public static readonly ExecuteSymbol<ExperienceEntity> Save;
+    public static readonly DeleteSymbol<ExperienceEntity> Delete;
 }
+
 
 public class SkillMatrixModel : ModelEntity
 {
+    public Lite<PracticeEntity> Practice { get; set; }
+
+    public PracticeMode PracticeMode { get; set; }
+
     public Lite<UserEntity>? User { get; set; }
     
     public Lite<SkillGroupEntity>? SkillGroup { get; set; }
 
     public Lite<SkillEntity>? Skill { get; set; }
     
-    public SkillLevel? Level { get; set; }
+    public SkillLevel Level { get; set; }
 
     public string? Title { get; set; }
+}
+
+public enum PracticeMode
+{
+    UsersAndSkills,
+    OnlyUsers,
+    OnlySkills,
 }
 
 public enum SkillLevel
@@ -139,6 +171,12 @@ public enum SkillLevel
     Advanced,
     Professional,
     Master
+}
+
+public enum SkillInterest
+{
+    High,
+    Low
 }
 
 public enum UserSkillMessage

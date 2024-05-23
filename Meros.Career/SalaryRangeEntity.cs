@@ -1,7 +1,32 @@
 namespace Meros.Career;
 
 [EntityKind(EntityKind.String, EntityData.Master)]
-public class SkillsetEntity : Entity
+public class PositionEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string Description { get; set; }
+
+    public Lite<PracticeEntity> Practice { get; set; }
+
+    public Lite<SalaryRangeEntity> SalaryRange { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class PositionOperation
+{
+    public static readonly ExecuteSymbol<PositionEntity> Save;
+    public static readonly DeleteSymbol<PositionEntity> Delete;
+}
+
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class SalaryRangeEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
@@ -9,8 +34,6 @@ public class SkillsetEntity : Entity
 
     [NumberBetweenValidator(1, 10)]
     public int Level { get; set; }
-
-    public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string Leadership { get; set; }
@@ -38,8 +61,8 @@ public class SkillsetEntity : Entity
 }
 
 [AutoInit]
-public static class SkillsetOperation
+public static class SalaryRangeOperation
 {
-    public static readonly ExecuteSymbol<SkillsetEntity> Save;
-    public static readonly DeleteSymbol<SkillsetEntity> Delete;
+    public static readonly ExecuteSymbol<SalaryRangeEntity> Save;
+    public static readonly DeleteSymbol<SalaryRangeEntity> Delete;
 }

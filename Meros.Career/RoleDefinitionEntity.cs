@@ -25,10 +25,10 @@ public class RoleDefinitionEntity : Entity
     public string MaxHours { get; set; }
 
     [StringLengthValidator(Max = 100)]
-    public string AssignmentDuiration { get; set; }
+    public string AssignmentDuration { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
+    public override string ToString() => As.Expression(() => $"{Type} {Name}");
 }
 
 public class RoleTaskEmbedded : EmbeddedEntity

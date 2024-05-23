@@ -29,7 +29,13 @@ public class PracticeEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+
+    public Lite<UserEntity> PracticeLead { get; set; }
+
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<SkillEntity>> ImportantSkills { get; set; } = new MList<Lite<SkillEntity>>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
