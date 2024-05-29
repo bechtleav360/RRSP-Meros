@@ -1,8 +1,14 @@
 using Signum.Files;
 
-namespace Meros.Planning;
+namespace Meros.Career;
+
 public static class SkillLogic
 {
+
+    [AutoExpressionField]
+    public static IQueryable<PracticeEntity> Practices(this Lite<SkillEntity> practice) =>
+        As.Expression(() => Database.Query<PracticeEntity>().Where(a => a.ImportantSkills.Contains(practice)));
+
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -18,7 +24,7 @@ public static class SkillLogic
                 });
         }
 
-        sb.Include<SkillSubGroupEntity>()
+        sb.Include<SkillEntity>()
                   .WithUniqueIndex(s => new {s.Group, s.Name })
                   .WithSave(SkillSubGroupOperation.Save)
                   .WithDelete(SkillSubGroupOperation.Delete)
@@ -39,8 +45,7 @@ public static class SkillLogic
                       Entity = e,
                       e.Id,
                       e.User,
-                      e.SkillSubGroup,
-                      e.Title,
+                      e.Skill,
                       e.Level
                   });
 

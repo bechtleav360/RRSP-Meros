@@ -12,7 +12,11 @@ import { CheckboxLine, FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ProjectRASCIMatrixEntity, ProjectRASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity, ResourcePlanRequest, SkillGroupEntity, SkillSubGroupEntity, TaskAbsenceMixin, UserSkillEntity } from './Meros.Planning'
+import {
+  AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ProjectRASCIMatrixEntity,
+  ProjectRASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity, ResourcePlanRequest,
+  TaskAbsenceMixin
+} from './Meros.Planning'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { PlanningGroupEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
@@ -32,12 +36,9 @@ export namespace PlanningClient {
     ChangeLogClient.registerChangeLogModule("Meros.Planning", () => import("./Changelog"));
   
     options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
-    options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Templates/SkillMatrixPage")} /> });
+
     options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
   
-    Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Templates/SkillGroup'), { modalSize: "md" }));
-    Navigator.addSettings(new EntitySettings(SkillSubGroupEntity, m => import('./Templates/SkillSubGroup'), { modalSize: "md" }));
-    Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Templates/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(AbsenceTimeEntity, m => import('./Templates/AbsenceTime')));
     Navigator.addSettings(new EntitySettings(AbsenceTimeEmailModel, m => import('./Templates/AbsenceTimeEmail')));  
     Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate'), {modalSize: 'xl'}));

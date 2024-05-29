@@ -25,13 +25,11 @@ public class RoleDefinitionEntity : Entity
     public string MaxHours { get; set; }
 
     [StringLengthValidator(Max = 100)]
-    public string AssignmentDuiration { get; set; }
+    public string AssignmentDuration { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
+    public override string ToString() => As.Expression(() => $"{Type} {Name}");
 }
-
-
 
 public class RoleTaskEmbedded : EmbeddedEntity
 {
@@ -48,7 +46,7 @@ public class RoleRequirementsEmbedded : EmbeddedEntity
 }
 
 [AutoInit]
-public static class OrganizationalRoleOperation
+public static class RoleDefinitionOperation
 {
     public static readonly ExecuteSymbol<RoleDefinitionEntity> Save;
     public static readonly DeleteSymbol<RoleDefinitionEntity> Delete;

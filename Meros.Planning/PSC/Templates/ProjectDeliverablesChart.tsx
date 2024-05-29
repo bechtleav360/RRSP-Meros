@@ -30,12 +30,15 @@ import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Script
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import { Options, getUserInitials } from '../../../../Framework/Extensions/Signum.Authorization/Templates/UserCircle'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
   const forceUpdate = useForceUpdate();
+  const svgRef = React.useRef<SVGSVGElement>(null);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
+
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectDeliverableEntity.typeName}${projectId}`;
   var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
@@ -139,7 +142,23 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
 
   return (
     <div>
-      <CollaboratedUsers connections={connections} />
+
+      <div className="row">
+        <div className="col-sm-6">
+          <CollaboratedUsers connections={connections} />
+        </div>
+        <div className="col-sm-6 text-end">
+          <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
+            if (!svgRef.current)
+              return;
+
+            downloadChart(svgRef.current, getToString(p.project));
+          }}>
+            <FontAwesomeIcon icon="download" className="me-1" title={FileMessage.DownloadFile.niceToString()} />{FileMessage.DownloadFile.niceToString()}
+          </button>
+        </div>
+      </div>
+
       <div className="row mt-1">
         <div className="col-2" >
           <div className="me-1 p-2 h-100" style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', border: "1px solid gray" }}>
@@ -170,6 +189,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
             onRefresh={reloadNodes}
             onFocus={e => handleFocus(e)}
             onSaveAndRemoveLock={(e) => handleSave(e)}
+            svgRef={svgRef}
           />}
         </div>
       </div>
@@ -188,9 +208,10 @@ function NodesTree(p: {
   onRefresh: () => void,
   onFocus: (n: ProjectDeliverableEntity) => void,
   onSaveAndRemoveLock: (n: ProjectDeliverableEntity, s?: ProjectDeliverableEntity) => void,
+  svgRef: React.RefObject<SVGSVGElement>
 }) {
 
-  const [hoveringItem, setHoveringItem] = React.useState<{ id: string | number, mode: NewNodePosition } | null>(null);
+  const [hoveringItem, setHoveringItem] = React.useState<{ id: string | number, mode: NewNodePosition | 'All' } | null>(null);
   const [collapsedItems, setCollapsedItems] = React.useState<Array<Lite<ProjectDeliverableEntity>>>([]);
   const [projectIsCollapsed, setProjectIsCollapsed] = React.useState(false);
 
@@ -231,6 +252,7 @@ function NodesTree(p: {
 
   var projectStartX = (chartWidth - rectWidth) / 2;
   return (<svg xmlns="http://www.w3.org/2000/svg"
+    ref={p.svgRef}
     width={chartWidth}
     height={chartHeight}
     shapeRendering={'crispEdges'}
@@ -270,6 +292,7 @@ function NodesTree(p: {
         return (<g key={"root" + n.id} transform={translate(startX, startY)} className="animated-rect">
           <rect className="animated-rect"
             rx={7}
+            onMouseEnter={() => setHoveringItem({ id: n.id!, mode: 'All' })} onMouseLeave={() => setHoveringItem(null)}
             transform={translate(0, 0)}
             width={rectWidth}
             height={rectHeight}
@@ -281,6 +304,7 @@ function NodesTree(p: {
           />
           {focusedUsers?.length > 0 && getProfilePhotoSVG(focusedUsers.first().user, 20)}
           <TextEllipsis className="animated-rect"
+            onMouseEnter={() => setHoveringItem({ id: n.id!, mode: 'All' })} onMouseLeave={() => setHoveringItem(null)}
             transform={translate(10, rectHeight / 2)}
             textAnchor="start"
             maxWidth={rectWidth - 10}
@@ -325,11 +349,11 @@ function NodesTree(p: {
         Operations.API.executeEntity(child, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
       }}>
       <title>{PSCMessage.AddChild.niceToString()}</title>
-      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == 'Child' ? 0.1 : 0} />}
+      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && (hoveringItem?.mode == 'Child' || hoveringItem?.mode == 'All') ? 0.1 : 0} />}
       <FontAwesomeIcon
         icon={"chevron-square-down"}
         width={20} height={20} x={0} y={0} fill={'blue'}
-        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == 'Child' ? 1 : 0} />
+        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && (hoveringItem?.mode == 'Child' || hoveringItem?.mode == 'All') ? 1 : 0} />
     </svg>
   }
 
@@ -342,11 +366,11 @@ function NodesTree(p: {
         Operations.API.executeEntity(sibling, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
       }}>
       <title>{PSCMessage.AddSibling.niceToString()}</title>
-      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == 'SiblingAfter' ? 0.1 : 0} />}
+      {<rect x={0} y={0} width={width} height={height} fill={'white'} opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && (hoveringItem?.mode == 'SiblingAfter' || hoveringItem?.mode == 'All') ? 0.1 : 0} />}
       <FontAwesomeIcon
         icon={"chevron-square-right"}
         width={20} height={20} x={0} y={(height - 20) / 4 * 3} fill={'blue'}
-        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && hoveringItem?.mode == 'SiblingAfter' ? 1 : 0} />
+        opacity={((node && hoveringItem?.id == node.id) || (!node && hoveringItem?.id == 0)) && (hoveringItem?.mode == 'SiblingAfter' || hoveringItem?.mode == 'All') ? 1 : 0} />
     </svg>
   }
 
@@ -408,6 +432,7 @@ function NodesTree(p: {
 
         return (<g key={"root" + n.id} transform={translate(0, nodeStartY)} className="animated-rect">
           <rect className="animated-rect"
+            onMouseEnter={() => setHoveringItem({ id: n.id!, mode: 'All' })} onMouseLeave={() => setHoveringItem(null)}
             rx={7}
             transform={translate(0, 0)}
             width={rectWidth}
@@ -420,6 +445,7 @@ function NodesTree(p: {
           />
           {focusedUsers?.length > 0 && getProfilePhotoSVG(focusedUsers.first().user, 20)}
           <TextEllipsis className="animated-rect"
+            onMouseEnter={() => setHoveringItem({ id: n.id!, mode: 'All' })} onMouseLeave={() => setHoveringItem(null)}
             transform={translate(10, rectHeight / 2)}
             textAnchor="start"
             maxWidth={rectWidth - 10}
@@ -545,3 +571,21 @@ function NodeDetail(p: {
     </div>
   );
 }
+
+const downloadChart = (svg: SVGSVGElement, title: string) => {
+
+  if (svg == null)
+    return;
+
+  const data = (new XMLSerializer()).serializeToString(svg);
+  const svgBlob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
+
+  const url = URL.createObjectURL(svgBlob);
+
+  const a = document.createElement('a');
+  a.download = `${title} ${ProjectDeliverableEntity.nicePluralName()}.svg`;
+  document.body.appendChild(a);
+  a.href = url;
+  a.click();
+  a.remove();
+};
