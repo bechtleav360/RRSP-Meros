@@ -30,6 +30,7 @@ public class ContractEntity : Entity
 
     public PaymentMethodEntity? PaymentMethod { get; set; }
 
+    [Unit("Months")]
     public int? PaymentInterval { get; set; }
 
     [Unit("Months")]
@@ -210,10 +211,10 @@ public enum ContractAlertMessage
     ContractTargetWasDeactivated,
     [Description("Contract [Target] was reactivated")]
     ContractTargetWasReactivated,
-    [Description("Contract [Target] will expire on {1}")]
-    ContractTargetWillExpireOn1,
-    [Description("Contract [Target] has expired on {1}")]
-    ContractTargetHasExpiredOn1,
+    [Description("Contract [Target] will expire on {0}")]
+    ContractTargetWillExpireOn0,
+    [Description("Contract [Target] has expired on {0}")]
+    ContractTargetHasExpiredOn0,
     [Description("Contract [Target] will be terminated")]
     ContractTargetWillBeTerminated,
     [Description("Contract [Target] has been manually renewed")]

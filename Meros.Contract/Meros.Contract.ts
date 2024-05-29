@@ -38,8 +38,8 @@ export module ContractAlert {
 export module ContractAlertMessage {
   export const ContractTargetWasDeactivated = new MessageKey("ContractAlertMessage", "ContractTargetWasDeactivated");
   export const ContractTargetWasReactivated = new MessageKey("ContractAlertMessage", "ContractTargetWasReactivated");
-  export const ContractTargetWillExpireOn1 = new MessageKey("ContractAlertMessage", "ContractTargetWillExpireOn1");
-  export const ContractTargetHasExpiredOn1 = new MessageKey("ContractAlertMessage", "ContractTargetHasExpiredOn1");
+  export const ContractTargetWillExpireOn0 = new MessageKey("ContractAlertMessage", "ContractTargetWillExpireOn0");
+  export const ContractTargetHasExpiredOn0 = new MessageKey("ContractAlertMessage", "ContractTargetHasExpiredOn0");
   export const ContractTargetWillBeTerminated = new MessageKey("ContractAlertMessage", "ContractTargetWillBeTerminated");
   export const ContractTargetHasBeenManuallyRenewed = new MessageKey("ContractAlertMessage", "ContractTargetHasBeenManuallyRenewed");
   export const ContractTargetHasBeenAutomaticallyRenewed = new MessageKey("ContractAlertMessage", "ContractTargetHasBeenAutomaticallyRenewed");
@@ -238,6 +238,7 @@ export interface ProductPhysicalPlaceEmbedded extends Entities.EmbeddedEntity {
   houseNumber: string | null;
   place: string | null;
   description: string | null;
+  users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export const ProductType = new EnumType<ProductType>("ProductType");

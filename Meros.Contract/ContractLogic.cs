@@ -121,9 +121,9 @@ public static class ContractLogic
 
             AlertLogic.RegisterAlertType(ContractAlert.ContractReactivated, ContractAlertMessage.ContractTargetWasReactivated);
             AlertLogic.RegisterAlertType(ContractAlert.ContractDeactivated, ContractAlertMessage.ContractTargetWasDeactivated);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractAboutToExpire, ContractAlertMessage.ContractTargetWillExpireOn1);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractAboutToExpireSecondWarning, ContractAlertMessage.ContractTargetWillExpireOn1);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractExpired, ContractAlertMessage.ContractTargetHasExpiredOn1);
+            AlertLogic.RegisterAlertType(ContractAlert.ContractAboutToExpire, ContractAlertMessage.ContractTargetWillExpireOn0);
+            AlertLogic.RegisterAlertType(ContractAlert.ContractAboutToExpireSecondWarning, ContractAlertMessage.ContractTargetWillExpireOn0);
+            AlertLogic.RegisterAlertType(ContractAlert.ContractExpired, ContractAlertMessage.ContractTargetHasExpiredOn0);
             AlertLogic.RegisterAlertType(ContractAlert.ContractComingTermination, ContractAlertMessage.ContractTargetWillBeTerminated);
             AlertLogic.RegisterAlertType(ContractAlert.ContractManuallyRenewed, ContractAlertMessage.ContractTargetHasBeenManuallyRenewed);
             AlertLogic.RegisterAlertType(ContractAlert.ContractAutomaticallyRenewed, ContractAlertMessage.ContractTargetHasBeenAutomaticallyRenewed);
@@ -132,10 +132,24 @@ public static class ContractLogic
             SimpleTaskLogic.Register(ContractTask.ContractStatusReminder, (ScheduledTaskContext ctx) =>
             {
                 var pkg = new PackageEntity();
-                var twoWeeks = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.Active && ExpirationDate(c) <= Clock.Today.AddDays(14)).ToList();
-                pkg.CreateLines(twoWeeks);
-                var oneWeek = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.AboutToExpire && ExpirationDate(c) <= Clock.Today.AddDays(7)).ToList();
-                pkg.CreateLines(oneWeek);
+
+                var oneWeek = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.AboutToExpire).ToList();
+                var oneWeekInFuture = Clock.Today.AddDays(7);
+                List<ContractEntity> oneWeekLines = new();
+                oneWeek.ForEach(c => {
+                    if (ExpirationDate(c) <= oneWeekInFuture)
+                        oneWeekLines.Add(c);
+                });
+                pkg.CreateLines(oneWeekLines);
+
+                var twoWeeks = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.Active).ToList();
+                var twoWeeksInFuture = Clock.Today.AddDays(14);
+                List<ContractEntity> twoWeeksLines = new();
+                twoWeeks.ForEach(c => {
+                    if (ExpirationDate(c) <= twoWeeksInFuture)
+                        twoWeeksLines.Add(c);
+                });
+                pkg.CreateLines(twoWeeksLines);
 
                 return ProcessLogic.Create(ContractProcessAlgorithm.ContractStatusReminder, pkg).Execute(ProcessOperation.Execute).ToLite();
             });
@@ -171,11 +185,19 @@ public static class ContractLogic
                 var expirationDate = ExpirationDate(contract);
                 if (expirationDate <= Clock.Today.AddDays(7))
                 {
-                    contract.Execute(ContractOperation.MarkAsAboutToExpire);
+                    if (expirationDate <= Clock.Today)
+                    {
+                        contract.Execute(ContractOperation.MarkAsExpired);
+                    }
+                    else 
+                    { 
+                        contract.Execute(ContractOperation.MarkAsAboutToExpire); 
+                    }
                 }
                 else if (expirationDate <= Clock.Today.AddDays(14))
                 {
-                    contract.PersonInCharge.ForEach(u => contract.CreateAlert(ContractAlert.ContractAboutToExpireSecondWarning, textArguments: [ExpirationDate(contract).ToString("dd.MM.yyyy")], recipient: u, groupTarget: contract.ToLite()));
+                    if(contract.NotificationOnStatusChange)
+                        contract.PersonInCharge.ForEach(u => contract.CreateAlert(ContractAlert.ContractAboutToExpireSecondWarning, textArguments: [ExpirationDate(contract).ToString("dd.MM.yyyy")], recipient: u, groupTarget: contract.ToLite()));
                 }
                 else
                 {
@@ -234,7 +256,8 @@ public static class ContractLogic
                 Execute = (e, _) =>
                 {
                     e.Status = ContractStatus.Deactivated;
-                    e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractDeactivated, recipient: u, groupTarget: e.ToLite()));
+                    if (e.NotificationOnStatusChange)
+                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractDeactivated, recipient: u, groupTarget: e.ToLite()));
                     e.Save();
                 },
             }.Register();
@@ -248,7 +271,8 @@ public static class ContractLogic
                 Execute = (e, _) =>
                 {
                     e.Status = ContractStatus.Active;
-                    e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractReactivated, recipient: u, groupTarget: e.ToLite()));
+                    if (e.NotificationOnStatusChange)
+                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractReactivated, recipient: u, groupTarget: e.ToLite()));
                     e.Save();
                 },
             }.Register();
@@ -262,7 +286,8 @@ public static class ContractLogic
                 Execute = (e, _) =>
                 {
                     e.Status = ContractStatus.Active;
-                    e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAutomaticallyRenewed, recipient: u, groupTarget: e.ToLite()));
+                    if (e.NotificationOnStatusChange)
+                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAutomaticallyRenewed, recipient: u, groupTarget: e.ToLite()));
                     e.Save();
                 },
             }.Register();
@@ -276,7 +301,8 @@ public static class ContractLogic
                 Execute = (e, _) =>
                 {
                     e.Status = ContractStatus.Active;
-                    e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractManuallyRenewed, recipient: u, groupTarget: e.ToLite()));
+                    if (e.NotificationOnStatusChange)
+                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractManuallyRenewed, recipient: u, groupTarget: e.ToLite()));
                     e.Save();
                 },
             }.Register();
@@ -290,7 +316,9 @@ public static class ContractLogic
                 Execute = (e, _) =>
                 {
                     e.Status = ContractStatus.AboutToExpire;
-                    e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: [ExpirationDate(e).ToString("dd.MM.yyyy")], recipient: u, groupTarget: e.ToLite()));
+                    if (e.NotificationOnStatusChange)
+                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: new[] { ExpirationDate(e).ToString("dd.MM.yyyy") }, recipient: u, groupTarget: e.ToLite()));
+                    //e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: [ExpirationDate(e).ToString("dd.MM.yyyy")], recipient: u, groupTarget: e.ToLite()));
 
                     e.Save();
                 },
@@ -305,7 +333,8 @@ public static class ContractLogic
                 Execute = (e, _) =>
                 {
                     e.Status = ContractStatus.Expired;
-                    e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: [ExpirationDate(e).ToString("dd.MM.yyyy")], recipient: u, groupTarget: e.ToLite()));
+                    if(e.NotificationOnStatusChange)
+                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: [ExpirationDate(e).ToString("dd.MM.yyyy")], recipient: u, groupTarget: e.ToLite()));
                     e.Save();
                 },
             }.Register();
@@ -315,6 +344,12 @@ public static class ContractLogic
                 FromStates = { ContractStatus.Deactivated },
                 Delete = (e, _) =>
                 {
+                    var pas = Database.RetrieveAll<ProductActivationEntity>().Where(pa => e.Products.Any(p => p.Id == pa.Product.Id)).ToList();
+                    pas.ForEach(pa => pa.Delete());
+
+                    var cd = Database.RetrieveAll<ContractDocumentEntity>().Where(d => d.Contract.Is(e)).ToList();
+                    cd.ForEach(d => d.Delete());
+
                     e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractRemoved, recipient: u, groupTarget: e.ToLite()));
                     e.Delete();
                 }
@@ -329,6 +364,6 @@ public static class ContractLogic
             throw new ApplicationException(ContractMessage._0CantExpireBecauseThereIsNoPaymentInterval.NiceToString(c));
 
         DateOnly startDate = c.PurchaseDateEqualsStartDate ? c.OrderDate: c.StartDate;
-        return startDate.AddMonths((int)c.PaymentInterval);
+        return startDate.AddMonths(c.PaymentInterval ?? 0);
     }
 }

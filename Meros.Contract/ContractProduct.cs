@@ -1,3 +1,5 @@
+using Signum.Authorization;
+
 namespace Meros.Contract;
 
 [EntityKind(EntityKind.Part, EntityData.Transactional)]
@@ -102,4 +104,6 @@ public class ProductPhysicalPlaceEmbedded : EmbeddedEntity
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
+
+    public MList<Lite<UserEntity>> Users { get; set; } = new MList<Lite<UserEntity>>();
 }

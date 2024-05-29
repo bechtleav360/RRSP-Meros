@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityStrip, RenderEntity, TypeContext } from '@framework/Lines'
 import { ContractProductEntity, ContractProductMessage, ProductActivationEntity } from '../Meros.Contract';
 import { Tabs, Tab } from 'react-bootstrap';
 import { SearchControl } from '../../../Framework/Signum/React/Search';
@@ -42,7 +42,8 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
         {ctx.value.productType == "Publication" && 
           <Tab eventKey="user" title={ContractProductMessage.Users.niceToString()}>
             <div className="row">
-              <div className="col-sm-9">
+              <div className="col-sm-6">
+                {ctx.value.physicalPlace && <EntityStrip ctx={ctxBasic.subCtx(a => a.physicalPlace!.users)} vertical />}
               </div>
             </div>
           </Tab>
@@ -59,14 +60,14 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
         {ctx.value.productType != "Publication" &&
           <Tab eventKey="activation" title={ContractProductMessage.ProductActivation.niceToString()}>
             <div className="row">
-              <div className="col-sm-12">
+              <div className="col-sm-6">
                 {!ctx.value.isNew &&
                   <SearchControl
                     findOptions={{
                       queryName: ProductActivationEntity,
                       filterOptions: [
                         { token: ProductActivationEntity.token(a => a.product), value: ctx.value },
-                      ],
+                    ],
                     }}
                   />
                 }
