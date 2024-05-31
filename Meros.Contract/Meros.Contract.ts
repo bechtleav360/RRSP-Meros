@@ -101,6 +101,7 @@ export module ContractMessage {
   export const ManualRenew = new MessageKey("ContractMessage", "ManualRenew");
   export const HaveYouChangedTheOrderDateAfterTheManualRenew = new MessageKey("ContractMessage", "HaveYouChangedTheOrderDateAfterTheManualRenew");
   export const UnexpectedExpirationDate0 = new MessageKey("ContractMessage", "UnexpectedExpirationDate0");
+  export const PleaseSaveFirstBeforeAccessing0 = new MessageKey("ContractMessage", "PleaseSaveFirstBeforeAccessing0");
 }
 
 export module ContractOperation {

@@ -8,7 +8,10 @@ public class UserCareerMixin : MixinEntity
     {
     }
 
+    public Lite<OrganizationalUnitEntity>? OranizationalUnit { get; set; }
+    public Lite<CarrerPathEntity>? CarrerPath { get; set; }
     public Lite<PositionEntity>? Position { get; set; }
+    public Lite<PracticeEntity>? Practice { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<RoleAssignmentEmbedded> RoleAssigmnents { get; set; } = new MList<RoleAssignmentEmbedded>();

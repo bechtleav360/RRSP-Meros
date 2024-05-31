@@ -10,7 +10,7 @@ public class PositionEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
-    public Lite<PracticeEntity> Practice { get; set; }
+    public Lite<CarrerPathEntity> CarrerPath { get; set; }
 
     public Lite<SalaryRangeEntity> SalaryRange { get; set; }
 
@@ -23,6 +23,28 @@ public static class PositionOperation
 {
     public static readonly ExecuteSymbol<PositionEntity> Save;
     public static readonly DeleteSymbol<PositionEntity> Delete;
+}
+
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class CarrerPathEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
+
+    public Lite<PracticeEntity>? RelatedToPractice { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class CarrerPathOperation
+{
+    public static readonly ExecuteSymbol<CarrerPathEntity> Save;
+    public static readonly DeleteSymbol<CarrerPathEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
