@@ -36,7 +36,8 @@ public static class CarrerLogic
                   {
                       Entity = e,
                       e.Id,
-                      e.Name,
+                      e.ShortName,
+                      e.FullName,
                       e.OrganizationalUnit,
                       e.PracticeLead,
                       e.Principal,
@@ -91,6 +92,7 @@ public static class CarrerLogic
                       e.Id,
                       e.Name,
                       e.OrganizationalUnit,
+                      e.RelatedToPractice,
                   });
         }
     }

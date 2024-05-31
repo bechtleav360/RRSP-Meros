@@ -25,16 +25,16 @@ public class PracticeEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
+    public string ShortName { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string FullName { get; set; }
 
     public Lite<UserEntity> Principal { get; set; }
 
     public Lite<UserEntity>? PracticeLead { get; set; }
 
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<SkillEntity>> ImportantSkills { get; set; } = new MList<Lite<SkillEntity>>();
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
@@ -49,7 +49,7 @@ public class PracticeEntity : Entity
     public string? Technologies { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
+    public override string ToString() => As.Expression(() => ShortName);
 }
 
 [AutoInit]

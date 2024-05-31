@@ -11,6 +11,8 @@ public class SkillGroupEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    public bool IsGeneral { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -170,9 +172,11 @@ public static class ExperienceOperation
 
 public class SkillMatrixModel : ModelEntity
 {
-    public Lite<PracticeEntity> Practice { get; set; }
+    public Lite<CarrerPathEntity> CarrerPath { get; set; }
 
-    public PracticeMode PracticeMode { get; set; }
+    public bool IncludeGeneralSkills { get; set; }
+
+    public CarrerPathMode CarrerPathMode { get; set; }
 
     public Lite<UserEntity>? User { get; set; }
     
@@ -183,7 +187,7 @@ public class SkillMatrixModel : ModelEntity
     public SkillLevel? Level { get; set; }
 }
 
-public enum PracticeMode
+public enum CarrerPathMode
 {
     UsersAndSkills,
     OnlyUsers,

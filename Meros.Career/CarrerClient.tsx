@@ -1,7 +1,7 @@
 import * as React from "react";
 import { RouteObject } from 'react-router'
 import { ajaxPost } from '@framework/Services'
-import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, RoleDefinitionEntity, SalaryRangeEntity } from './Meros.Career';
+import { CarrerPathEntity, OrganizationalUnitEntity, PositionEntity, PracticeEntity, RoleDefinitionEntity, SalaryRangeEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 
@@ -16,6 +16,7 @@ export namespace CarrerClient {
     Navigator.addSettings(new EntitySettings(SalaryRangeEntity, m => import('./Career/SalaryRange'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(PracticeEntity, m => import('./Career/Practice')));
     Navigator.addSettings(new EntitySettings(RoleDefinitionEntity, m => import('./Career/RoleDefinition')));
+    Navigator.addSettings(new EntitySettings(CarrerPathEntity, m => import('./Career/CarrerPath')));
 
   }
 

@@ -54,12 +54,12 @@ export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }) 
   );
 }
 
-function SimpleHtmlEditor(p: { ctx: TypeContext<string | null>, htmlEditorRef?: React.Ref<HtmlEditorController>; }) {
+export function SimpleHtmlEditor(p: { ctx: TypeContext<string | null>, htmlEditorRef?: React.Ref<HtmlEditorController>; }) {
   const forceUpdate = useForceUpdate();
   return (
     <ErrorBoundary>
       <FormGroup ctx={p.ctx} label={p.ctx.propertyRoute!.member!.niceName}>
-        {div => <div className={classes("html-editor-line", !p.ctx.value && "sf-mandatory" )}>
+        {div => <div className={classes("html-editor-line", !p.ctx.value && p.ctx.propertyRoute?.member?.required && "sf-mandatory")}>
           {getTimeMachineIcon({ ctx: p.ctx })}
           <HtmlEditor
             onBlur={forceUpdate}

@@ -32,9 +32,15 @@ public class CarrerPathEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
     public Lite<PracticeEntity>? RelatedToPractice { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<SkillEntity>> SpecificSkills { get; set; } = new MList<Lite<SkillEntity>>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

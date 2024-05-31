@@ -13,9 +13,17 @@ export const CarrerPathEntity = new Type<CarrerPathEntity>("CarrerPath");
 export interface CarrerPathEntity extends Entities.Entity {
   Type: "CarrerPath";
   name: string;
+  description: string | null;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   relatedToPractice: Entities.Lite<PracticeEntity> | null;
+  specificSkills: Entities.MList<Entities.Lite<SkillEntity>>;
 }
+
+export const CarrerPathMode = new EnumType<CarrerPathMode>("CarrerPathMode");
+export type CarrerPathMode =
+  "UsersAndSkills" |
+  "OnlyUsers" |
+  "OnlySkills";
 
 export module CarrerPathOperation {
   export const Save : Operations.ExecuteSymbol<CarrerPathEntity> = registerSymbol("Operation", "CarrerPathOperation.Save");
@@ -97,22 +105,16 @@ export module PositionOperation {
 export const PracticeEntity = new Type<PracticeEntity>("Practice");
 export interface PracticeEntity extends Entities.Entity {
   Type: "Practice";
-  name: string;
+  shortName: string;
+  fullName: string;
   principal: Entities.Lite<Authorization.UserEntity>;
   practiceLead: Entities.Lite<Authorization.UserEntity> | null;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
-  importantSkills: Entities.MList<Entities.Lite<SkillEntity>>;
   description: string | null;
   goals: string | null;
   tasks: string | null;
   technologies: string | null;
 }
-
-export const PracticeMode = new EnumType<PracticeMode>("PracticeMode");
-export type PracticeMode =
-  "UsersAndSkills" |
-  "OnlyUsers" |
-  "OnlySkills";
 
 export module PracticeOperation {
   export const Save : Operations.ExecuteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Save");
@@ -204,6 +206,7 @@ export const SkillGroupEntity = new Type<SkillGroupEntity>("SkillGroup");
 export interface SkillGroupEntity extends Entities.Entity {
   Type: "SkillGroup";
   name: string;
+  isGeneral: boolean;
 }
 
 export module SkillGroupOperation {
@@ -233,8 +236,9 @@ export interface SkillLiteModel extends Entities.ModelEntity {
 export const SkillMatrixModel = new Type<SkillMatrixModel>("SkillMatrixModel");
 export interface SkillMatrixModel extends Entities.ModelEntity {
   Type: "SkillMatrixModel";
-  practice: Entities.Lite<PracticeEntity>;
-  practiceMode: PracticeMode;
+  carrerPath: Entities.Lite<CarrerPathEntity>;
+  includeGeneralSkills: boolean;
+  carrerPathMode: CarrerPathMode;
   user: Entities.Lite<Authorization.UserEntity> | null;
   skillGroup: Entities.Lite<SkillGroupEntity> | null;
   skill: Entities.Lite<SkillEntity> | null;

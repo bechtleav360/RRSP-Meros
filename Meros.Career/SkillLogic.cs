@@ -6,8 +6,8 @@ public static class SkillLogic
 {
 
     [AutoExpressionField]
-    public static IQueryable<PracticeEntity> Practices(this SkillEntity practice) =>
-        As.Expression(() => Database.Query<PracticeEntity>().Where(a => a.ImportantSkills.Contains(practice.ToLite())));
+    public static IQueryable<CarrerPathEntity> CarrerPaths(this SkillEntity practice) =>
+        As.Expression(() => Database.Query<CarrerPathEntity>().Where(a => a.SpecificSkills.Contains(practice.ToLite())));
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
     {
@@ -16,6 +16,7 @@ public static class SkillLogic
             sb.Include<SkillGroupEntity>()
                 .WithSave(SkillGroupOperation.Save)
                 .WithDelete(SkillGroupOperation.Delete)
+                .WithUniqueIndex(a => a.IsGeneral, a => a.IsGeneral)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -26,7 +27,7 @@ public static class SkillLogic
 
             sb.Include<SkillEntity>()
                 .WithUniqueIndex(s => new { s.Group, s.Name })
-                .WithExpressionTo(s => s.Practices())
+                .WithExpressionTo(s => s.CarrerPaths())
                 .WithLiteModel(sk => new SkillLiteModel { Group = sk.Group, Name = sk.Name })
                 .WithSave(SkillSubGroupOperation.Save)
                 .WithDelete(SkillSubGroupOperation.Delete)
