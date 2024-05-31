@@ -1,0 +1,226 @@
+using Meros.Project;
+using Signum.Alerts;
+using Signum.Authorization;
+using Signum.Files;
+using Signum.Processes;
+using Signum.Scheduler;
+
+namespace Meros.Contract;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ContractEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 150)]
+    public string Contractname { get; set; }
+
+    public Lite<ProductIssuerEntity> Issuer { get; set; }
+
+    public Lite<ProductIssuerEntity> ContractPartner { get; set; }
+
+    public DateOnly OrderDate { get; set; }
+
+    public DateOnly StartDate { get; set; }
+
+    public bool PurchaseDateEqualsStartDate { get; set; }
+
+    public ContractType ContractType { get; set; }
+
+    public RenewType? RenewType { get; set; }
+
+    public PaymentMethodEntity? PaymentMethod { get; set; }
+
+    [Unit("Months")]
+    public int? PaymentInterval { get; set; }
+
+    [Unit("Months")]
+    public int? TerminationPeriod { get; set; }
+
+    [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
+    public MList<Lite<UserEntity>> PersonInCharge { get; set; } = new MList<Lite<UserEntity>>();
+
+    [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
+    public MList<Lite<ProjectEntity>> Projects { get; set; } = new MList<Lite<ProjectEntity>>();
+
+    [DecimalsValidator, Unit("€")] 
+    public decimal Sum { get; set; }
+
+    public string? InvoiceURL { get; set; }
+
+    public bool NotificationOnStatusChange { get; set; }
+
+    public ContractStatus Status { get; set; } = ContractStatus.Active;
+
+    [Ignore, QueryableProperty] //virtual Mlist
+    public MList<ContractDocumentEntity> Documents { get; set; } = new MList<ContractDocumentEntity>();
+
+    [Ignore, QueryableProperty] //virtual Mlist
+    public MList<ContractProductEntity> Products { get; set; } = new MList<ContractProductEntity>();
+
+    public OptionalProductDataEmbedded OptionalData { get; set; }
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => !IsNew ? $"{Contractname} ({RenewType}) for {Issuer}" : "");
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(PaymentInterval) && PaymentMethod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+
+        if (pi.Name == nameof(RenewType) && RenewType == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+
+        if (pi.Name == nameof(PaymentMethod) && PaymentMethod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+
+        if (pi.Name == nameof(TerminationPeriod) && TerminationPeriod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+
+        return base.PropertyValidation(pi);
+    }
+
+}
+
+[AutoInit]
+public static class ContractFileType
+{
+    public static FileTypeSymbol ContractAttachmentFileType;
+}
+
+[AutoInit]
+public static class ContractOperation
+{
+    public static readonly ExecuteSymbol<ContractEntity> Save;
+    public static readonly ExecuteSymbol<ContractEntity> Deactivate;
+    public static readonly ExecuteSymbol<ContractEntity> Reactivate;
+    public static readonly ExecuteSymbol<ContractEntity> MarkAsAboutToExpire; //System
+    public static readonly ExecuteSymbol<ContractEntity> MarkAsExpired;       //System
+    public static readonly ExecuteSymbol<ContractEntity> AutomaticRenew;      //System
+    public static readonly ExecuteSymbol<ContractEntity> ManualRenew;
+    public static readonly DeleteSymbol<ContractEntity> Delete;
+}
+
+[AutoInit]
+public static class ContractTask
+{
+    public static SimpleTaskSymbol ContractStatusReminder;
+    public static SimpleTaskSymbol ContractAutomaticRenew;
+}
+
+[AutoInit]
+public static class ContractProcessAlgorithm
+{
+    public static readonly ProcessAlgorithmSymbol ContractStatusReminder;
+    public static readonly ProcessAlgorithmSymbol ContractAutomaticRenew;
+}
+
+public class OptionalProductDataEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Max = 100)]
+    public string? AccountAdmin { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? AccountPassword { get; set; }
+
+    public Lite<ContractUseCaseEntity>? UseCase { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Requirement { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Justification { get; set; }
+
+    [URLValidator(absolute: true), StringLengthValidator(Max= 300)]
+    public string? Link { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Comment { get; set; } 
+    
+    [StringLengthValidator(MultiLine = true)]
+    public string? InformationOnOrderingProcess { get; set; } 
+    
+    [StringLengthValidator(MultiLine = true)]
+    public string? CancellationProcessDescription { get; set; }
+}
+
+
+public enum ContractType
+{
+    Subscription,
+    VolumeLicensing,
+    OneTimePurchase,
+    PayPerUse,
+    PerpetualLicense,
+    PerpetualLicenseWithMaintenance,
+}
+
+public enum RenewType
+{
+    AutomaticRenew,
+    ManualRenew,
+}
+
+public enum ContractStatus
+{
+    Active,
+    AboutToExpire,
+    Expired,
+    Deactivated
+}
+
+public enum ContractMessage
+{
+    PersonInCharge,
+    Users,
+    ExpirationDate,
+    Data,
+    OptionalData,
+    Documents,
+    [Description("{0} can't expire because there is no Payment-Interval")]
+    _0CantExpireBecauseThereIsNoPaymentInterval,
+    [Description("The contract must be terminated by {0} at the latest")]
+    TheContractMustBeTerminatedBy0AtTheLatest,
+    ManualRenew,
+    [Description("Have you changed the Orderdate after the Manual Renew ?")]
+    HaveYouChangedTheOrderDateAfterTheManualRenew,
+    [Description("Unexpected ExpirationDate : {0}")]
+    UnexpectedExpirationDate0,
+}
+
+[AutoInit]
+public static class ContractAlert
+{
+    public static readonly AlertTypeSymbol ContractDeactivated;
+    public static readonly AlertTypeSymbol ContractReactivated;
+    public static readonly AlertTypeSymbol ContractAboutToExpire;
+    public static readonly AlertTypeSymbol ContractAboutToExpireSecondWarning;
+    public static readonly AlertTypeSymbol ContractExpired;
+    public static readonly AlertTypeSymbol ContractComingTermination;
+    public static readonly AlertTypeSymbol ContractManuallyRenewed;
+    public static readonly AlertTypeSymbol ContractAutomaticallyRenewed;
+    public static readonly AlertTypeSymbol ContractRemoved;
+}
+
+public enum ContractAlertMessage
+{
+    [Description("Contract [Target] was deactivated")]
+    ContractTargetWasDeactivated,
+    [Description("Contract [Target] was reactivated")]
+    ContractTargetWasReactivated,
+    [Description("Contract [Target] will expire on {0}")]
+    ContractTargetWillExpireOn0,
+    [Description("Contract [Target] has expired on {0}")]
+    ContractTargetHasExpiredOn0,
+    [Description("Contract [Target] will be terminated")]
+    ContractTargetWillBeTerminated,
+    [Description("Contract [Target] has been manually renewed")]
+    ContractTargetHasBeenManuallyRenewed,
+    [Description("Contract [Target] has been automatically renewed")]
+    ContractTargetHasBeenAutomaticallyRenewed,
+    [Description("Contract [Target] has been deletet")]
+    ContractTargetHasBeenDeletet,
+}
