@@ -17,7 +17,7 @@ export const ProjectWorkPackageEntity = new Type<ProjectWorkPackageEntity>("Proj
 export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectScope {
   Type: "ProjectWorkPackage";
   project: Entities.Lite<Project.ProjectEntity>;
-  parent: Entities.Lite<PSC.IProjectScope> | null;
+  parent: Entities.Lite<ProjectWorkPackageEntity> | null;
   routeId: string | null;
   title: string;
   description: string | null;
@@ -65,6 +65,9 @@ export module WorkPackageMessage {
   export const Sprint0From1To2 = new MessageKey("WorkPackageMessage", "Sprint0From1To2");
   export const WorkPackageDiagramm = new MessageKey("WorkPackageMessage", "WorkPackageDiagramm");
   export const CycleDetectedInPredecessors = new MessageKey("WorkPackageMessage", "CycleDetectedInPredecessors");
+  export const Expand = new MessageKey("WorkPackageMessage", "Expand");
+  export const Collapse = new MessageKey("WorkPackageMessage", "Collapse");
+  export const SecondRenderMode = new MessageKey("WorkPackageMessage", "SecondRenderMode");
 }
 
 export const WorkPackageType = new EnumType<WorkPackageType>("WorkPackageType");

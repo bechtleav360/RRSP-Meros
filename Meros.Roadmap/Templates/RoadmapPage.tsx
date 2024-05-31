@@ -23,7 +23,7 @@ import { Operations } from '@framework/Operations'
 import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
 import { LockedContent, useCryptoKey } from '../../Meros.Project/Cryptography'
 import { ProjectMessage } from '../../Meros.Project/Meros.Project'
-import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { ProjectClient, downloadSVG } from '../../Meros.Project/ProjectClient'
 import { EncryptedText } from '../RoadmapClient'
 
 
@@ -199,7 +199,7 @@ export default function Roadmap() {
               if (!svgRef.current)
                 return;
 
-              downloadChart(svgRef.current, roadmap!.name);
+              downloadSVG(svgRef.current, `${RoadmapEntity.niceName()} ${roadmap!.name}`);
             }}>
               <FontAwesomeIcon icon="download" className="me-1" title={RoadmapMessage.DownloadChart.niceToString()} />{RoadmapMessage.DownloadChart.niceToString()}
             </button>
@@ -789,25 +789,6 @@ const newShade = (color: string, magnitude:number) => {
   } else {
     return hexColor;
   }
-};
-
-
-const downloadChart = (svg: SVGSVGElement, roadmapName: string) => {
-
-  if (svg == null)
-    return;
-
-  const data = (new XMLSerializer()).serializeToString(svg);
-  const svgBlob = new Blob([data], {type: 'image/svg+xml;charset=utf-8'});
-
-  const url = URL.createObjectURL(svgBlob);
-
-  const a = document.createElement('a');
-  a.download = `${roadmapName} ${RoadmapEntity.niceName()}.svg`;
-  document.body.appendChild(a);
-  a.href = url;
-  a.click();
-  a.remove();
 };
 
 

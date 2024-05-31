@@ -11,8 +11,9 @@ public class ProjectGoalEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    [ImplementedBy(typeof(ProjectGoalEntity))]
-    public Lite<IProjectScope>? Parent { get; set; }
+    public Lite<ProjectGoalEntity>? Parent { get; set; }
+
+    Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
@@ -39,6 +40,7 @@ public class ProjectGoalEntity : Entity, IProjectScope
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"G.{RouteId}");
+
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{RouteId} {Title}");

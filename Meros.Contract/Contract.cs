@@ -189,6 +189,8 @@ public enum ContractMessage
     HaveYouChangedTheOrderDateAfterTheManualRenew,
     [Description("Unexpected ExpirationDate : {0}")]
     UnexpectedExpirationDate0,
+    [Description("Please save before accessing {0}")]
+    PleaseSaveFirstBeforeAccessing0,
 }
 
 [AutoInit]

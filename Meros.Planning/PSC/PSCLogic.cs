@@ -629,15 +629,15 @@ public static class RouteFixer
     {   
         var nodes = Database.Query<T>().Where(w => w.Project.Is(project)).OrderBy(w => w.Route).ToList();
 
-        var list = nodes.Select(node => new ProjectScopeNodeInfo { Lite = node.ToLite(), Parent = node.Parent, OldRoute = node.Route }).ToList();
+        var list = nodes.Select(node => new ProjectScopeNodeInfo<T> { Lite = node.ToLite(), Parent = (Lite<T>?)node.Parent, OldRoute = node.Route }).ToList();
 
         var parentDic = list.ToDictionary(l => l.Lite);
 
         var tree = TreeHelper.ToTreeC(list, i => i.Parent != null ? parentDic.GetOrThrow(i.Parent!) : null);
 
-        SetHierarhyId(tree, SqlHierarchyId.GetRoot());
+        SetHierarhyId<T>(tree, SqlHierarchyId.GetRoot());
 
-        var changed = new List<ProjectScopeNodeInfo>();
+        var changed = new List<ProjectScopeNodeInfo<T>>();
 
         GetChanged(tree, changed);
 
@@ -653,7 +653,8 @@ public static class RouteFixer
         }
     }
 
-    static void SetHierarhyId(ObservableCollection<Node<ProjectScopeNodeInfo>> tree, SqlHierarchyId newParent)
+    static void SetHierarhyId<T>(ObservableCollection<Node<ProjectScopeNodeInfo<T>>> tree, SqlHierarchyId newParent)
+        where T : Entity, IProjectScope
     {
         var max = SqlHierarchyId.Null;
 
@@ -667,7 +668,8 @@ public static class RouteFixer
         }
     }
 
-    static void GetChanged(ObservableCollection<Node<ProjectScopeNodeInfo>> tree, List<ProjectScopeNodeInfo> list)
+    static void GetChanged<T>(ObservableCollection<Node<ProjectScopeNodeInfo<T>>> tree, List<ProjectScopeNodeInfo<T>> list)
+        where T : Entity, IProjectScope
     {
         foreach (var item in tree)
         {
@@ -680,10 +682,11 @@ public static class RouteFixer
     }
 }
 
-internal class ProjectScopeNodeInfo
+internal class ProjectScopeNodeInfo<T>
+    where T : Entity, IProjectScope
 {
-    public Lite<IProjectScope> Lite { get; set; }
-    public Lite<IProjectScope>? Parent { get; set; }
+    public Lite<T> Lite { get; set; }
+    public Lite<T>? Parent { get; set; }
     public SqlHierarchyId OldRoute { get; set; }
     public SqlHierarchyId NewRoute { get; set; }
 }

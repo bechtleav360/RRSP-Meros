@@ -8,8 +8,11 @@ public class ProjectServiceEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    [ImplementedBy(typeof(ProjectServiceEntity))]
-    public Lite<IProjectScope>? Parent { get; set; }
+    public Lite<ProjectServiceEntity>? Parent { get; set; }
+
+
+    Lite<IProjectScope>? IProjectScope.Parent => Parent;
+
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
@@ -52,8 +55,9 @@ public class ServiceTemplateEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity>? Project { get; set; }
 
-    [ImplementedBy(typeof(ServiceTemplateEntity))]
-    public Lite<IProjectScope>? Parent { get; set; }
+
+    public Lite<ServiceTemplateEntity>? Parent { get; set; }
+    Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
@@ -74,6 +78,7 @@ public class ServiceTemplateEntity : Entity, IProjectScope
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"ST.{RouteId}");
+
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{RouteId} {Title}");

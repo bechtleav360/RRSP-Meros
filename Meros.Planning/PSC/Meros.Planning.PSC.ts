@@ -110,7 +110,7 @@ export const ProjectDeliverableEntity = new Type<ProjectDeliverableEntity>("Proj
 export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectDeliverable";
   project: Entities.Lite<Project.ProjectEntity>;
-  parent: Entities.Lite<IProjectScope> | null;
+  parent: Entities.Lite<ProjectDeliverableEntity> | null;
   routeId: string | null;
   title: string;
   description: string | null;
@@ -128,7 +128,7 @@ export const ProjectGoalEntity = new Type<ProjectGoalEntity>("ProjectGoal");
 export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectGoal";
   project: Entities.Lite<Project.ProjectEntity>;
-  parent: Entities.Lite<IProjectScope> | null;
+  parent: Entities.Lite<ProjectGoalEntity> | null;
   routeId: string | null;
   title: string;
   description: string | null;
@@ -148,7 +148,7 @@ export const ProjectRequirementEntity = new Type<ProjectRequirementEntity>("Proj
 export interface ProjectRequirementEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectRequirement";
   project: Entities.Lite<Project.ProjectEntity>;
-  parent: Entities.Lite<IProjectScope> | null;
+  parent: Entities.Lite<ProjectRequirementEntity> | null;
   routeId: string | null;
   inOut: RequirementScope;
   origin: RequirementOrigin;
@@ -174,7 +174,7 @@ export const ProjectServiceEntity = new Type<ProjectServiceEntity>("ProjectServi
 export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectService";
   project: Entities.Lite<Project.ProjectEntity>;
-  parent: Entities.Lite<IProjectScope> | null;
+  parent: Entities.Lite<ProjectServiceEntity> | null;
   routeId: string | null;
   title: string;
   description: string | null;
@@ -277,7 +277,7 @@ export const ServiceTemplateEntity = new Type<ServiceTemplateEntity>("ServiceTem
 export interface ServiceTemplateEntity extends Entities.Entity, IProjectScope {
   Type: "ServiceTemplate";
   project: Entities.Lite<Project.ProjectEntity> | null;
-  parent: Entities.Lite<IProjectScope> | null;
+  parent: Entities.Lite<ServiceTemplateEntity> | null;
   routeId: string | null;
   title: string;
   description: string | null;
