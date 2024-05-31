@@ -1,0 +1,24 @@
+﻿td a.skill-shy {
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+td:hover a.skill-shy {
+    opacity: 1;
+}
+
+
+.level-link {
+    display: block;
+    font-weight: bold;
+    text-align: end;
+    white-space: nowrap;
+    margin-top: -6px;
+    margin-right: -3px;
+}
+
+
+.dark-transparent {
+    color:#0000008f;
+    display: block;
+}

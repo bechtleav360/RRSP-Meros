@@ -1,0 +1,303 @@
+import * as React from 'react'
+import { useLocation } from 'react-router'
+import { DropdownButton, Dropdown } from 'react-bootstrap'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { useAPI, useForceUpdate } from '@framework/Hooks'
+import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
+import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
+import { Finder } from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { classes } from '@framework/Globals'
+import * as AppContext from '@framework/AppContext'
+import { QueryString } from '@framework/QueryString'
+import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
+import { Color, Gradient } from '@framework/Basics/Color'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { ExperienceEntity, LearningEntity, PracticeEntity, PracticeMode, SkillEntity, SkillGroupEntity, SkillLevel, SkillLiteModel, SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage } from '../Meros.Career'
+import { FilterOption, filterOperations } from '@framework/FindOptions'
+import { EntityLink } from '@framework/Search'
+import "./SkillMatrix.css"
+import { SkillClient } from '../SkillClient'
+
+export default function SkillMatrixPage() {
+
+  const forceUpdate = useForceUpdate();
+  const [refreshCount, setRefreshCount] = React.useState(0);
+  const location = useLocation();
+  var model = React.useMemo(() => {
+    var m = getModelFromSearch(location.search);
+    return m;
+  }, []);
+
+  function refresh() {
+    setRefreshCount(a => a + 1)
+  }
+
+  var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
+
+  React.useEffect(() => {
+    var sm = getModelFromSearch(location.search);
+    if (
+      !is(model.practice, sm.practice) ||
+      !is(model.user, sm.user) ||
+      !is(model.skillGroup, sm.skillGroup) ||
+      !is(model.skill, sm.skill) ||
+      model.level != sm.level)
+      AppContext.navigate("/SkillMatrix?" + getSearchFromModel(model), { replace: true });
+  }, [refreshCount, model.practice, model.user, model.skillGroup, model.skill, model.level]);
+
+
+
+  const skills = useAPI(signal => {
+    if (model.skill)
+      return [model.skill];
+
+    if (model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlySkills"))
+      return Navigator.API.fetch(model.practice)
+        .then(a => a.importantSkills.map(a => a.element).filter(s => model.skillGroup == null || is(model.skillGroup, (s.model as SkillLiteModel).group)));
+
+    if (model.skillGroup)
+      return Finder.fetchLites({
+        queryName: SkillEntity,
+        filterOptions: [
+          model.skillGroup && { token: SkillEntity.token(a => a.entity.group), value: model.skillGroup },
+        ],
+        orderOptions: [
+          { token: SkillEntity.token(a => a.entity.group), orderType: "Ascending" },
+        ],
+      });
+    return null;
+  }, [refreshCount, model.practice, model.skill, model.skillGroup], { avoidReset: true });
+
+  const experience = useAPI(signal => Finder.getResultTableTyped({
+    queryName: ExperienceEntity,
+    filterOptions: [
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: ExperienceEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.position!.entity!.practice), value: model.practice } : null,
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlySkills") ? { token: ExperienceEntity.token(a => a.entity.usedSkills).any().expression<PracticeEntity[]>("Practices").any(), value: model.practice } : null,
+      model.user && { token: ExperienceEntity.token(a => a.user), value: model.user },
+      model.skill && { token: ExperienceEntity.token(a => a.entity.usedSkills).element(), value: model.skill },
+      model.skillGroup && { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.group), value: model.skillGroup },
+    ]
+  }, {
+    user: ExperienceEntity.token(a => a.user),
+    skill: ExperienceEntity.token(a => a.entity.usedSkills).element(),
+    experience: ExperienceEntity.token(a => a.entity),
+  }), [refreshCount, model.practice, model.user, model.skill, model.skillGroup], { avoidReset: true });
+
+  const learning = useAPI(signal => Finder.getResultTableTyped({
+    queryName: LearningEntity,
+    filterOptions: [
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: LearningEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.position!.entity!.practice), value: model.practice } : null,
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlySkills") ? { token: LearningEntity.token(a => a.entity.skill).expression<PracticeEntity[]>("Practices").any(), value: model.practice } : null,
+      model.user && { token: LearningEntity.token(a => a.user), value: model.user },
+      model.skill && { token: LearningEntity.token(a => a.skill), value: model.skill },
+      model.skillGroup && { token: LearningEntity.token(a => a.skill.entity!.group), value: model.skillGroup },
+    ]
+  }, {
+    user: LearningEntity.token(a => a.user),
+    skill: LearningEntity.token(a => a.skill),
+    learning: LearningEntity.token(a => a.entity),
+  }), [refreshCount, model.practice, model.user, model.skill, model.skillGroup], { avoidReset: true });
+
+  const users = useAPI(signal => model.user ? [model.user] :
+    model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ?
+      Finder.fetchLites({
+        queryName: UserEntity,
+        filterOptions: [
+          model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(um => um.position!.entity!.practice), value: model.practice } : null,
+          ...SkillMatrixOptions.filterActiveUsers
+        ],
+      }) : null, [refreshCount, model.user, model.practice], { avoidReset: true });
+
+  const userSkills = useAPI(signal => Finder.getResultTableTyped({
+    queryName: UserSkillEntity,
+    filterOptions: [
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: UserSkillEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.position!.entity!.practice), value: model.practice } : null,
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlySkills") ? { token: UserSkillEntity.token(a => a.skill).expression<PracticeEntity[]>("Practices").any(), value: model.practice } : null,
+      model.user && { token: UserSkillEntity.token(a => a.user), value: model.user },
+      model.skill && { token: UserSkillEntity.token(a => a.skill), value: model.skill },
+      model.skillGroup && { token: UserSkillEntity.token(a => a.skill.group), value: model.skillGroup },
+      model.level && { token: UserSkillEntity.token(a => a.level), value: model.level },
+    ]
+  }, {
+    user: UserSkillEntity.token(a => a.user),
+    skill: UserSkillEntity.token(a => a.skill),
+    interest: UserSkillEntity.token(a => a.entity.interest),
+    level: UserSkillEntity.token(a => a.level),
+    userSkill: UserSkillEntity.token(a => a.entity),
+  }), [refreshCount, model.practice, model.user, model.skill, model.skillGroup, model.level], { avoidReset: true });
+
+  var finalSkills = skills === null ? userSkills?.map(a => a.skill).distinctBy(a => a.id as string) : skills;
+  var finalUsers = users === null ? userSkills?.map(a => a.user).distinctBy(a => a.id as string) : users;
+
+  const learningByUser = learning?.groupToObject(a => a.user.id as string);
+  const experienceByUser = experience?.groupToObject(a => a.user.id as string);
+  const skillByUser = userSkills?.groupToObject(a => a.user.id as string);
+
+  return (
+    <div>
+      <div>
+        <h3 className="my-2" style={{ color: "#373a3c" }}>{UserSkillMessage.SkillMatrix.niceToString()}</h3>
+      </div>
+      <div className="row ">
+        <div className="col-sm-2">
+          <EntityLine ctx={ctx.subCtx(m => m.practice)} onChange={forceUpdate}
+            helpText={
+              <>
+                <div className="d-flex">
+                  <DropdownButton id={ctx.getUniqueId("sortCombo")} variant="" size="sm" style={{ margin: "-4px", marginLeft: "auto", height: "22px" }} title={PracticeMode.niceToString(model.practiceMode)}>
+                    {PracticeMode.values().map(pm => <Dropdown.Item key={pm}
+                      active={pm == model.practiceMode}
+                      onClick={() => {
+                        model.practiceMode = pm;
+                        forceUpdate();
+                      }}>{PracticeMode.niceToString(pm)}</Dropdown.Item>)}
+                  </DropdownButton>
+                </div>
+              </>}
+          />
+        </div>
+        <div className="col-sm-2">
+          <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
+          <EntityLine ctx={ctx.subCtx(m => m.skillGroup)} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
+          <EntityLine ctx={ctx.subCtx(m => m.skill)} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
+          <AutoLine ctx={ctx.subCtx(m => m.level)} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
+          <button className="btn btn-primary my-3" onClick={refresh}>
+            <FontAwesomeIcon icon="refresh" /> {SearchMessage.Refresh.niceToString()}
+          </button>
+        </div>
+      </div>
+      <div className={classes("mt-3")} >
+        <table className="table table-bordered" style={{ width: "initial" }}>
+          <thead className="align-middle text-center" style={{ position: 'sticky', top: 55 }}>
+            <tr className="table-primary" >
+
+              <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>{UserEntity.nicePluralName()}</th>
+              {model.practice ?
+                <th
+                  style={{ minWidth: 150, maxWidth: '200px!important' }}
+                  scope="col"
+                  colSpan={finalSkills?.length ?? 0}>
+                  <span style={{ whiteSpace: "pre" }}>{getToString(model.practice)}</span>
+                </th> :
+                finalSkills?.map(sg => (sg.model as SkillLiteModel)).groupBy(m => m.group.id).map(sg => <th
+                  key={sg.key}
+                  style={{ minWidth: 150, maxWidth: '200px!important' }}
+                  scope="col"
+                  colSpan={sg.elements.length}>
+                  <EntityLink lite={sg.elements.first().group} style={{ whiteSpace: "pre" }} />
+                </th>)}
+            </tr>
+            <tr className="table-primary">
+              {finalSkills?.map(ssg => <th
+                key={ssg.id} style={{ maxWidth: '150px!important' }} scope="col">
+                <EntityLink lite={ssg} style={{ whiteSpace: "pre" }} />
+              </th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {finalUsers?.map(u => {
+              const edu = learningByUser?.[u.id as string]?.groupToObject(a => a.skill.id as string);
+              const exp = experienceByUser?.[u.id as string]?.groupToObject(a => a.skill.id as string);
+              const ski = skillByUser?.[u.id as string]?.toObject(a => a.skill.id as string);
+
+              return (
+                <tr key={u.id}>
+                  <td>
+                    <div className="d-flex align-items-center">
+                      <EntityLink lite={u} />
+                    </div>
+                  </td>
+
+                  {finalSkills?.map(skill => {
+                    const edu2 = edu?.[skill.id as string];
+                    const exp2 = exp?.[skill.id as string];
+                    const ski2 = ski?.[skill.id as string];
+                    const color = ski2?.level && SkillClient.skillLevelColor(ski2.level);
+
+                    return (
+                      <td key={skill.id} scope="col" style={color && { backgroundColor: color }}>
+                        {ski2 ?
+                          <a href="#" className="level-link" title={SkillLevel.niceToString(ski2.level)}
+                            style={{ color: Color.parse(color!).lerp(0.3, Color.Black).toString() }}
+                            onClick={async e => {
+                              e.preventDefault();
+                              await Navigator.view(ski2.userSkill);
+                              refresh();
+                            }}>
+                            <FontAwesomeIcon className="me-1"
+                              color={ski2.interest ? Color.parse(color!).lerp(0.6, Color.Black).toString() : undefined}
+                              icon={ski2.interest == "High" ? "arrow-circle-up" : ski2.interest == "Low" ? "arrow-circle-down" : "circle"} />
+                            {SkillLevel.niceToString(ski2.level)}
+                          </a> :
+                          <a href="#" className="skill-shy level-link" onClick={async e => {
+                            e.preventDefault();
+
+                            await Navigator.view(UserSkillEntity.New({
+                              user: u,
+                              skill: await Navigator.API.fetch(skill),
+                            }));
+
+                            refresh();
+                          }}>
+                            <FontAwesomeIcon className="me-1" icon="plus" />
+                            {EntityControlMessage.Create.niceToString()}
+                          </a>
+                        }
+                        {edu2?.map(e => <EntityLink key={e.learning.id} lite={e.learning} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="graduation-cap" /> {Navigator.renderLite(e.learning)}</EntityLink>)}
+                        {exp2?.map(e => <EntityLink key={e.experience.id} lite={e.experience} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="tools" /> {Navigator.renderLite(e.experience)}</EntityLink>)}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  );
+}
+
+
+export namespace SkillMatrixOptions {
+  export const filterActiveUsers: FilterOption[] = [
+    { token: UserEntity.token(a => a.state), value: UserState.value("Active") },
+  ];
+}
+
+function getModelFromSearch(search: string): SkillMatrixModel {
+
+  var p = QueryString.parse(search);
+
+  var model = SkillMatrixModel.New({
+    practice: p.practice ? (parseLite(p.practice) as Lite<PracticeEntity>) : undefined,
+    practiceMode: p.practiceMode as PracticeMode || "UsersAndSkills",
+    skillGroup: p.skillGroup ? (parseLite(p.skillGroup) as Lite<SkillGroupEntity>) : undefined,
+    skill: p.skill ? (parseLite(p.skill) as Lite<SkillEntity>) : undefined,
+    level: p.level ? p.level as SkillLevel : undefined
+  });
+
+  return model;
+}
+
+function getSearchFromModel(model: SkillMatrixModel): string {
+  return QueryString.stringify({
+    practice: model.practice ? liteKey(model.practice) : undefined,
+    practiceMode: model.practiceMode == "UsersAndSkills" ? undefined : model.practiceMode,
+    user: model.user ? liteKey(model.user) : undefined,
+    skillGroup: model.skillGroup ? liteKey(model.skillGroup) : undefined,
+    skill: model.skill ? liteKey(model.skill) : undefined,
+    level: model.level
+  });
+}

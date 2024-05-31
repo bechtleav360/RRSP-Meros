@@ -15,22 +15,11 @@ public class UserWorkLogMixin : MixinEntity
 
     public int? ResourceNumber { get; set; }
 
-    [StringLengthValidator(Max = 50)]
-    public string? Position { get; set; }
-
     public Lite<SpecialResourceEntity>? SpecialResource { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? DLNName { get; set; }
 
     public TypicalDayEmbedded TypicalDay { get; set; } = new TypicalDayEmbedded();
 
-    public Lite<UserEntity>? Principal { get; set; }
-
-    public ProductionUnit? ProductionUnit { get; set; }
-
-    [NumberBetweenValidator(0, 1), Format("p0")]
-    public decimal YearlyTarget { get; set; }
+    public ProductionUnit? ProductionUnit { get; set; } //Temporal
 }
 
 public class TypicalDayEmbedded : EmbeddedEntity
