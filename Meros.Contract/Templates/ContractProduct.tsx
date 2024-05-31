@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { AutoLine, EntityStrip, RenderEntity, TypeContext } from '@framework/Lines'
-import { ContractProductEntity, ContractProductMessage, ProductActivationEntity } from '../Meros.Contract';
+import { ContractMessage, ContractProductEntity, ContractProductMessage, ProductActivationEntity } from '../Meros.Contract';
 import { Tabs, Tab } from 'react-bootstrap';
 import { SearchControl } from '../../../Framework/Signum/React/Search';
 
@@ -22,8 +22,10 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
         </div>
       </div>
 
-
-    <Tabs unmountOnExit mountOnEnter>
+      {(ctx.value.productType && ctx.value.isNew && ctx.value.productType == "Publication") &&  <div className="row"><div className="col-sm-6"><div className="callout-contract">{ContractMessage.PleaseSaveFirstBeforeAccessing0.niceToString(ContractProductEntity.nicePropertyName(a => a.physicalPlace))}</div></div></div>}
+      {(ctx.value.productType && ctx.value.isNew && ctx.value.productType != "Publication") && <div className="row"><div className="col-sm-6"><div className="callout-contract">{ContractMessage.PleaseSaveFirstBeforeAccessing0.niceToString(ContractProductMessage.ProductActivation.niceToString())}</div></div></div>}
+      {(ctx.value.productType && !ctx.value.isNew) && 
+      <Tabs unmountOnExit mountOnEnter>
         {ctx.value.productType == "Publication" &&
           <Tab eventKey="place" title={ContractProductEntity.nicePropertyName(a => a.physicalPlace)} >
             <div className="row">
@@ -39,7 +41,7 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
             </div>
           </Tab>
         }
-        {ctx.value.productType == "Publication" && 
+        {ctx.value.productType == "Publication" &&
           <Tab eventKey="user" title={ContractProductMessage.Users.niceToString()}>
             <div className="row">
               <div className="col-sm-6">
@@ -61,21 +63,20 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
           <Tab eventKey="activation" title={ContractProductMessage.ProductActivation.niceToString()}>
             <div className="row">
               <div className="col-sm-6">
-                {!ctx.value.isNew &&
                   <SearchControl
                     findOptions={{
                       queryName: ProductActivationEntity,
                       filterOptions: [
                         { token: ProductActivationEntity.token(a => a.product), value: ctx.value },
-                    ],
+                      ],
                     }}
                   />
-                }
               </div>
             </div>
           </Tab>
         }
-    </Tabs>
+      </Tabs>
+      }
   </div>
   );
 }

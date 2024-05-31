@@ -19,3 +19,11 @@
 .rounded-badge-contract span svg {
     padding: 5px 0px;
 }
+
+.callout-contract {
+    margin: 1.25rem;
+    padding: 1.25rem;
+    border-left: 0.25rem solid #ffda6a !important;
+    border: 1px solid #8080803b;
+    margin-left: 0px !important;
+}

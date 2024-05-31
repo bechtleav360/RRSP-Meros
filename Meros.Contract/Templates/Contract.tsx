@@ -8,6 +8,7 @@ import { Tabs, Tab } from 'react-bootstrap';
 import { SearchControl } from '../../../Framework/Signum/React/Search';
 import { DateTime } from 'luxon';
 import { classes } from '../../../Framework/Signum/React/Globals';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 export default function Contract(p: { ctx: TypeContext<ContractEntity> }) {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
@@ -108,22 +109,29 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }) {
             <AutoLine ctx={ctx.subCtx(a => a.optionalData.cancellationProcessDescription)} />
           </div>
           <div className="col-sm-6">
-            <FormGroup ctx={p.ctx} label={ContractEntity.nicePropertyName(a => a.optionalData.accountPassword)}>
-              {inputId => <input id={inputId} type="password" ref={newPass} autoComplete="off" className={classes(p.ctx.formControlClass)}  onBlur={handlePasswordBlur} />}
-            </FormGroup>
+            <AutoLine ctx={ctx.subCtx(a => a.optionalData.accountPassword)} />
+            {/*<FormGroup ctx={p.ctx} label={ContractEntity.nicePropertyName(a => a.optionalData.accountPassword)}>*/}
+            {/*  {inputId => <>*/}
+            {/*    <input id={inputId} type="password" ref={newPass} autoComplete="off" className={classes(p.ctx.formControlClass)} onBlur={handlePasswordBlur} />*/}
+            {/*    <span><FontAwesomeIcon icon="eye" /></span>*/}
+            {/*  </>}*/}
+            {/*</FormGroup>*/}
           </div>
         </div>
       </Tab>
-      {!ctx.value.isNew && <Tab eventKey="documents" title={ContractMessage.Documents.niceToString()}>
-        <SearchControl
-          findOptions={{
-            queryName: ContractDocumentEntity,
-            filterOptions: [
-              { token: ContractDocumentEntity.token(a => a.entity.contract), value: ctx.value },
-            ],
-          }}
-        />
-      </Tab>}
+      <Tab eventKey="documents" title={ContractMessage.Documents.niceToString()}>
+        {ctx.value.isNew && <div className="row"><div className="col-sm-6"><div className="callout-contract">{ContractMessage.PleaseSaveFirstBeforeAccessing0.niceToString(ContractMessage.Documents.niceToString())}</div></div></div>}
+        {!ctx.value.isNew &&
+          <SearchControl
+            findOptions={{
+              queryName: ContractDocumentEntity,
+              filterOptions: [
+                { token: ContractDocumentEntity.token(a => a.entity.contract), value: ctx.value },
+              ],
+            }}
+          />
+        }
+      </Tab>
     </Tabs>
   );
 }
