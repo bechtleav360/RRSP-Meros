@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine } from '@framework/Lines'
-import { OrganizationalUnitEntity, PracticeEntity, SkillEntity, UserSkillEntity } from '../Meros.Career';
+import { CarrerPathEntity, OrganizationalUnitEntity, PracticeEntity, SkillEntity, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 
 export default function OrganizationalUnit(p: { ctx: TypeContext<OrganizationalUnitEntity> }) {
@@ -14,6 +14,14 @@ export default function OrganizationalUnit(p: { ctx: TypeContext<OrganizationalU
         queryName: PracticeEntity,
         filterOptions: [{
           token: PracticeEntity.token(a => a.organizationalUnit),
+          value: ctx.value,
+        }]
+      }} />}
+
+      {ctx.value.isNew || <SearchControl showTitle="display-6" findOptions={{
+        queryName: CarrerPathEntity,
+        filterOptions: [{
+          token: CarrerPathEntity.token(a => a.organizationalUnit),
           value: ctx.value,
         }]
       }} />}

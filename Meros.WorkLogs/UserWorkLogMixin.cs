@@ -18,8 +18,6 @@ public class UserWorkLogMixin : MixinEntity
     public Lite<SpecialResourceEntity>? SpecialResource { get; set; }
 
     public TypicalDayEmbedded TypicalDay { get; set; } = new TypicalDayEmbedded();
-
-    public ProductionUnit? ProductionUnit { get; set; } //Temporal
 }
 
 public class TypicalDayEmbedded : EmbeddedEntity
@@ -57,11 +55,3 @@ public static class UserContractOperation
     public static readonly ExecuteSymbol<UserContractEntity> Save;
     public static readonly DeleteSymbol<UserContractEntity> Delete;
 }
-
-public enum ProductionUnit
-{
-    OPS,
-    DEV,
-    BIZ
-}
-

@@ -1,7 +1,8 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
-import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserSkillEntity } from '../Meros.Career';
-import { SearchControl } from '@framework/Search';
+import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
+import { SearchControl, SearchValueLine } from '@framework/Search';
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 
 export default function Practice(p: { ctx: TypeContext<PracticeEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -23,10 +24,10 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }) {
       <EntityStrip ctx={ctx.subCtx(s => s.importantSkills)} labelColumns={2} />
 
 
-      {ctx.value.isNew || <SearchControl showTitle="display-6" findOptions={{
-        queryName: PositionEntity,
+      {ctx.value.isNew || <SearchValueLine ctx={ctx} findOptions={{
+        queryName: UserEntity,
         filterOptions: [{
-          token: PositionEntity.token(a => a.practice),
+          token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.practice),
           value: ctx.value,
         }]
       }} />}

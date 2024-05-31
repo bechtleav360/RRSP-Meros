@@ -9,6 +9,19 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
+export const CarrerPathEntity = new Type<CarrerPathEntity>("CarrerPath");
+export interface CarrerPathEntity extends Entities.Entity {
+  Type: "CarrerPath";
+  name: string;
+  organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
+  relatedToPractice: Entities.Lite<PracticeEntity> | null;
+}
+
+export module CarrerPathOperation {
+  export const Save : Operations.ExecuteSymbol<CarrerPathEntity> = registerSymbol("Operation", "CarrerPathOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CarrerPathEntity> = registerSymbol("Operation", "CarrerPathOperation.Delete");
+}
+
 export const ExperienceEntity = new Type<ExperienceEntity>("Experience");
 export interface ExperienceEntity extends Entities.Entity {
   Type: "Experience";
@@ -72,7 +85,7 @@ export interface PositionEntity extends Entities.Entity {
   Type: "Position";
   name: string;
   description: string | null;
-  practice: Entities.Lite<PracticeEntity>;
+  carrerPath: Entities.Lite<CarrerPathEntity>;
   salaryRange: Entities.Lite<SalaryRangeEntity>;
 }
 
@@ -236,7 +249,10 @@ export module SkillSubGroupOperation {
 export const UserCareerMixin = new Type<UserCareerMixin>("UserCareerMixin");
 export interface UserCareerMixin extends Entities.MixinEntity {
   Type: "UserCareerMixin";
+  oranizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
+  carrerPath: Entities.Lite<CarrerPathEntity> | null;
   position: Entities.Lite<PositionEntity> | null;
+  practice: Entities.Lite<PracticeEntity> | null;
   roleAssigmnents: Entities.MList<RoleAssignmentEmbedded>;
 }
 

@@ -73,7 +73,7 @@ export default function SkillMatrixPage() {
   const experience = useAPI(signal => Finder.getResultTableTyped({
     queryName: ExperienceEntity,
     filterOptions: [
-      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: ExperienceEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.position!.entity!.practice), value: model.practice } : null,
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: ExperienceEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.practice), value: model.practice } : null,
       model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlySkills") ? { token: ExperienceEntity.token(a => a.entity.usedSkills).any().expression<PracticeEntity[]>("Practices").any(), value: model.practice } : null,
       model.user && { token: ExperienceEntity.token(a => a.user), value: model.user },
       model.skill && { token: ExperienceEntity.token(a => a.entity.usedSkills).element(), value: model.skill },
@@ -88,7 +88,7 @@ export default function SkillMatrixPage() {
   const learning = useAPI(signal => Finder.getResultTableTyped({
     queryName: LearningEntity,
     filterOptions: [
-      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: LearningEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.position!.entity!.practice), value: model.practice } : null,
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: LearningEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.practice), value: model.practice } : null,
       model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlySkills") ? { token: LearningEntity.token(a => a.entity.skill).expression<PracticeEntity[]>("Practices").any(), value: model.practice } : null,
       model.user && { token: LearningEntity.token(a => a.user), value: model.user },
       model.skill && { token: LearningEntity.token(a => a.skill), value: model.skill },
@@ -105,7 +105,7 @@ export default function SkillMatrixPage() {
       Finder.fetchLites({
         queryName: UserEntity,
         filterOptions: [
-          model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(um => um.position!.entity!.practice), value: model.practice } : null,
+          model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(um => um.practice), value: model.practice } : null,
           ...SkillMatrixOptions.filterActiveUsers
         ],
       }) : null, [refreshCount, model.user, model.practice], { avoidReset: true });
@@ -113,7 +113,7 @@ export default function SkillMatrixPage() {
   const userSkills = useAPI(signal => Finder.getResultTableTyped({
     queryName: UserSkillEntity,
     filterOptions: [
-      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: UserSkillEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.position!.entity!.practice), value: model.practice } : null,
+      model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlyUsers") ? { token: UserSkillEntity.token(a => a.user.entity).mixin(UserCareerMixin).append(um => um.practice), value: model.practice } : null,
       model.practice && (model.practiceMode == "UsersAndSkills" || model.practiceMode == "OnlySkills") ? { token: UserSkillEntity.token(a => a.skill).expression<PracticeEntity[]>("Practices").any(), value: model.practice } : null,
       model.user && { token: UserSkillEntity.token(a => a.user), value: model.user },
       model.skill && { token: UserSkillEntity.token(a => a.skill), value: model.skill },

@@ -38,7 +38,8 @@ public static class CarrerLogic
                       e.Id,
                       e.Name,
                       e.OrganizationalUnit,
-                      e.PracticeLead
+                      e.PracticeLead,
+                      e.Principal,
                   });
 
             sb.Include<RoleDefinitionEntity>()
@@ -77,9 +78,20 @@ public static class CarrerLogic
                     e.Id,
                     e.Name,
                     e.Description,
-                    e.Practice,
+                    e.CarrerPath,
                     e.SalaryRange,
                 });
+
+            sb.Include<CarrerPathEntity>()
+                  .WithSave(CarrerPathOperation.Save)
+                  .WithDelete(CarrerPathOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Name,
+                      e.OrganizationalUnit,
+                  });
         }
     }
 }
