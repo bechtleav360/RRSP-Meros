@@ -387,3 +387,21 @@ function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
     />
   </div>;
 }
+
+export function downloadSVG(svg: SVGSVGElement, fileName: string) {
+
+  if (svg == null)
+    return;
+
+  const data = (new XMLSerializer()).serializeToString(svg);
+  const svgBlob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
+
+  const url = URL.createObjectURL(svgBlob);
+
+  const a = document.createElement('a');
+  a.download = `${fileName}.svg`;
+  document.body.appendChild(a);
+  a.href = url;
+  a.click();
+  a.remove();
+};

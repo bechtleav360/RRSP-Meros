@@ -33,7 +33,7 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
             onExplore={svc => PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={toLite(p.ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          {/*<button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>*/}
+          <button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>
         </fieldset>
     </div>
   </div>
