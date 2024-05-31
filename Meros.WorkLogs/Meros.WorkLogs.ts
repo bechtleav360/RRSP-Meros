@@ -116,12 +116,6 @@ export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
   webUrl: string;
 }
 
-export const ProductionUnit = new EnumType<ProductionUnit>("ProductionUnit");
-export type ProductionUnit =
-  "OPS" |
-  "DEV" |
-  "BIZ";
-
 export const SortTasksBy = new EnumType<SortTasksBy>("SortTasksBy");
 export type SortTasksBy =
   "SortByMyLastWorkLogs" |
@@ -176,7 +170,6 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   resourceNumber: number | null;
   specialResource: Entities.Lite<Documents.SpecialResourceEntity> | null;
   typicalDay: TypicalDayEmbedded;
-  productionUnit: ProductionUnit | null;
 }
 
 export const WorkDayModel = new Type<WorkDayModel>("WorkDayModel");
