@@ -11,6 +11,7 @@ import { PSCModal } from "../../PSC/Templates/PSCModal";
 import ProjectWorkPackages from "./ProjectWorkPackages";
 import { Constructor } from "../../../../Framework/Signum/React/Constructor";
 import * as AppContext from "@framework/AppContext"
+import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
 
 export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
@@ -26,6 +27,9 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
             valueToken={ProjectEntity.token(a => a.entity).expression<WorkPackageConfigurationEntity>("WorkPackageConfiguration")}
             deps={[ctx.frame?.refreshCount]}
             onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
+          />}
+          {Navigator.isViewable(PlanningRoleEntity) && <SearchValueLine ctx={ctx}
+            findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
           />}
           {Navigator.isViewable(ProjectWorkPackageEntity) && <SearchValueLine ctx={ctx}
             findOptions={{ queryName: ProjectWorkPackageEntity, filterOptions: [{ token: ProjectWorkPackageEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
