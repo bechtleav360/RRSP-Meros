@@ -169,6 +169,7 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   contract: Entities.Lite<UserContractEntity> | null;
   resourceNumber: number | null;
   specialResource: Entities.Lite<Documents.SpecialResourceEntity> | null;
+  dLNName: string | null;
   typicalDay: TypicalDayEmbedded;
 }
 

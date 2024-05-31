@@ -25,7 +25,7 @@ public static class BillingDocumentLogic
         (DateTime?)null);
 
     [AutoExpressionField]
-    public static string BillingName(this UserEntity u) => As.Expression(() => $"{u.Mixin<UserProjectMixin>().LastName}, {u.Mixin<UserProjectMixin>().FirstName}");
+    public static string BillingName(this UserEntity u) => As.Expression(() => u.Mixin<UserWorkLogMixin>().DLNName ?? $"{u.Mixin<UserProjectMixin>().LastName}, {u.Mixin<UserProjectMixin>().FirstName}");
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> BillableWorkLogs(this BillingDocumentEntity bd) =>

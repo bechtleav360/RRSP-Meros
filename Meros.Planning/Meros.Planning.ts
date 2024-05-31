@@ -27,7 +27,7 @@ export const AbsenceTimeEmailModel = new Type<AbsenceTimeEmailModel>("AbsenceTim
 export interface AbsenceTimeEmailModel extends Entities.ModelEntity {
   Type: "AbsenceTimeEmailModel";
   user: Entities.Lite<Authorization.UserEntity>;
-  otherPersons: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+  additionalRecipients: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   endDate: string /*DateOnly*/;
   attachment: Files.FileEntity | null;
   additionalNote: string | null;
@@ -43,7 +43,7 @@ export interface AbsenceTimeEntity extends Entities.Entity {
   type: AbsenceTimeType | null;
   state: AbsenceTimeState;
   hRSupervisor: Entities.Lite<Authorization.UserEntity> | null;
-  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+  additionalRecipients: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   emailSentAt: string /*DateTime*/ | null;
   isHalfDay: boolean;
   halfDay: HalfDayType | null;

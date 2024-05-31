@@ -44,7 +44,7 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
         <>
           <div className="row">
             <div className="col-sm-6">
-              <EntityStrip ctx={ctx.subCtx(a => a.otherPersons)} onChange={forceUpdate} />
+              <EntityStrip ctx={ctx.subCtx(a => a.additionalRecipients)} onChange={forceUpdate} />
             </div>
             <div className="col-sm-6">
               <FileLine ctx={ctx.subCtx(a => a.attachment)} />
@@ -55,7 +55,7 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
           <div className="alert alert-warning">{AbsenceTimeMessage.ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC.niceToString()}</div>
           <div className="alert alert-secondary my-2">
             <p><strong>To: </strong> {emailRecipients.first()}</p>
-            <p><strong>CC: </strong>{`${emailRecipients[1]}, ${ctx.value.otherPersons.map(p => getToString(p.element)).joinComma(', ')}, ${getToString(ctx.value.user)}`}</p>
+            <p><strong>CC: </strong>{`${emailRecipients[1]}, ${ctx.value.additionalRecipients.map(p => getToString(p.element)).joinComma(', ')}, ${getToString(ctx.value.user)}`}</p>
             <p><strong>Subject: </strong>{`Krankmeldung ${getToString(ctx.value.user)} PersNr. ${personnelNumber}`}</p>
             <br />
             <p>Guten Tag,</p>

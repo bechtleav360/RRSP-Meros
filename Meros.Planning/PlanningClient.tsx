@@ -5,7 +5,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Constructor } from '@framework/Constructor'
-import { Lite, getToString } from '@framework/Signum.Entities'
+import { Lite, getToString, newMListElement, toMList } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { classes } from '@framework/Globals';
 import { CheckboxLine, FindOptionsAutocompleteConfig } from '@framework/Lines';
@@ -118,7 +118,10 @@ export namespace PlanningClient {
       icon: "envelope",
       onClick: async eoc => {
         var entity = await eoc.getEntity();
-        Navigator.view(AbsenceTimeEmailModel.New({ user: entity.user, endDate: entity.endDate }))
+
+        var additionalRecipients = await getAdditionalRecipients(entity.user);
+
+        Navigator.view(AbsenceTimeEmailModel.New({ user: entity.user, endDate: entity.endDate, additionalRecipients: toMList(additionalRecipients) }))
           .then(m => {
             if (m && m.accessToken) {
               Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
@@ -193,7 +196,7 @@ export namespace PlanningClient {
     }
   
     export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>) {
-      ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
+      return ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
         .then(response => saveFile(response));
     }
   }
@@ -201,5 +204,10 @@ export namespace PlanningClient {
   interface SavePlanRequest {
     model: ResourcePlanRequest;
     plans: Array<DayPlanEntity>;
+  }
+
+  //Overriden in Starter
+  export function getAdditionalRecipients(user: Lite<UserEntity>): Promise<Lite<UserEntity>[]> {
+    return Promise.resolve([]);
   }
 }

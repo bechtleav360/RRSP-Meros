@@ -22,7 +22,7 @@ public class AbsenceTimeEntity : Entity
     public Lite<UserEntity>? HRSupervisor { get; set; }
     
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<UserEntity>> Principals { get; set; } = new MList<Lite<UserEntity>>();
+    public MList<Lite<UserEntity>> AdditionalRecipients { get; set; } = new MList<Lite<UserEntity>>();
 
     public DateTime? EmailSentAt { get; set; }
 
@@ -140,7 +140,7 @@ public class AbsenceTimeEmailModel : ModelEntity
     public Lite<UserEntity> User { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<UserEntity>> OtherPersons { get; set; } = new MList<Lite<UserEntity>>();
+    public MList<Lite<UserEntity>> AdditionalRecipients { get; set; } = new MList<Lite<UserEntity>>();
 
     public DateOnly EndDate { get; set; }
 

@@ -253,7 +253,7 @@ export module SkillSubGroupOperation {
 export const UserCareerMixin = new Type<UserCareerMixin>("UserCareerMixin");
 export interface UserCareerMixin extends Entities.MixinEntity {
   Type: "UserCareerMixin";
-  oranizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
+  organizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
   carrerPath: Entities.Lite<CarrerPathEntity> | null;
   position: Entities.Lite<PositionEntity> | null;
   practice: Entities.Lite<PracticeEntity> | null;

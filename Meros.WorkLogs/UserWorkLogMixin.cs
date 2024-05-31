@@ -17,6 +17,9 @@ public class UserWorkLogMixin : MixinEntity
 
     public Lite<SpecialResourceEntity>? SpecialResource { get; set; }
 
+    [StringLengthValidator(Max = 100)]
+    public string? DLNName { get; set; }
+
     public TypicalDayEmbedded TypicalDay { get; set; } = new TypicalDayEmbedded();
 }
 

@@ -8,7 +8,7 @@ public class UserCareerMixin : MixinEntity
     {
     }
 
-    public Lite<OrganizationalUnitEntity>? OranizationalUnit { get; set; }
+    public Lite<OrganizationalUnitEntity>? OrganizationalUnit { get; set; }
     public Lite<CarrerPathEntity>? CarrerPath { get; set; }
     public Lite<PositionEntity>? Position { get; set; }
     public Lite<PracticeEntity>? Practice { get; set; }
