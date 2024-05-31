@@ -14,8 +14,11 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    [ImplementedBy(typeof(ProjectWorkPackageEntity))]
-    public Lite<IProjectScope>? Parent { get; set; }
+    public Lite<ProjectWorkPackageEntity>? Parent { get; set; }
+
+
+    Lite<IProjectScope>? IProjectScope.Parent => Parent;
+
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
@@ -101,5 +104,8 @@ public enum WorkPackageMessage
     [Description("Sprint {0} from {1} to {2}")]
     Sprint0From1To2,
     WorkPackageDiagramm,
-    CycleDetectedInPredecessors
+    CycleDetectedInPredecessors,
+    Expand,
+    Collapse,
+    SecondRenderMode
 }

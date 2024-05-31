@@ -3,7 +3,7 @@ import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { useLocation } from 'react-router'
 import { useAPI, useForceUpdate, useSize, useUpdatedRef } from '@framework/Hooks'
-import { Entity, getToString, is, JavascriptMessage, Lite, liteKey, toLite } from '@framework/Signum.Entities'
+import { Entity, EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
@@ -18,6 +18,10 @@ import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMe
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCModal } from '../../PSC/Templates/PSCModal'
 import ProjectWorkPackages from './ProjectWorkPackages'
+import { IProjectScope, PSCMessage } from '../../PSC/Meros.Planning.PSC'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
+import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 
 
 interface PlanDay {
@@ -39,6 +43,12 @@ interface WPInfo {
   wp: ProjectWorkPackageEntity;
   startDate: DateTime;
   endDate: DateTime;
+  children: WPInfo[];
+
+  localRow?: number;
+  globalRow?: number;
+  height?: number;
+
 }
 
 interface DependencyPoint {
@@ -60,6 +70,7 @@ export default function WorkPackageDiagramm() {
 
   const [refreshCount, setRefreshCount] = React.useState<number>(0);
   const [isFullScreen, setIsFullScreen] = React.useState(false);
+  const [secondRenderMode, setSecondRenderMode] = React.useState(false);
 
   useThrottle(isFullScreen, 200);
 
@@ -76,48 +87,82 @@ export default function WorkPackageDiagramm() {
     filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.project), value: project }]
   }), [project, refreshCount]);
 
+  
   var configuration = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: WorkPackageConfigurationEntity,
     filterOptions: [{ token: WorkPackageConfigurationEntity.token(wp => wp.project), value: project }]
   }).then(list => list.singleOrNull()), [project]);
-
+  
   var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate).startOf('week') : DateTime.now().startOf('week'), [configuration]);
+  
+ 
+
   var wpInfos = React.useMemo(() => {
+
+    const workPackagesMap = workPackages?.toMap(a=>a.id!);
+    function nodeAndParentsPrerequisities(wp: ProjectWorkPackageEntity) {
+  
+      var result : ProjectWorkPackageEntity []= [];
+      var c : ProjectWorkPackageEntity | null = wp;
+      while(c!= null){
+        result.push(...c.prerequisites.map(l => workPackagesMap!.get(l.element.id!)!));
+        c = c.parent == null ? null : workPackagesMap!.get(c.parent.id!)!;
+      }
+  
+      return result;
+    }
+  
+    function nodeAndParentsSprintNumber(wp: ProjectWorkPackageEntity) {
+
+      var result = 0;
+      var c: ProjectWorkPackageEntity | null = wp;
+      while (c != null) {
+        result = Math.max(c.sprintNumber ?? 0, result);
+        c = c.parent == null ? null : workPackagesMap!.get(c.parent.id!)!;
+      }
+
+      return result;
+    }
+
+    function calculateInfo(wp: ProjectWorkPackageEntity, infoMap: Map<number | string, WPInfo>) {
+      if (infoMap.has(wp.id!))
+        return;
+  
+      var prerequisites = nodeAndParentsPrerequisities(wp);
+      prerequisites.forEach(pre => calculateInfo(pre, infoMap));
+  
+      var children = workPackages!.filter(l => is(l.parent, wp));
+      children.forEach(child => calculateInfo(child, infoMap));
+
+      var sprintNumber = nodeAndParentsSprintNumber(wp);
+      var sprintStartDate = (sprintNumber && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (sprintNumber! - 1) * configuration!.weeksPerSprint! }) : startDate);
+      var lastPrerequisiteEndDate = prerequisites.max(pre => infoMap.get(pre.id!)!.endDate) ?? sprintStartDate;
+      if (children.length > 0) {
+        var minChildStartDate = children.min(child => infoMap.get(child.id!)!.startDate)!;
+        var maxChildEndDate = children.max(child => infoMap.get(child.id!)!.endDate)!;
+        infoMap.set(wp.id!, {wp: wp, startDate: minChildStartDate, endDate: maxChildEndDate, children: children.map(c => infoMap.get(c.id!)!) });
+      }
+      else {
+        var wpStartDate = DateTime.max(sprintStartDate, lastPrerequisiteEndDate);
+        var wpEndDate = wpStartDate.plus({
+          day: (wp.plannedEffort && wp.plannedEffort > 0 ? wp.plannedEffort : 5) / 5 * 7
+        });
+        infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [] });
+      }
+    }
+
     if (workPackages == null)
-      return [];
+      return null;
 
-    var childs = workPackages.filter(l => !workPackages!.some(wp => is(wp.parent, l)));
-    var wpiList: WPInfo[] = [];
-    childs.filter(wp => wp.prerequisites.length == 0 && wp.sprintNumber == null).forEach(wp => wpiList.push({ wp: wp, startDate: startDate, endDate: startDate.plus({ day: (wp.plannedEffort ?? 5) / 5 * 7 }) }));
-    childs.filter(wp => wp.prerequisites.length > 0 || wp.sprintNumber != null).forEach(wp => {
-      var lastPredecessor = wp.prerequisites.map(pre => wpiList.singleOrNull(wpi => is(wpi.wp, pre.element))?.endDate).orderByDescending(d => d)?.firstOrNull();
-      var spn = (wp.sprintNumber && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (wp.sprintNumber! - 1) * configuration!.weeksPerSprint! }) : startDate);
-      var wpStartDate = lastPredecessor && lastPredecessor > spn ? lastPredecessor : spn;
-      wpiList.push({
-        wp: wp, startDate: wpStartDate, endDate: wpStartDate.plus({ day: (wp.plannedEffort ?? 5) / 5 * 7 })
-      });
-    });
-    workPackages.filter(wp => wpiList.map(l => l.wp.parent).contains(toLite(wp))).orderByDescending(wp => wp.routeId).forEach(wp => {
-      var lastPredecessor = wp.prerequisites.map(pre => wpiList.singleOrNull(wpi => is(wpi.wp, pre.element))?.endDate).orderByDescending(d => d)?.firstOrNull();
-      var spn = (wp.sprintNumber && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (wp.sprintNumber! - 1) * configuration!.weeksPerSprint! }) : startDate);
-      var wpStartDate = lastPredecessor && lastPredecessor > spn ? lastPredecessor : spn;
-
-    });
-
-
+    var wpiList = new Map<number | string, WPInfo>();
+    workPackages.filter(wp => wp.parent == null).forEach(wp => calculateInfo(wp, wpiList));
     return wpiList;
   }, [configuration, workPackages, startDate]);
 
   if (workPackages === undefined || configuration === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
-  const dependencies: Array<DependencyLine> = [];
-  wpInfos?.filter(wpi => wpi.wp.prerequisites.length > 0).forEach(wpi => wpi.wp.prerequisites.forEach(pd => dependencies.push({
-    from: { lite: pd.element!, x: 0, y: 0 },
-    to: { lite: toLite(wpi.wp), x: 0, y: 0 }
-  })));
-
-  if (wpInfos.length == 0)
+  if (wpInfos == null) 
     return null;
 
   return (
@@ -138,17 +183,46 @@ export default function WorkPackageDiagramm() {
             PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={project!} innerRef={ref} />).then(res => setRefreshCount(i => i + 1));
           }}>{ProjectWorkPackageEntity.nicePluralName()}</a>}</h6>
         </div>
+
+        <div className="col-sm-3">
+          <div className='d-block form-text'>
+            <label className="label-sm" htmlFor="renderMode">
+              <input className='form-check-input me-1' type='checkbox' id="renderMode" onChange={e => setSecondRenderMode(e.target.checked)} />
+              {WorkPackageMessage.SecondRenderMode.niceToString()}
+            </label>
+
+          </div>
+        </div>
+
+        <div className="col-sm-3">
+          <div className="d-flex justify-content-end align-items-center">
+            <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
+              if (!svgRef.current)
+                return;
+
+              downloadSVG(svgRef.current, `${getToString(project)} ${ProjectWorkPackageEntity.nicePluralName()}`);
+            }}>
+              <FontAwesomeIcon icon="download" className="me-1" title={FileMessage.DownloadFile.niceToString()} />{FileMessage.DownloadFile.niceToString()}
+            </button>
+            <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
+              e.preventDefault();
+              setIsFullScreen(!isFullScreen);
+            }}>
+              <FontAwesomeIcon icon={isFullScreen ? "compress" : "expand"} title={isFullScreen ? EntityControlMessage.Minimize.niceToString() : EntityControlMessage.Maximize.niceToString()} />
+            </button>
+          </div>
+        </div>
       </div>
       <div className="p-0" ref={setContainer} >
-        {wpInfos.length > 0 && div != null && svgRef != null && <ProjectWorkPackagesChart
+        {wpInfos.size > 0 && div != null && svgRef != null && <ProjectWorkPackagesChart
           div={div}
           svgRef={svgRef}
           startDate={startDate}
-          endDate={wpInfos.orderByDescending(wpi => wpi.endDate).first().endDate}
+          endDate={[...wpInfos.values()].max(wpi => wpi.endDate)!}
           configuration={configuration}
-          wpInfoList={wpInfos}
+          infoMap={wpInfos}
           onReload={() => setRefreshCount(c => c + 1)}
-          dependencies={dependencies}
+          secondRenderMode={secondRenderMode}
         />}
       </div>
     </div>
@@ -161,15 +235,16 @@ function ProjectWorkPackagesChart(p: {
   startDate: DateTime,
   endDate: DateTime,
   configuration: WorkPackageConfigurationEntity | null,
-  wpInfoList: WPInfo[],
-  dependencies: Array<DependencyLine>,
+  infoMap: Map<string |number, WPInfo>,
   onReload: () => void,
+  secondRenderMode: boolean
 }) {
   const wpHeight = 30;
   const wpMargin = 5;
   const fullSprintWidth = 240;
   const fullWeekWidth = 70;
   const lineColor = "lightGray";
+  const [expandedList, setExpandedList] = React.useState<Lite<ProjectWorkPackageEntity>[]>([]);
   var sprintDuration = p.configuration?.weeksPerSprint ?? 3;
 
   var sprints = React.useMemo(() => {
@@ -185,25 +260,57 @@ function ProjectWorkPackagesChart(p: {
     return sl;
   }, [p.startDate, p.endDate]);
 
-  var wpRows = React.useMemo(() => {
-    var rows = Array<Array<WPInfo>>();
+  function visibleNodeOrParent(lite: Lite<ProjectWorkPackageEntity>) {
 
-    var overlapped = [...p.wpInfoList.orderBy(wp => wp.startDate)];
-    while (overlapped.length > 0) {
-      let notOverlapped: WPInfo[] = [];
-      overlapped.forEach((wp, i) => {
-        if (notOverlapped.length == 0) {
-          notOverlapped.push(wp);
-        }
-        else if (wp.startDate > notOverlapped.last().endDate) {
-          notOverlapped.push(wp);
-        }
-      });
-      rows.push(notOverlapped);
-      overlapped = overlapped.filter(m => !notOverlapped.contains(m));
+    var node = p.infoMap.get(lite.id!)!.wp;
+    if (node.parent == null || expandedList.some(ei => is(ei, node.parent)))
+      return lite;
+
+    return visibleNodeOrParent(node.parent as Lite<ProjectWorkPackageEntity>);
+  }
+
+  const dependencies = [...p.infoMap.values()].flatMap(pd => 
+      pd.wp.prerequisites.map(pre => ({
+          from: { lite: visibleNodeOrParent(pre.element)!, x: 0, y: 0 },
+          to: { lite: visibleNodeOrParent(toLite(pd.wp)), x: 0, y: 0 }
+      })))
+      .filter(l => !is(l.from.lite, l.to.lite))
+      .distinctBy(l => `${liteKey(l.from.lite)}-${liteKey(l.to.lite)}`);
+
+  var roots = [...p.infoMap.values()].filter(l => l.wp.parent == null).orderBy(l => l.startDate);
+
+  function measureAndArrange(infos: WPInfo[]) {
+    infos.forEach(p => {
+      if (p.children.length == 0 || !expandedList.some(el => is(el, p.wp)))
+        p.height = 1;
+      else {
+        measureAndArrange(p.children.orderBy(c => c.startDate));
+        p.height = 1 + p.children.max(c => c.height! + c.localRow!)!;
+      }
+    });
+
+
+    for(var i= 0; i< infos.length ; i++ ){
+      var c = infos[i];
+      c.localRow = infos.filter((o, j) => j < i && overlaps(o, c)).max(o => o.localRow! + o.height!) ?? 0;
     }
-    return rows;
-  }, [p.wpInfoList]);
+  }
+
+  function setGlobalRow(infos: WPInfo[], pos: number){
+    infos.forEach(p => {
+      p.globalRow = p.localRow! + pos;
+      if (p.children.length && expandedList.some(el => is(el, p.wp)))
+        setGlobalRow(p.children, p.globalRow + 1);
+    });
+  }
+
+
+  function overlaps(info1: WPInfo, info2: WPInfo) {
+    return p.secondRenderMode ? info1.startDate <= info2.endDate && info2.startDate <= info1.endDate : info1.startDate < info2.endDate && info2.startDate < info1.endDate;
+  }
+
+  measureAndArrange(roots);
+  setGlobalRow(roots, 0);
 
   const [viewStartDate, setViewStartDate] = React.useState(sprints.first().startDate);
   const [viewEndDate, setViewEndDate] = React.useState(sprints.last().startDate.plus({ week: sprintDuration }).plus({ day: -1 }));
@@ -233,7 +340,7 @@ function ProjectWorkPackagesChart(p: {
     sprint: 30,
     weeks: 30,
     margin: 5,
-    content: Math.max(wpRows.length * wpHeight, 100)
+    content: Math.max(([...p.infoMap.values()].max(w => w.globalRow!)! + 1) * (wpHeight + wpMargin), 100)
   });
 
   React.useEffect(() => {
@@ -310,17 +417,18 @@ function ProjectWorkPackagesChart(p: {
   if (currentDate < viewStartDate || currentDate > viewEndDate)
     currentDate = undefined;
 
+  var rowIndex = 0;
   return (<svg xmlns="http://www.w3.org/2000/svg" ref={p.svgRef}
     width={divWidth}
     height={yRule.end('content') + 2}
-    shapeRendering={'crispEdges'}
+    shapeRendering={'auto'}
     onMouseDown={e => { e.preventDefault(); setMouseIsDown(true); setMouseIsMoved(false); }}
     onMouseUp={e => { e.preventDefault(); setMouseIsDown(false); }}
     onMouseMove={handleMouseMove}
     onMouseLeave={e => { e.preventDefault(); setMouseIsDown(false); setMouseIsMoved(false); }}
     cursor={mouseIsMoved && mouseIsDown ? "all-scroll" : undefined}
   >
-    {/* sprints */}
+     {/* sprints  */}
     <g>
       {sprints.map((sp, i) => {
         var sprintWidth = sprintDuration * 7 * dayWidth;
@@ -338,7 +446,7 @@ function ProjectWorkPackagesChart(p: {
       })}
     </g>
 
-    {/* weeks */}
+     {/* weeks  */}
     <g>
       {planDays.filter(d => d.day >= sprints.first().startDate.toISODate()! && d.day <= sprints.last().endDate.toISODate()!).groupBy(p => p.weekStart).map((gr, i) => {
         var date = DateTime.fromISO(gr.key);
@@ -358,27 +466,31 @@ function ProjectWorkPackagesChart(p: {
       })}
     </g>
 
-    {/* workPackages */}
+     {/* workPackages  */}
     <g>
-      {wpRows.map((wpsInRow, i) => {
-        return wpsInRow.map((wp, j) => {
+
+      {[...p.infoMap.values()].filter(w => w.wp.parent == null || expandedList.some(el => is(el, w.wp.parent))).orderBy(w => w.startDate).orderBy(w => w.globalRow!)
+        .map((wp, j) => {
+          let isParent = wp.children.length > 0;
+          let isExpanded = expandedList.some(ei => is(ei, toLite(wp.wp)));
           let sDate = wp.startDate;
           let eDate = wp.endDate;
-          let startMargin = j > 0 && wpsInRow[j].startDate == wpsInRow[j - 1].endDate ? 4 : 0;
+          let startMargin = 0;
           let key = liteKey(toLite(wp.wp));
           let mPosX = posX(sDate) + startMargin;
           let wpStartX = mPosX - xOffset;
           let wpEndX = posX(eDate) - xOffset;
           let wpWidth = wpEndX - wpStartX + 1;
           let wpTextX = posX(viewStartDate) > mPosX ? (posX(viewStartDate) - Math.max(mPosX, 0)) : 0;
-          let wpStartY = yRule.start('content') + (i * (wpHeight + wpMargin));
+          let wpStartY = yRule.start('content') + (wp.globalRow! * (wpHeight + wpMargin));
+          let buttonWidth = isParent ? 20 : 0;
 
-          p.dependencies.filter(d => is(d.from.lite, toLite(wp.wp))).forEach(d => {
+          dependencies.filter(d => is(d.from.lite, toLite(wp.wp))).forEach(d => {
             d.from.x = wpEndX;
             d.from.y = wpStartY + (wpHeight / 2);
           });
 
-          p.dependencies.filter(d => is(d.to.lite, toLite(wp.wp))).forEach(d => {
+          dependencies.filter(d => is(d.to.lite, toLite(wp.wp))).forEach(d => {
             d.to.x = wpStartX;
             d.to.y = wpStartY + (wpHeight / 2);
           });
@@ -397,30 +509,51 @@ function ProjectWorkPackagesChart(p: {
                   stroke="gray"
                   fill={wpColor}
                   cursor={mouseCursor}
-                  onClick={e => handleClick(e, wp.wp)}
+                //onClick={e => handleClick(e, wp.wp)}
                 />
                 <TextEllipsis className="animated-rect"
-                  transform={translate(wpTextX + 5, wpHeight / 2)}
-                  maxWidth={wpWidth - 5}
+                  transform={translate(wpTextX + 5 + buttonWidth, wpHeight / 2)}
+                  maxWidth={wpWidth - 5 - buttonWidth}
                   textAnchor="start"
                   dominantBaseline="middle"
                   fill={Color.parse(wpColor).opositePole().toString()}
                   style={{ fontSize: "14px" }}
                   cursor={mouseCursor}
                   onClick={e => handleClick(e, wp.wp)}
-                >{wp.wp.title}</TextEllipsis>
+                >{getToString(wp.wp)}</TextEllipsis>
                 <title>
                   {wp.wp.title}
+                  {/*{JSON.stringify({*/}
+                  {/*  startDate: wp.startDate,*/}
+                  {/*  endDate: wp.endDate,*/}
+                  {/*  height: wp.height,*/}
+                  {/*  localRow: wp.localRow,*/}
+                  {/*  globalRow: wp.globalRow,*/}
+                  {/*}, null, 2)}*/}
                 </title>
               </g>
+              {isParent && <svg x={1} y={(wpHeight - 20) / 2} width={20} height={20} cursor={mouseCursor}
+                onClick={e => {
+                  e.preventDefault();
+                  setExpandedList(list => {
+                    if (isExpanded)
+                      return list.filter(l => !is(l, toLite(wp.wp)));
+                    return [...list, toLite(wp.wp)];
+                  })
+                }}>
+                <title>{isExpanded ? WorkPackageMessage.Collapse.niceToString() : WorkPackageMessage.Expand.niceToString()}</title>
+                <rect x={0} y={0} width={20} height={20} fill={wpColor} opacity={0.1} />
+                <FontAwesomeIcon icon={isExpanded ? "chevron-square-down" : "chevron-square-right"} width={20} height={20} x={0} y={0} fill={Color.parse(wpColor).opositePole().toString()} />
+              </svg>}
             </g>);
-        });
-      })}
+                    
+              })}
+      
     </g>
 
     {<g>
-      {p.dependencies.map(d => <path key={"dependency" + d.to.lite.id} className="animated-rect"
-        d={`M ${d.from.x} ${d.from.y} C ${d.from.x + 50} ${d.from.y} ${d.to.x - 50} ${d.to.y} ${d.to.x} ${d.to.y}`}
+      {dependencies.map(d => <path key={"dependency" + d.to.lite.id} className="animated-rect"
+        d={`M ${d.from.x - 5} ${d.from.y} C ${d.from.x + (d.from.y == d.to.y ? 0 : 25)} ${d.from.y} ${d.to.x - (d.from.y == d.to.y ? 0 : 25) } ${d.to.y} ${d.to.x + 5} ${d.to.y}`}
         fill="none"
         stroke="orange"
         strokeWidth="2" />)}

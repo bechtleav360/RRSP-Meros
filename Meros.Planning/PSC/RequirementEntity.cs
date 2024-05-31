@@ -8,8 +8,10 @@ public class ProjectRequirementEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    [ImplementedBy(typeof(ProjectRequirementEntity))]
-    public Lite<IProjectScope>? Parent { get; set; }
+    public Lite<ProjectRequirementEntity>? Parent { get; set; }
+
+    Lite<IProjectScope>? IProjectScope.Parent => Parent;
+
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }

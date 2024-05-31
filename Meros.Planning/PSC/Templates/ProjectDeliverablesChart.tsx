@@ -31,6 +31,7 @@ import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import { Options, getUserInitials } from '../../../../Framework/Extensions/Signum.Authorization/Templates/UserCircle'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
+import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 
 export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
@@ -152,7 +153,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
             if (!svgRef.current)
               return;
 
-            downloadChart(svgRef.current, getToString(p.project));
+            downloadSVG(svgRef.current, `${getToString(p.project)} ${ProjectDeliverableEntity.nicePluralName()}`);
           }}>
             <FontAwesomeIcon icon="download" className="me-1" title={FileMessage.DownloadFile.niceToString()} />{FileMessage.DownloadFile.niceToString()}
           </button>
@@ -572,20 +573,3 @@ function NodeDetail(p: {
   );
 }
 
-const downloadChart = (svg: SVGSVGElement, title: string) => {
-
-  if (svg == null)
-    return;
-
-  const data = (new XMLSerializer()).serializeToString(svg);
-  const svgBlob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
-
-  const url = URL.createObjectURL(svgBlob);
-
-  const a = document.createElement('a');
-  a.download = `${title} ${ProjectDeliverableEntity.nicePluralName()}.svg`;
-  document.body.appendChild(a);
-  a.href = url;
-  a.click();
-  a.remove();
-};
