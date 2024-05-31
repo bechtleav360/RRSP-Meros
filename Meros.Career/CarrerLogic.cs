@@ -1,7 +1,17 @@
+using Signum.Authorization;
+
 namespace Meros.Career;
 
 public static class CarrerLogic
 {
+    [AutoExpressionField]
+    public static IQueryable<UserEntity> AssignedUsers(this RoleDefinitionEntity e) =>
+        As.Expression(() => Database.Query<UserEntity>().Where(a => a.Mixin<UserCareerMixin>().RoleAssigmnents.Any(ra => ra.Role.Is(e) && ra.Status == RoleAssignmentStatus.Assigned)));
+
+    [AutoExpressionField]
+    public static IQueryable<UserEntity> InterestedUsers(this RoleDefinitionEntity e) =>
+    As.Expression(() => Database.Query<UserEntity>().Where(a => a.Mixin<UserCareerMixin>().RoleAssigmnents.Any(ra => ra.Role.Is(e) && ra.Status == RoleAssignmentStatus.Interested)));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -13,9 +23,11 @@ public static class CarrerLogic
                   {
                       Entity = e,
                       e.Id,
-                      e.Name,
-                      e.Principal
+                      e.Name
                   });
+
+            QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.AssignedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Assigned.NiceToString()})");
+            QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.InterestedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Interested.NiceToString()})");
 
             sb.Include<PracticeEntity>()
                   .WithSave(PracticeOperation.Save)
@@ -25,7 +37,8 @@ public static class CarrerLogic
                       Entity = e,
                       e.Id,
                       e.Name,
-                      e.OrganizationalUnit
+                      e.OrganizationalUnit,
+                      e.PracticeLead
                   });
 
             sb.Include<RoleDefinitionEntity>()
@@ -50,8 +63,9 @@ public static class CarrerLogic
                   {
                       Entity = e,
                       e.Id,
-                      e.Name,
                       e.Level,
+                      e.MinSalary,
+                      e.MaxSalary,
                   });
 
             sb.Include<PositionEntity>()

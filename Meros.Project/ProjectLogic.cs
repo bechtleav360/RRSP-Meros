@@ -91,7 +91,8 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
 
             sb.Include<ProjectMemberEntity>()
-                .WithUniqueIndex(p => new { p.Project, p.User})
+                .WithUniqueIndex(p => new { p.Project, p.User })
+                .WithExpressionFrom((ProjectEntity pe) => pe.ProjectMembers())
                 .WithQuery(() => e => new
                 {
                     Entity = e,

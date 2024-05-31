@@ -1,6 +1,6 @@
 namespace Meros.Career;
 
-[EntityKind(EntityKind.String, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class PositionEntity : Entity
 {
     [UniqueIndex]
@@ -8,7 +8,7 @@ public class PositionEntity : Entity
     public string Name { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Description { get; set; }
+    public string? Description { get; set; }
 
     public Lite<PracticeEntity> Practice { get; set; }
 
@@ -25,30 +25,27 @@ public static class PositionOperation
     public static readonly DeleteSymbol<PositionEntity> Delete;
 }
 
-[EntityKind(EntityKind.String, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
 public class SalaryRangeEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
     [NumberBetweenValidator(1, 10)]
     public int Level { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Leadership { get; set; }
+    public string? Leadership { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Mentoring { get; set; }
+    public string? Mentoring { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Qualifications { get; set; }
+    public string? Qualifications { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Communications { get; set; }
+    public string? Communications { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string EmotionalIntelligence { get; set; }
+    public string? EmotionalIntelligence { get; set; }
 
     [Unit("€/Year")]
     public decimal MinSalary { get; set; }
@@ -57,7 +54,7 @@ public class SalaryRangeEntity : Entity
     public decimal MaxSalary { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
+    public override string ToString() => As.Expression(() => $"Level {Level} ({MinSalary}€ - {MaxSalary}€)");
 }
 
 [AutoInit]

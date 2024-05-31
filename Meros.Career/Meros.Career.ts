@@ -9,12 +9,35 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
-export const EducationEntity = new Type<EducationEntity>("Education");
-export interface EducationEntity extends Entities.Entity {
-  Type: "Education";
-  type: EducationType;
+export const ExperienceEntity = new Type<ExperienceEntity>("Experience");
+export interface ExperienceEntity extends Entities.Entity {
+  Type: "Experience";
+  projectName: string;
+  company: string | null;
+  description: string | null;
+  from: string /*DateOnly*/ | null;
+  to: string /*DateOnly*/ | null;
+  user: Entities.Lite<Authorization.UserEntity>;
+  usedSkills: Entities.MList<SkillEntity>;
+}
+
+export module ExperienceMessage {
+  export const OpenInNewTab = new MessageKey("ExperienceMessage", "OpenInNewTab");
+  export const PleaseFillOtherSkills = new MessageKey("ExperienceMessage", "PleaseFillOtherSkills");
+}
+
+export module ExperienceOperation {
+  export const Save : Operations.ExecuteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Delete");
+}
+
+export const LearningEntity = new Type<LearningEntity>("Learning");
+export interface LearningEntity extends Entities.Entity {
+  Type: "Learning";
+  type: LearningType;
   name: string;
   description: string | null;
+  url: string | null;
   duration: number | null;
   user: Entities.Lite<Authorization.UserEntity>;
   skill: Entities.Lite<SkillEntity>;
@@ -23,37 +46,20 @@ export interface EducationEntity extends Entities.Entity {
   certificateFile: Files.FilePathEmbedded | null;
 }
 
-export const EducationType = new EnumType<EducationType>("EducationType");
-export type EducationType =
+export module LearningOperation {
+  export const Save : Operations.ExecuteSymbol<LearningEntity> = registerSymbol("Operation", "LearningOperation.Save");
+  export const Delete : Operations.DeleteSymbol<LearningEntity> = registerSymbol("Operation", "LearningOperation.Delete");
+}
+
+export const LearningType = new EnumType<LearningType>("LearningType");
+export type LearningType =
   "Course" |
   "Certificate";
-
-export const ExperienceEntity = new Type<ExperienceEntity>("Experience");
-export interface ExperienceEntity extends Entities.Entity {
-  Type: "Experience";
-  projectName: string;
-  company: string | null;
-  from: string /*DateOnly*/ | null;
-  to: string /*DateOnly*/ | null;
-  user: Entities.Lite<Authorization.UserEntity>;
-  usedSkills: Entities.MList<SkillEntity>;
-}
-
-export module ExperienceOperation {
-  export const Save : Operations.ExecuteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Delete");
-}
-
-export module LearningOperation {
-  export const Save : Operations.ExecuteSymbol<EducationEntity> = registerSymbol("Operation", "LearningOperation.Save");
-  export const Delete : Operations.DeleteSymbol<EducationEntity> = registerSymbol("Operation", "LearningOperation.Delete");
-}
 
 export const OrganizationalUnitEntity = new Type<OrganizationalUnitEntity>("OrganizationalUnit");
 export interface OrganizationalUnitEntity extends Entities.Entity {
   Type: "OrganizationalUnit";
   name: string;
-  principal: Entities.Lite<Authorization.UserEntity>;
 }
 
 export module OrganizationalUnitOperation {
@@ -65,7 +71,7 @@ export const PositionEntity = new Type<PositionEntity>("Position");
 export interface PositionEntity extends Entities.Entity {
   Type: "Position";
   name: string;
-  description: string;
+  description: string | null;
   practice: Entities.Lite<PracticeEntity>;
   salaryRange: Entities.Lite<SalaryRangeEntity>;
 }
@@ -79,9 +85,14 @@ export const PracticeEntity = new Type<PracticeEntity>("Practice");
 export interface PracticeEntity extends Entities.Entity {
   Type: "Practice";
   name: string;
-  practiceLead: Entities.Lite<Authorization.UserEntity>;
+  principal: Entities.Lite<Authorization.UserEntity>;
+  practiceLead: Entities.Lite<Authorization.UserEntity> | null;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   importantSkills: Entities.MList<Entities.Lite<SkillEntity>>;
+  description: string | null;
+  goals: string | null;
+  tasks: string | null;
+  technologies: string | null;
 }
 
 export const PracticeMode = new EnumType<PracticeMode>("PracticeMode");
@@ -145,13 +156,12 @@ export interface RoleTaskEmbedded extends Entities.EmbeddedEntity {
 export const SalaryRangeEntity = new Type<SalaryRangeEntity>("SalaryRange");
 export interface SalaryRangeEntity extends Entities.Entity {
   Type: "SalaryRange";
-  name: string;
   level: number;
-  leadership: string;
-  mentoring: string;
-  qualifications: string;
-  communications: string;
-  emotionalIntelligence: string;
+  leadership: string | null;
+  mentoring: string | null;
+  qualifications: string | null;
+  communications: string | null;
+  emotionalIntelligence: string | null;
   minSalary: number;
   maxSalary: number;
 }
@@ -171,6 +181,10 @@ export interface SkillEntity extends Entities.Entity {
   group: Entities.Lite<SkillGroupEntity>;
   name: string;
   description: string | null;
+  keywordsBeginner: string | null;
+  keywordsIntermediate: string | null;
+  keywordsAdvanced: string | null;
+  keywordsMaster: string | null;
 }
 
 export const SkillGroupEntity = new Type<SkillGroupEntity>("SkillGroup");
@@ -194,8 +208,14 @@ export type SkillLevel =
   "Beginner" |
   "Intermediate" |
   "Advanced" |
-  "Professional" |
   "Master";
+
+export const SkillLiteModel = new Type<SkillLiteModel>("SkillLiteModel");
+export interface SkillLiteModel extends Entities.ModelEntity {
+  Type: "SkillLiteModel";
+  group: Entities.Lite<SkillGroupEntity>;
+  name: string;
+}
 
 export const SkillMatrixModel = new Type<SkillMatrixModel>("SkillMatrixModel");
 export interface SkillMatrixModel extends Entities.ModelEntity {
@@ -205,8 +225,7 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
   user: Entities.Lite<Authorization.UserEntity> | null;
   skillGroup: Entities.Lite<SkillGroupEntity> | null;
   skill: Entities.Lite<SkillEntity> | null;
-  level: SkillLevel;
-  title: string | null;
+  level: SkillLevel | null;
 }
 
 export module SkillSubGroupOperation {
@@ -217,7 +236,7 @@ export module SkillSubGroupOperation {
 export const UserCareerMixin = new Type<UserCareerMixin>("UserCareerMixin");
 export interface UserCareerMixin extends Entities.MixinEntity {
   Type: "UserCareerMixin";
-  position: Entities.Lite<PositionEntity>;
+  position: Entities.Lite<PositionEntity> | null;
   roleAssigmnents: Entities.MList<RoleAssignmentEmbedded>;
 }
 

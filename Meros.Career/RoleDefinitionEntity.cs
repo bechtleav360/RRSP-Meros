@@ -1,6 +1,6 @@
 namespace Meros.Career;
 
-[EntityKind(EntityKind.String, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class RoleDefinitionEntity : Entity
 {
     [UniqueIndex]

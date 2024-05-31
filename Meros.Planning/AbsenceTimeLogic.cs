@@ -198,7 +198,6 @@ public static class AbsenceTimeLogic
                             new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = HRSupervisor, EmailAddress = HRSupervisor.Retrieve().Email! },
                             new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = e.User, EmailAddress = e.User.Retrieve().Email! }
                         };
-                        model.Principals.ForEach(p => recipients.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
                         model.OtherPersons.ForEach(p => recipients.Add(new EmailRecipientEmbedded { Kind = EmailRecipientKind.Cc, EmailOwner = p, EmailAddress = p.Retrieve().Email! }));
                         
                         var emailModel = new AbsenceEmailModel(e, recipients, model.AdditionalNote);
@@ -221,7 +220,6 @@ public static class AbsenceTimeLogic
                     e.State = AbsenceTimeState.Sent;
 
                     e.HRSupervisor = HRSupervisor;
-                    e.Principals = model.Principals.ToMList();
 
                     e.EmailSentAt = Clock.Now;
 
