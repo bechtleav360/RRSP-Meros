@@ -174,13 +174,9 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   Type: "UserWorkLogMixin";
   contract: Entities.Lite<UserContractEntity> | null;
   resourceNumber: number | null;
-  position: string | null;
   specialResource: Entities.Lite<Documents.SpecialResourceEntity> | null;
-  dLNName: string | null;
   typicalDay: TypicalDayEmbedded;
-  principal: Entities.Lite<Authorization.UserEntity> | null;
   productionUnit: ProductionUnit | null;
-  yearlyTarget: number;
 }
 
 export const WorkDayModel = new Type<WorkDayModel>("WorkDayModel");

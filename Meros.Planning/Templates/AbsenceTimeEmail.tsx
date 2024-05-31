@@ -44,10 +44,6 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
         <>
           <div className="row">
             <div className="col-sm-6">
-              <EntityStrip ctx={ctx.subCtx(a => a.principals)} onChange={forceUpdate} mandatory findOptions={{
-                queryName: UserEntity,
-                filterOptions: [{ token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.isPrincipal), value: true, frozen: true }]
-              }} />
               <EntityStrip ctx={ctx.subCtx(a => a.otherPersons)} onChange={forceUpdate} />
             </div>
             <div className="col-sm-6">
@@ -59,7 +55,7 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
           <div className="alert alert-warning">{AbsenceTimeMessage.ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC.niceToString()}</div>
           <div className="alert alert-secondary my-2">
             <p><strong>To: </strong> {emailRecipients.first()}</p>
-            <p><strong>CC: </strong>{`${emailRecipients[1]}, ${ctx.value.principals.map(p => getToString(p.element)).joinComma(', ')}, ${ctx.value.otherPersons.map(p => getToString(p.element)).joinComma(', ')}, ${getToString(ctx.value.user)}`}</p>
+            <p><strong>CC: </strong>{`${emailRecipients[1]}, ${ctx.value.otherPersons.map(p => getToString(p.element)).joinComma(', ')}, ${getToString(ctx.value.user)}`}</p>
             <p><strong>Subject: </strong>{`Krankmeldung ${getToString(ctx.value.user)} PersNr. ${personnelNumber}`}</p>
             <br />
             <p>Guten Tag,</p>

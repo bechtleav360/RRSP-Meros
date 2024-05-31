@@ -27,7 +27,6 @@ export const AbsenceTimeEmailModel = new Type<AbsenceTimeEmailModel>("AbsenceTim
 export interface AbsenceTimeEmailModel extends Entities.ModelEntity {
   Type: "AbsenceTimeEmailModel";
   user: Entities.Lite<Authorization.UserEntity>;
-  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   otherPersons: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   endDate: string /*DateOnly*/;
   attachment: Files.FileEntity | null;

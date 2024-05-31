@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityCombo, TypeContext, AutoLine } from '@framework/Lines'
+import { EntityCombo, TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
 import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 
@@ -8,10 +8,22 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }) {
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.name)} />
-      <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} />
 
-      {ctx.value.isNew || <SearchControl showTitle="display-4" findOptions={{
+      <div className="row">
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(s => s.name)} />
+          <AutoLine ctx={ctx.subCtx(s => s.practiceLead)} />
+        </div>
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} readOnly />
+          <AutoLine ctx={ctx.subCtx(s => s.principal)} />
+        </div>
+      </div>
+
+      <EntityStrip ctx={ctx.subCtx(s => s.importantSkills)} labelColumns={2} />
+
+
+      {ctx.value.isNew || <SearchControl showTitle="display-6" findOptions={{
         queryName: PositionEntity,
         filterOptions: [{
           token: PositionEntity.token(a => a.practice),

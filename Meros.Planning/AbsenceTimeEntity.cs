@@ -140,9 +140,6 @@ public class AbsenceTimeEmailModel : ModelEntity
     public Lite<UserEntity> User { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<UserEntity>> Principals { get; set; } = new MList<Lite<UserEntity>>();
-
-    [PreserveOrder, NoRepeatValidator]
     public MList<Lite<UserEntity>> OtherPersons { get; set; } = new MList<Lite<UserEntity>>();
 
     public DateOnly EndDate { get; set; }

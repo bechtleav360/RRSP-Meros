@@ -373,14 +373,6 @@ public class UserProjectMixin : MixinEntity
     [AutoExpressionField]
     public string LastNameFirstName => As.Expression(() => $"{LastName}, {FirstName}");
 
-    [StringLengthValidator(Max = 50), TelephoneValidator]
-    public string? PhoneNumber { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? EmailSignatureComment { get; set; }
-
-    public bool IsPrincipal { get; set; }
-
     [StringLengthValidator(Max = 100)]
     public string? PersonnelNumber { get; set; }
 }
