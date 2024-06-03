@@ -31,7 +31,8 @@ export namespace SkillClient {
     switch (skill) {
       case "Beginner": return "#ABEBC6";
       case "Intermediate": return "#F9E79F";
-      case "Advanced": return "#F5B7B1";
+      case "Advanced": return "#F0B27A";
+      case "Professional": return "#F5B7B1";
       case "Master": return "#D2B4DE";
       default: throw new Error("Unexpected value " + skill);
     }

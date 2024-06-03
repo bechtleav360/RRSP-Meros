@@ -99,6 +99,9 @@ public class LearningEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    [StringLengthValidator(Max = 100)]
+    public string? Issuer { get; set; }
+
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
@@ -199,6 +202,7 @@ public enum SkillLevel
     Beginner = 1,
     Intermediate,
     Advanced,
+    Professional,
     Master
 }
 

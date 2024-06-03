@@ -46,7 +46,15 @@ export default function Learning(p: { ctx: TypeContext<LearningEntity> }) {
         </div>
       </div>
 
+      <div className="row">
+        <div className="col-sm-6">
       <AutoLine ctx={ctx2.subCtx(s => s.name)} />
+        </div>
+        <div className="col-sm-6">
+      <AutoLine ctx={ctx2.subCtx(s => s.issuer)} />
+        </div>
+      </div>
+
       <AutoLine ctx={ctx2.subCtx(s => s.description)} />
       <AutoLine ctx={ctx2.subCtx(s => s.url)} />
 

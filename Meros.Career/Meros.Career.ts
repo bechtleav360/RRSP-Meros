@@ -57,6 +57,7 @@ export interface LearningEntity extends Entities.Entity {
   Type: "Learning";
   type: LearningType;
   name: string;
+  issuer: string | null;
   description: string | null;
   url: string | null;
   duration: number | null;
@@ -224,6 +225,7 @@ export type SkillLevel =
   "Beginner" |
   "Intermediate" |
   "Advanced" |
+  "Professional" |
   "Master";
 
 export const SkillLiteModel = new Type<SkillLiteModel>("SkillLiteModel");
