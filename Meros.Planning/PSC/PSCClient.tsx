@@ -4,7 +4,7 @@ import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/S
 import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getToString, is, toLite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ProjectServiceOperation, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
+import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectConstrainEntity, ProjectConstrainOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, ProjectGoalEntity, ProjectGoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { FindOptions } from '../../../Framework/Signum/React/Search';
@@ -30,13 +30,36 @@ export namespace PSCClient {
     Navigator.addSettings(new EntitySettings(ProjectAssumptionEntity, m => import('./Templates/ProjectAssumption')));
     Navigator.addSettings(new EntitySettings(ProjectServiceEntity, m => import('./Templates/ProjectService')));
     Navigator.addSettings(new EntitySettings(ProjectDeliverableEntity, m => import('./Templates/ProjectDeliverable')));
-    Navigator.addSettings(new EntitySettings(ServiceTemplateEntity, m => import('./Templates/ServiceTemplates')));
-    Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ProjectServices'), { modalSize: 'sm' }));
+    Navigator.addSettings(new EntitySettings(ServiceTemplateEntity, m => import('./Templates/ServiceTemplate')));
+    Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ServiceEstimation'), { modalSize: 'sm' }));
     Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'md' }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.ImportServiceTemplate, {
-      isVisible: e => false,
-    }));
+    Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.Delete, { isVisible: e => false }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Delete, { isVisible: e => false }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectConstrainOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectConstrainOperation.Delete, { isVisible: e => false }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectAssumptionOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectAssumptionOperation.Delete, { isVisible: e => false }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.ImportServiceTemplate, { isVisible: e => false }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.Delete, { isVisible: e => false }));
+
+    Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Delete, { isVisible: e => false }));
   }
 
   export namespace API {

@@ -1,6 +1,7 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectGoalEntity, ProjectServiceEntity } from "../Meros.Planning.PSC";
+import { BorderedHtml } from "../PSCClient";
 
 export default function ProjectService(p: { ctx: TypeContext<ProjectServiceEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
@@ -10,10 +11,10 @@ export default function ProjectService(p: { ctx: TypeContext<ProjectServiceEntit
       <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
       <AutoLine ctx={ctx.subCtx(s => s.parent)} />
       <AutoLine ctx={ctx.subCtx(s => s.title)} />
-      <AutoLine ctx={ctx.subCtx(s => s.description)} />
       <AutoLine ctx={ctx.subCtx(s => s.owner)} />
       <AutoLine ctx={ctx.subCtx(s => s.estimation)} />
-      <AutoLine ctx={ctx.subCtx(s => s.otherInformation)} />
+      {BorderedHtml(ctx.subCtx(s => s.description), () => null, { minHeight: 50 })}
+      {BorderedHtml(ctx.subCtx(s => s.otherInformation), () => null, { minHeight: 50 })}
     </div>
   );
 }

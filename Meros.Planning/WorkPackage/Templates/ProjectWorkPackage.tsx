@@ -1,6 +1,8 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectWorkPackageEntity } from "../Meros.Planning.WorkPackage";
+import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
+import { BorderedHtml } from "../../PSC/PSCClient";
 
 export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPackageEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
@@ -28,8 +30,8 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
           <AutoLine ctx={ctx.subCtx(s => s.risks)} />
         </div>
       </div>
-      <AutoLine ctx={ctx.subCtx(s => s.description)} />
-      <AutoLine ctx={ctx.subCtx(s => s.purpose)} />
+      {BorderedHtml(ctx.subCtx(g => g.description), () => null, { minHeight: 50 })}
+      {BorderedHtml(ctx.subCtx(g => g.purpose), () => null, { minHeight: 50 })}
     </div>
   );
 }

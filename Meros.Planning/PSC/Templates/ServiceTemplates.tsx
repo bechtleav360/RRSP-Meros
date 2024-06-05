@@ -256,7 +256,7 @@ function NodeWithChildren(p: {
             }} onChange={forceUpdate} />, p.connections, p.typeHelp)}
           {ControlWithHelp(node, ctx.subCtx(g => g.estimation), <AutoLine ctx={ctx.subCtx(g => g.estimation)} onChange={forceUpdate}
             readOnly={hasChild ? true : undefined}
-            extraButtons={() => p.hasWriteAccess && <button onClick={async e => {
+            extraButtons={() => p.hasWriteAccess && !hasChild && < button onClick={async e => {
               e.preventDefault();
               var model = ServiceEstimationModel.New();
               Navigator.view(model).then(m => {
@@ -302,26 +302,6 @@ function NodeWithChildren(p: {
         typeHelp={p.typeHelp}
       />)}
     </>
-  );
-}
-
-export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimationModel> }) {
-  const forceUpdate = useForceUpdate();
-  var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  var startD = ctx.value.startDate ? DateTime.fromISO(ctx.value.startDate) : undefined;
-  var endD = ctx.value.endDate ? DateTime.fromISO(ctx.value.endDate) : undefined;
-
-  ctx.value.numberOfWeeks = startD && endD ? Math.round(endD.diff(startD, 'weeks').weeks) : 0;
-  ctx.value.totalValue = Math.ceil(ctx.value.numberOfWeeks * (ctx.value.hoursPerWeek ?? 0) / 8);
-
-  return (
-    <div>
-      <AutoLine ctx={ctx.subCtx(s => s.startDate)} onChange={forceUpdate} />
-      <AutoLine ctx={ctx.subCtx(s => s.endDate)} onChange={forceUpdate} />
-      <AutoLine ctx={ctx.subCtx(s => s.numberOfWeeks)} readOnly />
-      <AutoLine ctx={ctx.subCtx(s => s.hoursPerWeek)} onChange={forceUpdate} />
-      <AutoLine ctx={ctx.subCtx(s => s.totalValue)} readOnly />
-    </div>
   );
 }
 

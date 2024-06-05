@@ -387,6 +387,7 @@ function NodeWithChildren(p: {
               orderOptions: [{ token: ProjectWorkPackageEntity.token(g => g.routeId), orderType: 'Ascending' }],
               filterOptions: [
                 { token: ProjectWorkPackageEntity.token(g => g.project), value: node.project, frozen: true },
+                { token: ProjectWorkPackageEntity.token(g => g.entity).expression("Children").notAny(), value: node, frozen: true },
                 { token: ProjectWorkPackageEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
                 { token: ProjectWorkPackageEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]

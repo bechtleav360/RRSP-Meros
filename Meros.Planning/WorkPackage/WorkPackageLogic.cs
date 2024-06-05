@@ -10,17 +10,20 @@ namespace Meros.Planning.WorkPackage;
 
 public static class WorkPackageLogic
 {
-
-
     [AutoExpressionField]
     public static WorkPackageConfigurationEntity? WorkPackageConfiguration(this ProjectEntity e) =>
         As.Expression(() => Database.Query<WorkPackageConfigurationEntity>().SingleOrDefault(a => a.Project.Is(e)));
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectWorkPackageEntity> Children(this ProjectWorkPackageEntity e) =>
+        As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.RouteId!.StartsWith(e.RouteId!)));
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<ProjectWorkPackageEntity>()
+                .WithExpressionTo(wp => wp.Children())
                 .WithQuery(() => e => new
                 {
                     Entity = e,

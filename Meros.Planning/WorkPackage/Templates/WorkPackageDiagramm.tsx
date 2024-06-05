@@ -22,6 +22,7 @@ import { IProjectScope, PSCMessage } from '../../PSC/Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
+import { PlanningRoleEntity, ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
 
 
 interface PlanDay {
@@ -51,15 +52,9 @@ interface WPInfo {
 
 }
 
-interface DependencyPoint {
-  lite: Lite<ProjectWorkPackageEntity>;
-  x: number;
-  y: number;
-}
-
-interface DependencyLine {
-  from: DependencyPoint;
-  to: DependencyPoint;
+interface ErrorInfo {
+  lite: Lite<ProjectTeamEntity> | Lite<ProjectWorkPackageEntity>;
+  error: string;
 }
 
 export default function WorkPackageDiagramm() {
@@ -93,9 +88,31 @@ export default function WorkPackageDiagramm() {
     filterOptions: [{ token: WorkPackageConfigurationEntity.token(wp => wp.project), value: project }]
   }).then(list => list.singleOrNull()), [project]);
   
-  var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate).startOf('week') : DateTime.now().startOf('week'), [configuration]);
-  
- 
+  var roles = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
+    queryName: PlanningRoleEntity,
+    filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: project }]
+  }), [project]);
+
+  var teams = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
+    queryName: ProjectTeamEntity,
+    filterOptions: [{ token: ProjectTeamEntity.token(wp => wp.project), value: project }]
+  }), [project]);
+
+  var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate).startOf('week') : DateTime.now().startOf('week'), [configuration]); 
+
+  var errors = React.useMemo(() => {
+    if (workPackages == null || teams == null || roles == null)
+      return null;
+
+    var teamsMap = teams.toMap(t => t.id!);
+    var rolesByMemberMap = roles.filter(r => r.member != null).toMap(r => r.member!.id!);
+
+    var list: ErrorInfo[] = [];
+
+    //teams.filter(t => t.members.some()) forEach(t => { })
+
+
+  }, [workPackages, teams, roles]);
 
   var wpInfos = React.useMemo(() => {
 
@@ -111,13 +128,21 @@ export default function WorkPackageDiagramm() {
   
       return result;
     }
-  
-    function nodeAndParentsSprintNumber(wp: ProjectWorkPackageEntity) {
 
-      var result = 0;
+    interface SprintWeek {
+      sprint: number;
+      week: number
+    }
+
+    function nodeAndParentsSprintNumber(wp: ProjectWorkPackageEntity): SprintWeek {
+
+      var result: SprintWeek = { sprint :0, week: 1};
       var c: ProjectWorkPackageEntity | null = wp;
       while (c != null) {
-        result = Math.max(c.sprintNumber ?? 0, result);
+        if (c.sprintNumber && c.sprintNumber > result.sprint) {
+          result.sprint = c.sprintNumber;
+          result.week = c.weekNumber ?? 1;
+        }
         c = c.parent == null ? null : workPackagesMap!.get(c.parent.id!)!;
       }
 
@@ -135,7 +160,7 @@ export default function WorkPackageDiagramm() {
       children.forEach(child => calculateInfo(child, infoMap));
 
       var sprintNumber = nodeAndParentsSprintNumber(wp);
-      var sprintStartDate = (sprintNumber && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (sprintNumber! - 1) * configuration!.weeksPerSprint! }) : startDate);
+      var sprintStartDate = (sprintNumber.sprint && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (sprintNumber.sprint - 1) * configuration!.weeksPerSprint! + (sprintNumber.week - 1)}) : startDate);
       var lastPrerequisiteEndDate = prerequisites.max(pre => infoMap.get(pre.id!)!.endDate) ?? sprintStartDate;
       if (children.length > 0) {
         var minChildStartDate = children.min(child => infoMap.get(child.id!)!.startDate)!;
@@ -151,19 +176,16 @@ export default function WorkPackageDiagramm() {
       }
     }
 
-    if (workPackages == null)
+    if (errors != null || workPackages == null || teams == null || roles == null)
       return null;
 
     var wpiList = new Map<number | string, WPInfo>();
     workPackages.filter(wp => wp.parent == null).forEach(wp => calculateInfo(wp, wpiList));
     return wpiList;
-  }, [configuration, workPackages, startDate]);
+  }, [configuration, workPackages, startDate, teams, roles]);
 
-  if (workPackages === undefined || configuration === undefined)
+  if (workPackages === undefined || configuration === undefined || teams === undefined || roles === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
-
-  if (wpInfos == null) 
-    return null;
 
   return (
     <div className="" style={!isFullScreen ? {} : ({
@@ -214,7 +236,7 @@ export default function WorkPackageDiagramm() {
         </div>
       </div>
       <div className="p-0" ref={setContainer} >
-        {wpInfos.size > 0 && div != null && svgRef != null && <ProjectWorkPackagesChart
+        {wpInfos && wpInfos.size > 0 && div != null && svgRef != null && <ProjectWorkPackagesChart
           div={div}
           svgRef={svgRef}
           startDate={startDate}
@@ -509,7 +531,7 @@ function ProjectWorkPackagesChart(p: {
                   stroke="gray"
                   fill={wpColor}
                   cursor={mouseCursor}
-                //onClick={e => handleClick(e, wp.wp)}
+                  onClick={e => handleClick(e, wp.wp)}
                 />
                 <TextEllipsis className="animated-rect"
                   transform={translate(wpTextX + 5 + buttonWidth, wpHeight / 2)}
