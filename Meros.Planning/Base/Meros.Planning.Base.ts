@@ -6,6 +6,7 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
+import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
 export const PlanningRoleEntity = new Type<PlanningRoleEntity>("PlanningRole");
@@ -13,13 +14,15 @@ export interface PlanningRoleEntity extends Entities.Entity {
   Type: "PlanningRole";
   project: Entities.Lite<Project.ProjectEntity>;
   name: string;
-  team: Entities.Lite<ProjectTeamEntity>;
-  member: Entities.Lite<Project.ProjectMemberEntity> | null;
+  users: Entities.MList<RoleUserEmbedded>;
   capacityPerWeek: number;
+  allocated: number;
+  unallocated: number;
 }
 
 export module PlanningRoleOperation {
   export const Save : Operations.ExecuteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.Save");
+  export const UpdateDefaultWeeklyPlan : Operations.ExecuteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.UpdateDefaultWeeklyPlan");
   export const Delete : Operations.DeleteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.Delete");
 }
 
@@ -35,5 +38,22 @@ export interface ProjectTeamEntity extends Entities.Entity {
 export module ProjectTeamOperation {
   export const Save : Operations.ExecuteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Delete");
+}
+
+export const RoleUserEmbedded = new Type<RoleUserEmbedded>("RoleUserEmbedded");
+export interface RoleUserEmbedded extends Entities.EmbeddedEntity {
+  Type: "RoleUserEmbedded";
+  user: Entities.Lite<Authorization.UserEntity>;
+  allocatedCapacity: number;
+}
+
+export const UserWeeklyPlanModel = new Type<UserWeeklyPlanModel>("UserWeeklyPlanModel");
+export interface UserWeeklyPlanModel extends Entities.ModelEntity {
+  Type: "UserWeeklyPlanModel";
+  user: Entities.Lite<Authorization.UserEntity>;
+  avialable: number;
+  thisProject: number;
+  otherProjects: number;
+  remained: number;
 }
 

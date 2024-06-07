@@ -14,15 +14,16 @@ import { useThrottle } from '@framework/Hooks'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { Color } from '@framework/Basics/Color'
 import * as AppContext from '@framework/AppContext'
-import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
+import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageConfigurationEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCModal } from '../../PSC/Templates/PSCModal'
 import ProjectWorkPackages from './ProjectWorkPackages'
-import { IProjectScope, PSCMessage } from '../../PSC/Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
-import { PlanningRoleEntity, ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
+import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
+import { Operations } from '../../../../Framework/Signum/React/Operations'
+import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 
 
 interface PlanDay {
@@ -40,21 +41,24 @@ interface SprintInfo {
   endDate: DateTime;
 }
 
+interface AllocationInfo {
+  role: Lite<PlanningRoleEntity>;
+  week: number;
+  amount: number;
+}
+
 interface WPInfo {
   wp: ProjectWorkPackageEntity;
+  allocations: AllocationInfo[];
   startDate: DateTime;
   endDate: DateTime;
   children: WPInfo[];
 
+  errors: string[];
+
   localRow?: number;
   globalRow?: number;
   height?: number;
-
-}
-
-interface ErrorInfo {
-  lite: Lite<ProjectTeamEntity> | Lite<ProjectWorkPackageEntity>;
-  error: string;
 }
 
 export default function WorkPackageDiagramm() {
@@ -80,52 +84,36 @@ export default function WorkPackageDiagramm() {
   var workPackages = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: ProjectWorkPackageEntity,
     filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.project), value: project }]
-  }), [project, refreshCount]);
+  }), [project, refreshCount], { avoidReset: true });
 
-  
+
   var configuration = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: WorkPackageConfigurationEntity,
     filterOptions: [{ token: WorkPackageConfigurationEntity.token(wp => wp.project), value: project }]
   }).then(list => list.singleOrNull()), [project]);
-  
+
   var roles = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: PlanningRoleEntity,
     filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: project }]
-  }), [project]);
+  }).then(list => list.toMap(l => l.id!)), [project]);
 
-  var teams = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
-    queryName: ProjectTeamEntity,
-    filterOptions: [{ token: ProjectTeamEntity.token(wp => wp.project), value: project }]
-  }), [project]);
-
-  var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate).startOf('week') : DateTime.now().startOf('week'), [configuration]); 
-
-  var errors = React.useMemo(() => {
-    if (workPackages == null || teams == null || roles == null)
-      return null;
-
-    var teamsMap = teams.toMap(t => t.id!);
-    var rolesByMemberMap = roles.filter(r => r.member != null).toMap(r => r.member!.id!);
-
-    var list: ErrorInfo[] = [];
-
-    //teams.filter(t => t.members.some()) forEach(t => { })
-
-
-  }, [workPackages, teams, roles]);
+  var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate).startOf('week') : DateTime.now().startOf('week'), [configuration]);
 
   var wpInfos = React.useMemo(() => {
 
-    const workPackagesMap = workPackages?.toMap(a=>a.id!);
+    if (workPackages == null || roles == null)
+      return null;
+
+    const workPackagesMap = workPackages.toMap(a => a.id!);
     function nodeAndParentsPrerequisities(wp: ProjectWorkPackageEntity) {
-  
-      var result : ProjectWorkPackageEntity []= [];
-      var c : ProjectWorkPackageEntity | null = wp;
-      while(c!= null){
-        result.push(...c.prerequisites.map(l => workPackagesMap!.get(l.element.id!)!));
-        c = c.parent == null ? null : workPackagesMap!.get(c.parent.id!)!;
+
+      var result: ProjectWorkPackageEntity[] = [];
+      var c: ProjectWorkPackageEntity | null = wp;
+      while (c != null) {
+        result.push(...c.prerequisites.map(l => workPackagesMap.get(l.element.id!)!));
+        c = c.parent == null ? null : workPackagesMap.get(c.parent.id!)!;
       }
-  
+
       return result;
     }
 
@@ -136,14 +124,14 @@ export default function WorkPackageDiagramm() {
 
     function nodeAndParentsSprintNumber(wp: ProjectWorkPackageEntity): SprintWeek {
 
-      var result: SprintWeek = { sprint :0, week: 1};
+      var result: SprintWeek = { sprint: 0, week: 1 };
       var c: ProjectWorkPackageEntity | null = wp;
       while (c != null) {
         if (c.sprintNumber && c.sprintNumber > result.sprint) {
           result.sprint = c.sprintNumber;
           result.week = c.weekNumber ?? 1;
         }
-        c = c.parent == null ? null : workPackagesMap!.get(c.parent.id!)!;
+        c = c.parent == null ? null : workPackagesMap.get(c.parent.id!)!;
       }
 
       return result;
@@ -152,41 +140,69 @@ export default function WorkPackageDiagramm() {
     function calculateInfo(wp: ProjectWorkPackageEntity, infoMap: Map<number | string, WPInfo>) {
       if (infoMap.has(wp.id!))
         return;
-  
+
       var prerequisites = nodeAndParentsPrerequisities(wp);
       prerequisites.forEach(pre => calculateInfo(pre, infoMap));
-  
+
       var children = workPackages!.filter(l => is(l.parent, wp));
       children.forEach(child => calculateInfo(child, infoMap));
 
       var sprintNumber = nodeAndParentsSprintNumber(wp);
-      var sprintStartDate = (sprintNumber.sprint && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (sprintNumber.sprint - 1) * configuration!.weeksPerSprint! + (sprintNumber.week - 1)}) : startDate);
+      var sprintStartDate = (sprintNumber.sprint && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (sprintNumber.sprint - 1) * configuration!.weeksPerSprint! + (sprintNumber.week - 1) }) : startDate);
       var lastPrerequisiteEndDate = prerequisites.max(pre => infoMap.get(pre.id!)!.endDate) ?? sprintStartDate;
       if (children.length > 0) {
         var minChildStartDate = children.min(child => infoMap.get(child.id!)!.startDate)!;
         var maxChildEndDate = children.max(child => infoMap.get(child.id!)!.endDate)!;
-        infoMap.set(wp.id!, {wp: wp, startDate: minChildStartDate, endDate: maxChildEndDate, children: children.map(c => infoMap.get(c.id!)!) });
+        infoMap.set(wp.id!, { wp: wp, startDate: minChildStartDate, endDate: maxChildEndDate, children: children.map(c => infoMap.get(c.id!)!), errors: children.flatMap(c => infoMap.get(c.id!)!.errors), allocations: [] });
       }
       else {
         var wpStartDate = DateTime.max(sprintStartDate, lastPrerequisiteEndDate);
-        var wpEndDate = wpStartDate.plus({
-          day: (wp.plannedEffort && wp.plannedEffort > 0 ? wp.plannedEffort : 5) / 5 * 7
-        });
-        infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [] });
+        var errors: string[] = [];
+        var effort = wp.plannedEffort;
+        if (!effort) {
+          effort = 5;
+          errors.push(WorkPackageMessage.For0PlannedEffortIsNotSet.niceToString(wp.routeId))
+        }
+        if (wp.assignedTo != null) {
+          var allocation: AllocationInfo[] = [];
+          var unAllocated = effort;
+          var week = wpStartDate;
+
+          while (unAllocated > 0) {
+
+            var remainedCapacity = roles!.get(wp.assignedTo.id!)!.capacityPerWeek - [...infoMap.values()].flatMap(i => i.allocations).filter(a => a.week == week.weekNumber && is(a.role, wp.assignedTo)).sum(a => a.amount)
+            if (remainedCapacity < roles!.get(wp.assignedTo.id!)!.capacityPerWeek)
+              errors.push(WorkPackageMessage.For0InWeek1ThereIsNotEnoughResourceToAllocate.niceToString(wp.routeId, week.toLocaleString()));
+            if (unAllocated <= remainedCapacity) {
+              var wpEndDate = week.plus({ day: unAllocated / 5 * 7 });
+              allocation.push({ role: wp.assignedTo, week: week.weekNumber, amount: unAllocated });
+              infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: errors, allocations: allocation });
+              unAllocated = 0;
+            } else if (remainedCapacity > 0) {
+              allocation.push({ role: wp.assignedTo, week: week.weekNumber, amount: remainedCapacity });
+              unAllocated -= remainedCapacity;
+            }
+            week = week.plus({ week: 1 });
+          } // end of while
+
+        } else {
+          // role is not assigned
+          var wpEndDate = wpStartDate.plus({ day: effort / 5 * 7 });
+          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: [WorkPackageMessage.For0RoleIsNotAssigned.niceToString(wp.routeId)], allocations: [] });
+        }
       }
     }
-
-    if (errors != null || workPackages == null || teams == null || roles == null)
-      return null;
 
     var wpiList = new Map<number | string, WPInfo>();
     workPackages.filter(wp => wp.parent == null).forEach(wp => calculateInfo(wp, wpiList));
     return wpiList;
-  }, [configuration, workPackages, startDate, teams, roles]);
+  }, [configuration, workPackages, startDate, roles]);
 
-  if (workPackages === undefined || configuration === undefined || teams === undefined || roles === undefined)
+  if (workPackages === undefined || configuration === undefined || roles === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
+  var savePlanInfo = wpInfos ? [...wpInfos?.values()].filter(wpi => wpi.wp.startDate != wpi.startDate.toISODate() || wpi.wp.endDate != wpi.endDate.toISODate())
+    .map(wpi => SavePlanModel.New({ workPackage: toLite(wpi.wp), startDate: wpi.startDate.toISODate()!, endDate: wpi.endDate.toISODate()! })) : [];
   return (
     <div className="" style={!isFullScreen ? {} : ({
       position: "absolute",
@@ -218,7 +234,15 @@ export default function WorkPackageDiagramm() {
 
         <div className="col-sm-3">
           <div className="d-flex justify-content-end align-items-center">
+            {project && <button className={classes("btn btn-sm ms-2", savePlanInfo.length > 0 ? "btn-primary" : "btn-outline-secondary")} disabled={savePlanInfo.length == 0} onClick={e => {
+              e.preventDefault();
+              Operations.API.executeLite(project!, ProjectWorkPackageOperation.SavePlanning, savePlanInfo).then(r => setRefreshCount(a => a + 1));
+            }}>
+              <FontAwesomeIcon icon="save" className="me-1" title={WorkPackageMessage.SavePlanning.niceToString()} />{WorkPackageMessage.SavePlanning.niceToString()}
+            </button>}
+
             <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
+              e.preventDefault();
               if (!svgRef.current)
                 return;
 
@@ -257,7 +281,7 @@ function ProjectWorkPackagesChart(p: {
   startDate: DateTime,
   endDate: DateTime,
   configuration: WorkPackageConfigurationEntity | null,
-  infoMap: Map<string |number, WPInfo>,
+  infoMap: Map<string | number, WPInfo>,
   onReload: () => void,
   secondRenderMode: boolean
 }) {
@@ -291,13 +315,13 @@ function ProjectWorkPackagesChart(p: {
     return visibleNodeOrParent(node.parent as Lite<ProjectWorkPackageEntity>);
   }
 
-  const dependencies = [...p.infoMap.values()].flatMap(pd => 
-      pd.wp.prerequisites.map(pre => ({
-          from: { lite: visibleNodeOrParent(pre.element)!, x: 0, y: 0 },
-          to: { lite: visibleNodeOrParent(toLite(pd.wp)), x: 0, y: 0 }
-      })))
-      .filter(l => !is(l.from.lite, l.to.lite))
-      .distinctBy(l => `${liteKey(l.from.lite)}-${liteKey(l.to.lite)}`);
+  const dependencies = [...p.infoMap.values()].flatMap(pd =>
+    pd.wp.prerequisites.map(pre => ({
+      from: { lite: visibleNodeOrParent(pre.element)!, x: 0, y: 0 },
+      to: { lite: visibleNodeOrParent(toLite(pd.wp)), x: 0, y: 0 }
+    })))
+    .filter(l => !is(l.from.lite, l.to.lite))
+    .distinctBy(l => `${liteKey(l.from.lite)}-${liteKey(l.to.lite)}`);
 
   var roots = [...p.infoMap.values()].filter(l => l.wp.parent == null).orderBy(l => l.startDate);
 
@@ -312,13 +336,13 @@ function ProjectWorkPackagesChart(p: {
     });
 
 
-    for(var i= 0; i< infos.length ; i++ ){
+    for (var i = 0; i < infos.length; i++) {
       var c = infos[i];
       c.localRow = infos.filter((o, j) => j < i && overlaps(o, c)).max(o => o.localRow! + o.height!) ?? 0;
     }
   }
 
-  function setGlobalRow(infos: WPInfo[], pos: number){
+  function setGlobalRow(infos: WPInfo[], pos: number) {
     infos.forEach(p => {
       p.globalRow = p.localRow! + pos;
       if (p.children.length && expandedList.some(el => is(el, p.wp)))
@@ -450,7 +474,7 @@ function ProjectWorkPackagesChart(p: {
     onMouseLeave={e => { e.preventDefault(); setMouseIsDown(false); setMouseIsMoved(false); }}
     cursor={mouseIsMoved && mouseIsDown ? "all-scroll" : undefined}
   >
-     {/* sprints  */}
+    {/* sprints  */}
     <g>
       {sprints.map((sp, i) => {
         var sprintWidth = sprintDuration * 7 * dayWidth;
@@ -468,7 +492,7 @@ function ProjectWorkPackagesChart(p: {
       })}
     </g>
 
-     {/* weeks  */}
+    {/* weeks  */}
     <g>
       {planDays.filter(d => d.day >= sprints.first().startDate.toISODate()! && d.day <= sprints.last().endDate.toISODate()!).groupBy(p => p.weekStart).map((gr, i) => {
         var date = DateTime.fromISO(gr.key);
@@ -488,7 +512,7 @@ function ProjectWorkPackagesChart(p: {
       })}
     </g>
 
-     {/* workPackages  */}
+    {/* workPackages  */}
     <g>
 
       {[...p.infoMap.values()].filter(w => w.wp.parent == null || expandedList.some(el => is(el, w.wp.parent))).orderBy(w => w.startDate).orderBy(w => w.globalRow!)
@@ -518,6 +542,7 @@ function ProjectWorkPackagesChart(p: {
           });
 
           let wpColor = "lightBlue";
+          var hasError = wp.errors.length > 0;
 
           return (
             <g key={"wp" + wp.wp.id} transform={translate(wpStartX, wpStartY)} className="animated-rect">
@@ -528,7 +553,8 @@ function ProjectWorkPackagesChart(p: {
                   width={wpWidth}
                   height={wpHeight}
                   strokeWidth="1"
-                  stroke="gray"
+                  strokeDasharray={hasError ? "4" : undefined}
+                  stroke={hasError ? "#ff00008a" : "gray"}
                   fill={wpColor}
                   cursor={mouseCursor}
                   onClick={e => handleClick(e, wp.wp)}
@@ -545,13 +571,15 @@ function ProjectWorkPackagesChart(p: {
                 >{getToString(wp.wp)}</TextEllipsis>
                 <title>
                   {wp.wp.title}
-                  {/*{JSON.stringify({*/}
-                  {/*  startDate: wp.startDate,*/}
-                  {/*  endDate: wp.endDate,*/}
-                  {/*  height: wp.height,*/}
-                  {/*  localRow: wp.localRow,*/}
-                  {/*  globalRow: wp.globalRow,*/}
-                  {/*}, null, 2)}*/}
+                  {'\r\n'}
+                  {wp.errors.join('\r\n')}
+                {/*  {JSON.stringify({*/}
+                {/*    startDate: wp.startDate,*/}
+                {/*    endDate: wp.endDate,*/}
+                {/*    height: wp.height,*/}
+                {/*    localRow: wp.localRow,*/}
+                {/*    globalRow: wp.globalRow,*/}
+                {/*  }, null, 2)}*/}
                 </title>
               </g>
               {isParent && <svg x={1} y={(wpHeight - 20) / 2} width={20} height={20} cursor={mouseCursor}
@@ -568,14 +596,14 @@ function ProjectWorkPackagesChart(p: {
                 <FontAwesomeIcon icon={isExpanded ? "chevron-square-down" : "chevron-square-right"} width={20} height={20} x={0} y={0} fill={Color.parse(wpColor).opositePole().toString()} />
               </svg>}
             </g>);
-                    
-              })}
-      
+
+        })}
+
     </g>
 
     {<g>
       {dependencies.map(d => <path key={"dependency" + d.to.lite.id} className="animated-rect"
-        d={`M ${d.from.x - 5} ${d.from.y} C ${d.from.x + (d.from.y == d.to.y ? 0 : 25)} ${d.from.y} ${d.to.x - (d.from.y == d.to.y ? 0 : 25) } ${d.to.y} ${d.to.x + 5} ${d.to.y}`}
+        d={`M ${d.from.x - 5} ${d.from.y} C ${d.from.x + (d.from.y == d.to.y ? 0 : 45)} ${d.from.y} ${d.to.x - (d.from.y == d.to.y ? 0 : 45)} ${d.to.y} ${d.to.x + 5} ${d.to.y}`}
         fill="none"
         stroke="orange"
         strokeWidth="2" />)}
