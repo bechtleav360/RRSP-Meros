@@ -9,6 +9,7 @@ import * as Project from '../../Meros.Project/Meros.Project'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Base from '../Base/Meros.Planning.Base'
 
 export interface ProjectGoalEntity {
   saving?: Promise<void> | "saved" | "error";
@@ -178,7 +179,7 @@ export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
   routeId: string | null;
   title: string;
   description: string | null;
-  owner: Entities.Lite<Project.IProjectMember> | null;
+  assignedTo: Entities.Lite<Base.PlanningRoleEntity> | null;
   estimation: number | null;
   otherInformation: string | null;
 }

@@ -7,6 +7,7 @@ import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as PSC from '../PSC/Meros.Planning.PSC'
+import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 
 export interface ProjectWorkPackageEntity {
@@ -26,19 +27,30 @@ export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectS
   minimumEffort: number | null;
   riskDrivenEffort: number | null;
   plannedEffort: number | null;
-  assignedTo: Entities.Lite<Entities.Entity> | null;
+  assignedTo: Entities.Lite<Base.PlanningRoleEntity> | null;
   deliverables: Entities.MList<PSC.ProjectDeliverableEntity>;
   type: WorkPackageType | null;
   sprintNumber: number | null;
   weekNumber: number | null;
   prerequisites: Entities.MList<Entities.Lite<ProjectWorkPackageEntity>>;
   risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
+  startDate: string /*DateOnly*/ | null;
+  endDate: string /*DateOnly*/ | null;
 }
 
 export module ProjectWorkPackageOperation {
   export const Save : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.CreateSibling");
+  export const SavePlanning : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SavePlanning");
   export const Delete : Operations.DeleteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Delete");
+}
+
+export const SavePlanModel = new Type<SavePlanModel>("SavePlanModel");
+export interface SavePlanModel extends Entities.ModelEntity {
+  Type: "SavePlanModel";
+  workPackage: Entities.Lite<ProjectWorkPackageEntity>;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
 }
 
 export const WorkPackageConfigurationEntity = new Type<WorkPackageConfigurationEntity>("WorkPackageConfiguration");
@@ -68,6 +80,25 @@ export module WorkPackageMessage {
   export const Expand = new MessageKey("WorkPackageMessage", "Expand");
   export const Collapse = new MessageKey("WorkPackageMessage", "Collapse");
   export const SecondRenderMode = new MessageKey("WorkPackageMessage", "SecondRenderMode");
+  export const For0RoleIsNotAssigned = new MessageKey("WorkPackageMessage", "For0RoleIsNotAssigned");
+  export const For0InWeek1ThereIsNotEnoughResourceToAllocate = new MessageKey("WorkPackageMessage", "For0InWeek1ThereIsNotEnoughResourceToAllocate");
+  export const For0PlannedEffortIsNotSet = new MessageKey("WorkPackageMessage", "For0PlannedEffortIsNotSet");
+  export const SavePlanning = new MessageKey("WorkPackageMessage", "SavePlanning");
+  export const Summary = new MessageKey("WorkPackageMessage", "Summary");
+  export const PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram = new MessageKey("WorkPackageMessage", "PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram");
+  export const Duration = new MessageKey("WorkPackageMessage", "Duration");
+  export const RequiredCapacity = new MessageKey("WorkPackageMessage", "RequiredCapacity");
+  export const AssignedCapacityPD = new MessageKey("WorkPackageMessage", "AssignedCapacityPD");
+  export const AllocatedCapacityPD = new MessageKey("WorkPackageMessage", "AllocatedCapacityPD");
+  export const NumberOfIterations = new MessageKey("WorkPackageMessage", "NumberOfIterations");
+  export const NumberOfWorkPackages = new MessageKey("WorkPackageMessage", "NumberOfWorkPackages");
+  export const RoleName = new MessageKey("WorkPackageMessage", "RoleName");
+  export const NotAssignedToAnyRole = new MessageKey("WorkPackageMessage", "NotAssignedToAnyRole");
+  export const EndDateWithBuffer0 = new MessageKey("WorkPackageMessage", "EndDateWithBuffer0");
+  export const PD = new MessageKey("WorkPackageMessage", "PD");
+  export const Percent = new MessageKey("WorkPackageMessage", "Percent");
+  export const NumberOfServices = new MessageKey("WorkPackageMessage", "NumberOfServices");
+  export const ProjectSummary = new MessageKey("WorkPackageMessage", "ProjectSummary");
 }
 
 export const WorkPackageType = new EnumType<WorkPackageType>("WorkPackageType");

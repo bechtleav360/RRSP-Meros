@@ -29,6 +29,10 @@ public static class ProjectLogic
         As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(u.ToLite()) && !pm.Deleted).Select(a => a.Project.Entity));
 
     [AutoExpressionField]
+    public static IQueryable<ProjectMemberEntity> ProjectMembers(this UserEntity u) =>
+        As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(u.ToLite()) && !pm.Deleted));
+
+    [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> Users(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && !pm.Deleted).Select(a => a.User));
 
@@ -93,6 +97,7 @@ public static class ProjectLogic
             sb.Include<ProjectMemberEntity>()
                 .WithUniqueIndex(p => new { p.Project, p.User })
                 .WithExpressionFrom((ProjectEntity pe) => pe.ProjectMembers())
+                .WithExpressionFrom((UserEntity u) => u.ProjectMembers())
                 .WithQuery(() => e => new
                 {
                     Entity = e,

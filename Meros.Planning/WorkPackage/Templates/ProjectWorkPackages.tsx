@@ -8,7 +8,7 @@ import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectDeliverableEntity, ProjectRequirementEntity } from '../../PSC/Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, MemberInfo } from '@framework/Reflection'
+import { GraphExplorer, MemberInfo, toNumberFormat } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
@@ -25,10 +25,15 @@ import { ProjectRiskEntity } from '../../../Meros.Risk/Meros.Risk'
 import { DateTime } from 'luxon'
 import { DropdownList } from 'react-widgets'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
-import { DomUtils } from '../../../../Framework/Signum/React/Globals'
+import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
+import PlanningRole from '../../Base/Templates/PlanningRole'
+import { configurations } from '../../../../Framework/Extensions/Signum.Files/Components/FileDownloader'
+import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.External'
+import { AggregateFunction } from '../../../../Framework/Signum/React/Signum.DynamicQuery.Tokens'
+import { WorkPackagesSummary } from './WorkPackagesSummary'
 
 interface SprintInfo {
   id: number | null;
@@ -180,6 +185,18 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
         <div className="col-sm-4 d-flex">
           <CollaboratedUsers connections={connections} />
         </div>
+        <div className="col-sm-4 d-flex justify-content-end">
+          <button className="btn btn-sm btn-outline-primary" onClick={e => {
+            e.preventDefault();
+            MessageModal.show({
+              title: WorkPackageMessage.Summary.niceToString(),
+              message: <WorkPackagesSummary projectId={projectId} workPackages={nodes} configuration={configuration} />,
+              size: 'lg',
+              style: 'info',
+              buttons: 'ok'
+            })
+          }}>{WorkPackageMessage.Summary.niceToString()}</button>
+        </div>
       </div>
       <div className='w-100 border' style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', display: 'inline-block' }}>
         <table className="table">
@@ -241,6 +258,7 @@ function NodeWithChildren(p: {
       <tr key={node.id} className='form-control-sm'
 
         onBlur={e => {
+          debugger;
           if (e.relatedTarget == null || DomUtils.closest(e.target, "tr") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
             setFocusing(false);
             p.onSaveAndRemoveLock(ctx.value);
@@ -317,11 +335,10 @@ function NodeWithChildren(p: {
             }} />, p.connections, p.typeHelp)}
           {ControlWithHelp(node, ctx.subCtx(g => g.type), <AutoLine ctx={ctx.subCtx(g => g.type)} onChange={forceUpdate} />, p.connections, p.typeHelp)}
           {ControlWithHelp(node, ctx.subCtx(g => g.assignedTo), <EntityLine ctx={ctx.subCtx(g => g.assignedTo)} onChange={forceUpdate}
+            readOnly={hasChild ? true : undefined}
             itemHtmlAttributes={{ style: { maxWidth: 130, whiteSpace: 'nowrap', overflow: 'clip' } }}
-            findOptionsDictionary={{
-              [PlanningRoleEntity.typeName]: { queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(g => g.project), value: node.project, frozen: true }] },
-              [ProjectTeamEntity.typeName]: { queryName: ProjectTeamEntity, filterOptions: [{ token: ProjectTeamEntity.token(g => g.project), value: node.project, frozen: true }] }
-            }} />, p.connections, p.typeHelp)}
+            findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(g => g.project), value: node.project, frozen: true }] }}
+          />, p.connections, p.typeHelp)}
         </td>
         <td style={{ width: '30%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate}
@@ -339,16 +356,18 @@ function NodeWithChildren(p: {
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {ControlWithHelp(node, ctx.subCtx(g => g.requirements), <EntityStrip ctx={ctx.subCtx(g => g.requirements)} onChange={forceUpdate}
-          onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 160, whiteSpace: 'nowrap', overflow: 'clip' } })}
-          onItemHtmlAttributes={a => ({ style: { maxWidth: 140, whiteSpace: 'nowrap', overflow: 'clip' } })}
-          findOptions={{
-            queryName: ProjectRequirementEntity,
-            orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
-            filterOptions: [
-              { token: ProjectRequirementEntity.token(g => g.project), value: node.project, frozen: true },
-              { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+            onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 160, whiteSpace: 'nowrap', overflow: 'clip' } })}
+            onItemHtmlAttributes={a => ({ style: { maxWidth: 140, whiteSpace: 'nowrap', overflow: 'clip' } })}
+            findOptions={{
+              queryName: ProjectRequirementEntity,
+              orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
+              filterOptions: [
+                { token: ProjectRequirementEntity.token(g => g.project), value: node.project, frozen: true },
+                { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]
             }} />, p.connections, p.typeHelp)}
+          {ControlWithHelp(node, ctx.subCtx(g => g.startDate), <AutoLine ctx={ctx.subCtx(g => g.startDate)} readOnly />, p.connections, p.typeHelp)}
+          {ControlWithHelp(node, ctx.subCtx(g => g.endDate), <AutoLine ctx={ctx.subCtx(g => g.endDate)} readOnly />, p.connections, p.typeHelp)}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {ControlWithHelp(node, ctx.subCtx(g => g.minimumEffort), <AutoLine ctx={ctx.subCtx(g => g.minimumEffort)} onChange={forceUpdate} readOnly={hasChild ? true : undefined} />, p.connections, p.typeHelp)}
@@ -387,6 +406,7 @@ function NodeWithChildren(p: {
               orderOptions: [{ token: ProjectWorkPackageEntity.token(g => g.routeId), orderType: 'Ascending' }],
               filterOptions: [
                 { token: ProjectWorkPackageEntity.token(g => g.project), value: node.project, frozen: true },
+                { token: ProjectWorkPackageEntity.token(g => g.entity).expression("Children").notAny(), value: node, frozen: true },
                 { token: ProjectWorkPackageEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
                 { token: ProjectWorkPackageEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]

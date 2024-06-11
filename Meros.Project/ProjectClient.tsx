@@ -310,7 +310,7 @@ export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext
 
   return (<div>
     <div className='row'>
-      <div className='col-2 px-1'>
+      <div className='col-2 px-1' style={{ overflow: 'hidden' }}>
         <nav className="nav nav-pills flex-column">
           {ProjectItems[p.phase]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
         </nav>

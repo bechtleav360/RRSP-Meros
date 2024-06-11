@@ -1,3 +1,6 @@
+using Signum.Authorization;
+using Signum.Engine.Sync;
+
 namespace Meros.Planning.Base;
 
 public static class BaseLogic
@@ -19,18 +22,69 @@ public static class BaseLogic
                   });
 
             sb.Include<PlanningRoleEntity>()
-                  .WithSave(PlanningRoleOperation.Save)
-                  .WithDelete(PlanningRoleOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
                       e.Id,
                       e.Name,
-                      e.Member,
                       e.CapacityPerWeek,
-                      e.Team,
+                      e.Allocated,
+                      e.Unallocated,
                       e.Project
                   });
+            PlanningRoleGraph.Register();
+        }
+    }
+
+    public class PlanningRoleGraph : Graph<PlanningRoleEntity>
+    {
+        public static void Register()
+        {
+            new Execute(PlanningRoleOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, _) => { },
+            }.Register();
+
+            new Execute(PlanningRoleOperation.UpdateDefaultWeeklyPlan)
+            {
+                Execute = (e, _) =>
+                {
+                    using (OperationLogic.AllowSave<DefaultWeeklyProjectPlanEntity>())
+                    {
+                        var users = e.Users.Select(u => u.User).ToList();
+                        var roles = Database.Query<PlanningRoleEntity>().Where(pr => pr.Project.Is(e.Project)).ToList();
+                        var should = e.Users.Select(u => new DefaultWeeklyProjectPlanEntity { User = u.User, Project = e.Project, Time = roles.SelectMany(r => r.Users).Where(r => r.User.Is(u.User)).Sum(r => r.AllocatedCapacity) * 8 }).ToList();
+                        var current = Database.Query<DefaultWeeklyProjectPlanEntity>().Where(pr => users.Contains(pr.User) && pr.Project.Is(e.Project)).ToList();
+                        var newEntities = new List<DefaultWeeklyProjectPlanEntity>();
+                        Synchronizer.Synchronize<Lite<UserEntity>, DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanEntity>(
+                              newDictionary: should.ToDictionaryEx(n => n.User),
+                              oldDictionary: current.ToDictionaryEx(o => o.User),
+                              createNew: (k, n) =>
+                              {
+                                  newEntities.Add(n);
+                              },
+                              removeOld: (k, o) => { },
+                              merge: (k, n, o) =>
+                              {
+                                  o.Time = n.Time;
+
+                                  if (GraphExplorer.IsGraphModified(o))
+                                  {
+                                      o.Save();
+                                  }
+                              });
+
+                        BulkInserter.BulkInsert(newEntities);
+                    }
+                },
+            }.Register();
+
+            new Delete(PlanningRoleOperation.Delete)
+            {
+                Delete = (e, _) => { e.Delete(); },
+            }.Register();
         }
     }
 }

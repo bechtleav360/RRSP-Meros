@@ -47,8 +47,7 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
     [Unit("PD")]
     public decimal? PlannedEffort { get; internal set; }
 
-    [ImplementedBy(typeof(PlanningRoleEntity), typeof(ProjectTeamEntity))]
-    public Lite<Entity>? AssignedTo { get; set; }
+    public Lite<PlanningRoleEntity>? AssignedTo { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<ProjectDeliverableEntity> Deliverables { get; set; } = [];
@@ -64,6 +63,10 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
+
+    public DateOnly? StartDate { get; set; }
+    
+    public DateOnly? EndDate { get; set; }
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"G.{RouteId}");
@@ -88,6 +91,7 @@ public static class ProjectWorkPackageOperation
 {
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Save;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ProjectEntity> SavePlanning;
     public static readonly DeleteSymbol<ProjectWorkPackageEntity> Delete;
 }
 
@@ -107,5 +111,41 @@ public enum WorkPackageMessage
     CycleDetectedInPredecessors,
     Expand,
     Collapse,
-    SecondRenderMode
+    SecondRenderMode,
+    [Description("For {0} role is not assigned")]
+    For0RoleIsNotAssigned,
+    [Description("For {0} in week {1} there is not enough resource to allocate")]
+    For0InWeek1ThereIsNotEnoughResourceToAllocate,
+    [Description("For {0} planned effort is not set")]
+    For0PlannedEffortIsNotSet,
+    SavePlanning,
+    Summary,
+    [Description("Planning data is not completed, first save planning in the Work package diagram.")]
+    PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram,
+    [Description("Duration (weeks)")]
+    Duration,
+    RequiredCapacity,
+    [Description("Assigned capacity (PD)")]
+    AssignedCapacityPD,
+    [Description("Allocated capacity (PD)")]
+    AllocatedCapacityPD,
+    NumberOfIterations,
+    NumberOfWorkPackages,
+    RoleName,
+    NotAssignedToAnyRole,
+    [Description("End date with buffer ({0})")]
+    EndDateWithBuffer0,
+    PD,
+    Percent,
+    NumberOfServices,
+    ProjectSummary,
+}
+
+public class SavePlanModel : ModelEntity
+{
+    public Lite<ProjectWorkPackageEntity> WorkPackage { get; set; }
+
+    public DateOnly StartDate { get; set; }
+
+    public DateOnly EndDate { get; set; }
 }

@@ -17,7 +17,6 @@ import * as AppContext from '@framework/AppContext'
 import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml, createRGB, handleDelete } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
-import { DateTime } from 'luxon'
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
@@ -28,6 +27,7 @@ import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Sig
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 
 export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
@@ -60,7 +60,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
         newItem.title = oldItem.title;
         newItem.parent = oldItem.parent;
         newItem.description = oldItem.description;
-        newItem.owner = oldItem.owner;
+        newItem.assignedTo = oldItem.assignedTo;
         newItem.estimation = oldItem.estimation;
         newItem.otherInformation = oldItem.otherInformation;
         newItem.mixins = structuredClone(oldItem.mixins);
@@ -271,11 +271,16 @@ function NodeWithChildren(p: {
                 { token: ProjectServiceEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
               ]
             }} onChange={forceUpdate} />, p.connections, p.typeHelp)}
-          {ControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+          {ControlWithHelp(node, ctx.subCtx(g => g.assignedTo), <EntityLine ctx={ctx.subCtx(g => g.assignedTo)}
+            findOptions={{
+              queryName: PlanningRoleEntity,
+              filterOptions: [{ token: PlanningRoleEntity.token(u => u.project), value: node.project, frozen: true }]
+            }}
+            onChange={forceUpdate} />, p.connections, p.typeHelp)}
           {ControlWithHelp(node, ctx.subCtx(g => g.estimation), <AutoLine ctx={ctx.subCtx(g => g.estimation)}
             readOnly={hasChild ? true : undefined}
             onChange={forceUpdate}
-            extraButtons={() => p.hasWriteAccess && <button onClick={async e => {
+            extraButtons={() => p.hasWriteAccess && !hasChild && <button onClick={async e => {
               e.preventDefault();
               var model = ServiceEstimationModel.New({ startDate: p.project?.plannedStartDate!, endDate: p.project?.plannedEndDate! });
               Navigator.view(model).then(m => {
@@ -321,26 +326,6 @@ function NodeWithChildren(p: {
         typeHelp={p.typeHelp}
       />)}
     </>
-  );
-}
-
-export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimationModel> }) {
-  const forceUpdate = useForceUpdate();
-  var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  var startD = ctx.value.startDate ? DateTime.fromISO(ctx.value.startDate) : undefined;
-  var endD = ctx.value.endDate ? DateTime.fromISO(ctx.value.endDate) : undefined;
-
-  ctx.value.numberOfWeeks = startD && endD ? Math.round(endD.diff(startD, 'weeks').weeks) : 0;
-  ctx.value.totalValue = Math.ceil(ctx.value.numberOfWeeks * (ctx.value.hoursPerWeek ?? 0) / 8);
-
-  return (
-    <div>
-      <AutoLine ctx={ctx.subCtx(s => s.startDate)} onChange={forceUpdate} />
-      <AutoLine ctx={ctx.subCtx(s => s.endDate)} onChange={forceUpdate} />
-      <AutoLine ctx={ctx.subCtx(s => s.numberOfWeeks)} readOnly />
-      <AutoLine ctx={ctx.subCtx(s => s.hoursPerWeek)} onChange={forceUpdate} />
-      <AutoLine ctx={ctx.subCtx(s => s.totalValue)} readOnly />
-    </div>
   );
 }
 
