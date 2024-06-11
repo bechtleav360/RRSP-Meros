@@ -149,8 +149,7 @@ export function VideoViewer(p: {
 }
 
 export function PdfViewer(p: {doc: VideoEntity}) {
-
-  var url = AppContext.toAbsoluteUrl("/api/video/" + p.doc.id);
+  var url = AppContext.toAbsoluteUrl(p.doc.video!.fullWebPath!);
 
   return (
     <object data={url} type="application/pdf" className="w-100 h-100">
