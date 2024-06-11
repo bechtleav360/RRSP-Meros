@@ -121,7 +121,7 @@ export function VideoViewer(p: {
     VideoClient.API.setVideoWatched(toLite(p.video)).then(p.refresh);
   }
 
-  var url = AppContext.toAbsoluteUrl("/api/video/" + p.video.id);
+  var url = AppContext.toAbsoluteUrl(p.video.video!.fullWebPath!);
 
   return (
     <div>
