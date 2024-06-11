@@ -87,14 +87,18 @@ export module WorkPackageMessage {
   export const Summary = new MessageKey("WorkPackageMessage", "Summary");
   export const PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram = new MessageKey("WorkPackageMessage", "PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram");
   export const Duration = new MessageKey("WorkPackageMessage", "Duration");
+  export const RequiredCapacity = new MessageKey("WorkPackageMessage", "RequiredCapacity");
   export const AssignedCapacityPD = new MessageKey("WorkPackageMessage", "AssignedCapacityPD");
   export const AllocatedCapacityPD = new MessageKey("WorkPackageMessage", "AllocatedCapacityPD");
   export const NumberOfIterations = new MessageKey("WorkPackageMessage", "NumberOfIterations");
   export const NumberOfWorkPackages = new MessageKey("WorkPackageMessage", "NumberOfWorkPackages");
   export const RoleName = new MessageKey("WorkPackageMessage", "RoleName");
-  export const Unassigned = new MessageKey("WorkPackageMessage", "Unassigned");
+  export const NotAssignedToAnyRole = new MessageKey("WorkPackageMessage", "NotAssignedToAnyRole");
   export const EndDateWithBuffer0 = new MessageKey("WorkPackageMessage", "EndDateWithBuffer0");
   export const PD = new MessageKey("WorkPackageMessage", "PD");
+  export const Percent = new MessageKey("WorkPackageMessage", "Percent");
+  export const NumberOfServices = new MessageKey("WorkPackageMessage", "NumberOfServices");
+  export const ProjectSummary = new MessageKey("WorkPackageMessage", "ProjectSummary");
 }
 
 export const WorkPackageType = new EnumType<WorkPackageType>("WorkPackageType");

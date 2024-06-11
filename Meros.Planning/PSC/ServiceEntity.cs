@@ -1,5 +1,7 @@
+using Meros.Planning.Base;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
+using Signum.Authorization;
 
 namespace Meros.Planning.PSC;
 
@@ -10,9 +12,7 @@ public class ProjectServiceEntity : Entity, IProjectScope
 
     public Lite<ProjectServiceEntity>? Parent { get; set; }
 
-
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
-
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
@@ -26,8 +26,7 @@ public class ProjectServiceEntity : Entity, IProjectScope
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember>? Owner { get; set; }
+    public Lite<PlanningRoleEntity>? AssignedTo{ get; set; }
 
     public int? Estimation { get; set; }
 
@@ -54,7 +53,6 @@ public static class ProjectServiceOperation
 public class ServiceTemplateEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity>? Project { get; set; }
-
 
     public Lite<ServiceTemplateEntity>? Parent { get; set; }
     Lite<IProjectScope>? IProjectScope.Parent => Parent;

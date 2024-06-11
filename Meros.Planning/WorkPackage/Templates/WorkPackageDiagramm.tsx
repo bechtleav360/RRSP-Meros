@@ -24,6 +24,8 @@ import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 import { Operations } from '../../../../Framework/Signum/React/Operations'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
+import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
+import { WorkPackagesSummary } from './WorkPackagesSummary'
 
 
 interface PlanDay {
@@ -214,7 +216,7 @@ export default function WorkPackageDiagramm() {
       zIndex: 10000,
     })}>
       <div className="row my-2 alert alert-secondary">
-        <div className="col-sm-6 d-flex align-items-center">
+        <div className="col-sm-4 d-flex align-items-center">
           <h6>{project && <a href="#" className="" style={{ whiteSpace: 'nowrap' }} onClick={() => AppContext.navigate(Navigator.navigateRoute(project!))}>{getToString(project).etc(30)}</a>}</h6>
           <h6>{project && <a href="#" className="ms-3" onClick={e => {
             e.preventDefault();
@@ -222,7 +224,7 @@ export default function WorkPackageDiagramm() {
           }}>{ProjectWorkPackageEntity.nicePluralName()}</a>}</h6>
         </div>
 
-        <div className="col-sm-3">
+        <div className="col-sm-2">
           <div className='d-block form-text'>
             <label className="label-sm" htmlFor="renderMode">
               <input className='form-check-input me-1' type='checkbox' id="renderMode" onChange={e => setSecondRenderMode(e.target.checked)} />
@@ -232,7 +234,7 @@ export default function WorkPackageDiagramm() {
           </div>
         </div>
 
-        <div className="col-sm-3">
+        <div className="col-sm-6">
           <div className="d-flex justify-content-end align-items-center">
             {project && <button className={classes("btn btn-sm ms-2", savePlanInfo.length > 0 ? "btn-primary" : "btn-outline-secondary")} disabled={savePlanInfo.length == 0} onClick={e => {
               e.preventDefault();
@@ -240,6 +242,17 @@ export default function WorkPackageDiagramm() {
             }}>
               <FontAwesomeIcon icon="save" className="me-1" title={WorkPackageMessage.SavePlanning.niceToString()} />{WorkPackageMessage.SavePlanning.niceToString()}
             </button>}
+
+            {workPackages && workPackages?.length > 0 && <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
+              e.preventDefault();
+              MessageModal.show({
+                title: WorkPackageMessage.Summary.niceToString(),
+                message: <WorkPackagesSummary projectId={project?.id?.toString()!} workPackages={workPackages!} configuration={configuration} />,
+                size: 'lg',
+                style: 'info',
+                buttons: 'ok'
+              })
+            }}>{WorkPackageMessage.Summary.niceToString()}</button>}
 
             <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
               e.preventDefault();

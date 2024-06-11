@@ -124,6 +124,7 @@ public enum WorkPackageMessage
     PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram,
     [Description("Duration (weeks)")]
     Duration,
+    RequiredCapacity,
     [Description("Assigned capacity (PD)")]
     AssignedCapacityPD,
     [Description("Allocated capacity (PD)")]
@@ -131,10 +132,13 @@ public enum WorkPackageMessage
     NumberOfIterations,
     NumberOfWorkPackages,
     RoleName,
-    Unassigned,
+    NotAssignedToAnyRole,
     [Description("End date with buffer ({0})")]
     EndDateWithBuffer0,
-    PD
+    PD,
+    Percent,
+    NumberOfServices,
+    ProjectSummary,
 }
 
 public class SavePlanModel : ModelEntity

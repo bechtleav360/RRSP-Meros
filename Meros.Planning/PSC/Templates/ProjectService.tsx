@@ -11,7 +11,7 @@ export default function ProjectService(p: { ctx: TypeContext<ProjectServiceEntit
       <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
       <AutoLine ctx={ctx.subCtx(s => s.parent)} />
       <AutoLine ctx={ctx.subCtx(s => s.title)} />
-      <AutoLine ctx={ctx.subCtx(s => s.owner)} />
+      <AutoLine ctx={ctx.subCtx(s => s.assignedTo)} />
       <AutoLine ctx={ctx.subCtx(s => s.estimation)} />
       {BorderedHtml(ctx.subCtx(s => s.description), () => null, { minHeight: 50 })}
       {BorderedHtml(ctx.subCtx(s => s.otherInformation), () => null, { minHeight: 50 })}

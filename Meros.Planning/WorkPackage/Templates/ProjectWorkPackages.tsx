@@ -31,6 +31,9 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import PlanningRole from '../../Base/Templates/PlanningRole'
 import { configurations } from '../../../../Framework/Extensions/Signum.Files/Components/FileDownloader'
+import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.External'
+import { AggregateFunction } from '../../../../Framework/Signum/React/Signum.DynamicQuery.Tokens'
+import { WorkPackagesSummary } from './WorkPackagesSummary'
 
 interface SprintInfo {
   id: number | null;
@@ -187,7 +190,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
             e.preventDefault();
             MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
-              message: <WorkPackagesSummary workPackages={nodes} configuration={configuration} />,
+              message: <WorkPackagesSummary projectId={projectId} workPackages={nodes} configuration={configuration} />,
               size: 'lg',
               style: 'info',
               buttons: 'ok'
@@ -255,6 +258,7 @@ function NodeWithChildren(p: {
       <tr key={node.id} className='form-control-sm'
 
         onBlur={e => {
+          debugger;
           if (e.relatedTarget == null || DomUtils.closest(e.target, "tr") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
             setFocusing(false);
             p.onSaveAndRemoveLock(ctx.value);
@@ -352,14 +356,14 @@ function NodeWithChildren(p: {
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {ControlWithHelp(node, ctx.subCtx(g => g.requirements), <EntityStrip ctx={ctx.subCtx(g => g.requirements)} onChange={forceUpdate}
-          onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 160, whiteSpace: 'nowrap', overflow: 'clip' } })}
-          onItemHtmlAttributes={a => ({ style: { maxWidth: 140, whiteSpace: 'nowrap', overflow: 'clip' } })}
-          findOptions={{
-            queryName: ProjectRequirementEntity,
-            orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
-            filterOptions: [
-              { token: ProjectRequirementEntity.token(g => g.project), value: node.project, frozen: true },
-              { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+            onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 160, whiteSpace: 'nowrap', overflow: 'clip' } })}
+            onItemHtmlAttributes={a => ({ style: { maxWidth: 140, whiteSpace: 'nowrap', overflow: 'clip' } })}
+            findOptions={{
+              queryName: ProjectRequirementEntity,
+              orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
+              filterOptions: [
+                { token: ProjectRequirementEntity.token(g => g.project), value: node.project, frozen: true },
+                { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]
             }} />, p.connections, p.typeHelp)}
           {ControlWithHelp(node, ctx.subCtx(g => g.startDate), <AutoLine ctx={ctx.subCtx(g => g.startDate)} readOnly />, p.connections, p.typeHelp)}
@@ -425,113 +429,4 @@ function NodeWithChildren(p: {
       />)}
     </>
   );
-}
-
-function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[], configuration: WorkPackageConfigurationEntity | null | undefined }) {
-  const forceUpdate = useForceUpdate();
-
-  var roles = useAPI(() => Finder.fetchEntities({
-    queryName: PlanningRoleEntity,
-    filterOptions: [
-      { token: PlanningRoleEntity.token(pr => pr.entity), operation: 'IsIn', value: p.workPackages.map(wp => wp.assignedTo).notNull().distinctBy(r => r.id?.toString()!) },
-    ]
-  }).then(list => list.toMap(l => l.id!)), [], { avoidReset: true });
-
-  if (roles === undefined)
-    return JavascriptMessage.loading.niceToString();
-
-
-  if (p.workPackages.filter(wp => !wp.isNew).some(wp => !wp.startDate || !wp.endDate))
-    return <div className='alert alert-warning'>{WorkPackageMessage.PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram.niceToString()}</div>
-
-  var startDate = p.workPackages.min(wp => wp.startDate)!;
-  var endDate = p.workPackages.max(wp => wp.endDate)!;
-  var duration = Math.ceil(DateTime.fromISO(endDate).diff(DateTime.fromISO(startDate), 'weeks').weeks);
-  if (p.configuration?.planTolerance) {
-    endDate = DateTime.fromISO(endDate).plus({ 'weeks': p.configuration.planTolerance * duration }).endOf('week').toISODate()!;
-    duration = Math.ceil(DateTime.fromISO(endDate).diff(DateTime.fromISO(startDate), 'weeks').weeks);
-  }
-  var totalAssignedCapacity = p.workPackages.sum(wp => wp.plannedEffort ?? 5);
-  var percentFormat = toNumberFormat("percent");
-  var decimalFormat = toNumberFormat("0.0");
-
-  return (<div>
-
-    <div className="row">
-      <div className="col-sm-6 pe-0">
-        <table className="table table-bordered my-2">
-          <tbody>
-            <tr>
-              <th className="table-primary" style={{ width: '25%' }}>{ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate)}</th>
-              <td className="" style={{ width: '25%' }} ><strong>{ISO2Local(startDate)}</strong></td>
-            </tr>
-            <tr>
-              <th className="table-primary" >{ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate)}</th>
-              <td className="" ><strong>{ISO2Local(p.workPackages.max(wp => wp.endDate)!)}</strong></td>
-            </tr>
-            <tr>
-              <th className="table-primary" >{WorkPackageMessage.EndDateWithBuffer0.niceToString(percentFormat.format(p.configuration?.planTolerance ?? 0))}</th>
-              <td className="" ><strong>{ISO2Local(endDate)}</strong></td>
-            </tr>
-            <tr>
-              <th className="table-primary" >{WorkPackageMessage.Duration.niceToString()}</th>
-              <td className="" ><strong>{decimalFormat.format(duration)}</strong></td>
-            </tr>
-            <tr>
-              <th className="table-primary" >{WorkPackageMessage.NumberOfIterations.niceToString()}</th>
-              <td className="" ><strong>{Math.ceil(duration / (p.configuration?.weeksPerSprint ?? 3))}</strong></td>
-            </tr>
-            <tr>
-              <th className="table-primary" >{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.minimumEffort)} (${WorkPackageMessage.PD.niceToString()})`}</th>
-              <td className="" ><strong>{p.workPackages.sum(wp => wp.minimumEffort ?? 5)}</strong></td>
-            </tr>
-            <tr>
-              <th className="table-primary" >{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.riskDrivenEffort)} (${WorkPackageMessage.PD.niceToString()})`}</th>
-              <td className="" ><strong>{p.workPackages.sum(wp => wp.riskDrivenEffort ?? 5)}</strong></td>
-            </tr>
-            <tr>
-              <th className="table-primary" >{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.plannedEffort)} (${WorkPackageMessage.PD.niceToString()})`}</th>
-              <td className="" ><strong>{p.workPackages.sum(wp => wp.plannedEffort ?? 5)}</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div className="col-sm-6">
-      </div>
-    </div>
-
-    <div className="row">
-      <div className="col-sm-12">
-        <table className="table table-bordered table-striped my-2">
-          <thead className="table-primary">
-            <tr>
-              <th className="" style={{ width: '25%' }}>{WorkPackageMessage.RoleName.niceToString()}</th>
-              <th className="" style={{ width: '25%' }}>{WorkPackageMessage.AssignedCapacityPD.niceToString()}</th>
-              <th className="" style={{ width: '25%' }}>{WorkPackageMessage.AllocatedCapacityPD.niceToString()}</th>
-              <th className="" style={{ width: '25%' }}>{WorkPackageMessage.NumberOfWorkPackages.niceToString()}</th>
-            </tr>
-          </thead>
-          <tbody >
-            {p.workPackages.orderBy(wp => wp.assignedTo).groupBy(wp => wp.assignedTo ? getToString(wp.assignedTo) : "Null").map(gr => {
-              var assignedCapacity = gr.elements.sum(wp => wp.plannedEffort ?? 5);
-              var textClass = gr.key == "Null" ? 'text-danger' : '';
-              return <tr key={gr.key}>
-                <td className={classes(textClass)} ><strong>{gr.key == "Null" ? WorkPackageMessage.Unassigned.niceToString() : gr.key}</strong></td>
-                <td className={classes(textClass, "text-end")} ><strong>{`${assignedCapacity},  ${percentFormat.format(assignedCapacity / totalAssignedCapacity)}`}</strong ></td>
-                <td className={classes(textClass, "text-end")} ><strong>{gr.key == "Null" ? "" : decimalFormat.format(roles!.get(gr.elements.first().assignedTo?.id!)?.capacityPerWeek! * duration)}</strong></td>
-                <td className={classes(textClass, "text-end")} ><strong>{`${gr.elements.length},  ${percentFormat.format(gr.elements.length / p.workPackages.length)}`}</strong></td>
-              </tr>;
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-
-
-  </div>);
-}
-
-function ISO2Local(date: string) {
-  return DateTime.fromISO(date).toLocaleString()
 }

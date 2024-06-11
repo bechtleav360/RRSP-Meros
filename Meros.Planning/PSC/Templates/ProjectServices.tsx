@@ -27,6 +27,7 @@ import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Sig
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 
 export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
@@ -59,7 +60,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
         newItem.title = oldItem.title;
         newItem.parent = oldItem.parent;
         newItem.description = oldItem.description;
-        newItem.owner = oldItem.owner;
+        newItem.assignedTo = oldItem.assignedTo;
         newItem.estimation = oldItem.estimation;
         newItem.otherInformation = oldItem.otherInformation;
         newItem.mixins = structuredClone(oldItem.mixins);
@@ -270,7 +271,12 @@ function NodeWithChildren(p: {
                 { token: ProjectServiceEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
               ]
             }} onChange={forceUpdate} />, p.connections, p.typeHelp)}
-          {ControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+          {ControlWithHelp(node, ctx.subCtx(g => g.assignedTo), <EntityLine ctx={ctx.subCtx(g => g.assignedTo)}
+            findOptions={{
+              queryName: PlanningRoleEntity,
+              filterOptions: [{ token: PlanningRoleEntity.token(u => u.project), value: node.project, frozen: true }]
+            }}
+            onChange={forceUpdate} />, p.connections, p.typeHelp)}
           {ControlWithHelp(node, ctx.subCtx(g => g.estimation), <AutoLine ctx={ctx.subCtx(g => g.estimation)}
             readOnly={hasChild ? true : undefined}
             onChange={forceUpdate}

@@ -437,7 +437,7 @@ public static class PSCLogic
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.AssignedTo).NiceName(), CellValues.String, 2),
             ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Estimation).NiceName()} ({ProjectServiceMessage.PD.NiceToString()})" , CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
@@ -456,7 +456,7 @@ public static class PSCLogic
                     ConstructCell(node.RouteId!, CellValues.String, 1),
                     ConstructCell(node.Title, CellValues.String, 5),
                     ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
-                    ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.AssignedTo?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(node.Estimation?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
                 ];
