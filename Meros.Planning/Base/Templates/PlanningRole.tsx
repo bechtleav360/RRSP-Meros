@@ -11,6 +11,7 @@ import { UserContractEntity, UserWorkLogMixin } from '../../../Meros.WorkLogs/Me
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { JavascriptMessage, Lite, is, liteKey } from '@framework/Signum.Entities';
 import { softCast } from '../../../../Framework/Signum/React/Globals';
+import { toNumberFormat } from '@framework/Reflection';
 
 export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }) {
 
@@ -25,8 +26,13 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
     return JavascriptMessage.loading.niceToString();
 
   function updateAllocated() {
-
+    var role = ctx.value;
+    role.allocated = role.users.sum(m => m.element.allocatedCapacity);
+    role.unallocated = role.capacityPerWeek - role.allocated;
+    forceUpdate();
   }
+
+  var decimalFormat = toNumberFormat("0.0");
 
   return (
     <div>
@@ -36,7 +42,7 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
           <AutoLine ctx={ctx.subCtx(s => s.name)} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(s => s.capacityPerWeek)} onChange={s => { }} />
+          <AutoLine ctx={ctx.subCtx(s => s.capacityPerWeek)} onChange={s => updateAllocated()} />
           <AutoLine ctx={ctx.subCtx(s => s.allocated)} readOnly />
           <AutoLine ctx={ctx.subCtx(s => s.unallocated)} readOnly />
         </div>
@@ -52,10 +58,10 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
                 ]
               }} onChange={() => setRefreshCount(a => a + 1)}
                 helpText={ectx.value.user && <div className="row">
-                  <div className="col-sm-3">{`${UserWeeklyPlanModel.nicePropertyName(u => u.avialable)}: ${weeklyPlans?.get(ectx.value.user.id!)?.avialable}`}</div>
-                  <div className="col-sm-3">{`${UserWeeklyPlanModel.nicePropertyName(u => u.thisProject)}: ${weeklyPlans?.get(ectx.value.user.id!)?.thisProject}`}</div>
-                  <div className="col-sm-3">{`${UserWeeklyPlanModel.nicePropertyName(u => u.otherProjects)}: ${weeklyPlans?.get(ectx.value.user.id!)?.otherProjects}`}</div>
-                  <div className="col-sm-3">{`${UserWeeklyPlanModel.nicePropertyName(u => u.remained)}: ${weeklyPlans?.get(ectx.value.user.id!)?.remained}`}</div>
+                  <div className="col-sm-3">{`${UserWeeklyPlanModel.nicePropertyName(u => u.avialable)}: ${decimalFormat.format(weeklyPlans?.get(ectx.value.user.id!)?.avialable ?? 0)}`}</div>
+                  <div className="col-sm-3">{`${UserWeeklyPlanModel.nicePropertyName(u => u.thisProject)}: ${decimalFormat.format(weeklyPlans?.get(ectx.value.user.id!)?.thisProject ?? 0)}`}</div>
+                  <div className="col-sm-3">{`${UserWeeklyPlanModel.nicePropertyName(u => u.otherProjects)}: ${decimalFormat.format(weeklyPlans?.get(ectx.value.user.id!)?.otherProjects ?? 0)}`}</div>
+                  <div className="col-sm-3">{`${UserWeeklyPlanModel.nicePropertyName(u => u.remained)}: ${decimalFormat.format(weeklyPlans?.get(ectx.value.user.id!)?.remained ?? 0)}`}</div>
                 </div>
                 }
               />,
@@ -63,12 +69,7 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
             },
             {
               property: a => a.allocatedCapacity,
-              template: ectx => <AutoLine ctx={ectx.subCtx(m => m.allocatedCapacity)} onChange={e => {
-                var role = ctx.value;
-                role.allocated = role.users.sum(m => m.element.allocatedCapacity);
-                role.unallocated = role.capacityPerWeek - role.allocated;
-                forceUpdate();
-              }} />
+              template: ectx => <AutoLine ctx={ectx.subCtx(m => m.allocatedCapacity)} onChange={e => updateAllocated()} />
             }
           ]}
         />

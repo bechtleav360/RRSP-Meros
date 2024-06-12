@@ -397,7 +397,15 @@ function NodeWithChildren(p: {
             }} />, p.connections, p.typeHelp)}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {!p.configuration?.hideWeekNumber && ControlWithHelp(node, ctx.subCtx(g => g.weekNumber), <AutoLine ctx={ctx.subCtx(g => g.weekNumber)} />, p.connections, p.typeHelp)}
+          {!p.configuration?.hideWeekNumber && ControlWithHelp(node, ctx.subCtx(g => g.weekNumber), <AutoLine ctx={ctx.subCtx(g => g.weekNumber)} onChange={e => {
+
+            if (node.weekNumber && p.configuration?.weeksPerSprint && node.weekNumber > p.configuration.weeksPerSprint) 
+              node.weekNumber = p.configuration.weeksPerSprint;
+
+            forceUpdate();
+          }}
+
+          />, p.connections, p.typeHelp)}
           {ControlWithHelp(node, ctx.subCtx(g => g.prerequisites), <EntityStrip ctx={ctx.subCtx(g => g.prerequisites)} onChange={forceUpdate}
             onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 160, whiteSpace: 'nowrap', overflow: 'clip' } })}
             onItemHtmlAttributes={a => ({ style: { maxWidth: 140, whiteSpace: 'nowrap', overflow: 'clip' } })}

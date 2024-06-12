@@ -138,6 +138,9 @@ public static class WorkPackageLogic
                     
                     e.HandleSave();
 
+                    if (e.Parent != null)
+                        Database.Query<ProjectWorkPackageEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).UnsafeUpdate(wp => wp.AssignedTo, wp => null);
+
                     if (isNew)
                     {
                         if (e.Parent != null)
