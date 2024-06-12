@@ -11,20 +11,19 @@
   <Type Name="AbsenceTimeEmailModel" Description="Abwesenheitszeit E-Mail">
     <Member Name="AccessToken" Description="Zugriffstoken" />
     <Member Name="AdditionalNote" Description="Zusätzlicher Hinweis" />
+    <Member Name="AdditionalRecipients" Description="Zusätzliche Empfänger" />
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="OtherPersons" Description="Andere Personen" />
-    <Member Name="Principals" Description="Principals" />
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="AbsenceTimeEntity" Description="Abwesenheitszeit" PluralDescription="Abwesenheitszeiten" Gender="f">
+    <Member Name="AdditionalRecipients" Description="Zusätzliche Empfänger" />
     <Member Name="Comment" Description="Kommentar" />
     <Member Name="EmailSentAt" Description="E-Mail gesendet am" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="HalfDay" Description="Halber Tag" />
     <Member Name="HRSupervisor" Description="HR-Supervisor" />
     <Member Name="IsHalfDay" Description="Ist halbtags" />
-    <Member Name="Principals" Description="Principals" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="State" Description="Status" />
     <Member Name="Task" Description="Aufgabe" />
@@ -122,15 +121,17 @@
     <Member Name="Worst" Description="Schlechteste" />
   </Type>
   <Type Name="PlanningRoleEntity" Description="Planung Rolle">
+    <Member Name="Allocated" Description="Zugewiesen" />
     <Member Name="CapacityPerWeek" Description="Kapazität pro Woche" />
-    <Member Name="Member" Description="Mitglied" />
     <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />
-    <Member Name="Team" Description="Team" />
+    <Member Name="Unallocated" Description="Nicht zugewiesene" />
+    <Member Name="Users" Description="Benutzer" />
   </Type>
   <Type Name="PlanningRoleOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+    <Member Name="UpdateDefaultWeeklyPlan" Description="Standard-Wochenplan aktualisieren" />
   </Type>
   <Type Name="ProjectAssumptionEntity" Description="Projektannahme" PluralDescription="Annahmen zum Projekt">
     <Member Name="Deadline" Description="Deadline" />
@@ -253,10 +254,10 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectServiceEntity" Description="Projektdienstleistung">
+    <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
@@ -303,10 +304,11 @@
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Deliverables" Description="Lieferumfang" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="EndDate" Description="Enddatum" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
-    <Member Name="Predecessors" Description="Vorgänger" />
+    <Member Name="Prerequisites" Description="Voraussetzungen" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Purpose" Description="Zweck" />
     <Member Name="Requirements" Description="Anforderungen" />
@@ -315,6 +317,7 @@
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="SprintNumber" Description="Sprint-Nummer" />
+    <Member Name="StartDate" Description="Startdatum" />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
     <Member Name="UniqID" Description="Uniq-ID" />
@@ -324,6 +327,7 @@
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+    <Member Name="SavePlanning" Description="Planung speichern" />
   </Type>
   <Type Name="PSCImportModel" Description="PSC-Import">
     <Member Name="File" Description="Datei" />
@@ -342,6 +346,7 @@
     <Member Name="AddChild" Description="Kind hinzufügen" />
     <Member Name="AddSibling" Description="Geschwister hinzufügen" />
     <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
+    <Member Name="Chart" Description="Diagramm" />
     <Member Name="Child" Description="Kind" />
     <Member Name="ChildOf0" Description="Kind von {0}" />
     <Member Name="CollapseLevel0" Description="Ebene {0} ausblenden" />
@@ -355,8 +360,10 @@
     <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
     <Member Name="ProjectScopeCatalogue" Description="Katalog des Projektumfangs" />
+    <Member Name="RootNode" Description="Stammknoten" />
     <Member Name="Sibling" Description="Geschwister" />
     <Member Name="SiblingOf0" Description="Geschwister von {0}" />
+    <Member Name="YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0" Description="Sie können diesen Knoten nicht löschen, da einige Unterknoten dieses Knotens von anderen Benutzern gesperrt sind. Gesperrte Knoten route id sind {0}" />
   </Type>
   <Type Name="PublicHolidays">
     <Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
@@ -500,6 +507,15 @@
     <Member Name="Monthly" Description="Monatlich" />
     <Member Name="Weekly" Description="Wöchentlich" />
   </Type>
+  <Type Name="RoleUserEmbedded" Description="Rolle Benutzer">
+    <Member Name="AllocatedCapacity" Description="Zugewiesene Kapazität" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="SavePlanModel" Description="Plan speichern">
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="WorkPackage" Description="Arbeitspaket" />
+  </Type>
   <Type Name="ServiceEstimationModel" Description="Service-Schätzung">
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="HoursPerWeek" Description="Stunden pro Woche" />
@@ -524,39 +540,6 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="SizeOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="SkillCertificateFileType">
-    <Member Name="Certificate" Description="Zertifikat" />
-  </Type>
-  <Type Name="SkillGroupEntity" Description="Skill-Gruppe">
-    <Member Name="Name" Description="Name" />
-  </Type>
-  <Type Name="SkillGroupOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="SkillLevel" Description="Skillniveau">
-    <Member Name="Advanced" Description="Zertifiziert mit Erfahrung" />
-    <Member Name="Beginner" Description="Einsteiger" />
-    <Member Name="Intermediate" Description="Fortgeschritten" />
-    <Member Name="Master" Description="Trainer" />
-    <Member Name="Professional" Description="Experte" />
-  </Type>
-  <Type Name="SkillMatrixModel" Description="Skill-Matrix">
-    <Member Name="Level" Description="Level" />
-    <Member Name="SkillGroup" Description="Skill-Gruppe" />
-    <Member Name="SkillSubGroup" Description="Skill-Untergruppe" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="User" Description="Benutzer" />
-  </Type>
-  <Type Name="SkillSubGroupEntity" Description="Skill-Untergruppe">
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Group" Description="Gruppe" />
-    <Member Name="Name" Description="Name" />
-  </Type>
-  <Type Name="SkillSubGroupOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -592,7 +575,9 @@
   <Type Name="SprintMessage">
     <Member Name="ActionTracker" Description="Action Tracker" />
     <Member Name="CreateNewTask" Description="Neue Aufgabe erstellen" />
+    <Member Name="EventsShort" Description="E" />
     <Member Name="HowIsYourMotivationToday" Description="Wie ist deine Motivation am heutigen Tag?" />
+    <Member Name="MilestonesShort" Description="M" />
     <Member Name="OnlyTheFirstDayOfTheWeekCanBeSelected" Description="Nur der erste Tag der Woche kann ausgewählt werden" />
     <Member Name="Person" Description="Person" />
     <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
@@ -622,42 +607,12 @@
   <Type Name="TaskAbsenceMixin">
     <Member Name="IsBookableAsAbsenceTime" Description="Ist als Abwesenheitszeit buchbar" />
   </Type>
-  <Type Name="UserSkillCertificateEmbedded" Description="Benutzer-Skill-Zertifikat ">
-    <Member Name="CertificateFile" Description="Zertifikatsdatei" />
-    <Member Name="Date" Description="Datum" />
-    <Member Name="ExpireDate" Description="Ablaufdatum" />
-    <Member Name="Issuer" Description="Aussteller" />
-    <Member Name="Title" Description="Titel" />
-  </Type>
-  <Type Name="UserSkillEntity" Description="Benutzer Skill" Gender="m">
-    <Member Name="Certificates" Description="Bescheinigungen" />
-    <Member Name="Experiences" Description="Erfahrung" />
-    <Member Name="Level" Description="Level" />
-    <Member Name="SkillSubGroup" Description="Skill-Untergruppe" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="Trainings" Description="Schulungen" />
+  <Type Name="UserWeeklyPlanModel" Description="Benutzer-Wochenplan">
+    <Member Name="Avialable" Description="Verfügbar" />
+    <Member Name="OtherProjects" Description="Andere Projekte" />
+    <Member Name="Remained" Description="Geblieben" />
+    <Member Name="ThisProject" Description="Dieses Projekt" />
     <Member Name="User" Description="Benutzer" />
-  </Type>
-  <Type Name="UserSkillExperienceEmbedded" Description="Benutzer-Skill-Erfahrung">
-    <Member Name="Company" Description="Firma" />
-    <Member Name="From" Description="Von" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="To" Description="An" />
-  </Type>
-  <Type Name="UserSkillMessage">
-    <Member Name="MySkills" Description="Meine Fähigkeiten" />
-    <Member Name="Optional" Description="Optional" />
-    <Member Name="SkillMatrix" Description="Skill-Matrix" />
-  </Type>
-  <Type Name="UserSkillOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="UserSkillTrainingEmbedded" Description="Schulung der Benutzerfähigkeiten">
-    <Member Name="Date" Description="Datum" />
-    <Member Name="Duration" Description="Dauer" />
-    <Member Name="Institue" Description="Institut" />
-    <Member Name="Title" Description="Titel" />
   </Type>
   <Type Name="UserWorkLoadModel" Description="Arbeitsauslastung der Benutzer">
     <Member Name="EndDate" Description="Enddatum" />
@@ -703,12 +658,13 @@
     <Member Name="WBSItems" Description="WBS-Positionen" />
   </Type>
   <Type Name="WorkPackageConfigurationEntity" Description="Arbeitspaket-Konfiguration">
+    <Member Name="HidePastSprints" Description="Vergangene Sprints ausblenden" />
     <Member Name="HideWeekNumber" Description="Wochennummer ausblenden" />
     <Member Name="PlanTolerance" Description="Plan-Toleranz" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="RiskDrivenEffortWeight" Description="Risikoabhängige Aufwandsgewichtung" />
     <Member Name="StartDate" Description="Startdatum" />
-    <Member Name="WeeksPerDeliveryCycle" Description="Wochen pro Lieferzyklus" />
+    <Member Name="WeeksPerSprint" Description="Wochen pro Sprint" />
     <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
   </Type>
   <Type Name="WorkPackageConfigurationOperation">
@@ -717,11 +673,36 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="WorkPackageMessage">
+    <Member Name="AllocatedCapacityPD" Description="Zugewiesene Kapazität (PD)" />
+    <Member Name="AssignedCapacityPD" Description="Zugewiesene Kapazität (PD)" />
+    <Member Name="Collapse" Description="Einklappen" />
+    <Member Name="CycleDetectedInPredecessors" Description="Zyklus in Vorgängern erkannt" />
+    <Member Name="Duration" Description="Dauer (Wochen)" />
+    <Member Name="EndDateWithBuffer0" Description="Enddatum mit Puffer ({0})" />
+    <Member Name="Expand" Description="Erweitern" />
+    <Member Name="For0InWeek1ThereIsNotEnoughResourceToAllocate" Description="Für {0} in Woche {1} gibt es nicht genug Ressourcen, um sie zuzuweisen" />
+    <Member Name="For0PlannedEffortIsNotSet" Description="Für {0} geplanter Aufwand nicht festgelegt ist" />
+    <Member Name="For0RoleIsNotAssigned" Description="Für {0} ist keine Rolle zugewiesen" />
+    <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
+    <Member Name="NumberOfIterations" Description="Anzahl der Iterationen" />
+    <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
+    <Member Name="NumberOfWorkPackages" Description="Anzahl der Arbeitspakete" />
+    <Member Name="PD" Description="PT" />
+    <Member Name="Percent" Description="Prozent" />
+    <Member Name="PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram" Description="Planungsdaten nicht abgeschlossen sind, sichern Sie die Planung zunächst im Arbeitspaketdiagramm." />
+    <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
+    <Member Name="RequiredCapacity" Description="Erforderliche Kapazität" />
+    <Member Name="RoleName" Description="Name der Rolle" />
+    <Member Name="SavePlanning" Description="Planung speichern" />
+    <Member Name="SecondRenderMode" Description="Zweiter Rendermodus" />
+    <Member Name="Sprint0From1To2" Description="Sprint {0} von {1} nach {2}" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+    <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />
   </Type>
   <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
-    <Member Name="Epic" Description="Episch" />
-    <Member Name="Story" Description="Geschichte" />
+    <Member Name="Epic" Description="Epic" />
+    <Member Name="Story" Description="Story" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
 </Translations>
