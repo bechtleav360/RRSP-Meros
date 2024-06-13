@@ -9,7 +9,6 @@
   },
   "references": [
     { "path": "../../Framework/Signum" },
-    { "path": "../../Framework/Extensions/Signum.Alerts" },
     { "path": "../../Framework/Extensions/Signum.Scheduler" },
     { "path": "../../Framework/Extensions/Signum.Chart" },
     { "path": "../../Framework/Extensions/Signum.CodeMirror" },
