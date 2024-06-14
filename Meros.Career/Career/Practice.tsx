@@ -21,10 +21,6 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }) {
           <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} readOnly />
           <AutoLine ctx={ctx.subCtx(s => s.principal)} />
         </div>
-        <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(s => s.fullName)} readOnly />
-          <AutoLine ctx={ctx.subCtx(s => s.principal)} />
-        </div>
       </div>
 
       <AutoLine ctx={ctx.subCtx(s => s.fullName)} labelColumns={2} />

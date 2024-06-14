@@ -138,12 +138,12 @@ export interface RoleDefinitionEntity extends Entities.Entity {
   Type: "RoleDefinition";
   name: string;
   type: RoleDefinitionType;
-  description: string;
-  tasks: Entities.MList<RoleTaskEmbedded>;
-  requirements: Entities.MList<RoleRequirementsEmbedded>;
   scope: Entities.Lite<Entities.Entity> | null;
-  maxHours: string;
-  assignmentDuration: string;
+  maxHours: number | null;
+  assignmentDuration: string | null;
+  description: string | null;
+  tasks: string | null;
+  requirements: string | null;
 }
 
 export module RoleDefinitionOperation {
@@ -155,18 +155,6 @@ export const RoleDefinitionType = new EnumType<RoleDefinitionType>("RoleDefiniti
 export type RoleDefinitionType =
   "MicroRole" |
   "MacroRole";
-
-export const RoleRequirementsEmbedded = new Type<RoleRequirementsEmbedded>("RoleRequirementsEmbedded");
-export interface RoleRequirementsEmbedded extends Entities.EmbeddedEntity {
-  Type: "RoleRequirementsEmbedded";
-  description: string;
-}
-
-export const RoleTaskEmbedded = new Type<RoleTaskEmbedded>("RoleTaskEmbedded");
-export interface RoleTaskEmbedded extends Entities.EmbeddedEntity {
-  Type: "RoleTaskEmbedded";
-  description: string;
-}
 
 export const SalaryRangeEntity = new Type<SalaryRangeEntity>("SalaryRange");
 export interface SalaryRangeEntity extends Entities.Entity {

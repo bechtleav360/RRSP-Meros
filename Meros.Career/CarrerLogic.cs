@@ -52,7 +52,6 @@ public static class CarrerLogic
                       e.Id,
                       e.Name,
                       e.Type,
-                      e.Description,
                       e.Scope,
                       e.MaxHours,
                       e.AssignmentDuration,
