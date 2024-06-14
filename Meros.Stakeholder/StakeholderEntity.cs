@@ -171,16 +171,16 @@ public static class StakeholderPermission
 
 public class StakeholderStrategyEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Max = 400, MultiLine = true)]
+    [StringLengthValidator(MultiLine = true)]
     public string? Observed { get; set; }
 
-    [StringLengthValidator(Max = 400, MultiLine = true)]
+    [StringLengthValidator(MultiLine = true)]
     public string? Satisfied { get; set; }
 
-    [StringLengthValidator(Max = 400, MultiLine = true)]
+    [StringLengthValidator(MultiLine = true)]
     public string? Informed { get; set; }
 
-    [StringLengthValidator(Max = 400, MultiLine = true)]
+    [StringLengthValidator(MultiLine = true)]
     public string? CloselyManaged { get; set; }
 }
 

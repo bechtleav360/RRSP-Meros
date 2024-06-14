@@ -10,17 +10,20 @@ namespace Meros.Planning.WorkPackage;
 
 public static class WorkPackageLogic
 {
-
-
     [AutoExpressionField]
     public static WorkPackageConfigurationEntity? WorkPackageConfiguration(this ProjectEntity e) =>
         As.Expression(() => Database.Query<WorkPackageConfigurationEntity>().SingleOrDefault(a => a.Project.Is(e)));
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectWorkPackageEntity> Children(this ProjectWorkPackageEntity e) =>
+        As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.RouteId!.StartsWith(e.RouteId!)));
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<ProjectWorkPackageEntity>()
+                .WithExpressionTo(wp => wp.Children())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -45,8 +48,26 @@ public static class WorkPackageLogic
                       e.PlanTolerance
                   });
             WorkPackageConfigurationGraph.Register();
+
+            new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SavePlanning)
+            {
+                Execute = (e, args) =>
+                {
+                    var list = args.GetArg<List<SavePlanModel>>();
+
+                    foreach (var item in list)
+                    {
+                        item.WorkPackage.InDB()
+                        .UnsafeUpdate()
+                        .Set(wp => wp.StartDate, wp => item.StartDate)
+                        .Set(wp => wp.EndDate, wp => item.EndDate)
+                        .Execute();
+                    }
+                },
+            }.Register();
         }
     }
+
 
     public class WorkPackageConfigurationGraph : Graph<WorkPackageConfigurationEntity>
     {
@@ -83,7 +104,7 @@ public static class WorkPackageLogic
 
         foreach (var predecessor in wp.Prerequisites)
         {
-            if (DetectCycle(predecessor.Retrieve(), new HashSet<Lite<ProjectWorkPackageEntity>>(visited))) // Use a new hashset to not maintain the state
+            if (DetectCycle(predecessor.Retrieve(), new HashSet<Lite<ProjectWorkPackageEntity>>(visited))) 
             {
                 return true;
             }
@@ -105,6 +126,7 @@ public static class WorkPackageLogic
                 {
                     var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort });
                     var isNew = e.IsNew;
+
                     if (e.MinimumEffort.HasValue && e.RiskDrivenEffort.HasValue)
                     {
                         var riskWeight = e.Project.RetrieveFromCache().WorkPackageConfiguration()?.RiskDrivenEffortWeight ?? 0.5M;
@@ -113,7 +135,11 @@ public static class WorkPackageLogic
                     }
                     else
                         e.PlannedEffort = null;
+                    
                     e.HandleSave();
+
+                    if (e.Parent != null)
+                        Database.Query<ProjectWorkPackageEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).UnsafeUpdate(wp => wp.AssignedTo, wp => null);
 
                     if (isNew)
                     {
@@ -131,6 +157,12 @@ public static class WorkPackageLogic
                     }
                     else
                     {
+                        if (oldData!.MinimumEffort != e.MinimumEffort || oldData.RiskDrivenEffort != e.RiskDrivenEffort || oldData.PlannedEffort != e.PlannedEffort)
+                        {
+                            e.StartDate = null;
+                            e.EndDate = null;
+                        }
+
                         if (oldData!.Parent != null && !oldData!.Parent.Is(e.Parent))
                         {
                             e.Save();
@@ -144,6 +176,7 @@ public static class WorkPackageLogic
 
                         if (e.Parent != null && (oldData.MinimumEffort != e.MinimumEffort || oldData.RiskDrivenEffort != e.RiskDrivenEffort || oldData.PlannedEffort != e.PlannedEffort || !e.Parent.Is(oldData.Parent)))
                         {
+                            
                             e.Save();
                             var parents = Database.Query<ProjectWorkPackageEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
@@ -203,3 +236,12 @@ public static class WorkPackageLogic
         }
     }
 }
+
+class AllocationInfo
+{
+    public Lite<RoleEntity> role;
+    public Lite<ProjectWorkPackageEntity> workPackage;
+    public int week;
+    public decimal amount;
+}
+

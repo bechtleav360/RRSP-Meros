@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-06-12": ["add Work Package Summary"],
   "2024-05-31": ["add Project Work Package Diagram"],
   "2024-05-22": ["fix PSC export to Excel", "Export deliverable diagram to svg"],
   "2024-05-21": ["fix Sprint refresh problem on Sprint Hub"],

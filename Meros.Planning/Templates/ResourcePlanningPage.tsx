@@ -2087,8 +2087,8 @@ async function getContracts(users: Lite<UserEntity>[]): Promise<{ [userKey: stri
   return result;
 }
 
-async function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeeklyProjectPlanEntity[]> {
-  var defaultPlans = await Finder.fetchEntities({
+function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeeklyProjectPlanEntity[]> {
+  var defaultPlans = Finder.fetchEntities({
     queryName: DefaultWeeklyProjectPlanEntity,
     filterOptions: [
       {
