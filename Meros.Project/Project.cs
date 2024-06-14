@@ -378,6 +378,8 @@ public class UserProjectMixin : MixinEntity
 
     [StringLengthValidator(Max = 100)]
     public string? PersonnelNumber { get; set; }
+
+    public Lite<UserEntity>? PrincipalForNotification { get; set; }
 }
 
 public class ProjectEmailRecipientEmbedded : EmbeddedEntity

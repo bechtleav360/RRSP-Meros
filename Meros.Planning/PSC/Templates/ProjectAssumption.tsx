@@ -14,7 +14,6 @@ export default function ProjectAssumption(p: { ctx: TypeContext<ProjectAssumptio
       <AutoLine ctx={ctx.subCtx(s => s.deadline)} />
       <AutoLine ctx={ctx.subCtx(s => s.validationStatus)} />
       <AutoLine ctx={ctx.subCtx(s => s.isRisk)} />
-      <AutoLine ctx={ctx.subCtx(s => s.risk)} />
       {BorderedHtml(ctx.subCtx(s => s.description), () => null, { minHeight: 50 })}
       {BorderedHtml(ctx.subCtx(s => s.otherInformation), () => null, { minHeight: 50 })}
     </div>

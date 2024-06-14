@@ -306,5 +306,6 @@ export interface UserProjectMixin extends Entities.MixinEntity {
   lastName: string;
   phoneNumber: string | null;
   personnelNumber: string | null;
+  principalForNotification: Entities.Lite<Authorization.UserEntity> | null;
 }
 

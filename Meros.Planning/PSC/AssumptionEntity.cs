@@ -30,8 +30,6 @@ public class ProjectAssumptionEntity : Entity
 
     public bool IsRisk { get; set; }
 
-    public Lite<ProjectRiskEntity>? Risk { get; set; }
-
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"A.{Number}");
 
@@ -55,3 +53,13 @@ public enum AssumptionStatus
     OnHold
 }
 
+
+public class RiskAssumptionMixin : MixinEntity
+{
+    RiskAssumptionMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<ProjectAssumptionEntity>? Assumption { get; set; }
+}
