@@ -9,8 +9,7 @@ public class RoleDefinitionEntity : Entity
 
     public RoleDefinitionType Type { get; set; }
 
-    [ImplementedBy(typeof(OrganizationalUnitEntity), typeof(PracticeEntity))]
-    public Lite<Entity>? Scope { get; set; }
+    public RoleDefinitionScope? Scope { get; set; }
 
     [StringLengthValidator(Max = 100), Unit("hours/year")]
     public int? MaxHours { get; set; }
@@ -47,4 +46,10 @@ public enum RoleDefinitionType
 {
     MicroRole,
     MacroRole,
+}
+
+public enum RoleDefinitionScope
+{
+    OrganizationalUnit,
+    Practice
 }

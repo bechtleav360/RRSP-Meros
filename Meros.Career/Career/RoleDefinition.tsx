@@ -15,8 +15,8 @@ export default function RoleDefinition(p: { ctx: TypeContext<RoleDefinitionEntit
       <AutoLine ctx={ctxB.subCtx(s => s.name)} />
       <div className="row">
         <div className="col-sm-6">
-      <AutoLine ctx={ctx.subCtx(s => s.type)} />
-      <AutoLine ctx={ctx.subCtx(s => s.scope)} />
+          <AutoLine ctx={ctx.subCtx(s => s.type)} />
+          <AutoLine ctx={ctx.subCtx(s => s.scope)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.maxHours)} />

@@ -25,11 +25,11 @@ export default function CarrerPath(p: { ctx: TypeContext<CarrerPathEntity>; }) {
 
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(s => s.organizationalUnit)} onChange={() => {
+          <EntityCombo ctx={ctx.subCtx(s => s.organizationalUnit)} onChange={() => {
             ctx.value.relatedToPractice = null;
             forceUpdate();
           }} />
-          <EntityLine ctx={ctx.subCtx(s => s.relatedToPractice)} findOptions={{
+          <EntityCombo ctx={ctx.subCtx(s => s.relatedToPractice)} findOptions={{
             queryName: PracticeEntity,
             filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
           }} />

@@ -82,6 +82,7 @@ export const OrganizationalUnitEntity = new Type<OrganizationalUnitEntity>("Orga
 export interface OrganizationalUnitEntity extends Entities.Entity {
   Type: "OrganizationalUnit";
   name: string;
+  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export module OrganizationalUnitOperation {
@@ -108,7 +109,6 @@ export interface PracticeEntity extends Entities.Entity {
   Type: "Practice";
   shortName: string;
   fullName: string;
-  principal: Entities.Lite<Authorization.UserEntity>;
   practiceLead: Entities.Lite<Authorization.UserEntity> | null;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   description: string | null;
@@ -139,7 +139,7 @@ export interface RoleDefinitionEntity extends Entities.Entity {
   Type: "RoleDefinition";
   name: string;
   type: RoleDefinitionType;
-  scope: Entities.Lite<Entities.Entity> | null;
+  scope: RoleDefinitionScope | null;
   maxHours: number | null;
   assignmentDuration: string | null;
   description: string | null;
@@ -151,6 +151,11 @@ export module RoleDefinitionOperation {
   export const Save : Operations.ExecuteSymbol<RoleDefinitionEntity> = registerSymbol("Operation", "RoleDefinitionOperation.Save");
   export const Delete : Operations.DeleteSymbol<RoleDefinitionEntity> = registerSymbol("Operation", "RoleDefinitionOperation.Delete");
 }
+
+export const RoleDefinitionScope = new EnumType<RoleDefinitionScope>("RoleDefinitionScope");
+export type RoleDefinitionScope =
+  "OrganizationalUnit" |
+  "Practice";
 
 export const RoleDefinitionType = new EnumType<RoleDefinitionType>("RoleDefinitionType");
 export type RoleDefinitionType =
