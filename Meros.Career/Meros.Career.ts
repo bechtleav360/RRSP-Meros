@@ -250,8 +250,9 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   Type: "UserCareerMixin";
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
   carrerPath: Entities.Lite<CarrerPathEntity> | null;
-  position: Entities.Lite<PositionEntity> | null;
   practice: Entities.Lite<PracticeEntity> | null;
+  encryptedUserKey: string | null;
+  encryptedPosition: string | null;
   roleAssigmnents: Entities.MList<RoleAssignmentEmbedded>;
 }
 

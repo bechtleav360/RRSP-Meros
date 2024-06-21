@@ -14,13 +14,6 @@ export default function Position(p: { ctx: TypeContext<PositionEntity> }) {
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.name)} />
-          {ctx.value.isNew || <SearchValueLine ctx={ctx} findOptions={{
-            queryName: UserEntity,
-            filterOptions: [{
-              token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.position),
-              value: ctx.value,
-            }]
-          }} />}
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.salaryRange)} />
