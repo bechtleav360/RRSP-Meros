@@ -40,7 +40,6 @@ public static class CarrerLogic
                       e.FullName,
                       e.OrganizationalUnit,
                       e.PracticeLead,
-                      e.Principal,
                   });
 
             sb.Include<RoleDefinitionEntity>()
@@ -52,7 +51,6 @@ public static class CarrerLogic
                       e.Id,
                       e.Name,
                       e.Type,
-                      e.Description,
                       e.Scope,
                       e.MaxHours,
                       e.AssignmentDuration,

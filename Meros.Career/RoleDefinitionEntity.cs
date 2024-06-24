@@ -9,41 +9,31 @@ public class RoleDefinitionEntity : Entity
 
     public RoleDefinitionType Type { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
-    public string Description { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<RoleTaskEmbedded> Tasks { get; set; } = new MList<RoleTaskEmbedded>();
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<RoleRequirementsEmbedded> Requirements { get; set; } = new MList<RoleRequirementsEmbedded>();
-
-    [ImplementedBy(typeof(OrganizationalUnitEntity), typeof(PracticeEntity))]
-    public Lite<Entity>? Scope { get; set; }
+    public RoleDefinitionScope? Scope { get; set; }
 
     [StringLengthValidator(Max = 100), Unit("hours/year")]
-    public string MaxHours { get; set; }
+    public int? MaxHours { get; set; }
 
     [StringLengthValidator(Max = 100)]
-    public string AssignmentDuration { get; set; }
+    public string? AssignmentDuration { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Tasks { get; set; }
+
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Requirements { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Type} {Name}");
 }
 
-public class RoleTaskEmbedded : EmbeddedEntity
-{
-    [StringLengthValidator(MultiLine = true)]
-    public string Description { get; set; }
 
-}
 
-public class RoleRequirementsEmbedded : EmbeddedEntity
-{
-    [StringLengthValidator(MultiLine = true)]
-    public string Description { get; set; }
 
-}
 
 [AutoInit]
 public static class RoleDefinitionOperation
@@ -56,4 +46,10 @@ public enum RoleDefinitionType
 {
     MicroRole,
     MacroRole,
+}
+
+public enum RoleDefinitionScope
+{
+    OrganizationalUnit,
+    Practice
 }
