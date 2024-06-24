@@ -140,7 +140,6 @@
     <Member Name="Number" Description="Nummer" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Project" Description="Projekt" />
-    <Member Name="Risk" Description="Risiko" />
     <Member Name="Title" Description="Titel" />
     <Member Name="UniqID" Description="Uniq-ID" />
     <Member Name="ValidatedBy" Description="Prüfung durch" />
@@ -506,6 +505,9 @@
     <Member Name="Daily" Description="Täglich" />
     <Member Name="Monthly" Description="Monatlich" />
     <Member Name="Weekly" Description="Wöchentlich" />
+  </Type>
+  <Type Name="RiskAssumptionMixin">
+    <Member Name="Assumption" Description="Annahme" />
   </Type>
   <Type Name="RoleUserEmbedded" Description="Rolle Benutzer">
     <Member Name="AllocatedCapacity" Description="Zugewiesene Kapazität" />
