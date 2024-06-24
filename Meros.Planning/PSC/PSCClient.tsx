@@ -1,14 +1,14 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
-import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getToString, is, toLite } from '@framework/Signum.Entities';
+import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getMixin, getToString, is, toLite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectConstrainEntity, ProjectConstrainOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, ProjectGoalEntity, ProjectGoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
+import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectConstrainEntity, ProjectConstrainOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, ProjectGoalEntity, ProjectGoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { FindOptions } from '../../../Framework/Signum/React/Search';
-import { FindOptionsAutocompleteConfig, TypeContext } from '../../../Framework/Signum/React/Lines';
+import { EntityLink, FindOptions } from '../../../Framework/Signum/React/Search';
+import { AutoLine, EntityDetail, FindOptionsAutocompleteConfig, TypeContext } from '../../../Framework/Signum/React/Lines';
 import { ProjectEntity, ProjectOperation } from '../../Meros.Project/Meros.Project';
 import { AutoFocus } from '../../../Framework/Signum/React/Components/AutoFocus';
 import HtmlViewer from '../../Meros.Project/Templates/HtmlViewer';
@@ -18,6 +18,7 @@ import { TypeHelpEntity } from '../../../Framework/Extensions/Signum.Help/Signum
 import { MemberInfo } from '@framework/Reflection';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../Framework/Signum/React/Signum.External';
+import { ProjectRiskEntity } from '../../Meros.Risk/Meros.Risk';
 
 export namespace PSCClient {
 
@@ -60,6 +61,29 @@ export namespace PSCClient {
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.CreateSibling, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Delete, { isVisible: e => false }));
+
+    Navigator.getSettings(ProjectRiskEntity)!.overrideView((rep) => {
+      var ar = getMixin(rep.ctx.value, RiskAssumptionMixin);
+      
+      if (ar) {
+        rep.insertAfterLine(r => r.origin, ctx => [
+          ar.assumption && <EntityDetail ctx={ctx.subCtx(RiskAssumptionMixin).subCtx(r => r.assumption, { formSize: "sm" })} readOnly getComponent={mctx => {
+            return (
+              <div >
+                <EntityLink lite={ar.assumption!} />
+                <br />
+                <AutoLine ctx={mctx.subCtx(a => a.title, { formGroupStyle: 'Basic' })} />
+                <AutoLine ctx={mctx.subCtx(a => a.validatedBy, { formGroupStyle: 'Basic' })} />
+                {BorderedHtml(mctx.subCtx(a => a.description), () => null, { minHeight: 50 })}
+                {BorderedHtml(mctx.subCtx(a => a.otherInformation), () => null, { minHeight: 50 })}
+              </div>
+            );
+          }} />
+
+        ]);
+      }
+    });
+
   }
 
   export namespace API {

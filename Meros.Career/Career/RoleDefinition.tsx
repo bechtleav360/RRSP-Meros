@@ -3,19 +3,20 @@ import { EntityCombo, TypeContext, AutoLine, EntityTable, EntityRepeater } from 
 import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, RoleDefinitionEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { SimpleHtmlEditor } from './SalaryRange';
 
 export default function RoleDefinition(p: { ctx: TypeContext<RoleDefinitionEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
-  var ctx2 = p.ctx.subCtx({ labelColumns: 2 });
+  var ctxB = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
   return (
     <div>
 
-      <AutoLine ctx={ctx2.subCtx(s => s.name)} />
+      <AutoLine ctx={ctxB.subCtx(s => s.name)} />
       <div className="row">
         <div className="col-sm-6">
-      <AutoLine ctx={ctx.subCtx(s => s.type)} />
-      <AutoLine ctx={ctx.subCtx(s => s.scope)} />
+          <AutoLine ctx={ctx.subCtx(s => s.type)} />
+          <AutoLine ctx={ctx.subCtx(s => s.scope)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.maxHours)} />
@@ -24,21 +25,9 @@ export default function RoleDefinition(p: { ctx: TypeContext<RoleDefinitionEntit
         </div>
       </div>
 
-      <AutoLine ctx={ctx2.subCtx(s => s.description)} />
-
-      <div className="row">
-        <div className="col-sm-6">
-          <EntityTable ctx={ctx.subCtx(s => s.requirements)} avoidFieldSet="display-7" columns={[
-            { property: a => a.description, headerHtmlAttributes: { className: "w-100" } }
-          ]} />
-        </div>
-        <div className="col-sm-6">
-          <EntityTable ctx={ctx.subCtx(s => s.tasks)} avoidFieldSet="display-7" columns={[
-            { property: a => a.description, headerHtmlAttributes: { className: "w-100" } }
-          ]} />
-        </div>
-      </div>
-
+      <SimpleHtmlEditor ctx={ctxB.subCtx(s => s.description)} />
+      <SimpleHtmlEditor ctx={ctxB.subCtx(s => s.tasks)} />
+      <SimpleHtmlEditor ctx={ctxB.subCtx(s => s.requirements)} />
 
       {ctx.value.isNew || <SearchControl showTitle="display-6" findOptions={{
         queryName: UserEntity,

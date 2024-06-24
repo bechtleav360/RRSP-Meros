@@ -6,10 +6,10 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
-import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Base from '../Base/Meros.Planning.Base'
+import * as Risk from '../../Meros.Risk/Meros.Risk'
 
 export interface ProjectGoalEntity {
   saving?: Promise<void> | "saved" | "error";
@@ -79,7 +79,6 @@ export interface ProjectAssumptionEntity extends Entities.Entity {
   validationStatus: AssumptionStatus | null;
   otherInformation: string | null;
   isRisk: boolean;
-  risk: Entities.Lite<Risk.ProjectRiskEntity> | null;
 }
 
 export module ProjectAssumptionOperation {
@@ -263,6 +262,12 @@ export const RequirementScope = new EnumType<RequirementScope>("RequirementScope
 export type RequirementScope =
   "IN" |
   "OUT";
+
+export const RiskAssumptionMixin = new Type<RiskAssumptionMixin>("RiskAssumptionMixin");
+export interface RiskAssumptionMixin extends Entities.MixinEntity {
+  Type: "RiskAssumptionMixin";
+  assumption: Entities.Lite<ProjectAssumptionEntity> | null;
+}
 
 export const ServiceEstimationModel = new Type<ServiceEstimationModel>("ServiceEstimationModel");
 export interface ServiceEstimationModel extends Entities.ModelEntity {

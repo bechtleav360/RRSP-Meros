@@ -524,7 +524,7 @@ function SprintDay(p: {
           {p.onMoodSelected && <MoodScale sprintDay={sd} onMoodSelected={p.onMoodSelected} locked={p.locked} />}
           {sd?.tasks.map((t, index) => {
             var ti = p.taskDic[t.element.id!.toString()!];
-            return <Task key={t.element.id}
+            return ti && ti.task && <Task key = { t.element.id }
               index={index}
               parentKey={id}
               taskInfo={ti}

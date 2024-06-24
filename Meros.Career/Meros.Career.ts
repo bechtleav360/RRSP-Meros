@@ -82,6 +82,7 @@ export const OrganizationalUnitEntity = new Type<OrganizationalUnitEntity>("Orga
 export interface OrganizationalUnitEntity extends Entities.Entity {
   Type: "OrganizationalUnit";
   name: string;
+  principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export module OrganizationalUnitOperation {
@@ -108,7 +109,6 @@ export interface PracticeEntity extends Entities.Entity {
   Type: "Practice";
   shortName: string;
   fullName: string;
-  principal: Entities.Lite<Authorization.UserEntity>;
   practiceLead: Entities.Lite<Authorization.UserEntity> | null;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   description: string | null;
@@ -139,12 +139,12 @@ export interface RoleDefinitionEntity extends Entities.Entity {
   Type: "RoleDefinition";
   name: string;
   type: RoleDefinitionType;
-  description: string;
-  tasks: Entities.MList<RoleTaskEmbedded>;
-  requirements: Entities.MList<RoleRequirementsEmbedded>;
-  scope: Entities.Lite<Entities.Entity> | null;
-  maxHours: string;
-  assignmentDuration: string;
+  scope: RoleDefinitionScope | null;
+  maxHours: number | null;
+  assignmentDuration: string | null;
+  description: string | null;
+  tasks: string | null;
+  requirements: string | null;
 }
 
 export module RoleDefinitionOperation {
@@ -152,22 +152,15 @@ export module RoleDefinitionOperation {
   export const Delete : Operations.DeleteSymbol<RoleDefinitionEntity> = registerSymbol("Operation", "RoleDefinitionOperation.Delete");
 }
 
+export const RoleDefinitionScope = new EnumType<RoleDefinitionScope>("RoleDefinitionScope");
+export type RoleDefinitionScope =
+  "OrganizationalUnit" |
+  "Practice";
+
 export const RoleDefinitionType = new EnumType<RoleDefinitionType>("RoleDefinitionType");
 export type RoleDefinitionType =
   "MicroRole" |
   "MacroRole";
-
-export const RoleRequirementsEmbedded = new Type<RoleRequirementsEmbedded>("RoleRequirementsEmbedded");
-export interface RoleRequirementsEmbedded extends Entities.EmbeddedEntity {
-  Type: "RoleRequirementsEmbedded";
-  description: string;
-}
-
-export const RoleTaskEmbedded = new Type<RoleTaskEmbedded>("RoleTaskEmbedded");
-export interface RoleTaskEmbedded extends Entities.EmbeddedEntity {
-  Type: "RoleTaskEmbedded";
-  description: string;
-}
 
 export const SalaryRangeEntity = new Type<SalaryRangeEntity>("SalaryRange");
 export interface SalaryRangeEntity extends Entities.Entity {
@@ -257,8 +250,9 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   Type: "UserCareerMixin";
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
   carrerPath: Entities.Lite<CarrerPathEntity> | null;
-  position: Entities.Lite<PositionEntity> | null;
   practice: Entities.Lite<PracticeEntity> | null;
+  encryptedUserKey: string | null;
+  encryptedPosition: string | null;
   roleAssigmnents: Entities.MList<RoleAssignmentEmbedded>;
 }
 

@@ -9,6 +9,7 @@ export default function OrganizationalUnit(p: { ctx: TypeContext<OrganizationalU
   return (
     <div>
       <AutoLine ctx={ctx.subCtx(s => s.name)} />
+      <AutoLine ctx={ctx.subCtx(s => s.principals)} />
 
       {ctx.value.isNew || <SearchControl showTitle="display-6" findOptions={{
         queryName: PracticeEntity,
