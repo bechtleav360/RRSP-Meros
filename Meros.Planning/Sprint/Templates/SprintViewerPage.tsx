@@ -36,6 +36,7 @@ import SelectorModal from '../../../../Framework/Signum/React/SelectorModal'
 import { DragDropContext, Draggable, Droppable, DroppableProvided, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
 import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../../../Meros.Roadmap/Meros.Roadmap'
+import TaskFilter from './TaskFilter'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -524,7 +525,7 @@ function SprintDay(p: {
           {p.onMoodSelected && <MoodScale sprintDay={sd} onMoodSelected={p.onMoodSelected} locked={p.locked} />}
           {sd?.tasks.map((t, index) => {
             var ti = p.taskDic[t.element.id!.toString()!];
-            return ti && ti.task && <Task key = { t.element.id }
+            return ti && ti.task && <Task key={t.element.id}
               index={index}
               parentKey={id}
               taskInfo={ti}
@@ -551,10 +552,22 @@ function SprintDay(p: {
                       { token: TaskEntity.token(a => a.project.entity!.name), operation: "Contains" },
                     ]
                   },
+
                   { token: TaskEntity.token(t => t.project), value: p.project, frozen: true },
                   { token: TaskEntity.token(t => t.state), value: TaskState.value('Active'), frozen: true },
                   p.sprintDay ? { token: TaskEntity.token(t => t.entity).expression("SprintDays").all(), operation: 'DistinctTo', value: p.sprintDay, frozen: true } : undefined,
                 ]
+              }, {
+                searchControlProps: {
+                  showSimpleFilterBuilder: true,
+                  simpleFilterBuilder: sfbc => {
+                    var model = TaskFilter.extract(sfbc.initialFilterOptions, p.project);
+                    if (!model)
+                      return undefined;
+                    else
+                      return <TaskFilter ctx={TypeContext.root(model)} onChange={sfbc.search} scl={sfbc.searchControl!} />
+                  }
+                }
               }).then(tasks => {
                 if (tasks?.length)
                   p.onTaskSelected(tasks as Lite<TaskEntity>[]);

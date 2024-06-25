@@ -11,6 +11,11 @@ import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 import * as Base from '../Base/Meros.Planning.Base'
 import * as Planning from '../Meros.Planning'
 
+import { FilterOption } from '@framework/Search';
+
+export interface TaskFilterModel {
+   extraFilterOptions: FilterOption[];
+}
 
 export const MoodLevel = new EnumType<MoodLevel>("MoodLevel");
 export type MoodLevel =
@@ -120,5 +125,13 @@ export interface SprintWeekEntity extends Entities.Entity {
 export module SprintWeekOperation {
   export const Save : Operations.ExecuteSymbol<SprintWeekEntity> = registerSymbol("Operation", "SprintWeekOperation.Save");
   export const Delete : Operations.DeleteSymbol<SprintWeekEntity> = registerSymbol("Operation", "SprintWeekOperation.Delete");
+}
+
+export const TaskFilterModel = new Type<TaskFilterModel>("TaskFilterModel");
+export interface TaskFilterModel extends Entities.ModelEntity {
+  Type: "TaskFilterModel";
+  project: Entities.Lite<Project.ProjectEntity>;
+  search: string | null;
+  column: Entities.Lite<Tasks.ColumnEntity> | null;
 }
 
