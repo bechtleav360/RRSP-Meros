@@ -462,7 +462,7 @@
     <Member Name="OtherAbsenceTimeCanNotSetOnHolidays" Description="Andere Abwesenheitszeiten können an Feiertagen nicht eingestellt werden" />
     <Member Name="OtherProjects" Description="Andere Projekte" />
     <Member Name="OutlookVacationsAreSyncedWithYourPlan" Description="Outlook-Ferien werden mit Ihrem Plan synchronisiert" />
-    <Member Name="PDInDays" Description="PD in Tagen" />
+    <Member Name="PDInDays" Description="PT in Tagen" />
     <Member Name="ProjectsCanNotHavePlannedTimeOnHolidays" Description="Projekte können keine geplante Zeit an Feiertagen haben" />
     <Member Name="PublicHolidays0" Description="Gesetzliche Feiertage {0}" />
     <Member Name="RemoveProject" Description="Projekt entfernen" />
@@ -675,8 +675,8 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="WorkPackageMessage">
-    <Member Name="AllocatedCapacityPD" Description="Zugewiesene Kapazität (PD)" />
-    <Member Name="AssignedCapacityPD" Description="Zugewiesene Kapazität (PD)" />
+    <Member Name="AllocatedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
+    <Member Name="AssignedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
     <Member Name="Collapse" Description="Einklappen" />
     <Member Name="CycleDetectedInPredecessors" Description="Zyklus in Vorgängern erkannt" />
     <Member Name="Duration" Description="Dauer (Wochen)" />
