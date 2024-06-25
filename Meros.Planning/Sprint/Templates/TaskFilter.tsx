@@ -19,21 +19,17 @@ interface TaskFilterProps {
 
 export default class TaskFilter extends React.Component<TaskFilterProps, { refreshKey: number }> implements ISimpleFilterBuilder {
 
-  constructor(p: TaskFilterProps) {
-    super(p);
-    this.state = { refreshKey: 0 }
-  }
+  //constructor(p: TaskFilterProps) {
+  //  super(p);
+  //  this.state = { refreshKey: 0 }
+  //}
 
-  onDataChanged() {
-    this.setState({ refreshKey: this.state.refreshKey + 1 })
-  }
+  //onDataChanged() {
+  //  this.setState({ refreshKey: this.state.refreshKey + 1 })
+  //}
 
   getFilters(): FilterOption[] {
     const model = this.props.ctx.value;
-    return this.getAllFilters();
-  }
-
-  getAllFilters(): FilterOption[] {
     return [...this.props.ctx.value.extraFilterOptions, this.getColumnFilter(), this.getSearchFilter()].notNull();
   }
 
