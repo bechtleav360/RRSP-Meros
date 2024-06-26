@@ -1,0 +1,50 @@
+using Microsoft.AspNetCore.Mvc;
+using Signum.Authorization;
+
+namespace Meros.Career;
+
+public class EncryptedController : ControllerBase
+{
+    [HttpGet("api/getEncryptedApplicationName")]
+    public string? EncryptedApplicationName()
+    {
+        return CarrerLogic.GetEncryptedApplicationName();
+    }
+
+    [HttpPost("api/setEncryptedApplicationName")]
+    public void ChangeEncryptedApplicationName([FromBody] ChangeKeyRequest changeKey)
+    {
+        using (var tr = new Transaction())
+        {
+            if (changeKey.OldEncryptedApplicationName.DefaultText(null) != CarrerLogic.GetEncryptedApplicationName().DefaultText(null))
+                throw new InvalidOperationException("Invalid Key");
+
+            foreach (var item in changeKey.UserChanges)
+            {
+                var count = item.User.InDB().Where(a => a.Mixin<UserCareerMixin>().EncryptedUserKey == item.OldEncryptedUserKey)
+                    .UnsafeUpdate(a => a.Mixin<UserCareerMixin>().EncryptedUserKey, a => item.NewEncryptedUserKey);
+
+                if (count != 0)
+                    throw new InvalidOperationException("Unable to update " + item.User);
+            }
+
+            tr.Commit();
+        }
+
+    }
+
+}
+
+public class ChangeKeyRequest
+{
+    public string? OldEncryptedApplicationName;
+    public string NewEncryptedApplicationName;
+    public List<UserChange> UserChanges;
+}
+
+public class UserChange
+{
+    public Lite<UserEntity> User;
+    public string OldEncryptedUserKey;
+    public string NewEncryptedUserKey;
+}

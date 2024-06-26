@@ -31,6 +31,9 @@ export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }) 
         <div className="col-sm-2">
           <AutoLine ctx={ctx.subCtx(s => s.maxSalary)} />
         </div>
+        <div className="col-sm-2">
+          <AutoLine ctx={ctx.subCtx(s => s.positionNamePattern)} />
+        </div>
       </div>
 
       <div className="row">

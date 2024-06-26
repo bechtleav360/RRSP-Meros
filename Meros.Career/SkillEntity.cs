@@ -140,7 +140,7 @@ public static class LearningOperation
 }
 
 
-[EntityKind(EntityKind.Main, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ExperienceEntity : Entity
 {
     [StringLengthValidator(Max = 100)]

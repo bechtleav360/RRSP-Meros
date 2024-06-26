@@ -1,4 +1,7 @@
 
+using DocumentFormat.OpenXml.Spreadsheet;
+using Signum.Authorization;
+
 namespace Meros.Career;
 
 
@@ -8,6 +11,12 @@ public class UserCareerMixin : MixinEntity
         : base(mainEntity, next)
     {
     }
+
+    [StringLengthValidator(Max = 100)]
+    public string FirstName { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string LastName { get; set; }
 
     public Lite<OrganizationalUnitEntity>? OrganizationalUnit { get; set; }
     public Lite<CarrerPathEntity>? CarrerPath { get; set; }
@@ -20,10 +29,6 @@ public class UserCareerMixin : MixinEntity
     [StringLengthValidator(Max = 500)]
     public string? EncryptedPosition { get; set; }
 
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<RoleAssignmentEmbedded> RoleAssigmnents { get; set; } = new MList<RoleAssignmentEmbedded>();
-
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if(pi.Name == nameof(EncryptedPosition))
@@ -35,16 +40,101 @@ public class UserCareerMixin : MixinEntity
     }
 }
 
-public class RoleAssignmentEmbedded : EmbeddedEntity
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class RoleAssignmentEntity : Entity
 {
+    public DateTime CreationDate { get; private set; } = Clock.Now;
+    
+    public Lite<UserEntity> User { get; set; }
+
     public Lite<RoleDefinitionEntity> Role { get; set; }
 
     public RoleAssignmentStatus Status { get; set; }
+
+    public DateOnly? FromDate { get; set; }
+    public DateOnly? ToDate { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{User} {Role} {Status}");
+
+    static StateValidator<RoleAssignmentEntity, RoleAssignmentStatus> stateValidator = new StateValidator<RoleAssignmentEntity, RoleAssignmentStatus>
+        (a => a.Status,              a => a.FromDate, a => a.ToDate)
+    {
+        { RoleAssignmentStatus.Interested, false,        false},
+        { RoleAssignmentStatus.Assigned,   true,         null},
+        { RoleAssignmentStatus.Rejected,   null,         null},
+        { RoleAssignmentStatus.Finished,   true,         true},
+    };
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        return stateValidator.Validate(this, pi) ?? base.PropertyValidation(pi);
+    }
+}
+
+[AutoInit]
+public static class RoleAssignmentOperation
+{
+    public static readonly ExecuteSymbol<RoleAssignmentEntity> Save;
+    public static readonly DeleteSymbol<RoleAssignmentEntity> Delete;
 }
 
 public enum RoleAssignmentStatus
 {
     Interested,
     Assigned,
+    Rejected,
+    Finished,
+}
+
+public enum UserCareerMessage
+{
+    ThisKeyIsNotValid,
+    PleaseIntroduceGlobalKey,
+    GenerateNewUserKey,
+    GlobalKey,
+    PleaseIntroduceYourUserKey,
+    UserKey,
+    EncryptedWithGlobalKey,
+    [Description("Introduce {0} to change it")]
+    Introduce0ToChangeIt,
+    [Description("Introduce {0} to see it")]
+    Introduce0ToSeeIt,
+    EncryptedWithUserKey,
+    ChangeGlobalKey,
+    NewUserKey,
+    [Description("This is the new user key for {0}:")]
+    ThisIsTheNewUserKeyFor0,
+    [Description("Send email")]
+    SendEmail,
+}
+
+public enum RoleAssignmentMessage
+{
+    [Description("Assigned to {0}")]
+    AssignedTo0,
+    [Description("I'm interested!")]
+    IAmInterested,
+    [Description("Pending confirmation")]
+    PendingConfirmation
+}
+
+
+[AutoInit]
+public static class UserCareerPermission
+{
+    public static PermissionSymbol ShowGlobalKey;
+}
+
+public class ChangeGlobalKeyModel : ModelEntity
+{
+    [StringLengthValidator(Max = 100), Format(FormatAttribute.Password)]
+    public string? OldGlobalKey { get; set; }
+
+    [StringLengthValidator(Max = 100), Format(FormatAttribute.Password)]
+    public string NewGlobalKey { get; set; }
+
+    [StringLengthValidator(Max = 100), Format(FormatAttribute.Password)]
+    public string NewGlobalKey2 { get; set; }
 }
 

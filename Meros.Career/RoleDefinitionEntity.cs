@@ -31,10 +31,6 @@ public class RoleDefinitionEntity : Entity
     public override string ToString() => As.Expression(() => $"{Type} {Name}");
 }
 
-
-
-
-
 [AutoInit]
 public static class RoleDefinitionOperation
 {
@@ -46,6 +42,19 @@ public enum RoleDefinitionType
 {
     MicroRole,
     MacroRole,
+}
+
+public enum RoleDefinitionMessage
+{
+    MicroRoles,
+    MacroRoles,
+    CurrentPosition,
+    [Description("Level {0}")]
+    Level0,
+    [Description("Level ≥ {0}")]
+    LevelGTOE0,
+    NotSet,
+    PleaseIntroduceYourUserKey,
 }
 
 public enum RoleDefinitionScope

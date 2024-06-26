@@ -12,10 +12,10 @@ public class PositionEntity : Entity
 
     public Lite<CarrerPathEntity> CarrerPath { get; set; }
 
-    public Lite<SalaryRangeEntity> SalaryRange { get; set; }
+    public SalaryRangeEntity SalaryRange { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
+    public override string ToString() => As.Expression(() => $"{Name} (Level {SalaryRange.Level})");
 }
 
 [AutoInit]
@@ -50,6 +50,7 @@ public class CarrerPathEntity : Entity
 public static class CarrerPathOperation
 {
     public static readonly ExecuteSymbol<CarrerPathEntity> Save;
+    public static readonly ExecuteSymbol<CarrerPathEntity> RegeneratePositions;
     public static readonly DeleteSymbol<CarrerPathEntity> Delete;
 }
 
@@ -81,6 +82,9 @@ public class SalaryRangeEntity : Entity
     [Unit("€/Year")]
     public decimal MaxSalary { get; set; }
 
+    [StringLengthValidator(Max = 100)]
+    public string PositionNamePattern { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"Level {Level} ({MinSalary}€ - {MaxSalary}€)");
 }
@@ -90,4 +94,15 @@ public static class SalaryRangeOperation
 {
     public static readonly ExecuteSymbol<SalaryRangeEntity> Save;
     public static readonly DeleteSymbol<SalaryRangeEntity> Delete;
+}
+
+public enum PositionMessage
+{
+    [Description("WARNING!: This position could be referenced by {0} users, but we can not be sure without the global key")]
+    WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey,
+
+    [Description("WARNING!: This position is referenced by {0} users")]
+    WarningThisPositionIsReferencedBy0Users,
+
+    ThePositionIsNotUsed
 }
