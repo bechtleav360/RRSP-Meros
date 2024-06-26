@@ -136,6 +136,15 @@ public static class ProjectTopicOperation
     public static readonly DeleteSymbol<ProjectTopicEntity> Delete;
 }
 
+[Serializable]
+public class TaskFilterModel : ModelEntity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+    public string? Search { get; set; }
+    public Lite<ColumnEntity>? Column { get; set; }
+}
+
+
 public class SprintFilterModel : ModelEntity
 {
     public Lite<SprintEntity>? Sprint { get; set; }

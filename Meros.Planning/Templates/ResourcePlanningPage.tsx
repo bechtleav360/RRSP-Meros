@@ -2091,11 +2091,8 @@ function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeeklyProjec
   var defaultPlans = Finder.fetchEntities({
     queryName: DefaultWeeklyProjectPlanEntity,
     filterOptions: [
-      {
-        token: DefaultWeeklyProjectPlanEntity.token(a => a.user),
-        operation: 'IsIn',
-        value: users
-      },
+      { token: DefaultWeeklyProjectPlanEntity.token(a => a.user), operation: 'IsIn', value: users },
+      { token: DefaultWeeklyProjectPlanEntity.token(a => a.project.entity?.state), value: ProjectState.value('Active') },
     ]
   });
   return defaultPlans;

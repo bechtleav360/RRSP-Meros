@@ -26,6 +26,7 @@ import { Operations } from '../../../../Framework/Signum/React/Operations'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { WorkPackagesSummary } from './WorkPackagesSummary'
+import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
 interface PlanDay {
@@ -43,15 +44,22 @@ interface SprintInfo {
   endDate: DateTime;
 }
 
+interface ResourceWeeklyInfo {
+  week: DateTime,
+  role: PlanningRoleEntity;
+  user?: Lite<UserEntity>;
+  capacity: number;
+  allocated: AllocationInfo[];
+  remained: number;
+}
+
 interface AllocationInfo {
-  role: Lite<PlanningRoleEntity>;
-  week: number;
+  wp: ProjectWorkPackageEntity;
   amount: number;
 }
 
 interface WPInfo {
   wp: ProjectWorkPackageEntity;
-  allocations: AllocationInfo[];
   startDate: DateTime;
   endDate: DateTime;
   children: WPInfo[];
@@ -83,30 +91,44 @@ export default function WorkPackageDiagramm() {
 
   var project = React.useMemo(() => params.projectId ? newLite(ProjectEntity, params.projectId) : null, [params]);
 
-  var workPackages = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
+  var workPackages = useAPI(() => project && Finder.fetchEntities({
     queryName: ProjectWorkPackageEntity,
     filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.project), value: project }]
   }), [project, refreshCount], { avoidReset: true });
 
 
-  var configuration = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
+  var configuration = useAPI(() => project && Finder.fetchEntities({
     queryName: WorkPackageConfigurationEntity,
     filterOptions: [{ token: WorkPackageConfigurationEntity.token(wp => wp.project), value: project }]
   }).then(list => list.singleOrNull()), [project]);
 
-  var roles = useAPI(() => project == null ? Promise.resolve(null) : Finder.fetchEntities({
-    queryName: PlanningRoleEntity,
-    filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: project }]
-  }).then(list => list.toMap(l => l.id!)), [project]);
-
   var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate).startOf('week') : DateTime.now().startOf('week'), [configuration]);
 
-  var wpInfos = React.useMemo(() => {
+  var resources = useAPI(() => project && startDate && Finder.fetchEntities({
+    queryName: PlanningRoleEntity,
+    filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: project }]
+  }).then(list => {
+    var weeks: DateTime[] = [];
+    for (var i = 0; i < 250; i++) 
+      weeks.push(startDate.plus({ 'week': i }));
 
-    if (workPackages == null || roles == null)
+    var rwi: ResourceWeeklyInfo[] = [];
+    weeks.forEach(w => {
+      rwi.push(...list.flatMap(l => l.users.length == 0 ? [softCast<ResourceWeeklyInfo>({ week: w, allocated: [], role: l, capacity: l.capacityPerWeek, remained: l.capacityPerWeek })] :
+        l.users.map(u => softCast<ResourceWeeklyInfo>({ week: w, allocated: [], role: l, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity }))));
+    });
+
+    return rwi.map(r => r);
+  }), [project, startDate, workPackages], { avoidReset: true });
+
+
+  var wpInfos = useAPI(() => {
+
+    if (workPackages == null)
       return null;
 
     const workPackagesMap = workPackages.toMap(a => a.id!);
+
     function nodeAndParentsPrerequisities(wp: ProjectWorkPackageEntity) {
 
       var result: ProjectWorkPackageEntity[] = [];
@@ -143,64 +165,84 @@ export default function WorkPackageDiagramm() {
       if (infoMap.has(wp.id!))
         return;
 
-      var prerequisites = nodeAndParentsPrerequisities(wp);
+      let prerequisites = nodeAndParentsPrerequisities(wp);
       prerequisites.forEach(pre => calculateInfo(pre, infoMap));
 
       var children = workPackages!.filter(l => is(l.parent, wp));
       children.forEach(child => calculateInfo(child, infoMap));
 
-      var sprintNumber = nodeAndParentsSprintNumber(wp);
-      var sprintStartDate = (sprintNumber.sprint && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (sprintNumber.sprint - 1) * configuration!.weeksPerSprint! + (sprintNumber.week - 1) }) : startDate);
-      var lastPrerequisiteEndDate = prerequisites.max(pre => infoMap.get(pre.id!)!.endDate) ?? sprintStartDate;
+      let sprintNumber = nodeAndParentsSprintNumber(wp);
+      let sprintStartDate = (sprintNumber.sprint && configuration && configuration.weeksPerSprint ? startDate.plus({ week: (sprintNumber.sprint - 1) * configuration!.weeksPerSprint! + (sprintNumber.week - 1) }) : startDate);
+      let lastPrerequisiteEndDate = prerequisites.max(pre => infoMap.get(pre.id!)!.endDate) ?? sprintStartDate;
+
       if (children.length > 0) {
-        var minChildStartDate = children.min(child => infoMap.get(child.id!)!.startDate)!;
-        var maxChildEndDate = children.max(child => infoMap.get(child.id!)!.endDate)!;
-        infoMap.set(wp.id!, { wp: wp, startDate: minChildStartDate, endDate: maxChildEndDate, children: children.map(c => infoMap.get(c.id!)!), errors: children.flatMap(c => infoMap.get(c.id!)!.errors), allocations: [] });
+        let minChildStartDate = children.min(child => infoMap.get(child.id!)!.startDate)!;
+        let maxChildEndDate = children.max(child => infoMap.get(child.id!)!.endDate)!;
+        infoMap.set(wp.id!, { wp: wp, startDate: minChildStartDate, endDate: maxChildEndDate, children: children.map(c => infoMap.get(c.id!)!), errors: children.flatMap(c => infoMap.get(c.id!)!.errors) });
       }
       else {
-        var wpStartDate = DateTime.max(sprintStartDate, lastPrerequisiteEndDate);
-        var errors: string[] = [];
-        var effort = wp.plannedEffort;
+        let wpStartDate = DateTime.max(sprintStartDate, lastPrerequisiteEndDate);
+        let errors: string[] = [];
+        let effort = wp.plannedEffort;
+
         if (!effort) {
           effort = 5;
           errors.push(WorkPackageMessage.For0PlannedEffortIsNotSet.niceToString(wp.routeId))
         }
-        if (wp.assignedTo != null) {
-          var allocation: AllocationInfo[] = [];
-          var unAllocated = effort;
-          var week = wpStartDate;
 
+        if (wp.assignedTo != null && resources?.some(r => is(r.role, wp.assignedTo))) {
+          let unAllocated = effort;
+          let week = wpStartDate.startOf('week');
           while (unAllocated > 0) {
 
-            var remainedCapacity = roles!.get(wp.assignedTo.id!)!.capacityPerWeek - [...infoMap.values()].flatMap(i => i.allocations).filter(a => a.week == week.weekNumber && is(a.role, wp.assignedTo)).sum(a => a.amount)
-            if (remainedCapacity < roles!.get(wp.assignedTo.id!)!.capacityPerWeek)
+            let remainedResources = resources.filter(r => r.week.equals(week) && is(r.role, wp.assignedTo) && r.remained > 0);
+            let remainedCapacity = remainedResources.sum(r => r.remained);
+
+            if (unAllocated > remainedCapacity)
               errors.push(WorkPackageMessage.For0InWeek1ThereIsNotEnoughResourceToAllocate.niceToString(wp.routeId, week.toLocaleString()));
+
             if (unAllocated <= remainedCapacity) {
-              var wpEndDate = week.plus({ day: unAllocated / 5 * 7 });
-              allocation.push({ role: wp.assignedTo, week: week.weekNumber, amount: unAllocated });
-              infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: errors, allocations: allocation });
+              while (unAllocated > 0) {
+                remainedResources = [...remainedResources.filter(r => r.remained > 0 && !r.allocated.some(a => is(a.wp, wp)))];
+                let user = remainedResources.orderBy(r => r.remained).first();
+                let allocate = remainedResources.length == 1 ? unAllocated : Math.min(user.remained, Math.round(unAllocated / remainedResources.length));
+                user.allocated.push({ wp: wp, amount: allocate });
+                user.remained -= allocate;
+                unAllocated -= allocate;
+              }
+
+              var wpEndDate = week.plus({ day: Math.ceil(remainedResources.flatMap(r => r.allocated).filter(r => is(r.wp, wp)).max(r => r.amount)!) / 5 * 7 });
+              infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: errors });
               unAllocated = 0;
             } else if (remainedCapacity > 0) {
-              allocation.push({ role: wp.assignedTo, week: week.weekNumber, amount: remainedCapacity });
+
+              let internalUnAllocated = remainedCapacity;
+              while (internalUnAllocated > 0) {
+                remainedResources = [...remainedResources.filter(r => r.remained > 0 && !r.allocated.some(a => is(a.wp, wp)))];
+                let user = remainedResources.orderBy(r => r.remained).first();
+                let allocate = remainedResources.length == 1 ? internalUnAllocated : Math.min(user.remained, Math.round(internalUnAllocated / remainedResources.length));
+                user.allocated.push({ wp: wp, amount: allocate });
+                user.remained -= allocate;
+                internalUnAllocated -= allocate;
+              }
               unAllocated -= remainedCapacity;
             }
             week = week.plus({ week: 1 });
           } // end of while
-
         } else {
           // role is not assigned
           var wpEndDate = wpStartDate.plus({ day: effort / 5 * 7 });
-          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: [WorkPackageMessage.For0RoleIsNotAssigned.niceToString(wp.routeId)], allocations: [] });
+          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: [WorkPackageMessage.For0RoleIsNotAssigned.niceToString(wp.routeId)] });
         }
       }
     }
 
-    var wpiList = new Map<number | string, WPInfo>();
+    let wpiList = new Map<number | string, WPInfo>();
     workPackages.filter(wp => wp.parent == null).forEach(wp => calculateInfo(wp, wpiList));
     return wpiList;
-  }, [configuration, workPackages, startDate, roles]);
+  }, [resources], { avoidReset: true });
 
-  if (workPackages === undefined || configuration === undefined || roles === undefined)
+  if (workPackages === undefined || configuration === undefined || resources === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   var savePlanInfo = wpInfos ? [...wpInfos?.values()].filter(wpi => wpi.wp.startDate != wpi.startDate.toISODate() || wpi.wp.endDate != wpi.endDate.toISODate())
@@ -586,13 +628,13 @@ function ProjectWorkPackagesChart(p: {
                   {wp.wp.title}
                   {'\r\n'}
                   {wp.errors.join('\r\n')}
-                {/*  {JSON.stringify({*/}
-                {/*    startDate: wp.startDate,*/}
-                {/*    endDate: wp.endDate,*/}
-                {/*    height: wp.height,*/}
-                {/*    localRow: wp.localRow,*/}
-                {/*    globalRow: wp.globalRow,*/}
-                {/*  }, null, 2)}*/}
+                  {JSON.stringify({
+                    startDate: wp.startDate,
+                    endDate: wp.endDate,
+                    height: wp.height,
+                    localRow: wp.localRow,
+                    globalRow: wp.globalRow,
+                  }, null, 2)}
                 </title>
               </g>
               {isParent && <svg x={1} y={(wpHeight - 20) / 2} width={20} height={20} cursor={mouseCursor}

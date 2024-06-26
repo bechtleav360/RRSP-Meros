@@ -1,6 +1,8 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-06-25": ["in Sprint HUB, add Column filter to select task", "remove archived project from default weekly plan"],
+  "2024-06-24": ["fix Sprint HUB render problem on adding new task"],
   "2024-06-12": ["add Work Package Summary"],
   "2024-05-31": ["add Project Work Package Diagram"],
   "2024-05-22": ["fix PSC export to Excel", "Export deliverable diagram to svg"],

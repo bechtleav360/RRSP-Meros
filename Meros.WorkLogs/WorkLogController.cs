@@ -138,7 +138,7 @@ public class WorkLogController : ControllerBase
         if (comment == null || comment == "")
             return "";
 
-        var translator = TranslationServer.Translators.OfType<DeepLTranslator>().SingleEx();
+        var translator = TranslationLogic.Translators.OfType<DeepLTranslator>().SingleEx();
 
         var translations = translator.TranslateBatch(new List<string>() { comment }, "EN", "DE");
 
