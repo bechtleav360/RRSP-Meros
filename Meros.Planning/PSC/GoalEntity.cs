@@ -51,5 +51,6 @@ public static class ProjectGoalOperation
 {
     public static readonly ExecuteSymbol<ProjectGoalEntity> Save;
     public static readonly ExecuteSymbol<ProjectGoalEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ProjectGoalEntity> Move;
     public static readonly DeleteSymbol<ProjectGoalEntity> Delete;
 }

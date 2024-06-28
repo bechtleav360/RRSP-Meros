@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Drawing;
 using Meros.Planning.WBS;
+using Meros.Planning.WorkPackage;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
@@ -90,7 +91,8 @@ public class PSCImportResultModel : ModelEntity
 public class PSCMoveModel : ModelEntity
 {
     public PSCMoveTo MoveTo { get; set; }
-    [ImplementedBy(typeof(ProjectDeliverableEntity) )]
+    [ImplementedBy(typeof(ProjectDeliverableEntity), typeof(ProjectGoalEntity), typeof(ProjectRequirementEntity), 
+        typeof(ProjectServiceEntity), typeof(ServiceTemplateEntity), typeof(ProjectWorkPackageEntity))]
     public Lite<IProjectScope> Sibling { get; set; }
 }
 

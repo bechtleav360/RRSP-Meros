@@ -63,6 +63,7 @@ public static class ProjectRequirementOperation
 {
     public static readonly ExecuteSymbol<ProjectRequirementEntity> Save;
     public static readonly ExecuteSymbol<ProjectRequirementEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ProjectRequirementEntity> Move;
     public static readonly DeleteSymbol<ProjectRequirementEntity> Delete;
 }
 

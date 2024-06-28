@@ -128,12 +128,19 @@ public static class ServiceLogic
 
             new Execute(ProjectServiceOperation.CreateSibling)
             {
-                CanBeNew = true,
-                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectServiceEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
+            new Execute(ProjectServiceOperation.Move)
+            {
+                Execute = (e, args) =>
+                {
+                    var model = args.GetArg<PSCMoveModel>();
+                    e.HandleMove(model);
                 },
             }.Register();
 
@@ -220,12 +227,19 @@ public static class ServiceLogic
 
             new Execute(ServiceTemplateOperation.CreateSibling)
             {
-                CanBeNew = true,
-                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ServiceTemplateEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
+            new Execute(ServiceTemplateOperation.Move)
+            {
+                Execute = (e, args) =>
+                {
+                    var model = args.GetArg<PSCMoveModel>();
+                    e.HandleMove(model);
                 },
             }.Register();
 

@@ -146,6 +146,7 @@ export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
 export module ProjectGoalOperation {
   export const Save : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Delete");
 }
 
@@ -172,6 +173,7 @@ export interface ProjectRequirementEntity extends Entities.Entity, IProjectScope
 export module ProjectRequirementOperation {
   export const Save : Operations.ExecuteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.Delete");
 }
 
@@ -197,6 +199,7 @@ export module ProjectServiceOperation {
   export const Save : Operations.ExecuteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Save");
   export const ImportServiceTemplate : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectServiceOperation.ImportServiceTemplate");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Delete");
 }
 
@@ -289,6 +292,7 @@ export interface RiskAssumptionMixin extends Entities.MixinEntity {
 export const ServiceEstimationModel = new Type<ServiceEstimationModel>("ServiceEstimationModel");
 export interface ServiceEstimationModel extends Entities.ModelEntity {
   Type: "ServiceEstimationModel";
+  project: Entities.Lite<Project.ProjectEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   numberOfWeeks: number;
@@ -311,6 +315,7 @@ export interface ServiceTemplateEntity extends Entities.Entity, IProjectScope {
 export module ServiceTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Move");
   export const Delete : Operations.DeleteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Delete");
 }
 
