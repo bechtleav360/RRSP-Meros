@@ -20,7 +20,7 @@ public class ContractEntity : Entity
 
     public DateOnly OrderDate { get; set; }
 
-    public DateOnly StartDate { get; set; }
+    public DateOnly? StartDate { get; set; }
 
     public bool PurchaseDateEqualsStartDate { get; set; }
 
@@ -30,11 +30,14 @@ public class ContractEntity : Entity
 
     public PaymentMethodEntity? PaymentMethod { get; set; }
 
-    [Unit("Months")]
+    [Unit("Months"), NumberBetweenValidator(1,100)]
     public int? PaymentInterval { get; set; }
 
-    [Unit("Months")]
+    [Unit("Months"), NumberBetweenValidator(0, 100)]
     public int? TerminationPeriod { get; set; }
+
+    [Unit("Months"), NumberBetweenValidator(1, 100)]
+    public int? RunTime { get; set; }
 
     [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
     public MList<Lite<UserEntity>> PersonInCharge { get; set; } = new MList<Lite<UserEntity>>();
@@ -76,6 +79,18 @@ public class ContractEntity : Entity
 
         if (pi.Name == nameof(TerminationPeriod) && TerminationPeriod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
             return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+
+        if (pi.Name == nameof(RunTime) && RunTime == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+
+        if (pi.Name == nameof(RunTime) && RunTime != null)
+        {
+            if (TerminationPeriod > RunTime)
+                return ValidationMessage._0ShouldBeLessThan1.NiceToString(NicePropertyName(() => TerminationPeriod), NicePropertyName(() => RunTime));
+
+            if (PaymentInterval > RunTime)
+                return ValidationMessage._0ShouldBeLessThan1.NiceToString(NicePropertyName(() => PaymentInterval), NicePropertyName(() => RunTime));
+        }
 
         return base.PropertyValidation(pi);
     }
@@ -191,6 +206,8 @@ public enum ContractMessage
     UnexpectedExpirationDate0,
     [Description("Please save before accessing {0}")]
     PleaseSaveFirstBeforeAccessing0,
+    [Description("Expiration date {0} is older than start date {1}")]
+    ExpirationDate0IsOlderThanStartDate1,
 }
 
 [AutoInit]

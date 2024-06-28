@@ -105,5 +105,6 @@ public class ProductPhysicalPlaceEmbedded : EmbeddedEntity
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
+    [PreserveOrder, NoRepeatValidator]
     public MList<Lite<UserEntity>> Users { get; set; } = new MList<Lite<UserEntity>>();
 }

@@ -18,7 +18,15 @@ public static class ContractLogic
     public static string ConcatenatedPersonInCharge(this ContractEntity ce) => As.Expression(() => ce.PersonInCharge.ToString(", "));
 
     [AutoExpressionField]
+    public static string CalculateStartDate(this ContractEntity ce) => As.Expression(() => ce.PurchaseDateEqualsStartDate ? ce.OrderDate.ToString() : ce.StartDate!.Value.ToString());
+
+    [AutoExpressionField]
     public static string ConcatenatedPersonInCharge(this ProductActivationEntity ce) => As.Expression(() => ce.Users.ToString(", "));
+
+
+    [AutoExpressionField]
+    public static IQueryable<ContractProductEntity> ContractProducts(this UserEntity e) =>
+        As.Expression(() => Database.Query<ContractProductEntity>().Where(a => a.PhysicalPlace!.Users.Any(u => u.Is(e))));
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm contractAttachmentFileFolder)
     {
@@ -36,12 +44,13 @@ public static class ContractLogic
                    ResponsiblePersons = e.ConcatenatedPersonInCharge(),
                    e.ContractType,
                    e.Status,
-                   e.StartDate,
-                   ExpirationDate = ExpirationDate(e),
+                   StartDate = CalculateStartDate(e),
+                   ExpirationDate = ExpirationDateString(e),
                    e.Sum,
                })
                 .ColumnDisplayName(a => a.ResponsiblePersons, () => ContractMessage.PersonInCharge.NiceToString())
                 .ColumnDisplayName(a => a.ExpirationDate, () => ContractMessage.ExpirationDate.NiceToString())
+                .ColumnDisplayName(a => a.StartDate, () => ContractEntity.NicePropertyName((ContractEntity c) => c.StartDate))
                 );
 
             sb.Include<ProductIssuerEntity>()
@@ -93,6 +102,7 @@ public static class ContractLogic
             sb.Include<ContractProductEntity>()
                .WithSave(ContractProductOperation.Save)
                .WithDelete(ContractProductOperation.Delete)
+               .WithExpressionFrom((UserEntity u) => u.ContractProducts())
                .WithQuery(() => e => new
                {
                    Entity = e,
@@ -243,6 +253,7 @@ public static class ContractLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
+                    ValidateExpirationDate(e);
                     e.Save();
                 },
             }.Register();
@@ -358,12 +369,31 @@ public static class ContractLogic
         }
     }
 
+    public static string ExpirationDateString(ContractEntity c)
+    {
+        if ((c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.PaymentInterval == null)
+            throw new ApplicationException(ContractMessage._0CantExpireBecauseThereIsNoPaymentInterval.NiceToString(c));
+        else if (c.PaymentInterval == null)
+            return "N/A";
+
+        DateOnly startDate = c.PurchaseDateEqualsStartDate ? c.OrderDate: c.StartDate!.Value;
+        return startDate.AddMonths(c.PaymentInterval!.Value).ToString();
+    }
+
     public static DateOnly ExpirationDate(ContractEntity c)
     {
         if (c.PaymentInterval == null)
             throw new ApplicationException(ContractMessage._0CantExpireBecauseThereIsNoPaymentInterval.NiceToString(c));
 
-        DateOnly startDate = c.PurchaseDateEqualsStartDate ? c.OrderDate: c.StartDate;
-        return startDate.AddMonths(c.PaymentInterval ?? 0);
+        DateOnly startDate = c.PurchaseDateEqualsStartDate ? c.OrderDate : c.StartDate!.Value;
+        return startDate.AddMonths(c.PaymentInterval!.Value);
+    }
+
+    public static void ValidateExpirationDate(ContractEntity c)
+    {
+        var ed = ExpirationDate(c);
+        var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
+        if(ed < sd)
+            throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
     }
 }
