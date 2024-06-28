@@ -1,37 +1,53 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
+import { TypeContext, EntityLine, TextAreaLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
+import { Entity, JavascriptMessage, Lite, is, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
+import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, MemberInfo } from '@framework/Reflection'
+import { GraphExplorer } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
-import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
 import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml, createRGB, handleDelete } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
-import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
-import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
-import { DomUtils } from '../../../../Framework/Signum/React/Globals'
+import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { PSCModal } from './PSCModal'
 import ProjectDeliverablesChart from './ProjectDeliverablesChart'
 import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { DragDropContext, Draggable, Droppable, DroppableProvided, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
+
+export type DraggedPosition = "Top" | "Bottom";
+export type DraggedError = "Error" | "Ok";
+
+interface DraggedOverInfo {
+  node: ProjectDeliverableEntity;
+  position: DraggedPosition;
+  error: DraggedError
+}
+
+interface PSCTreeHandle {
+  draggedOver: DraggedOverInfo | undefined;
+  draggedNode: ProjectDeliverableEntity | undefined;
+  setDraggedNode(node: ProjectDeliverableEntity | undefined): void;
+  setDraggedOver(node: DraggedOverInfo | undefined): void;
+}
 
 export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
 
   const forceUpdate = useForceUpdate();
+
+  const [draggedNode, setDraggedNode] = React.useState<ProjectDeliverableEntity | undefined>(undefined);
+  const [draggedOver, setDraggedOver] = React.useState<DraggedOverInfo | undefined>(undefined);
 
   const [expandedLevel, setExpandedLevel] = React.useState(1);
 
@@ -75,7 +91,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
       list.push(newDeliverable);
     return list;
   }), [p.project], { avoidReset: true });
-  
+
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
@@ -151,18 +167,26 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
       <div className='w-100 border' style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', display: 'inline-block' }}>
         <table className="table">
           <tbody>
-            {nodes?.filter(n => n.parent == null || n.isNew).map(g => <NodeWithChildren key={g.id ?? g.temporalId}
-              hasWriteAccess={hasWriteAccess}
-              node={g}
-              level={1}
-              expandedLevel={expandedLevel}
-              onRefresh={reloadNodes}
-              onFocus={e => handleFocus(e)}
-              onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
-              connections={connections ?? []}
-              nodes={nodes}
-              typeHelp={typeHelp}
-            />)}
+            {nodes?.filter(n => n.parent == null || n.isNew).map((g, index) =>
+              <NodeWithChildren key={g.id ?? g.temporalId}
+                pscTreeHandle={{
+                  draggedOver,
+                  draggedNode,
+                  setDraggedOver,
+                  setDraggedNode
+                }}
+                hasWriteAccess={hasWriteAccess}
+                node={g}
+                level={1}
+                expandedLevel={expandedLevel}
+                onRefresh={reloadNodes}
+                onFocus={e => handleFocus(e)}
+                onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
+                connections={connections ?? []}
+                nodes={nodes}
+                typeHelp={typeHelp}
+              />
+            )}
           </tbody>
         </table>
       </div>
@@ -171,6 +195,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
 }
 
 function NodeWithChildren(p: {
+  pscTreeHandle: PSCTreeHandle,
   hasWriteAccess: boolean,
   node: ProjectDeliverableEntity,
   level: number,
@@ -198,10 +223,99 @@ function NodeWithChildren(p: {
 
   var levelColor = createRGB(p.level, 112);
 
+  function handleDragStart(e: React.DragEvent<any>) {
+    e.dataTransfer.setData('text', "start"); //cannot be empty string
+    e.dataTransfer.effectAllowed = "move";
+    p.pscTreeHandle.setDraggedNode(p.node);
+  }
+
+  function handleDragOver(e: React.DragEvent<any>) {
+    e.preventDefault();
+    const de = e.nativeEvent as DragEvent;
+    const span = e.currentTarget as HTMLElement;
+    const newPosition = getOffset(de.pageY, span.getBoundingClientRect());
+    const newError = getError(newPosition);
+    if (de.dataTransfer)
+      de.dataTransfer.dropEffect = newError == "Error" ? "none" : "move";
+
+    const tree = p.pscTreeHandle;
+
+    if (tree.draggedOver == null ||
+      !is(tree.draggedOver.node, p.node) ||
+      tree.draggedOver.position != newPosition ||
+      tree.draggedOver.error != newError) {
+
+      p.pscTreeHandle.setDraggedOver({
+        node: p.node,
+        position: newPosition,
+        error: newError
+      });
+    }
+  }
+
+  function getOffset(pageY: number, rect: ClientRect): DraggedPosition {
+    var margin = Math.min(50, rect.height / 2);
+
+    const height = rect.height;
+    const offsetY = pageY - rect.top;
+
+    if (offsetY < margin)
+      return "Top";
+    return "Bottom";
+  }
+
+  function getError(position: DraggedPosition): DraggedError {
+    var dragging = p.pscTreeHandle.draggedNode;
+    var over = p.pscTreeHandle.draggedOver?.node;
+
+    if (is(dragging, over))
+      return 'Error';
+
+    if (over?.isNew && position == 'Bottom')
+      return 'Error';
+
+    if (dragging && over && !over.isNew && over.routeId!.startsWith(dragging.routeId!))
+      return 'Error';
+
+    return "Ok";
+  }
+
+  function handleDragEnd(e: React.DragEvent<any>) {
+    p.pscTreeHandle.setDraggedOver(undefined);
+    p.pscTreeHandle.setDraggedNode(undefined);
+  }
+
+  function handleDrop(e: React.DragEvent<any>) {
+    const dragged = p.pscTreeHandle.draggedNode!;
+    const over = p.pscTreeHandle.draggedOver!;
+
+    p.pscTreeHandle.setDraggedOver(undefined);
+    p.pscTreeHandle.setDraggedNode(undefined);
+
+    if (over.error == "Error")
+      return;
+
+    var model = PSCMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
+    Operations.API.executeEntity(dragged, ProjectDeliverableOperation.Move, model).then(g => p.onRefresh());
+  }
+
+  function draggingStyle(): React.CSSProperties | undefined {
+    var over = p.pscTreeHandle.draggedOver;
+    if (!over || !is(over.node, p.node))
+      return;
+
+    var borderStyle = `8px solid ${over.error == 'Error' ? 'red' : 'lightgray'}`;
+
+    return over.position == 'Top' ? { borderTop: borderStyle } : { borderBottom: borderStyle };
+  }
+
   return (
     <>
-      <tr key={node.id} className='form-control-sm'
-
+      <tr key={node.id} className={classes('form-control-sm')} 
+        onDragEnter={handleDragOver}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        draggable={!p.node.isNew}
         onBlur={e => {
           if (e.relatedTarget == null || DomUtils.closest(e.target, "tr") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
             setFocusing(false);
@@ -222,15 +336,21 @@ function NodeWithChildren(p: {
             p.onFocus(ctx.value);
           }
         }}
-        style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px' } : {}}>
-        <td style={{ width: '4%', backgroundColor: levelColor }}>
+        style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px', ...draggingStyle() } : { ...draggingStyle() }}
+      >
+        <td
+          style={{ width: '4%', backgroundColor: levelColor }}
+          draggable={!node.isNew}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+        >
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => handleDelete(e, node, ProjectDeliverableOperation.Delete.key, p.onRefresh, p.connections, p.nodes)}>
             <FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
           {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
             e.preventDefault();
             setExpanded(a => !a);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} color={Color.parse(levelColor).opositePole().toString()} /></a>}
-          {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
+          {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}         
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {BorderedText(ctx.subCtx(c => c.routeId))}
@@ -286,6 +406,7 @@ function NodeWithChildren(p: {
         </td>
       </tr>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren key={n.id}
+        pscTreeHandle={p.pscTreeHandle}
         hasWriteAccess={p.hasWriteAccess}
         node={n}
         level={p.level + 1}

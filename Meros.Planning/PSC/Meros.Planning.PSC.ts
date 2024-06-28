@@ -11,6 +11,10 @@ import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 
+export interface IProjectScope {
+  saving?: Promise<void> | "saved" | "error";
+}
+
 export interface ProjectGoalEntity {
   saving?: Promise<void> | "saved" | "error";
 }
@@ -121,6 +125,7 @@ export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope
 export module ProjectDeliverableOperation {
   export const Save : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Delete");
 }
 
@@ -237,6 +242,18 @@ export module PSCMessage {
   export const Chart = new MessageKey("PSCMessage", "Chart");
   export const RootNode = new MessageKey("PSCMessage", "RootNode");
 }
+
+export const PSCMoveModel = new Type<PSCMoveModel>("PSCMoveModel");
+export interface PSCMoveModel extends Entities.ModelEntity {
+  Type: "PSCMoveModel";
+  moveTo: PSCMoveTo;
+  sibling: Entities.Lite<IProjectScope>;
+}
+
+export const PSCMoveTo = new EnumType<PSCMoveTo>("PSCMoveTo");
+export type PSCMoveTo =
+  "Before" |
+  "After";
 
 export const RequirementFilterModel = new Type<RequirementFilterModel>("RequirementFilterModel");
 export interface RequirementFilterModel extends Entities.ModelEntity {

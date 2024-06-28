@@ -87,10 +87,23 @@ public class PSCImportResultModel : ModelEntity
     public List<string> Errors { get; set; } = [];
 }
 
+public class PSCMoveModel : ModelEntity
+{
+    public PSCMoveTo MoveTo { get; set; }
+    [ImplementedBy(typeof(ProjectDeliverableEntity) )]
+    public Lite<IProjectScope> Sibling { get; set; }
+}
+
 [InTypeScript(true)]
 public enum NewNodePosition
 {
     SiblingBefore,
     SiblingAfter,
     Child
+}
+
+public enum PSCMoveTo
+{
+    Before,
+    After,
 }

@@ -13,6 +13,7 @@ using System.IO;
 using Signum.Utilities.Reflection;
 using Meros.Planning.WorkPackage;
 using HtmlAgilityPack;
+using Meros.Planning.WBS;
 
 namespace Meros.Planning.PSC;
 
@@ -113,6 +114,44 @@ public static class PSCLogic
                 EntityCache.Add(node);
                 RouteFixer.FixRoutes<T>(node.Project);
             }
+        }
+
+        if (node.Parent != null)
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+
+        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+        pd.Add(hubKey, parentIds);
+    }
+
+    public static void HandleMove<T>(this T node, PSCMoveModel model) where T : Entity, IProjectScope
+    {
+        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}";
+        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        
+        if(model.Sibling.IsNew)
+        {
+            node.SetReadonly(w => w.Parent, null);
+            node.SetRoute();
+        }
+        else
+        {
+            var sibling = model.Sibling.Retrieve();
+            var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+            var previousRoute = Database.Query<T>().Where(w => w.Project.Is(sibling.Project) && w.Parent.Is(sibling.Parent) &&
+                (bool)(w.Route < sibling.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
+            var nextRoute = Database.Query<T>().Where(w => w.Project.Is(sibling.Project) && w.Parent.Is(sibling.Parent) &&
+                (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
+
+            node.Route = model.MoveTo == PSCMoveTo.After ? parentRoute.GetDescendant(sibling.Route, nextRoute) : parentRoute.GetDescendant(previousRoute, sibling.Route);
+            node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
+            node.SetReadonly(w => w.Parent, sibling.Parent);
+        }
+        node.Save();
+
+        using (var ec = new EntityCache())
+        {
+            EntityCache.Add(node);
+            RouteFixer.FixRoutes<T>(node.Project);
         }
 
         if (node.Parent != null)
