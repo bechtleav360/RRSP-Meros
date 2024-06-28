@@ -75,6 +75,8 @@ public class PSCImportModel : ModelEntity
     public Lite<ProjectEntity> Project { get; set; }
 
     public FileEmbedded File { get; set; }
+
+    public bool UpdateExistingRecords { get; set; }
 }
 
 public class PSCImportResultModel : ModelEntity

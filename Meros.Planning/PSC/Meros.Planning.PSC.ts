@@ -208,6 +208,7 @@ export interface PSCImportModel extends Entities.ModelEntity {
   Type: "PSCImportModel";
   project: Entities.Lite<Project.ProjectEntity>;
   file: Files.FileEmbedded;
+  updateExistingRecords: boolean;
 }
 
 export const PSCImportResultModel = new Type<PSCImportResultModel>("PSCImportResultModel");

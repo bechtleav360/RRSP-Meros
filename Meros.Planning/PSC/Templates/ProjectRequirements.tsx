@@ -87,12 +87,9 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
         }}>
           <FontAwesomeIcon icon="list" className="me-1" />{RequirementMessage.Summary.niceToString()}
         </button>,
-        <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => { e.preventDefault(); PSCClient.API.downloadExcelTemplate(); }}>
-          <FontAwesomeIcon icon="file-download" className="me-1" />{PSCMessage.DownloadTemplate.niceToString()}
-        </button>,
         <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
           e.preventDefault();
-          var model = await Navigator.view(PSCImportModel.New({ project: p.project }));
+          var model = await Navigator.view(PSCImportModel.New({ project: p.project, updateExistingRecords: true }));
 
           if (!model)
             return;
