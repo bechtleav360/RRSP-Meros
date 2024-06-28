@@ -67,13 +67,14 @@ export interface ContractEntity extends Entities.Entity {
   issuer: Entities.Lite<ProductIssuerEntity>;
   contractPartner: Entities.Lite<ProductIssuerEntity>;
   orderDate: string /*DateOnly*/;
-  startDate: string /*DateOnly*/;
+  startDate: string /*DateOnly*/ | null;
   purchaseDateEqualsStartDate: boolean;
   contractType: ContractType;
   renewType: RenewType | null;
   paymentMethod: PaymentMethodEntity | null;
   paymentInterval: number | null;
   terminationPeriod: number | null;
+  runTime: number | null;
   personInCharge: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   projects: Entities.MList<Entities.Lite<Project.ProjectEntity>>;
   sum: number;
@@ -102,6 +103,7 @@ export module ContractMessage {
   export const HaveYouChangedTheOrderDateAfterTheManualRenew = new MessageKey("ContractMessage", "HaveYouChangedTheOrderDateAfterTheManualRenew");
   export const UnexpectedExpirationDate0 = new MessageKey("ContractMessage", "UnexpectedExpirationDate0");
   export const PleaseSaveFirstBeforeAccessing0 = new MessageKey("ContractMessage", "PleaseSaveFirstBeforeAccessing0");
+  export const ExpirationDate0IsOlderThanStartDate1 = new MessageKey("ContractMessage", "ExpirationDate0IsOlderThanStartDate1");
 }
 
 export module ContractOperation {

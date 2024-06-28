@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, EntityTable, EntityRepeater } from '@framework/Lines'
-import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, RoleDefinitionEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
-import { SearchControl } from '@framework/Search';
+import { RoleAssignmentEntity, RoleDefinitionEntity } from '../Meros.Career';
+import { SearchControl, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { SimpleHtmlEditor } from './SalaryRange';
 
@@ -29,17 +29,9 @@ export default function RoleDefinition(p: { ctx: TypeContext<RoleDefinitionEntit
       <SimpleHtmlEditor ctx={ctxB.subCtx(s => s.tasks)} />
       <SimpleHtmlEditor ctx={ctxB.subCtx(s => s.requirements)} />
 
-      {ctx.value.isNew || <SearchControl showTitle="display-6" findOptions={{
-        queryName: UserEntity,
-        filterOptions: [{
-          token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.roleAssigmnents).element().append(a => a.role),
-          value: ctx.value,
-          removeElementWarning: true,
-        }],
-        columnOptionsMode: "InsertStart",
-        columnOptions: [{
-          token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.roleAssigmnents).element().append(a => a.status),
-        }]
+      {ctx.value.isNew || <SearchValueLine ctx={ctx} findOptions={{
+        queryName: RoleAssignmentEntity,
+        filterOptions: [{ token: RoleAssignmentEntity.token(a => a.user), value: ctx.value }]
       }} />}
     </div>
   );

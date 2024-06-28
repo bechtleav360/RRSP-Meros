@@ -1,9 +1,11 @@
 import * as React from 'react'
 import { AutoLine, EntityCombo, EntityLine, EntityStrip, TypeContext } from '@framework/Lines'
-import { CarrerPathEntity, OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
+import { CarrerPathEntity, CarrerPathOperation, OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { useForceUpdate } from '@framework/Hooks';
+import { OperationButton } from '@framework/Operations/EntityOperations';
+import { EntityOperationContext } from '@framework/Operations';
 
 
 export default function CarrerPath(p: { ctx: TypeContext<CarrerPathEntity>; }) {
@@ -36,7 +38,13 @@ export default function CarrerPath(p: { ctx: TypeContext<CarrerPathEntity>; }) {
         </div>
       </div>
       <EntityStrip ctx={ctx.subCtx(s => s.specificSkills)} labelColumns={2} />
-      {ctx.value.isNew || <SearchControl showTitle="display-6" findOptions={{
+      {ctx.value.isNew || <SearchControl showTitle="display-6"
+        extraButtons={sc => [{
+          order: -1,
+          button: <OperationButton eoc={EntityOperationContext.fromTypeContext(p.ctx, CarrerPathOperation.RegeneratePositions)}
+            onOperationClick={async eoc => { await eoc.click(); sc.doSearchPage1(); }} />
+        }]}
+        findOptions={{
         queryName: PositionEntity,
         filterOptions: [{
           token: PositionEntity.token(a => a.carrerPath),

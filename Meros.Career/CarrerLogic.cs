@@ -1,4 +1,5 @@
 using Signum.Authorization;
+using Signum.Engine.Sync;
 
 namespace Meros.Career;
 
@@ -6,16 +7,28 @@ public static class CarrerLogic
 {
     [AutoExpressionField]
     public static IQueryable<UserEntity> AssignedUsers(this RoleDefinitionEntity e) =>
-        As.Expression(() => Database.Query<UserEntity>().Where(a => a.Mixin<UserCareerMixin>().RoleAssigmnents.Any(ra => ra.Role.Is(e) && ra.Status == RoleAssignmentStatus.Assigned)));
+        As.Expression(() => Database.Query<RoleAssignmentEntity>().Where(ura => ura.Role.Is(e) && ura.Status == RoleAssignmentStatus.Assigned).Select(a => a.User.Entity));
 
     [AutoExpressionField]
     public static IQueryable<UserEntity> InterestedUsers(this RoleDefinitionEntity e) =>
-    As.Expression(() => Database.Query<UserEntity>().Where(a => a.Mixin<UserCareerMixin>().RoleAssigmnents.Any(ra => ra.Role.Is(e) && ra.Status == RoleAssignmentStatus.Interested)));
+         As.Expression(() => Database.Query<RoleAssignmentEntity>().Where(ura => ura.Role.Is(e) && ura.Status == RoleAssignmentStatus.Interested).Select(a => a.User.Entity));
 
-    public static void Start(SchemaBuilder sb)
+
+    [AutoExpressionField]
+    public static IQueryable<PositionEntity> Positions(this CarrerPathEntity cp) =>
+        As.Expression(() => Database.Query<PositionEntity>().Where(a => a.CarrerPath.Is(cp)));
+
+
+    public static Func<string?> GetEncryptedApplicationName;
+    public static Action<string?> SetEncryptedApplicationName;
+
+    public static void Start(SchemaBuilder sb, Func<string?> getUserCarrer, Action<string?> setUserCarrerConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            GetEncryptedApplicationName = getUserCarrer;
+            SetEncryptedApplicationName = setUserCarrerConfig;
+
             sb.Include<OrganizationalUnitEntity>()
                   .WithSave(OrganizationalUnitOperation.Save)
                   .WithDelete(OrganizationalUnitOperation.Delete)
@@ -28,6 +41,18 @@ public static class CarrerLogic
 
             QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.AssignedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Assigned.NiceToString()})");
             QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.InterestedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Interested.NiceToString()})");
+
+            sb.Include<RoleAssignmentEntity>()
+                  .WithSave(RoleAssignmentOperation.Save)
+                  .WithDelete(RoleAssignmentOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.User,
+                      e.Role,
+                      e.Status,
+                  });
 
             sb.Include<PracticeEntity>()
                   .WithSave(PracticeOperation.Save)
@@ -68,18 +93,7 @@ public static class CarrerLogic
                       e.MaxSalary,
                   });
 
-            sb.Include<PositionEntity>()
-                .WithSave(PositionOperation.Save)
-                .WithDelete(PositionOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Description,
-                    e.CarrerPath,
-                    e.SalaryRange,
-                });
+
 
             sb.Include<CarrerPathEntity>()
                   .WithSave(CarrerPathOperation.Save)
@@ -92,6 +106,66 @@ public static class CarrerLogic
                       e.OrganizationalUnit,
                       e.RelatedToPractice,
                   });
+
+            sb.Include<PositionEntity>()
+                .WithExpressionFrom((CarrerPathEntity cp) => cp.Positions())
+                .WithSave(PositionOperation.Save)
+                .WithDelete(PositionOperation.Delete)
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Name,
+                    e.CarrerPath,
+                    e.SalaryRange,
+                });
+
+
+            new Graph<CarrerPathEntity>.Execute(CarrerPathOperation.RegeneratePositions)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, args) => {
+                    var name = args.GetArg<string>();
+
+                    var oldPositions = e.Positions().ToList().GroupBy(a => a.SalaryRange).ToDictionaryEx(a => a.Key, a => a.FirstEx());
+
+                    var newPositions = Database.Query<SalaryRangeEntity>().ToList().Select(sr => new PositionEntity
+                    {
+                        Name = sr.PositionNamePattern.Replace("XXX", name),
+                        SalaryRange = sr,
+                        CarrerPath = e.ToLite(),
+                    }).ToDictionary(a => a.SalaryRange);
+
+                    var newEntities = new List<PositionEntity>();
+                    Synchronizer.Synchronize(
+                          newDictionary: newPositions,
+                          oldDictionary: oldPositions,
+                          createNew: (k, n) =>
+                          {
+                              newEntities.Add(n);
+                          },
+                          removeOld: (k, o) =>
+                          {
+                          },
+                          merge: (k, n, o) =>
+                          {
+                              o.Name = n.Name;
+
+                              if (GraphExplorer.IsGraphModified(o))
+                              {
+                                  o.Execute(PositionOperation.Save);
+                              }
+                          });
+
+                    BulkInserter.BulkInsertQueryIds(newEntities, n => n.SalaryRange);
+                
+                },
+            }.Register();
+
+
+
+            PermissionLogic.RegisterTypes(typeof(UserCareerPermission));
         }
     }
 }
