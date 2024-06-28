@@ -191,12 +191,19 @@ public static class WorkPackageLogic
 
             new Execute(ProjectWorkPackageOperation.CreateSibling)
             {
-                CanBeNew = true,
-                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectWorkPackageEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
+            new Execute(ProjectWorkPackageOperation.Move)
+            {
+                Execute = (e, args) =>
+                {
+                    var model = args.GetArg<PSCMoveModel>();
+                    e.HandleMove(model);
                 },
             }.Register();
 

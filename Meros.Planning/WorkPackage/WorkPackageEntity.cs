@@ -91,6 +91,7 @@ public static class ProjectWorkPackageOperation
 {
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Save;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Move;
     public static readonly ExecuteSymbol<ProjectEntity> SavePlanning;
     public static readonly DeleteSymbol<ProjectWorkPackageEntity> Delete;
 }

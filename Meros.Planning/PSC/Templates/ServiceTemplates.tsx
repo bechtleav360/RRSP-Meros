@@ -1,32 +1,15 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
-import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
+import { AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
+import { useAPIWithReload } from '@framework/Hooks'
+import { JavascriptMessage, is } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
-import { Operations } from '@framework/Operations'
 import { Navigator } from '@framework/Navigator'
-import { PSCMessage, ServiceTemplateEntity, ServiceTemplateOperation, ServiceEstimationModel, ProjectServiceMessage } from '../Meros.Planning.PSC'
+import { ServiceTemplateEntity, ServiceTemplateOperation, ServiceEstimationModel } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, MemberInfo } from '@framework/Reflection'
-import { HubConnectionState } from '@microsoft/signalr'
-import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
-import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml, createRGB, handleDelete } from '../PSCClient'
-import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { DateTime } from 'luxon'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
-import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
-import { ValidationError } from '../../../../Framework/Signum/React/Services'
-import { DomUtils } from '../../../../Framework/Signum/React/Globals'
-import { HelpClient } from '../../../../Framework/Extensions/Signum.Help/HelpClient'
-import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
-import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
+import { BorderedText, FocusableItem, ControlWithHelp, BorderedHtml } from '../PSCClient'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import { Color } from '../../../../Framework/Signum/React/Basics/Color'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor, { PSCColumnRenderer } from './PSCEditor'
+import PSCEditor from './PSCEditor'
 
 export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }) {
 
@@ -84,7 +67,7 @@ export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }) {
       renderColumns={p => {
         var ctx = p.ctx;
         var node = p.node;
-        const hasChild = p.parentProps.nodes.some(n => is(n.parent, node));
+        const hasChild = nodes.some(n => is(n.parent, node));
         return (
           <>
 
