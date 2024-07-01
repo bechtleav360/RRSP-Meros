@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, TextAreaLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { Entity, JavascriptMessage, Lite, is, toLite } from '@framework/Signum.Entities'
+import { Entity, EntityControlMessage, JavascriptMessage, Lite, is, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo} from '../Meros.Planning.PSC'
@@ -291,8 +291,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
       <tr key={node.id} className={classes('form-control-sm')} 
         onDragEnter={handleDragOver}
         onDragOver={handleDragOver}
-        onDrop={handleDrop}
-        draggable={!p.node.isNew}
+        onDrop={handleDrop}        
         onBlur={e => {
           if (e.relatedTarget == null || DomUtils.closest(e.target, "tr") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
             setFocusing(false);
@@ -317,9 +316,6 @@ function NodeWithChildren<T extends IProjectScope>(p: {
       >
         <td
           style={{ width: '4%', backgroundColor: levelColor }}
-          draggable={!node.isNew}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
         >
           {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => handleDelete(e, node, p.parentProps.deleteOperationKey, p.parentProps.reloadNodes, p.connections, p.parentProps.nodes)}>
             <FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
@@ -327,7 +323,13 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             e.preventDefault();
             setExpanded(a => !a);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} color={Color.parse(levelColor).opositePole().toString()} /></a>}
-          {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}         
+          {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
+          {!ctx.value.modified && <div
+            draggable={!node.isNew}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
+            style={{ cursor: 'move' }}
+          ><FontAwesomeIcon icon="bars" title={EntityControlMessage.Move.niceToString()} color={Color.parse(levelColor).opositePole().toString()} /></div>}         
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           {BorderedText(ctx.subCtx(c => c.routeId))}

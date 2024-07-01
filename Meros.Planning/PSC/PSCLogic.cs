@@ -697,7 +697,7 @@ public static class RouteFixer
     {
         var max = SqlHierarchyId.Null;
 
-        foreach (var item in tree)
+        foreach (var item in tree.OrderBy(n => n.Value.OldRoute))
         {
             var n = item.Value;
             var newRoute = newParent.GetDescendant(max, SqlHierarchyId.Null);
