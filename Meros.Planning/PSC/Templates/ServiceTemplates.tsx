@@ -11,7 +11,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor from './PSCEditor'
 
-export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }) {
+export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ServiceTemplateEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });

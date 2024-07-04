@@ -3,7 +3,7 @@ import { AutoLine, EntityLine, EntityStrip, TypeContext, EntityTable } from '@fr
 import { LicenseMessage, LicenseProductEntity, LicenseTypeEntity, LicensekeyForUserEmbedded } from '../Meros.License';
 import './License.css';
 
-export default function LicenseProduct(p: { ctx: TypeContext<LicenseProductEntity>, licenseType: LicenseTypeEntity, onChangeValues: () => void }) {
+export default function LicenseProduct(p: { ctx: TypeContext<LicenseProductEntity>, licenseType: LicenseTypeEntity, onChangeValues: () => void }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
 

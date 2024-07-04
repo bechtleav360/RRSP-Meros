@@ -2,7 +2,7 @@ import * as React from 'react'
 import { EntityLine, TypeContext, AutoLine } from '@framework/Lines';
 import { WorkLocationLogEntity } from '../Meros.WorkLogs';
 
-export default function WorkLocationLog(p: { ctx: TypeContext<WorkLocationLogEntity> }) {
+export default function WorkLocationLog(p: { ctx: TypeContext<WorkLocationLogEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   return (
     <div>

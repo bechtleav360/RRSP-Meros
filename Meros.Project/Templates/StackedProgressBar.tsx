@@ -7,7 +7,7 @@ export default function StackedProgressBar(p: {
   maxTitle?: string,
   height?: number,
   className?: string;
-}) {
+}): React.JSX.Element {
   var defaultHeight = p.height ?? 13;
   var sumValues = p.values.sum(v => v.backgroundValue)
   var maxValue = Math.max(p.maxValue ?? 0, sumValues);

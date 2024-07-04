@@ -10,7 +10,7 @@ import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 
 
-export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEmailRecipientsModel> }) {
+export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEmailRecipientsModel> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
 

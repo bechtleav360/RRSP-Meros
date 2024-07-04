@@ -7,7 +7,7 @@ import { ProjectProtocolMixin } from '../../Meros.Protocol/Meros.Protocol';
 import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 import { JavascriptMessage, toLite, toLiteFat } from '@framework/Signum.Entities';
 
-export default function Event(p: { ctx: TypeContext<EventEntity> }) {
+export default function Event(p: { ctx: TypeContext<EventEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

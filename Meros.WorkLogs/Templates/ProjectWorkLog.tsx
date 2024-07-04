@@ -7,7 +7,7 @@ import { OrderEntity, OrderPositionEntity } from '../../Meros.Project/Orders/Mer
 import { BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts';
 import { WorkLogEntity } from '../Meros.WorkLogs';
 
-export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }) {
+export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
 
   return (<fieldset>

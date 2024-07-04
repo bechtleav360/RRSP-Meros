@@ -7,7 +7,7 @@ import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent
 
 export namespace WorkPackageClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/workPackageDiagramm/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WorkPackageDiagramm")} /> });
 

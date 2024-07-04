@@ -6,7 +6,7 @@ export default {
   "2024-04-02": ["fix Migrate to another Project"],
   "2023-12-18": ["could edit protocol email before sending"],
   "2023-10-31": ["add encryption to Milestone"],
-} satisfies ChangeLogDic;
+} as ChangeLogDic;
 
 
 

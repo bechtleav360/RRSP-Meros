@@ -6,7 +6,7 @@ import { ExternalProjectMemberEntity } from '../Meros.Project';
 import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 
-export default function ExternalProjectMember(p: { ctx: TypeContext<ExternalProjectMemberEntity> }) {
+export default function ExternalProjectMember(p: { ctx: TypeContext<ExternalProjectMemberEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   const forceUpdate = useForceUpdate();

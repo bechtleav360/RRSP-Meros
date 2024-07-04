@@ -5,7 +5,7 @@ import { ProjectEntity, ProtocolAccess } from '../../Meros.Project/Meros.Project
 import { ProjectStatusReportEntity, ProjectStatusReportTemplateEntity } from '../Meros.ProjectStatusReport';
 
 
-export default function ProjectProjectStatusReport(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess }) {
+export default function ProjectProjectStatusReport(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess }): React.JSX.Element {
   var ctx = p.ctx;
 
   return (<fieldset>

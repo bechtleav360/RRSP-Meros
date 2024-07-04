@@ -7,7 +7,7 @@ import { FileLine } from '@extensions/Signum.Files/Files';
 import { ExternalBillableConceptEntity, OrderMessage, OrderPositionEntity } from '../Meros.Project.Orders';
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine';
 
-export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBillableConceptEntity> }) {
+export default function ExternalBillableConcept(p: { ctx: TypeContext<ExternalBillableConceptEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ labelColumns:4 });
   var pricePerHour = Finder.useInDB(ctx.value.orderPosition, OrderPositionEntity.token(op => op.entity.pricePerHour), [ctx.value.orderPosition]);

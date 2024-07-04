@@ -6,7 +6,7 @@ import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Cust
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { MeetingProtocolEntity, ProjectProtocolTemplateEntity } from '../Meros.Protocol';
 
-export default function ProjectProtocolTemplate(p: { ctx: TypeContext<ProjectProtocolTemplateEntity> }) {
+export default function ProjectProtocolTemplate(p: { ctx: TypeContext<ProjectProtocolTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
 
   return (

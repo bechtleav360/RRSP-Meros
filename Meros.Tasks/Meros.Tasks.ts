@@ -27,11 +27,11 @@ export module AttachmentAlert {
 }
 
 export module AttachmentAlertMessage {
-  export const NewAttachmentTargetCreatedIn0 = new MessageKey("AttachmentAlertMessage", "NewAttachmentTargetCreatedIn0");
-  export const AttachmentTarget0DeletedIn1 = new MessageKey("AttachmentAlertMessage", "AttachmentTarget0DeletedIn1");
+  export const NewAttachmentTargetCreatedIn0: MessageKey = new MessageKey("AttachmentAlertMessage", "NewAttachmentTargetCreatedIn0");
+  export const AttachmentTarget0DeletedIn1: MessageKey = new MessageKey("AttachmentAlertMessage", "AttachmentTarget0DeletedIn1");
 }
 
-export const AttachmentEntity = new Type<AttachmentEntity>("Attachment");
+export const AttachmentEntity: Type<AttachmentEntity> = new Type<AttachmentEntity>("Attachment");
 export interface AttachmentEntity extends Entities.Entity {
   Type: "Attachment";
   task: Entities.Lite<TaskEntity>;
@@ -53,13 +53,13 @@ export module AttachmentOperation {
   export const Delete : Operations.DeleteSymbol<AttachmentEntity> = registerSymbol("Operation", "AttachmentOperation.Delete");
 }
 
-export const AttachmentType = new EnumType<AttachmentType>("AttachmentType");
+export const AttachmentType: EnumType<AttachmentType> = new EnumType<AttachmentType>("AttachmentType");
 export type AttachmentType =
   "File" |
   "Image" |
   "InlineImage";
 
-export const BoardEntity = new Type<BoardEntity>("Board");
+export const BoardEntity: Type<BoardEntity> = new Type<BoardEntity>("Board");
 export interface BoardEntity extends Entities.Entity {
   Type: "Board";
   name: string;
@@ -70,7 +70,7 @@ export interface BoardEntity extends Entities.Entity {
   columns: Entities.MList<Entities.Lite<ColumnEntity>>;
 }
 
-export const BoardFilterModel = new Type<BoardFilterModel>("BoardFilterModel");
+export const BoardFilterModel: Type<BoardFilterModel> = new Type<BoardFilterModel>("BoardFilterModel");
 export interface BoardFilterModel extends Entities.ModelEntity {
   Type: "BoardFilterModel";
   search: string | null;
@@ -81,17 +81,17 @@ export interface BoardFilterModel extends Entities.ModelEntity {
 }
 
 export module BoardMessage {
-  export const NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1 = new MessageKey("BoardMessage", "NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1");
-  export const CreateTaskWithMeAsOwner = new MessageKey("BoardMessage", "CreateTaskWithMeAsOwner");
-  export const ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23 = new MessageKey("BoardMessage", "ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23");
-  export const MachingTheFilters = new MessageKey("BoardMessage", "MachingTheFilters");
-  export const ArchivedAfter0Days = new MessageKey("BoardMessage", "ArchivedAfter0Days");
-  export const NoOne = new MessageKey("BoardMessage", "NoOne");
-  export const None = new MessageKey("BoardMessage", "None");
-  export const ShowOnlyBillableTasks = new MessageKey("BoardMessage", "ShowOnlyBillableTasks");
-  export const AllTasks = new MessageKey("BoardMessage", "AllTasks");
-  export const BillableTasks = new MessageKey("BoardMessage", "BillableTasks");
-  export const NotBillableTasks = new MessageKey("BoardMessage", "NotBillableTasks");
+  export const NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1: MessageKey = new MessageKey("BoardMessage", "NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1");
+  export const CreateTaskWithMeAsOwner: MessageKey = new MessageKey("BoardMessage", "CreateTaskWithMeAsOwner");
+  export const ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23: MessageKey = new MessageKey("BoardMessage", "ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23");
+  export const MachingTheFilters: MessageKey = new MessageKey("BoardMessage", "MachingTheFilters");
+  export const ArchivedAfter0Days: MessageKey = new MessageKey("BoardMessage", "ArchivedAfter0Days");
+  export const NoOne: MessageKey = new MessageKey("BoardMessage", "NoOne");
+  export const None: MessageKey = new MessageKey("BoardMessage", "None");
+  export const ShowOnlyBillableTasks: MessageKey = new MessageKey("BoardMessage", "ShowOnlyBillableTasks");
+  export const AllTasks: MessageKey = new MessageKey("BoardMessage", "AllTasks");
+  export const BillableTasks: MessageKey = new MessageKey("BoardMessage", "BillableTasks");
+  export const NotBillableTasks: MessageKey = new MessageKey("BoardMessage", "NotBillableTasks");
 }
 
 export module BoardOperation {
@@ -103,12 +103,12 @@ export module BoardOperation {
   export const ArchiveTasksAndDeleteAll : Operations.DeleteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.ArchiveTasksAndDeleteAll");
 }
 
-export const BoardState = new EnumType<BoardState>("BoardState");
+export const BoardState: EnumType<BoardState> = new EnumType<BoardState>("BoardState");
 export type BoardState =
   "Active" |
   "Discarded";
 
-export const ColumnEntity = new Type<ColumnEntity>("Column");
+export const ColumnEntity: Type<ColumnEntity> = new Type<ColumnEntity>("Column");
 export interface ColumnEntity extends Entities.Entity {
   Type: "Column";
   name: string;
@@ -134,12 +134,12 @@ export module CommentAlert {
 }
 
 export module CommentAlertMessage {
-  export const NewCommentTargetCreatedIn0 = new MessageKey("CommentAlertMessage", "NewCommentTargetCreatedIn0");
-  export const CommentTargetModifiedIn0 = new MessageKey("CommentAlertMessage", "CommentTargetModifiedIn0");
-  export const CommentTarget0DeletedIn1 = new MessageKey("CommentAlertMessage", "CommentTarget0DeletedIn1");
+  export const NewCommentTargetCreatedIn0: MessageKey = new MessageKey("CommentAlertMessage", "NewCommentTargetCreatedIn0");
+  export const CommentTargetModifiedIn0: MessageKey = new MessageKey("CommentAlertMessage", "CommentTargetModifiedIn0");
+  export const CommentTarget0DeletedIn1: MessageKey = new MessageKey("CommentAlertMessage", "CommentTarget0DeletedIn1");
 }
 
-export const CommentEntity = new Type<CommentEntity>("Comment");
+export const CommentEntity: Type<CommentEntity> = new Type<CommentEntity>("Comment");
 export interface CommentEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Comment";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -164,14 +164,14 @@ export module DevelopmentTask {
   export const ArchiveTasks : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.ArchiveTasks");
 }
 
-export const DueDateState = new EnumType<DueDateState>("DueDateState");
+export const DueDateState: EnumType<DueDateState> = new EnumType<DueDateState>("DueDateState");
 export type DueDateState =
   "OnTime" |
   "Warning" |
   "Danger" |
   "Overdue";
 
-export const DynamicTaskScriptEntity = new Type<DynamicTaskScriptEntity>("DynamicTaskScript");
+export const DynamicTaskScriptEntity: Type<DynamicTaskScriptEntity> = new Type<DynamicTaskScriptEntity>("DynamicTaskScript");
 export interface DynamicTaskScriptEntity extends Entities.Entity {
   Type: "DynamicTaskScript";
   name: string;
@@ -180,7 +180,7 @@ export interface DynamicTaskScriptEntity extends Entities.Entity {
   eval: DynamicTaskScriptEval;
 }
 
-export const DynamicTaskScriptEval = new Type<DynamicTaskScriptEval>("DynamicTaskScriptEval");
+export const DynamicTaskScriptEval: Type<DynamicTaskScriptEval> = new Type<DynamicTaskScriptEval>("DynamicTaskScriptEval");
 export interface DynamicTaskScriptEval extends Eval.EvalEmbedded<IDynamicTaskScript> {
   Type: "DynamicTaskScriptEval";
 }
@@ -194,7 +194,7 @@ export interface ITextWithImagesEntity extends Entities.Entity {
   textWithImages: string | null;
 }
 
-export const LabelEntity = new Type<LabelEntity>("Label");
+export const LabelEntity: Type<LabelEntity> = new Type<LabelEntity>("Label");
 export interface LabelEntity extends Entities.Entity {
   Type: "Label";
   name: string;
@@ -209,14 +209,14 @@ export interface LabelEntity extends Entities.Entity {
   forPlanning: boolean;
 }
 
-export const LabelKind = new EnumType<LabelKind>("LabelKind");
+export const LabelKind: EnumType<LabelKind> = new EnumType<LabelKind>("LabelKind");
 export type LabelKind =
   "Team" |
   "Iteration" |
   "TaskType" |
   "Billable";
 
-export const LabelLiteModel = new Type<LabelLiteModel>("LabelLiteModel");
+export const LabelLiteModel: Type<LabelLiteModel> = new Type<LabelLiteModel>("LabelLiteModel");
 export interface LabelLiteModel extends Entities.ModelEntity {
   Type: "LabelLiteModel";
   name: string;
@@ -225,9 +225,9 @@ export interface LabelLiteModel extends Entities.ModelEntity {
 }
 
 export module LabelMessage {
-  export const SettingTheTypeGroupsLabelsTogetherInADropDownList = new MessageKey("LabelMessage", "SettingTheTypeGroupsLabelsTogetherInADropDownList");
-  export const WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration = new MessageKey("LabelMessage", "WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration");
-  export const ControlsTheDropDownListsThatWillBeShownInATaskBoard = new MessageKey("LabelMessage", "ControlsTheDropDownListsThatWillBeShownInATaskBoard");
+  export const SettingTheTypeGroupsLabelsTogetherInADropDownList: MessageKey = new MessageKey("LabelMessage", "SettingTheTypeGroupsLabelsTogetherInADropDownList");
+  export const WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration: MessageKey = new MessageKey("LabelMessage", "WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration");
+  export const ControlsTheDropDownListsThatWillBeShownInATaskBoard: MessageKey = new MessageKey("LabelMessage", "ControlsTheDropDownListsThatWillBeShownInATaskBoard");
 }
 
 export module LabelOperation {
@@ -238,12 +238,12 @@ export module LabelOperation {
   export const Delete : Operations.DeleteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.Delete");
 }
 
-export const LabelState = new EnumType<LabelState>("LabelState");
+export const LabelState: EnumType<LabelState> = new EnumType<LabelState>("LabelState");
 export type LabelState =
   "Active" |
   "Discarded";
 
-export const LabelTypeEntity = new Type<LabelTypeEntity>("LabelType");
+export const LabelTypeEntity: Type<LabelTypeEntity> = new Type<LabelTypeEntity>("LabelType");
 export interface LabelTypeEntity extends Entities.Entity {
   Type: "LabelType";
   name: string;
@@ -255,7 +255,7 @@ export module LabelTypeOperation {
   export const Delete : Operations.DeleteSymbol<LabelTypeEntity> = registerSymbol("Operation", "LabelTypeOperation.Delete");
 }
 
-export const NotificationType = new EnumType<NotificationType>("NotificationType");
+export const NotificationType: EnumType<NotificationType> = new EnumType<NotificationType>("NotificationType");
 export type NotificationType =
   "Created" |
   "Modified" |
@@ -266,12 +266,12 @@ export type NotificationType =
   "Discarded" |
   "Unarchived";
 
-export const ProjectSynchronizationType = new EnumType<ProjectSynchronizationType>("ProjectSynchronizationType");
+export const ProjectSynchronizationType: EnumType<ProjectSynchronizationType> = new EnumType<ProjectSynchronizationType>("ProjectSynchronizationType");
 export type ProjectSynchronizationType =
   "TFS" |
   "JIRA";
 
-export const ProjectTaskMixin = new Type<ProjectTaskMixin>("ProjectTaskMixin");
+export const ProjectTaskMixin: Type<ProjectTaskMixin> = new Type<ProjectTaskMixin>("ProjectTaskMixin");
 export interface ProjectTaskMixin extends Entities.MixinEntity {
   Type: "ProjectTaskMixin";
   projectPrefix: string;
@@ -295,7 +295,7 @@ export module ProjectWorkingOperation {
   export const Sync : Operations.ConstructSymbol_From<SynchronizationEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkingOperation.Sync");
 }
 
-export const SupervisedUserEntity = new Type<SupervisedUserEntity>("SupervisedUser");
+export const SupervisedUserEntity: Type<SupervisedUserEntity> = new Type<SupervisedUserEntity>("SupervisedUser");
 export interface SupervisedUserEntity extends Entities.Entity {
   Type: "SupervisedUser";
   supervisor: Entities.Lite<Authorization.UserEntity>;
@@ -311,7 +311,7 @@ export module SyncCondition {
   export const FullSynchronization : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "SyncCondition.FullSynchronization");
 }
 
-export const SynchronizationEntity = new Type<SynchronizationEntity>("Synchronization");
+export const SynchronizationEntity: Type<SynchronizationEntity> = new Type<SynchronizationEntity>("Synchronization");
 export interface SynchronizationEntity extends Entities.Entity {
   Type: "Synchronization";
   maxDate: string /*DateOnly*/;
@@ -321,10 +321,10 @@ export interface SynchronizationEntity extends Entities.Entity {
 }
 
 export module SynchronizationMessage {
-  export const ApplicationConfigurationEntity = new MessageKey("SynchronizationMessage", "ApplicationConfigurationEntity");
+  export const ApplicationConfigurationEntity: MessageKey = new MessageKey("SynchronizationMessage", "ApplicationConfigurationEntity");
 }
 
-export const SyncIntegrationEmbedded = new Type<SyncIntegrationEmbedded>("SyncIntegrationEmbedded");
+export const SyncIntegrationEmbedded: Type<SyncIntegrationEmbedded> = new Type<SyncIntegrationEmbedded>("SyncIntegrationEmbedded");
 export interface SyncIntegrationEmbedded extends Entities.EmbeddedEntity {
   Type: "SyncIntegrationEmbedded";
   synchronizationType: ProjectSynchronizationType;
@@ -357,30 +357,30 @@ export module TaskAlert {
 }
 
 export module TaskAlertMessage {
-  export const TargetHasBeenCreatedForYou = new MessageKey("TaskAlertMessage", "TargetHasBeenCreatedForYou");
-  export const YouHaveBeenAssignedToTarget = new MessageKey("TaskAlertMessage", "YouHaveBeenAssignedToTarget");
-  export const YouAreNoLongerAssignedToTarget = new MessageKey("TaskAlertMessage", "YouAreNoLongerAssignedToTarget");
-  export const YourTaskTargetHasBeenModified = new MessageKey("TaskAlertMessage", "YourTaskTargetHasBeenModified");
-  export const YourTaskTarget0HasBeenDeleted = new MessageKey("TaskAlertMessage", "YourTaskTarget0HasBeenDeleted");
-  export const YourTaskTarget0HasBeenDeletedWith1AsAlternative = new MessageKey("TaskAlertMessage", "YourTaskTarget0HasBeenDeletedWith1AsAlternative");
-  export const YourTaskTargetHasBeenMovedTo0 = new MessageKey("TaskAlertMessage", "YourTaskTargetHasBeenMovedTo0");
-  export const YourTaskTargetHasBeenDiscarded = new MessageKey("TaskAlertMessage", "YourTaskTargetHasBeenDiscarded");
-  export const YourTaskTargetHasBeenReactivated = new MessageKey("TaskAlertMessage", "YourTaskTargetHasBeenReactivated");
-  export const TargetHasBeenCreated = new MessageKey("TaskAlertMessage", "TargetHasBeenCreated");
-  export const TargetHasBeenAssignedTo0Was1 = new MessageKey("TaskAlertMessage", "TargetHasBeenAssignedTo0Was1");
-  export const TargetHasBeenModified = new MessageKey("TaskAlertMessage", "TargetHasBeenModified");
-  export const Target0HasBeenDeleted = new MessageKey("TaskAlertMessage", "Target0HasBeenDeleted");
-  export const Target0HasBeenDeletedWith1AsAlternative = new MessageKey("TaskAlertMessage", "Target0HasBeenDeletedWith1AsAlternative");
-  export const TargetHasBeenMovedTo0 = new MessageKey("TaskAlertMessage", "TargetHasBeenMovedTo0");
-  export const TargetHasBeenDiscarded = new MessageKey("TaskAlertMessage", "TargetHasBeenDiscarded");
-  export const TargetHasBeenReactivated = new MessageKey("TaskAlertMessage", "TargetHasBeenReactivated");
-  export const ThePriorityOfTargetHasChangedFrom0To1 = new MessageKey("TaskAlertMessage", "ThePriorityOfTargetHasChangedFrom0To1");
-  export const ThePriorityOfYourTaskTargetHasChangedFrom0To1 = new MessageKey("TaskAlertMessage", "ThePriorityOfYourTaskTargetHasChangedFrom0To1");
-  export const Consumed0HoursOf1HoursThatAssignedToTarget = new MessageKey("TaskAlertMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
-  export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit = new MessageKey("TaskAlertMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
+  export const TargetHasBeenCreatedForYou: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenCreatedForYou");
+  export const YouHaveBeenAssignedToTarget: MessageKey = new MessageKey("TaskAlertMessage", "YouHaveBeenAssignedToTarget");
+  export const YouAreNoLongerAssignedToTarget: MessageKey = new MessageKey("TaskAlertMessage", "YouAreNoLongerAssignedToTarget");
+  export const YourTaskTargetHasBeenModified: MessageKey = new MessageKey("TaskAlertMessage", "YourTaskTargetHasBeenModified");
+  export const YourTaskTarget0HasBeenDeleted: MessageKey = new MessageKey("TaskAlertMessage", "YourTaskTarget0HasBeenDeleted");
+  export const YourTaskTarget0HasBeenDeletedWith1AsAlternative: MessageKey = new MessageKey("TaskAlertMessage", "YourTaskTarget0HasBeenDeletedWith1AsAlternative");
+  export const YourTaskTargetHasBeenMovedTo0: MessageKey = new MessageKey("TaskAlertMessage", "YourTaskTargetHasBeenMovedTo0");
+  export const YourTaskTargetHasBeenDiscarded: MessageKey = new MessageKey("TaskAlertMessage", "YourTaskTargetHasBeenDiscarded");
+  export const YourTaskTargetHasBeenReactivated: MessageKey = new MessageKey("TaskAlertMessage", "YourTaskTargetHasBeenReactivated");
+  export const TargetHasBeenCreated: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenCreated");
+  export const TargetHasBeenAssignedTo0Was1: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenAssignedTo0Was1");
+  export const TargetHasBeenModified: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenModified");
+  export const Target0HasBeenDeleted: MessageKey = new MessageKey("TaskAlertMessage", "Target0HasBeenDeleted");
+  export const Target0HasBeenDeletedWith1AsAlternative: MessageKey = new MessageKey("TaskAlertMessage", "Target0HasBeenDeletedWith1AsAlternative");
+  export const TargetHasBeenMovedTo0: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenMovedTo0");
+  export const TargetHasBeenDiscarded: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenDiscarded");
+  export const TargetHasBeenReactivated: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenReactivated");
+  export const ThePriorityOfTargetHasChangedFrom0To1: MessageKey = new MessageKey("TaskAlertMessage", "ThePriorityOfTargetHasChangedFrom0To1");
+  export const ThePriorityOfYourTaskTargetHasChangedFrom0To1: MessageKey = new MessageKey("TaskAlertMessage", "ThePriorityOfYourTaskTargetHasChangedFrom0To1");
+  export const Consumed0HoursOf1HoursThatAssignedToTarget: MessageKey = new MessageKey("TaskAlertMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
+  export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit: MessageKey = new MessageKey("TaskAlertMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
 }
 
-export const TaskAssignedLogEntity = new Type<TaskAssignedLogEntity>("TaskAssignedLog");
+export const TaskAssignedLogEntity: Type<TaskAssignedLogEntity> = new Type<TaskAssignedLogEntity>("TaskAssignedLog");
 export interface TaskAssignedLogEntity extends Entities.Entity {
   Type: "TaskAssignedLog";
   startDate: string /*DateTime*/;
@@ -389,7 +389,7 @@ export interface TaskAssignedLogEntity extends Entities.Entity {
   task: Entities.Lite<TaskEntity>;
 }
 
-export const TaskBudgetEmbedded = new Type<TaskBudgetEmbedded>("TaskBudgetEmbedded");
+export const TaskBudgetEmbedded: Type<TaskBudgetEmbedded> = new Type<TaskBudgetEmbedded>("TaskBudgetEmbedded");
 export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
   Type: "TaskBudgetEmbedded";
   creator: Entities.Lite<Authorization.UserEntity>;
@@ -397,7 +397,7 @@ export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
   limitWorkLogsToBudget: boolean;
 }
 
-export const TaskConfigEmbedded = new Type<TaskConfigEmbedded>("TaskConfigEmbedded");
+export const TaskConfigEmbedded: Type<TaskConfigEmbedded> = new Type<TaskConfigEmbedded>("TaskConfigEmbedded");
 export interface TaskConfigEmbedded extends Entities.EmbeddedEntity {
   Type: "TaskConfigEmbedded";
   minTaskNumber: number;
@@ -406,7 +406,7 @@ export interface TaskConfigEmbedded extends Entities.EmbeddedEntity {
   cacheReposAndTeams: number;
 }
 
-export const TaskEntity = new Type<TaskEntity>("Task");
+export const TaskEntity: Type<TaskEntity> = new Type<TaskEntity>("Task");
 export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Task";
   creationDate: string /*DateTime*/;
@@ -434,47 +434,47 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
 }
 
 export module TaskMessage {
-  export const CreateTask = new MessageKey("TaskMessage", "CreateTask");
-  export const Create = new MessageKey("TaskMessage", "Create");
-  export const Comment = new MessageKey("TaskMessage", "Comment");
-  export const DropHere = new MessageKey("TaskMessage", "DropHere");
-  export const Uploading = new MessageKey("TaskMessage", "Uploading");
-  export const Relationships = new MessageKey("TaskMessage", "Relationships");
-  export const Column0ArchivesTasksAsDone = new MessageKey("TaskMessage", "Column0ArchivesTasksAsDone");
-  export const Column0ArchivesTasksAsDiscarded = new MessageKey("TaskMessage", "Column0ArchivesTasksAsDiscarded");
-  export const ChildTasks = new MessageKey("TaskMessage", "ChildTasks");
-  export const ParentTask = new MessageKey("TaskMessage", "ParentTask");
-  export const DescendantTasks = new MessageKey("TaskMessage", "DescendantTasks");
-  export const AncestorTasks = new MessageKey("TaskMessage", "AncestorTasks");
-  export const BilledTask = new MessageKey("TaskMessage", "BilledTask");
-  export const Include0 = new MessageKey("TaskMessage", "Include0");
-  export const Migrate = new MessageKey("TaskMessage", "Migrate");
-  export const AreYouSureYouWantoToArchiveAllTheTasksIn0 = new MessageKey("TaskMessage", "AreYouSureYouWantoToArchiveAllTheTasksIn0");
-  export const OnlyApplicable = new MessageKey("TaskMessage", "OnlyApplicable");
-  export const OnlyActive = new MessageKey("TaskMessage", "OnlyActive");
-  export const ToStr = new MessageKey("TaskMessage", "ToStr");
-  export const ProjectForNewTask = new MessageKey("TaskMessage", "ProjectForNewTask");
-  export const PleaseSelectTheProjectForTheNewTask = new MessageKey("TaskMessage", "PleaseSelectTheProjectForTheNewTask");
-  export const OnlyFrom0 = new MessageKey("TaskMessage", "OnlyFrom0");
-  export const TheWorkLogsBelongToDifferentTasks0 = new MessageKey("TaskMessage", "TheWorkLogsBelongToDifferentTasks0");
-  export const Project0HasNoLabelsWithTypeBillable = new MessageKey("TaskMessage", "Project0HasNoLabelsWithTypeBillable");
-  export const SelectNewBillableLabel = new MessageKey("TaskMessage", "SelectNewBillableLabel");
-  export const PleaseSelectALabelForTask0 = new MessageKey("TaskMessage", "PleaseSelectALabelForTask0");
-  export const ChangeTheLabelInTheLocalTask = new MessageKey("TaskMessage", "ChangeTheLabelInTheLocalTask");
-  export const ChangeTheLabelInAzureDevOpsWotkItem = new MessageKey("TaskMessage", "ChangeTheLabelInAzureDevOpsWotkItem");
-  export const RecalculateBillableForAllSelectedWorkLogs = new MessageKey("TaskMessage", "RecalculateBillableForAllSelectedWorkLogs");
-  export const InheritedLabelsWithType = new MessageKey("TaskMessage", "InheritedLabelsWithType");
-  export const AncestorsBillableLabels = new MessageKey("TaskMessage", "AncestorsBillableLabels");
-  export const Change = new MessageKey("TaskMessage", "Change");
-  export const ThisRuleWillApplyToNewWorkLogs = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogs");
-  export const ThisRuleWillApplyToNewWorkLogsFrom01 = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogsFrom01");
-  export const InheritedLabelsWithoutType = new MessageKey("TaskMessage", "InheritedLabelsWithoutType");
-  export const AssignedWorkLogsDuraitonIsMoreThanBudget = new MessageKey("TaskMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
-  export const Consumed0Of1TaskBudget2Rmaining = new MessageKey("TaskMessage", "Consumed0Of1TaskBudget2Rmaining");
-  export const MoveTo = new MessageKey("TaskMessage", "MoveTo");
+  export const CreateTask: MessageKey = new MessageKey("TaskMessage", "CreateTask");
+  export const Create: MessageKey = new MessageKey("TaskMessage", "Create");
+  export const Comment: MessageKey = new MessageKey("TaskMessage", "Comment");
+  export const DropHere: MessageKey = new MessageKey("TaskMessage", "DropHere");
+  export const Uploading: MessageKey = new MessageKey("TaskMessage", "Uploading");
+  export const Relationships: MessageKey = new MessageKey("TaskMessage", "Relationships");
+  export const Column0ArchivesTasksAsDone: MessageKey = new MessageKey("TaskMessage", "Column0ArchivesTasksAsDone");
+  export const Column0ArchivesTasksAsDiscarded: MessageKey = new MessageKey("TaskMessage", "Column0ArchivesTasksAsDiscarded");
+  export const ChildTasks: MessageKey = new MessageKey("TaskMessage", "ChildTasks");
+  export const ParentTask: MessageKey = new MessageKey("TaskMessage", "ParentTask");
+  export const DescendantTasks: MessageKey = new MessageKey("TaskMessage", "DescendantTasks");
+  export const AncestorTasks: MessageKey = new MessageKey("TaskMessage", "AncestorTasks");
+  export const BilledTask: MessageKey = new MessageKey("TaskMessage", "BilledTask");
+  export const Include0: MessageKey = new MessageKey("TaskMessage", "Include0");
+  export const Migrate: MessageKey = new MessageKey("TaskMessage", "Migrate");
+  export const AreYouSureYouWantoToArchiveAllTheTasksIn0: MessageKey = new MessageKey("TaskMessage", "AreYouSureYouWantoToArchiveAllTheTasksIn0");
+  export const OnlyApplicable: MessageKey = new MessageKey("TaskMessage", "OnlyApplicable");
+  export const OnlyActive: MessageKey = new MessageKey("TaskMessage", "OnlyActive");
+  export const ToStr: MessageKey = new MessageKey("TaskMessage", "ToStr");
+  export const ProjectForNewTask: MessageKey = new MessageKey("TaskMessage", "ProjectForNewTask");
+  export const PleaseSelectTheProjectForTheNewTask: MessageKey = new MessageKey("TaskMessage", "PleaseSelectTheProjectForTheNewTask");
+  export const OnlyFrom0: MessageKey = new MessageKey("TaskMessage", "OnlyFrom0");
+  export const TheWorkLogsBelongToDifferentTasks0: MessageKey = new MessageKey("TaskMessage", "TheWorkLogsBelongToDifferentTasks0");
+  export const Project0HasNoLabelsWithTypeBillable: MessageKey = new MessageKey("TaskMessage", "Project0HasNoLabelsWithTypeBillable");
+  export const SelectNewBillableLabel: MessageKey = new MessageKey("TaskMessage", "SelectNewBillableLabel");
+  export const PleaseSelectALabelForTask0: MessageKey = new MessageKey("TaskMessage", "PleaseSelectALabelForTask0");
+  export const ChangeTheLabelInTheLocalTask: MessageKey = new MessageKey("TaskMessage", "ChangeTheLabelInTheLocalTask");
+  export const ChangeTheLabelInAzureDevOpsWotkItem: MessageKey = new MessageKey("TaskMessage", "ChangeTheLabelInAzureDevOpsWotkItem");
+  export const RecalculateBillableForAllSelectedWorkLogs: MessageKey = new MessageKey("TaskMessage", "RecalculateBillableForAllSelectedWorkLogs");
+  export const InheritedLabelsWithType: MessageKey = new MessageKey("TaskMessage", "InheritedLabelsWithType");
+  export const AncestorsBillableLabels: MessageKey = new MessageKey("TaskMessage", "AncestorsBillableLabels");
+  export const Change: MessageKey = new MessageKey("TaskMessage", "Change");
+  export const ThisRuleWillApplyToNewWorkLogs: MessageKey = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogs");
+  export const ThisRuleWillApplyToNewWorkLogsFrom01: MessageKey = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogsFrom01");
+  export const InheritedLabelsWithoutType: MessageKey = new MessageKey("TaskMessage", "InheritedLabelsWithoutType");
+  export const AssignedWorkLogsDuraitonIsMoreThanBudget: MessageKey = new MessageKey("TaskMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
+  export const Consumed0Of1TaskBudget2Rmaining: MessageKey = new MessageKey("TaskMessage", "Consumed0Of1TaskBudget2Rmaining");
+  export const MoveTo: MessageKey = new MessageKey("TaskMessage", "MoveTo");
 }
 
-export const TaskMoveOptionsModel = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");
+export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");
 export interface TaskMoveOptionsModel extends Entities.ModelEntity {
   Type: "TaskMoveOptionsModel";
   column: Entities.Lite<ColumnEntity>;
@@ -483,7 +483,7 @@ export interface TaskMoveOptionsModel extends Entities.ModelEntity {
   setAsLastTask: boolean;
 }
 
-export const TaskMoveProjectOptionsModel = new Type<TaskMoveProjectOptionsModel>("TaskMoveProjectOptionsModel");
+export const TaskMoveProjectOptionsModel: Type<TaskMoveProjectOptionsModel> = new Type<TaskMoveProjectOptionsModel>("TaskMoveProjectOptionsModel");
 export interface TaskMoveProjectOptionsModel extends Entities.ModelEntity {
   Type: "TaskMoveProjectOptionsModel";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -505,7 +505,7 @@ export module TaskOperation {
   export const MigrateToNewProject : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.MigrateToNewProject");
 }
 
-export const TaskPriority = new EnumType<TaskPriority>("TaskPriority");
+export const TaskPriority: EnumType<TaskPriority> = new EnumType<TaskPriority>("TaskPriority");
 export type TaskPriority =
   "Lowest" |
   "Low" |
@@ -513,7 +513,7 @@ export type TaskPriority =
   "High" |
   "Highest";
 
-export const TaskRelationshipEntity = new Type<TaskRelationshipEntity>("TaskRelationship");
+export const TaskRelationshipEntity: Type<TaskRelationshipEntity> = new Type<TaskRelationshipEntity>("TaskRelationship");
 export interface TaskRelationshipEntity extends Entities.Entity {
   Type: "TaskRelationship";
   fromTask: Entities.Lite<TaskEntity>;
@@ -526,20 +526,20 @@ export module TaskRelationshipOperation {
   export const Delete : Operations.ExecuteSymbol<TaskRelationshipEntity> = registerSymbol("Operation", "TaskRelationshipOperation.Delete");
 }
 
-export const TaskRelationshipType = new EnumType<TaskRelationshipType>("TaskRelationshipType");
+export const TaskRelationshipType: EnumType<TaskRelationshipType> = new EnumType<TaskRelationshipType>("TaskRelationshipType");
 export type TaskRelationshipType =
   "Parent" |
   "Child" |
   "Next" |
   "Previous";
 
-export const TaskState = new EnumType<TaskState>("TaskState");
+export const TaskState: EnumType<TaskState> = new EnumType<TaskState>("TaskState");
 export type TaskState =
   "Active" |
   "ArchivedDone" |
   "ArchivedDiscarded";
 
-export const TaskTransitionEntity = new Type<TaskTransitionEntity>("TaskTransition");
+export const TaskTransitionEntity: Type<TaskTransitionEntity> = new Type<TaskTransitionEntity>("TaskTransition");
 export interface TaskTransitionEntity extends Entities.Entity {
   Type: "TaskTransition";
   creationDate: string /*DateTime*/;
@@ -552,7 +552,7 @@ export interface TaskTransitionEntity extends Entities.Entity {
   notificationType: NotificationType;
 }
 
-export const TeamMemberEntity = new Type<TeamMemberEntity>("TeamMember");
+export const TeamMemberEntity: Type<TeamMemberEntity> = new Type<TeamMemberEntity>("TeamMember");
 export interface TeamMemberEntity extends Entities.Entity {
   Type: "TeamMember";
   team: LabelEntity;
@@ -564,7 +564,7 @@ export module TeamMemberOperation {
   export const Delete : Operations.DeleteSymbol<TeamMemberEntity> = registerSymbol("Operation", "TeamMemberOperation.Delete");
 }
 
-export const UserSyncMixin = new Type<UserSyncMixin>("UserSyncMixin");
+export const UserSyncMixin: Type<UserSyncMixin> = new Type<UserSyncMixin>("UserSyncMixin");
 export interface UserSyncMixin extends Entities.MixinEntity {
   Type: "UserSyncMixin";
   legacyIds: Entities.MList<string /*Guid*/>;

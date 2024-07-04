@@ -9,7 +9,7 @@ import * as Project from '../../Meros.Project/Meros.Project'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
-export const PlanningRoleEntity = new Type<PlanningRoleEntity>("PlanningRole");
+export const PlanningRoleEntity: Type<PlanningRoleEntity> = new Type<PlanningRoleEntity>("PlanningRole");
 export interface PlanningRoleEntity extends Entities.Entity {
   Type: "PlanningRole";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -26,7 +26,7 @@ export module PlanningRoleOperation {
   export const Delete : Operations.DeleteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.Delete");
 }
 
-export const ProjectTeamEntity = new Type<ProjectTeamEntity>("ProjectTeam");
+export const ProjectTeamEntity: Type<ProjectTeamEntity> = new Type<ProjectTeamEntity>("ProjectTeam");
 export interface ProjectTeamEntity extends Entities.Entity {
   Type: "ProjectTeam";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -40,14 +40,14 @@ export module ProjectTeamOperation {
   export const Delete : Operations.DeleteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Delete");
 }
 
-export const RoleUserEmbedded = new Type<RoleUserEmbedded>("RoleUserEmbedded");
+export const RoleUserEmbedded: Type<RoleUserEmbedded> = new Type<RoleUserEmbedded>("RoleUserEmbedded");
 export interface RoleUserEmbedded extends Entities.EmbeddedEntity {
   Type: "RoleUserEmbedded";
   user: Entities.Lite<Authorization.UserEntity>;
   allocatedCapacity: number;
 }
 
-export const UserWeeklyPlanModel = new Type<UserWeeklyPlanModel>("UserWeeklyPlanModel");
+export const UserWeeklyPlanModel: Type<UserWeeklyPlanModel> = new Type<UserWeeklyPlanModel>("UserWeeklyPlanModel");
 export interface UserWeeklyPlanModel extends Entities.ModelEntity {
   Type: "UserWeeklyPlanModel";
   user: Entities.Lite<Authorization.UserEntity>;

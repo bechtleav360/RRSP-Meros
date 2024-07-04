@@ -10,7 +10,7 @@ import { getTypeInfo } from '@framework/Reflection';
 import { classes } from '@framework/Globals';
 import { NotificationConfigEntity, NotificationConfigMessage, ProjectEntity } from '../Meros.Project';
 
-export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> }) {
+export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> }): React.JSX.Element {
 
   const [result, reload] = useAPIWithReload(() => ProjectClient.API.notificationConfig(p.lite), [], { avoidReset: true });
 
@@ -24,7 +24,7 @@ export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> 
   return <NotificationConfigIcon lite={p.lite} result={result} onClick={handleOnClick} />
 }
 
-export function NotificationConfigIcon(p: { lite: Lite<ProjectEntity>, result: ProjectClient.NotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }) {
+export function NotificationConfigIcon(p: { lite: Lite<ProjectEntity>, result: ProjectClient.NotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }): React.JSX.Element {
 
   const res = p.result;
   if (res == null)

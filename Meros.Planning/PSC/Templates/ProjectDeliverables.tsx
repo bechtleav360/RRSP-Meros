@@ -15,7 +15,7 @@ import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { PSCColumnRenderer } from './PSCEditor'
 
 
-export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
+export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
   var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });

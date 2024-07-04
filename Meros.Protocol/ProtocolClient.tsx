@@ -38,7 +38,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
 export namespace ProtocolClient {
   
-  export function start(options: { routes: RouteObject[] }) { 
+  export function start(options: { routes: RouteObject[] }): void { 
   
     ChangeLogClient.registerChangeLogModule("Meros.Protocol", () => import("./Changelog"));
     
@@ -456,7 +456,7 @@ export namespace ProtocolClient {
   export function ShowResponsible(p: {
     data: Lite<IProjectMember>,
     ctx?: Finder.CellFormatterContext,
-  }) {
+  }): React.JSX.Element {
     var token = ProtocolPointEntity.token(a => a.entity.isAll).token;
     var isAll = p.ctx?.row.columns[p.ctx.columns.indexOf(token)] as boolean;
     return (<div>{isAll ? ProtocolMessage.AllParticipants.niceToString() : getToString(p.data)}</div>);
@@ -489,7 +489,7 @@ export function ShowFormattedDescription(p: {
   project?: Lite<ProjectEntity>,
   htmlAttributes?: React.HTMLAttributes<HTMLDivElement>,
   width?: number,
-}) {
+}): React.JSX.Element {
 
   if (!p.data)
     return null;
@@ -520,7 +520,7 @@ export function ShowFormattedDescription(p: {
   </div>);
 }
 
-export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
+export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }): React.JSX.Element {
   var milestone = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: MilestoneEntity.token(e => e.name),
     date: MilestoneEntity.token(e => e.targetDate),
@@ -548,7 +548,7 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }) {
   return (<span >{decryptedData} {date}</span>);
 }
 
-export function HTMLEditorHelp(p: { hideNewItem?: boolean }) {
+export function HTMLEditorHelp(p: { hideNewItem?: boolean }): React.JSX.Element {
   return (
     <OverlayTrigger
       placement={"auto"}

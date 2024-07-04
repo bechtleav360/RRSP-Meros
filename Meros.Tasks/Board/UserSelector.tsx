@@ -15,7 +15,7 @@ export interface UserSelectorProps {
   users?: Lite<UserEntity>[];
 }
 
-export function UserSelector({ user, onChange, users, onOpen }: UserSelectorProps) {
+export function UserSelector({ user, onChange, users, onOpen }: UserSelectorProps): React.JSX.Element {
 
   const [contextMenu, setContextMenu] = React.useState<ContextMenuPosition | undefined>(undefined);
 

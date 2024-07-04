@@ -10,7 +10,7 @@ import { is, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
-export default function Label(p: { ctx: TypeContext<LabelEntity> }) {
+export default function Label(p: { ctx: TypeContext<LabelEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var isIteration = ctx.value.type?.kind == "Iteration";

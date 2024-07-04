@@ -8,7 +8,7 @@ import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext } from '@framework/Operations';
 
 
-export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }) {
+export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
   return (

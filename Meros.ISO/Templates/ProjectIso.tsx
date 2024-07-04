@@ -7,7 +7,7 @@ import { DocumentQMEntity, DocumentQMOperation, ISO9001SettingsEmbedded, ISORepo
 import { EntityOperationContext } from '@framework/Operations';
 import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations';
 
-export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }) {
+export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   var isoMixin = getMixin(ctx.value, ProjectIsoMixin);
 

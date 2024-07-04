@@ -15,7 +15,7 @@ import MessageModal from '../../Framework/Signum/React/Modals/MessageModal'
 
 export namespace ContractClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.Contract", () => import("./Changelog"));
 
@@ -56,7 +56,7 @@ export namespace ContractClient {
 
   
 
-  export function ColorBadge(p: { status: ContractStatus | undefined }) {
+  export function ColorBadge(p: { status: ContractStatus | undefined }): React.JSX.Element {
     let color = p.status == ContractStatus.value("Active") ? "#198754" :
       p.status == ContractStatus.value("Expired") ? "#DC3545" :
         p.status == ContractStatus.value("Deactivated") ? "#6C757D" :

@@ -13,7 +13,7 @@ import { newMListElement, toLite } from '@framework/Signum.Entities';
 
 
 
-export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }) {
+export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): React.JSX.Element {
 
   function getKeywords(level: SkillLevel) {
     return level == "Beginner" ? ctx.value.skill.keywordsBeginner :

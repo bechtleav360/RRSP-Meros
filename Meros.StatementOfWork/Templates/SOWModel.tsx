@@ -2,7 +2,7 @@ import * as React from 'react'
 import { EntityLine, EntityStrip, TypeContext, AutoLine } from '@framework/Lines'
 import { StatementOfWorkModel } from '../Meros.StatementOfWork';
 
-export default function SOWModel(p: { ctx: TypeContext<StatementOfWorkModel> }) {
+export default function SOWModel(p: { ctx: TypeContext<StatementOfWorkModel> }): React.JSX.Element {
 
   var ctx = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 4 },);
 

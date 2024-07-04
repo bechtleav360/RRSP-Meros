@@ -33,7 +33,7 @@ export interface MatchResult {
   isExecuted: boolean;
 }
 
-export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>, test?: TestData, billableRule?: Lite<BillingRuleEntity> }) {
+export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>, test?: TestData, billableRule?: Lite<BillingRuleEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   const [tableMode, setTableMode] = React.useState(Boolean(window.localStorage.getItem("BS_TableMode")) ?? false);
@@ -379,7 +379,7 @@ function BillingRuleScript(p: {
     }
 }
 
-export function MatchMessage(p: { result?: boolean | "ancestors" | "group", label?: string}) {
+export function MatchMessage(p: { result?: boolean | "ancestors" | "group", label?: string}): React.JSX.Element | null {
 
   if (p.result == null)
     return null;

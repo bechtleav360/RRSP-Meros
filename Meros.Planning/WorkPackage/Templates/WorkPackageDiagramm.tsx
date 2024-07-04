@@ -71,7 +71,7 @@ interface WPInfo {
   height?: number;
 }
 
-export default function WorkPackageDiagramm() {
+export default function WorkPackageDiagramm(): React.JSX.Element {
 
   const params = useParams() as { projectId: string | undefined };
 

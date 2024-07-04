@@ -5,7 +5,7 @@ import { FileLine } from '@extensions/Signum.Files/Files';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { CommunicationLetterEntity, CommunicationLetterItemEmbedded } from '../Meros.ISO';
 
-export default function CommunicationLetter(p: { ctx: TypeContext<CommunicationLetterEntity> }) {
+export default function CommunicationLetter(p: { ctx: TypeContext<CommunicationLetterEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
 

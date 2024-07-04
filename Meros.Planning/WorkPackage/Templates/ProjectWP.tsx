@@ -13,7 +13,7 @@ import { Constructor } from "../../../../Framework/Signum/React/Constructor";
 import * as AppContext from "@framework/AppContext"
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
 
-export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }) {
+export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
   return (
 

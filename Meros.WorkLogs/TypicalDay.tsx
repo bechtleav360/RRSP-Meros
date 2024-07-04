@@ -2,7 +2,7 @@ import * as React from 'react'
 import { AutoLine, TypeContext } from '@framework/Lines'
 import { TypicalDayEmbedded } from './Meros.WorkLogs';
 
-export default function TypicalDay(p: { ctx: TypeContext<TypicalDayEmbedded> }) {
+export default function TypicalDay(p: { ctx: TypeContext<TypicalDayEmbedded> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "BasicDown" });
   return (
     <div className="row">

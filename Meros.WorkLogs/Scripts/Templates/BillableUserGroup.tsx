@@ -3,7 +3,7 @@ import { AutoLine, EntityStrip, TypeContext } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search';
 import { BillableUserGroupEntity, BillingRuleEntity } from '../Meros.WorkLogs.Scripts';
 
-export default function BillableUserGroup(p: { ctx: TypeContext<BillableUserGroupEntity> }) {
+export default function BillableUserGroup(p: { ctx: TypeContext<BillableUserGroupEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   return (
     <div>

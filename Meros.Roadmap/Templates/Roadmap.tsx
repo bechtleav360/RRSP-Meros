@@ -10,7 +10,7 @@ import { ProjectProtocolMixin } from '../../Meros.Protocol/Meros.Protocol';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 
 
-export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }) {
+export default function Roadmap(p: { ctx: TypeContext<RoadmapEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

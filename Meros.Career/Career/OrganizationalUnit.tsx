@@ -3,7 +3,7 @@ import { EntityCombo, TypeContext, AutoLine } from '@framework/Lines'
 import { CareerPathEntity, OrganizationalUnitEntity, PracticeEntity, SkillEntity, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 
-export default function OrganizationalUnit(p: { ctx: TypeContext<OrganizationalUnitEntity> }) {
+export default function OrganizationalUnit(p: { ctx: TypeContext<OrganizationalUnitEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

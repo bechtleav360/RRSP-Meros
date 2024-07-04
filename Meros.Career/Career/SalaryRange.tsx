@@ -13,7 +13,7 @@ import { BlockStyleButton, InlineStyleButton, Separator } from '@extensions/Sign
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
 
-export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }) {
+export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
 
@@ -57,7 +57,7 @@ export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }) 
   );
 }
 
-export function SimpleHtmlEditor(p: { ctx: TypeContext<string | null>, htmlEditorRef?: React.Ref<HtmlEditorController>; }) {
+export function SimpleHtmlEditor(p: { ctx: TypeContext<string | null>, htmlEditorRef?: React.Ref<HtmlEditorController>; }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   return (
     <ErrorBoundary>

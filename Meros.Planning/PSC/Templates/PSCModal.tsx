@@ -10,7 +10,7 @@ interface PSCModalProps extends IModalProps<undefined> {
   message: (ref: React.Ref<IHasChanges>) => React.ReactElement
 }
 
-export function PSCModal(p: PSCModalProps) {
+export function PSCModal(p: PSCModalProps): React.JSX.Element {
 
   const [show, setShow] = React.useState(true);
 

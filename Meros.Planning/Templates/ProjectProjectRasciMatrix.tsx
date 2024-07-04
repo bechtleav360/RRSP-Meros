@@ -8,7 +8,7 @@ import { ProjectRASCIMatrixEntity } from '../Meros.Planning';
 import { toLite } from '@framework/Signum.Entities';
 
 
-export default function ProjectProjectRasciMatrix(p: { ctx: TypeContext<ProjectEntity>}) {
+export default function ProjectProjectRasciMatrix(p: { ctx: TypeContext<ProjectEntity>}): React.JSX.Element {
   var ctx = p.ctx;
 
   return (<fieldset>

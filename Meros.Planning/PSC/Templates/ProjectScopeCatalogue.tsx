@@ -15,7 +15,7 @@ import { ServiceTemplates } from "./ServiceTemplates";
 import { PSCClient } from "../PSCClient";
 import ProjectDeliverables from "./ProjectDeliverables";
 
-export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }) {
+export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
   return (
 

@@ -14,7 +14,7 @@ import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 
 export namespace ScriptsClient {
   
-  export function start() {
+  export function start(): void {
   
     Navigator.addSettings(new EntitySettings(BillableUserGroupEntity, b => import('./Templates/BillableUserGroup')));
   

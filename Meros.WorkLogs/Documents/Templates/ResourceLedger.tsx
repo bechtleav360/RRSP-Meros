@@ -4,7 +4,7 @@ import { Finder } from '@framework/Finder';
 import { BillingDocumentEntity, ResourceLedgerEntity } from '../Meros.WorkLogs.Documents';
 import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
-export default function ResourceLedger(p: { ctx: TypeContext<ResourceLedgerEntity> }) {
+export default function ResourceLedger(p: { ctx: TypeContext<ResourceLedgerEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 3 });
   var order = Finder.useInDB(ctx.value.billingDocument, BillingDocumentEntity.token(bd => bd.order));
 

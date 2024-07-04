@@ -46,7 +46,7 @@ interface TaskInfo {
   activeSubTasks: number;
 }
 
-export default function SprintViewerPage() {
+export default function SprintViewerPage(): React.JSX.Element {
   const params = useParams();
   const projectId = params.projectId!;
   const location = useLocation();

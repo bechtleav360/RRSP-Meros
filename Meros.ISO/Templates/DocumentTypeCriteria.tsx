@@ -4,7 +4,7 @@ import { toAbsoluteUrl } from '@framework/AppContext';
 import { useForceUpdate } from '@framework/Hooks';
 import { DocumentQMMessage, DocumentTypeCriteriaEntity } from '../Meros.ISO';
 
-export default function DocumentTypeCriteria(p: { ctx: TypeContext<DocumentTypeCriteriaEntity> }) {
+export default function DocumentTypeCriteria(p: { ctx: TypeContext<DocumentTypeCriteriaEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   

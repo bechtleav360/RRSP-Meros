@@ -7,7 +7,7 @@ import { toAbsoluteUrl } from '@framework/AppContext';
 import { DocumentQMCommentEntity, DocumentTypeCriteriaEntity, DocumentQMEntity, DocumentQMMessage, DocumentQMCriteriaEntity } from '../Meros.ISO';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 
-export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }) {
+export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
 

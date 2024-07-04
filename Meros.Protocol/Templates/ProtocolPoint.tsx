@@ -15,7 +15,7 @@ import { toAbsoluteUrl } from '@framework/AppContext';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 
-export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity> }) {
+export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.meetingProtocol ? true : undefined, formGroupStyle: "Basic" });
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
 
@@ -150,7 +150,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
   );
 }
 
-export function Followers(p: { pp: ProtocolPointEntity }) {
+export function Followers(p: { pp: ProtocolPointEntity }): React.JSX.Element {
 
   const followers = Finder.useQuery(p.pp.isNew ? null : {
     queryName: ProtocolPointEntity,

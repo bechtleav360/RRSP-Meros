@@ -11,7 +11,7 @@ import * as Project from '../Meros.Project'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
-export const ExternalBillableConceptEntity = new Type<ExternalBillableConceptEntity>("ExternalBillableConcept");
+export const ExternalBillableConceptEntity: Type<ExternalBillableConceptEntity> = new Type<ExternalBillableConceptEntity>("ExternalBillableConcept");
 export interface ExternalBillableConceptEntity extends Entities.Entity {
   Type: "ExternalBillableConcept";
   creationDate: string /*DateTime*/;
@@ -37,7 +37,7 @@ export module OrderAttachmentFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "OrderAttachmentFileType.Attachment");
 }
 
-export const OrderBudgetModel = new Type<OrderBudgetModel>("OrderBudgetModel");
+export const OrderBudgetModel: Type<OrderBudgetModel> = new Type<OrderBudgetModel>("OrderBudgetModel");
 export interface OrderBudgetModel extends Entities.ModelEntity {
   Type: "OrderBudgetModel";
   consumedCost: number | null;
@@ -45,7 +45,7 @@ export interface OrderBudgetModel extends Entities.ModelEntity {
   maxCost: number | null;
 }
 
-export const OrderEntity = new Type<OrderEntity>("Order");
+export const OrderEntity: Type<OrderEntity> = new Type<OrderEntity>("Order");
 export interface OrderEntity extends Entities.Entity {
   Type: "Order";
   creationDate: string /*DateTime*/;
@@ -66,37 +66,37 @@ export module OrderFileType {
 }
 
 export module OrderMessage {
-  export const BilledCost = new MessageKey("OrderMessage", "BilledCost");
-  export const BilledTime = new MessageKey("OrderMessage", "BilledTime");
-  export const ConsumedCost = new MessageKey("OrderMessage", "ConsumedCost");
-  export const ConsumedTime = new MessageKey("OrderMessage", "ConsumedTime");
-  export const ConsumedPercentage = new MessageKey("OrderMessage", "ConsumedPercentage");
-  export const BillableTime = new MessageKey("OrderMessage", "BillableTime");
-  export const Cost = new MessageKey("OrderMessage", "Cost");
-  export const IsComplex = new MessageKey("OrderMessage", "IsComplex");
-  export const AtLeastOneDefaultTimeCategoryIsNeeded = new MessageKey("OrderMessage", "AtLeastOneDefaultTimeCategoryIsNeeded");
-  export const TheOrder0IsNotActiveYet = new MessageKey("OrderMessage", "TheOrder0IsNotActiveYet");
-  export const Customer0HasNoNameForBilling = new MessageKey("OrderMessage", "Customer0HasNoNameForBilling");
-  export const PricePerDay = new MessageKey("OrderMessage", "PricePerDay");
-  export const Difference = new MessageKey("OrderMessage", "Difference");
-  export const RemainingTime = new MessageKey("OrderMessage", "RemainingTime");
-  export const RemainingCost = new MessageKey("OrderMessage", "RemainingCost");
-  export const LastBillableWorkLog = new MessageKey("OrderMessage", "LastBillableWorkLog");
-  export const ThisWill0AllTheOrderPositionsFromThisOrderContinue = new MessageKey("OrderMessage", "ThisWill0AllTheOrderPositionsFromThisOrderContinue");
-  export const OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1 = new MessageKey("OrderMessage", "OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1");
-  export const Order0DoesNotAllowToBookOverTheCostLimitContact1 = new MessageKey("OrderMessage", "Order0DoesNotAllowToBookOverTheCostLimitContact1");
-  export const ExternalConsumedTime = new MessageKey("OrderMessage", "ExternalConsumedTime");
-  export const TotalPrice = new MessageKey("OrderMessage", "TotalPrice");
-  export const MaxTime = new MessageKey("OrderMessage", "MaxTime");
-  export const TotalPriceIsCalculatedBasedOn0 = new MessageKey("OrderMessage", "TotalPriceIsCalculatedBasedOn0");
-  export const ExternalBilledTime = new MessageKey("OrderMessage", "ExternalBilledTime");
-  export const InternalConsumedTime = new MessageKey("OrderMessage", "InternalConsumedTime");
-  export const InternalBilledTime = new MessageKey("OrderMessage", "InternalBilledTime");
-  export const BudgetOverview = new MessageKey("OrderMessage", "BudgetOverview");
-  export const CalculatedMaxCost = new MessageKey("OrderMessage", "CalculatedMaxCost");
-  export const TheOrder0HasNoDefaultTimeCategory = new MessageKey("OrderMessage", "TheOrder0HasNoDefaultTimeCategory");
-  export const ProductiveTime = new MessageKey("OrderMessage", "ProductiveTime");
-  export const Date0IsNotInValidBookableDuration1 = new MessageKey("OrderMessage", "Date0IsNotInValidBookableDuration1");
+  export const BilledCost: MessageKey = new MessageKey("OrderMessage", "BilledCost");
+  export const BilledTime: MessageKey = new MessageKey("OrderMessage", "BilledTime");
+  export const ConsumedCost: MessageKey = new MessageKey("OrderMessage", "ConsumedCost");
+  export const ConsumedTime: MessageKey = new MessageKey("OrderMessage", "ConsumedTime");
+  export const ConsumedPercentage: MessageKey = new MessageKey("OrderMessage", "ConsumedPercentage");
+  export const BillableTime: MessageKey = new MessageKey("OrderMessage", "BillableTime");
+  export const Cost: MessageKey = new MessageKey("OrderMessage", "Cost");
+  export const IsComplex: MessageKey = new MessageKey("OrderMessage", "IsComplex");
+  export const AtLeastOneDefaultTimeCategoryIsNeeded: MessageKey = new MessageKey("OrderMessage", "AtLeastOneDefaultTimeCategoryIsNeeded");
+  export const TheOrder0IsNotActiveYet: MessageKey = new MessageKey("OrderMessage", "TheOrder0IsNotActiveYet");
+  export const Customer0HasNoNameForBilling: MessageKey = new MessageKey("OrderMessage", "Customer0HasNoNameForBilling");
+  export const PricePerDay: MessageKey = new MessageKey("OrderMessage", "PricePerDay");
+  export const Difference: MessageKey = new MessageKey("OrderMessage", "Difference");
+  export const RemainingTime: MessageKey = new MessageKey("OrderMessage", "RemainingTime");
+  export const RemainingCost: MessageKey = new MessageKey("OrderMessage", "RemainingCost");
+  export const LastBillableWorkLog: MessageKey = new MessageKey("OrderMessage", "LastBillableWorkLog");
+  export const ThisWill0AllTheOrderPositionsFromThisOrderContinue: MessageKey = new MessageKey("OrderMessage", "ThisWill0AllTheOrderPositionsFromThisOrderContinue");
+  export const OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1: MessageKey = new MessageKey("OrderMessage", "OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1");
+  export const Order0DoesNotAllowToBookOverTheCostLimitContact1: MessageKey = new MessageKey("OrderMessage", "Order0DoesNotAllowToBookOverTheCostLimitContact1");
+  export const ExternalConsumedTime: MessageKey = new MessageKey("OrderMessage", "ExternalConsumedTime");
+  export const TotalPrice: MessageKey = new MessageKey("OrderMessage", "TotalPrice");
+  export const MaxTime: MessageKey = new MessageKey("OrderMessage", "MaxTime");
+  export const TotalPriceIsCalculatedBasedOn0: MessageKey = new MessageKey("OrderMessage", "TotalPriceIsCalculatedBasedOn0");
+  export const ExternalBilledTime: MessageKey = new MessageKey("OrderMessage", "ExternalBilledTime");
+  export const InternalConsumedTime: MessageKey = new MessageKey("OrderMessage", "InternalConsumedTime");
+  export const InternalBilledTime: MessageKey = new MessageKey("OrderMessage", "InternalBilledTime");
+  export const BudgetOverview: MessageKey = new MessageKey("OrderMessage", "BudgetOverview");
+  export const CalculatedMaxCost: MessageKey = new MessageKey("OrderMessage", "CalculatedMaxCost");
+  export const TheOrder0HasNoDefaultTimeCategory: MessageKey = new MessageKey("OrderMessage", "TheOrder0HasNoDefaultTimeCategory");
+  export const ProductiveTime: MessageKey = new MessageKey("OrderMessage", "ProductiveTime");
+  export const Date0IsNotInValidBookableDuration1: MessageKey = new MessageKey("OrderMessage", "Date0IsNotInValidBookableDuration1");
 }
 
 export module OrderOperation {
@@ -110,7 +110,7 @@ export module OrderOperation {
   export const Delete : Operations.DeleteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Delete");
 }
 
-export const OrderPositionBudgetModel = new Type<OrderPositionBudgetModel>("OrderPositionBudgetModel");
+export const OrderPositionBudgetModel: Type<OrderPositionBudgetModel> = new Type<OrderPositionBudgetModel>("OrderPositionBudgetModel");
 export interface OrderPositionBudgetModel extends Entities.ModelEntity {
   Type: "OrderPositionBudgetModel";
   externalConsumedTime: number;
@@ -120,7 +120,7 @@ export interface OrderPositionBudgetModel extends Entities.ModelEntity {
   totalMaxTime: number | null;
 }
 
-export const OrderPositionEntity = new Type<OrderPositionEntity>("OrderPosition");
+export const OrderPositionEntity: Type<OrderPositionEntity> = new Type<OrderPositionEntity>("OrderPosition");
 export interface OrderPositionEntity extends Entities.Entity {
   Type: "OrderPosition";
   creationDate: string /*DateTime*/;
@@ -150,24 +150,24 @@ export module OrderPositionOperation {
   export const Close : Operations.ExecuteSymbol<OrderPositionEntity> = registerSymbol("Operation", "OrderPositionOperation.Close");
 }
 
-export const OrderPositionState = new EnumType<OrderPositionState>("OrderPositionState");
+export const OrderPositionState: EnumType<OrderPositionState> = new EnumType<OrderPositionState>("OrderPositionState");
 export type OrderPositionState =
   "Active" |
   "Closed";
 
-export const OrderPositionType = new EnumType<OrderPositionType>("OrderPositionType");
+export const OrderPositionType: EnumType<OrderPositionType> = new EnumType<OrderPositionType>("OrderPositionType");
 export type OrderPositionType =
   "Billable" |
   "Productive" |
   "NotBillable";
 
-export const OrderState = new EnumType<OrderState>("OrderState");
+export const OrderState: EnumType<OrderState> = new EnumType<OrderState>("OrderState");
 export type OrderState =
   "Draft" |
   "Active" |
   "Closed";
 
-export const OrderTimeCategoryEntity = new Type<OrderTimeCategoryEntity>("OrderTimeCategory");
+export const OrderTimeCategoryEntity: Type<OrderTimeCategoryEntity> = new Type<OrderTimeCategoryEntity>("OrderTimeCategory");
 export interface OrderTimeCategoryEntity extends Entities.Entity {
   Type: "OrderTimeCategory";
   name: string;

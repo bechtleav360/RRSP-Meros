@@ -11,7 +11,7 @@ import { Tabs, Tab } from 'react-bootstrap'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine';
 import { FileLine } from '@extensions/Signum.Files/Files';
 
-export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEntity> }) {
+export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   var moneyFormat = toNumberFormat("C");

@@ -13,7 +13,7 @@ import { QueryString } from '../../../Framework/Signum/React/QueryString';
 
 export namespace SprintClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
   
     options.routes.push({ path: "/sprint/:projectId?", element: <ImportComponent onImport={() => import("./Templates/SprintViewerPage")} /> });
     Navigator.addSettings(new EntitySettings(SprintEntity, m => import('./Templates/Sprint')));

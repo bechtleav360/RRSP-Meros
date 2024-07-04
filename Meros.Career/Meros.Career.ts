@@ -10,7 +10,7 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
-export const CareerPathEntity = new Type<CareerPathEntity>("CareerPath");
+export const CareerPathEntity: Type<CareerPathEntity> = new Type<CareerPathEntity>("CareerPath");
 export interface CareerPathEntity extends Entities.Entity {
   Type: "CareerPath";
   name: string;
@@ -20,7 +20,7 @@ export interface CareerPathEntity extends Entities.Entity {
   specificSkills: Entities.MList<Entities.Lite<SkillEntity>>;
 }
 
-export const CareerPathMode = new EnumType<CareerPathMode>("CareerPathMode");
+export const CareerPathMode: EnumType<CareerPathMode> = new EnumType<CareerPathMode>("CareerPathMode");
 export type CareerPathMode =
   "UsersAndSkills" |
   "OnlyUsers" |
@@ -32,7 +32,7 @@ export module CareerPathOperation {
   export const Delete : Operations.DeleteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Delete");
 }
 
-export const ChangeGlobalKeyModel = new Type<ChangeGlobalKeyModel>("ChangeGlobalKeyModel");
+export const ChangeGlobalKeyModel: Type<ChangeGlobalKeyModel> = new Type<ChangeGlobalKeyModel>("ChangeGlobalKeyModel");
 export interface ChangeGlobalKeyModel extends Entities.ModelEntity {
   Type: "ChangeGlobalKeyModel";
   oldGlobalKey: string | null;
@@ -40,7 +40,7 @@ export interface ChangeGlobalKeyModel extends Entities.ModelEntity {
   newGlobalKey2: string;
 }
 
-export const ExperienceEntity = new Type<ExperienceEntity>("Experience");
+export const ExperienceEntity: Type<ExperienceEntity> = new Type<ExperienceEntity>("Experience");
 export interface ExperienceEntity extends Entities.Entity {
   Type: "Experience";
   projectName: string;
@@ -53,8 +53,8 @@ export interface ExperienceEntity extends Entities.Entity {
 }
 
 export module ExperienceMessage {
-  export const OpenInNewTab = new MessageKey("ExperienceMessage", "OpenInNewTab");
-  export const PleaseFillOtherSkills = new MessageKey("ExperienceMessage", "PleaseFillOtherSkills");
+  export const OpenInNewTab: MessageKey = new MessageKey("ExperienceMessage", "OpenInNewTab");
+  export const PleaseFillOtherSkills: MessageKey = new MessageKey("ExperienceMessage", "PleaseFillOtherSkills");
 }
 
 export module ExperienceOperation {
@@ -62,7 +62,7 @@ export module ExperienceOperation {
   export const Delete : Operations.DeleteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Delete");
 }
 
-export const LearningEntity = new Type<LearningEntity>("Learning");
+export const LearningEntity: Type<LearningEntity> = new Type<LearningEntity>("Learning");
 export interface LearningEntity extends Entities.Entity {
   Type: "Learning";
   type: LearningType;
@@ -83,12 +83,12 @@ export module LearningOperation {
   export const Delete : Operations.DeleteSymbol<LearningEntity> = registerSymbol("Operation", "LearningOperation.Delete");
 }
 
-export const LearningType = new EnumType<LearningType>("LearningType");
+export const LearningType: EnumType<LearningType> = new EnumType<LearningType>("LearningType");
 export type LearningType =
   "Course" |
   "Certificate";
 
-export const OrganizationalUnitEntity = new Type<OrganizationalUnitEntity>("OrganizationalUnit");
+export const OrganizationalUnitEntity: Type<OrganizationalUnitEntity> = new Type<OrganizationalUnitEntity>("OrganizationalUnit");
 export interface OrganizationalUnitEntity extends Entities.Entity {
   Type: "OrganizationalUnit";
   name: string;
@@ -100,7 +100,7 @@ export module OrganizationalUnitOperation {
   export const Delete : Operations.DeleteSymbol<OrganizationalUnitEntity> = registerSymbol("Operation", "OrganizationalUnitOperation.Delete");
 }
 
-export const PositionEntity = new Type<PositionEntity>("Position");
+export const PositionEntity: Type<PositionEntity> = new Type<PositionEntity>("Position");
 export interface PositionEntity extends Entities.Entity {
   Type: "Position";
   name: string;
@@ -110,9 +110,9 @@ export interface PositionEntity extends Entities.Entity {
 }
 
 export module PositionMessage {
-  export const WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey = new MessageKey("PositionMessage", "WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey");
-  export const WarningThisPositionIsReferencedBy0Users = new MessageKey("PositionMessage", "WarningThisPositionIsReferencedBy0Users");
-  export const ThePositionIsNotUsed = new MessageKey("PositionMessage", "ThePositionIsNotUsed");
+  export const WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey: MessageKey = new MessageKey("PositionMessage", "WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey");
+  export const WarningThisPositionIsReferencedBy0Users: MessageKey = new MessageKey("PositionMessage", "WarningThisPositionIsReferencedBy0Users");
+  export const ThePositionIsNotUsed: MessageKey = new MessageKey("PositionMessage", "ThePositionIsNotUsed");
 }
 
 export module PositionOperation {
@@ -120,7 +120,7 @@ export module PositionOperation {
   export const Delete : Operations.DeleteSymbol<PositionEntity> = registerSymbol("Operation", "PositionOperation.Delete");
 }
 
-export const PracticeEntity = new Type<PracticeEntity>("Practice");
+export const PracticeEntity: Type<PracticeEntity> = new Type<PracticeEntity>("Practice");
 export interface PracticeEntity extends Entities.Entity {
   Type: "Practice";
   shortName: string;
@@ -138,7 +138,7 @@ export module PracticeOperation {
   export const Delete : Operations.DeleteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Delete");
 }
 
-export const RoleAssignmentEntity = new Type<RoleAssignmentEntity>("RoleAssignment");
+export const RoleAssignmentEntity: Type<RoleAssignmentEntity> = new Type<RoleAssignmentEntity>("RoleAssignment");
 export interface RoleAssignmentEntity extends Entities.Entity {
   Type: "RoleAssignment";
   creationDate: string /*DateTime*/;
@@ -150,9 +150,9 @@ export interface RoleAssignmentEntity extends Entities.Entity {
 }
 
 export module RoleAssignmentMessage {
-  export const AssignedTo0 = new MessageKey("RoleAssignmentMessage", "AssignedTo0");
-  export const IAmInterested = new MessageKey("RoleAssignmentMessage", "IAmInterested");
-  export const PendingConfirmation = new MessageKey("RoleAssignmentMessage", "PendingConfirmation");
+  export const AssignedTo0: MessageKey = new MessageKey("RoleAssignmentMessage", "AssignedTo0");
+  export const IAmInterested: MessageKey = new MessageKey("RoleAssignmentMessage", "IAmInterested");
+  export const PendingConfirmation: MessageKey = new MessageKey("RoleAssignmentMessage", "PendingConfirmation");
 }
 
 export module RoleAssignmentOperation {
@@ -160,14 +160,14 @@ export module RoleAssignmentOperation {
   export const Delete : Operations.DeleteSymbol<RoleAssignmentEntity> = registerSymbol("Operation", "RoleAssignmentOperation.Delete");
 }
 
-export const RoleAssignmentStatus = new EnumType<RoleAssignmentStatus>("RoleAssignmentStatus");
+export const RoleAssignmentStatus: EnumType<RoleAssignmentStatus> = new EnumType<RoleAssignmentStatus>("RoleAssignmentStatus");
 export type RoleAssignmentStatus =
   "Interested" |
   "Assigned" |
   "Rejected" |
   "Finished";
 
-export const RoleDefinitionEntity = new Type<RoleDefinitionEntity>("RoleDefinition");
+export const RoleDefinitionEntity: Type<RoleDefinitionEntity> = new Type<RoleDefinitionEntity>("RoleDefinition");
 export interface RoleDefinitionEntity extends Entities.Entity {
   Type: "RoleDefinition";
   name: string;
@@ -181,13 +181,13 @@ export interface RoleDefinitionEntity extends Entities.Entity {
 }
 
 export module RoleDefinitionMessage {
-  export const MicroRoles = new MessageKey("RoleDefinitionMessage", "MicroRoles");
-  export const MacroRoles = new MessageKey("RoleDefinitionMessage", "MacroRoles");
-  export const CurrentPosition = new MessageKey("RoleDefinitionMessage", "CurrentPosition");
-  export const Level0 = new MessageKey("RoleDefinitionMessage", "Level0");
-  export const LevelGTOE0 = new MessageKey("RoleDefinitionMessage", "LevelGTOE0");
-  export const NotSet = new MessageKey("RoleDefinitionMessage", "NotSet");
-  export const PleaseIntroduceYourUserKey = new MessageKey("RoleDefinitionMessage", "PleaseIntroduceYourUserKey");
+  export const MicroRoles: MessageKey = new MessageKey("RoleDefinitionMessage", "MicroRoles");
+  export const MacroRoles: MessageKey = new MessageKey("RoleDefinitionMessage", "MacroRoles");
+  export const CurrentPosition: MessageKey = new MessageKey("RoleDefinitionMessage", "CurrentPosition");
+  export const Level0: MessageKey = new MessageKey("RoleDefinitionMessage", "Level0");
+  export const LevelGTOE0: MessageKey = new MessageKey("RoleDefinitionMessage", "LevelGTOE0");
+  export const NotSet: MessageKey = new MessageKey("RoleDefinitionMessage", "NotSet");
+  export const PleaseIntroduceYourUserKey: MessageKey = new MessageKey("RoleDefinitionMessage", "PleaseIntroduceYourUserKey");
 }
 
 export module RoleDefinitionOperation {
@@ -195,17 +195,17 @@ export module RoleDefinitionOperation {
   export const Delete : Operations.DeleteSymbol<RoleDefinitionEntity> = registerSymbol("Operation", "RoleDefinitionOperation.Delete");
 }
 
-export const RoleDefinitionScope = new EnumType<RoleDefinitionScope>("RoleDefinitionScope");
+export const RoleDefinitionScope: EnumType<RoleDefinitionScope> = new EnumType<RoleDefinitionScope>("RoleDefinitionScope");
 export type RoleDefinitionScope =
   "OrganizationalUnit" |
   "Practice";
 
-export const RoleDefinitionType = new EnumType<RoleDefinitionType>("RoleDefinitionType");
+export const RoleDefinitionType: EnumType<RoleDefinitionType> = new EnumType<RoleDefinitionType>("RoleDefinitionType");
 export type RoleDefinitionType =
   "MicroRole" |
   "MacroRole";
 
-export const SalaryRangeEntity = new Type<SalaryRangeEntity>("SalaryRange");
+export const SalaryRangeEntity: Type<SalaryRangeEntity> = new Type<SalaryRangeEntity>("SalaryRange");
 export interface SalaryRangeEntity extends Entities.Entity {
   Type: "SalaryRange";
   level: number;
@@ -228,7 +228,7 @@ export module SkillCertificateFileType {
   export const Certificate : Files.FileTypeSymbol = registerSymbol("FileType", "SkillCertificateFileType.Certificate");
 }
 
-export const SkillEntity = new Type<SkillEntity>("Skill");
+export const SkillEntity: Type<SkillEntity> = new Type<SkillEntity>("Skill");
 export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
   group: Entities.Lite<SkillGroupEntity>;
@@ -240,7 +240,7 @@ export interface SkillEntity extends Entities.Entity {
   keywordsMaster: string | null;
 }
 
-export const SkillGroupEntity = new Type<SkillGroupEntity>("SkillGroup");
+export const SkillGroupEntity: Type<SkillGroupEntity> = new Type<SkillGroupEntity>("SkillGroup");
 export interface SkillGroupEntity extends Entities.Entity {
   Type: "SkillGroup";
   name: string;
@@ -252,12 +252,12 @@ export module SkillGroupOperation {
   export const Delete : Operations.DeleteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Delete");
 }
 
-export const SkillInterest = new EnumType<SkillInterest>("SkillInterest");
+export const SkillInterest: EnumType<SkillInterest> = new EnumType<SkillInterest>("SkillInterest");
 export type SkillInterest =
   "High" |
   "Low";
 
-export const SkillLevel = new EnumType<SkillLevel>("SkillLevel");
+export const SkillLevel: EnumType<SkillLevel> = new EnumType<SkillLevel>("SkillLevel");
 export type SkillLevel =
   "Beginner" |
   "Intermediate" |
@@ -265,14 +265,14 @@ export type SkillLevel =
   "Professional" |
   "Master";
 
-export const SkillLiteModel = new Type<SkillLiteModel>("SkillLiteModel");
+export const SkillLiteModel: Type<SkillLiteModel> = new Type<SkillLiteModel>("SkillLiteModel");
 export interface SkillLiteModel extends Entities.ModelEntity {
   Type: "SkillLiteModel";
   group: Entities.Lite<SkillGroupEntity>;
   name: string;
 }
 
-export const SkillMatrixModel = new Type<SkillMatrixModel>("SkillMatrixModel");
+export const SkillMatrixModel: Type<SkillMatrixModel> = new Type<SkillMatrixModel>("SkillMatrixModel");
 export interface SkillMatrixModel extends Entities.ModelEntity {
   Type: "SkillMatrixModel";
   carrerPath: Entities.Lite<CareerPathEntity>;
@@ -290,23 +290,23 @@ export module SkillSubGroupOperation {
 }
 
 export module UserCareerMessage {
-  export const ThisKeyIsNotValid = new MessageKey("UserCareerMessage", "ThisKeyIsNotValid");
-  export const PleaseIntroduceGlobalKey = new MessageKey("UserCareerMessage", "PleaseIntroduceGlobalKey");
-  export const GenerateNewUserKey = new MessageKey("UserCareerMessage", "GenerateNewUserKey");
-  export const GlobalKey = new MessageKey("UserCareerMessage", "GlobalKey");
-  export const PleaseIntroduceYourUserKey = new MessageKey("UserCareerMessage", "PleaseIntroduceYourUserKey");
-  export const UserKey = new MessageKey("UserCareerMessage", "UserKey");
-  export const EncryptedWithGlobalKey = new MessageKey("UserCareerMessage", "EncryptedWithGlobalKey");
-  export const Introduce0ToChangeIt = new MessageKey("UserCareerMessage", "Introduce0ToChangeIt");
-  export const Introduce0ToSeeIt = new MessageKey("UserCareerMessage", "Introduce0ToSeeIt");
-  export const EncryptedWithUserKey = new MessageKey("UserCareerMessage", "EncryptedWithUserKey");
-  export const ChangeGlobalKey = new MessageKey("UserCareerMessage", "ChangeGlobalKey");
-  export const NewUserKey = new MessageKey("UserCareerMessage", "NewUserKey");
-  export const ThisIsTheNewUserKeyFor0 = new MessageKey("UserCareerMessage", "ThisIsTheNewUserKeyFor0");
-  export const SendEmail = new MessageKey("UserCareerMessage", "SendEmail");
+  export const ThisKeyIsNotValid: MessageKey = new MessageKey("UserCareerMessage", "ThisKeyIsNotValid");
+  export const PleaseIntroduceGlobalKey: MessageKey = new MessageKey("UserCareerMessage", "PleaseIntroduceGlobalKey");
+  export const GenerateNewUserKey: MessageKey = new MessageKey("UserCareerMessage", "GenerateNewUserKey");
+  export const GlobalKey: MessageKey = new MessageKey("UserCareerMessage", "GlobalKey");
+  export const PleaseIntroduceYourUserKey: MessageKey = new MessageKey("UserCareerMessage", "PleaseIntroduceYourUserKey");
+  export const UserKey: MessageKey = new MessageKey("UserCareerMessage", "UserKey");
+  export const EncryptedWithGlobalKey: MessageKey = new MessageKey("UserCareerMessage", "EncryptedWithGlobalKey");
+  export const Introduce0ToChangeIt: MessageKey = new MessageKey("UserCareerMessage", "Introduce0ToChangeIt");
+  export const Introduce0ToSeeIt: MessageKey = new MessageKey("UserCareerMessage", "Introduce0ToSeeIt");
+  export const EncryptedWithUserKey: MessageKey = new MessageKey("UserCareerMessage", "EncryptedWithUserKey");
+  export const ChangeGlobalKey: MessageKey = new MessageKey("UserCareerMessage", "ChangeGlobalKey");
+  export const NewUserKey: MessageKey = new MessageKey("UserCareerMessage", "NewUserKey");
+  export const ThisIsTheNewUserKeyFor0: MessageKey = new MessageKey("UserCareerMessage", "ThisIsTheNewUserKeyFor0");
+  export const SendEmail: MessageKey = new MessageKey("UserCareerMessage", "SendEmail");
 }
 
-export const UserCareerMixin = new Type<UserCareerMixin>("UserCareerMixin");
+export const UserCareerMixin: Type<UserCareerMixin> = new Type<UserCareerMixin>("UserCareerMixin");
 export interface UserCareerMixin extends Entities.MixinEntity {
   Type: "UserCareerMixin";
   firstName: string;
@@ -323,7 +323,7 @@ export module UserCareerPermission {
   export const ShowGlobalKey : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowGlobalKey");
 }
 
-export const UserSkillEntity = new Type<UserSkillEntity>("UserSkill");
+export const UserSkillEntity: Type<UserSkillEntity> = new Type<UserSkillEntity>("UserSkill");
 export interface UserSkillEntity extends Entities.Entity {
   Type: "UserSkill";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -333,9 +333,9 @@ export interface UserSkillEntity extends Entities.Entity {
 }
 
 export module UserSkillMessage {
-  export const Optional = new MessageKey("UserSkillMessage", "Optional");
-  export const SkillMatrix = new MessageKey("UserSkillMessage", "SkillMatrix");
-  export const MySkills = new MessageKey("UserSkillMessage", "MySkills");
+  export const Optional: MessageKey = new MessageKey("UserSkillMessage", "Optional");
+  export const SkillMatrix: MessageKey = new MessageKey("UserSkillMessage", "SkillMatrix");
+  export const MySkills: MessageKey = new MessageKey("UserSkillMessage", "MySkills");
 }
 
 export module UserSkillOperation {

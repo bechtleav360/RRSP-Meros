@@ -13,7 +13,7 @@ import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { IBinding, newLite } from '@framework/Reflection';
 import ErrorModal from '@framework/Modals/ErrorModal';
 
-export function UserSecured(p: { ctx: TypeContext<UserEntity>; }) {
+export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Element {
   
   const globalKey = Cryptography.useGlobalKey(false);
   const userKey = Cryptography.useUserKey();

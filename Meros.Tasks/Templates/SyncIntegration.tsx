@@ -11,7 +11,7 @@ import { Operations, EntityOperationContext } from '@framework/Operations';
 import { classes } from '@framework/Globals'
 import { AccessTokenEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 
-export default function SyncIntegration(p: { ctx: TypeContext<SyncIntegrationEmbedded>, refreshCount: number, onRefresh: () => void; onForceUpdate : ()=> void }) {
+export default function SyncIntegration(p: { ctx: TypeContext<SyncIntegrationEmbedded>, refreshCount: number, onRefresh: () => void; onForceUpdate : ()=> void }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
   var proj = p.ctx.findParent(ProjectEntity);

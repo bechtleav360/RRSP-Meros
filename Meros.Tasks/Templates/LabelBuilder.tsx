@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 
-export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, project: Lite<ProjectEntity>, onChange?: () => void, vertical?: boolean }) {
+export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, project: Lite<ProjectEntity>, onChange?: () => void, vertical?: boolean }): React.JSX.Element {
 
   return (
     <EntityStrip ctx={p.ctx} vertical={p.vertical}
@@ -27,7 +27,7 @@ export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, proj
   );
 }
 
-export function LabelCombo(p: { ctx: TypeContext<MList<LabelEntity>>, project: Lite<ProjectEntity>, labelType: LabelTypeEntity, onChange? : ()=> void }) {
+export function LabelCombo(p: { ctx: TypeContext<MList<LabelEntity>>, project: Lite<ProjectEntity>, labelType: LabelTypeEntity, onChange? : ()=> void }): React.JSX.Element {
 
   var labelRef = React.useRef<LabelEntity | undefined>(undefined);
   var currentLabel = p.ctx.value.firstOrNull(a => is(a.element.type, p.labelType))?.element;

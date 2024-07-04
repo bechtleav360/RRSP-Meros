@@ -12,7 +12,7 @@ import { KeyNames } from '@framework/Components';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { PlanningClient } from '../PlanningClient';
 
-export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMatrixEntity> }) {
+export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectRASCIMatrixEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   const [collapsedHeaders, setCollapsedHeaders] = React.useState<Array<ProjectRASCIMatrixTaskEntity>>([]);

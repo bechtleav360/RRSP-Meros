@@ -9,7 +9,7 @@ import * as Project from '../Meros.Project/Meros.Project'
 import * as Protocol from '../Meros.Protocol/Meros.Protocol'
 
 
-export const EventEntity = new Type<EventEntity>("Event");
+export const EventEntity: Type<EventEntity> = new Type<EventEntity>("Event");
 export interface EventEntity extends Entities.Entity {
   Type: "Event";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -24,13 +24,13 @@ export module EventOperation {
   export const Delete : Operations.DeleteSymbol<EventEntity> = registerSymbol("Operation", "EventOperation.Delete");
 }
 
-export const MilestoneRoadmapMixin = new Type<MilestoneRoadmapMixin>("MilestoneRoadmapMixin");
+export const MilestoneRoadmapMixin: Type<MilestoneRoadmapMixin> = new Type<MilestoneRoadmapMixin>("MilestoneRoadmapMixin");
 export interface MilestoneRoadmapMixin extends Entities.MixinEntity {
   Type: "MilestoneRoadmapMixin";
   roadmapTopic: Entities.Lite<RoadmapTopicEntity> | null;
 }
 
-export const RoadmapEntity = new Type<RoadmapEntity>("Roadmap");
+export const RoadmapEntity: Type<RoadmapEntity> = new Type<RoadmapEntity>("Roadmap");
 export interface RoadmapEntity extends Entities.Entity {
   Type: "Roadmap";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -41,16 +41,16 @@ export interface RoadmapEntity extends Entities.Entity {
 }
 
 export module RoadmapMessage {
-  export const StartDate = new MessageKey("RoadmapMessage", "StartDate");
-  export const EndDate = new MessageKey("RoadmapMessage", "EndDate");
-  export const RoadmapChart = new MessageKey("RoadmapMessage", "RoadmapChart");
-  export const NewTopic = new MessageKey("RoadmapMessage", "NewTopic");
-  export const NewEvent = new MessageKey("RoadmapMessage", "NewEvent");
-  export const NewMilestone = new MessageKey("RoadmapMessage", "NewMilestone");
-  export const DownloadChart = new MessageKey("RoadmapMessage", "DownloadChart");
+  export const StartDate: MessageKey = new MessageKey("RoadmapMessage", "StartDate");
+  export const EndDate: MessageKey = new MessageKey("RoadmapMessage", "EndDate");
+  export const RoadmapChart: MessageKey = new MessageKey("RoadmapMessage", "RoadmapChart");
+  export const NewTopic: MessageKey = new MessageKey("RoadmapMessage", "NewTopic");
+  export const NewEvent: MessageKey = new MessageKey("RoadmapMessage", "NewEvent");
+  export const NewMilestone: MessageKey = new MessageKey("RoadmapMessage", "NewMilestone");
+  export const DownloadChart: MessageKey = new MessageKey("RoadmapMessage", "DownloadChart");
 }
 
-export const RoadmapModel = new Type<RoadmapModel>("RoadmapModel");
+export const RoadmapModel: Type<RoadmapModel> = new Type<RoadmapModel>("RoadmapModel");
 export interface RoadmapModel extends Entities.ModelEntity {
   Type: "RoadmapModel";
   hideLines: boolean;
@@ -61,7 +61,7 @@ export module RoadmapOperation {
   export const Delete : Operations.DeleteSymbol<RoadmapEntity> = registerSymbol("Operation", "RoadmapOperation.Delete");
 }
 
-export const RoadmapTopicEntity = new Type<RoadmapTopicEntity>("RoadmapTopic");
+export const RoadmapTopicEntity: Type<RoadmapTopicEntity> = new Type<RoadmapTopicEntity>("RoadmapTopic");
 export interface RoadmapTopicEntity extends Entities.Entity {
   Type: "RoadmapTopic";
   roadmap: Entities.Lite<RoadmapEntity>;

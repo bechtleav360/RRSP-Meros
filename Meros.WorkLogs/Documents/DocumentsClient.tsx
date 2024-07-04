@@ -24,7 +24,7 @@ import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 
 export namespace DocumentsClient {
   
-  export function start() {
+  export function start(): void {
     Navigator.addSettings(new EntitySettings(BillingDocumentEntity, t => import('./Templates/BillingDocument'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(ResourceLedgerEntity, t => import('./Templates/ResourceLedger'),));
     Navigator.addSettings(new EntitySettings(ResourceLedgerMoveHourModel, t => import('./Templates/ResourceLedgerMoveHour'),));

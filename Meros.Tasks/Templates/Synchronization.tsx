@@ -7,7 +7,7 @@ import { QueryTokenString, QueryKey, PseudoType } from '@framework/Reflection';
 import { Entity } from '@framework/Signum.Entities';
 import { ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project'
 
-export default function Synchronization(p: { ctx: TypeContext<SynchronizationEntity> }) {
+export default function Synchronization(p: { ctx: TypeContext<SynchronizationEntity> }): React.JSX.Element {
 
 
   function getChanges(ctx: TypeContext<SynchronizationEntity>, query: QueryKey | PseudoType, filterOptions: FilterOption[], columns?: ColumnOption[]) {

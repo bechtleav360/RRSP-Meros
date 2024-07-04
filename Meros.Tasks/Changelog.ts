@@ -5,7 +5,7 @@ export default {
   "2024-02-07": ["fix JIRA sync problem for deleted members"],
   "2024-01-11": ["fix sync problem to recover deleted members"],
   "2023-12-19": ["fix showing calendar events in previous and next days"],
-} satisfies ChangeLogDic;
+} as ChangeLogDic;
 
 
 

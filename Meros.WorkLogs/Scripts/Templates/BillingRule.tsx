@@ -13,7 +13,7 @@ import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
 import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
-export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, matchResult?: MatchResult, onForceUpdate?: () => void, autoFocus?: boolean }) {
+export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, matchResult?: MatchResult, onForceUpdate?: () => void, autoFocus?: boolean }): React.JSX.Element {
 
   function forceUpdate() {
 
@@ -123,7 +123,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
   );
 }
 
-export async function createTask(br: BillingRuleEntity, proj: Lite<ProjectEntity>) {
+export async function createTask(br: BillingRuleEntity, proj: Lite<ProjectEntity>): Promise<TaskEntity | undefined> {
   if (br.thenOrderPosition == null)
     return Constructor.construct(TaskEntity, {
       project: proj,

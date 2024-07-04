@@ -60,7 +60,7 @@ interface DependencyLine {
   to: DependencyPoint;
 }
 
-export default function Roadmap() {
+export default function Roadmap(): React.JSX.Element {
 
   const params = useParams() as { roadmapId: string | undefined };
 

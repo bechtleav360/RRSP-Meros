@@ -8,7 +8,7 @@ export default {
   "2023-11-14": "add is internal project checkbox",
   //"2023-11-13": ["sample change log",],
 
-} satisfies ChangeLogDic;
+} as ChangeLogDic;
 
 
 

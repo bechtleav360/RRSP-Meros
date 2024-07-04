@@ -9,7 +9,7 @@ import { SearchControl, SearchValueLine } from '@framework/Search';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 
-export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }) {
+export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

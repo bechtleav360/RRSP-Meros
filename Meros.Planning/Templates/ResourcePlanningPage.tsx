@@ -42,7 +42,7 @@ interface PlanPack {
   }
 }
 
-export default function ResourcePlanningPage() {
+export default function ResourcePlanningPage(): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const location = useLocation();
   var model = React.useMemo(() => {

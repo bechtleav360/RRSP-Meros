@@ -11,7 +11,7 @@ import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { SearchValueLine } from '@framework/Search';
 import { ValueBaseProps } from '@framework/Lines/ValueBase';
 
-export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
+export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 2 });
 
   var filterOption = StatementOfWorkServiceEntity.isLite(p.ctx.value.origin) ? undefined : { token: "Entity.Services.Any." + ctx.value.property.path, value: ctx.value };
@@ -50,7 +50,7 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }) {
   );
 }
 
-export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, origin: Lite<StatementOfWorkServiceTemplateEntity | StatementOfWorkServiceEntity> | null, propertyRoute: PropertyRoute, name: string } & LineBaseProps) {
+export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, origin: Lite<StatementOfWorkServiceTemplateEntity | StatementOfWorkServiceEntity> | null, propertyRoute: PropertyRoute, name: string } & LineBaseProps): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var btnDisabled = p.ctx?.value == null || is((p.ctx as TypeContext<TextBlockEntity>).value.origin, p.origin);
   return (

@@ -6,7 +6,7 @@ import { getMixin, toLite } from '@framework/Signum.Entities';
 import { MeetingProtocolEntity, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
 
 
-export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess }) {
+export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess }): React.JSX.Element {
   var ctx = p.ctx;
 
   return (<fieldset>

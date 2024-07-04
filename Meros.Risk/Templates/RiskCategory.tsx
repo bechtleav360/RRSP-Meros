@@ -2,7 +2,7 @@ import * as React from 'react'
 import { EntityLine, TypeContext, AutoLine } from '@framework/Lines';
 import { RiskCategoryEntity } from '../Meros.Risk';
 
-export default function RiskCategory(p: { ctx: TypeContext<RiskCategoryEntity> }) {
+export default function RiskCategory(p: { ctx: TypeContext<RiskCategoryEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   return (
     <div>

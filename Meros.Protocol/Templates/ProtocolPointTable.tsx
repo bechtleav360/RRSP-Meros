@@ -28,7 +28,7 @@ import { ValidationError } from '../../../Framework/Signum/React/Services';
 import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
 
-export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }) {
+export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var modelCtx = TypeContext.root(p.model).subCtx({ formGroupStyle: 'Basic' });

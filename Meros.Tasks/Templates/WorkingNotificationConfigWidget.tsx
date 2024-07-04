@@ -8,7 +8,7 @@ import { getTypeInfo } from '@framework/Reflection';
 import { classes } from '@framework/Globals';
 import { NotificationConfigEntity, NotificationConfigMessage } from '../../Meros.Project/Meros.Project';
 
-export default function WorkingNotificationConfigWidget(p: { lite: Lite<TaskEntity | ColumnEntity> }) {
+export default function WorkingNotificationConfigWidget(p: { lite: Lite<TaskEntity | ColumnEntity> }): React.JSX.Element {
 
   const [result, reload] = useAPIWithReload(() => TasksClient.API.workingNotificationConfig(p.lite), [], { avoidReset: true });
 
@@ -22,7 +22,7 @@ export default function WorkingNotificationConfigWidget(p: { lite: Lite<TaskEnti
   return <WorkingNotificationConfigIcon lite={p.lite} result={result} onClick={handleOnClick} />
 }
 
-export function WorkingNotificationConfigIcon(p: { lite: Lite<TaskEntity | ColumnEntity>, result: TasksClient.WorkingNotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }) {
+export function WorkingNotificationConfigIcon(p: { lite: Lite<TaskEntity | ColumnEntity>, result: TasksClient.WorkingNotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }): React.JSX.Element {
 
   const res = p.result;
   if (res == null)

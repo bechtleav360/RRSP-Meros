@@ -13,7 +13,7 @@ import { JavascriptMessage, Lite, is, liteKey } from '@framework/Signum.Entities
 import { softCast } from '../../../../Framework/Signum/React/Globals';
 import { toNumberFormat } from '@framework/Reflection';
 
-export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }) {
+export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }): React.JSX.Element {
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();

@@ -40,7 +40,7 @@ import { ProtocolPointTable } from './ProtocolPointTable';
 import { IHasChanges } from '../../../Framework/Signum/React/TypeContext';
 
 
-export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEntity>, initiallyFocused?: Lite<ProtocolPointEntity>, innerRef: React.Ref<IHasChanges> }) {
+export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEntity>, initiallyFocused?: Lite<ProtocolPointEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
     var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
     var projectSetting = Finder.useInDBMany(ctx.value.project, {

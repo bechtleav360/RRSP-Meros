@@ -2,7 +2,7 @@ import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity } from "../Meros.Planning.WorkPackage";
 
-export default function WorkPackageConfiguration(p: { ctx: TypeContext<WorkPackageConfigurationEntity> }) {
+export default function WorkPackageConfiguration(p: { ctx: TypeContext<WorkPackageConfigurationEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 6});
 
   return (

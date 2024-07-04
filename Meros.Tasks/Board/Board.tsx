@@ -18,7 +18,10 @@ import { Navigator } from '@framework/Navigator'
 import { classes, ifError } from '@framework/Globals'
 import { EntityLine, TypeContext, EntityCombo, Binding } from '@framework/Lines'
 import { Color } from '@framework/Basics/Color'
-import { DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
+import {
+  DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot,
+  DraggableProvided, DraggableStateSnapshot, ResponderProvided
+} from 'react-beautiful-dnd';
 import { useAPI, useForceUpdate, useUpdatedRef } from '@framework/Hooks'
 import { toNumberFormat } from '@framework/Reflection'
 import { UserSelector } from './UserSelector'
@@ -34,7 +37,7 @@ export function Board(p: {
   boardNotification: TasksClient.BoardNotificationResult | undefined;
   reloadBoardInfo: () => void,
   reloadNotificationConfig: () => void,
-}) {
+}): React.JSX.Element {
   const [createOpen, setCreateOpen] = React.useState<Lite<ColumnEntity> | null>(null);
   const forceUpdate = useForceUpdate();
 
@@ -159,7 +162,7 @@ export function Column(p: {
   complexTaskCreate: boolean;
   users: Lite<UserEntity>[] | undefined;
   forMe: React.MutableRefObject<boolean>;
-}) {
+}): React.JSX.Element {
 
   const isTextAreaOpen = is(p.columnInfo.lite, p.createOpen);
 
@@ -216,8 +219,8 @@ export function Column(p: {
   );
 }
 
-function createNewTask(columnInfo: TasksClient.ColumnInfo, filter: BoardFilterModel, title?: string): Promise<TaskEntity>  {
-  return Operations.API.constructFromLite(columnInfo.lite, TaskOperation.CreateTaskFromColumn, title )
+function createNewTask(columnInfo: TasksClient.ColumnInfo, filter: BoardFilterModel, title?: string): Promise<TaskEntity> {
+  return Operations.API.constructFromLite(columnInfo.lite, TaskOperation.CreateTaskFromColumn, title)
     .then(pack => {
       var newTask = pack!.entity;
       newTask.assignedTo = filter.assignedTo;
@@ -240,7 +243,7 @@ export function CreateNewTextArea(p: {
   forMe: React.MutableRefObject<boolean>;
   reload: () => void;
   onClose: () => void,
-}) {
+}): React.JSX.Element {
 
   const textArea = React.useRef<HTMLTextAreaElement | null>(null);
   const forceUpdate = useForceUpdate();
@@ -290,7 +293,8 @@ export function CreateNewTextArea(p: {
   );
 }
 
-export const Task = React.memo(function Task(p: {
+export interface TaskProps {
+
   taskInfo: TasksClient.TaskInfo,
   index: number;
   columnInfo: TasksClient.ColumnInfo;
@@ -300,66 +304,69 @@ export const Task = React.memo(function Task(p: {
   isForeground: boolean;
   hidePriority: boolean;
   users: Lite<UserEntity>[] | undefined
-}) {
+}
 
-  const forceUpdate = useForceUpdate();
-  const ti = p.taskInfo;
+export const Task: React.NamedExoticComponent<TaskProps> =
+  React.memo(function Task(p: TaskProps): React.ReactElement {
 
-  return (
-    <Draggable draggableId={p.taskInfo.lite.id!.toString()} index={p.index}>
-      {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) => (
-        <div className={classes("task", p.isForeground && "task-foreground")} draggable={true}
-          onClick={e => Navigator.view(p.taskInfo.lite).then(() => p.reload())}
-          ref={providedDraggable.innerRef}
-          {...providedDraggable.draggableProps}
-          {...providedDraggable.dragHandleProps}
-        >
-          {!p.hidePriority && <PrioritySelector priority={ti.priority} onOpen={p.setForeground} onChange={prio => {
-            ti.priority = prio ?? undefined;
-            forceUpdate();
-            Operations.API.executeLite(ti.lite, TaskOperation.ChangePriority, prio)
-              .then(() => Operations.notifySuccess());
-          }} />
-          }
-          <span style={{ overflow: 'hidden' }}>{ti.title}</span>
+    const forceUpdate = useForceUpdate();
+    const ti = p.taskInfo;
 
-          {ti.firstImage != null &&
-            <div className="task-image">
-              <FileImage file={ti.firstImage} style={{ maxWidth: "150px", maxHeight: "150px" }} draggable={false} />
-            </div>
-          }
-
-          {(ti.labels.length > 0) &&
-            <ul className="task-tags">
-              {ti.labels.map((t) =>
-                <li className="task-tag" style={{ backgroundColor: t.color || TasksClient.defaultGray, color: Color.parse(t.color || TasksClient.defaultGray).opositePole().toString() }} key={t.lite.id} title={getToString(t.lite)! + (t.labelType == null ? "" : " (" + getToString(t.labelType) + ")")}>{getToString(t.lite)!.etc(20)}</li>
-              )}
-            </ul>
-          }
-
-
-          <div style={{ display: "flex", alignItems: "center", marginTop: "6px" }}>
-            <UserSelector users={p.users} user={ti.assignedTo} onOpen={p.setForeground} onChange={user => {
-              ti.assignedTo = user;
+    return (
+      <Draggable draggableId={p.taskInfo.lite.id!.toString()} index={p.index}>
+        {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) => (
+          <div className={classes("task", p.isForeground && "task-foreground")} draggable={true}
+            onClick={e => Navigator.view(p.taskInfo.lite).then(() => p.reload())}
+            ref={providedDraggable.innerRef}
+            {...providedDraggable.draggableProps}
+            {...providedDraggable.dragHandleProps}
+          >
+            {!p.hidePriority && <PrioritySelector priority={ti.priority} onOpen={p.setForeground} onChange={prio => {
+              ti.priority = prio ?? undefined;
               forceUpdate();
-              Operations.API.executeLite(ti.lite, TaskOperation.ChangeAssignedTo, ti.assignedTo)
+              Operations.API.executeLite(ti.lite, TaskOperation.ChangePriority, prio)
                 .then(() => Operations.notifySuccess());
             }} />
-            {React.cloneElement(< ul className="task-icons me-auto" />, undefined,
-              ...TasksClient.taskCardElements.map((f) => f(ti))
-            )}
-            <small className="task-id ms-2 mt-1">{ti.taskCode.after("-")}</small>
-          </div>
-        </div >
-      )}
-    </Draggable>
+            }
+            <span style={{ overflow: 'hidden' }}>{ti.title}</span>
+
+            {ti.firstImage != null &&
+              <div className="task-image">
+                <FileImage file={ti.firstImage} style={{ maxWidth: "150px", maxHeight: "150px" }} draggable={false} />
+              </div>
+            }
+
+            {(ti.labels.length > 0) &&
+              <ul className="task-tags">
+                {ti.labels.map((t) =>
+                  <li className="task-tag" style={{ backgroundColor: t.color || TasksClient.defaultGray, color: Color.parse(t.color || TasksClient.defaultGray).opositePole().toString() }} key={t.lite.id} title={getToString(t.lite)! + (t.labelType == null ? "" : " (" + getToString(t.labelType) + ")")}>{getToString(t.lite)!.etc(20)}</li>
+                )}
+              </ul>
+            }
+
+
+            <div style={{ display: "flex", alignItems: "center", marginTop: "6px" }}>
+              <UserSelector users={p.users} user={ti.assignedTo} onOpen={p.setForeground} onChange={user => {
+                ti.assignedTo = user;
+                forceUpdate();
+                Operations.API.executeLite(ti.lite, TaskOperation.ChangeAssignedTo, ti.assignedTo)
+                  .then(() => Operations.notifySuccess());
+              }} />
+              {React.cloneElement(< ul className="task-icons me-auto" />, undefined,
+                ...TasksClient.taskCardElements.map((f) => f(ti))
+              )}
+              <small className="task-id ms-2 mt-1">{ti.taskCode.after("-")}</small>
+            </div>
+          </div >
+        )}
+      </Draggable>
+    );
+  }, (prev, next) =>
+    is(prev.taskInfo.lite, next.taskInfo.lite) &&
+    prev.taskInfo.hashCode == next.taskInfo.hashCode &&
+    prev.index == next.index &&
+    prev.users == next.users &&
+    prev.isForeground == next.isForeground
+    //is(prev.taskInfo.lite, prev.drag.draggingTask) == is(next.taskInfo.lite, next.drag.draggingTask)
   );
-}, (prev, next) =>
-  is(prev.taskInfo.lite, next.taskInfo.lite) &&
-  prev.taskInfo.hashCode == next.taskInfo.hashCode &&
-  prev.index == next.index &&
-  prev.users == next.users &&
-  prev.isForeground == next.isForeground
-  //is(prev.taskInfo.lite, prev.drag.draggingTask) == is(next.taskInfo.lite, next.drag.draggingTask)
-);
 

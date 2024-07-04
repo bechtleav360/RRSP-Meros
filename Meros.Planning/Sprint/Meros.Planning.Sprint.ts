@@ -17,7 +17,7 @@ export interface TaskFilterModel {
    extraFilterOptions: FilterOption[];
 }
 
-export const MoodLevel = new EnumType<MoodLevel>("MoodLevel");
+export const MoodLevel: EnumType<MoodLevel> = new EnumType<MoodLevel>("MoodLevel");
 export type MoodLevel =
   "Great" |
   "Good" |
@@ -25,7 +25,7 @@ export type MoodLevel =
   "Bad" |
   "Worst";
 
-export const ProjectSprintMixin = new Type<ProjectSprintMixin>("ProjectSprintMixin");
+export const ProjectSprintMixin: Type<ProjectSprintMixin> = new Type<ProjectSprintMixin>("ProjectSprintMixin");
 export interface ProjectSprintMixin extends Entities.MixinEntity {
   Type: "ProjectSprintMixin";
   sprintSetting: SprintConfigurationEmbedded | null;
@@ -34,7 +34,7 @@ export interface ProjectSprintMixin extends Entities.MixinEntity {
   projectRules: string | null;
 }
 
-export const ProjectTopicEntity = new Type<ProjectTopicEntity>("ProjectTopic");
+export const ProjectTopicEntity: Type<ProjectTopicEntity> = new Type<ProjectTopicEntity>("ProjectTopic");
 export interface ProjectTopicEntity extends Entities.Entity {
   Type: "ProjectTopic";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -47,14 +47,14 @@ export module ProjectTopicOperation {
   export const Delete : Operations.DeleteSymbol<ProjectTopicEntity> = registerSymbol("Operation", "ProjectTopicOperation.Delete");
 }
 
-export const SprintConfigurationEmbedded = new Type<SprintConfigurationEmbedded>("SprintConfigurationEmbedded");
+export const SprintConfigurationEmbedded: Type<SprintConfigurationEmbedded> = new Type<SprintConfigurationEmbedded>("SprintConfigurationEmbedded");
 export interface SprintConfigurationEmbedded extends Entities.EmbeddedEntity {
   Type: "SprintConfigurationEmbedded";
   duration: number;
   startDate: string /*DateOnly*/;
 }
 
-export const SprintDayEntity = new Type<SprintDayEntity>("SprintDay");
+export const SprintDayEntity: Type<SprintDayEntity> = new Type<SprintDayEntity>("SprintDay");
 export interface SprintDayEntity extends Entities.Entity {
   Type: "SprintDay";
   sprint: Entities.Lite<SprintEntity>;
@@ -69,7 +69,7 @@ export module SprintDayOperation {
   export const Delete : Operations.DeleteSymbol<SprintDayEntity> = registerSymbol("Operation", "SprintDayOperation.Delete");
 }
 
-export const SprintEntity = new Type<SprintEntity>("Sprint");
+export const SprintEntity: Type<SprintEntity> = new Type<SprintEntity>("Sprint");
 export interface SprintEntity extends Entities.Entity {
   Type: "Sprint";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -79,7 +79,7 @@ export interface SprintEntity extends Entities.Entity {
   lockedWeeks: Entities.MList<SprintWeekEntity>;
 }
 
-export const SprintFilterModel = new Type<SprintFilterModel>("SprintFilterModel");
+export const SprintFilterModel: Type<SprintFilterModel> = new Type<SprintFilterModel>("SprintFilterModel");
 export interface SprintFilterModel extends Entities.ModelEntity {
   Type: "SprintFilterModel";
   sprint: Entities.Lite<SprintEntity> | null;
@@ -90,22 +90,22 @@ export interface SprintFilterModel extends Entities.ModelEntity {
 }
 
 export module SprintMessage {
-  export const Week0 = new MessageKey("SprintMessage", "Week0");
-  export const Person = new MessageKey("SprintMessage", "Person");
-  export const WeeklyTarget = new MessageKey("SprintMessage", "WeeklyTarget");
-  export const SelectTask = new MessageKey("SprintMessage", "SelectTask");
-  export const CreateNewTask = new MessageKey("SprintMessage", "CreateNewTask");
-  export const SelectParentTask = new MessageKey("SprintMessage", "SelectParentTask");
-  export const SprintHUB = new MessageKey("SprintMessage", "SprintHUB");
-  export const ProjectSprintConfigurationIsEmpty = new MessageKey("SprintMessage", "ProjectSprintConfigurationIsEmpty");
-  export const OnlyTheFirstDayOfTheWeekCanBeSelected = new MessageKey("SprintMessage", "OnlyTheFirstDayOfTheWeekCanBeSelected");
-  export const WhatResultsDidYouAchieveCompleteYesterday = new MessageKey("SprintMessage", "WhatResultsDidYouAchieveCompleteYesterday");
-  export const WhatResultsAreYouAchievingToday = new MessageKey("SprintMessage", "WhatResultsAreYouAchievingToday");
-  export const WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture = new MessageKey("SprintMessage", "WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture");
-  export const HowIsYourMotivationToday = new MessageKey("SprintMessage", "HowIsYourMotivationToday");
-  export const ActionTracker = new MessageKey("SprintMessage", "ActionTracker");
-  export const MilestonesShort = new MessageKey("SprintMessage", "MilestonesShort");
-  export const EventsShort = new MessageKey("SprintMessage", "EventsShort");
+  export const Week0: MessageKey = new MessageKey("SprintMessage", "Week0");
+  export const Person: MessageKey = new MessageKey("SprintMessage", "Person");
+  export const WeeklyTarget: MessageKey = new MessageKey("SprintMessage", "WeeklyTarget");
+  export const SelectTask: MessageKey = new MessageKey("SprintMessage", "SelectTask");
+  export const CreateNewTask: MessageKey = new MessageKey("SprintMessage", "CreateNewTask");
+  export const SelectParentTask: MessageKey = new MessageKey("SprintMessage", "SelectParentTask");
+  export const SprintHUB: MessageKey = new MessageKey("SprintMessage", "SprintHUB");
+  export const ProjectSprintConfigurationIsEmpty: MessageKey = new MessageKey("SprintMessage", "ProjectSprintConfigurationIsEmpty");
+  export const OnlyTheFirstDayOfTheWeekCanBeSelected: MessageKey = new MessageKey("SprintMessage", "OnlyTheFirstDayOfTheWeekCanBeSelected");
+  export const WhatResultsDidYouAchieveCompleteYesterday: MessageKey = new MessageKey("SprintMessage", "WhatResultsDidYouAchieveCompleteYesterday");
+  export const WhatResultsAreYouAchievingToday: MessageKey = new MessageKey("SprintMessage", "WhatResultsAreYouAchievingToday");
+  export const WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture: MessageKey = new MessageKey("SprintMessage", "WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture");
+  export const HowIsYourMotivationToday: MessageKey = new MessageKey("SprintMessage", "HowIsYourMotivationToday");
+  export const ActionTracker: MessageKey = new MessageKey("SprintMessage", "ActionTracker");
+  export const MilestonesShort: MessageKey = new MessageKey("SprintMessage", "MilestonesShort");
+  export const EventsShort: MessageKey = new MessageKey("SprintMessage", "EventsShort");
 }
 
 export module SprintOperation {
@@ -114,7 +114,7 @@ export module SprintOperation {
   export const Delete : Operations.DeleteSymbol<SprintEntity> = registerSymbol("Operation", "SprintOperation.Delete");
 }
 
-export const SprintWeekEntity = new Type<SprintWeekEntity>("SprintWeek");
+export const SprintWeekEntity: Type<SprintWeekEntity> = new Type<SprintWeekEntity>("SprintWeek");
 export interface SprintWeekEntity extends Entities.Entity {
   Type: "SprintWeek";
   sprint: Entities.Lite<SprintEntity>;
@@ -127,7 +127,7 @@ export module SprintWeekOperation {
   export const Delete : Operations.DeleteSymbol<SprintWeekEntity> = registerSymbol("Operation", "SprintWeekOperation.Delete");
 }
 
-export const TaskFilterModel = new Type<TaskFilterModel>("TaskFilterModel");
+export const TaskFilterModel: Type<TaskFilterModel> = new Type<TaskFilterModel>("TaskFilterModel");
 export interface TaskFilterModel extends Entities.ModelEntity {
   Type: "TaskFilterModel";
   project: Entities.Lite<Project.ProjectEntity>;

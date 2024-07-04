@@ -7,7 +7,7 @@ import { VideoBoardThumbnail } from "./VideoBoard";
 import { VideoCategoryEntity } from "../Meros.Videos";
 
 /*{videos.then(v => v ? v.map(vi => vi.name) : null)}*/
-export default function CategoryPage() {
+export default function CategoryPage(): React.JSX.Element {
   const params = useParams() as { categoryId: string };
   var [videos, reload] = useAPIWithReload(signal => params.categoryId == null ? Promise.resolve(null) : VideoClient.API.getVideosInCategory(params.categoryId), [params.categoryId]);
   var category = useAPI(() => params.categoryId == null ? Promise.resolve(null) : Navigator.API.fetchEntity(VideoCategoryEntity, params.categoryId), [params.categoryId]);

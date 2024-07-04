@@ -3,7 +3,7 @@ import { CommentEntity } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, Binding } from '@framework/Lines'
 import TaskHtmlEditor from './TaskHtmlEditor';
 
-export default function Comment(p: { ctx: TypeContext<CommentEntity> }) {
+export default function Comment(p: { ctx: TypeContext<CommentEntity> }): React.JSX.Element {
 
   var ctx = p.ctx;
   return (

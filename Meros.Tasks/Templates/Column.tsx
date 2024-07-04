@@ -3,7 +3,7 @@ import { ColumnEntity, TaskEntity } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 
-export default function Column(p: { ctx: TypeContext<ColumnEntity> }) {
+export default function Column(p: { ctx: TypeContext<ColumnEntity> }): React.JSX.Element {
 
   var ctx = p.ctx;
   return (

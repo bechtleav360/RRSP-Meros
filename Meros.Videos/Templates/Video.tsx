@@ -4,7 +4,7 @@ import { FileLine } from '@extensions/Signum.Files/Files';
 import { DocumentationImageEntity, VideoEntity } from '../Meros.Videos';
 import { CustomHtmlEditor } from './CustomHtmlEditor';
 
-export default function Video(p: { ctx: TypeContext<VideoEntity> }) {
+export default function Video(p: { ctx: TypeContext<VideoEntity> }): React.JSX.Element {
 
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   return (

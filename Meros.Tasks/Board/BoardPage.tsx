@@ -25,7 +25,7 @@ import { NotificationConfigIcon } from '../../Meros.Project/Templates/Notificati
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
 
-export default function BoardPage() {
+export default function BoardPage(): React.JSX.Element {
   const params = useParams() as { boardId: string, boardName: string | undefined };
   const url = params;
 

@@ -15,7 +15,7 @@ import { Finder } from '@framework/Finder';
 import { DateTime } from 'luxon'
 
 
-export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailModel> }) {
+export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailModel> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 

@@ -23,7 +23,7 @@ import { ProjectRiskEntity } from '../../Meros.Risk/Meros.Risk';
 export namespace PSCClient {
 
 
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
 
     Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./Templates/ProjectGoal')));
     Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));
@@ -111,7 +111,7 @@ export namespace PSCClient {
   }
 }
 
-export function CollaboratedUsers(p: { connections?: PSCClient.PSCConnection[] | null }) {
+export function CollaboratedUsers(p: { connections?: PSCClient.PSCConnection[] | null }): React.JSX.Element {
   return (<div className='d-flex'>{p.connections?.map((c, i) => <span className='me-1' key={i} style={{ opacity: c.locked.length > 0 ? 1 : 0.5 }}><SmallProfilePhoto user={c.user} /></span>)}</div>)
 }
 
@@ -123,7 +123,7 @@ export function isLockedByUser(entity: Entity, connections: PSCClient.PSCConnect
   return !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined;
 }
 
-export function FocusableItem(child: React.ReactElement, isActive: boolean) {
+export function FocusableItem(child: React.ReactElement, isActive: boolean): React.JSX.Element {
   return isActive ? <AutoFocus >{child}</AutoFocus> : child;
 }
 
@@ -147,7 +147,7 @@ export function BorderedHtml(ctx: TypeContext<any | null>, onClick: (s: string) 
   </div>
 }
 
-export function ControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined) {
+export function ControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined): React.JSX.Element {
   return <div className='form-group form-group-sm'>
     <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node, connections,) && typeHelp && <HelpIcon ctx={ctx} typeHelp={typeHelp}></HelpIcon>}
     {child}

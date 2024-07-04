@@ -10,7 +10,7 @@ import { DateTime } from 'luxon';
 import { classes } from '../../../Framework/Signum/React/Globals';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
-export default function Contract(p: { ctx: TypeContext<ContractEntity> }) {
+export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const forceUpdate = useForceUpdate();
 

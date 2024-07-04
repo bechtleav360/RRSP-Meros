@@ -4,7 +4,7 @@ import { SearchControl } from '@framework/Search'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ProjectRiskEntity, ProjectRiskMixin, RiskManagementEmbedded } from '../Meros.Risk';
 
-export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity> }) {
+export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
 
   return (

@@ -23,7 +23,7 @@ import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 export namespace WBSClient {
   
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
     options.routes.push({ path: "/WBS/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WBSTableEditorPage")} /> });
     options.routes.push({ path: "/WBSVisualEditor/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WBSVisualEditorPage")} /> });
   

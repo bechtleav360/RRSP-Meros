@@ -11,7 +11,7 @@ import { toLite } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { Cryptography } from './Cryptography';
 
-export default function Position(p: { ctx: TypeContext<PositionEntity> }) {
+export default function Position(p: { ctx: TypeContext<PositionEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

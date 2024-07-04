@@ -5,7 +5,7 @@ export default {
     "add encryption to Roadmap and Event",
   ],
 
-} satisfies ChangeLogDic;
+} as ChangeLogDic;
 
 
 

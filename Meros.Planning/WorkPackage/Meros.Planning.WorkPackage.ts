@@ -14,7 +14,7 @@ export interface ProjectWorkPackageEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export const ProjectWorkPackageEntity = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
+export const ProjectWorkPackageEntity: Type<ProjectWorkPackageEntity> = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
 export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectScope {
   Type: "ProjectWorkPackage";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -46,7 +46,7 @@ export module ProjectWorkPackageOperation {
   export const Delete : Operations.DeleteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Delete");
 }
 
-export const SavePlanModel = new Type<SavePlanModel>("SavePlanModel");
+export const SavePlanModel: Type<SavePlanModel> = new Type<SavePlanModel>("SavePlanModel");
 export interface SavePlanModel extends Entities.ModelEntity {
   Type: "SavePlanModel";
   workPackage: Entities.Lite<ProjectWorkPackageEntity>;
@@ -54,7 +54,7 @@ export interface SavePlanModel extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
-export const WorkPackageConfigurationEntity = new Type<WorkPackageConfigurationEntity>("WorkPackageConfiguration");
+export const WorkPackageConfigurationEntity: Type<WorkPackageConfigurationEntity> = new Type<WorkPackageConfigurationEntity>("WorkPackageConfiguration");
 export interface WorkPackageConfigurationEntity extends Entities.Entity {
   Type: "WorkPackageConfiguration";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -74,35 +74,35 @@ export module WorkPackageConfigurationOperation {
 }
 
 export module WorkPackageMessage {
-  export const WorkPackages = new MessageKey("WorkPackageMessage", "WorkPackages");
-  export const Sprint0From1To2 = new MessageKey("WorkPackageMessage", "Sprint0From1To2");
-  export const WorkPackageDiagramm = new MessageKey("WorkPackageMessage", "WorkPackageDiagramm");
-  export const CycleDetectedInPredecessors = new MessageKey("WorkPackageMessage", "CycleDetectedInPredecessors");
-  export const Expand = new MessageKey("WorkPackageMessage", "Expand");
-  export const Collapse = new MessageKey("WorkPackageMessage", "Collapse");
-  export const SecondRenderMode = new MessageKey("WorkPackageMessage", "SecondRenderMode");
-  export const For0RoleIsNotAssigned = new MessageKey("WorkPackageMessage", "For0RoleIsNotAssigned");
-  export const For0InWeek1ThereIsNotEnoughResourceToAllocate = new MessageKey("WorkPackageMessage", "For0InWeek1ThereIsNotEnoughResourceToAllocate");
-  export const For0PlannedEffortIsNotSet = new MessageKey("WorkPackageMessage", "For0PlannedEffortIsNotSet");
-  export const SavePlanning = new MessageKey("WorkPackageMessage", "SavePlanning");
-  export const Summary = new MessageKey("WorkPackageMessage", "Summary");
-  export const PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram = new MessageKey("WorkPackageMessage", "PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram");
-  export const Duration = new MessageKey("WorkPackageMessage", "Duration");
-  export const RequiredCapacity = new MessageKey("WorkPackageMessage", "RequiredCapacity");
-  export const AssignedCapacityPD = new MessageKey("WorkPackageMessage", "AssignedCapacityPD");
-  export const AllocatedCapacityPD = new MessageKey("WorkPackageMessage", "AllocatedCapacityPD");
-  export const NumberOfIterations = new MessageKey("WorkPackageMessage", "NumberOfIterations");
-  export const NumberOfWorkPackages = new MessageKey("WorkPackageMessage", "NumberOfWorkPackages");
-  export const RoleName = new MessageKey("WorkPackageMessage", "RoleName");
-  export const NotAssignedToAnyRole = new MessageKey("WorkPackageMessage", "NotAssignedToAnyRole");
-  export const EndDateWithBuffer0 = new MessageKey("WorkPackageMessage", "EndDateWithBuffer0");
-  export const PD = new MessageKey("WorkPackageMessage", "PD");
-  export const Percent = new MessageKey("WorkPackageMessage", "Percent");
-  export const NumberOfServices = new MessageKey("WorkPackageMessage", "NumberOfServices");
-  export const ProjectSummary = new MessageKey("WorkPackageMessage", "ProjectSummary");
+  export const WorkPackages: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackages");
+  export const Sprint0From1To2: MessageKey = new MessageKey("WorkPackageMessage", "Sprint0From1To2");
+  export const WorkPackageDiagramm: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageDiagramm");
+  export const CycleDetectedInPredecessors: MessageKey = new MessageKey("WorkPackageMessage", "CycleDetectedInPredecessors");
+  export const Expand: MessageKey = new MessageKey("WorkPackageMessage", "Expand");
+  export const Collapse: MessageKey = new MessageKey("WorkPackageMessage", "Collapse");
+  export const SecondRenderMode: MessageKey = new MessageKey("WorkPackageMessage", "SecondRenderMode");
+  export const For0RoleIsNotAssigned: MessageKey = new MessageKey("WorkPackageMessage", "For0RoleIsNotAssigned");
+  export const For0InWeek1ThereIsNotEnoughResourceToAllocate: MessageKey = new MessageKey("WorkPackageMessage", "For0InWeek1ThereIsNotEnoughResourceToAllocate");
+  export const For0PlannedEffortIsNotSet: MessageKey = new MessageKey("WorkPackageMessage", "For0PlannedEffortIsNotSet");
+  export const SavePlanning: MessageKey = new MessageKey("WorkPackageMessage", "SavePlanning");
+  export const Summary: MessageKey = new MessageKey("WorkPackageMessage", "Summary");
+  export const PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram: MessageKey = new MessageKey("WorkPackageMessage", "PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram");
+  export const Duration: MessageKey = new MessageKey("WorkPackageMessage", "Duration");
+  export const RequiredCapacity: MessageKey = new MessageKey("WorkPackageMessage", "RequiredCapacity");
+  export const AssignedCapacityPD: MessageKey = new MessageKey("WorkPackageMessage", "AssignedCapacityPD");
+  export const AllocatedCapacityPD: MessageKey = new MessageKey("WorkPackageMessage", "AllocatedCapacityPD");
+  export const NumberOfIterations: MessageKey = new MessageKey("WorkPackageMessage", "NumberOfIterations");
+  export const NumberOfWorkPackages: MessageKey = new MessageKey("WorkPackageMessage", "NumberOfWorkPackages");
+  export const RoleName: MessageKey = new MessageKey("WorkPackageMessage", "RoleName");
+  export const NotAssignedToAnyRole: MessageKey = new MessageKey("WorkPackageMessage", "NotAssignedToAnyRole");
+  export const EndDateWithBuffer0: MessageKey = new MessageKey("WorkPackageMessage", "EndDateWithBuffer0");
+  export const PD: MessageKey = new MessageKey("WorkPackageMessage", "PD");
+  export const Percent: MessageKey = new MessageKey("WorkPackageMessage", "Percent");
+  export const NumberOfServices: MessageKey = new MessageKey("WorkPackageMessage", "NumberOfServices");
+  export const ProjectSummary: MessageKey = new MessageKey("WorkPackageMessage", "ProjectSummary");
 }
 
-export const WorkPackageType = new EnumType<WorkPackageType>("WorkPackageType");
+export const WorkPackageType: EnumType<WorkPackageType> = new EnumType<WorkPackageType>("WorkPackageType");
 export type WorkPackageType =
   "Epic" |
   "Story" |

@@ -6,7 +6,7 @@ import { Finder } from '@framework/Finder';
 import { OrderEntity, OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs';
 
-export default function InternalProject(p: { ctx: TypeContext<InternalProjectModel> }) {
+export default function InternalProject(p: { ctx: TypeContext<InternalProjectModel> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>

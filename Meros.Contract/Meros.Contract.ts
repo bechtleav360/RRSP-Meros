@@ -13,7 +13,7 @@ import * as Processes from '../../Framework/Extensions/Signum.Processes/Signum.P
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
-export const AccessType = new EnumType<AccessType>("AccessType");
+export const AccessType: EnumType<AccessType> = new EnumType<AccessType>("AccessType");
 export type AccessType =
   "LoginInformation" |
   "SSO" |
@@ -36,17 +36,17 @@ export module ContractAlert {
 }
 
 export module ContractAlertMessage {
-  export const ContractTargetWasDeactivated = new MessageKey("ContractAlertMessage", "ContractTargetWasDeactivated");
-  export const ContractTargetWasReactivated = new MessageKey("ContractAlertMessage", "ContractTargetWasReactivated");
-  export const ContractTargetWillExpireOn0 = new MessageKey("ContractAlertMessage", "ContractTargetWillExpireOn0");
-  export const ContractTargetHasExpiredOn0 = new MessageKey("ContractAlertMessage", "ContractTargetHasExpiredOn0");
-  export const ContractTargetWillBeTerminated = new MessageKey("ContractAlertMessage", "ContractTargetWillBeTerminated");
-  export const ContractTargetHasBeenManuallyRenewed = new MessageKey("ContractAlertMessage", "ContractTargetHasBeenManuallyRenewed");
-  export const ContractTargetHasBeenAutomaticallyRenewed = new MessageKey("ContractAlertMessage", "ContractTargetHasBeenAutomaticallyRenewed");
-  export const ContractTargetHasBeenDeletet = new MessageKey("ContractAlertMessage", "ContractTargetHasBeenDeletet");
+  export const ContractTargetWasDeactivated: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWasDeactivated");
+  export const ContractTargetWasReactivated: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWasReactivated");
+  export const ContractTargetWillExpireOn0: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWillExpireOn0");
+  export const ContractTargetHasExpiredOn0: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetHasExpiredOn0");
+  export const ContractTargetWillBeTerminated: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWillBeTerminated");
+  export const ContractTargetHasBeenManuallyRenewed: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetHasBeenManuallyRenewed");
+  export const ContractTargetHasBeenAutomaticallyRenewed: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetHasBeenAutomaticallyRenewed");
+  export const ContractTargetHasBeenDeletet: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetHasBeenDeletet");
 }
 
-export const ContractDocumentEntity = new Type<ContractDocumentEntity>("ContractDocument");
+export const ContractDocumentEntity: Type<ContractDocumentEntity> = new Type<ContractDocumentEntity>("ContractDocument");
 export interface ContractDocumentEntity extends Entities.Entity {
   Type: "ContractDocument";
   contract: Entities.Lite<ContractEntity>;
@@ -60,7 +60,7 @@ export module ContractDocumentOperation {
   export const Delete : Operations.DeleteSymbol<ContractDocumentEntity> = registerSymbol("Operation", "ContractDocumentOperation.Delete");
 }
 
-export const ContractEntity = new Type<ContractEntity>("Contract");
+export const ContractEntity: Type<ContractEntity> = new Type<ContractEntity>("Contract");
 export interface ContractEntity extends Entities.Entity {
   Type: "Contract";
   contractname: string;
@@ -91,19 +91,19 @@ export module ContractFileType {
 }
 
 export module ContractMessage {
-  export const PersonInCharge = new MessageKey("ContractMessage", "PersonInCharge");
-  export const Users = new MessageKey("ContractMessage", "Users");
-  export const ExpirationDate = new MessageKey("ContractMessage", "ExpirationDate");
-  export const Data = new MessageKey("ContractMessage", "Data");
-  export const OptionalData = new MessageKey("ContractMessage", "OptionalData");
-  export const Documents = new MessageKey("ContractMessage", "Documents");
-  export const _0CantExpireBecauseThereIsNoPaymentInterval = new MessageKey("ContractMessage", "_0CantExpireBecauseThereIsNoPaymentInterval");
-  export const TheContractMustBeTerminatedBy0AtTheLatest = new MessageKey("ContractMessage", "TheContractMustBeTerminatedBy0AtTheLatest");
-  export const ManualRenew = new MessageKey("ContractMessage", "ManualRenew");
-  export const HaveYouChangedTheOrderDateAfterTheManualRenew = new MessageKey("ContractMessage", "HaveYouChangedTheOrderDateAfterTheManualRenew");
-  export const UnexpectedExpirationDate0 = new MessageKey("ContractMessage", "UnexpectedExpirationDate0");
-  export const PleaseSaveFirstBeforeAccessing0 = new MessageKey("ContractMessage", "PleaseSaveFirstBeforeAccessing0");
-  export const ExpirationDate0IsOlderThanStartDate1 = new MessageKey("ContractMessage", "ExpirationDate0IsOlderThanStartDate1");
+  export const PersonInCharge: MessageKey = new MessageKey("ContractMessage", "PersonInCharge");
+  export const Users: MessageKey = new MessageKey("ContractMessage", "Users");
+  export const ExpirationDate: MessageKey = new MessageKey("ContractMessage", "ExpirationDate");
+  export const Data: MessageKey = new MessageKey("ContractMessage", "Data");
+  export const OptionalData: MessageKey = new MessageKey("ContractMessage", "OptionalData");
+  export const Documents: MessageKey = new MessageKey("ContractMessage", "Documents");
+  export const _0CantExpireBecauseThereIsNoPaymentInterval: MessageKey = new MessageKey("ContractMessage", "_0CantExpireBecauseThereIsNoPaymentInterval");
+  export const TheContractMustBeTerminatedBy0AtTheLatest: MessageKey = new MessageKey("ContractMessage", "TheContractMustBeTerminatedBy0AtTheLatest");
+  export const ManualRenew: MessageKey = new MessageKey("ContractMessage", "ManualRenew");
+  export const HaveYouChangedTheOrderDateAfterTheManualRenew: MessageKey = new MessageKey("ContractMessage", "HaveYouChangedTheOrderDateAfterTheManualRenew");
+  export const UnexpectedExpirationDate0: MessageKey = new MessageKey("ContractMessage", "UnexpectedExpirationDate0");
+  export const PleaseSaveFirstBeforeAccessing0: MessageKey = new MessageKey("ContractMessage", "PleaseSaveFirstBeforeAccessing0");
+  export const ExpirationDate0IsOlderThanStartDate1: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0IsOlderThanStartDate1");
 }
 
 export module ContractOperation {
@@ -122,7 +122,7 @@ export module ContractProcessAlgorithm {
   export const ContractAutomaticRenew : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "ContractProcessAlgorithm.ContractAutomaticRenew");
 }
 
-export const ContractProductEntity = new Type<ContractProductEntity>("ContractProduct");
+export const ContractProductEntity: Type<ContractProductEntity> = new Type<ContractProductEntity>("ContractProduct");
 export interface ContractProductEntity extends Entities.Entity {
   Type: "ContractProduct";
   contract: Entities.Lite<ContractEntity>;
@@ -137,9 +137,9 @@ export interface ContractProductEntity extends Entities.Entity {
 }
 
 export module ContractProductMessage {
-  export const Users = new MessageKey("ContractProductMessage", "Users");
-  export const Data = new MessageKey("ContractProductMessage", "Data");
-  export const ProductActivation = new MessageKey("ContractProductMessage", "ProductActivation");
+  export const Users: MessageKey = new MessageKey("ContractProductMessage", "Users");
+  export const Data: MessageKey = new MessageKey("ContractProductMessage", "Data");
+  export const ProductActivation: MessageKey = new MessageKey("ContractProductMessage", "ProductActivation");
 }
 
 export module ContractProductOperation {
@@ -147,7 +147,7 @@ export module ContractProductOperation {
   export const Delete : Operations.DeleteSymbol<ContractProductEntity> = registerSymbol("Operation", "ContractProductOperation.Delete");
 }
 
-export const ContractStatus = new EnumType<ContractStatus>("ContractStatus");
+export const ContractStatus: EnumType<ContractStatus> = new EnumType<ContractStatus>("ContractStatus");
 export type ContractStatus =
   "Active" |
   "AboutToExpire" |
@@ -159,7 +159,7 @@ export module ContractTask {
   export const ContractAutomaticRenew : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ContractTask.ContractAutomaticRenew");
 }
 
-export const ContractType = new EnumType<ContractType>("ContractType");
+export const ContractType: EnumType<ContractType> = new EnumType<ContractType>("ContractType");
 export type ContractType =
   "Subscription" |
   "VolumeLicensing" |
@@ -168,7 +168,7 @@ export type ContractType =
   "PerpetualLicense" |
   "PerpetualLicenseWithMaintenance";
 
-export const ContractUseCaseEntity = new Type<ContractUseCaseEntity>("ContractUseCase");
+export const ContractUseCaseEntity: Type<ContractUseCaseEntity> = new Type<ContractUseCaseEntity>("ContractUseCase");
 export interface ContractUseCaseEntity extends Entities.Entity {
   Type: "ContractUseCase";
   designation: string;
@@ -179,7 +179,7 @@ export module ContractUseCaseOperation {
   export const Delete : Operations.DeleteSymbol<ContractUseCaseEntity> = registerSymbol("Operation", "ContractUseCaseOperation.Delete");
 }
 
-export const OptionalProductDataEmbedded = new Type<OptionalProductDataEmbedded>("OptionalProductDataEmbedded");
+export const OptionalProductDataEmbedded: Type<OptionalProductDataEmbedded> = new Type<OptionalProductDataEmbedded>("OptionalProductDataEmbedded");
 export interface OptionalProductDataEmbedded extends Entities.EmbeddedEntity {
   Type: "OptionalProductDataEmbedded";
   accountAdmin: string | null;
@@ -194,7 +194,7 @@ export interface OptionalProductDataEmbedded extends Entities.EmbeddedEntity {
   cancellationProcessDescription: string | null;
 }
 
-export const PaymentMethodEntity = new Type<PaymentMethodEntity>("PaymentMethod");
+export const PaymentMethodEntity: Type<PaymentMethodEntity> = new Type<PaymentMethodEntity>("PaymentMethod");
 export interface PaymentMethodEntity extends Entities.Entity {
   Type: "PaymentMethod";
   designation: string;
@@ -205,7 +205,7 @@ export module PaymentMethodOperation {
   export const Delete : Operations.DeleteSymbol<PaymentMethodEntity> = registerSymbol("Operation", "PaymentMethodOperation.Delete");
 }
 
-export const ProductActivationEntity = new Type<ProductActivationEntity>("ProductActivation");
+export const ProductActivationEntity: Type<ProductActivationEntity> = new Type<ProductActivationEntity>("ProductActivation");
 export interface ProductActivationEntity extends Entities.Entity {
   Type: "ProductActivation";
   key: string;
@@ -218,7 +218,7 @@ export module ProductActivationOperation {
   export const Delete : Operations.DeleteSymbol<ProductActivationEntity> = registerSymbol("Operation", "ProductActivationOperation.Delete");
 }
 
-export const ProductIssuerEntity = new Type<ProductIssuerEntity>("ProductIssuer");
+export const ProductIssuerEntity: Type<ProductIssuerEntity> = new Type<ProductIssuerEntity>("ProductIssuer");
 export interface ProductIssuerEntity extends Entities.Entity {
   Type: "ProductIssuer";
   name: string;
@@ -233,7 +233,7 @@ export module ProductIssuerOperation {
   export const Delete : Operations.DeleteSymbol<ProductIssuerEntity> = registerSymbol("Operation", "ProductIssuerOperation.Delete");
 }
 
-export const ProductPhysicalPlaceEmbedded = new Type<ProductPhysicalPlaceEmbedded>("ProductPhysicalPlaceEmbedded");
+export const ProductPhysicalPlaceEmbedded: Type<ProductPhysicalPlaceEmbedded> = new Type<ProductPhysicalPlaceEmbedded>("ProductPhysicalPlaceEmbedded");
 export interface ProductPhysicalPlaceEmbedded extends Entities.EmbeddedEntity {
   Type: "ProductPhysicalPlaceEmbedded";
   street: string | null;
@@ -244,18 +244,18 @@ export interface ProductPhysicalPlaceEmbedded extends Entities.EmbeddedEntity {
   users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
-export const ProductType = new EnumType<ProductType>("ProductType");
+export const ProductType: EnumType<ProductType> = new EnumType<ProductType>("ProductType");
 export type ProductType =
   "SoftwareDigitalProduct" |
   "Publication";
 
-export const ProductVersion = new EnumType<ProductVersion>("ProductVersion");
+export const ProductVersion: EnumType<ProductVersion> = new EnumType<ProductVersion>("ProductVersion");
 export type ProductVersion =
   "Physical" |
   "Digital" |
   "PhysicalAndDigital";
 
-export const RenewType = new EnumType<RenewType>("RenewType");
+export const RenewType: EnumType<RenewType> = new EnumType<RenewType>("RenewType");
 export type RenewType =
   "AutomaticRenew" |
   "ManualRenew";

@@ -7,7 +7,7 @@ import { JavascriptMessage } from '@framework/Signum.Entities';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 
-export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }) {
+export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

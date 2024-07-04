@@ -36,7 +36,7 @@ interface PlanInfo {
   remainingTime: number;
 }
 
-export default function WorkLoadPage() {
+export default function WorkLoadPage(): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   const location = useLocation();

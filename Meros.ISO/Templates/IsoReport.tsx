@@ -10,7 +10,7 @@ import { ISODocumentEmbedded, ISOReportEntity, ISOReportMessage } from '../Meros
 import { ProjectEntity, ProjectProgressType } from '../../Meros.Project/Meros.Project';
 
 
-export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }) {
+export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
   const [fileLocation, setFileLocation] = React.useState(ctx.value.fileLocationLink);
@@ -151,7 +151,7 @@ function getStatusColor(status: ProjectProgressType | undefined): string {
       status == "Danger" ? "#E4032E" : "white"
 }
 
-export function ColorCircle(p: { status: ProjectProgressType | undefined }) {
+export function ColorCircle(p: { status: ProjectProgressType | undefined }): React.JSX.Element {
 
   return (<div className="rounded-circle"
     style={{
@@ -165,7 +165,7 @@ export function ColorCircle(p: { status: ProjectProgressType | undefined }) {
 
 }
 
-export function IsoDocumentCell(p: { cell: ISODocumentEmbedded }) {
+export function IsoDocumentCell(p: { cell: ISODocumentEmbedded }): React.JSX.Element {
   return (
     <OverlayTrigger
       placement={"bottom-end"}
@@ -181,7 +181,7 @@ export function IsoDocumentCell(p: { cell: ISODocumentEmbedded }) {
   );
 }
 
-export function NextIsoReport(p: { isr: ISOReportEntity }) {
+export function NextIsoReport(p: { isr: ISOReportEntity }): React.JSX.Element {
 
   const nextISR = Finder.useQuery(p.isr.isNew ? null : {
     queryName: ISOReportEntity,
@@ -201,7 +201,7 @@ export function NextIsoReport(p: { isr: ISOReportEntity }) {
   return <a href={Navigator.navigateRoute(lite)} target="_blank"><strong>{ISOReportMessage.Next.niceToString()}</strong> </a>
 }
 
-export function PreviousIsoReport(p: { isr: ISOReportEntity }) {
+export function PreviousIsoReport(p: { isr: ISOReportEntity }): React.JSX.Element {
 
   const previousISR = Finder.useQuery(p.isr.isNew ? null : {
     queryName: ISOReportEntity,

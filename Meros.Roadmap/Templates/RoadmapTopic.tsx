@@ -6,7 +6,7 @@ import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 
-export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }) {
+export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   var projectInfo = Finder.useInDBMany(ctx.value.roadmap, {

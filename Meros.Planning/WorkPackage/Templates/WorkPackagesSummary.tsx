@@ -11,7 +11,7 @@ import { classes, softCast } from '../../../../Framework/Signum/React/Globals';
 import { ProjectServiceEntity } from '../../PSC/Meros.Planning.PSC';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 
-export function WorkPackagesSummary(p: { projectId: string, workPackages: ProjectWorkPackageEntity[]; configuration: WorkPackageConfigurationEntity | null | undefined; }) {
+export function WorkPackagesSummary(p: { projectId: string, workPackages: ProjectWorkPackageEntity[]; configuration: WorkPackageConfigurationEntity | null | undefined; }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var roles = useAPI(() => Finder.fetchEntities({
@@ -173,6 +173,6 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
   </div>);
 }
 
-export function ISO2Local(date: string) {
+export function ISO2Local(date: string): React.JSX.Element {
   return DateTime.fromISO(date).toLocaleString();
 }

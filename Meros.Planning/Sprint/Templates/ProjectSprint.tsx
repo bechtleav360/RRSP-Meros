@@ -14,7 +14,7 @@ import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEdi
 import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base';
 
-export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }) {
+export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
   var sprintCount = Finder.useInDB(ctx.value, ProjectEntity.token(p => p.entity).expression<SprintEntity[]>("Sprints").count(), [p.ctx.value]);

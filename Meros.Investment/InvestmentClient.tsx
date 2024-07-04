@@ -15,7 +15,7 @@ export namespace InvestmentClient {
   
   
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
     ChangeLogClient.registerChangeLogModule("Meros.Investment", () => import("./Changelog"));
   
     Navigator.addSettings(new EntitySettings(InvestmentEntity, b => import('./Templates/Investment')));

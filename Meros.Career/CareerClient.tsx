@@ -19,7 +19,7 @@ import AutoLineModal from "@framework/AutoLineModal";
 
 export namespace CareerClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
 

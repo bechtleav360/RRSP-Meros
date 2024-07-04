@@ -17,7 +17,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
 export namespace StatementOfWorkClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
     
     ChangeLogClient.registerChangeLogModule("Meros.StatementOfWork", () => import("./Changelog"));
   

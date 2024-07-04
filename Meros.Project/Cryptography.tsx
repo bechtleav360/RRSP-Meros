@@ -56,7 +56,7 @@ const decode = (bytestream: Uint8Array) : string => {
 }
 
 
-export const pack = (buffer: ArrayBuffer) => {
+export const pack = (buffer: ArrayBuffer): string => {
   return window.btoa(
     String.fromCharCode.apply(null, new Uint8Array(buffer) as any)
   )
@@ -77,7 +77,7 @@ export interface EncryptedPair {
   iv: Uint8Array,
 }
 
-export function numToUint8Array(num: number) {
+export function numToUint8Array(num: number): Uint8Array {
   let arr = new Uint8Array(16);
 
   for (let i = 0; i < 16; i++) {
@@ -128,7 +128,7 @@ export function useCryptoKey(project?: Lite<ProjectEntity>, initialIsEncrypted?:
   return cryptoKey;
 }
 
-export async function setPassword(project: Lite<ProjectEntity>) {
+export async function setPassword(project: Lite<ProjectEntity>): Promise<void> {
 
   var password = await AutoLineModal.show({
     type: { name: "string" },
@@ -158,7 +158,7 @@ export async function setPassword(project: Lite<ProjectEntity>) {
   setProjectPasswork(project, password);
 }
 
-export function setProjectPasswork(project: Lite<ProjectEntity>, password: any) {
+export function setProjectPasswork(project: Lite<ProjectEntity>, password: any): void {
     window.localStorage.setItem(`passKey${project.id}`, pack(encode(password)));
     cryptoKeyCache.delete(project.id as number);
     document.dispatchEvent(new CustomEvent("projectPassword", { detail: project.id }));
@@ -196,7 +196,7 @@ export async function getEncryptedSecret(project: Lite<ProjectEntity>) : Promise
   return Promise.resolve(secret);
 }
 
-export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boolean }) {  
+export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boolean }): React.JSX.Element {  
 
   if (p.unlocked)
     return (<button
@@ -212,11 +212,11 @@ export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boole
   </button>;
 }
 
-export function LockedIcon() {
+export function LockedIcon(): React.JSX.Element {
   return <FontAwesomeIcon icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />;
 }
 
-export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>}) {
+export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>}): React.JSX.Element {
   return (<FormGroup ctx={p.ctx} >
     {() => <button
       className="btn btn-sm btn-secondary me-1"
@@ -226,7 +226,7 @@ export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>})
   </FormGroup>);
 }
 
-export function UnlockedButton(p: { project: Lite<ProjectEntity> }) {
+export function UnlockedButton(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
   return (<button
     className="sf-line-button input-group-text"
     onClick={() => { clearPassword(p.project); }}>
@@ -239,7 +239,7 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
   project: Lite<ProjectEntity>,
   children: (opts: { isLoading: boolean, ctx?: TypeContext<T>, isEncryped: boolean, onBlur?: () => void }) => React.ReactElement,
   onlySetOnBlur?: boolean
-}) {
+}): React.ReactElement {
 
   const [decrypted, setDecrypted] = React.useState<string | null | undefined>(undefined);
 
@@ -316,7 +316,7 @@ export function EncryptedProjectStringFormatter(p: {
   ctx?: Finder.CellFormatterContext,
   multiLine?: boolean,
   projectToken?: string
-}) {
+}): React.JSX.Element {
 
   var isEncrypted = p.ctx?.row.columns[p.ctx.columns.indexOf((p.projectToken ? p.projectToken : "Project") + ".EnableEncryption")] as boolean;
 
