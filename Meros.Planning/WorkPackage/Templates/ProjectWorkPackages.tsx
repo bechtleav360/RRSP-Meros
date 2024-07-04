@@ -95,7 +95,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
   }, [configuration]);
 
   if (nodes === undefined || configuration === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
     <PSCEditor

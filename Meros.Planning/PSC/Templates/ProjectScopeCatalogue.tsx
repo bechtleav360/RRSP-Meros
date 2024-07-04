@@ -9,7 +9,7 @@ import {
 import ProjectGoals from "./ProjectGoals";
 import { toLite } from "@framework/Signum.Entities";
 import { Navigator } from "@framework/Navigator";
-import { PSCModal } from "./PSCModal";
+import PSCModal from "./PSCModal";
 import ProjectRequirements from "./ProjectRequirements";
 import ProjectAssumptions from "./ProjectAssumptions";
 import ProjectConstrains from "./ProjectConstraints";

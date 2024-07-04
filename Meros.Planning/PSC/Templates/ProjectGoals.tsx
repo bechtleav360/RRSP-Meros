@@ -53,7 +53,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
     <PSCEditor

@@ -23,7 +23,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
     this.state = { refreshKey : 0 }
   }
 
-  onDataChanged() {
+  onDataChanged(): void {
     this.setState({ refreshKey: this.state.refreshKey + 1 })
   }
 
@@ -83,7 +83,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
       throw new Error("Unexpected status");
   }
 
-  static extract(fos: FilterOptionParsed[]) {
+  static extract(fos: FilterOptionParsed[]): ProtocolPointFilterModel | null {
     const filters = fos.clone();
 
     var statusFilter = extractFilter(filters, ProtocolPointEntity.token(f => f.deadline), op => op == "EqualTo");
@@ -97,13 +97,13 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
     });
   }
 
-  changeRange(range: ProtocolPointDeadlineRange) {
+  changeRange(range: ProtocolPointDeadlineRange): void {
     this.props.ctx.value.range = range;
     this.props.onChange();
     this.forceUpdate();
   }
 
-  renderDeadlineRangeCard(range: ProtocolPointDeadlineRange) {
+  renderDeadlineRangeCard(range: ProtocolPointDeadlineRange): React.JSX.Element {
     var m = this.props.ctx.value;
 
     return (
@@ -129,7 +129,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
     );
   }
 
-  render() {
+  render(): React.JSX.Element {
     var ctx = this.props.ctx;
     return (
       <div className="row">

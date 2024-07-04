@@ -7,7 +7,7 @@ import { Finder } from "@framework/Finder";
 import { Navigator } from "@framework/Navigator";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMessage } from "../../WorkPackage/Meros.Planning.WorkPackage";
-import { PSCModal } from "../../PSC/Templates/PSCModal";
+import PSCModal from "../../PSC/Templates/PSCModal";
 import ProjectWorkPackages from "./ProjectWorkPackages";
 import { Constructor } from "../../../../Framework/Signum/React/Constructor";
 import * as AppContext from "@framework/AppContext"

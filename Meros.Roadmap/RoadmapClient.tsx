@@ -93,7 +93,7 @@ export namespace RoadmapClient {
       new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
   }
 }
-export function EncryptedEvent(p: { lite: Lite<EventEntity> }): React.JSX.Element {
+export function EncryptedEvent(p: { lite: Lite<EventEntity> }): React.JSX.Element | null {
 
   var event = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: EventEntity.token(e => e.name),
@@ -121,7 +121,7 @@ export function EncryptedEvent(p: { lite: Lite<EventEntity> }): React.JSX.Elemen
   return (<span >{decryptedData} at {date}</span>);
 }
 
-export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }): React.JSX.Element {
+export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }): React.JSX.Element | null {
 
   var topic = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: RoadmapTopicEntity.token(e => e.name),
@@ -146,7 +146,7 @@ export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }): Re
   return (<span >{decryptedData}</span>);
 }
 
-export function EncryptedRoadmap(p: { lite: Lite<RoadmapEntity> }): React.JSX.Element {
+export function EncryptedRoadmap(p: { lite: Lite<RoadmapEntity> }): React.JSX.Element | null {
   var roadmap = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: RoadmapEntity.token(e => e.name),
     isEncrypted: RoadmapEntity.token(e => e.project.entity?.enableEncryption),
@@ -170,7 +170,7 @@ export function EncryptedRoadmap(p: { lite: Lite<RoadmapEntity> }): React.JSX.El
   return (<span >{decryptedData}</span>);
 }
 
-export function EncryptedText(p: { project: Lite<ProjectEntity>, text: string, cryptoKey: CryptoKey | null | "Locked", children?: (text: string | null) => React.ReactNode }) {
+export function EncryptedText(p: { project: Lite<ProjectEntity>, text: string, cryptoKey: CryptoKey | null | "Locked", children?: (text: string | null) => React.ReactNode }): React.ReactNode {
   var children = p.children ?? (text => text);
 
   var decryptedData = useAPI(() => !p.cryptoKey ? Promise.resolve(p.text ?? "") : p.cryptoKey == "Locked" ? "" : decryptData(p.cryptoKey!, p.text, p.project), [p.text, p.cryptoKey]);

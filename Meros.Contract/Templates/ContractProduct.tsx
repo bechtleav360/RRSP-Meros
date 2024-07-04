@@ -7,7 +7,7 @@ import { useAPI } from '../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 
-export default function ContractProduct(p: { ctx: TypeContext<ContractProductEntity>, onChangeValues: () => void }) {
+export default function ContractProduct(p: { ctx: TypeContext<ContractProductEntity>, onChangeValues: () => void }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
 

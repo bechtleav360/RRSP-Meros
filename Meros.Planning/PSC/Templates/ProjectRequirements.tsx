@@ -65,7 +65,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined || estimationSizes === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
     <PSCEditor

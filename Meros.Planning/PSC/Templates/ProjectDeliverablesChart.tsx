@@ -98,7 +98,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
   var typeHelp = useAPI(() => HelpClient.API.type(ProjectDeliverableEntity.typeName), []);
 
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   function handleFocus(node: ProjectDeliverableEntity) {
     if (!hasWriteAccess)

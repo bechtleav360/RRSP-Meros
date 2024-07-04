@@ -55,7 +55,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   function handleImport(e: React.MouseEvent) {
     e.preventDefault();

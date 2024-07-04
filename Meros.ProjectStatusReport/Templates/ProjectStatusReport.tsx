@@ -446,7 +446,7 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): R
   );
 }
 
-export function NextProjectStatusReport(p: { psr: ProjectStatusReportEntity }): React.JSX.Element {
+export function NextProjectStatusReport(p: { psr: ProjectStatusReportEntity }): React.JSX.Element | null {
 
   const nextPSR = Finder.useQuery(p.psr.isNew ? null : {
     queryName: ProjectStatusReportEntity,
@@ -467,7 +467,7 @@ export function NextProjectStatusReport(p: { psr: ProjectStatusReportEntity }): 
   return <a href={Navigator.navigateRoute(lite)} target="_blank"><strong>{ProjectStatusReportMessage.Next.niceToString()}</strong> </a>
 }
 
-export function PreviousProjectStatusReport(p: { psr: ProjectStatusReportEntity }): React.JSX.Element {
+export function PreviousProjectStatusReport(p: { psr: ProjectStatusReportEntity }): React.JSX.Element | null {
 
   const previousPSR = Finder.useQuery(p.psr.isNew ? null : {
     queryName: ProjectStatusReportEntity,

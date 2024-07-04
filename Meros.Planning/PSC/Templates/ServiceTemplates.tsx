@@ -51,7 +51,7 @@ export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
     <PSCEditor

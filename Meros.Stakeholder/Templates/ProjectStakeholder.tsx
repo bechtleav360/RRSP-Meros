@@ -6,7 +6,7 @@ import { getMixin } from '@framework/Signum.Entities';
 import { ProjectStakeholderMixin, StakeholderEntity, StakeholderStrategyEmbedded } from '../Meros.Stakeholder';
 import { Finder } from '@framework/Finder'
 
-export default function ProjectStakeholder(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
+export default function ProjectStakeholder(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | null {
   var ctx = p.ctx;
   var hasStakeholderAccess = Finder.useInDB<boolean>(ctx.value, ProjectEntity.token(p => p.entity).expression("HasStakeholderAccess"));
       

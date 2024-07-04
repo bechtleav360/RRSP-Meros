@@ -83,7 +83,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
   var typeHelp = useAPI(() => HelpClient.API.type(ProjectAssumptionEntity.typeName), []);
 
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   function handleFocus(node: Entity) {
     if (!hasWriteAccess)

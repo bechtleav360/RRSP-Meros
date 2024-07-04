@@ -182,7 +182,7 @@ export namespace PlanningClient {
       return ajaxPost({ url: "/api/planning/savePlans" }, request);
     }
   
-    export function exportPlansToExcel(request: SavePlanRequest) {
+    export function exportPlansToExcel(request: SavePlanRequest): void {
       ajaxPostRaw({ url: "/api/planning/exportPlansToExcel" }, request)
         .then(response => saveFile(response));
     }
@@ -195,7 +195,7 @@ export namespace PlanningClient {
       return ajaxGet({ url: "/api/planning/getAbsenceEmailRecipients/" });
     }
   
-    export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>) {
+    export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>): Promise<void> {
       return ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
         .then(response => saveFile(response));
     }

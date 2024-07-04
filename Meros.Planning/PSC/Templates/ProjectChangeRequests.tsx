@@ -63,7 +63,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
     <PSCEditor

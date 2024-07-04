@@ -62,7 +62,7 @@ interface PSCEditorProps<T extends IProjectScope> {
   isTree: boolean;
 }
 
-export default function PSCEditor<T extends IProjectScope>(p : PSCEditorProps<T>) {
+export default function PSCEditor<T extends IProjectScope>(p : PSCEditorProps<T>): string | React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
 

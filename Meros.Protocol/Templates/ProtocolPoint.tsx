@@ -150,7 +150,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
   );
 }
 
-export function Followers(p: { pp: ProtocolPointEntity }): React.JSX.Element {
+export function Followers(p: { pp: ProtocolPointEntity }): React.JSX.Element | null {
 
   const followers = Finder.useQuery(p.pp.isNew ? null : {
     queryName: ProtocolPointEntity,

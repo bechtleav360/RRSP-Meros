@@ -84,7 +84,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
   var typeHelp = useAPI(() => HelpClient.API.type(ProjectConstraintEntity.typeName), []);
 
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   function handleFocus(node: Entity) {
     if (!hasWriteAccess)

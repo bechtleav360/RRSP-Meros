@@ -23,7 +23,7 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
     .then(list => list.toMap(l => l.user.id!)), [refreshCount, ctx.frame?.refreshCount], { avoidReset: true });
 
   if (weeklyPlans === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   function updateAllocated() {
     var role = ctx.value;

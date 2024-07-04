@@ -167,7 +167,7 @@ export namespace ISOClient {
   }
   
   export namespace API {
-    export function exportDocumentQMToExcel(project: Lite<ProjectEntity>) {
+    export function exportDocumentQMToExcel(project: Lite<ProjectEntity>): void {
       ajaxPostRaw({ url: `/api/iso/exportDocumentQMToExcel` }, project)
         .then(response => saveFile(response));
     }

@@ -103,7 +103,7 @@ export namespace PSCClient {
       return ajaxPost({ url: `/api/psc/importPSCFromExcel` }, model);
     }
 
-    export function exportPSCToExcel(project: Lite<ProjectEntity>) {
+    export function exportPSCToExcel(project: Lite<ProjectEntity>): void {
       ajaxPostRaw({ url: `/api/psc/exportPSCToExcel` }, project)
         .then(response => saveFile(response));
     }
@@ -122,11 +122,11 @@ export function CollaboratedUsers(p: { connections?: PSCClient.PSCConnection[] |
   return (<div className='d-flex'>{p.connections?.map((c, i) => <span className='me-1' key={i} style={{ opacity: c.locked.length > 0 ? 1 : 0.5 }}><SmallProfilePhoto user={c.user} /></span>)}</div>)
 }
 
-export function isReadOnly(entity: Entity, connections: PSCClient.PSCConnection[] | null) {
+export function isReadOnly(entity: Entity, connections: PSCClient.PSCConnection[] | null): true | undefined {
   return !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined;
 }
 
-export function isLockedByUser(entity: Entity, connections: PSCClient.PSCConnection[] | null) {
+export function isLockedByUser(entity: Entity, connections: PSCClient.PSCConnection[] | null): true | undefined {
   return !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined;
 }
 
@@ -134,7 +134,7 @@ export function renderFocusableItem(child: React.ReactElement, isActive: boolean
   return isActive ? <AutoFocus >{child}</AutoFocus> : child;
 }
 
-export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: string) => void, text?: string, extraStyle?: React.CSSProperties) {
+export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: string) => void, text?: string, extraStyle?: React.CSSProperties): React.JSX.Element {
 
   return <div className='form-group form-group-sm' onClick={e => onClick ? onClick(ctx.niceName()) : undefined}>
     <label className="label-sm">{ctx.niceName()}</label>
@@ -147,7 +147,7 @@ export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: s
   </div>
 }
 
-export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: string) => void, extraStyle?: React.CSSProperties) {
+export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: string) => void, extraStyle?: React.CSSProperties): React.JSX.Element {
 
   return <div className='form-group form-group-sm'  onClick={e => onClick(ctx.niceName())}>
     <label className="label-sm">{ctx.niceName()}</label>
@@ -168,7 +168,7 @@ export function renderControlWithHelp(node: Entity, ctx: TypeContext<any>, child
   </div>
 }
 
-export function errorMsg(node: Entity, mi: MemberInfo) {
+export function errorMsg(node: Entity, mi: MemberInfo): React.JSX.Element | null {
   var ms = node.error;
   var field = mi.name.toLowerCase();
   var errMsg = ms && ms[field] && ms[field].length > 0 ? ms[field] : undefined;
@@ -184,7 +184,7 @@ export function createRGB(level: number, rgb: number) {
   return `rgb(${colorRGB},${colorRGB},${colorRGB})`;
 }
 
-export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, node: IProjectScope, operationKey: string, onRefresh: () => void, connections: PSCClient.PSCConnection[] | null, nodes: IProjectScope[]) {
+export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, node: IProjectScope, operationKey: string, onRefresh: () => void, connections: PSCClient.PSCConnection[] | null, nodes: IProjectScope[]): Promise<void> {
   e.preventDefault();
   var locked = connections!.flatMap(c => c.locked);
   var lockedChilds = nodes.filter(n => !n.isNew && !is(n, toLite(node)) && locked.some(l => is(l, toLite(n))) && n.routeId!.startsWith(node.routeId!));

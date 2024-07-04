@@ -55,7 +55,7 @@ export default class TaskFilter extends React.Component<TaskFilterProps, { refre
     return f;
   }
 
-  static extract(fos: FilterOptionParsed[], project: Lite<ProjectEntity>) {
+  static extract(fos: FilterOptionParsed[], project: Lite<ProjectEntity>): TaskFilterModel {
     const filters = fos.clone();
 
     var columnFilter = extractFilter(filters, TaskEntity.token(f => f.column), op => op == "EqualTo");
@@ -66,7 +66,7 @@ export default class TaskFilter extends React.Component<TaskFilterProps, { refre
     });
   }
 
-  render() {
+  render(): React.JSX.Element {
     var ctx = this.props.ctx.subCtx({ formGroupStyle: 'Basic' });
 
     return (

@@ -48,7 +48,7 @@ export interface ServiceTemplateEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export const AssumptionStatus = new EnumType<AssumptionStatus>("AssumptionStatus");
+export const AssumptionStatus: EnumType<AssumptionStatus> = new EnumType<AssumptionStatus>("AssumptionStatus");
 export type AssumptionStatus =
   "Open" |
   "InProgress" |
@@ -61,24 +61,24 @@ export module ChangeRequestFileType {
 }
 
 export module ChangeRequestMessage {
-  export const ChangeRequestTemplateNotFound = new MessageKey("ChangeRequestMessage", "ChangeRequestTemplateNotFound");
-  export const Generate = new MessageKey("ChangeRequestMessage", "Generate");
+  export const ChangeRequestTemplateNotFound: MessageKey = new MessageKey("ChangeRequestMessage", "ChangeRequestTemplateNotFound");
+  export const Generate: MessageKey = new MessageKey("ChangeRequestMessage", "Generate");
 }
 
-export const ChangeRequestPriority = new EnumType<ChangeRequestPriority>("ChangeRequestPriority");
+export const ChangeRequestPriority: EnumType<ChangeRequestPriority> = new EnumType<ChangeRequestPriority>("ChangeRequestPriority");
 export type ChangeRequestPriority =
   "Low" |
   "Medium" |
   "High";
 
-export const ChangeRequestStatus = new EnumType<ChangeRequestStatus>("ChangeRequestStatus");
+export const ChangeRequestStatus: EnumType<ChangeRequestStatus> = new EnumType<ChangeRequestStatus>("ChangeRequestStatus");
 export type ChangeRequestStatus =
   "Draft" |
   "HandedOverToCustomer" |
   "Accepted" |
   "Declined";
 
-export const EstimationSizeEntity = new Type<EstimationSizeEntity>("EstimationSize");
+export const EstimationSizeEntity: Type<EstimationSizeEntity> = new Type<EstimationSizeEntity>("EstimationSize");
 export interface EstimationSizeEntity extends Entities.Entity {
   Type: "EstimationSize";
   name: string;
@@ -93,13 +93,13 @@ export interface IProjectScope extends Entities.Entity {
   title: string;
 }
 
-export const NewNodePosition = new EnumType<NewNodePosition>("NewNodePosition");
+export const NewNodePosition: EnumType<NewNodePosition> = new EnumType<NewNodePosition>("NewNodePosition");
 export type NewNodePosition =
   "SiblingBefore" |
   "SiblingAfter" |
   "Child";
 
-export const ProjectAssumptionEntity = new Type<ProjectAssumptionEntity>("ProjectAssumption");
+export const ProjectAssumptionEntity: Type<ProjectAssumptionEntity> = new Type<ProjectAssumptionEntity>("ProjectAssumption");
 export interface ProjectAssumptionEntity extends Entities.Entity {
   Type: "ProjectAssumption";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -119,7 +119,7 @@ export module ProjectAssumptionOperation {
   export const Delete : Operations.DeleteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Delete");
 }
 
-export const ProjectChangeRequestEntity = new Type<ProjectChangeRequestEntity>("ProjectChangeRequest");
+export const ProjectChangeRequestEntity: Type<ProjectChangeRequestEntity> = new Type<ProjectChangeRequestEntity>("ProjectChangeRequest");
 export interface ProjectChangeRequestEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectChangeRequest";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -148,7 +148,7 @@ export module ProjectChangeRequestOperation {
   export const Delete : Operations.DeleteSymbol<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.Delete");
 }
 
-export const ProjectChangeRequestTemplateEntity = new Type<ProjectChangeRequestTemplateEntity>("ProjectChangeRequestTemplate");
+export const ProjectChangeRequestTemplateEntity: Type<ProjectChangeRequestTemplateEntity> = new Type<ProjectChangeRequestTemplateEntity>("ProjectChangeRequestTemplate");
 export interface ProjectChangeRequestTemplateEntity extends Entities.Entity {
   Type: "ProjectChangeRequestTemplate";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -160,7 +160,7 @@ export module ProjectChangeRequestTemplateOperation {
   export const Delete : Operations.DeleteSymbol<ProjectChangeRequestTemplateEntity> = registerSymbol("Operation", "ProjectChangeRequestTemplateOperation.Delete");
 }
 
-export const ProjectConstraintEntity = new Type<ProjectConstraintEntity>("ProjectConstraint");
+export const ProjectConstraintEntity: Type<ProjectConstraintEntity> = new Type<ProjectConstraintEntity>("ProjectConstraint");
 export interface ProjectConstraintEntity extends Entities.Entity {
   Type: "ProjectConstraint";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -179,7 +179,7 @@ export module ProjectConstraintOperation {
   export const Delete : Operations.DeleteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Delete");
 }
 
-export const ProjectDeliverableEntity = new Type<ProjectDeliverableEntity>("ProjectDeliverable");
+export const ProjectDeliverableEntity: Type<ProjectDeliverableEntity> = new Type<ProjectDeliverableEntity>("ProjectDeliverable");
 export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectDeliverable";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -198,7 +198,7 @@ export module ProjectDeliverableOperation {
   export const Delete : Operations.DeleteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Delete");
 }
 
-export const ProjectGoalEntity = new Type<ProjectGoalEntity>("ProjectGoal");
+export const ProjectGoalEntity: Type<ProjectGoalEntity> = new Type<ProjectGoalEntity>("ProjectGoal");
 export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectGoal";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -219,7 +219,7 @@ export module ProjectGoalOperation {
   export const Delete : Operations.DeleteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Delete");
 }
 
-export const ProjectRequirementEntity = new Type<ProjectRequirementEntity>("ProjectRequirement");
+export const ProjectRequirementEntity: Type<ProjectRequirementEntity> = new Type<ProjectRequirementEntity>("ProjectRequirement");
 export interface ProjectRequirementEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectRequirement";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -246,7 +246,7 @@ export module ProjectRequirementOperation {
   export const Delete : Operations.DeleteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.Delete");
 }
 
-export const ProjectServiceEntity = new Type<ProjectServiceEntity>("ProjectService");
+export const ProjectServiceEntity: Type<ProjectServiceEntity> = new Type<ProjectServiceEntity>("ProjectService");
 export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectService";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -260,8 +260,8 @@ export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
 }
 
 export module ProjectServiceMessage {
-  export const PD = new MessageKey("ProjectServiceMessage", "PD");
-  export const CalculateEstimation = new MessageKey("ProjectServiceMessage", "CalculateEstimation");
+  export const PD: MessageKey = new MessageKey("ProjectServiceMessage", "PD");
+  export const CalculateEstimation: MessageKey = new MessageKey("ProjectServiceMessage", "CalculateEstimation");
 }
 
 export module ProjectServiceOperation {
@@ -272,7 +272,7 @@ export module ProjectServiceOperation {
   export const Delete : Operations.DeleteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Delete");
 }
 
-export const PSCImportModel = new Type<PSCImportModel>("PSCImportModel");
+export const PSCImportModel: Type<PSCImportModel> = new Type<PSCImportModel>("PSCImportModel");
 export interface PSCImportModel extends Entities.ModelEntity {
   Type: "PSCImportModel";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -280,7 +280,7 @@ export interface PSCImportModel extends Entities.ModelEntity {
   updateExistingRecords: boolean;
 }
 
-export const PSCImportResultModel = new Type<PSCImportResultModel>("PSCImportResultModel");
+export const PSCImportResultModel: Type<PSCImportResultModel> = new Type<PSCImportResultModel>("PSCImportResultModel");
 export interface PSCImportResultModel extends Entities.ModelEntity {
   Type: "PSCImportResultModel";
   importedCount: number;
@@ -290,76 +290,76 @@ export interface PSCImportResultModel extends Entities.ModelEntity {
 }
 
 export module PSCMessage {
-  export const ProjectScopeCatalogue = new MessageKey("PSCMessage", "ProjectScopeCatalogue");
-  export const ExpandLevel0 = new MessageKey("PSCMessage", "ExpandLevel0");
-  export const CollapseLevel0 = new MessageKey("PSCMessage", "CollapseLevel0");
-  export const PleaseConfirmYouWantToDeleteNode0WithAllSubNodes = new MessageKey("PSCMessage", "PleaseConfirmYouWantToDeleteNode0WithAllSubNodes");
-  export const YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0 = new MessageKey("PSCMessage", "YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0");
-  export const ImportFromExcel = new MessageKey("PSCMessage", "ImportFromExcel");
-  export const ExportToExcel = new MessageKey("PSCMessage", "ExportToExcel");
-  export const _0RowsAreImported = new MessageKey("PSCMessage", "_0RowsAreImported");
-  export const _0RowsHaveErrorAndAreNotImported = new MessageKey("PSCMessage", "_0RowsHaveErrorAndAreNotImported");
-  export const _0RowsAlreadyExistAndAreNotImported = new MessageKey("PSCMessage", "_0RowsAlreadyExistAndAreNotImported");
-  export const ParentOf0NotFound = new MessageKey("PSCMessage", "ParentOf0NotFound");
-  export const PreviousNodeOf0NotFound = new MessageKey("PSCMessage", "PreviousNodeOf0NotFound");
-  export const Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped = new MessageKey("PSCMessage", "Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped");
-  export const ExcelTemplateIsNotDefined = new MessageKey("PSCMessage", "ExcelTemplateIsNotDefined");
-  export const DownloadTemplate = new MessageKey("PSCMessage", "DownloadTemplate");
-  export const ImportFromServiceTemplate = new MessageKey("PSCMessage", "ImportFromServiceTemplate");
-  export const AddChild = new MessageKey("PSCMessage", "AddChild");
-  export const AddSibling = new MessageKey("PSCMessage", "AddSibling");
-  export const Child = new MessageKey("PSCMessage", "Child");
-  export const Sibling = new MessageKey("PSCMessage", "Sibling");
-  export const ChildOf0 = new MessageKey("PSCMessage", "ChildOf0");
-  export const SiblingOf0 = new MessageKey("PSCMessage", "SiblingOf0");
-  export const Chart = new MessageKey("PSCMessage", "Chart");
-  export const RootNode = new MessageKey("PSCMessage", "RootNode");
+  export const ProjectScopeCatalogue: MessageKey = new MessageKey("PSCMessage", "ProjectScopeCatalogue");
+  export const ExpandLevel0: MessageKey = new MessageKey("PSCMessage", "ExpandLevel0");
+  export const CollapseLevel0: MessageKey = new MessageKey("PSCMessage", "CollapseLevel0");
+  export const PleaseConfirmYouWantToDeleteNode0WithAllSubNodes: MessageKey = new MessageKey("PSCMessage", "PleaseConfirmYouWantToDeleteNode0WithAllSubNodes");
+  export const YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0: MessageKey = new MessageKey("PSCMessage", "YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0");
+  export const ImportFromExcel: MessageKey = new MessageKey("PSCMessage", "ImportFromExcel");
+  export const ExportToExcel: MessageKey = new MessageKey("PSCMessage", "ExportToExcel");
+  export const _0RowsAreImported: MessageKey = new MessageKey("PSCMessage", "_0RowsAreImported");
+  export const _0RowsHaveErrorAndAreNotImported: MessageKey = new MessageKey("PSCMessage", "_0RowsHaveErrorAndAreNotImported");
+  export const _0RowsAlreadyExistAndAreNotImported: MessageKey = new MessageKey("PSCMessage", "_0RowsAlreadyExistAndAreNotImported");
+  export const ParentOf0NotFound: MessageKey = new MessageKey("PSCMessage", "ParentOf0NotFound");
+  export const PreviousNodeOf0NotFound: MessageKey = new MessageKey("PSCMessage", "PreviousNodeOf0NotFound");
+  export const Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped: MessageKey = new MessageKey("PSCMessage", "Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped");
+  export const ExcelTemplateIsNotDefined: MessageKey = new MessageKey("PSCMessage", "ExcelTemplateIsNotDefined");
+  export const DownloadTemplate: MessageKey = new MessageKey("PSCMessage", "DownloadTemplate");
+  export const ImportFromServiceTemplate: MessageKey = new MessageKey("PSCMessage", "ImportFromServiceTemplate");
+  export const AddChild: MessageKey = new MessageKey("PSCMessage", "AddChild");
+  export const AddSibling: MessageKey = new MessageKey("PSCMessage", "AddSibling");
+  export const Child: MessageKey = new MessageKey("PSCMessage", "Child");
+  export const Sibling: MessageKey = new MessageKey("PSCMessage", "Sibling");
+  export const ChildOf0: MessageKey = new MessageKey("PSCMessage", "ChildOf0");
+  export const SiblingOf0: MessageKey = new MessageKey("PSCMessage", "SiblingOf0");
+  export const Chart: MessageKey = new MessageKey("PSCMessage", "Chart");
+  export const RootNode: MessageKey = new MessageKey("PSCMessage", "RootNode");
 }
 
-export const PSCMoveModel = new Type<PSCMoveModel>("PSCMoveModel");
+export const PSCMoveModel: Type<PSCMoveModel> = new Type<PSCMoveModel>("PSCMoveModel");
 export interface PSCMoveModel extends Entities.ModelEntity {
   Type: "PSCMoveModel";
   moveTo: PSCMoveTo;
   sibling: Entities.Lite<IProjectScope>;
 }
 
-export const PSCMoveTo = new EnumType<PSCMoveTo>("PSCMoveTo");
+export const PSCMoveTo: EnumType<PSCMoveTo> = new EnumType<PSCMoveTo>("PSCMoveTo");
 export type PSCMoveTo =
   "Before" |
   "After";
 
-export const RequirementFilterModel = new Type<RequirementFilterModel>("RequirementFilterModel");
+export const RequirementFilterModel: Type<RequirementFilterModel> = new Type<RequirementFilterModel>("RequirementFilterModel");
 export interface RequirementFilterModel extends Entities.ModelEntity {
   Type: "RequirementFilterModel";
   scope: RequirementScope | null;
 }
 
 export module RequirementMessage {
-  export const Summary = new MessageKey("RequirementMessage", "Summary");
-  export const Minimum = new MessageKey("RequirementMessage", "Minimum");
-  export const Maximum = new MessageKey("RequirementMessage", "Maximum");
-  export const PlanValue = new MessageKey("RequirementMessage", "PlanValue");
-  export const RiskFactor = new MessageKey("RequirementMessage", "RiskFactor");
+  export const Summary: MessageKey = new MessageKey("RequirementMessage", "Summary");
+  export const Minimum: MessageKey = new MessageKey("RequirementMessage", "Minimum");
+  export const Maximum: MessageKey = new MessageKey("RequirementMessage", "Maximum");
+  export const PlanValue: MessageKey = new MessageKey("RequirementMessage", "PlanValue");
+  export const RiskFactor: MessageKey = new MessageKey("RequirementMessage", "RiskFactor");
 }
 
-export const RequirementOrigin = new EnumType<RequirementOrigin>("RequirementOrigin");
+export const RequirementOrigin: EnumType<RequirementOrigin> = new EnumType<RequirementOrigin>("RequirementOrigin");
 export type RequirementOrigin =
   "Customer" |
   "Internal" |
   "Quality";
 
-export const RequirementScope = new EnumType<RequirementScope>("RequirementScope");
+export const RequirementScope: EnumType<RequirementScope> = new EnumType<RequirementScope>("RequirementScope");
 export type RequirementScope =
   "IN" |
   "OUT";
 
-export const RiskAssumptionMixin = new Type<RiskAssumptionMixin>("RiskAssumptionMixin");
+export const RiskAssumptionMixin: Type<RiskAssumptionMixin> = new Type<RiskAssumptionMixin>("RiskAssumptionMixin");
 export interface RiskAssumptionMixin extends Entities.MixinEntity {
   Type: "RiskAssumptionMixin";
   assumption: Entities.Lite<ProjectAssumptionEntity> | null;
 }
 
-export const ServiceEstimationModel = new Type<ServiceEstimationModel>("ServiceEstimationModel");
+export const ServiceEstimationModel: Type<ServiceEstimationModel> = new Type<ServiceEstimationModel>("ServiceEstimationModel");
 export interface ServiceEstimationModel extends Entities.ModelEntity {
   Type: "ServiceEstimationModel";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -370,7 +370,7 @@ export interface ServiceEstimationModel extends Entities.ModelEntity {
   totalValue: number;
 }
 
-export const ServiceTemplateEntity = new Type<ServiceTemplateEntity>("ServiceTemplate");
+export const ServiceTemplateEntity: Type<ServiceTemplateEntity> = new Type<ServiceTemplateEntity>("ServiceTemplate");
 export interface ServiceTemplateEntity extends Entities.Entity, IProjectScope {
   Type: "ServiceTemplate";
   project: Entities.Lite<Project.ProjectEntity> | null;
