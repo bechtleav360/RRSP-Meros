@@ -3,7 +3,7 @@ import { EntityLine, EntityCombo, TypeContext } from '@framework/Lines'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { ProjectChangeRequestEntity, ProjectChangeRequestTemplateEntity } from '../Meros.Planning.PSC';
 
-export default function ProjectChangeRequestTemplate(p: { ctx: TypeContext<ProjectChangeRequestTemplateEntity> }) {
+export default function ProjectChangeRequestTemplate(p: { ctx: TypeContext<ProjectChangeRequestTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
 
   return (

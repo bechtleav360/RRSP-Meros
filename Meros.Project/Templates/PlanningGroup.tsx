@@ -2,7 +2,7 @@ import * as React from 'react'
 import { EntityStrip, TypeContext, AutoLine } from '@framework/Lines';
 import { PlanningGroupEntity } from '../Meros.Project';
 
-export default function PlanningGroup(p: { ctx: TypeContext<PlanningGroupEntity> }) {
+export default function PlanningGroup(p: { ctx: TypeContext<PlanningGroupEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   return (
     <div className="row">

@@ -3,7 +3,7 @@ import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines"
 import { ProjectDeliverableEntity } from "../Meros.Planning.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 
-export default function ProjectDeliverable(p: { ctx: TypeContext<ProjectDeliverableEntity> }) {
+export default function ProjectDeliverable(p: { ctx: TypeContext<ProjectDeliverableEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
 
   return (

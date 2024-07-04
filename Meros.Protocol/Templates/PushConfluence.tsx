@@ -4,7 +4,7 @@ import { SearchValueLine } from '@framework/Search'
 import { AccessTokenEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { AccessTokenProtocol, PushConfluenceEmbedded } from '../Meros.Protocol';
 
-export default function PushConfluence(p: { ctx: TypeContext<PushConfluenceEmbedded> }) {
+export default function PushConfluence(p: { ctx: TypeContext<PushConfluenceEmbedded> }): React.JSX.Element {
   var ctx = p.ctx;
   var proj = p.ctx.findParent(ProjectEntity);  
   

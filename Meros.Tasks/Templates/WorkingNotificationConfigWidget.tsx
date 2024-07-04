@@ -8,7 +8,7 @@ import { getTypeInfo } from '@framework/Reflection';
 import { classes } from '@framework/Globals';
 import { NotificationConfigEntity, NotificationConfigMessage } from '../../Meros.Project/Meros.Project';
 
-export default function WorkingNotificationConfigWidget(p: { lite: Lite<TaskEntity | ColumnEntity> }) {
+export default function WorkingNotificationConfigWidget(p: { lite: Lite<TaskEntity | ColumnEntity> }): React.JSX.Element {
 
   const [result, reload] = useAPIWithReload(() => TasksClient.API.workingNotificationConfig(p.lite), [], { avoidReset: true });
 

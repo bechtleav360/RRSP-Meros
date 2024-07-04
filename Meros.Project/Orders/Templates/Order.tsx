@@ -12,7 +12,7 @@ import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { OrderEntity, OrderMessage, OrderPositionEntity, OrderTimeCategoryEntity } from '../Meros.Project.Orders';
 
 
-export default function Order(p: { ctx: TypeContext<OrderEntity> }) {
+export default function Order(p: { ctx: TypeContext<OrderEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Closed" });
   const ctx4 = ctx.subCtx({ labelColumns: 4 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });

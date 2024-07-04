@@ -22,7 +22,7 @@ import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 
-export default function RiskManagementPage() {
+export default function RiskManagementPage(): React.JSX.Element {
   const params = useParams() as { projectId: string | undefined};
   const url = params;
 

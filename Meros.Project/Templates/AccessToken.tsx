@@ -3,7 +3,7 @@ import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
 import { AccessTokenEntity } from '../Meros.Project';
 
-export default function AccessToken(p: { ctx: TypeContext<AccessTokenEntity> }) {
+export default function AccessToken(p: { ctx: TypeContext<AccessTokenEntity> }): React.JSX.Element {
   const ctx = p.ctx;
   const forceUpdate = useForceUpdate();
   return (

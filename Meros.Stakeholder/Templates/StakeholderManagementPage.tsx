@@ -14,7 +14,7 @@ import { StakeholderDegreeOfAffectedness, StakeholderEntity, StakeholderMessage,
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { StakeholderClient } from '../StakeholderClient';
 
-export default function StakeholderManagementPage() {
+export default function StakeholderManagementPage(): React.JSX.Element {
   const params = useParams();
 
   const forceUpdate = useForceUpdate();

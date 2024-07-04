@@ -15,7 +15,7 @@ function toBase64(blob: Blob) {
 }
   
 
-export default function DocumentRenderer(p: { ctx: TypeContext<LicenseEntity> }) {
+export default function DocumentRenderer(p: { ctx: TypeContext<LicenseEntity> }): React.JSX.Element {
 
   const base64 = useAPI(() =>
     p.ctx.value.investmentRequest!.binaryFile ? Promise.resolve("data:application/pdf;base64," + p.ctx.value.investmentRequest!.binaryFile) : 

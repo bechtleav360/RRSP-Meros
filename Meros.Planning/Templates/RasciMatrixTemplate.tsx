@@ -11,7 +11,7 @@ import { EntityTableController } from '@framework/Lines/EntityTable';
 import { KeyNames } from '@framework/Components';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 
-export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTemplateEntity> }) {
+export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTemplateEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   const [collapsedHeaders, setCollapsedHeaders] = React.useState<Array<RASCIMatrixTemplateTaskEntity>>([]);

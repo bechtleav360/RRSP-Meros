@@ -5,7 +5,7 @@ import { DelimitationLineEntity, DelimitationMessage } from '../Meros.WorkLogs.D
 import { WorkLogEntity } from '../../Meros.WorkLogs';
 
 
-export default function DelimitationLine(p: { ctx: TypeContext<DelimitationLineEntity> }) {
+export default function DelimitationLine(p: { ctx: TypeContext<DelimitationLineEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   return (
     <div>

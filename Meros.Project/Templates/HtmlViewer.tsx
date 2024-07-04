@@ -8,7 +8,7 @@ import { TypeContext, ReadonlyBinding } from '@framework/Lines';
 import LinksPlugin from '@extensions/Signum.HtmlEditor/Plugins/LinksPlugin';
 
 
-export default function HtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }) {
+export default function HtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }): React.JSX.Element {
 
   var binding = new ReadonlyBinding(p.text, "");
 

@@ -16,7 +16,7 @@ import { ProjectEntity } from '../Meros.Project/Meros.Project'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
 export namespace RoadmapClient {
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
 
     ChangeLogClient.registerChangeLogModule("Meros.Roadmap", () => import("./Changelog"));
 
@@ -93,7 +93,7 @@ export namespace RoadmapClient {
       new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
   }
 }
-export function EncryptedEvent(p: { lite: Lite<EventEntity> }) {
+export function EncryptedEvent(p: { lite: Lite<EventEntity> }): React.JSX.Element {
 
   var event = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: EventEntity.token(e => e.name),
@@ -121,7 +121,7 @@ export function EncryptedEvent(p: { lite: Lite<EventEntity> }) {
   return (<span >{decryptedData} at {date}</span>);
 }
 
-export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }) {
+export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }): React.JSX.Element {
 
   var topic = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: RoadmapTopicEntity.token(e => e.name),
@@ -146,7 +146,7 @@ export function EncryptedRoadmapTopic(p: { lite: Lite<RoadmapTopicEntity> }) {
   return (<span >{decryptedData}</span>);
 }
 
-export function EncryptedRoadmap(p: { lite: Lite<RoadmapEntity> }) {
+export function EncryptedRoadmap(p: { lite: Lite<RoadmapEntity> }): React.JSX.Element {
   var roadmap = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: RoadmapEntity.token(e => e.name),
     isEncrypted: RoadmapEntity.token(e => e.project.entity?.enableEncryption),

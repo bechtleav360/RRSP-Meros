@@ -8,7 +8,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 
-export default function Learning(p: { ctx: TypeContext<LearningEntity> }) {
+export default function Learning(p: { ctx: TypeContext<LearningEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 4 });
   const ctx2 = p.ctx.subCtx({ labelColumns: 2 });
   const ctxBasic = p.ctx.subCtx({ formGroupStyle: "Basic" });

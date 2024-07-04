@@ -20,7 +20,7 @@ interface OutlookEventSelectorModalProps extends IModalProps<any> {
   date: DateTime;
 }
 
-export default function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps) {
+export default function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps): React.JSX.Element {
   const [show, setShow] = React.useState(true);
   const [selected, setSelected] = React.useState<ProjectClient.OutlookEvent | undefined>(undefined);
 

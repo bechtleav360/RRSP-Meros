@@ -15,7 +15,7 @@ import { FileLine, MultiFileLine } from '../../../../Framework/Extensions/Signum
 import { Operations } from '../../../../Framework/Signum/React/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
+export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectChangeRequestEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 

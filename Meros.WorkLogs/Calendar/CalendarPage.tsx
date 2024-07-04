@@ -36,7 +36,7 @@ function endDateCalendar(month: DateTime) {
 }
 
 
-export default function CalendarPage() {
+export default function CalendarPage(): React.JSX.Element {
   const params = useParams() as { userId: string | undefined, date: string | undefined };
   var url = params;
   const forceUpdate = useForceUpdate();

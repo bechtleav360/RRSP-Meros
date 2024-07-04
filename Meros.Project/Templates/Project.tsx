@@ -5,7 +5,7 @@ import { ProjectEntity, ProjectMessage, ProjectPhase } from '../Meros.Project';
 import { ProjectItemsComponent } from '../ProjectClient';
 
 
-export default function Project(p: { ctx: TypeContext<ProjectEntity> }) {
+export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
 
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Archived" ? true : undefined });
   var ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });

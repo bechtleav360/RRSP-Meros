@@ -4,7 +4,7 @@ import { SkillEntity, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { SkillClient } from '../SkillClient';
 
-export default function Skill(p: { ctx: TypeContext<SkillEntity> }) {
+export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   var ctxBasic = p.ctx.subCtx({ formGroupStyle: "Basic" });
 

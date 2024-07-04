@@ -7,7 +7,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { roundTwoDecimals } from '@framework/Globals';
 import { RiskCategoryEntity, RiskCategoryTableEntity, RiskCategoryTableMessage, RiskCellEmbedded, RiskRangeEmbedded } from '../Meros.Risk';
 
-export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTableEntity> }) {
+export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTableEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var ctx = p.ctx;

@@ -11,7 +11,7 @@ import "./Videos.css"
 import { Duration } from "luxon";
 
 /*{videos.then(v => v ? v.map(vi => vi.name) : null)}*/
-export default function VideoBoard() {
+export default function VideoBoard(): React.JSX.Element {
 
   const [videos, reload] = useAPIWithReload(signal => VideoClient.API.getAllVideos(), []);
   const [videoLogViews, reloadLogViews] = useAPIWithReload(signal => VideoClient.API.getVideoLogsByUser().then(vls => vls.toObject(a => a.id!.toString())), []);
@@ -38,7 +38,7 @@ export default function VideoBoard() {
   );
 }
 
-export function VideoBoardThumbnail(p: { video: VideoEntity, isNew: boolean }) {
+export function VideoBoardThumbnail(p: { video: VideoEntity, isNew: boolean }): React.JSX.Element {
 
   const vi = p.video;
 

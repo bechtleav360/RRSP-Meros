@@ -11,7 +11,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
 export namespace StakeholderClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.Stakeholder", () => import("./Changelog"));
   

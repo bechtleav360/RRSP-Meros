@@ -12,7 +12,7 @@ interface ProgressModalProps extends IModalProps<boolean | undefined> {
   closeRef?: React.RefObject<{ close: () => void }>;
 }
 
-export function ProgressModal(p: ProgressModalProps) {
+export function ProgressModal(p: ProgressModalProps): React.JSX.Element {
 
   const [show, setShow] = React.useState(true);
   const answerRef = React.useRef<boolean | undefined>(undefined);

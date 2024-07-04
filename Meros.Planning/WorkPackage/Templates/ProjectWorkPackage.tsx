@@ -4,7 +4,7 @@ import { ProjectWorkPackageEntity } from "../Meros.Planning.WorkPackage";
 import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
 import { renderBorderedHtml } from "../../PSC/PSCClient";
 
-export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPackageEntity> }) {
+export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPackageEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
 
   return (

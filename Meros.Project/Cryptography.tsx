@@ -196,7 +196,7 @@ export async function getEncryptedSecret(project: Lite<ProjectEntity>) : Promise
   return Promise.resolve(secret);
 }
 
-export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boolean }) {  
+export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boolean }): React.JSX.Element {  
 
   if (p.unlocked)
     return (<button
@@ -212,11 +212,11 @@ export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boole
   </button>;
 }
 
-export function LockedIcon() {
+export function LockedIcon(): React.JSX.Element {
   return <FontAwesomeIcon icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />;
 }
 
-export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>}) {
+export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>}): React.JSX.Element {
   return (<FormGroup ctx={p.ctx} >
     {() => <button
       className="btn btn-sm btn-secondary me-1"
@@ -226,7 +226,7 @@ export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>})
   </FormGroup>);
 }
 
-export function UnlockedButton(p: { project: Lite<ProjectEntity> }) {
+export function UnlockedButton(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
   return (<button
     className="sf-line-button input-group-text"
     onClick={() => { clearPassword(p.project); }}>
@@ -316,7 +316,7 @@ export function EncryptedProjectStringFormatter(p: {
   ctx?: Finder.CellFormatterContext,
   multiLine?: boolean,
   projectToken?: string
-}) {
+}): React.JSX.Element {
 
   var isEncrypted = p.ctx?.row.columns[p.ctx.columns.indexOf((p.projectToken ? p.projectToken : "Project") + ".EnableEncryption")] as boolean;
 

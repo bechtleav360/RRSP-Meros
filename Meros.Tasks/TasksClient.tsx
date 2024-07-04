@@ -42,7 +42,7 @@ export namespace TasksClient {
   
   export const defaultGray = "rgb(248, 249, 250)";
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.Task", () => import("./Changelog"));
   

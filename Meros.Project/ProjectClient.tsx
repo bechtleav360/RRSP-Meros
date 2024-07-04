@@ -35,7 +35,7 @@ export namespace ProjectClient {
   export const red = "#CB4335";
   export const violet = "#7D3C98";
   
-  export function start() {
+  export function start(): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.Project", () => import("./Changelog"));
   
@@ -291,7 +291,7 @@ export namespace ProjectClient {
   }
 }
 
-export function SyncTypeIcon(p: { syncType: string }) {
+export function SyncTypeIcon(p: { syncType: string }): React.JSX.Element {
   switch (p.syncType) {
     case 'Confluence': return (<FontAwesomeIcon icon={["fab", 'confluence']} color='#146ce2' title="Confluence" />);
     case 'JIRA': return (<FontAwesomeIcon icon={["fab", 'jira']} color="#2580f7" title="Jira" />);
@@ -302,7 +302,7 @@ export function SyncTypeIcon(p: { syncType: string }) {
 
 const ProjectItems: { [P in ProjectPhase]?: ProjectClient.ProjectItem[] } = {};
 
-export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext<ProjectEntity> }) {
+export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.phase]?.orderBy(i => i.order).firstOrNull()?.title);
 

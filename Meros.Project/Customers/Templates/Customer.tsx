@@ -4,7 +4,7 @@ import { SearchControl } from '@framework/Search';
 import { CustomerEntity, CustomerGroupEntity } from '../Meros.Project.Customers';
 import { OrderEntity, OrderPositionEntity } from '../../Orders/Meros.Project.Orders';
 
-export default function Customer(p: { ctx: TypeContext<CustomerEntity> }) {
+export default function Customer(p: { ctx: TypeContext<CustomerEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   return (
     <div>

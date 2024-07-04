@@ -5,7 +5,7 @@ import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage } fro
 import { useForceUpdate } from '@framework/Hooks';
 import { toNumberFormat } from '@framework/Reflection';
 
-export default function ProjectRiskMeasure(p: { ctx: TypeContext<ProjectRiskMeasureEmbedded>, riskCtx: TypeContext<ProjectRiskEntity>, overallValue: number, isPreventive: boolean }) {
+export default function ProjectRiskMeasure(p: { ctx: TypeContext<ProjectRiskMeasureEmbedded>, riskCtx: TypeContext<ProjectRiskEntity>, overallValue: number, isPreventive: boolean }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
 
@@ -23,7 +23,7 @@ export default function ProjectRiskMeasure(p: { ctx: TypeContext<ProjectRiskMeas
   );
 }
 
-export function ReadOnlyNumber(p: { label: string, value: number, format: string, unit?: string }) {
+export function ReadOnlyNumber(p: { label: string, value: number, format: string, unit?: string }): React.JSX.Element {
   return (
     <div className="form-group form-group-sm row">
       <div className="col-sm-4">

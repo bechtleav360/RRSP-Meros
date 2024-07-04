@@ -39,7 +39,7 @@ import { OrderPositionInfo } from './OrderPositionInfo'
 import { OrderEntity, OrderPositionEntity, OrderPositionType, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
-export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }) {
+export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
 
   const [refreshCount, setRefreshCount] = React.useState<number>(0)
 

@@ -3,7 +3,7 @@ import { AutoLine, EntityLine, EntityCombo, TypeContext } from '@framework/Lines
 import { LicenseInvoiceEntity } from '../Meros.License';
 import './License.css';
 
-export default function LicenseInvoice(p: { ctx: TypeContext<LicenseInvoiceEntity> }) {
+export default function LicenseInvoice(p: { ctx: TypeContext<LicenseInvoiceEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" })
   return (

@@ -37,7 +37,7 @@ import { ProtocolPointTable } from '../Meros.Protocol/Templates/ProtocolPointTab
 
 export namespace RiskClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
     
     ChangeLogClient.registerChangeLogModule("Meros.Risk", () => import("./Changelog"));
   

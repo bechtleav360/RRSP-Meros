@@ -4,7 +4,7 @@ import { RASCIRoleEntity } from '../Meros.Planning';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
-export default function RASCIRole(p: { ctx: TypeContext<RASCIRoleEntity> }) {
+export default function RASCIRole(p: { ctx: TypeContext<RASCIRoleEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

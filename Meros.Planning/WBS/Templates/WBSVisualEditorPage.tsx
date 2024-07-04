@@ -28,7 +28,7 @@ interface Cell {
   column: number;
 }
 
-export default function WBSVisualEditorPage() {
+export default function WBSVisualEditorPage(): React.JSX.Element {
 
   const params = useParams();
   const [refreshCount, setRefreshCount] = React.useState(0);

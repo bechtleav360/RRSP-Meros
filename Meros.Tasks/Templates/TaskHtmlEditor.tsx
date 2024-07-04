@@ -19,7 +19,7 @@ export default function TaskHtmlEditor(p: {
   ctx: TypeContext<string | undefined | null>;
   readonly?: boolean
   innerRef?: React.Ref<draftjs.Editor>;
-}) {
+}): React.JSX.Element {
 
   return (
     <ErrorBoundary>
@@ -32,7 +32,7 @@ export default function TaskHtmlEditor(p: {
   );
 }
 
-export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }) {
+export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }): React.JSX.Element {
 
   var binding = new ReadonlyBinding(p.text, "");
 

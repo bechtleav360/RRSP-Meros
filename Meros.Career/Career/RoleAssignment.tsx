@@ -4,7 +4,7 @@ import { RoleAssignmentEntity } from '../Meros.Career';
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient';
 
 
-export default function RoleAssignment(p: { ctx: TypeContext<RoleAssignmentEntity> }) {
+export default function RoleAssignment(p: { ctx: TypeContext<RoleAssignmentEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
   var readOnly = RoleAssignmentEntity.typeInfo().minTypeAllowed == "Read";

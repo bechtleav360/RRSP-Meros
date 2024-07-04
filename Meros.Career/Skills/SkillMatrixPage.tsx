@@ -20,7 +20,7 @@ import { EntityLink } from '@framework/Search'
 import "./SkillMatrix.css"
 import { SkillClient } from '../SkillClient'
 
-export default function SkillMatrixPage() {
+export default function SkillMatrixPage(): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
   const [refreshCount, setRefreshCount] = React.useState(0);

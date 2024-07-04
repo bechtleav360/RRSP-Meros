@@ -11,7 +11,7 @@ import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
 
-export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }) {
+export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): React.JSX.Element {
   const ctx4 = p.ctx.subCtx({ labelColumns: 4 });
   const ctx2 = p.ctx.subCtx({ labelColumns: 2 });
   const forceUpdate = useForceUpdate();

@@ -14,7 +14,7 @@ import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 import PSCEditor from './PSCEditor'
 
-export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
+export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectServiceEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });

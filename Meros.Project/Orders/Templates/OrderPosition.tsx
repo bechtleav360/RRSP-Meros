@@ -13,7 +13,7 @@ import { ExternalBillableConceptEntity, OrderEntity, OrderMessage, OrderPosition
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import StackedProgressBar from '../../../Meros.Project/Templates/StackedProgressBar';
 
-export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity> }) {
+export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity> }): React.JSX.Element {
   const ctx = p.ctx;
   const ctx4 = ctx.subCtx({ labelColumns: 4 });
 
@@ -264,7 +264,7 @@ interface ShowBillableItemsProps{
   hasExternalBillableConcepts: boolean;
 }
 
-export function ShowBillableItems(p: ShowBillableItemsProps) {
+export function ShowBillableItems(p: ShowBillableItemsProps): React.JSX.Element {
   return (
     <a href="#" className="sf-line-button sf-find btn input-group-text"
       onClick={e => {

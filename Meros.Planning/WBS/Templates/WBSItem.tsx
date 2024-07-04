@@ -2,7 +2,7 @@ import React from "react";
 import { AutoLine, EntityLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { WBSItemEntity } from "../Meros.Planning.WBS";
 
-export default function WBSItem(p: { ctx: TypeContext<WBSItemEntity> }) {
+export default function WBSItem(p: { ctx: TypeContext<WBSItemEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4});
 
   return (

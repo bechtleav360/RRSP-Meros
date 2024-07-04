@@ -23,7 +23,7 @@ import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 
-export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
+export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   const user = toLite(AppContext.currentUser! as UserEntity);

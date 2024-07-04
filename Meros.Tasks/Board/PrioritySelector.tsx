@@ -15,7 +15,7 @@ export interface PrioritySelectorProps {
   onChange: (prio: TaskPriority | null) => void;
 }
 
-export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelectorProps) {
+export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelectorProps): React.JSX.Element {
 
   const [contextMenu, setContextMenu] = React.useState<ContextMenuPosition | undefined>(undefined);
 
@@ -55,7 +55,7 @@ export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelecto
   );
 }
 
-export function PrioIcon(p: { prio: TaskPriority }) {
+export function PrioIcon(p: { prio: TaskPriority }): React.JSX.Element {
   var color = prioColor(p.prio);
   return (
     <FontAwesomeIcon className="prio-icon" style={{ color: color }} icon={prioIcon(p.prio)} title={TaskPriority.niceToString(p.prio)} />

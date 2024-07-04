@@ -17,7 +17,7 @@ export interface OrderPositionInfoProps {
   deps: any[];
 }
 
-export function OrderPositionInfo({ orderPosition, task, user, deps }: OrderPositionInfoProps) {
+export function OrderPositionInfo({ orderPosition, task, user, deps }: OrderPositionInfoProps): React.JSX.Element {
 
   const resp = useAPI(signal => orderPosition == null && task == null ? Promise.resolve(null) :
     WorkLogsClient.API.orderPositionInfo({ orderPosition: orderPosition!, task : task!, user }),

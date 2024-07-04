@@ -11,7 +11,7 @@ import { Finder } from '@framework/Finder';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { CollectionMessage } from '@framework/Signum.External';
 
-export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity> }) {
+export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   const forceUpdate = useForceUpdate();

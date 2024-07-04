@@ -7,7 +7,7 @@ import { DateTime } from 'luxon';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 
 
-export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimationModel>; }) {
+export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimationModel>; }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   var project = Navigator.useFetchInState(ctx.value.project);

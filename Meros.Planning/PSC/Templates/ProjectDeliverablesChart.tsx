@@ -33,7 +33,7 @@ import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 
-export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }) {
+export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
   const svgRef = React.useRef<SVGSVGElement>(null);

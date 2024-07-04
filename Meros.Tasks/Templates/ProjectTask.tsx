@@ -6,7 +6,7 @@ import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project
 import { getMixin } from '@framework/Signum.Entities';
 import { toNumberFormat } from '@framework/Reflection';
 
-export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }) {
+export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   var taskMixin = getMixin(ctx.value, ProjectTaskMixin);
 
@@ -37,7 +37,7 @@ export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }) {
 }
 
 
-export function ProjectTaskOption(p: { ctx: TypeContext<ProjectEntity> }) {
+export function ProjectTaskOption(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   var taskMixin = getMixin(ctx.value, ProjectTaskMixin);
 

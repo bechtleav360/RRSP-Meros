@@ -9,7 +9,7 @@ import { useAPIWithReload } from '@framework/Hooks';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { HelpIcon } from '@extensions/Signum.Help/HelpWidget';
 
-export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }) {
+export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }): React.JSX.Element {
   var readOnly = p.ctx.value.state != 'Draft' && p.ctx.value.state != 'Rejected' && p.ctx.value.state != 'Generated' ? true : undefined;
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: readOnly });
 

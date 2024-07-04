@@ -44,7 +44,7 @@ export namespace WorkLogsClient {
 
     export const defaultGray = "rgb(248, 249, 250)";
 
-    export function start(options: { routes: RouteObject[]; }) {
+    export function start(options: { routes: RouteObject[]; }): void {
 
         ChangeLogClient.registerChangeLogModule("Meros.WorkLogs", () => import("./Changelog"));
 
@@ -994,7 +994,7 @@ export namespace WorkLogsClient {
     }
 }
 
-export function RenderWorkLogState(p: { state?: WorkLogState; title?: string | undefined; }) {
+export function RenderWorkLogState(p: { state?: WorkLogState; title?: string | undefined; }): React.JSX.Element {
   if (!p.state)
     return null;
 
@@ -1006,7 +1006,7 @@ export function RenderWorkLogState(p: { state?: WorkLogState; title?: string | u
   return (<FontAwesomeIcon icon={icon} color={color} title={p.title} />);
 }
 
-export function RenderWorkLogLocked(p: { locked?: boolean; title?: string | undefined; }) {
+export function RenderWorkLogLocked(p: { locked?: boolean; title?: string | undefined; }): React.JSX.Element {
   return (<FontAwesomeIcon icon={p.locked ? "lock" : "lock-open"} color={p.locked ? "black" : "orange"} title={p.title} />);
 }
 

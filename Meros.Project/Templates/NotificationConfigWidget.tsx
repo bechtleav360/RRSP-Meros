@@ -10,7 +10,7 @@ import { getTypeInfo } from '@framework/Reflection';
 import { classes } from '@framework/Globals';
 import { NotificationConfigEntity, NotificationConfigMessage, ProjectEntity } from '../Meros.Project';
 
-export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> }) {
+export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> }): React.JSX.Element {
 
   const [result, reload] = useAPIWithReload(() => ProjectClient.API.notificationConfig(p.lite), [], { avoidReset: true });
 

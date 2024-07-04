@@ -35,7 +35,7 @@ import { FilterConditionOption, FilterGroupOption } from '@framework/FindOptions
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 
-export default function Task(p: { ctx: TypeContext<TaskEntity> }) {
+export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element {
 
   const [taskHistory, reloadHistory] = useAPIWithReload(signal => p.ctx.value.isNew ? Promise.resolve(null) : TasksClient.API.historyInfo(p.ctx.value.id as string), [p.ctx.value.id], { avoidReset: true });
 
@@ -230,7 +230,7 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
   );
 }
 
-export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }) {
+export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element {
 
   const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.trackTaskAssignedLogs));
   return trackTaskAssignedLogs ? (<SearchValueLine ctx={p.ctx}

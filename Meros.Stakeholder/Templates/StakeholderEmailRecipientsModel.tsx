@@ -7,7 +7,7 @@ import { ProjectMessage, StakeholderEmailRecipientsModel } from '../../Meros.Pro
 import { StakeholderClient } from '../StakeholderClient';
 
 
-export default function StakeholderEmailRecipients(p: { ctx: TypeContext<StakeholderEmailRecipientsModel> }) {
+export default function StakeholderEmailRecipients(p: { ctx: TypeContext<StakeholderEmailRecipientsModel> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
 

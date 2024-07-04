@@ -13,7 +13,7 @@ interface CalendarModalProps extends IModalProps<string[] | undefined> {
   initialDate?: string;
 }
 
-export default function CalendarModal(p: CalendarModalProps,) {
+export default function CalendarModal(p: CalendarModalProps,): React.JSX.Element {
 
   const [show, setShow] = React.useState<boolean>(true)
 
@@ -67,7 +67,7 @@ interface MultiCalendarProps {
   onChange: () => void;
 }
 
-export function MultiCalendar(p: MultiCalendarProps) {
+export function MultiCalendar(p: MultiCalendarProps): React.JSX.Element {
   const [currentDate, setCurrentDate] = React.useState(() => p.dates.length == 0 ? undefined : DateTime.fromISO(p.dates[0]).toJSDate());
   return (
     <div className="sp-multi-kalendar">

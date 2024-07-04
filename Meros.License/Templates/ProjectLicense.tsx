@@ -5,7 +5,7 @@ import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { LicenseEntity } from '../Meros.License';
 
 
-export default function ProjectLicense(p: { ctx: TypeContext<ProjectEntity> }) {
+export default function ProjectLicense(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
 
   return (<fieldset>

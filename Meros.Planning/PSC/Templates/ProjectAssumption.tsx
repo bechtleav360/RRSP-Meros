@@ -3,7 +3,7 @@ import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines"
 import { ProjectAssumptionEntity, ProjectGoalEntity } from "../Meros.Planning.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 
-export default function ProjectAssumption(p: { ctx: TypeContext<ProjectAssumptionEntity> }) {
+export default function ProjectAssumption(p: { ctx: TypeContext<ProjectAssumptionEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
 
   return (

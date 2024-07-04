@@ -2,7 +2,7 @@ import * as React from 'react'
 import { AutoLine, TypeContext } from '@framework/Lines'
 import { ProductActivationEntity } from '../Meros.Contract';
 
-export default function ProductActivation(p: { ctx: TypeContext<ProductActivationEntity>}) {
+export default function ProductActivation(p: { ctx: TypeContext<ProductActivationEntity>}): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
 

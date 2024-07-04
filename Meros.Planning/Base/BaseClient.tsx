@@ -13,7 +13,7 @@ import { PlanningRoleEntity, ProjectTeamEntity } from './Meros.Planning.Base';
 
 export namespace BaseClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
   
     Navigator.addSettings(new EntitySettings(ProjectTeamEntity, m => import('./Templates/ProjectTeam')));
     Navigator.addSettings(new EntitySettings(PlanningRoleEntity, m => import('./Templates/PlanningRole')));

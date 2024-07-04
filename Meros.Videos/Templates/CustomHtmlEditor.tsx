@@ -18,7 +18,7 @@ export function CustomHtmlEditor(p: {
   mandatory?: boolean;
   innerRef?: React.Ref<draftjs.Editor>;
   imagePr: PropertyRoute;
-}) {
+}): React.JSX.Element {
 
   return (
     <ErrorBoundary>
@@ -31,7 +31,7 @@ export function CustomHtmlEditor(p: {
   );
 }
 
-export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }) {
+export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }): React.JSX.Element {
 
   var binding = new ReadonlyBinding(p.text, "");
 

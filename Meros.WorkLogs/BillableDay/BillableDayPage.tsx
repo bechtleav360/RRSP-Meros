@@ -28,7 +28,7 @@ function getUser(userId: string, onLoaded: () => void): Lite<UserEntity> {
 
 
 
-export default function BillableDayPage() {
+export default function BillableDayPage(): React.JSX.Element {
   const params = useParams() as { userId: string | undefined, date: string | undefined };
 
   function handleDayClick(e: React.MouseEvent<HTMLAnchorElement>, dayDelta: number) {

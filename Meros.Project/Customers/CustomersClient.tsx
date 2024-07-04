@@ -7,7 +7,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 
 export namespace CustomersClient {
   
-  export function start() {
+  export function start(): void {
   
     Navigator.addSettings(new EntitySettings(CustomerEntity, t => import('./Templates/Customer')));
   

@@ -4,7 +4,7 @@ import { AbsenceTimeEntity, AbsenceTimeMessage, TaskAbsenceMixin } from '../Mero
 import { useForceUpdate } from '@framework/Hooks';
 import { TaskEntity } from '../../Meros.Tasks/Meros.Tasks';
 
-export default function AbsenceTime(p: { ctx: TypeContext<AbsenceTimeEntity> }) {
+export default function AbsenceTime(p: { ctx: TypeContext<AbsenceTimeEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate()
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   function handleDateChange() {

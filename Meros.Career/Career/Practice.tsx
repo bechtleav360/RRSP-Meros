@@ -5,7 +5,7 @@ import { SearchControl, SearchValue, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { SimpleHtmlEditor } from './SalaryRange';
 
-export default function Practice(p: { ctx: TypeContext<PracticeEntity> }) {
+export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   var ctxB = p.ctx.subCtx({ formGroupStyle: "Basic" });
 

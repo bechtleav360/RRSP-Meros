@@ -6,7 +6,7 @@ import { ProjectStatusReportEntity, ProjectStatusReportTemplateEntity } from '..
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
-export default function ProjectStatusReportTemplate(p: { ctx: TypeContext<ProjectStatusReportTemplateEntity> }) {
+export default function ProjectStatusReportTemplate(p: { ctx: TypeContext<ProjectStatusReportTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
 
   return (

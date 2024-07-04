@@ -18,7 +18,7 @@ import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 import { RiskClient } from '../RiskClient';
 
-export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }) {
+export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

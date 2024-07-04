@@ -11,7 +11,7 @@ import { BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentState,
 import { WorkLogEntity } from '../../Meros.WorkLogs';
 import { OrderEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
-export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEntity> }) {
+export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEntity> }): React.JSX.Element {
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   var isGenerated = BillingDocumentState.values().indexOf(ctx.value.state) >= BillingDocumentState.values().indexOf("Generated");

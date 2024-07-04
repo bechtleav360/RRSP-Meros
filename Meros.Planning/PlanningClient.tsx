@@ -31,7 +31,7 @@ import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
 
 export namespace PlanningClient {
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.Planning", () => import("./Changelog"));
   

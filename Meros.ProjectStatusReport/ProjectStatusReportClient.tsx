@@ -20,7 +20,7 @@ import { isPermissionAuthorized }from '@framework/AppContext'
 export namespace ProjectStatusReportClient {
   
   
-  export function start(options: { routes: RouteObject[] }) {
+  export function start(options: { routes: RouteObject[] }): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
   

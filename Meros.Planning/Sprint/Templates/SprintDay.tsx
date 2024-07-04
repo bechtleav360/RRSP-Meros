@@ -3,7 +3,7 @@ import { TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
 import { SprintEntity, SprintDayEntity } from '../Meros.Planning.Sprint';
 import { SearchControl } from '../../../../Framework/Signum/React/Search';
 
-export default function SprintDay(p: { ctx: TypeContext<SprintDayEntity> }) {
+export default function SprintDay(p: { ctx: TypeContext<SprintDayEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

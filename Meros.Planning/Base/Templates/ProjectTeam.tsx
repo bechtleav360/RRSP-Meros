@@ -4,7 +4,7 @@ import { SearchControl } from '../../../../Framework/Signum/React/Search';
 import { ProjectMemberEntity } from '../../../Meros.Project/Meros.Project';
 import { ProjectTeamEntity } from '../Meros.Planning.Base';
 
-export default function ProjectTeam(p: { ctx: TypeContext<ProjectTeamEntity> }) {
+export default function ProjectTeam(p: { ctx: TypeContext<ProjectTeamEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines';
 import { RiskLibraryEntity } from '../Meros.Risk';
 
-export default function RiskTemplate(p: { ctx: TypeContext<RiskLibraryEntity> }) {
+export default function RiskTemplate(p: { ctx: TypeContext<RiskLibraryEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

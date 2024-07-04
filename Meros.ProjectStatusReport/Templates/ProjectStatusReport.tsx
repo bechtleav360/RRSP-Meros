@@ -16,7 +16,7 @@ import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemb
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
 
-export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity> }) {
+export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
@@ -323,7 +323,7 @@ function getStatusColor(status: ProjectProgressType | undefined): string {
       status == "Danger" ? "#E4032E" : "white"
 }
 
-export function ColorCircle(p: { status: ProjectProgressType | undefined }) {
+export function ColorCircle(p: { status: ProjectProgressType | undefined }): React.JSX.Element {
 
   return (<div className="rounded-circle"
     style={{
@@ -337,7 +337,7 @@ export function ColorCircle(p: { status: ProjectProgressType | undefined }) {
 
 }
 
-export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }) {
+export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): React.JSX.Element {
   return (
     <OverlayTrigger
       placement={"bottom-end"}
@@ -353,7 +353,7 @@ export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }) {
   );
 }
 
-export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded }) {
+export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded }): React.JSX.Element {
   return (
     <OverlayTrigger
       placement={"bottom"}
@@ -375,7 +375,7 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded })
   );
 }
 
-export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }) {
+export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }): React.JSX.Element {
   var numFormat = toNumberFormat("#,");
   
   return (
@@ -410,7 +410,7 @@ export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }) {
   );
 }
 
-export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }) {
+export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): React.JSX.Element {
 
   var numFormat = toNumberFormat("c");
 
@@ -446,7 +446,7 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }) {
   );
 }
 
-export function NextProjectStatusReport(p: { psr: ProjectStatusReportEntity }) {
+export function NextProjectStatusReport(p: { psr: ProjectStatusReportEntity }): React.JSX.Element {
 
   const nextPSR = Finder.useQuery(p.psr.isNew ? null : {
     queryName: ProjectStatusReportEntity,
@@ -467,7 +467,7 @@ export function NextProjectStatusReport(p: { psr: ProjectStatusReportEntity }) {
   return <a href={Navigator.navigateRoute(lite)} target="_blank"><strong>{ProjectStatusReportMessage.Next.niceToString()}</strong> </a>
 }
 
-export function PreviousProjectStatusReport(p: { psr: ProjectStatusReportEntity }) {
+export function PreviousProjectStatusReport(p: { psr: ProjectStatusReportEntity }): React.JSX.Element {
 
   const previousPSR = Finder.useQuery(p.psr.isNew ? null : {
     queryName: ProjectStatusReportEntity,

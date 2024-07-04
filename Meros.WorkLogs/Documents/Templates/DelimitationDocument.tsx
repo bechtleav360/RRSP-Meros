@@ -10,7 +10,7 @@ import { DelimitationDocumentEntity, DelimitationDocumentMessage, DelimitationLi
 import { WorkLogEntity, WorkLogOperation } from '../../Meros.WorkLogs';
 
 
-export default function DelimitationDocument(p: { ctx: TypeContext<DelimitationDocumentEntity> }) {
+export default function DelimitationDocument(p: { ctx: TypeContext<DelimitationDocumentEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   return (
     <div>

@@ -4,7 +4,7 @@ import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ProjectStakeholderTemplateEntity } from '../Meros.Stakeholder';
 
-export default function ProjectStakeholderTemplate(p: { ctx: TypeContext<ProjectStakeholderTemplateEntity> }) {
+export default function ProjectStakeholderTemplate(p: { ctx: TypeContext<ProjectStakeholderTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
 
   return (

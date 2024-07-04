@@ -19,7 +19,7 @@ import { CustomHtmlViewer } from "./CustomHtmlEditor";
 import { Expander } from "@framework/AppContext";
 
 /*{videos.then(v => v ? v.map(vi => vi.name) : null)}*/
-export default function VideoPage() {
+export default function VideoPage(): React.JSX.Element {
   const params = useParams() as { videoId: string };
 
   var [videos, reload] = useAPIWithReload(signal => VideoClient.API.getAllVideos(), []);
@@ -70,7 +70,7 @@ export default function VideoPage() {
 }
 
 
-export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean, selected: boolean }) {
+export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean, selected: boolean }): React.JSX.Element {
 
   const vi = p.video;
 
@@ -148,7 +148,7 @@ export function VideoViewer(p: {
   );
 }
 
-export function PdfViewer(p: {doc: VideoEntity}) {
+export function PdfViewer(p: {doc: VideoEntity}): React.JSX.Element {
   var url = AppContext.toAbsoluteUrl(p.doc.video!.fullWebPath!);
 
   return (

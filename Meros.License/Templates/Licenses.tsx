@@ -10,7 +10,7 @@ import './License.css';
 import { DateTime } from 'luxon';
 import LicenseProduct from './LicenseProduct';
 
-export default function License(p: { ctx: TypeContext<LicenseEntity> }) {
+export default function License(p: { ctx: TypeContext<LicenseEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const ctxBasic = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();

@@ -3,7 +3,7 @@ import { TypeContext, AutoLine } from '@framework/Lines'
 import { SkillEntity, SkillGroupEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 
-export default function SkillGroup(p: { ctx: TypeContext<SkillGroupEntity> }) {
+export default function SkillGroup(p: { ctx: TypeContext<SkillGroupEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   return (

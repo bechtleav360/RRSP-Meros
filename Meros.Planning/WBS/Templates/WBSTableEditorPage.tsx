@@ -20,7 +20,7 @@ interface Cell {
   column: number;
 }
 
-export default function WBSPage() {
+export default function WBSPage(): React.JSX.Element {
 
   const params = useParams();
   const [focusedCell, setFocusedCell] = React.useState<Cell>({ row: 0, column: 0 });

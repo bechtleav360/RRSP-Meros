@@ -3,7 +3,7 @@ import { BoardEntity, ColumnEntity } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, EntityCombo, EntityList, EntityDetail, EntityStrip, EntityRepeater, EntityTable, FormGroup } from '@framework/Lines'
 import { SearchControl, SearchValue, FilterOperation, OrderType, PaginationMode } from '@framework/Search'
 
-export default function Board(p: { ctx: TypeContext<BoardEntity> }) {
+export default function Board(p: { ctx: TypeContext<BoardEntity> }): React.JSX.Element {
 
   var ctx = p.ctx;
   return (

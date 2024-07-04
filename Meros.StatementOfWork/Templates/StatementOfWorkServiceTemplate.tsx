@@ -5,7 +5,7 @@ import { toLite } from '@framework/Signum.Entities';
 import { TextBlockLine } from './TextBlock';
 import { useForceUpdate } from '@framework/Hooks';
 
-export default function StatementOfWorkServiceTemplate(p: { ctx: TypeContext<StatementOfWorkServiceTemplateEntity> }) {
+export default function StatementOfWorkServiceTemplate(p: { ctx: TypeContext<StatementOfWorkServiceTemplateEntity> }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 4 },);

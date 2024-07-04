@@ -5,7 +5,7 @@ import CSharpCodeMirror from '@extensions/Signum.CodeMirror/CSharpCodeMirror';
 import { useForceUpdate } from '@framework/Hooks';
 import TypeHelpComponent from '@extensions/Signum.Eval/TypeHelp/TypeHelpComponent';
 
-export default function DynamicTaskScript(p: { ctx: TypeContext<DynamicTaskScriptEntity> }) {
+export default function DynamicTaskScript(p: { ctx: TypeContext<DynamicTaskScriptEntity> }): React.JSX.Element {
 
 
   const forceUpdate = useForceUpdate();
