@@ -62,7 +62,8 @@ export function ProgressModal(p: ProgressModalProps): React.JSX.Element {
   );
 }
 
-ProgressModal.show = (project: Lite<ProjectEntity>, closeRef?: React.RefObject<{ close: () => void }>): Promise<boolean | undefined> => {
-  return openModal<boolean | undefined>(<ProgressModal project={project} closeRef={closeRef} />);
-};
-
+export namespace ProgressModal {
+  export function show (project: Lite<ProjectEntity>, closeRef?: React.RefObject<{ close: () => void }>): Promise<boolean | undefined> {
+    return openModal<boolean | undefined>(<ProgressModal project={project} closeRef={closeRef} />);
+  }
+}

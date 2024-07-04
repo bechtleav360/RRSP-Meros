@@ -12,7 +12,7 @@ import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
-export const StatementOfWorkEntity = new Type<StatementOfWorkEntity>("StatementOfWork");
+export const StatementOfWorkEntity: Type<StatementOfWorkEntity> = new Type<StatementOfWorkEntity>("StatementOfWork");
 export interface StatementOfWorkEntity extends Entities.Entity {
   Type: "StatementOfWork";
   customer: Entities.Lite<Customers.CustomerEntity>;
@@ -32,32 +32,32 @@ export module StatementOfWorkFileType {
 }
 
 export module StatementOfWorkMessage {
-  export const CloneOf0 = new MessageKey("StatementOfWorkMessage", "CloneOf0");
-  export const ThisServiceTemplateIsUsed = new MessageKey("StatementOfWorkMessage", "ThisServiceTemplateIsUsed");
-  export const ThisTemplateIsUsed = new MessageKey("StatementOfWorkMessage", "ThisTemplateIsUsed");
-  export const CloneAndEdit = new MessageKey("StatementOfWorkMessage", "CloneAndEdit");
-  export const NewStatementOfWorkName = new MessageKey("StatementOfWorkMessage", "NewStatementOfWorkName");
-  export const ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere = new MessageKey("StatementOfWorkMessage", "ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere");
-  export const BasicValue = new MessageKey("StatementOfWorkMessage", "BasicValue");
-  export const MonthlyRate = new MessageKey("StatementOfWorkMessage", "MonthlyRate");
-  export const AnnualValue = new MessageKey("StatementOfWorkMessage", "AnnualValue");
-  export const ContractValue = new MessageKey("StatementOfWorkMessage", "ContractValue");
-  export const StaffContractValue = new MessageKey("StatementOfWorkMessage", "StaffContractValue");
-  export const StaffAnnualValue = new MessageKey("StatementOfWorkMessage", "StaffAnnualValue");
-  export const StaffMonthlyRate = new MessageKey("StatementOfWorkMessage", "StaffMonthlyRate");
-  export const StaffBasicValue = new MessageKey("StatementOfWorkMessage", "StaffBasicValue");
-  export const PerDayPriceIsNotConfigured = new MessageKey("StatementOfWorkMessage", "PerDayPriceIsNotConfigured");
-  export const StartingFee = new MessageKey("StatementOfWorkMessage", "StartingFee");
-  export const ContractStartingFee = new MessageKey("StatementOfWorkMessage", "ContractStartingFee");
-  export const OriginPrice = new MessageKey("StatementOfWorkMessage", "OriginPrice");
-  export const CustomerMonthlyRate = new MessageKey("StatementOfWorkMessage", "CustomerMonthlyRate");
-  export const Calculations = new MessageKey("StatementOfWorkMessage", "Calculations");
-  export const Texts = new MessageKey("StatementOfWorkMessage", "Texts");
-  export const ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList = new MessageKey("StatementOfWorkMessage", "ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList");
-  export const TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts = new MessageKey("StatementOfWorkMessage", "TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts");
+  export const CloneOf0: MessageKey = new MessageKey("StatementOfWorkMessage", "CloneOf0");
+  export const ThisServiceTemplateIsUsed: MessageKey = new MessageKey("StatementOfWorkMessage", "ThisServiceTemplateIsUsed");
+  export const ThisTemplateIsUsed: MessageKey = new MessageKey("StatementOfWorkMessage", "ThisTemplateIsUsed");
+  export const CloneAndEdit: MessageKey = new MessageKey("StatementOfWorkMessage", "CloneAndEdit");
+  export const NewStatementOfWorkName: MessageKey = new MessageKey("StatementOfWorkMessage", "NewStatementOfWorkName");
+  export const ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere: MessageKey = new MessageKey("StatementOfWorkMessage", "ThisTextIsUsedInStatementOfWorksIfYouChangeItWillBeChangedEveryWhere");
+  export const BasicValue: MessageKey = new MessageKey("StatementOfWorkMessage", "BasicValue");
+  export const MonthlyRate: MessageKey = new MessageKey("StatementOfWorkMessage", "MonthlyRate");
+  export const AnnualValue: MessageKey = new MessageKey("StatementOfWorkMessage", "AnnualValue");
+  export const ContractValue: MessageKey = new MessageKey("StatementOfWorkMessage", "ContractValue");
+  export const StaffContractValue: MessageKey = new MessageKey("StatementOfWorkMessage", "StaffContractValue");
+  export const StaffAnnualValue: MessageKey = new MessageKey("StatementOfWorkMessage", "StaffAnnualValue");
+  export const StaffMonthlyRate: MessageKey = new MessageKey("StatementOfWorkMessage", "StaffMonthlyRate");
+  export const StaffBasicValue: MessageKey = new MessageKey("StatementOfWorkMessage", "StaffBasicValue");
+  export const PerDayPriceIsNotConfigured: MessageKey = new MessageKey("StatementOfWorkMessage", "PerDayPriceIsNotConfigured");
+  export const StartingFee: MessageKey = new MessageKey("StatementOfWorkMessage", "StartingFee");
+  export const ContractStartingFee: MessageKey = new MessageKey("StatementOfWorkMessage", "ContractStartingFee");
+  export const OriginPrice: MessageKey = new MessageKey("StatementOfWorkMessage", "OriginPrice");
+  export const CustomerMonthlyRate: MessageKey = new MessageKey("StatementOfWorkMessage", "CustomerMonthlyRate");
+  export const Calculations: MessageKey = new MessageKey("StatementOfWorkMessage", "Calculations");
+  export const Texts: MessageKey = new MessageKey("StatementOfWorkMessage", "Texts");
+  export const ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList: MessageKey = new MessageKey("StatementOfWorkMessage", "ThereAreSomeNewServicesFirstSaveStatementOfWorkToSeeServiceList");
+  export const TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts: MessageKey = new MessageKey("StatementOfWorkMessage", "TheServiceTemplateIsNewPleaseSaveThenYouCanModifyTheTexts");
 }
 
-export const StatementOfWorkModel = new Type<StatementOfWorkModel>("StatementOfWorkModel");
+export const StatementOfWorkModel: Type<StatementOfWorkModel> = new Type<StatementOfWorkModel>("StatementOfWorkModel");
 export interface StatementOfWorkModel extends Entities.ModelEntity {
   Type: "StatementOfWorkModel";
   name: string;
@@ -74,7 +74,7 @@ export module StatementOfWorkOperation {
   export const Delete : Operations.DeleteSymbol<StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Delete");
 }
 
-export const StatementOfWorkServiceEntity = new Type<StatementOfWorkServiceEntity>("StatementOfWorkService");
+export const StatementOfWorkServiceEntity: Type<StatementOfWorkServiceEntity> = new Type<StatementOfWorkServiceEntity>("StatementOfWorkService");
 export interface StatementOfWorkServiceEntity extends Entities.Entity {
   Type: "StatementOfWorkService";
   parent: Entities.Lite<StatementOfWorkEntity>;
@@ -96,7 +96,7 @@ export module StatementOfWorkServiceOperation {
   export const Delete : Operations.DeleteSymbol<StatementOfWorkServiceEntity> = registerSymbol("Operation", "StatementOfWorkServiceOperation.Delete");
 }
 
-export const StatementOfWorkServiceTemplateEntity = new Type<StatementOfWorkServiceTemplateEntity>("StatementOfWorkServiceTemplate");
+export const StatementOfWorkServiceTemplateEntity: Type<StatementOfWorkServiceTemplateEntity> = new Type<StatementOfWorkServiceTemplateEntity>("StatementOfWorkServiceTemplate");
 export interface StatementOfWorkServiceTemplateEntity extends Entities.Entity {
   Type: "StatementOfWorkServiceTemplate";
   code: string | null;
@@ -115,7 +115,7 @@ export module StatementOfWorkServiceTemplateOperation {
   export const Delete : Operations.DeleteSymbol<StatementOfWorkServiceTemplateEntity> = registerSymbol("Operation", "StatementOfWorkServiceTemplateOperation.Delete");
 }
 
-export const TextBlockEntity = new Type<TextBlockEntity>("TextBlock");
+export const TextBlockEntity: Type<TextBlockEntity> = new Type<TextBlockEntity>("TextBlock");
 export interface TextBlockEntity extends Entities.Entity {
   Type: "TextBlock";
   name: string;

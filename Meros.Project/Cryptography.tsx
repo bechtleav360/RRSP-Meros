@@ -56,7 +56,7 @@ const decode = (bytestream: Uint8Array) : string => {
 }
 
 
-export const pack = (buffer: ArrayBuffer) => {
+export const pack = (buffer: ArrayBuffer): string => {
   return window.btoa(
     String.fromCharCode.apply(null, new Uint8Array(buffer) as any)
   )
@@ -77,7 +77,7 @@ export interface EncryptedPair {
   iv: Uint8Array,
 }
 
-export function numToUint8Array(num: number) {
+export function numToUint8Array(num: number): Uint8Array {
   let arr = new Uint8Array(16);
 
   for (let i = 0; i < 16; i++) {
@@ -128,7 +128,7 @@ export function useCryptoKey(project?: Lite<ProjectEntity>, initialIsEncrypted?:
   return cryptoKey;
 }
 
-export async function setPassword(project: Lite<ProjectEntity>) {
+export async function setPassword(project: Lite<ProjectEntity>): Promise<void> {
 
   var password = await AutoLineModal.show({
     type: { name: "string" },
@@ -158,7 +158,7 @@ export async function setPassword(project: Lite<ProjectEntity>) {
   setProjectPasswork(project, password);
 }
 
-export function setProjectPasswork(project: Lite<ProjectEntity>, password: any) {
+export function setProjectPasswork(project: Lite<ProjectEntity>, password: any): void {
     window.localStorage.setItem(`passKey${project.id}`, pack(encode(password)));
     cryptoKeyCache.delete(project.id as number);
     document.dispatchEvent(new CustomEvent("projectPassword", { detail: project.id }));
@@ -239,7 +239,7 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
   project: Lite<ProjectEntity>,
   children: (opts: { isLoading: boolean, ctx?: TypeContext<T>, isEncryped: boolean, onBlur?: () => void }) => React.ReactElement,
   onlySetOnBlur?: boolean
-}) {
+}): React.ReactElement {
 
   const [decrypted, setDecrypted] = React.useState<string | null | undefined>(undefined);
 

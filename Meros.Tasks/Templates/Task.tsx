@@ -209,11 +209,12 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
   );
 }
 
-export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: () => void }) {
+export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: () => void }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx4 = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var proj = Navigator.useFetchInState(p.ctx.value.project);
   var labelTypes = proj ? getMixin(proj, ProjectTaskMixin).labelTypes : null;
+
   return (
     <div className="row" style={{ minHeight: "58px" }}>
       {proj == null && <div className="col-sm-12"><small>{JavascriptMessage.loading.niceToString()}</small></div>}
@@ -230,16 +231,18 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
   );
 }
 
-export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element {
+export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element | null {
 
   const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.trackTaskAssignedLogs));
-  return trackTaskAssignedLogs ? (<SearchValueLine ctx={p.ctx}
-    findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value }]}}
-    deps={[p.ctx.frame?.refreshCount]}
-  />) : null;
+  return trackTaskAssignedLogs ? (
+    <SearchValueLine ctx={p.ctx}
+      findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value }] }}
+      deps={[p.ctx.frame?.refreshCount]}
+    />
+  ) : null;
 }
 
-export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: () => void }) {
+export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: () => void }): React.JSX.Element {
 
   const [refreshKey, setRefreshKey] = React.useState<number>(0)
 

@@ -9,7 +9,7 @@ import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
-export const DocumentationImageEntity = new Type<DocumentationImageEntity>("DocumentationImage");
+export const DocumentationImageEntity: Type<DocumentationImageEntity> = new Type<DocumentationImageEntity>("DocumentationImage");
 export interface DocumentationImageEntity extends Entities.Entity {
   Type: "DocumentationImage";
   creationDate: string /*DateTime*/;
@@ -21,7 +21,7 @@ export interface ITextWithImagesEntity extends Entities.Entity {
   textWithImages: string | null;
 }
 
-export const VideoCategoryEntity = new Type<VideoCategoryEntity>("VideoCategory");
+export const VideoCategoryEntity: Type<VideoCategoryEntity> = new Type<VideoCategoryEntity>("VideoCategory");
 export interface VideoCategoryEntity extends Entities.Entity {
   Type: "VideoCategory";
   name: string;
@@ -33,7 +33,7 @@ export module VideoCategoryOperation {
   export const Delete : Operations.DeleteSymbol<VideoCategoryEntity> = registerSymbol("Operation", "VideoCategoryOperation.Delete");
 }
 
-export const VideoEntity = new Type<VideoEntity>("Video");
+export const VideoEntity: Type<VideoEntity> = new Type<VideoEntity>("Video");
 export interface VideoEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Video";
   name: string;
@@ -56,10 +56,10 @@ export module VideoFileType {
 }
 
 export module VideoMessage {
-  export const TrainingVideos = new MessageKey("VideoMessage", "TrainingVideos");
-  export const WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut = new MessageKey("VideoMessage", "WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut");
-  export const ContentShouldHaveValueWhenVideoIsNull = new MessageKey("VideoMessage", "ContentShouldHaveValueWhenVideoIsNull");
-  export const VideoShouldHaveValueWhenContentIsNull = new MessageKey("VideoMessage", "VideoShouldHaveValueWhenContentIsNull");
+  export const TrainingVideos: MessageKey = new MessageKey("VideoMessage", "TrainingVideos");
+  export const WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut: MessageKey = new MessageKey("VideoMessage", "WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut");
+  export const ContentShouldHaveValueWhenVideoIsNull: MessageKey = new MessageKey("VideoMessage", "ContentShouldHaveValueWhenVideoIsNull");
+  export const VideoShouldHaveValueWhenContentIsNull: MessageKey = new MessageKey("VideoMessage", "VideoShouldHaveValueWhenContentIsNull");
 }
 
 export module VideoOperation {
@@ -67,7 +67,7 @@ export module VideoOperation {
   export const Delete : Operations.DeleteSymbol<VideoEntity> = registerSymbol("Operation", "VideoOperation.Delete");
 }
 
-export const VideoViewLogEntity = new Type<VideoViewLogEntity>("VideoViewLog");
+export const VideoViewLogEntity: Type<VideoViewLogEntity> = new Type<VideoViewLogEntity>("VideoViewLog");
 export interface VideoViewLogEntity extends Entities.Entity {
   Type: "VideoViewLog";
   video: Entities.Lite<VideoEntity>;

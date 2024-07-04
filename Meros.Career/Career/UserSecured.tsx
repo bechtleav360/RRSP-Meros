@@ -2,7 +2,7 @@ import * as React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { EntityCombo, FormControlReadonly, FormGroup, TypeContext } from '@framework/Lines';
-import { CarrerPathEntity, PositionEntity, PracticeEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
+import { CareerPathEntity, PositionEntity, PracticeEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
 import { Lite, getMixin, is } from '@framework/Signum.Entities';
 import { Navigator } from '@framework/Navigator';
 import { classes } from '@framework/Globals';
@@ -64,12 +64,12 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
       </FormGroup>
 
       {finalUserKey ?
-        <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedPosition, { formGroupStyle: "Basic", readOnly: globalKey == null })} userKey={finalUserKey} carrerPath={mixin.carrerPath} />
+        <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedPosition, { formGroupStyle: "Basic", readOnly: globalKey == null })} userKey={finalUserKey} careerPath={mixin.carrerPath} />
         :
         <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedPosition, { formGroupStyle: "Basic" })}
           helpText={!globalKey && globalKeyPermission ?
             UserCareerMessage.Introduce0ToChangeIt.niceToString().formatHtml(< a href="#" onClick={e => { e.preventDefault(); Cryptography.askGlobalKey(); }}>{UserCareerMessage.GlobalKey.niceToString()}</a>) :
-            isCurrentUser && userKey ? UserCareerMessage.Introduce0ToSeeIt.niceToString(<a href="#" onClick={e => { e.preventDefault(); Cryptography.askUserKey(mixin.encryptedPosition!); }}>{UserCareerMessage.UserKey.niceToString()}</a>) :
+            isCurrentUser && userKey ? UserCareerMessage.Introduce0ToSeeIt.niceToString(<a href="#" onClick={e => { e.preventDefault(); Cryptography.askUserKey(); }}>{UserCareerMessage.UserKey.niceToString()}</a>) :
               UserCareerMessage.EncryptedWithUserKey.niceToString()}>
           {id => <div className={p.ctx.inputGroupClass}>
 
@@ -83,8 +83,8 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
                 if (globalKeyPermission)
                   Cryptography.askGlobalKey();
 
-                else if (currentUser && mixin.encryptedPosition)
-                  Cryptography.askUserKey(mixin.encryptedPosition!)
+                else if (currentUser && mixin.encryptedUserKey)
+                  Cryptography.askUserKey()
 
                 return;
               }}>
@@ -99,7 +99,7 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
 }
 
 
-function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: CryptoKey, carrerPath: Lite<CarrerPathEntity> | null }) {
+function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: CryptoKey, careerPath: Lite<CareerPathEntity> | null }) {
   const forceUpdate = useForceUpdate();
   const position = useAPI(async signal => {
     if (p.ctx.value == null)
@@ -125,14 +125,14 @@ function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: Cry
     }));
 
   return (
-    <EntityCombo ctx={ctx2} formGroupStyle="Basic" mandatory
+    <EntityCombo ctx={ctx2} formGroupStyle="Basic"
       type={{ name: PositionEntity.typeName, isLite: true }}
       helpText={UserCareerMessage.EncryptedWithUserKey.niceToString()}
       findOptions={{
         queryName: PositionEntity,
         filterOptions: [{
-          token: PositionEntity.token(a => a.carrerPath),
-          value: p.carrerPath
+          token: PositionEntity.token(a => a.careerPath),
+          value: p.careerPath
         }]
       }} extraButtons={vl => 
         <a href="#"

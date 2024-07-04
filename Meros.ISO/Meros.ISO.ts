@@ -12,7 +12,7 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 
-export const CommunicationLetterEntity = new Type<CommunicationLetterEntity>("CommunicationLetter");
+export const CommunicationLetterEntity: Type<CommunicationLetterEntity> = new Type<CommunicationLetterEntity>("CommunicationLetter");
 export interface CommunicationLetterEntity extends Entities.Entity {
   Type: "CommunicationLetter";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -27,7 +27,7 @@ export module CommunicationLetterFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "CommunicationLetterFileType.Attachment");
 }
 
-export const CommunicationLetterItemEmbedded = new Type<CommunicationLetterItemEmbedded>("CommunicationLetterItemEmbedded");
+export const CommunicationLetterItemEmbedded: Type<CommunicationLetterItemEmbedded> = new Type<CommunicationLetterItemEmbedded>("CommunicationLetterItemEmbedded");
 export interface CommunicationLetterItemEmbedded extends Entities.EmbeddedEntity {
   Type: "CommunicationLetterItemEmbedded";
   name: string;
@@ -38,7 +38,7 @@ export interface CommunicationLetterItemEmbedded extends Entities.EmbeddedEntity
 }
 
 export module CommunicationLetterMessage {
-  export const ProjectCommunicationLetterEmailTemplateIsNotConfigured = new MessageKey("CommunicationLetterMessage", "ProjectCommunicationLetterEmailTemplateIsNotConfigured");
+  export const ProjectCommunicationLetterEmailTemplateIsNotConfigured: MessageKey = new MessageKey("CommunicationLetterMessage", "ProjectCommunicationLetterEmailTemplateIsNotConfigured");
 }
 
 export module CommunicationLetterOperation {
@@ -48,7 +48,7 @@ export module CommunicationLetterOperation {
   export const Delete : Operations.DeleteSymbol<CommunicationLetterEntity> = registerSymbol("Operation", "CommunicationLetterOperation.Delete");
 }
 
-export const CommunicationLetterTypeEntity = new Type<CommunicationLetterTypeEntity>("CommunicationLetterType");
+export const CommunicationLetterTypeEntity: Type<CommunicationLetterTypeEntity> = new Type<CommunicationLetterTypeEntity>("CommunicationLetterType");
 export interface CommunicationLetterTypeEntity extends Entities.Entity {
   Type: "CommunicationLetterType";
   name: string;
@@ -59,7 +59,7 @@ export module CommunicationLetterTypeOperation {
   export const Delete : Operations.DeleteSymbol<CommunicationLetterTypeEntity> = registerSymbol("Operation", "CommunicationLetterTypeOperation.Delete");
 }
 
-export const DocumentQMCommentEntity = new Type<DocumentQMCommentEntity>("DocumentQMComment");
+export const DocumentQMCommentEntity: Type<DocumentQMCommentEntity> = new Type<DocumentQMCommentEntity>("DocumentQMComment");
 export interface DocumentQMCommentEntity extends Entities.Entity {
   Type: "DocumentQMComment";
   document: Entities.Lite<DocumentQMEntity>;
@@ -74,7 +74,7 @@ export module DocumentQMCommentOperation {
   export const Delete : Operations.DeleteSymbol<DocumentQMCommentEntity> = registerSymbol("Operation", "DocumentQMCommentOperation.Delete");
 }
 
-export const DocumentQMCriteriaEntity = new Type<DocumentQMCriteriaEntity>("DocumentQMCriteria");
+export const DocumentQMCriteriaEntity: Type<DocumentQMCriteriaEntity> = new Type<DocumentQMCriteriaEntity>("DocumentQMCriteria");
 export interface DocumentQMCriteriaEntity extends Entities.Entity {
   Type: "DocumentQMCriteria";
   document: Entities.Lite<DocumentQMEntity>;
@@ -88,7 +88,7 @@ export module DocumentQMCriteriaOperation {
   export const Delete : Operations.DeleteSymbol<DocumentQMCriteriaEntity> = registerSymbol("Operation", "DocumentQMCriteriaOperation.Delete");
 }
 
-export const DocumentQMEntity = new Type<DocumentQMEntity>("DocumentQM");
+export const DocumentQMEntity: Type<DocumentQMEntity> = new Type<DocumentQMEntity>("DocumentQM");
 export interface DocumentQMEntity extends Entities.Entity {
   Type: "DocumentQM";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -106,8 +106,8 @@ export interface DocumentQMEntity extends Entities.Entity {
 }
 
 export module DocumentQMMessage {
-  export const Comments = new MessageKey("DocumentQMMessage", "Comments");
-  export const OpenLink = new MessageKey("DocumentQMMessage", "OpenLink");
+  export const Comments: MessageKey = new MessageKey("DocumentQMMessage", "Comments");
+  export const OpenLink: MessageKey = new MessageKey("DocumentQMMessage", "OpenLink");
 }
 
 export module DocumentQMOperation {
@@ -117,7 +117,7 @@ export module DocumentQMOperation {
   export const CreateISODocuments : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateISODocuments");
 }
 
-export const DocumentQMStatus = new EnumType<DocumentQMStatus>("DocumentQMStatus");
+export const DocumentQMStatus: EnumType<DocumentQMStatus> = new EnumType<DocumentQMStatus>("DocumentQMStatus");
 export type DocumentQMStatus =
   "Draft" |
   "ForAcceptance" |
@@ -126,7 +126,7 @@ export type DocumentQMStatus =
   "Escalation" |
   "Accepted";
 
-export const DocumentTypeCriteriaEntity = new Type<DocumentTypeCriteriaEntity>("DocumentTypeCriteria");
+export const DocumentTypeCriteriaEntity: Type<DocumentTypeCriteriaEntity> = new Type<DocumentTypeCriteriaEntity>("DocumentTypeCriteria");
 export interface DocumentTypeCriteriaEntity extends Entities.Entity {
   Type: "DocumentTypeCriteria";
   documentType: Entities.Lite<DocumentTypeEntity>;
@@ -140,7 +140,7 @@ export module DocumentTypeCriteriaOperation {
   export const Delete : Operations.DeleteSymbol<DocumentTypeCriteriaEntity> = registerSymbol("Operation", "DocumentTypeCriteriaOperation.Delete");
 }
 
-export const DocumentTypeEntity = new Type<DocumentTypeEntity>("DocumentType");
+export const DocumentTypeEntity: Type<DocumentTypeEntity> = new Type<DocumentTypeEntity>("DocumentType");
 export interface DocumentTypeEntity extends Entities.Entity {
   Type: "DocumentType";
   name: string;
@@ -151,14 +151,14 @@ export module DocumentTypeOperation {
   export const Delete : Operations.DeleteSymbol<DocumentTypeEntity> = registerSymbol("Operation", "DocumentTypeOperation.Delete");
 }
 
-export const ISO9001ProjectType = new EnumType<ISO9001ProjectType>("ISO9001ProjectType");
+export const ISO9001ProjectType: EnumType<ISO9001ProjectType> = new EnumType<ISO9001ProjectType>("ISO9001ProjectType");
 export type ISO9001ProjectType =
   "ISO9001UseSEF" |
   "ISO9001UseBFP" |
   "InternalProject" |
   "NoISO9001Project";
 
-export const ISO9001SettingsEmbedded = new Type<ISO9001SettingsEmbedded>("ISO9001SettingsEmbedded");
+export const ISO9001SettingsEmbedded: Type<ISO9001SettingsEmbedded> = new Type<ISO9001SettingsEmbedded>("ISO9001SettingsEmbedded");
 export interface ISO9001SettingsEmbedded extends Entities.EmbeddedEntity {
   Type: "ISO9001SettingsEmbedded";
   isAgile: boolean;
@@ -168,7 +168,7 @@ export interface ISO9001SettingsEmbedded extends Entities.EmbeddedEntity {
   isoReportCreator: Entities.Lite<Authorization.UserEntity> | null;
 }
 
-export const ISODocumentEmbedded = new Type<ISODocumentEmbedded>("ISODocumentEmbedded");
+export const ISODocumentEmbedded: Type<ISODocumentEmbedded> = new Type<ISODocumentEmbedded>("ISODocumentEmbedded");
 export interface ISODocumentEmbedded extends Entities.EmbeddedEntity {
   Type: "ISODocumentEmbedded";
   lastStatus: Project.ProjectProgressType;
@@ -176,7 +176,7 @@ export interface ISODocumentEmbedded extends Entities.EmbeddedEntity {
   comment: string | null;
 }
 
-export const ISODocumentSettingEntity = new Type<ISODocumentSettingEntity>("ISODocumentSetting");
+export const ISODocumentSettingEntity: Type<ISODocumentSettingEntity> = new Type<ISODocumentSettingEntity>("ISODocumentSetting");
 export interface ISODocumentSettingEntity extends Entities.Entity {
   Type: "ISODocumentSetting";
   type: ISO9001ProjectType;
@@ -188,14 +188,14 @@ export module ISODocumentSettingOperation {
   export const Delete : Operations.DeleteSymbol<ISODocumentSettingEntity> = registerSymbol("Operation", "ISODocumentSettingOperation.Delete");
 }
 
-export const ISODocumentTypeEmbedded = new Type<ISODocumentTypeEmbedded>("ISODocumentTypeEmbedded");
+export const ISODocumentTypeEmbedded: Type<ISODocumentTypeEmbedded> = new Type<ISODocumentTypeEmbedded>("ISODocumentTypeEmbedded");
 export interface ISODocumentTypeEmbedded extends Entities.EmbeddedEntity {
   Type: "ISODocumentTypeEmbedded";
   type: Entities.Lite<DocumentTypeEntity>;
   name: string;
 }
 
-export const ISOReportEntity = new Type<ISOReportEntity>("ISOReport");
+export const ISOReportEntity: Type<ISOReportEntity> = new Type<ISOReportEntity>("ISOReport");
 export interface ISOReportEntity extends Entities.Entity {
   Type: "ISOReport";
   reportDate: string /*DateOnly*/;
@@ -221,28 +221,28 @@ export interface ISOReportEntity extends Entities.Entity {
 }
 
 export module ISOReportMessage {
-  export const ISODocuments = new MessageKey("ISOReportMessage", "ISODocuments");
-  export const ISOMandatoryFolders = new MessageKey("ISOReportMessage", "ISOMandatoryFolders");
-  export const OpenFileLocation = new MessageKey("ISOReportMessage", "OpenFileLocation");
-  export const OfferingAndContracting = new MessageKey("ISOReportMessage", "OfferingAndContracting");
-  export const OfferingAndContractManagement = new MessageKey("ISOReportMessage", "OfferingAndContractManagement");
-  export const Contracts = new MessageKey("ISOReportMessage", "Contracts");
-  export const ChangeContracts = new MessageKey("ISOReportMessage", "ChangeContracts");
-  export const Reporting = new MessageKey("ISOReportMessage", "Reporting");
-  export const PerformanceRecords = new MessageKey("ISOReportMessage", "PerformanceRecords");
-  export const Protocols = new MessageKey("ISOReportMessage", "Protocols");
-  export const StatusReports = new MessageKey("ISOReportMessage", "StatusReports");
-  export const ConfigurationAndChangeManagement = new MessageKey("ISOReportMessage", "ConfigurationAndChangeManagement");
-  export const PreparationChangeProcedures = new MessageKey("ISOReportMessage", "PreparationChangeProcedures");
-  export const LogisticsElements = new MessageKey("ISOReportMessage", "LogisticsElements");
-  export const Concepts = new MessageKey("ISOReportMessage", "Concepts");
-  export const Documentation = new MessageKey("ISOReportMessage", "Documentation");
-  export const PlanningAndControl = new MessageKey("ISOReportMessage", "PlanningAndControl");
-  export const Organization = new MessageKey("ISOReportMessage", "Organization");
-  export const RiskManagement = new MessageKey("ISOReportMessage", "RiskManagement");
-  export const NoComment = new MessageKey("ISOReportMessage", "NoComment");
-  export const Previous = new MessageKey("ISOReportMessage", "Previous");
-  export const Next = new MessageKey("ISOReportMessage", "Next");
+  export const ISODocuments: MessageKey = new MessageKey("ISOReportMessage", "ISODocuments");
+  export const ISOMandatoryFolders: MessageKey = new MessageKey("ISOReportMessage", "ISOMandatoryFolders");
+  export const OpenFileLocation: MessageKey = new MessageKey("ISOReportMessage", "OpenFileLocation");
+  export const OfferingAndContracting: MessageKey = new MessageKey("ISOReportMessage", "OfferingAndContracting");
+  export const OfferingAndContractManagement: MessageKey = new MessageKey("ISOReportMessage", "OfferingAndContractManagement");
+  export const Contracts: MessageKey = new MessageKey("ISOReportMessage", "Contracts");
+  export const ChangeContracts: MessageKey = new MessageKey("ISOReportMessage", "ChangeContracts");
+  export const Reporting: MessageKey = new MessageKey("ISOReportMessage", "Reporting");
+  export const PerformanceRecords: MessageKey = new MessageKey("ISOReportMessage", "PerformanceRecords");
+  export const Protocols: MessageKey = new MessageKey("ISOReportMessage", "Protocols");
+  export const StatusReports: MessageKey = new MessageKey("ISOReportMessage", "StatusReports");
+  export const ConfigurationAndChangeManagement: MessageKey = new MessageKey("ISOReportMessage", "ConfigurationAndChangeManagement");
+  export const PreparationChangeProcedures: MessageKey = new MessageKey("ISOReportMessage", "PreparationChangeProcedures");
+  export const LogisticsElements: MessageKey = new MessageKey("ISOReportMessage", "LogisticsElements");
+  export const Concepts: MessageKey = new MessageKey("ISOReportMessage", "Concepts");
+  export const Documentation: MessageKey = new MessageKey("ISOReportMessage", "Documentation");
+  export const PlanningAndControl: MessageKey = new MessageKey("ISOReportMessage", "PlanningAndControl");
+  export const Organization: MessageKey = new MessageKey("ISOReportMessage", "Organization");
+  export const RiskManagement: MessageKey = new MessageKey("ISOReportMessage", "RiskManagement");
+  export const NoComment: MessageKey = new MessageKey("ISOReportMessage", "NoComment");
+  export const Previous: MessageKey = new MessageKey("ISOReportMessage", "Previous");
+  export const Next: MessageKey = new MessageKey("ISOReportMessage", "Next");
 }
 
 export module ISOReportOperation {
@@ -252,13 +252,13 @@ export module ISOReportOperation {
   export const Delete : Operations.DeleteSymbol<ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Delete");
 }
 
-export const ProjectCommunicationLetterMixin = new Type<ProjectCommunicationLetterMixin>("ProjectCommunicationLetterMixin");
+export const ProjectCommunicationLetterMixin: Type<ProjectCommunicationLetterMixin> = new Type<ProjectCommunicationLetterMixin>("ProjectCommunicationLetterMixin");
 export interface ProjectCommunicationLetterMixin extends Entities.MixinEntity {
   Type: "ProjectCommunicationLetterMixin";
   communicationLetterEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
 }
 
-export const ProjectIsoMixin = new Type<ProjectIsoMixin>("ProjectIsoMixin");
+export const ProjectIsoMixin: Type<ProjectIsoMixin> = new Type<ProjectIsoMixin>("ProjectIsoMixin");
 export interface ProjectIsoMixin extends Entities.MixinEntity {
   Type: "ProjectIsoMixin";
   iSO9001Settings: ISO9001SettingsEmbedded | null;

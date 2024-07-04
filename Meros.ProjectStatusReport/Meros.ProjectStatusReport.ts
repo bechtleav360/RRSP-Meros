@@ -14,14 +14,14 @@ import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mai
 import * as Protocol from '../Meros.Protocol/Meros.Protocol'
 
 
-export const CompletedActivityEmbedded = new Type<CompletedActivityEmbedded>("CompletedActivityEmbedded");
+export const CompletedActivityEmbedded: Type<CompletedActivityEmbedded> = new Type<CompletedActivityEmbedded>("CompletedActivityEmbedded");
 export interface CompletedActivityEmbedded extends Entities.EmbeddedEntity {
   Type: "CompletedActivityEmbedded";
   activity: string;
   completedOn: string /*DateOnly*/ | null;
 }
 
-export const ConsumedCostStatisticsEmbedded = new Type<ConsumedCostStatisticsEmbedded>("ConsumedCostStatisticsEmbedded");
+export const ConsumedCostStatisticsEmbedded: Type<ConsumedCostStatisticsEmbedded> = new Type<ConsumedCostStatisticsEmbedded>("ConsumedCostStatisticsEmbedded");
 export interface ConsumedCostStatisticsEmbedded extends Entities.EmbeddedEntity {
   Type: "ConsumedCostStatisticsEmbedded";
   maxCost: number | null;
@@ -29,7 +29,7 @@ export interface ConsumedCostStatisticsEmbedded extends Entities.EmbeddedEntity 
   billedCost: number;
 }
 
-export const ConsumedTimeStatisticsEmbedded = new Type<ConsumedTimeStatisticsEmbedded>("ConsumedTimeStatisticsEmbedded");
+export const ConsumedTimeStatisticsEmbedded: Type<ConsumedTimeStatisticsEmbedded> = new Type<ConsumedTimeStatisticsEmbedded>("ConsumedTimeStatisticsEmbedded");
 export interface ConsumedTimeStatisticsEmbedded extends Entities.EmbeddedEntity {
   Type: "ConsumedTimeStatisticsEmbedded";
   maxTime: number | null;
@@ -37,7 +37,7 @@ export interface ConsumedTimeStatisticsEmbedded extends Entities.EmbeddedEntity 
   billedTime: number;
 }
 
-export const MilestoneEmbedded = new Type<MilestoneEmbedded>("MilestoneEmbedded");
+export const MilestoneEmbedded: Type<MilestoneEmbedded> = new Type<MilestoneEmbedded>("MilestoneEmbedded");
 export interface MilestoneEmbedded extends Entities.EmbeddedEntity {
   Type: "MilestoneEmbedded";
   milestone: string;
@@ -45,14 +45,14 @@ export interface MilestoneEmbedded extends Entities.EmbeddedEntity {
   actualDate: string /*DateOnly*/ | null;
 }
 
-export const NextActivityEmbedded = new Type<NextActivityEmbedded>("NextActivityEmbedded");
+export const NextActivityEmbedded: Type<NextActivityEmbedded> = new Type<NextActivityEmbedded>("NextActivityEmbedded");
 export interface NextActivityEmbedded extends Entities.EmbeddedEntity {
   Type: "NextActivityEmbedded";
   activity: string;
   targetDate: string /*DateOnly*/ | null;
 }
 
-export const PendingDecisionEmbedded = new Type<PendingDecisionEmbedded>("PendingDecisionEmbedded");
+export const PendingDecisionEmbedded: Type<PendingDecisionEmbedded> = new Type<PendingDecisionEmbedded>("PendingDecisionEmbedded");
 export interface PendingDecisionEmbedded extends Entities.EmbeddedEntity {
   Type: "PendingDecisionEmbedded";
   description: string;
@@ -61,7 +61,7 @@ export interface PendingDecisionEmbedded extends Entities.EmbeddedEntity {
   comment: string | null;
 }
 
-export const ProjectOverallProgressEmbedded = new Type<ProjectOverallProgressEmbedded>("ProjectOverallProgressEmbedded");
+export const ProjectOverallProgressEmbedded: Type<ProjectOverallProgressEmbedded> = new Type<ProjectOverallProgressEmbedded>("ProjectOverallProgressEmbedded");
 export interface ProjectOverallProgressEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectOverallProgressEmbedded";
   status: Project.ProjectProgressType;
@@ -69,7 +69,7 @@ export interface ProjectOverallProgressEmbedded extends Entities.EmbeddedEntity 
   comment: string;
 }
 
-export const ProjectProgressStatusEmbedded = new Type<ProjectProgressStatusEmbedded>("ProjectProgressStatusEmbedded");
+export const ProjectProgressStatusEmbedded: Type<ProjectProgressStatusEmbedded> = new Type<ProjectProgressStatusEmbedded>("ProjectProgressStatusEmbedded");
 export interface ProjectProgressStatusEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectProgressStatusEmbedded";
   status: Project.ProjectProgressType;
@@ -77,13 +77,13 @@ export interface ProjectProgressStatusEmbedded extends Entities.EmbeddedEntity {
   comment: string | null;
 }
 
-export const ProjectProjectStatusReportMixin = new Type<ProjectProjectStatusReportMixin>("ProjectProjectStatusReportMixin");
+export const ProjectProjectStatusReportMixin: Type<ProjectProjectStatusReportMixin> = new Type<ProjectProjectStatusReportMixin>("ProjectProjectStatusReportMixin");
 export interface ProjectProjectStatusReportMixin extends Entities.MixinEntity {
   Type: "ProjectProjectStatusReportMixin";
   statusReportEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
 }
 
-export const ProjectStatusReportEntity = new Type<ProjectStatusReportEntity>("ProjectStatusReport");
+export const ProjectStatusReportEntity: Type<ProjectStatusReportEntity> = new Type<ProjectStatusReportEntity>("ProjectStatusReport");
 export interface ProjectStatusReportEntity extends Entities.Entity {
   Type: "ProjectStatusReport";
   reportDate: string /*DateOnly*/;
@@ -114,31 +114,31 @@ export module ProjectStatusReportFileType {
 }
 
 export module ProjectStatusReportMessage {
-  export const ProjectStatusOverview = new MessageKey("ProjectStatusReportMessage", "ProjectStatusOverview");
-  export const KeyProjectIndicators = new MessageKey("ProjectStatusReportMessage", "KeyProjectIndicators");
-  export const TopRisksAndIssues = new MessageKey("ProjectStatusReportMessage", "TopRisksAndIssues");
-  export const RecentMilestones = new MessageKey("ProjectStatusReportMessage", "RecentMilestones");
-  export const KeyIndicator = new MessageKey("ProjectStatusReportMessage", "KeyIndicator");
-  export const ImportantActivitiesInTheLastTwoWeeks = new MessageKey("ProjectStatusReportMessage", "ImportantActivitiesInTheLastTwoWeeks");
-  export const ImportantActivitiesInTheNextTwoWeeks = new MessageKey("ProjectStatusReportMessage", "ImportantActivitiesInTheNextTwoWeeks");
-  export const PendingDecisionsOpenItemsInformation = new MessageKey("ProjectStatusReportMessage", "PendingDecisionsOpenItemsInformation");
-  export const InvalidPresentationFormat = new MessageKey("ProjectStatusReportMessage", "InvalidPresentationFormat");
-  export const AlternativeTextFor0IsNotSet = new MessageKey("ProjectStatusReportMessage", "AlternativeTextFor0IsNotSet");
-  export const ProgressFromLast = new MessageKey("ProjectStatusReportMessage", "ProgressFromLast");
-  export const ReportTemplate = new MessageKey("ProjectStatusReportMessage", "ReportTemplate");
-  export const LastProjectStatusReport = new MessageKey("ProjectStatusReportMessage", "LastProjectStatusReport");
-  export const FirstAssignATemplateToThisProject = new MessageKey("ProjectStatusReportMessage", "FirstAssignATemplateToThisProject");
-  export const NoComment = new MessageKey("ProjectStatusReportMessage", "NoComment");
-  export const Next = new MessageKey("ProjectStatusReportMessage", "Next");
-  export const Previous = new MessageKey("ProjectStatusReportMessage", "Previous");
-  export const ReportDate = new MessageKey("ProjectStatusReportMessage", "ReportDate");
-  export const ImportFromProjectRisks = new MessageKey("ProjectStatusReportMessage", "ImportFromProjectRisks");
-  export const ImportFromMilestones = new MessageKey("ProjectStatusReportMessage", "ImportFromMilestones");
-  export const ImportFromProtocolPoints = new MessageKey("ProjectStatusReportMessage", "ImportFromProtocolPoints");
-  export const ThereIsNotAnyProjectStatusReportForThisProject = new MessageKey("ProjectStatusReportMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
-  export const PleaseFirstGenerateTheReportFile = new MessageKey("ProjectStatusReportMessage", "PleaseFirstGenerateTheReportFile");
-  export const ProjectStatusReportEmailTemplateIsNotConfigured = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportEmailTemplateIsNotConfigured");
-  export const TheProjectStatusReportFileIsNotGenerated = new MessageKey("ProjectStatusReportMessage", "TheProjectStatusReportFileIsNotGenerated");
+  export const ProjectStatusOverview: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusOverview");
+  export const KeyProjectIndicators: MessageKey = new MessageKey("ProjectStatusReportMessage", "KeyProjectIndicators");
+  export const TopRisksAndIssues: MessageKey = new MessageKey("ProjectStatusReportMessage", "TopRisksAndIssues");
+  export const RecentMilestones: MessageKey = new MessageKey("ProjectStatusReportMessage", "RecentMilestones");
+  export const KeyIndicator: MessageKey = new MessageKey("ProjectStatusReportMessage", "KeyIndicator");
+  export const ImportantActivitiesInTheLastTwoWeeks: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportantActivitiesInTheLastTwoWeeks");
+  export const ImportantActivitiesInTheNextTwoWeeks: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportantActivitiesInTheNextTwoWeeks");
+  export const PendingDecisionsOpenItemsInformation: MessageKey = new MessageKey("ProjectStatusReportMessage", "PendingDecisionsOpenItemsInformation");
+  export const InvalidPresentationFormat: MessageKey = new MessageKey("ProjectStatusReportMessage", "InvalidPresentationFormat");
+  export const AlternativeTextFor0IsNotSet: MessageKey = new MessageKey("ProjectStatusReportMessage", "AlternativeTextFor0IsNotSet");
+  export const ProgressFromLast: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProgressFromLast");
+  export const ReportTemplate: MessageKey = new MessageKey("ProjectStatusReportMessage", "ReportTemplate");
+  export const LastProjectStatusReport: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastProjectStatusReport");
+  export const FirstAssignATemplateToThisProject: MessageKey = new MessageKey("ProjectStatusReportMessage", "FirstAssignATemplateToThisProject");
+  export const NoComment: MessageKey = new MessageKey("ProjectStatusReportMessage", "NoComment");
+  export const Next: MessageKey = new MessageKey("ProjectStatusReportMessage", "Next");
+  export const Previous: MessageKey = new MessageKey("ProjectStatusReportMessage", "Previous");
+  export const ReportDate: MessageKey = new MessageKey("ProjectStatusReportMessage", "ReportDate");
+  export const ImportFromProjectRisks: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportFromProjectRisks");
+  export const ImportFromMilestones: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportFromMilestones");
+  export const ImportFromProtocolPoints: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportFromProtocolPoints");
+  export const ThereIsNotAnyProjectStatusReportForThisProject: MessageKey = new MessageKey("ProjectStatusReportMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
+  export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("ProjectStatusReportMessage", "PleaseFirstGenerateTheReportFile");
+  export const ProjectStatusReportEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportEmailTemplateIsNotConfigured");
+  export const TheProjectStatusReportFileIsNotGenerated: MessageKey = new MessageKey("ProjectStatusReportMessage", "TheProjectStatusReportFileIsNotGenerated");
 }
 
 export module ProjectStatusReportOperation {
@@ -152,7 +152,7 @@ export module ProjectStatusReportOperation {
   export const Delete : Operations.DeleteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Delete");
 }
 
-export const ProjectStatusReportTemplateEntity = new Type<ProjectStatusReportTemplateEntity>("ProjectStatusReportTemplate");
+export const ProjectStatusReportTemplateEntity: Type<ProjectStatusReportTemplateEntity> = new Type<ProjectStatusReportTemplateEntity>("ProjectStatusReportTemplate");
 export interface ProjectStatusReportTemplateEntity extends Entities.Entity {
   Type: "ProjectStatusReportTemplate";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -165,7 +165,7 @@ export module ProjectStatusReportTemplateOperation {
   export const Delete : Operations.DeleteSymbol<ProjectStatusReportTemplateEntity> = registerSymbol("Operation", "ProjectStatusReportTemplateOperation.Delete");
 }
 
-export const RiskOrIssueEmbedded = new Type<RiskOrIssueEmbedded>("RiskOrIssueEmbedded");
+export const RiskOrIssueEmbedded: Type<RiskOrIssueEmbedded> = new Type<RiskOrIssueEmbedded>("RiskOrIssueEmbedded");
 export interface RiskOrIssueEmbedded extends Entities.EmbeddedEntity {
   Type: "RiskOrIssueEmbedded";
   type: RiskOrIssueType;
@@ -173,7 +173,7 @@ export interface RiskOrIssueEmbedded extends Entities.EmbeddedEntity {
   mitigationMeasure: string;
 }
 
-export const RiskOrIssueType = new EnumType<RiskOrIssueType>("RiskOrIssueType");
+export const RiskOrIssueType: EnumType<RiskOrIssueType> = new EnumType<RiskOrIssueType>("RiskOrIssueType");
 export type RiskOrIssueType =
   "Risk" |
   "Issue";
@@ -182,11 +182,11 @@ export module SpecialUserQueryPermission {
   export const ChangeSpecialUserQuery : Basics.PermissionSymbol = registerSymbol("Permission", "SpecialUserQueryPermission.ChangeSpecialUserQuery");
 }
 
-export const SpecialUserQueryType = new EnumType<SpecialUserQueryType>("SpecialUserQueryType");
+export const SpecialUserQueryType: EnumType<SpecialUserQueryType> = new EnumType<SpecialUserQueryType>("SpecialUserQueryType");
 export type SpecialUserQueryType =
   "ProjectStatusReport";
 
-export const UserQueryMixin = new Type<UserQueryMixin>("UserQueryMixin");
+export const UserQueryMixin: Type<UserQueryMixin> = new Type<UserQueryMixin>("UserQueryMixin");
 export interface UserQueryMixin extends Entities.MixinEntity {
   Type: "UserQueryMixin";
   specialUserQuery: SpecialUserQueryType | null;

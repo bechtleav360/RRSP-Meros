@@ -994,7 +994,7 @@ export namespace WorkLogsClient {
     }
 }
 
-export function RenderWorkLogState(p: { state?: WorkLogState; title?: string | undefined; }): React.JSX.Element {
+export function RenderWorkLogState(p: { state?: WorkLogState; title?: string | undefined; }): React.JSX.Element | null {
   if (!p.state)
     return null;
 

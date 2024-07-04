@@ -19,11 +19,11 @@ export module AbsenceTimeAlert {
 }
 
 export module AbsenceTimeAlertMessage {
-  export const _0IsAbsenceFrom1To2 = new MessageKey("AbsenceTimeAlertMessage", "_0IsAbsenceFrom1To2");
-  export const _0DeletedTheAbsenceFrom1To2 = new MessageKey("AbsenceTimeAlertMessage", "_0DeletedTheAbsenceFrom1To2");
+  export const _0IsAbsenceFrom1To2: MessageKey = new MessageKey("AbsenceTimeAlertMessage", "_0IsAbsenceFrom1To2");
+  export const _0DeletedTheAbsenceFrom1To2: MessageKey = new MessageKey("AbsenceTimeAlertMessage", "_0DeletedTheAbsenceFrom1To2");
 }
 
-export const AbsenceTimeEmailModel = new Type<AbsenceTimeEmailModel>("AbsenceTimeEmailModel");
+export const AbsenceTimeEmailModel: Type<AbsenceTimeEmailModel> = new Type<AbsenceTimeEmailModel>("AbsenceTimeEmailModel");
 export interface AbsenceTimeEmailModel extends Entities.ModelEntity {
   Type: "AbsenceTimeEmailModel";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -34,7 +34,7 @@ export interface AbsenceTimeEmailModel extends Entities.ModelEntity {
   accessToken: string;
 }
 
-export const AbsenceTimeEntity = new Type<AbsenceTimeEntity>("AbsenceTime");
+export const AbsenceTimeEntity: Type<AbsenceTimeEntity> = new Type<AbsenceTimeEntity>("AbsenceTime");
 export interface AbsenceTimeEntity extends Entities.Entity {
   Type: "AbsenceTime";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -52,21 +52,21 @@ export interface AbsenceTimeEntity extends Entities.Entity {
 }
 
 export module AbsenceTimeMessage {
-  export const IsOverlappingWithOtherAbsenceTime = new MessageKey("AbsenceTimeMessage", "IsOverlappingWithOtherAbsenceTime");
-  export const AbsenceEmailRequiredDataIsNotSet = new MessageKey("AbsenceTimeMessage", "AbsenceEmailRequiredDataIsNotSet");
-  export const Today = new MessageKey("AbsenceTimeMessage", "Today");
-  export const _0Days = new MessageKey("AbsenceTimeMessage", "_0Days");
-  export const IllnessIsNotChecked = new MessageKey("AbsenceTimeMessage", "IllnessIsNotChecked");
-  export const AbsenceEmailAddressIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceEmailAddressIsNotConfigured");
-  export const HRSupervisorEmailIsNotConfigured = new MessageKey("AbsenceTimeMessage", "HRSupervisorEmailIsNotConfigured");
-  export const DefaultEmailRecipients = new MessageKey("AbsenceTimeMessage", "DefaultEmailRecipients");
-  export const InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription = new MessageKey("AbsenceTimeMessage", "InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription");
-  export const HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual = new MessageKey("AbsenceTimeMessage", "HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual");
-  export const HalfDayTypeIsNotSelected = new MessageKey("AbsenceTimeMessage", "HalfDayTypeIsNotSelected");
-  export const ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC = new MessageKey("AbsenceTimeMessage", "ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC");
-  export const AbsenceTimeTaskIsNotConfigured = new MessageKey("AbsenceTimeMessage", "AbsenceTimeTaskIsNotConfigured");
-  export const WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory = new MessageKey("AbsenceTimeMessage", "WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory");
-  export const SelectedTaskIsNotBookableForAbsenceTime = new MessageKey("AbsenceTimeMessage", "SelectedTaskIsNotBookableForAbsenceTime");
+  export const IsOverlappingWithOtherAbsenceTime: MessageKey = new MessageKey("AbsenceTimeMessage", "IsOverlappingWithOtherAbsenceTime");
+  export const AbsenceEmailRequiredDataIsNotSet: MessageKey = new MessageKey("AbsenceTimeMessage", "AbsenceEmailRequiredDataIsNotSet");
+  export const Today: MessageKey = new MessageKey("AbsenceTimeMessage", "Today");
+  export const _0Days: MessageKey = new MessageKey("AbsenceTimeMessage", "_0Days");
+  export const IllnessIsNotChecked: MessageKey = new MessageKey("AbsenceTimeMessage", "IllnessIsNotChecked");
+  export const AbsenceEmailAddressIsNotConfigured: MessageKey = new MessageKey("AbsenceTimeMessage", "AbsenceEmailAddressIsNotConfigured");
+  export const HRSupervisorEmailIsNotConfigured: MessageKey = new MessageKey("AbsenceTimeMessage", "HRSupervisorEmailIsNotConfigured");
+  export const DefaultEmailRecipients: MessageKey = new MessageKey("AbsenceTimeMessage", "DefaultEmailRecipients");
+  export const InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription: MessageKey = new MessageKey("AbsenceTimeMessage", "InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription");
+  export const HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual: MessageKey = new MessageKey("AbsenceTimeMessage", "HalfDayAbsenceIsNotPossibleBecauseStartDateAndEndDateAreNotEqual");
+  export const HalfDayTypeIsNotSelected: MessageKey = new MessageKey("AbsenceTimeMessage", "HalfDayTypeIsNotSelected");
+  export const ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC: MessageKey = new MessageKey("AbsenceTimeMessage", "ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC");
+  export const AbsenceTimeTaskIsNotConfigured: MessageKey = new MessageKey("AbsenceTimeMessage", "AbsenceTimeTaskIsNotConfigured");
+  export const WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory: MessageKey = new MessageKey("AbsenceTimeMessage", "WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory");
+  export const SelectedTaskIsNotBookableForAbsenceTime: MessageKey = new MessageKey("AbsenceTimeMessage", "SelectedTaskIsNotBookableForAbsenceTime");
 }
 
 export module AbsenceTimeOperation {
@@ -76,20 +76,20 @@ export module AbsenceTimeOperation {
   export const Delete : Operations.ExecuteSymbol<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Delete");
 }
 
-export const AbsenceTimeState = new EnumType<AbsenceTimeState>("AbsenceTimeState");
+export const AbsenceTimeState: EnumType<AbsenceTimeState> = new EnumType<AbsenceTimeState>("AbsenceTimeState");
 export type AbsenceTimeState =
   "New" |
   "Saved" |
   "Sent" |
   "Deleted";
 
-export const AbsenceTimeType = new EnumType<AbsenceTimeType>("AbsenceTimeType");
+export const AbsenceTimeType: EnumType<AbsenceTimeType> = new EnumType<AbsenceTimeType>("AbsenceTimeType");
 export type AbsenceTimeType =
   "Vacation" |
   "Illness" |
   "Other";
 
-export const DayPlanEntity = new Type<DayPlanEntity>("DayPlan");
+export const DayPlanEntity: Type<DayPlanEntity> = new Type<DayPlanEntity>("DayPlan");
 export interface DayPlanEntity extends Entities.Entity {
   Type: "DayPlan";
   date: string /*DateOnly*/;
@@ -110,7 +110,7 @@ export module DayPlanOperation {
   export const Delete : Operations.DeleteSymbol<DayPlanEntity> = registerSymbol("Operation", "DayPlanOperation.Delete");
 }
 
-export const DefaultWeeklyProjectPlanEntity = new Type<DefaultWeeklyProjectPlanEntity>("DefaultWeeklyProjectPlan");
+export const DefaultWeeklyProjectPlanEntity: Type<DefaultWeeklyProjectPlanEntity> = new Type<DefaultWeeklyProjectPlanEntity>("DefaultWeeklyProjectPlan");
 export interface DefaultWeeklyProjectPlanEntity extends Entities.Entity {
   Type: "DefaultWeeklyProjectPlan";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -124,12 +124,12 @@ export module DefaultWeeklyProjectPlanOperation {
   export const Delete : Operations.DeleteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Delete");
 }
 
-export const HalfDayType = new EnumType<HalfDayType>("HalfDayType");
+export const HalfDayType: EnumType<HalfDayType> = new EnumType<HalfDayType>("HalfDayType");
 export type HalfDayType =
   "Morning" |
   "Afternoon";
 
-export const ProjectPlanEmbedded = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
+export const ProjectPlanEmbedded: Type<ProjectPlanEmbedded> = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
 export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectPlanEmbedded";
   time: number;
@@ -137,7 +137,7 @@ export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   label: Entities.Lite<Tasks.LabelEntity> | null;
 }
 
-export const ProjectRASCIMatrixEntity = new Type<ProjectRASCIMatrixEntity>("ProjectRASCIMatrix");
+export const ProjectRASCIMatrixEntity: Type<ProjectRASCIMatrixEntity> = new Type<ProjectRASCIMatrixEntity>("ProjectRASCIMatrix");
 export interface ProjectRASCIMatrixEntity extends Entities.Entity {
   Type: "ProjectRASCIMatrix";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -152,7 +152,7 @@ export module ProjectRASCIMatrixOperation {
   export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Delete");
 }
 
-export const ProjectRASCIMatrixTaskEntity = new Type<ProjectRASCIMatrixTaskEntity>("ProjectRASCIMatrixTask");
+export const ProjectRASCIMatrixTaskEntity: Type<ProjectRASCIMatrixTaskEntity> = new Type<ProjectRASCIMatrixTaskEntity>("ProjectRASCIMatrixTask");
 export interface ProjectRASCIMatrixTaskEntity extends Entities.Entity {
   Type: "ProjectRASCIMatrixTask";
   parent: Entities.Lite<ProjectRASCIMatrixEntity> | null;
@@ -172,21 +172,21 @@ export module PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
 
-export const RasciFilterModel = new Type<RasciFilterModel>("RasciFilterModel");
+export const RasciFilterModel: Type<RasciFilterModel> = new Type<RasciFilterModel>("RasciFilterModel");
 export interface RasciFilterModel extends Entities.ModelEntity {
   Type: "RasciFilterModel";
   task: string | null;
   role: string | null;
 }
 
-export const RASCIMatrixTaskRoleEmbedded = new Type<RASCIMatrixTaskRoleEmbedded>("RASCIMatrixTaskRoleEmbedded");
+export const RASCIMatrixTaskRoleEmbedded: Type<RASCIMatrixTaskRoleEmbedded> = new Type<RASCIMatrixTaskRoleEmbedded>("RASCIMatrixTaskRoleEmbedded");
 export interface RASCIMatrixTaskRoleEmbedded extends Entities.EmbeddedEntity {
   Type: "RASCIMatrixTaskRoleEmbedded";
   role: RASCIRoleEntity;
   rASCI: string;
 }
 
-export const RASCIMatrixTemplateEntity = new Type<RASCIMatrixTemplateEntity>("RASCIMatrixTemplate");
+export const RASCIMatrixTemplateEntity: Type<RASCIMatrixTemplateEntity> = new Type<RASCIMatrixTemplateEntity>("RASCIMatrixTemplate");
 export interface RASCIMatrixTemplateEntity extends Entities.Entity {
   Type: "RASCIMatrixTemplate";
   name: string;
@@ -200,7 +200,7 @@ export module RASCIMatrixTemplateOperation {
   export const Delete : Operations.DeleteSymbol<RASCIMatrixTemplateEntity> = registerSymbol("Operation", "RASCIMatrixTemplateOperation.Delete");
 }
 
-export const RASCIMatrixTemplateTaskEntity = new Type<RASCIMatrixTemplateTaskEntity>("RASCIMatrixTemplateTask");
+export const RASCIMatrixTemplateTaskEntity: Type<RASCIMatrixTemplateTaskEntity> = new Type<RASCIMatrixTemplateTaskEntity>("RASCIMatrixTemplateTask");
 export interface RASCIMatrixTemplateTaskEntity extends Entities.Entity {
   Type: "RASCIMatrixTemplateTask";
   parent: Entities.Lite<RASCIMatrixTemplateEntity> | null;
@@ -217,14 +217,14 @@ export module RASCIMatrixTemplateTaskOperation {
 }
 
 export module RasciMessage {
-  export const RASCITemplate = new MessageKey("RasciMessage", "RASCITemplate");
-  export const ConfigRoles = new MessageKey("RasciMessage", "ConfigRoles");
-  export const PleaseSelectRequiredRoles = new MessageKey("RasciMessage", "PleaseSelectRequiredRoles");
-  export const Filters = new MessageKey("RasciMessage", "Filters");
-  export const ApplyFilter = new MessageKey("RasciMessage", "ApplyFilter");
+  export const RASCITemplate: MessageKey = new MessageKey("RasciMessage", "RASCITemplate");
+  export const ConfigRoles: MessageKey = new MessageKey("RasciMessage", "ConfigRoles");
+  export const PleaseSelectRequiredRoles: MessageKey = new MessageKey("RasciMessage", "PleaseSelectRequiredRoles");
+  export const Filters: MessageKey = new MessageKey("RasciMessage", "Filters");
+  export const ApplyFilter: MessageKey = new MessageKey("RasciMessage", "ApplyFilter");
 }
 
-export const RASCIRoleEntity = new Type<RASCIRoleEntity>("RASCIRole");
+export const RASCIRoleEntity: Type<RASCIRoleEntity> = new Type<RASCIRoleEntity>("RASCIRole");
 export interface RASCIRoleEntity extends Entities.Entity {
   Type: "RASCIRole";
   project: Entities.Lite<Project.ProjectEntity> | null;
@@ -238,42 +238,42 @@ export module RASCIRoleOperation {
 }
 
 export module ResourcePlanMessage {
-  export const ApplyFilters = new MessageKey("ResourcePlanMessage", "ApplyFilters");
-  export const GetDefault = new MessageKey("ResourcePlanMessage", "GetDefault");
-  export const SavePlans = new MessageKey("ResourcePlanMessage", "SavePlans");
-  export const UnsavedPlans = new MessageKey("ResourcePlanMessage", "UnsavedPlans");
-  export const ThereAreSomeUnsavedPlansContinueAnyway = new MessageKey("ResourcePlanMessage", "ThereAreSomeUnsavedPlansContinueAnyway");
-  export const LoseChangesAndContinue = new MessageKey("ResourcePlanMessage", "LoseChangesAndContinue");
-  export const AddProjects = new MessageKey("ResourcePlanMessage", "AddProjects");
-  export const RemoveProject = new MessageKey("ResourcePlanMessage", "RemoveProject");
-  export const ShowUsers = new MessageKey("ResourcePlanMessage", "ShowUsers");
-  export const HideUsers = new MessageKey("ResourcePlanMessage", "HideUsers");
-  export const OtherProjects = new MessageKey("ResourcePlanMessage", "OtherProjects");
-  export const RemoveProjectFromGroup = new MessageKey("ResourcePlanMessage", "RemoveProjectFromGroup");
-  export const AreYouSureYouWantToRemove0ProjectFrom1Group = new MessageKey("ResourcePlanMessage", "AreYouSureYouWantToRemove0ProjectFrom1Group");
-  export const ProjectsCanNotHavePlannedTimeOnHolidays = new MessageKey("ResourcePlanMessage", "ProjectsCanNotHavePlannedTimeOnHolidays");
-  export const OtherAbsenceTimeCanNotSetOnHolidays = new MessageKey("ResourcePlanMessage", "OtherAbsenceTimeCanNotSetOnHolidays");
-  export const OutlookVacationsAreSyncedWithYourPlan = new MessageKey("ResourcePlanMessage", "OutlookVacationsAreSyncedWithYourPlan");
-  export const SyncOutlookVacations = new MessageKey("ResourcePlanMessage", "SyncOutlookVacations");
-  export const HolidayAndAbsences = new MessageKey("ResourcePlanMessage", "HolidayAndAbsences");
-  export const ExportToExcel = new MessageKey("ResourcePlanMessage", "ExportToExcel");
-  export const From0To1 = new MessageKey("ResourcePlanMessage", "From0To1");
-  export const SumInHours = new MessageKey("ResourcePlanMessage", "SumInHours");
-  export const SumInDays = new MessageKey("ResourcePlanMessage", "SumInDays");
-  export const PDInDays = new MessageKey("ResourcePlanMessage", "PDInDays");
-  export const TimePerWeek = new MessageKey("ResourcePlanMessage", "TimePerWeek");
-  export const ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay = new MessageKey("ResourcePlanMessage", "ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay");
-  export const AverageDailyRateIsNotDefined = new MessageKey("ResourcePlanMessage", "AverageDailyRateIsNotDefined");
-  export const AverageDailyRateIs0 = new MessageKey("ResourcePlanMessage", "AverageDailyRateIs0");
-  export const ResourcePlanning = new MessageKey("ResourcePlanMessage", "ResourcePlanning");
-  export const WorkLoads = new MessageKey("ResourcePlanMessage", "WorkLoads");
-  export const ShowFilter = new MessageKey("ResourcePlanMessage", "ShowFilter");
-  export const HideFilter = new MessageKey("ResourcePlanMessage", "HideFilter");
-  export const PublicHolidays0 = new MessageKey("ResourcePlanMessage", "PublicHolidays0");
-  export const TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders = new MessageKey("ResourcePlanMessage", "TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders");
+  export const ApplyFilters: MessageKey = new MessageKey("ResourcePlanMessage", "ApplyFilters");
+  export const GetDefault: MessageKey = new MessageKey("ResourcePlanMessage", "GetDefault");
+  export const SavePlans: MessageKey = new MessageKey("ResourcePlanMessage", "SavePlans");
+  export const UnsavedPlans: MessageKey = new MessageKey("ResourcePlanMessage", "UnsavedPlans");
+  export const ThereAreSomeUnsavedPlansContinueAnyway: MessageKey = new MessageKey("ResourcePlanMessage", "ThereAreSomeUnsavedPlansContinueAnyway");
+  export const LoseChangesAndContinue: MessageKey = new MessageKey("ResourcePlanMessage", "LoseChangesAndContinue");
+  export const AddProjects: MessageKey = new MessageKey("ResourcePlanMessage", "AddProjects");
+  export const RemoveProject: MessageKey = new MessageKey("ResourcePlanMessage", "RemoveProject");
+  export const ShowUsers: MessageKey = new MessageKey("ResourcePlanMessage", "ShowUsers");
+  export const HideUsers: MessageKey = new MessageKey("ResourcePlanMessage", "HideUsers");
+  export const OtherProjects: MessageKey = new MessageKey("ResourcePlanMessage", "OtherProjects");
+  export const RemoveProjectFromGroup: MessageKey = new MessageKey("ResourcePlanMessage", "RemoveProjectFromGroup");
+  export const AreYouSureYouWantToRemove0ProjectFrom1Group: MessageKey = new MessageKey("ResourcePlanMessage", "AreYouSureYouWantToRemove0ProjectFrom1Group");
+  export const ProjectsCanNotHavePlannedTimeOnHolidays: MessageKey = new MessageKey("ResourcePlanMessage", "ProjectsCanNotHavePlannedTimeOnHolidays");
+  export const OtherAbsenceTimeCanNotSetOnHolidays: MessageKey = new MessageKey("ResourcePlanMessage", "OtherAbsenceTimeCanNotSetOnHolidays");
+  export const OutlookVacationsAreSyncedWithYourPlan: MessageKey = new MessageKey("ResourcePlanMessage", "OutlookVacationsAreSyncedWithYourPlan");
+  export const SyncOutlookVacations: MessageKey = new MessageKey("ResourcePlanMessage", "SyncOutlookVacations");
+  export const HolidayAndAbsences: MessageKey = new MessageKey("ResourcePlanMessage", "HolidayAndAbsences");
+  export const ExportToExcel: MessageKey = new MessageKey("ResourcePlanMessage", "ExportToExcel");
+  export const From0To1: MessageKey = new MessageKey("ResourcePlanMessage", "From0To1");
+  export const SumInHours: MessageKey = new MessageKey("ResourcePlanMessage", "SumInHours");
+  export const SumInDays: MessageKey = new MessageKey("ResourcePlanMessage", "SumInDays");
+  export const PDInDays: MessageKey = new MessageKey("ResourcePlanMessage", "PDInDays");
+  export const TimePerWeek: MessageKey = new MessageKey("ResourcePlanMessage", "TimePerWeek");
+  export const ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay: MessageKey = new MessageKey("ResourcePlanMessage", "ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay");
+  export const AverageDailyRateIsNotDefined: MessageKey = new MessageKey("ResourcePlanMessage", "AverageDailyRateIsNotDefined");
+  export const AverageDailyRateIs0: MessageKey = new MessageKey("ResourcePlanMessage", "AverageDailyRateIs0");
+  export const ResourcePlanning: MessageKey = new MessageKey("ResourcePlanMessage", "ResourcePlanning");
+  export const WorkLoads: MessageKey = new MessageKey("ResourcePlanMessage", "WorkLoads");
+  export const ShowFilter: MessageKey = new MessageKey("ResourcePlanMessage", "ShowFilter");
+  export const HideFilter: MessageKey = new MessageKey("ResourcePlanMessage", "HideFilter");
+  export const PublicHolidays0: MessageKey = new MessageKey("ResourcePlanMessage", "PublicHolidays0");
+  export const TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders: MessageKey = new MessageKey("ResourcePlanMessage", "TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders");
 }
 
-export const ResourcePlanModel = new Type<ResourcePlanModel>("ResourcePlanModel");
+export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");
 export interface ResourcePlanModel extends Entities.ModelEntity {
   Type: "ResourcePlanModel";
   userOrGroup: Entities.Lite<Entities.Entity>;
@@ -286,7 +286,7 @@ export interface ResourcePlanModel extends Entities.ModelEntity {
   showForecast: boolean;
 }
 
-export const ResourcePlanRequest = new Type<ResourcePlanRequest>("ResourcePlanRequest");
+export const ResourcePlanRequest: Type<ResourcePlanRequest> = new Type<ResourcePlanRequest>("ResourcePlanRequest");
 export interface ResourcePlanRequest extends Entities.ModelEntity {
   Type: "ResourcePlanRequest";
   userOrGroup: Entities.Lite<Entities.Entity>;
@@ -295,25 +295,25 @@ export interface ResourcePlanRequest extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
-export const ResourcePlanValueType = new EnumType<ResourcePlanValueType>("ResourcePlanValueType");
+export const ResourcePlanValueType: EnumType<ResourcePlanValueType> = new EnumType<ResourcePlanValueType>("ResourcePlanValueType");
 export type ResourcePlanValueType =
   "TotalHours" |
   "TotalDays" |
   "TypicalDay";
 
-export const ResourcePlanViewType = new EnumType<ResourcePlanViewType>("ResourcePlanViewType");
+export const ResourcePlanViewType: EnumType<ResourcePlanViewType> = new EnumType<ResourcePlanViewType>("ResourcePlanViewType");
 export type ResourcePlanViewType =
   "Daily" |
   "Weekly" |
   "Monthly";
 
-export const TaskAbsenceMixin = new Type<TaskAbsenceMixin>("TaskAbsenceMixin");
+export const TaskAbsenceMixin: Type<TaskAbsenceMixin> = new Type<TaskAbsenceMixin>("TaskAbsenceMixin");
 export interface TaskAbsenceMixin extends Entities.MixinEntity {
   Type: "TaskAbsenceMixin";
   isBookableAsAbsenceTime: boolean;
 }
 
-export const UserWorkLoadModel = new Type<UserWorkLoadModel>("UserWorkLoadModel");
+export const UserWorkLoadModel: Type<UserWorkLoadModel> = new Type<UserWorkLoadModel>("UserWorkLoadModel");
 export interface UserWorkLoadModel extends Entities.ModelEntity {
   Type: "UserWorkLoadModel";
   userOrGroup: Entities.Lite<Entities.Entity> | null;

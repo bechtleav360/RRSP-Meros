@@ -2,7 +2,7 @@ import * as React from "react";
 import { Finder } from "@framework/Finder";
 import { RouteObject } from 'react-router'
 import { ajaxPost } from '@framework/Services'
-import { CarrerPathEntity, CarrerPathOperation, ChangeGlobalKeyModel, OrganizationalUnitEntity, PositionEntity, PositionMessage, PositionOperation, PracticeEntity, RoleAssignmentEntity, RoleDefinitionEntity, SalaryRangeEntity, UserCareerMixin, UserCareerPermission } from './Meros.Career';
+import { CareerPathEntity, CareerPathOperation, ChangeGlobalKeyModel, OrganizationalUnitEntity, PositionEntity, PositionMessage, PositionOperation, PracticeEntity, RoleAssignmentEntity, RoleDefinitionEntity, SalaryRangeEntity, UserCareerMixin, UserCareerPermission } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
@@ -17,7 +17,7 @@ import { getTypeInfo } from "@framework/Reflection";
 import { classes } from "@framework/Globals";
 import AutoLineModal from "@framework/AutoLineModal";
 
-export namespace CarrerClient {
+export namespace CareerClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
@@ -28,27 +28,27 @@ export namespace CarrerClient {
     Navigator.addSettings(new EntitySettings(SalaryRangeEntity, m => import('./Career/SalaryRange'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(PracticeEntity, m => import('./Career/Practice')));
     Navigator.addSettings(new EntitySettings(RoleDefinitionEntity, m => import('./Career/RoleDefinition')));
-    Navigator.addSettings(new EntitySettings(CarrerPathEntity, m => import('./Career/CarrerPath')));
+    Navigator.addSettings(new EntitySettings(CareerPathEntity, m => import('./Career/CarrerPath')));
     Navigator.addSettings(new EntitySettings(RoleAssignmentEntity, m => import('./Career/RoleAssignment')));
 
     Operations.addSettings(new EntityOperationSettings(PositionOperation.Delete, {
       
-      confirmMessage: eoc => <ConfirmDeletePositionMessage pos={toLite(eoc.entity)} carrerPath={eoc.entity.carrerPath} />,
+      confirmMessage: eoc => <ConfirmDeletePositionMessage pos={toLite(eoc.entity)} carrerPath={eoc.entity.careerPath} />,
       contextual: {
         confirmMessage: coc => <ConfirmDeletePositionMessage pos={coc.getLite()} />,
       }
     }));
 
-    Operations.addSettings(new EntityOperationSettings(CarrerPathOperation.RegeneratePositions, {
+    Operations.addSettings(new EntityOperationSettings(CareerPathOperation.RegeneratePositions, {
       icon: "cogs",
       isVisible: a => false,
       onClick: async eoc => {
         var name = await AutoLineModal.show({
           propertyRoute: PositionEntity.propertyRouteAssert(a => a.name),
-          initialValue: "Software Developer",
+          initialValue: eoc.entity.name,
         });
 
-        return eoc.defaultClick(name);
+        return name && eoc.defaultClick(name);
       }
     }));
   }
@@ -56,11 +56,11 @@ export namespace CarrerClient {
 
 
 
-function ConfirmDeletePositionMessage(p: { pos: Lite<PositionEntity>, carrerPath?: Lite<CarrerPathEntity> }) {
+function ConfirmDeletePositionMessage(p: { pos: Lite<PositionEntity>, carrerPath?: Lite<CareerPathEntity> }) {
 
   const globalKey = Cryptography.useGlobalKey(true);
 
-  var carrerPath = p.carrerPath ?? Finder.useInDB(p.pos, PositionEntity.token(a => a.carrerPath));
+  var carrerPath = p.carrerPath ?? Finder.useInDB(p.pos, PositionEntity.token(a => a.careerPath));
 
   const [u, reload] = useAPIWithReload(() => carrerPath && usersInPosition(p.pos, carrerPath, globalKey), [carrerPath, globalKey], { avoidReset: true });
 
@@ -95,7 +95,7 @@ function ConfirmDeletePositionMessage(p: { pos: Lite<PositionEntity>, carrerPath
   );
 }
 
-export async function usersInPosition(pos: Lite<PositionEntity>, carrerPath: Lite<CarrerPathEntity>, globalKey: CryptoKey | null | undefined | "not-allowed"): Promise<{ type: "position" | "carrerPath", users: Lite<UserEntity>[] }> {
+export async function usersInPosition(pos: Lite<PositionEntity>, carrerPath: Lite<CareerPathEntity>, globalKey: CryptoKey | null | undefined | "not-allowed"): Promise<{ type: "position" | "carrerPath", users: Lite<UserEntity>[] }> {
   
   var result = await Finder.getResultTableTyped({
     queryName: UserEntity,

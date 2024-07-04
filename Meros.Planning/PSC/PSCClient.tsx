@@ -130,7 +130,7 @@ export function isLockedByUser(entity: Entity, connections: PSCClient.PSCConnect
   return !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined;
 }
 
-export function renderFocusableItem(child: React.ReactElement, isActive: boolean) {
+export function renderFocusableItem(child: React.ReactElement, isActive: boolean): React.JSX.Element {
   return isActive ? <AutoFocus >{child}</AutoFocus> : child;
 }
 
@@ -160,7 +160,7 @@ export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: st
   </div>
 }
 
-export function renderControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined) {
+export function renderControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined): React.JSX.Element {
   return <div className='form-group form-group-sm'>
     <label className="label-sm" >{ctx.niceName()}{isLockedByUser(node, connections) && typeHelp && <HelpIcon ctx={ctx} typeHelp={typeHelp}></HelpIcon>}</label>
     {child}

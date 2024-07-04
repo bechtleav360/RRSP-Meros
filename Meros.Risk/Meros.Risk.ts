@@ -12,13 +12,13 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
-export const MilestoneRiskMixin = new Type<MilestoneRiskMixin>("MilestoneRiskMixin");
+export const MilestoneRiskMixin: Type<MilestoneRiskMixin> = new Type<MilestoneRiskMixin>("MilestoneRiskMixin");
 export interface MilestoneRiskMixin extends Entities.MixinEntity {
   Type: "MilestoneRiskMixin";
   addToRisk: boolean;
 }
 
-export const PESTELCategoryType = new EnumType<PESTELCategoryType>("PESTELCategoryType");
+export const PESTELCategoryType: EnumType<PESTELCategoryType> = new EnumType<PESTELCategoryType>("PESTELCategoryType");
 export type PESTELCategoryType =
   "Political" |
   "Econimical" |
@@ -27,7 +27,7 @@ export type PESTELCategoryType =
   "Ecological" |
   "Legal";
 
-export const ProjectRiskEntity = new Type<ProjectRiskEntity>("ProjectRisk");
+export const ProjectRiskEntity: Type<ProjectRiskEntity> = new Type<ProjectRiskEntity>("ProjectRisk");
 export interface ProjectRiskEntity extends Entities.Entity {
   Type: "ProjectRisk";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -62,7 +62,7 @@ export interface ProjectRiskEntity extends Entities.Entity {
   assessmentHistory: Entities.MList<RiskAssessmentHistoryEmbedded>;
 }
 
-export const ProjectRiskMeasureEmbedded = new Type<ProjectRiskMeasureEmbedded>("ProjectRiskMeasureEmbedded");
+export const ProjectRiskMeasureEmbedded: Type<ProjectRiskMeasureEmbedded> = new Type<ProjectRiskMeasureEmbedded>("ProjectRiskMeasureEmbedded");
 export interface ProjectRiskMeasureEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectRiskMeasureEmbedded";
   measureDescription: string;
@@ -71,59 +71,59 @@ export interface ProjectRiskMeasureEmbedded extends Entities.EmbeddedEntity {
 }
 
 export module ProjectRiskMessage {
-  export const RiskManagement = new MessageKey("ProjectRiskMessage", "RiskManagement");
-  export const RiskIdentification = new MessageKey("ProjectRiskMessage", "RiskIdentification");
-  export const RiskAssessment = new MessageKey("ProjectRiskMessage", "RiskAssessment");
-  export const PlanningOfMeasures = new MessageKey("ProjectRiskMessage", "PlanningOfMeasures");
-  export const MeasureEvaluation = new MessageKey("ProjectRiskMessage", "MeasureEvaluation");
-  export const EvaluationBeforeMeasurments = new MessageKey("ProjectRiskMessage", "EvaluationBeforeMeasurments");
-  export const EvaluationByMeasuers = new MessageKey("ProjectRiskMessage", "EvaluationByMeasuers");
-  export const ImpactValue = new MessageKey("ProjectRiskMessage", "ImpactValue");
-  export const RiskValue = new MessageKey("ProjectRiskMessage", "RiskValue");
-  export const CostOfMeasure = new MessageKey("ProjectRiskMessage", "CostOfMeasure");
-  export const MeasuredImpactValue = new MessageKey("ProjectRiskMessage", "MeasuredImpactValue");
-  export const MeasuredRiskValue = new MessageKey("ProjectRiskMessage", "MeasuredRiskValue");
-  export const MeasureDescription = new MessageKey("ProjectRiskMessage", "MeasureDescription");
-  export const MeasureIsNotDefined = new MessageKey("ProjectRiskMessage", "MeasureIsNotDefined");
-  export const PreventiveMeasureCost = new MessageKey("ProjectRiskMessage", "PreventiveMeasureCost");
-  export const CorrectiveMeasureCost = new MessageKey("ProjectRiskMessage", "CorrectiveMeasureCost");
-  export const ReducedRiskValue = new MessageKey("ProjectRiskMessage", "ReducedRiskValue");
-  export const ReducedRiskPercent = new MessageKey("ProjectRiskMessage", "ReducedRiskPercent");
-  export const PreventiveTotalValue = new MessageKey("ProjectRiskMessage", "PreventiveTotalValue");
-  export const CorrectiveTotalValue = new MessageKey("ProjectRiskMessage", "CorrectiveTotalValue");
-  export const ExportToPdf = new MessageKey("ProjectRiskMessage", "ExportToPdf");
-  export const RiskManagementSettingsIsEmpty = new MessageKey("ProjectRiskMessage", "RiskManagementSettingsIsEmpty");
-  export const GetRiskFromLibrary = new MessageKey("ProjectRiskMessage", "GetRiskFromLibrary");
-  export const TotalRiskValue = new MessageKey("ProjectRiskMessage", "TotalRiskValue");
-  export const TotalMeasuredRiskValue = new MessageKey("ProjectRiskMessage", "TotalMeasuredRiskValue");
-  export const InvalidDocumentFormat = new MessageKey("ProjectRiskMessage", "InvalidDocumentFormat");
-  export const InvalidProejctRiskDocumentFile = new MessageKey("ProjectRiskMessage", "InvalidProejctRiskDocumentFile");
-  export const PD = new MessageKey("ProjectRiskMessage", "PD");
-  export const RiskRegister = new MessageKey("ProjectRiskMessage", "RiskRegister");
-  export const RiskValuePercent = new MessageKey("ProjectRiskMessage", "RiskValuePercent");
-  export const MeasuredRiskValuePercent = new MessageKey("ProjectRiskMessage", "MeasuredRiskValuePercent");
-  export const ExportOnlyPercentToPdf = new MessageKey("ProjectRiskMessage", "ExportOnlyPercentToPdf");
-  export const PreventiveReducedRiskValuePercent = new MessageKey("ProjectRiskMessage", "PreventiveReducedRiskValuePercent");
-  export const CorrectiveReducedRiskValuePercent = new MessageKey("ProjectRiskMessage", "CorrectiveReducedRiskValuePercent");
-  export const CostOfMeasurePercent = new MessageKey("ProjectRiskMessage", "CostOfMeasurePercent");
-  export const ImportFromLibrary = new MessageKey("ProjectRiskMessage", "ImportFromLibrary");
-  export const ImportFromProtocolPoints = new MessageKey("ProjectRiskMessage", "ImportFromProtocolPoints");
-  export const Risks = new MessageKey("ProjectRiskMessage", "Risks");
-  export const Chances = new MessageKey("ProjectRiskMessage", "Chances");
-  export const ActiveRisks = new MessageKey("ProjectRiskMessage", "ActiveRisks");
-  export const ActiveChances = new MessageKey("ProjectRiskMessage", "ActiveChances");
-  export const RisksAndChances = new MessageKey("ProjectRiskMessage", "RisksAndChances");
-  export const TotalChanceValue = new MessageKey("ProjectRiskMessage", "TotalChanceValue");
-  export const TotalMeasuredChanceValue = new MessageKey("ProjectRiskMessage", "TotalMeasuredChanceValue");
+  export const RiskManagement: MessageKey = new MessageKey("ProjectRiskMessage", "RiskManagement");
+  export const RiskIdentification: MessageKey = new MessageKey("ProjectRiskMessage", "RiskIdentification");
+  export const RiskAssessment: MessageKey = new MessageKey("ProjectRiskMessage", "RiskAssessment");
+  export const PlanningOfMeasures: MessageKey = new MessageKey("ProjectRiskMessage", "PlanningOfMeasures");
+  export const MeasureEvaluation: MessageKey = new MessageKey("ProjectRiskMessage", "MeasureEvaluation");
+  export const EvaluationBeforeMeasurments: MessageKey = new MessageKey("ProjectRiskMessage", "EvaluationBeforeMeasurments");
+  export const EvaluationByMeasuers: MessageKey = new MessageKey("ProjectRiskMessage", "EvaluationByMeasuers");
+  export const ImpactValue: MessageKey = new MessageKey("ProjectRiskMessage", "ImpactValue");
+  export const RiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "RiskValue");
+  export const CostOfMeasure: MessageKey = new MessageKey("ProjectRiskMessage", "CostOfMeasure");
+  export const MeasuredImpactValue: MessageKey = new MessageKey("ProjectRiskMessage", "MeasuredImpactValue");
+  export const MeasuredRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "MeasuredRiskValue");
+  export const MeasureDescription: MessageKey = new MessageKey("ProjectRiskMessage", "MeasureDescription");
+  export const MeasureIsNotDefined: MessageKey = new MessageKey("ProjectRiskMessage", "MeasureIsNotDefined");
+  export const PreventiveMeasureCost: MessageKey = new MessageKey("ProjectRiskMessage", "PreventiveMeasureCost");
+  export const CorrectiveMeasureCost: MessageKey = new MessageKey("ProjectRiskMessage", "CorrectiveMeasureCost");
+  export const ReducedRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "ReducedRiskValue");
+  export const ReducedRiskPercent: MessageKey = new MessageKey("ProjectRiskMessage", "ReducedRiskPercent");
+  export const PreventiveTotalValue: MessageKey = new MessageKey("ProjectRiskMessage", "PreventiveTotalValue");
+  export const CorrectiveTotalValue: MessageKey = new MessageKey("ProjectRiskMessage", "CorrectiveTotalValue");
+  export const ExportToPdf: MessageKey = new MessageKey("ProjectRiskMessage", "ExportToPdf");
+  export const RiskManagementSettingsIsEmpty: MessageKey = new MessageKey("ProjectRiskMessage", "RiskManagementSettingsIsEmpty");
+  export const GetRiskFromLibrary: MessageKey = new MessageKey("ProjectRiskMessage", "GetRiskFromLibrary");
+  export const TotalRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalRiskValue");
+  export const TotalMeasuredRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalMeasuredRiskValue");
+  export const InvalidDocumentFormat: MessageKey = new MessageKey("ProjectRiskMessage", "InvalidDocumentFormat");
+  export const InvalidProejctRiskDocumentFile: MessageKey = new MessageKey("ProjectRiskMessage", "InvalidProejctRiskDocumentFile");
+  export const PD: MessageKey = new MessageKey("ProjectRiskMessage", "PD");
+  export const RiskRegister: MessageKey = new MessageKey("ProjectRiskMessage", "RiskRegister");
+  export const RiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "RiskValuePercent");
+  export const MeasuredRiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "MeasuredRiskValuePercent");
+  export const ExportOnlyPercentToPdf: MessageKey = new MessageKey("ProjectRiskMessage", "ExportOnlyPercentToPdf");
+  export const PreventiveReducedRiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "PreventiveReducedRiskValuePercent");
+  export const CorrectiveReducedRiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "CorrectiveReducedRiskValuePercent");
+  export const CostOfMeasurePercent: MessageKey = new MessageKey("ProjectRiskMessage", "CostOfMeasurePercent");
+  export const ImportFromLibrary: MessageKey = new MessageKey("ProjectRiskMessage", "ImportFromLibrary");
+  export const ImportFromProtocolPoints: MessageKey = new MessageKey("ProjectRiskMessage", "ImportFromProtocolPoints");
+  export const Risks: MessageKey = new MessageKey("ProjectRiskMessage", "Risks");
+  export const Chances: MessageKey = new MessageKey("ProjectRiskMessage", "Chances");
+  export const ActiveRisks: MessageKey = new MessageKey("ProjectRiskMessage", "ActiveRisks");
+  export const ActiveChances: MessageKey = new MessageKey("ProjectRiskMessage", "ActiveChances");
+  export const RisksAndChances: MessageKey = new MessageKey("ProjectRiskMessage", "RisksAndChances");
+  export const TotalChanceValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalChanceValue");
+  export const TotalMeasuredChanceValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalMeasuredChanceValue");
 }
 
-export const ProjectRiskMixin = new Type<ProjectRiskMixin>("ProjectRiskMixin");
+export const ProjectRiskMixin: Type<ProjectRiskMixin> = new Type<ProjectRiskMixin>("ProjectRiskMixin");
 export interface ProjectRiskMixin extends Entities.MixinEntity {
   Type: "ProjectRiskMixin";
   riskManagement: RiskManagementEmbedded | null;
 }
 
-export const ProjectRiskModel = new Type<ProjectRiskModel>("ProjectRiskModel");
+export const ProjectRiskModel: Type<ProjectRiskModel> = new Type<ProjectRiskModel>("ProjectRiskModel");
 export interface ProjectRiskModel extends Entities.ModelEntity {
   Type: "ProjectRiskModel";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -138,7 +138,7 @@ export module ProjectRiskOperation {
   export const Delete : Operations.DeleteSymbol<ProjectRiskEntity> = registerSymbol("Operation", "ProjectRiskOperation.Delete");
 }
 
-export const ProjectRiskTemplateEntity = new Type<ProjectRiskTemplateEntity>("ProjectRiskTemplate");
+export const ProjectRiskTemplateEntity: Type<ProjectRiskTemplateEntity> = new Type<ProjectRiskTemplateEntity>("ProjectRiskTemplate");
 export interface ProjectRiskTemplateEntity extends Entities.Entity {
   Type: "ProjectRiskTemplate";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -152,13 +152,13 @@ export module ProjectRiskTemplateOperation {
   export const Delete : Operations.DeleteSymbol<ProjectRiskTemplateEntity> = registerSymbol("Operation", "ProjectRiskTemplateOperation.Delete");
 }
 
-export const ProtocolRiskMixin = new Type<ProtocolRiskMixin>("ProtocolRiskMixin");
+export const ProtocolRiskMixin: Type<ProtocolRiskMixin> = new Type<ProtocolRiskMixin>("ProtocolRiskMixin");
 export interface ProtocolRiskMixin extends Entities.MixinEntity {
   Type: "ProtocolRiskMixin";
   risk: boolean;
 }
 
-export const RiskAssessmentHistoryEmbedded = new Type<RiskAssessmentHistoryEmbedded>("RiskAssessmentHistoryEmbedded");
+export const RiskAssessmentHistoryEmbedded: Type<RiskAssessmentHistoryEmbedded> = new Type<RiskAssessmentHistoryEmbedded>("RiskAssessmentHistoryEmbedded");
 export interface RiskAssessmentHistoryEmbedded extends Entities.EmbeddedEntity {
   Type: "RiskAssessmentHistoryEmbedded";
   date: string /*DateTime*/;
@@ -166,7 +166,7 @@ export interface RiskAssessmentHistoryEmbedded extends Entities.EmbeddedEntity {
   impact: number | null;
 }
 
-export const RiskCategoryEntity = new Type<RiskCategoryEntity>("RiskCategory");
+export const RiskCategoryEntity: Type<RiskCategoryEntity> = new Type<RiskCategoryEntity>("RiskCategory");
 export interface RiskCategoryEntity extends Entities.Entity {
   Type: "RiskCategory";
   table: Entities.Lite<RiskCategoryTableEntity>;
@@ -176,7 +176,7 @@ export interface RiskCategoryEntity extends Entities.Entity {
   order: number;
 }
 
-export const RiskCategoryLiteModel = new Type<RiskCategoryLiteModel>("RiskCategoryLiteModel");
+export const RiskCategoryLiteModel: Type<RiskCategoryLiteModel> = new Type<RiskCategoryLiteModel>("RiskCategoryLiteModel");
 export interface RiskCategoryLiteModel extends Entities.ModelEntity {
   Type: "RiskCategoryLiteModel";
   name: string;
@@ -188,7 +188,7 @@ export module RiskCategoryOperation {
   export const Delete : Operations.DeleteSymbol<RiskCategoryEntity> = registerSymbol("Operation", "RiskCategoryOperation.Delete");
 }
 
-export const RiskCategoryTableEntity = new Type<RiskCategoryTableEntity>("RiskCategoryTable");
+export const RiskCategoryTableEntity: Type<RiskCategoryTableEntity> = new Type<RiskCategoryTableEntity>("RiskCategoryTable");
 export interface RiskCategoryTableEntity extends Entities.Entity {
   Type: "RiskCategoryTable";
   name: string;
@@ -199,17 +199,17 @@ export interface RiskCategoryTableEntity extends Entities.Entity {
 }
 
 export module RiskCategoryTableMessage {
-  export const Probability = new MessageKey("RiskCategoryTableMessage", "Probability");
-  export const Impact = new MessageKey("RiskCategoryTableMessage", "Impact");
-  export const AtLeastOneImpactRangeIsRequired = new MessageKey("RiskCategoryTableMessage", "AtLeastOneImpactRangeIsRequired");
-  export const AtLeastOneProbabilityRangeIsRequired = new MessageKey("RiskCategoryTableMessage", "AtLeastOneProbabilityRangeIsRequired");
-  export const AtLeastOneRiskCategoryIsRequired = new MessageKey("RiskCategoryTableMessage", "AtLeastOneRiskCategoryIsRequired");
-  export const TheMinValueOfFirstRangeShouldBeZero = new MessageKey("RiskCategoryTableMessage", "TheMinValueOfFirstRangeShouldBeZero");
-  export const TheMaxValueOfLastRangeShouldBeOneHundred = new MessageKey("RiskCategoryTableMessage", "TheMaxValueOfLastRangeShouldBeOneHundred");
-  export const TheMinValueShouldBeEqualToTheMaxValueOfPreviousRangePlusOne = new MessageKey("RiskCategoryTableMessage", "TheMinValueShouldBeEqualToTheMaxValueOfPreviousRangePlusOne");
-  export const CalculateCategories = new MessageKey("RiskCategoryTableMessage", "CalculateCategories");
-  export const MaxValueCannotBeSmallerThanMinValue = new MessageKey("RiskCategoryTableMessage", "MaxValueCannotBeSmallerThanMinValue");
-  export const ModifyingUsedRiskCategoryTableIsNotAllowed = new MessageKey("RiskCategoryTableMessage", "ModifyingUsedRiskCategoryTableIsNotAllowed");
+  export const Probability: MessageKey = new MessageKey("RiskCategoryTableMessage", "Probability");
+  export const Impact: MessageKey = new MessageKey("RiskCategoryTableMessage", "Impact");
+  export const AtLeastOneImpactRangeIsRequired: MessageKey = new MessageKey("RiskCategoryTableMessage", "AtLeastOneImpactRangeIsRequired");
+  export const AtLeastOneProbabilityRangeIsRequired: MessageKey = new MessageKey("RiskCategoryTableMessage", "AtLeastOneProbabilityRangeIsRequired");
+  export const AtLeastOneRiskCategoryIsRequired: MessageKey = new MessageKey("RiskCategoryTableMessage", "AtLeastOneRiskCategoryIsRequired");
+  export const TheMinValueOfFirstRangeShouldBeZero: MessageKey = new MessageKey("RiskCategoryTableMessage", "TheMinValueOfFirstRangeShouldBeZero");
+  export const TheMaxValueOfLastRangeShouldBeOneHundred: MessageKey = new MessageKey("RiskCategoryTableMessage", "TheMaxValueOfLastRangeShouldBeOneHundred");
+  export const TheMinValueShouldBeEqualToTheMaxValueOfPreviousRangePlusOne: MessageKey = new MessageKey("RiskCategoryTableMessage", "TheMinValueShouldBeEqualToTheMaxValueOfPreviousRangePlusOne");
+  export const CalculateCategories: MessageKey = new MessageKey("RiskCategoryTableMessage", "CalculateCategories");
+  export const MaxValueCannotBeSmallerThanMinValue: MessageKey = new MessageKey("RiskCategoryTableMessage", "MaxValueCannotBeSmallerThanMinValue");
+  export const ModifyingUsedRiskCategoryTableIsNotAllowed: MessageKey = new MessageKey("RiskCategoryTableMessage", "ModifyingUsedRiskCategoryTableIsNotAllowed");
 }
 
 export module RiskCategoryTableOperation {
@@ -218,7 +218,7 @@ export module RiskCategoryTableOperation {
   export const Delete : Operations.DeleteSymbol<RiskCategoryTableEntity> = registerSymbol("Operation", "RiskCategoryTableOperation.Delete");
 }
 
-export const RiskCellEmbedded = new Type<RiskCellEmbedded>("RiskCellEmbedded");
+export const RiskCellEmbedded: Type<RiskCellEmbedded> = new Type<RiskCellEmbedded>("RiskCellEmbedded");
 export interface RiskCellEmbedded extends Entities.EmbeddedEntity {
   Type: "RiskCellEmbedded";
   impact: number;
@@ -226,7 +226,7 @@ export interface RiskCellEmbedded extends Entities.EmbeddedEntity {
   category: number;
 }
 
-export const RiskLibraryEntity = new Type<RiskLibraryEntity>("RiskLibrary");
+export const RiskLibraryEntity: Type<RiskLibraryEntity> = new Type<RiskLibraryEntity>("RiskLibrary");
 export interface RiskLibraryEntity extends Entities.Entity {
   Type: "RiskLibrary";
   title: string;
@@ -247,7 +247,7 @@ export module RiskLibraryOperation {
   export const Delete : Operations.DeleteSymbol<RiskLibraryEntity> = registerSymbol("Operation", "RiskLibraryOperation.Delete");
 }
 
-export const RiskManagementEmbedded = new Type<RiskManagementEmbedded>("RiskManagementEmbedded");
+export const RiskManagementEmbedded: Type<RiskManagementEmbedded> = new Type<RiskManagementEmbedded>("RiskManagementEmbedded");
 export interface RiskManagementEmbedded extends Entities.EmbeddedEntity {
   Type: "RiskManagementEmbedded";
   riskManager: Entities.Lite<Authorization.UserEntity>;
@@ -256,24 +256,24 @@ export interface RiskManagementEmbedded extends Entities.EmbeddedEntity {
   chanceCategoryTable: Entities.Lite<RiskCategoryTableEntity> | null;
 }
 
-export const RiskMeasureType = new EnumType<RiskMeasureType>("RiskMeasureType");
+export const RiskMeasureType: EnumType<RiskMeasureType> = new EnumType<RiskMeasureType>("RiskMeasureType");
 export type RiskMeasureType =
   "Preventive" |
   "Corrective";
 
-export const RiskOrigin = new EnumType<RiskOrigin>("RiskOrigin");
+export const RiskOrigin: EnumType<RiskOrigin> = new EnumType<RiskOrigin>("RiskOrigin");
 export type RiskOrigin =
   "Internal" |
   "External";
 
-export const RiskPriorityType = new EnumType<RiskPriorityType>("RiskPriorityType");
+export const RiskPriorityType: EnumType<RiskPriorityType> = new EnumType<RiskPriorityType>("RiskPriorityType");
 export type RiskPriorityType =
   "Low" |
   "Medium" |
   "High" |
   "VeryHigh";
 
-export const RiskRangeEmbedded = new Type<RiskRangeEmbedded>("RiskRangeEmbedded");
+export const RiskRangeEmbedded: Type<RiskRangeEmbedded> = new Type<RiskRangeEmbedded>("RiskRangeEmbedded");
 export interface RiskRangeEmbedded extends Entities.EmbeddedEntity {
   Type: "RiskRangeEmbedded";
   name: string | null;
@@ -281,13 +281,13 @@ export interface RiskRangeEmbedded extends Entities.EmbeddedEntity {
   maxValue: number;
 }
 
-export const RiskStatusType = new EnumType<RiskStatusType>("RiskStatusType");
+export const RiskStatusType: EnumType<RiskStatusType> = new EnumType<RiskStatusType>("RiskStatusType");
 export type RiskStatusType =
   "Active" |
   "Inactive" |
   "Draft";
 
-export const RiskType = new EnumType<RiskType>("RiskType");
+export const RiskType: EnumType<RiskType> = new EnumType<RiskType>("RiskType");
 export type RiskType =
   "Risk" |
   "Chance";

@@ -12,7 +12,7 @@ import { RetryFilter, ajaxGet, ajaxPost } from '@framework/Services';
 import { UserEntity, UserOperation } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { isPermissionAuthorized, toAbsoluteUrl } from '@framework/AppContext';
 import ErrorModal from '@framework/Modals/ErrorModal';
-import { CarrerPathEntity, ChangeGlobalKeyModel, PositionEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
+import { ChangeGlobalKeyModel, PositionEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 
@@ -97,7 +97,7 @@ export namespace Cryptography {
         return "not-allowed";
 
       return promiseGlobalKey ??= tryAutoGlobalKey();
-    }, []);
+    }, [globalKey]);
 
     React.useEffect(() => {
 
@@ -225,14 +225,14 @@ export namespace Cryptography {
       let password = window.localStorage.getItem(`userKey`);
       if (password != null && userKey == null) {
 
-        const encryptedPosition = getMixin(AuthClient.currentUser(), UserCareerMixin).encryptedPosition;
+        const encryptedApplicationName = getMixin(AuthClient.currentUser(), UserCareerMixin).encryptedApplicationName;
 
-        if (encryptedPosition == null)
+        if (encryptedApplicationName == null)
           throw new Error("Encrypted Position is not set");
 
         var key = await getWebCryptoKey(password);
-        var data = await decryptData(key, encryptedPosition, "userKey");
-        if (isNaN(parseInt(data)))
+        var data = await decryptData(key, encryptedApplicationName, "userKey");
+        if (data != ApplicationName)
           throw new Error("Invalid Encrypted Position");
 
         userKey = key;
@@ -248,14 +248,12 @@ export namespace Cryptography {
 
   export let userKey: CryptoKey | null;
 
-  export async function askUserKey(encryptedPosition: string): Promise<undefined> {
+  export async function askUserKey(): Promise<undefined> {
 
     if (userKey)
       return;
 
-    let password = window.localStorage.getItem(`userKey`);
-    
-    password = await AutoLineModal.show({
+    let password = await AutoLineModal.show({
       label: UserCareerMessage.UserKey.niceToString(),
       title: <span>
         <span className="fa-layers fa-fw icon">
@@ -272,8 +270,8 @@ export namespace Cryptography {
       return;
 
     var key = await getWebCryptoKey(password);
-    var data = await decryptData(key, encryptedPosition, "userKey");
-    if (isNaN(parseInt(data)))
+    var data = await decryptData(key, getMixin(AuthClient.currentUser(), UserCareerMixin).encryptedApplicationName!, "userKey");
+    if (data != ApplicationName)
       throw new Error("Invalid Encrypted position");
       
     window.localStorage.setItem(`userKey`, password);
@@ -373,12 +371,14 @@ export namespace Cryptography {
 
     var newUserKey = window.crypto.randomUUID();
     
-    if (oldKey) {
-      var data = await decryptData(oldKey, mixin.encryptedPosition!, "oldUserKey");
-      var newKey = await getWebCryptoKey(newUserKey);
-      mixin.encryptedPosition = await encryptData(newKey, data);
-    }
+    var newKey = await getWebCryptoKey(newUserKey);
+
+    mixin.encryptedApplicationName = await encryptData(newKey, ApplicationName);
     mixin.encryptedUserKey = await encryptData(globalKey!, newUserKey);
+    
+    if (oldKey && mixin.encryptedPosition) {
+      mixin.encryptedPosition = await encryptData(newKey, await decryptData(oldKey, mixin.encryptedPosition!, "oldUserKey"));
+    }
     mixin.modified = true;
 
     await MessageModal.show({

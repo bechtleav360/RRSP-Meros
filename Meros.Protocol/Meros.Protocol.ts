@@ -27,19 +27,19 @@ export module AccessTokenProtocol {
   export const Confluence : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenProtocol.Confluence");
 }
 
-export const AgendaPointEmbedded = new Type<AgendaPointEmbedded>("AgendaPointEmbedded");
+export const AgendaPointEmbedded: Type<AgendaPointEmbedded> = new Type<AgendaPointEmbedded>("AgendaPointEmbedded");
 export interface AgendaPointEmbedded extends Entities.EmbeddedEntity {
   Type: "AgendaPointEmbedded";
   index: number;
   description: string;
 }
 
-export const MeetingProtocolEmailTemplateType = new EnumType<MeetingProtocolEmailTemplateType>("MeetingProtocolEmailTemplateType");
+export const MeetingProtocolEmailTemplateType: EnumType<MeetingProtocolEmailTemplateType> = new EnumType<MeetingProtocolEmailTemplateType>("MeetingProtocolEmailTemplateType");
 export type MeetingProtocolEmailTemplateType =
   "Internal" |
   "External";
 
-export const MeetingProtocolEntity = new Type<MeetingProtocolEntity>("MeetingProtocol");
+export const MeetingProtocolEntity: Type<MeetingProtocolEntity> = new Type<MeetingProtocolEntity>("MeetingProtocol");
 export interface MeetingProtocolEntity extends Entities.Entity {
   Type: "MeetingProtocol";
   creationDate: string /*DateTime*/;
@@ -78,7 +78,7 @@ export module MeetingProtocolOperation {
   export const Delete : Operations.DeleteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Delete");
 }
 
-export const MilestoneEntity = new Type<MilestoneEntity>("Milestone");
+export const MilestoneEntity: Type<MilestoneEntity> = new Type<MilestoneEntity>("Milestone");
 export interface MilestoneEntity extends Entities.Entity {
   Type: "Milestone";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -98,7 +98,7 @@ export module MilestoneOperation {
   export const Delete : Operations.DeleteSymbol<MilestoneEntity> = registerSymbol("Operation", "MilestoneOperation.Delete");
 }
 
-export const ParticipantEmbedded = new Type<ParticipantEmbedded>("ParticipantEmbedded");
+export const ParticipantEmbedded: Type<ParticipantEmbedded> = new Type<ParticipantEmbedded>("ParticipantEmbedded");
 export interface ParticipantEmbedded extends Entities.EmbeddedEntity {
   Type: "ParticipantEmbedded";
   member: Project.IProjectMember;
@@ -106,12 +106,12 @@ export interface ParticipantEmbedded extends Entities.EmbeddedEntity {
   state: ParticupantState | null;
 }
 
-export const ParticupantState = new EnumType<ParticupantState>("ParticupantState");
+export const ParticupantState: EnumType<ParticupantState> = new EnumType<ParticupantState>("ParticupantState");
 export type ParticupantState =
   "Present" |
   "Notified";
 
-export const ProjectCompanyEntity = new Type<ProjectCompanyEntity>("ProjectCompany");
+export const ProjectCompanyEntity: Type<ProjectCompanyEntity> = new Type<ProjectCompanyEntity>("ProjectCompany");
 export interface ProjectCompanyEntity extends Entities.Entity {
   Type: "ProjectCompany";
   name: string;
@@ -123,21 +123,21 @@ export module ProjectCompanyOperation {
   export const Delete : Operations.DeleteSymbol<ProjectCompanyEntity> = registerSymbol("Operation", "ProjectCompanyOperation.Delete");
 }
 
-export const ProjectEmailTemplateEmbedded = new Type<ProjectEmailTemplateEmbedded>("ProjectEmailTemplateEmbedded");
+export const ProjectEmailTemplateEmbedded: Type<ProjectEmailTemplateEmbedded> = new Type<ProjectEmailTemplateEmbedded>("ProjectEmailTemplateEmbedded");
 export interface ProjectEmailTemplateEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectEmailTemplateEmbedded";
   meetingProtocolInternalEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity>;
   meetingProtocolExternalEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity>;
 }
 
-export const ProjectProtocolMixin = new Type<ProjectProtocolMixin>("ProjectProtocolMixin");
+export const ProjectProtocolMixin: Type<ProjectProtocolMixin> = new Type<ProjectProtocolMixin>("ProjectProtocolMixin");
 export interface ProjectProtocolMixin extends Entities.MixinEntity {
   Type: "ProjectProtocolMixin";
   pushConfluence: PushConfluenceEmbedded | null;
   emailTemplate: ProjectEmailTemplateEmbedded | null;
 }
 
-export const ProjectProtocolTemplateEntity = new Type<ProjectProtocolTemplateEntity>("ProjectProtocolTemplate");
+export const ProjectProtocolTemplateEntity: Type<ProjectProtocolTemplateEntity> = new Type<ProjectProtocolTemplateEntity>("ProjectProtocolTemplate");
 export interface ProjectProtocolTemplateEntity extends Entities.Entity {
   Type: "ProjectProtocolTemplate";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -150,14 +150,14 @@ export module ProjectProtocolTemplateOperation {
   export const Delete : Operations.DeleteSymbol<ProjectProtocolTemplateEntity> = registerSymbol("Operation", "ProjectProtocolTemplateOperation.Delete");
 }
 
-export const ProjectSecretKeyModel = new Type<ProjectSecretKeyModel>("ProjectSecretKeyModel");
+export const ProjectSecretKeyModel: Type<ProjectSecretKeyModel> = new Type<ProjectSecretKeyModel>("ProjectSecretKeyModel");
 export interface ProjectSecretKeyModel extends Entities.ModelEntity {
   Type: "ProjectSecretKeyModel";
   oldKey: string;
   newKey: string;
 }
 
-export const ProtocolEmailRecipientsModel = new Type<ProtocolEmailRecipientsModel>("ProtocolEmailRecipientsModel");
+export const ProtocolEmailRecipientsModel: Type<ProtocolEmailRecipientsModel> = new Type<ProtocolEmailRecipientsModel>("ProtocolEmailRecipientsModel");
 export interface ProtocolEmailRecipientsModel extends Entities.ModelEntity {
   Type: "ProtocolEmailRecipientsModel";
   protocol: Entities.Lite<MeetingProtocolEntity>;
@@ -168,7 +168,7 @@ export interface ProtocolEmailRecipientsModel extends Entities.ModelEntity {
   text: string | null;
 }
 
-export const ProtocolExcelImportModel = new Type<ProtocolExcelImportModel>("ProtocolExcelImportModel");
+export const ProtocolExcelImportModel: Type<ProtocolExcelImportModel> = new Type<ProtocolExcelImportModel>("ProtocolExcelImportModel");
 export interface ProtocolExcelImportModel extends Entities.ModelEntity {
   Type: "ProtocolExcelImportModel";
   file: Files.FileEmbedded;
@@ -177,64 +177,64 @@ export interface ProtocolExcelImportModel extends Entities.ModelEntity {
 }
 
 export module ProtocolMessage {
-  export const ShowOnlyActive = new MessageKey("ProtocolMessage", "ShowOnlyActive");
-  export const ProtocolDetails = new MessageKey("ProtocolMessage", "ProtocolDetails");
-  export const Following = new MessageKey("ProtocolMessage", "Following");
-  export const AgendaDescription = new MessageKey("ProtocolMessage", "AgendaDescription");
-  export const From = new MessageKey("ProtocolMessage", "From");
-  export const To = new MessageKey("ProtocolMessage", "To");
-  export const ExpandAgenda = new MessageKey("ProtocolMessage", "ExpandAgenda");
-  export const DoYouWantToIncludeTheAgendaItemToo = new MessageKey("ProtocolMessage", "DoYouWantToIncludeTheAgendaItemToo");
-  export const FixIndexes = new MessageKey("ProtocolMessage", "FixIndexes");
-  export const AutoSortByAgendaIndex = new MessageKey("ProtocolMessage", "AutoSortByAgendaIndex");
-  export const IsWatched = new MessageKey("ProtocolMessage", "IsWatched");
-  export const IsAlreadyBeingWatched = new MessageKey("ProtocolMessage", "IsAlreadyBeingWatched");
-  export const IsNotBeingWatched = new MessageKey("ProtocolMessage", "IsNotBeingWatched");
-  export const ReportTemplate = new MessageKey("ProtocolMessage", "ReportTemplate");
-  export const ThereIsNotAnyReportTemplateForProtocol = new MessageKey("ProtocolMessage", "ThereIsNotAnyReportTemplateForProtocol");
-  export const ProtocolPointWithFollowers = new MessageKey("ProtocolMessage", "ProtocolPointWithFollowers");
-  export const TheProtocolPointCanNotBeRemovedBecauseItHasFollowers = new MessageKey("ProtocolMessage", "TheProtocolPointCanNotBeRemovedBecauseItHasFollowers");
-  export const ProjectConfluenceSettingIsNotConfigured = new MessageKey("ProtocolMessage", "ProjectConfluenceSettingIsNotConfigured");
-  export const MigrateRelatedProtocol = new MessageKey("ProtocolMessage", "MigrateRelatedProtocol");
-  export const MissedProjectMembers = new MessageKey("ProtocolMessage", "MissedProjectMembers");
-  export const ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject = new MessageKey("ProtocolMessage", "ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject");
-  export const AddMembers = new MessageKey("ProtocolMessage", "AddMembers");
-  export const ImportFromOutlookEvent = new MessageKey("ProtocolMessage", "ImportFromOutlookEvent");
-  export const PleaseFirstGenerateTheReportFile = new MessageKey("ProtocolMessage", "PleaseFirstGenerateTheReportFile");
-  export const ProjectEmailTemplateIsNotConfigured = new MessageKey("ProtocolMessage", "ProjectEmailTemplateIsNotConfigured");
-  export const MeetingProtocolEmailRecipients = new MessageKey("ProtocolMessage", "MeetingProtocolEmailRecipients");
-  export const PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists = new MessageKey("ProtocolMessage", "PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists");
-  export const SendEmails = new MessageKey("ProtocolMessage", "SendEmails");
-  export const Participants = new MessageKey("ProtocolMessage", "Participants");
-  export const Stakeholders = new MessageKey("ProtocolMessage", "Stakeholders");
-  export const ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol = new MessageKey("ProtocolMessage", "ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol");
-  export const CurrentUserEmailIsEmpty = new MessageKey("ProtocolMessage", "CurrentUserEmailIsEmpty");
-  export const Date = new MessageKey("ProtocolMessage", "Date");
-  export const Title = new MessageKey("ProtocolMessage", "Title");
-  export const YouCanNotMigrateFromEncryptedProtocol = new MessageKey("ProtocolMessage", "YouCanNotMigrateFromEncryptedProtocol");
-  export const YouCanNotMigrateToEncryptedProject = new MessageKey("ProtocolMessage", "YouCanNotMigrateToEncryptedProject");
-  export const YouCanNotGenerateFileForEncryptedProtocol = new MessageKey("ProtocolMessage", "YouCanNotGenerateFileForEncryptedProtocol");
-  export const ResponsibleName = new MessageKey("ProtocolMessage", "ResponsibleName");
-  export const AllParticipants = new MessageKey("ProtocolMessage", "AllParticipants");
-  export const The0IsNotDefinedAsInternalOrExternalProjectMember = new MessageKey("ProtocolMessage", "The0IsNotDefinedAsInternalOrExternalProjectMember");
-  export const Import = new MessageKey("ProtocolMessage", "Import");
-  export const DownloadTemplate = new MessageKey("ProtocolMessage", "DownloadTemplate");
-  export const ExcelTemplateIsNotDefined = new MessageKey("ProtocolMessage", "ExcelTemplateIsNotDefined");
-  export const ProtocolPointRisk = new MessageKey("ProtocolMessage", "ProtocolPointRisk");
-  export const AutosavedSuccessfully0 = new MessageKey("ProtocolMessage", "AutosavedSuccessfully0");
-  export const AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors = new MessageKey("ProtocolMessage", "AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors");
-  export const ErrorWhenAutosaving0PleaseSaveManually = new MessageKey("ProtocolMessage", "ErrorWhenAutosaving0PleaseSaveManually");
-  export const LastTime = new MessageKey("ProtocolMessage", "LastTime");
-  export const At0 = new MessageKey("ProtocolMessage", "At0");
-  export const ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny = new MessageKey("ProtocolMessage", "ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny");
-  export const OpenLink = new MessageKey("ProtocolMessage", "OpenLink");
-  export const MeetingProtocolTemplateNotFound = new MessageKey("ProtocolMessage", "MeetingProtocolTemplateNotFound");
-  export const ProtocolPointIsOnlyVisibleForCreatorAndResponsible = new MessageKey("ProtocolMessage", "ProtocolPointIsOnlyVisibleForCreatorAndResponsible");
-  export const EmailText = new MessageKey("ProtocolMessage", "EmailText");
-  export const EditEmailText = new MessageKey("ProtocolMessage", "EditEmailText");
+  export const ShowOnlyActive: MessageKey = new MessageKey("ProtocolMessage", "ShowOnlyActive");
+  export const ProtocolDetails: MessageKey = new MessageKey("ProtocolMessage", "ProtocolDetails");
+  export const Following: MessageKey = new MessageKey("ProtocolMessage", "Following");
+  export const AgendaDescription: MessageKey = new MessageKey("ProtocolMessage", "AgendaDescription");
+  export const From: MessageKey = new MessageKey("ProtocolMessage", "From");
+  export const To: MessageKey = new MessageKey("ProtocolMessage", "To");
+  export const ExpandAgenda: MessageKey = new MessageKey("ProtocolMessage", "ExpandAgenda");
+  export const DoYouWantToIncludeTheAgendaItemToo: MessageKey = new MessageKey("ProtocolMessage", "DoYouWantToIncludeTheAgendaItemToo");
+  export const FixIndexes: MessageKey = new MessageKey("ProtocolMessage", "FixIndexes");
+  export const AutoSortByAgendaIndex: MessageKey = new MessageKey("ProtocolMessage", "AutoSortByAgendaIndex");
+  export const IsWatched: MessageKey = new MessageKey("ProtocolMessage", "IsWatched");
+  export const IsAlreadyBeingWatched: MessageKey = new MessageKey("ProtocolMessage", "IsAlreadyBeingWatched");
+  export const IsNotBeingWatched: MessageKey = new MessageKey("ProtocolMessage", "IsNotBeingWatched");
+  export const ReportTemplate: MessageKey = new MessageKey("ProtocolMessage", "ReportTemplate");
+  export const ThereIsNotAnyReportTemplateForProtocol: MessageKey = new MessageKey("ProtocolMessage", "ThereIsNotAnyReportTemplateForProtocol");
+  export const ProtocolPointWithFollowers: MessageKey = new MessageKey("ProtocolMessage", "ProtocolPointWithFollowers");
+  export const TheProtocolPointCanNotBeRemovedBecauseItHasFollowers: MessageKey = new MessageKey("ProtocolMessage", "TheProtocolPointCanNotBeRemovedBecauseItHasFollowers");
+  export const ProjectConfluenceSettingIsNotConfigured: MessageKey = new MessageKey("ProtocolMessage", "ProjectConfluenceSettingIsNotConfigured");
+  export const MigrateRelatedProtocol: MessageKey = new MessageKey("ProtocolMessage", "MigrateRelatedProtocol");
+  export const MissedProjectMembers: MessageKey = new MessageKey("ProtocolMessage", "MissedProjectMembers");
+  export const ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject: MessageKey = new MessageKey("ProtocolMessage", "ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject");
+  export const AddMembers: MessageKey = new MessageKey("ProtocolMessage", "AddMembers");
+  export const ImportFromOutlookEvent: MessageKey = new MessageKey("ProtocolMessage", "ImportFromOutlookEvent");
+  export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("ProtocolMessage", "PleaseFirstGenerateTheReportFile");
+  export const ProjectEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProtocolMessage", "ProjectEmailTemplateIsNotConfigured");
+  export const MeetingProtocolEmailRecipients: MessageKey = new MessageKey("ProtocolMessage", "MeetingProtocolEmailRecipients");
+  export const PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists: MessageKey = new MessageKey("ProtocolMessage", "PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists");
+  export const SendEmails: MessageKey = new MessageKey("ProtocolMessage", "SendEmails");
+  export const Participants: MessageKey = new MessageKey("ProtocolMessage", "Participants");
+  export const Stakeholders: MessageKey = new MessageKey("ProtocolMessage", "Stakeholders");
+  export const ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol: MessageKey = new MessageKey("ProtocolMessage", "ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol");
+  export const CurrentUserEmailIsEmpty: MessageKey = new MessageKey("ProtocolMessage", "CurrentUserEmailIsEmpty");
+  export const Date: MessageKey = new MessageKey("ProtocolMessage", "Date");
+  export const Title: MessageKey = new MessageKey("ProtocolMessage", "Title");
+  export const YouCanNotMigrateFromEncryptedProtocol: MessageKey = new MessageKey("ProtocolMessage", "YouCanNotMigrateFromEncryptedProtocol");
+  export const YouCanNotMigrateToEncryptedProject: MessageKey = new MessageKey("ProtocolMessage", "YouCanNotMigrateToEncryptedProject");
+  export const YouCanNotGenerateFileForEncryptedProtocol: MessageKey = new MessageKey("ProtocolMessage", "YouCanNotGenerateFileForEncryptedProtocol");
+  export const ResponsibleName: MessageKey = new MessageKey("ProtocolMessage", "ResponsibleName");
+  export const AllParticipants: MessageKey = new MessageKey("ProtocolMessage", "AllParticipants");
+  export const The0IsNotDefinedAsInternalOrExternalProjectMember: MessageKey = new MessageKey("ProtocolMessage", "The0IsNotDefinedAsInternalOrExternalProjectMember");
+  export const Import: MessageKey = new MessageKey("ProtocolMessage", "Import");
+  export const DownloadTemplate: MessageKey = new MessageKey("ProtocolMessage", "DownloadTemplate");
+  export const ExcelTemplateIsNotDefined: MessageKey = new MessageKey("ProtocolMessage", "ExcelTemplateIsNotDefined");
+  export const ProtocolPointRisk: MessageKey = new MessageKey("ProtocolMessage", "ProtocolPointRisk");
+  export const AutosavedSuccessfully0: MessageKey = new MessageKey("ProtocolMessage", "AutosavedSuccessfully0");
+  export const AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors: MessageKey = new MessageKey("ProtocolMessage", "AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors");
+  export const ErrorWhenAutosaving0PleaseSaveManually: MessageKey = new MessageKey("ProtocolMessage", "ErrorWhenAutosaving0PleaseSaveManually");
+  export const LastTime: MessageKey = new MessageKey("ProtocolMessage", "LastTime");
+  export const At0: MessageKey = new MessageKey("ProtocolMessage", "At0");
+  export const ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny: MessageKey = new MessageKey("ProtocolMessage", "ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny");
+  export const OpenLink: MessageKey = new MessageKey("ProtocolMessage", "OpenLink");
+  export const MeetingProtocolTemplateNotFound: MessageKey = new MessageKey("ProtocolMessage", "MeetingProtocolTemplateNotFound");
+  export const ProtocolPointIsOnlyVisibleForCreatorAndResponsible: MessageKey = new MessageKey("ProtocolMessage", "ProtocolPointIsOnlyVisibleForCreatorAndResponsible");
+  export const EmailText: MessageKey = new MessageKey("ProtocolMessage", "EmailText");
+  export const EditEmailText: MessageKey = new MessageKey("ProtocolMessage", "EditEmailText");
 }
 
-export const ProtocolModel = new Type<ProtocolModel>("ProtocolModel");
+export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");
 export interface ProtocolModel extends Entities.ModelEntity {
   Type: "ProtocolModel";
   protocolPoints: Entities.MList<ProtocolPointEntity>;
@@ -248,13 +248,13 @@ export module ProtocolPointAlert {
 }
 
 export module ProtocolPointAlertMessage {
-  export const YourWatchingProtocolPointHasBeenModified = new MessageKey("ProtocolPointAlertMessage", "YourWatchingProtocolPointHasBeenModified");
-  export const FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated = new MessageKey("ProtocolPointAlertMessage", "FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated");
-  export const YouHaveBeenAssignedToTarget = new MessageKey("ProtocolPointAlertMessage", "YouHaveBeenAssignedToTarget");
-  export const YouAreNoLongerAssignedToTarget = new MessageKey("ProtocolPointAlertMessage", "YouAreNoLongerAssignedToTarget");
+  export const YourWatchingProtocolPointHasBeenModified: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YourWatchingProtocolPointHasBeenModified");
+  export const FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated: MessageKey = new MessageKey("ProtocolPointAlertMessage", "FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated");
+  export const YouHaveBeenAssignedToTarget: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YouHaveBeenAssignedToTarget");
+  export const YouAreNoLongerAssignedToTarget: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YouAreNoLongerAssignedToTarget");
 }
 
-export const ProtocolPointDeadlineRange = new EnumType<ProtocolPointDeadlineRange>("ProtocolPointDeadlineRange");
+export const ProtocolPointDeadlineRange: EnumType<ProtocolPointDeadlineRange> = new EnumType<ProtocolPointDeadlineRange>("ProtocolPointDeadlineRange");
 export type ProtocolPointDeadlineRange =
   "Overdue" |
   "Today" |
@@ -262,7 +262,7 @@ export type ProtocolPointDeadlineRange =
   "NextWeeks" |
   "Unscheduler";
 
-export const ProtocolPointDecisionEntity = new Type<ProtocolPointDecisionEntity>("ProtocolPointDecision");
+export const ProtocolPointDecisionEntity: Type<ProtocolPointDecisionEntity> = new Type<ProtocolPointDecisionEntity>("ProtocolPointDecision");
 export interface ProtocolPointDecisionEntity extends Entities.Entity {
   Type: "ProtocolPointDecision";
   name: string;
@@ -273,7 +273,7 @@ export module ProtocolPointDecisionOperation {
   export const Delete : Operations.DeleteSymbol<ProtocolPointDecisionEntity> = registerSymbol("Operation", "ProtocolPointDecisionOperation.Delete");
 }
 
-export const ProtocolPointEntity = new Type<ProtocolPointEntity>("ProtocolPoint");
+export const ProtocolPointEntity: Type<ProtocolPointEntity> = new Type<ProtocolPointEntity>("ProtocolPoint");
 export interface ProtocolPointEntity extends Entities.Entity {
   Type: "ProtocolPoint";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -301,7 +301,7 @@ export interface ProtocolPointEntity extends Entities.Entity {
   createdBy: Entities.Lite<Authorization.UserEntity> | null;
 }
 
-export const ProtocolPointFilterModel = new Type<ProtocolPointFilterModel>("ProtocolPointFilterModel");
+export const ProtocolPointFilterModel: Type<ProtocolPointFilterModel> = new Type<ProtocolPointFilterModel>("ProtocolPointFilterModel");
 export interface ProtocolPointFilterModel extends Entities.ModelEntity {
   Type: "ProtocolPointFilterModel";
   range: ProtocolPointDeadlineRange;
@@ -309,7 +309,7 @@ export interface ProtocolPointFilterModel extends Entities.ModelEntity {
   onlyAllParticipantsTask: boolean;
 }
 
-export const ProtocolPointMoveModel = new Type<ProtocolPointMoveModel>("ProtocolPointMoveModel");
+export const ProtocolPointMoveModel: Type<ProtocolPointMoveModel> = new Type<ProtocolPointMoveModel>("ProtocolPointMoveModel");
 export interface ProtocolPointMoveModel extends Entities.ModelEntity {
   Type: "ProtocolPointMoveModel";
   oldIndex: number;
@@ -328,14 +328,14 @@ export module ProtocolPointOperation {
   export const Delete : Operations.DeleteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Delete");
 }
 
-export const ProtocolPointState = new EnumType<ProtocolPointState>("ProtocolPointState");
+export const ProtocolPointState: EnumType<ProtocolPointState> = new EnumType<ProtocolPointState>("ProtocolPointState");
 export type ProtocolPointState =
   "Open" |
   "InProgress" |
   "Done" |
   "OnHold";
 
-export const ProtocolPointTypeEntity = new Type<ProtocolPointTypeEntity>("ProtocolPointType");
+export const ProtocolPointTypeEntity: Type<ProtocolPointTypeEntity> = new Type<ProtocolPointTypeEntity>("ProtocolPointType");
 export interface ProtocolPointTypeEntity extends Entities.Entity {
   Type: "ProtocolPointType";
   name: string;
@@ -349,7 +349,7 @@ export module ProtocolPointTypeOperation {
   export const Delete : Operations.DeleteSymbol<ProtocolPointTypeEntity> = registerSymbol("Operation", "ProtocolPointTypeOperation.Delete");
 }
 
-export const ProtocolTypeEntity = new Type<ProtocolTypeEntity>("ProtocolType");
+export const ProtocolTypeEntity: Type<ProtocolTypeEntity> = new Type<ProtocolTypeEntity>("ProtocolType");
 export interface ProtocolTypeEntity extends Entities.Entity {
   Type: "ProtocolType";
   name: string;
@@ -361,7 +361,7 @@ export module ProtocolTypeOperation {
   export const Delete : Operations.DeleteSymbol<ProtocolTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Delete");
 }
 
-export const PushConfluenceEmbedded = new Type<PushConfluenceEmbedded>("PushConfluenceEmbedded");
+export const PushConfluenceEmbedded: Type<PushConfluenceEmbedded> = new Type<PushConfluenceEmbedded>("PushConfluenceEmbedded");
 export interface PushConfluenceEmbedded extends Entities.EmbeddedEntity {
   Type: "PushConfluenceEmbedded";
   url: string;
@@ -369,7 +369,7 @@ export interface PushConfluenceEmbedded extends Entities.EmbeddedEntity {
   parentPageId: string;
 }
 
-export const WatchedProtocolPointEntity = new Type<WatchedProtocolPointEntity>("WatchedProtocolPoint");
+export const WatchedProtocolPointEntity: Type<WatchedProtocolPointEntity> = new Type<WatchedProtocolPointEntity>("WatchedProtocolPoint");
 export interface WatchedProtocolPointEntity extends Entities.Entity {
   Type: "WatchedProtocolPoint";
   protocolPoint: Entities.Lite<ProtocolPointEntity>;

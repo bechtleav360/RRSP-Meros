@@ -176,7 +176,7 @@ export namespace ProjectClient {
     CustomersClient.start();
   }
   
-  export function getUserAbbreviation(firstName: string, lastName: string) {
+  export function getUserAbbreviation(firstName: string, lastName: string): string {
   
     var firstName = firstName.trim().toUpperCase().substring(0, 1);
     var lastName = lastName.trim().toUpperCase().substring(0, 2);
@@ -184,9 +184,9 @@ export namespace ProjectClient {
     return firstName + lastName;
   }
   
-  export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined) {
+  export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined): Promise<Lite<ProjectEntity> | undefined> {
     if (!sourceProject)
-      return Promise.resolve();
+      return Promise.resolve(undefined);
   
     return Finder.find<ProjectEntity>({
       queryName: ProjectEntity,
@@ -196,7 +196,7 @@ export namespace ProjectClient {
     });
   }
   
-  export function getProject() {
+  export function getProject(): Promise<Lite<ProjectEntity> | undefined> {
     return Finder.find<ProjectEntity>({
       queryName: ProjectEntity,
       filterOptions: [{
@@ -206,7 +206,7 @@ export namespace ProjectClient {
     });
   }
   
-  export function getProjectCustomers(proj: Lite<ProjectEntity>) {
+  export function getProjectCustomers(proj: Lite<ProjectEntity>): Promise<Lite<CustomerEntity>[]> {
     return Finder.fetchLites({
       queryName: CustomerEntity,
       filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: proj }]
@@ -268,7 +268,7 @@ export namespace ProjectClient {
   }
   
   
-  export function addProjectItem(phase: ProjectPhase, item: ProjectItem) {
+  export function addProjectItem(phase: ProjectPhase, item: ProjectItem): void {
     if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
       return;
     var a = ProjectItems[phase];
@@ -284,7 +284,7 @@ export namespace ProjectClient {
     export let ProjectMemberCheckbox: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
   }
    
-  export function stripHtml(html: string) {
+  export function stripHtml(html: string): string {
     let tmp = document.createElement("DIV");
     tmp.innerHTML = html;
     return tmp.textContent || tmp.innerText || "";
@@ -388,7 +388,7 @@ function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
   </div>;
 }
 
-export function downloadSVG(svg: SVGSVGElement, fileName: string) {
+export function downloadSVG(svg: SVGSVGElement, fileName: string): void {
 
   if (svg == null)
     return;

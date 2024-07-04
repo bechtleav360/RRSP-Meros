@@ -379,7 +379,7 @@ function BillingRuleScript(p: {
     }
 }
 
-export function MatchMessage(p: { result?: boolean | "ancestors" | "group", label?: string}): React.JSX.Element {
+export function MatchMessage(p: { result?: boolean | "ancestors" | "group", label?: string}): React.JSX.Element | null {
 
   if (p.result == null)
     return null;

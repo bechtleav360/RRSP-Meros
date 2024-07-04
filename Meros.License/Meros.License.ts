@@ -26,18 +26,18 @@ export module LicenseAlert {
 }
 
 export module LicenseAlertMessage {
-  export const License0WasCreated = new MessageKey("LicenseAlertMessage", "License0WasCreated");
-  export const License0WasDeactivated = new MessageKey("LicenseAlertMessage", "License0WasDeactivated");
-  export const License0WasReactivated = new MessageKey("LicenseAlertMessage", "License0WasReactivated");
-  export const License0WillExpireOn1 = new MessageKey("LicenseAlertMessage", "License0WillExpireOn1");
-  export const License0WillBeAutomaticallyRenewedOn1 = new MessageKey("LicenseAlertMessage", "License0WillBeAutomaticallyRenewedOn1");
-  export const License0HasExpiredOn1 = new MessageKey("LicenseAlertMessage", "License0HasExpiredOn1");
-  export const License0HasBeenManuallyRenewed = new MessageKey("LicenseAlertMessage", "License0HasBeenManuallyRenewed");
-  export const License0HasBeeAutomaticallyRenewed = new MessageKey("LicenseAlertMessage", "License0HasBeeAutomaticallyRenewed");
-  export const YouHaveBeenRemovedFromLicense0 = new MessageKey("LicenseAlertMessage", "YouHaveBeenRemovedFromLicense0");
+  export const License0WasCreated: MessageKey = new MessageKey("LicenseAlertMessage", "License0WasCreated");
+  export const License0WasDeactivated: MessageKey = new MessageKey("LicenseAlertMessage", "License0WasDeactivated");
+  export const License0WasReactivated: MessageKey = new MessageKey("LicenseAlertMessage", "License0WasReactivated");
+  export const License0WillExpireOn1: MessageKey = new MessageKey("LicenseAlertMessage", "License0WillExpireOn1");
+  export const License0WillBeAutomaticallyRenewedOn1: MessageKey = new MessageKey("LicenseAlertMessage", "License0WillBeAutomaticallyRenewedOn1");
+  export const License0HasExpiredOn1: MessageKey = new MessageKey("LicenseAlertMessage", "License0HasExpiredOn1");
+  export const License0HasBeenManuallyRenewed: MessageKey = new MessageKey("LicenseAlertMessage", "License0HasBeenManuallyRenewed");
+  export const License0HasBeeAutomaticallyRenewed: MessageKey = new MessageKey("LicenseAlertMessage", "License0HasBeeAutomaticallyRenewed");
+  export const YouHaveBeenRemovedFromLicense0: MessageKey = new MessageKey("LicenseAlertMessage", "YouHaveBeenRemovedFromLicense0");
 }
 
-export const LicenseEntity = new Type<LicenseEntity>("License");
+export const LicenseEntity: Type<LicenseEntity> = new Type<LicenseEntity>("License");
 export interface LicenseEntity extends Entities.Entity {
   Type: "License";
   name: string;
@@ -66,7 +66,7 @@ export module LicenseFileType {
   export const LicenseKeyFileType : Files.FileTypeSymbol = registerSymbol("FileType", "LicenseFileType.LicenseKeyFileType");
 }
 
-export const LicenseInvoiceEntity = new Type<LicenseInvoiceEntity>("LicenseInvoice");
+export const LicenseInvoiceEntity: Type<LicenseInvoiceEntity> = new Type<LicenseInvoiceEntity>("LicenseInvoice");
 export interface LicenseInvoiceEntity extends Entities.Entity {
   Type: "LicenseInvoice";
   license: Entities.Lite<LicenseEntity>;
@@ -84,12 +84,12 @@ export module LicenseInvoiceOperation {
   export const BackToDraft : Operations.ExecuteSymbol<LicenseInvoiceEntity> = registerSymbol("Operation", "LicenseInvoiceOperation.BackToDraft");
 }
 
-export const LicenseInvoiceStatus = new EnumType<LicenseInvoiceStatus>("LicenseInvoiceStatus");
+export const LicenseInvoiceStatus: EnumType<LicenseInvoiceStatus> = new EnumType<LicenseInvoiceStatus>("LicenseInvoiceStatus");
 export type LicenseInvoiceStatus =
   "Validated" |
   "Draft";
 
-export const LicenseIssuerEntity = new Type<LicenseIssuerEntity>("LicenseIssuer");
+export const LicenseIssuerEntity: Type<LicenseIssuerEntity> = new Type<LicenseIssuerEntity>("LicenseIssuer");
 export interface LicenseIssuerEntity extends Entities.Entity {
   Type: "LicenseIssuer";
   name: string;
@@ -104,7 +104,7 @@ export module LicenseIssuerOperation {
   export const Delete : Operations.DeleteSymbol<LicenseIssuerEntity> = registerSymbol("Operation", "LicenseIssuerOperation.Delete");
 }
 
-export const LicensekeyForUserEmbedded = new Type<LicensekeyForUserEmbedded>("LicensekeyForUserEmbedded");
+export const LicensekeyForUserEmbedded: Type<LicensekeyForUserEmbedded> = new Type<LicensekeyForUserEmbedded>("LicensekeyForUserEmbedded");
 export interface LicensekeyForUserEmbedded extends Entities.EmbeddedEntity {
   Type: "LicensekeyForUserEmbedded";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -112,15 +112,15 @@ export interface LicensekeyForUserEmbedded extends Entities.EmbeddedEntity {
 }
 
 export module LicenseMessage {
-  export const CreateNewInvoice = new MessageKey("LicenseMessage", "CreateNewInvoice");
-  export const DoYouWantToCreateANewInvoiceWithTheCurrentExpirationDateAsInvoiceDate = new MessageKey("LicenseMessage", "DoYouWantToCreateANewInvoiceWithTheCurrentExpirationDateAsInvoiceDate");
-  export const Invoices = new MessageKey("LicenseMessage", "Invoices");
-  export const Licensing = new MessageKey("LicenseMessage", "Licensing");
-  export const ThereIsCurrentlyNoInvestmentRequestToShow = new MessageKey("LicenseMessage", "ThereIsCurrentlyNoInvestmentRequestToShow");
-  export const PersonInCharge = new MessageKey("LicenseMessage", "PersonInCharge");
-  export const InUsage = new MessageKey("LicenseMessage", "InUsage");
-  export const YouMustUploadAKeyFileOrAKeyValue = new MessageKey("LicenseMessage", "YouMustUploadAKeyFileOrAKeyValue");
-  export const TheLicenseTypeCanBeUsedByAllUsers = new MessageKey("LicenseMessage", "TheLicenseTypeCanBeUsedByAllUsers");
+  export const CreateNewInvoice: MessageKey = new MessageKey("LicenseMessage", "CreateNewInvoice");
+  export const DoYouWantToCreateANewInvoiceWithTheCurrentExpirationDateAsInvoiceDate: MessageKey = new MessageKey("LicenseMessage", "DoYouWantToCreateANewInvoiceWithTheCurrentExpirationDateAsInvoiceDate");
+  export const Invoices: MessageKey = new MessageKey("LicenseMessage", "Invoices");
+  export const Licensing: MessageKey = new MessageKey("LicenseMessage", "Licensing");
+  export const ThereIsCurrentlyNoInvestmentRequestToShow: MessageKey = new MessageKey("LicenseMessage", "ThereIsCurrentlyNoInvestmentRequestToShow");
+  export const PersonInCharge: MessageKey = new MessageKey("LicenseMessage", "PersonInCharge");
+  export const InUsage: MessageKey = new MessageKey("LicenseMessage", "InUsage");
+  export const YouMustUploadAKeyFileOrAKeyValue: MessageKey = new MessageKey("LicenseMessage", "YouMustUploadAKeyFileOrAKeyValue");
+  export const TheLicenseTypeCanBeUsedByAllUsers: MessageKey = new MessageKey("LicenseMessage", "TheLicenseTypeCanBeUsedByAllUsers");
 }
 
 export module LicenseOperation {
@@ -137,7 +137,7 @@ export module LicenseProcessAlgorithm {
   export const ExpireOrRenewLicenses : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "LicenseProcessAlgorithm.ExpireOrRenewLicenses");
 }
 
-export const LicenseProductEntity = new Type<LicenseProductEntity>("LicenseProduct");
+export const LicenseProductEntity: Type<LicenseProductEntity> = new Type<LicenseProductEntity>("LicenseProduct");
 export interface LicenseProductEntity extends Entities.Entity {
   Type: "LicenseProduct";
   license: Entities.Lite<LicenseEntity>;
@@ -148,14 +148,14 @@ export interface LicenseProductEntity extends Entities.Entity {
   link: string | null;
 }
 
-export const LicenseRenewType = new EnumType<LicenseRenewType>("LicenseRenewType");
+export const LicenseRenewType: EnumType<LicenseRenewType> = new EnumType<LicenseRenewType>("LicenseRenewType");
 export type LicenseRenewType =
   "LifetimeLicense" |
   "LifetimeWithLimitMaintenance" |
   "AutomaticRenew" |
   "ManualRenew";
 
-export const LicenseStatus = new EnumType<LicenseStatus>("LicenseStatus");
+export const LicenseStatus: EnumType<LicenseStatus> = new EnumType<LicenseStatus>("LicenseStatus");
 export type LicenseStatus =
   "Active" |
   "AboutToExpire" |
@@ -166,7 +166,7 @@ export module LicenseTask {
   export const ExpireOrRenewLicenses : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "LicenseTask.ExpireOrRenewLicenses");
 }
 
-export const LicenseTypeEntity = new Type<LicenseTypeEntity>("LicenseType");
+export const LicenseTypeEntity: Type<LicenseTypeEntity> = new Type<LicenseTypeEntity>("LicenseType");
 export interface LicenseTypeEntity extends Entities.Entity {
   Type: "LicenseType";
   designation: string;
@@ -179,7 +179,7 @@ export module LicenseTypeOperation {
   export const Delete : Operations.DeleteSymbol<LicenseTypeEntity> = registerSymbol("Operation", "LicenseTypeOperation.Delete");
 }
 
-export const LicenseUseCaseEntity = new Type<LicenseUseCaseEntity>("LicenseUseCase");
+export const LicenseUseCaseEntity: Type<LicenseUseCaseEntity> = new Type<LicenseUseCaseEntity>("LicenseUseCase");
 export interface LicenseUseCaseEntity extends Entities.Entity {
   Type: "LicenseUseCase";
   designation: string;
@@ -190,7 +190,7 @@ export module LicenseUsecaseOperation {
   export const Delete : Operations.DeleteSymbol<LicenseUseCaseEntity> = registerSymbol("Operation", "LicenseUsecaseOperation.Delete");
 }
 
-export const OptionalLicenseDataEmbedded = new Type<OptionalLicenseDataEmbedded>("OptionalLicenseDataEmbedded");
+export const OptionalLicenseDataEmbedded: Type<OptionalLicenseDataEmbedded> = new Type<OptionalLicenseDataEmbedded>("OptionalLicenseDataEmbedded");
 export interface OptionalLicenseDataEmbedded extends Entities.EmbeddedEntity {
   Type: "OptionalLicenseDataEmbedded";
   accountUser: string | null;
@@ -203,7 +203,7 @@ export interface OptionalLicenseDataEmbedded extends Entities.EmbeddedEntity {
   useCase: Entities.Lite<LicenseUseCaseEntity> | null;
 }
 
-export const PaymentModeEntity = new Type<PaymentModeEntity>("PaymentMode");
+export const PaymentModeEntity: Type<PaymentModeEntity> = new Type<PaymentModeEntity>("PaymentMode");
 export interface PaymentModeEntity extends Entities.Entity {
   Type: "PaymentMode";
   designation: string;

@@ -13,13 +13,13 @@ import * as UserQueries from '../../../Framework/Extensions/Signum.UserQueries/S
 import * as WorkLogs from '../Meros.WorkLogs'
 
 
-export const AccountingEmbedded = new Type<AccountingEmbedded>("AccountingEmbedded");
+export const AccountingEmbedded: Type<AccountingEmbedded> = new Type<AccountingEmbedded>("AccountingEmbedded");
 export interface AccountingEmbedded extends Entities.EmbeddedEntity {
   Type: "AccountingEmbedded";
   delimitationDocumentUserQuery: Entities.Lite<UserQueries.UserQueryEntity> | null;
 }
 
-export const BillingDocumentEntity = new Type<BillingDocumentEntity>("BillingDocument");
+export const BillingDocumentEntity: Type<BillingDocumentEntity> = new Type<BillingDocumentEntity>("BillingDocument");
 export interface BillingDocumentEntity extends Entities.Entity {
   Type: "BillingDocument";
   creationDate: string /*DateTime*/;
@@ -37,7 +37,7 @@ export interface BillingDocumentEntity extends Entities.Entity {
   state: BillingDocumentState;
 }
 
-export const BillingDocumentFileEntity = new Type<BillingDocumentFileEntity>("BillingDocumentFile");
+export const BillingDocumentFileEntity: Type<BillingDocumentFileEntity> = new Type<BillingDocumentFileEntity>("BillingDocumentFile");
 export interface BillingDocumentFileEntity extends Entities.Entity {
   Type: "BillingDocumentFile";
   billingDocument: Entities.Lite<BillingDocumentEntity>;
@@ -52,7 +52,7 @@ export module BillingDocumentFileType {
 }
 
 export module BillingDocumentMessage {
-  export const GenerateAndCombinePDFs = new MessageKey("BillingDocumentMessage", "GenerateAndCombinePDFs");
+  export const GenerateAndCombinePDFs: MessageKey = new MessageKey("BillingDocumentMessage", "GenerateAndCombinePDFs");
 }
 
 export module BillingDocumentOperation {
@@ -66,7 +66,7 @@ export module BillingDocumentOperation {
   export const Delete : Operations.DeleteSymbol<BillingDocumentEntity> = registerSymbol("Operation", "BillingDocumentOperation.Delete");
 }
 
-export const BillingDocumentState = new EnumType<BillingDocumentState>("BillingDocumentState");
+export const BillingDocumentState: EnumType<BillingDocumentState> = new EnumType<BillingDocumentState>("BillingDocumentState");
 export type BillingDocumentState =
   "Draft" |
   "Generated" |
@@ -74,7 +74,7 @@ export type BillingDocumentState =
   "Signed" |
   "SentToAccounting";
 
-export const DelimitationDocumentEntity = new Type<DelimitationDocumentEntity>("DelimitationDocument");
+export const DelimitationDocumentEntity: Type<DelimitationDocumentEntity> = new Type<DelimitationDocumentEntity>("DelimitationDocument");
 export interface DelimitationDocumentEntity extends Entities.Entity {
   Type: "DelimitationDocument";
   generatedOn: string /*DateTime*/ | null;
@@ -89,13 +89,13 @@ export module DelimitationDocumentFileType {
 }
 
 export module DelimitationDocumentMessage {
-  export const SomeWorkLogsAreNotBillable = new MessageKey("DelimitationDocumentMessage", "SomeWorkLogsAreNotBillable");
-  export const ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines = new MessageKey("DelimitationDocumentMessage", "ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines");
-  export const SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument = new MessageKey("DelimitationDocumentMessage", "SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument");
-  export const DelimitationUserQueryIsNotDefinedInApplicationConfiguration = new MessageKey("DelimitationDocumentMessage", "DelimitationUserQueryIsNotDefinedInApplicationConfiguration");
-  export const BillableWorkLogMonth = new MessageKey("DelimitationDocumentMessage", "BillableWorkLogMonth");
-  export const AddBillableWorkLogs = new MessageKey("DelimitationDocumentMessage", "AddBillableWorkLogs");
-  export const RemoveBillableWorkLogs = new MessageKey("DelimitationDocumentMessage", "RemoveBillableWorkLogs");
+  export const SomeWorkLogsAreNotBillable: MessageKey = new MessageKey("DelimitationDocumentMessage", "SomeWorkLogsAreNotBillable");
+  export const ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines: MessageKey = new MessageKey("DelimitationDocumentMessage", "ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines");
+  export const SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument: MessageKey = new MessageKey("DelimitationDocumentMessage", "SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument");
+  export const DelimitationUserQueryIsNotDefinedInApplicationConfiguration: MessageKey = new MessageKey("DelimitationDocumentMessage", "DelimitationUserQueryIsNotDefinedInApplicationConfiguration");
+  export const BillableWorkLogMonth: MessageKey = new MessageKey("DelimitationDocumentMessage", "BillableWorkLogMonth");
+  export const AddBillableWorkLogs: MessageKey = new MessageKey("DelimitationDocumentMessage", "AddBillableWorkLogs");
+  export const RemoveBillableWorkLogs: MessageKey = new MessageKey("DelimitationDocumentMessage", "RemoveBillableWorkLogs");
 }
 
 export module DelimitationDocumentOperation {
@@ -107,13 +107,13 @@ export module DelimitationDocumentOperation {
   export const Delete : Operations.DeleteSymbol<DelimitationDocumentEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.Delete");
 }
 
-export const DelimitationDocumentState = new EnumType<DelimitationDocumentState>("DelimitationDocumentState");
+export const DelimitationDocumentState: EnumType<DelimitationDocumentState> = new EnumType<DelimitationDocumentState>("DelimitationDocumentState");
 export type DelimitationDocumentState =
   "Draft" |
   "Generated" |
   "Sent";
 
-export const DelimitationLineEntity = new Type<DelimitationLineEntity>("DelimitationLine");
+export const DelimitationLineEntity: Type<DelimitationLineEntity> = new Type<DelimitationLineEntity>("DelimitationLine");
 export interface DelimitationLineEntity extends Entities.Entity {
   Type: "DelimitationLine";
   delimitationDocument: Entities.Lite<DelimitationDocumentEntity>;
@@ -131,30 +131,30 @@ export module DelimitationLineOperation {
   export const Delete : Operations.DeleteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Delete");
 }
 
-export const DelimitationLineState = new EnumType<DelimitationLineState>("DelimitationLineState");
+export const DelimitationLineState: EnumType<DelimitationLineState> = new EnumType<DelimitationLineState>("DelimitationLineState");
 export type DelimitationLineState =
   "Draft" |
   "Sent" |
   "Resolved";
 
 export module DelimitationMessage {
-  export const RealTimeSumHours = new MessageKey("DelimitationMessage", "RealTimeSumHours");
+  export const RealTimeSumHours: MessageKey = new MessageKey("DelimitationMessage", "RealTimeSumHours");
 }
 
-export const OrderDocumentMixin = new Type<OrderDocumentMixin>("OrderDocumentMixin");
+export const OrderDocumentMixin: Type<OrderDocumentMixin> = new Type<OrderDocumentMixin>("OrderDocumentMixin");
 export interface OrderDocumentMixin extends Entities.MixinEntity {
   Type: "OrderDocumentMixin";
   wordTemplate: Entities.Lite<Word.WordTemplateEntity> | null;
 }
 
-export const OrderTemplateMixin = new Type<OrderTemplateMixin>("OrderTemplateMixin");
+export const OrderTemplateMixin: Type<OrderTemplateMixin> = new Type<OrderTemplateMixin>("OrderTemplateMixin");
 export interface OrderTemplateMixin extends Entities.MixinEntity {
   Type: "OrderTemplateMixin";
   accountingKeyword: string | null;
   colorForBilling: string | null;
 }
 
-export const ResourceLedgerEntity = new Type<ResourceLedgerEntity>("ResourceLedger");
+export const ResourceLedgerEntity: Type<ResourceLedgerEntity> = new Type<ResourceLedgerEntity>("ResourceLedger");
 export interface ResourceLedgerEntity extends Entities.Entity {
   Type: "ResourceLedger";
   date: string /*DateOnly*/;
@@ -166,7 +166,7 @@ export interface ResourceLedgerEntity extends Entities.Entity {
   totalHours: number;
 }
 
-export const ResourceLedgerMoveHourModel = new Type<ResourceLedgerMoveHourModel>("ResourceLedgerMoveHourModel");
+export const ResourceLedgerMoveHourModel: Type<ResourceLedgerMoveHourModel> = new Type<ResourceLedgerMoveHourModel>("ResourceLedgerMoveHourModel");
 export interface ResourceLedgerMoveHourModel extends Entities.ModelEntity {
   Type: "ResourceLedgerMoveHourModel";
   targetResource: Entities.Entity;
@@ -183,12 +183,12 @@ export module ResourceLedgerOperation {
   export const Delete : Operations.DeleteSymbol<ResourceLedgerEntity> = registerSymbol("Operation", "ResourceLedgerOperation.Delete");
 }
 
-export const ResourceLedgerState = new EnumType<ResourceLedgerState>("ResourceLedgerState");
+export const ResourceLedgerState: EnumType<ResourceLedgerState> = new EnumType<ResourceLedgerState>("ResourceLedgerState");
 export type ResourceLedgerState =
   "Draft" |
   "Sent";
 
-export const SpecialResourceEntity = new Type<SpecialResourceEntity>("SpecialResource");
+export const SpecialResourceEntity: Type<SpecialResourceEntity> = new Type<SpecialResourceEntity>("SpecialResource");
 export interface SpecialResourceEntity extends Entities.Entity {
   Type: "SpecialResource";
   accountName: string;

@@ -377,7 +377,14 @@ export function minMaxHours(margin: number, array: ({ startTime: string; endTime
   };
 }
 
-export function WorkDayDiagram(p: { ctx: TypeContext<WorkLogEntity>, size: Size, project?: Lite<ProjectEntity>, user: UserEntity, forceUpdate: () => void, workDayModel: WorkDayModel, tfsProjects?: TasksClient.TFSProjects | null }) {
+export function WorkDayDiagram(p: {
+  ctx: TypeContext<WorkLogEntity>,
+  size: Size, project?: Lite<ProjectEntity>,
+  user: UserEntity,
+  forceUpdate: () => void,
+  workDayModel: WorkDayModel,
+  tfsProjects?: TasksClient.TFSProjects | null
+}): React.JSX.Element {
 
   const log = p.ctx.value;
 
@@ -789,7 +796,7 @@ export function GitCommits({ projects, date, x, width, yTime, onCommitButtonClic
     projects: TasksClient.TFSProjects, date: string, x: number; width: number,
     yTime: (date: string) => number,
     onCommitButtonClick: (me: React.MouseEvent<SVGGElement>, c: TasksClient.TFSGitCommit) => void,
-  }) {
+  }): React.JSX.Element {
 
   const commitsByProject = React.useMemo<{ [project: string]: TasksClient.TFSGitCommit[] | undefined }>(() =>
     Dic.map(projects.projectGuids, (key, value) => Array.range(0, Math.ceil(value / 50.0)).map(a => key + "/" + a)).flatMap(as => as).toObject(a => a, a => undefined), [date, projects]);
@@ -929,7 +936,7 @@ export function OutlookEvents({ date, x, width, yTime, onEventButtonClick, typic
     date: string, x: number; width: number, yTime: (date: string) => number,
     onEventButtonClick: (me: React.MouseEvent<SVGGElement>, oe: ProjectClient.OutlookEvent) => void,
     typicalDay: TypicalDayEmbedded
-  }) {
+  }): React.JSX.Element | null {
 
   const events = useAPI(signal => AzureADClient.getAccessToken().then(at => TasksClient.MS_API.getEvents({ date, authToken: at }, signal)), [date]);
 
@@ -1000,7 +1007,7 @@ export function EventBlock({ className, oe, x, y, width, height, onClick, onButt
   x: number, y: number, width: number, height: number,
   onClick: (e: React.MouseEvent<SVGGElement>) => void;
   onButtonClick: (e: React.MouseEvent<SVGGElement>) => void;
-}) {
+}): React.JSX.Element {
 
   var textXMargin = 20;
 
@@ -1050,7 +1057,7 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
   showCircleButtons?: boolean;
   leftColor?: string;
   isFicticious?: boolean;
-}) {
+}): React.JSX.Element {
 
   var textXMargin = button ? 30 : 4;
   var xOffset = buttonAlignment == "left" ? width - 25 : 0;
@@ -1086,7 +1093,8 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
   );
 }
 
-export function TypicalDay({ x, width, baseY, typicalDay, yTime, maxY }: { x: number, width: number, baseY: number, typicalDay: TypicalDayEmbedded, maxY: number, yTime: (time: string) => number }) {
+export function TypicalDay({ x, width, baseY, typicalDay, yTime, maxY }:
+  { x: number, width: number, baseY: number, typicalDay: TypicalDayEmbedded, maxY: number, yTime: (time: string) => number }): React.JSX.Element {
   return <>
     <rect
       x={x} width={width}
@@ -1103,7 +1111,7 @@ export function TypicalDay({ x, width, baseY, typicalDay, yTime, maxY }: { x: nu
   </>;
 }
 
-export function HourGroup({ h, baseY, y, x1, x2 }: { h: number, x1: number, x2: number, baseY: number, y: (hour: number) => number }) {
+export function HourGroup({ h, baseY, y, x1, x2 }: { h: number, x1: number, x2: number, baseY: number, y: (hour: number) => number }): React.JSX.Element {
   return (
     <g className="y-hour-group" transform={translate(0, baseY)}>
       <line className="y-hour-line" y1={y(h)!} y2={y(h)!} x1={x1} x2={x2} stroke="LightGray" />
@@ -1113,19 +1121,19 @@ export function HourGroup({ h, baseY, y, x1, x2 }: { h: number, x1: number, x2: 
   );
 }
 
-export function hourMinutes(d: Duration) {
+export function hourMinutes(d: Duration): string {
   return d.toFormat("hh:mm");
 }
 
 
-export function from0To24(duration: Duration) {
+export function from0To24(duration: Duration): Duration {
   if (duration.valueOf() == 0)
     return Duration.fromObject({ day: 1 });
 
   return duration
 }
 
-export function from24To0(duration: Duration) {
+export function from24To0(duration: Duration): Duration {
   if (duration.as("days") == 1)
     return Duration.fromObject({});
 
@@ -1136,14 +1144,14 @@ export const billableLeftColor = "forestgreen";
 export const productiveLeftColor = "#39cbcb";
 export const notBillableLeftColor = "blue";
 
-export function getOrderPositionTypeToColor(type?: OrderPositionType) {
+export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#39cbcb" | "blue" | undefined {
   return type == null ? undefined :
     type == OrderPositionType.value('Billable') ? billableLeftColor :
       type == OrderPositionType.value('Productive') ? productiveLeftColor :
         type == OrderPositionType.value('NotBillable') ? notBillableLeftColor : undefined;
 }
 
-export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEntity, setRefreshCount: () => void, refreshCount?: number; }) {
+export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEntity, setRefreshCount: () => void, refreshCount?: number; }): React.JSX.Element {
 
   var countUserGroup = useAPI(() => Finder.getQueryValue(BillingRuleEntity,
     [
@@ -1177,7 +1185,7 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
   );
 }
 
-export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, user: Lite<UserEntity>, setRefreshCount: () => void, refreshCount?: number; extraHelpText?: React.ReactNode }) {
+export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, user: Lite<UserEntity>, setRefreshCount: () => void, refreshCount?: number; extraHelpText?: React.ReactNode }): React.JSX.Element {
 
   var targetTask = (!p.task.isNew ? toLite(p.task) : p.task.fromTaskRelationship == "Child" ? p.task.fromTask : null);
 

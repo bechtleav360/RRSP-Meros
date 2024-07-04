@@ -8,7 +8,7 @@ import { Finder } from '@framework/Finder';
 import { SearchControl } from '@framework/Search';
 import { WorkLogReminderChangeEntity, WorkLogReminderEntity } from '../Meros.WorkLogs';
 
-export default function WorkLogReminderChange(p: { ctx: TypeContext<WorkLogReminderEntity>, onChangeValues: () => void }) {
+export default function WorkLogReminderChange(p: { ctx: TypeContext<WorkLogReminderEntity>, onChangeValues: () => void }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3, formGroupStyle: "Basic" });
 
   return (

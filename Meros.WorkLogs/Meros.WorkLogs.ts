@@ -15,7 +15,7 @@ import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Processes from '../../Framework/Extensions/Signum.Processes/Signum.Processes'
 
 
-export const BannedWordListEntity = new Type<BannedWordListEntity>("BannedWordList");
+export const BannedWordListEntity: Type<BannedWordListEntity> = new Type<BannedWordListEntity>("BannedWordList");
 export interface BannedWordListEntity extends Entities.Entity {
   Type: "BannedWordList";
   listName: string;
@@ -29,7 +29,7 @@ export module BannedWordListOperation {
   export const Delete : Operations.DeleteSymbol<BannedWordListEntity> = registerSymbol("Operation", "BannedWordListOperation.Delete");
 }
 
-export const BillableChangeBehaviour = new EnumType<BillableChangeBehaviour>("BillableChangeBehaviour");
+export const BillableChangeBehaviour: EnumType<BillableChangeBehaviour> = new EnumType<BillableChangeBehaviour>("BillableChangeBehaviour");
 export type BillableChangeBehaviour =
   "Ask" |
   "ModifyEveryWorkLogs" |
@@ -38,11 +38,11 @@ export type BillableChangeBehaviour =
   "KeepWorkLogsUntouched";
 
 export module BillableChangeMessage {
-  export const TheTaskWas0ButNowIs1WhatDoYouWantToDo = new MessageKey("BillableChangeMessage", "TheTaskWas0ButNowIs1WhatDoYouWantToDo");
-  export const None = new MessageKey("BillableChangeMessage", "None");
+  export const TheTaskWas0ButNowIs1WhatDoYouWantToDo: MessageKey = new MessageKey("BillableChangeMessage", "TheTaskWas0ButNowIs1WhatDoYouWantToDo");
+  export const None: MessageKey = new MessageKey("BillableChangeMessage", "None");
 }
 
-export const BillableDayModel = new Type<BillableDayModel>("BillableDayModel");
+export const BillableDayModel: Type<BillableDayModel> = new Type<BillableDayModel>("BillableDayModel");
 export interface BillableDayModel extends Entities.ModelEntity {
   Type: "BillableDayModel";
   date: string /*DateOnly*/;
@@ -50,7 +50,7 @@ export interface BillableDayModel extends Entities.ModelEntity {
   orders: Entities.MList<Entities.Lite<Orders.OrderEntity>>;
 }
 
-export const BillableDayRequestModel = new Type<BillableDayRequestModel>("BillableDayRequestModel");
+export const BillableDayRequestModel: Type<BillableDayRequestModel> = new Type<BillableDayRequestModel>("BillableDayRequestModel");
 export interface BillableDayRequestModel extends Entities.ModelEntity {
   Type: "BillableDayRequestModel";
   date: string /*DateOnly*/;
@@ -58,7 +58,7 @@ export interface BillableDayRequestModel extends Entities.ModelEntity {
   order: Entities.Lite<Orders.OrderEntity> | null;
 }
 
-export const BillableEmbedded = new Type<BillableEmbedded>("BillableEmbedded");
+export const BillableEmbedded: Type<BillableEmbedded> = new Type<BillableEmbedded>("BillableEmbedded");
 export interface BillableEmbedded extends Entities.EmbeddedEntity {
   Type: "BillableEmbedded";
   order: Entities.Lite<Orders.OrderEntity>;
@@ -69,23 +69,23 @@ export interface BillableEmbedded extends Entities.EmbeddedEntity {
 }
 
 export module BillingMessage {
-  export const SomeBillableWorkLogsAreAlreadyConnectedToABillingDocument = new MessageKey("BillingMessage", "SomeBillableWorkLogsAreAlreadyConnectedToABillingDocument");
-  export const CreateBillableWorkLog = new MessageKey("BillingMessage", "CreateBillableWorkLog");
-  export const SumBillableWorkLogsDuration = new MessageKey("BillingMessage", "SumBillableWorkLogsDuration");
-  export const SumBillableWorkLogsDurationDays = new MessageKey("BillingMessage", "SumBillableWorkLogsDurationDays");
-  export const TotalCost = new MessageKey("BillingMessage", "TotalCost");
-  export const UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0 = new MessageKey("BillingMessage", "UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0");
-  export const BillingName = new MessageKey("BillingMessage", "BillingName");
-  export const SomeWorkLogsAreNotApproved = new MessageKey("BillingMessage", "SomeWorkLogsAreNotApproved");
-  export const LastActionDate = new MessageKey("BillingMessage", "LastActionDate");
+  export const SomeBillableWorkLogsAreAlreadyConnectedToABillingDocument: MessageKey = new MessageKey("BillingMessage", "SomeBillableWorkLogsAreAlreadyConnectedToABillingDocument");
+  export const CreateBillableWorkLog: MessageKey = new MessageKey("BillingMessage", "CreateBillableWorkLog");
+  export const SumBillableWorkLogsDuration: MessageKey = new MessageKey("BillingMessage", "SumBillableWorkLogsDuration");
+  export const SumBillableWorkLogsDurationDays: MessageKey = new MessageKey("BillingMessage", "SumBillableWorkLogsDurationDays");
+  export const TotalCost: MessageKey = new MessageKey("BillingMessage", "TotalCost");
+  export const UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0: MessageKey = new MessageKey("BillingMessage", "UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0");
+  export const BillingName: MessageKey = new MessageKey("BillingMessage", "BillingName");
+  export const SomeWorkLogsAreNotApproved: MessageKey = new MessageKey("BillingMessage", "SomeWorkLogsAreNotApproved");
+  export const LastActionDate: MessageKey = new MessageKey("BillingMessage", "LastActionDate");
 }
 
 export module BillingQuery {
-  export const LogsByUserAndDate = new QueryKey("BillingQuery", "LogsByUserAndDate");
-  export const BillableWorkLogDelimitation = new QueryKey("BillingQuery", "BillableWorkLogDelimitation");
+  export const LogsByUserAndDate: QueryKey = new QueryKey("BillingQuery", "LogsByUserAndDate");
+  export const BillableWorkLogDelimitation: QueryKey = new QueryKey("BillingQuery", "BillableWorkLogDelimitation");
 }
 
-export const CalendarModelEntiy = new Type<CalendarModelEntiy>("CalendarModelEntiy");
+export const CalendarModelEntiy: Type<CalendarModelEntiy> = new Type<CalendarModelEntiy>("CalendarModelEntiy");
 export interface CalendarModelEntiy extends Entities.ModelEntity {
   Type: "CalendarModelEntiy";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -94,19 +94,19 @@ export interface CalendarModelEntiy extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
-export const CustomerMixin = new Type<CustomerMixin>("CustomerMixin");
+export const CustomerMixin: Type<CustomerMixin> = new Type<CustomerMixin>("CustomerMixin");
 export interface CustomerMixin extends Entities.MixinEntity {
   Type: "CustomerMixin";
   bannedWordsInComments: Entities.Lite<BannedWordListEntity> | null;
 }
 
-export const DayLogWarning = new EnumType<DayLogWarning>("DayLogWarning");
+export const DayLogWarning: EnumType<DayLogWarning> = new EnumType<DayLogWarning>("DayLogWarning");
 export type DayLogWarning =
   "Overlapping" |
   "ExceedsConsecutiveTimeLimit" |
   "ExceedsCustomerLimitPerDay";
 
-export const OulookEventInfoEmbedded = new Type<OulookEventInfoEmbedded>("OulookEventInfoEmbedded");
+export const OulookEventInfoEmbedded: Type<OulookEventInfoEmbedded> = new Type<OulookEventInfoEmbedded>("OulookEventInfoEmbedded");
 export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
   Type: "OulookEventInfoEmbedded";
   eventID: string;
@@ -116,12 +116,12 @@ export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
   webUrl: string;
 }
 
-export const SortTasksBy = new EnumType<SortTasksBy>("SortTasksBy");
+export const SortTasksBy: EnumType<SortTasksBy> = new EnumType<SortTasksBy>("SortTasksBy");
 export type SortTasksBy =
   "SortByMyLastWorkLogs" |
   "SortByMyLastTaskChanges";
 
-export const SyncWorkPlanModel = new Type<SyncWorkPlanModel>("SyncWorkPlanModel");
+export const SyncWorkPlanModel: Type<SyncWorkPlanModel> = new Type<SyncWorkPlanModel>("SyncWorkPlanModel");
 export interface SyncWorkPlanModel extends Entities.ModelEntity {
   Type: "SyncWorkPlanModel";
   task: Entities.Lite<Tasks.TaskEntity>;
@@ -129,7 +129,7 @@ export interface SyncWorkPlanModel extends Entities.ModelEntity {
   minDate: string /*DateOnly*/;
 }
 
-export const TypicalDayEmbedded = new Type<TypicalDayEmbedded>("TypicalDayEmbedded");
+export const TypicalDayEmbedded: Type<TypicalDayEmbedded> = new Type<TypicalDayEmbedded>("TypicalDayEmbedded");
 export interface TypicalDayEmbedded extends Entities.EmbeddedEntity {
   Type: "TypicalDayEmbedded";
   startWorkTime: string /*TimeSpan*/;
@@ -138,7 +138,7 @@ export interface TypicalDayEmbedded extends Entities.EmbeddedEntity {
   endWorkTime: string /*TimeSpan*/;
 }
 
-export const UserContractEntity = new Type<UserContractEntity>("UserContract");
+export const UserContractEntity: Type<UserContractEntity> = new Type<UserContractEntity>("UserContract");
 export interface UserContractEntity extends Entities.Entity {
   Type: "UserContract";
   name: string;
@@ -150,7 +150,7 @@ export module UserContractOperation {
   export const Delete : Operations.DeleteSymbol<UserContractEntity> = registerSymbol("Operation", "UserContractOperation.Delete");
 }
 
-export const UserDayStateEntity = new Type<UserDayStateEntity>("UserDayState");
+export const UserDayStateEntity: Type<UserDayStateEntity> = new Type<UserDayStateEntity>("UserDayState");
 export interface UserDayStateEntity extends Entities.Entity {
   Type: "UserDayState";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -163,7 +163,7 @@ export module UserDayStateOperation {
   export const Delete : Operations.DeleteSymbol<UserDayStateEntity> = registerSymbol("Operation", "UserDayStateOperation.Delete");
 }
 
-export const UserWorkLogMixin = new Type<UserWorkLogMixin>("UserWorkLogMixin");
+export const UserWorkLogMixin: Type<UserWorkLogMixin> = new Type<UserWorkLogMixin>("UserWorkLogMixin");
 export interface UserWorkLogMixin extends Entities.MixinEntity {
   Type: "UserWorkLogMixin";
   contract: Entities.Lite<UserContractEntity> | null;
@@ -173,7 +173,7 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   typicalDay: TypicalDayEmbedded;
 }
 
-export const WorkDayModel = new Type<WorkDayModel>("WorkDayModel");
+export const WorkDayModel: Type<WorkDayModel> = new Type<WorkDayModel>("WorkDayModel");
 export interface WorkDayModel extends Entities.ModelEntity {
   Type: "WorkDayModel";
   showGitCommits: boolean;
@@ -181,14 +181,14 @@ export interface WorkDayModel extends Entities.ModelEntity {
   compareWithUser: Entities.Lite<Authorization.UserEntity> | null;
 }
 
-export const WorkDayRequestModel = new Type<WorkDayRequestModel>("WorkDayRequestModel");
+export const WorkDayRequestModel: Type<WorkDayRequestModel> = new Type<WorkDayRequestModel>("WorkDayRequestModel");
 export interface WorkDayRequestModel extends Entities.ModelEntity {
   Type: "WorkDayRequestModel";
   user: Entities.Lite<Authorization.UserEntity>;
   date: string /*DateOnly*/;
 }
 
-export const WorkLocationLogEntity = new Type<WorkLocationLogEntity>("WorkLocationLog");
+export const WorkLocationLogEntity: Type<WorkLocationLogEntity> = new Type<WorkLocationLogEntity>("WorkLocationLog");
 export interface WorkLocationLogEntity extends Entities.Entity {
   Type: "WorkLocationLog";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -198,13 +198,13 @@ export interface WorkLocationLogEntity extends Entities.Entity {
 }
 
 export module WorkLocationLogMessage {
-  export const WorkLocation = new MessageKey("WorkLocationLogMessage", "WorkLocation");
-  export const AtTheOffice = new MessageKey("WorkLocationLogMessage", "AtTheOffice");
-  export const AtHome = new MessageKey("WorkLocationLogMessage", "AtHome");
-  export const WhereDoYouWorkToday = new MessageKey("WorkLocationLogMessage", "WhereDoYouWorkToday");
-  export const WhereDidYouWork0 = new MessageKey("WorkLocationLogMessage", "WhereDidYouWork0");
-  export const WhereWillYouBeWorking0 = new MessageKey("WorkLocationLogMessage", "WhereWillYouBeWorking0");
-  export const WorkLocations = new MessageKey("WorkLocationLogMessage", "WorkLocations");
+  export const WorkLocation: MessageKey = new MessageKey("WorkLocationLogMessage", "WorkLocation");
+  export const AtTheOffice: MessageKey = new MessageKey("WorkLocationLogMessage", "AtTheOffice");
+  export const AtHome: MessageKey = new MessageKey("WorkLocationLogMessage", "AtHome");
+  export const WhereDoYouWorkToday: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereDoYouWorkToday");
+  export const WhereDidYouWork0: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereDidYouWork0");
+  export const WhereWillYouBeWorking0: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereWillYouBeWorking0");
+  export const WorkLocations: MessageKey = new MessageKey("WorkLocationLogMessage", "WorkLocations");
 }
 
 export module WorkLocationLogOperation {
@@ -220,23 +220,23 @@ export module WorkLogAlert {
 }
 
 export module WorkLogAlertMessage {
-  export const TargetHasBeenCreatedForYour = new MessageKey("WorkLogAlertMessage", "TargetHasBeenCreatedForYour");
-  export const Target0HasBeenDeletedForYour = new MessageKey("WorkLogAlertMessage", "Target0HasBeenDeletedForYour");
-  export const TargetHasBeenRejected = new MessageKey("WorkLogAlertMessage", "TargetHasBeenRejected");
+  export const TargetHasBeenCreatedForYour: MessageKey = new MessageKey("WorkLogAlertMessage", "TargetHasBeenCreatedForYour");
+  export const Target0HasBeenDeletedForYour: MessageKey = new MessageKey("WorkLogAlertMessage", "Target0HasBeenDeletedForYour");
+  export const TargetHasBeenRejected: MessageKey = new MessageKey("WorkLogAlertMessage", "TargetHasBeenRejected");
 }
 
-export const WorkLogAssessmentModel = new Type<WorkLogAssessmentModel>("WorkLogAssessmentModel");
+export const WorkLogAssessmentModel: Type<WorkLogAssessmentModel> = new Type<WorkLogAssessmentModel>("WorkLogAssessmentModel");
 export interface WorkLogAssessmentModel extends Entities.ModelEntity {
   Type: "WorkLogAssessmentModel";
   rejectComment: string;
 }
 
-export const WorkLogBillingType = new EnumType<WorkLogBillingType>("WorkLogBillingType");
+export const WorkLogBillingType: EnumType<WorkLogBillingType> = new EnumType<WorkLogBillingType>("WorkLogBillingType");
 export type WorkLogBillingType =
   "Billable" |
   "NotBillable";
 
-export const WorkLogEntity = new Type<WorkLogEntity>("WorkLog");
+export const WorkLogEntity: Type<WorkLogEntity> = new Type<WorkLogEntity>("WorkLog");
 export interface WorkLogEntity extends Entities.Entity {
   Type: "WorkLog";
   legacyId: string /*Guid*/ | null;
@@ -263,45 +263,45 @@ export interface WorkLogEntity extends Entities.Entity {
 }
 
 export module WorkLogMessage {
-  export const OrderConsumption = new MessageKey("WorkLogMessage", "OrderConsumption");
-  export const IsOverlapping = new MessageKey("WorkLogMessage", "IsOverlapping");
-  export const IsNotBillable = new MessageKey("WorkLogMessage", "IsNotBillable");
-  export const TheTask0IsNotBillableCheckLabelsOrProjectBillingRules = new MessageKey("WorkLogMessage", "TheTask0IsNotBillableCheckLabelsOrProjectBillingRules");
-  export const NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick = new MessageKey("WorkLogMessage", "NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick");
-  export const TheWorkLogsBelongToDifferentProjects = new MessageKey("WorkLogMessage", "TheWorkLogsBelongToDifferentProjects");
-  export const Consumed0From12Remaining = new MessageKey("WorkLogMessage", "Consumed0From12Remaining");
-  export const Consumed0 = new MessageKey("WorkLogMessage", "Consumed0");
-  export const OrderConsumed0Percent = new MessageKey("WorkLogMessage", "OrderConsumed0Percent");
-  export const _0AndClone = new MessageKey("WorkLogMessage", "_0AndClone");
-  export const MoreThanOneTaskAlreadyAssociatedToThisEvent = new MessageKey("WorkLogMessage", "MoreThanOneTaskAlreadyAssociatedToThisEvent");
-  export const CommentIsMandatoryIn0 = new MessageKey("WorkLogMessage", "CommentIsMandatoryIn0");
-  export const WorkLogsRecursive = new MessageKey("WorkLogMessage", "WorkLogsRecursive");
-  export const WorkedHours = new MessageKey("WorkLogMessage", "WorkedHours");
-  export const WorkedHoursRecursive = new MessageKey("WorkLogMessage", "WorkedHoursRecursive");
-  export const ChangingWorkLogOlderThan0IsNotAllowed = new MessageKey("WorkLogMessage", "ChangingWorkLogOlderThan0IsNotAllowed");
-  export const ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed = new MessageKey("WorkLogMessage", "ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed");
-  export const ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed = new MessageKey("WorkLogMessage", "ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed");
-  export const _0ShouldBeAliginedBy15Mins = new MessageKey("WorkLogMessage", "_0ShouldBeAliginedBy15Mins");
-  export const TranslateToGerman = new MessageKey("WorkLogMessage", "TranslateToGerman");
-  export const Billable = new MessageKey("WorkLogMessage", "Billable");
-  export const Productive = new MessageKey("WorkLogMessage", "Productive");
-  export const NotBillable = new MessageKey("WorkLogMessage", "NotBillable");
-  export const Hours = new MessageKey("WorkLogMessage", "Hours");
-  export const ProgressBar = new MessageKey("WorkLogMessage", "ProgressBar");
-  export const DayIsLockedSoYouCanNotManipulateAnyWorkLog = new MessageKey("WorkLogMessage", "DayIsLockedSoYouCanNotManipulateAnyWorkLog");
-  export const AlreadyApprovedByUser = new MessageKey("WorkLogMessage", "AlreadyApprovedByUser");
-  export const AlreadyApproved = new MessageKey("WorkLogMessage", "AlreadyApproved");
-  export const YouHaveNotBillingAccessInThisProject = new MessageKey("WorkLogMessage", "YouHaveNotBillingAccessInThisProject");
-  export const ApprovementState = new MessageKey("WorkLogMessage", "ApprovementState");
-  export const LockTheDay = new MessageKey("WorkLogMessage", "LockTheDay");
-  export const UnlockTheDay = new MessageKey("WorkLogMessage", "UnlockTheDay");
-  export const Locked = new MessageKey("WorkLogMessage", "Locked");
-  export const DayIsLockedAndApproved = new MessageKey("WorkLogMessage", "DayIsLockedAndApproved");
-  export const ProjectDoesNotAllowToCreateWorkLogOnClosedTask = new MessageKey("WorkLogMessage", "ProjectDoesNotAllowToCreateWorkLogOnClosedTask");
-  export const OrderPositionBookableFromDoesntAllowToBookBefore0 = new MessageKey("WorkLogMessage", "OrderPositionBookableFromDoesntAllowToBookBefore0");
-  export const OrderPositionBookableToDoesntAllowToBookAfter0 = new MessageKey("WorkLogMessage", "OrderPositionBookableToDoesntAllowToBookAfter0");
-  export const WorkLogIsAssignedToBillableDocuments = new MessageKey("WorkLogMessage", "WorkLogIsAssignedToBillableDocuments");
-  export const YouCanNotChangeAnApprovedWorkLog = new MessageKey("WorkLogMessage", "YouCanNotChangeAnApprovedWorkLog");
+  export const OrderConsumption: MessageKey = new MessageKey("WorkLogMessage", "OrderConsumption");
+  export const IsOverlapping: MessageKey = new MessageKey("WorkLogMessage", "IsOverlapping");
+  export const IsNotBillable: MessageKey = new MessageKey("WorkLogMessage", "IsNotBillable");
+  export const TheTask0IsNotBillableCheckLabelsOrProjectBillingRules: MessageKey = new MessageKey("WorkLogMessage", "TheTask0IsNotBillableCheckLabelsOrProjectBillingRules");
+  export const NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick: MessageKey = new MessageKey("WorkLogMessage", "NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick");
+  export const TheWorkLogsBelongToDifferentProjects: MessageKey = new MessageKey("WorkLogMessage", "TheWorkLogsBelongToDifferentProjects");
+  export const Consumed0From12Remaining: MessageKey = new MessageKey("WorkLogMessage", "Consumed0From12Remaining");
+  export const Consumed0: MessageKey = new MessageKey("WorkLogMessage", "Consumed0");
+  export const OrderConsumed0Percent: MessageKey = new MessageKey("WorkLogMessage", "OrderConsumed0Percent");
+  export const _0AndClone: MessageKey = new MessageKey("WorkLogMessage", "_0AndClone");
+  export const MoreThanOneTaskAlreadyAssociatedToThisEvent: MessageKey = new MessageKey("WorkLogMessage", "MoreThanOneTaskAlreadyAssociatedToThisEvent");
+  export const CommentIsMandatoryIn0: MessageKey = new MessageKey("WorkLogMessage", "CommentIsMandatoryIn0");
+  export const WorkLogsRecursive: MessageKey = new MessageKey("WorkLogMessage", "WorkLogsRecursive");
+  export const WorkedHours: MessageKey = new MessageKey("WorkLogMessage", "WorkedHours");
+  export const WorkedHoursRecursive: MessageKey = new MessageKey("WorkLogMessage", "WorkedHoursRecursive");
+  export const ChangingWorkLogOlderThan0IsNotAllowed: MessageKey = new MessageKey("WorkLogMessage", "ChangingWorkLogOlderThan0IsNotAllowed");
+  export const ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed: MessageKey = new MessageKey("WorkLogMessage", "ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed");
+  export const ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed: MessageKey = new MessageKey("WorkLogMessage", "ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed");
+  export const _0ShouldBeAliginedBy15Mins: MessageKey = new MessageKey("WorkLogMessage", "_0ShouldBeAliginedBy15Mins");
+  export const TranslateToGerman: MessageKey = new MessageKey("WorkLogMessage", "TranslateToGerman");
+  export const Billable: MessageKey = new MessageKey("WorkLogMessage", "Billable");
+  export const Productive: MessageKey = new MessageKey("WorkLogMessage", "Productive");
+  export const NotBillable: MessageKey = new MessageKey("WorkLogMessage", "NotBillable");
+  export const Hours: MessageKey = new MessageKey("WorkLogMessage", "Hours");
+  export const ProgressBar: MessageKey = new MessageKey("WorkLogMessage", "ProgressBar");
+  export const DayIsLockedSoYouCanNotManipulateAnyWorkLog: MessageKey = new MessageKey("WorkLogMessage", "DayIsLockedSoYouCanNotManipulateAnyWorkLog");
+  export const AlreadyApprovedByUser: MessageKey = new MessageKey("WorkLogMessage", "AlreadyApprovedByUser");
+  export const AlreadyApproved: MessageKey = new MessageKey("WorkLogMessage", "AlreadyApproved");
+  export const YouHaveNotBillingAccessInThisProject: MessageKey = new MessageKey("WorkLogMessage", "YouHaveNotBillingAccessInThisProject");
+  export const ApprovementState: MessageKey = new MessageKey("WorkLogMessage", "ApprovementState");
+  export const LockTheDay: MessageKey = new MessageKey("WorkLogMessage", "LockTheDay");
+  export const UnlockTheDay: MessageKey = new MessageKey("WorkLogMessage", "UnlockTheDay");
+  export const Locked: MessageKey = new MessageKey("WorkLogMessage", "Locked");
+  export const DayIsLockedAndApproved: MessageKey = new MessageKey("WorkLogMessage", "DayIsLockedAndApproved");
+  export const ProjectDoesNotAllowToCreateWorkLogOnClosedTask: MessageKey = new MessageKey("WorkLogMessage", "ProjectDoesNotAllowToCreateWorkLogOnClosedTask");
+  export const OrderPositionBookableFromDoesntAllowToBookBefore0: MessageKey = new MessageKey("WorkLogMessage", "OrderPositionBookableFromDoesntAllowToBookBefore0");
+  export const OrderPositionBookableToDoesntAllowToBookAfter0: MessageKey = new MessageKey("WorkLogMessage", "OrderPositionBookableToDoesntAllowToBookAfter0");
+  export const WorkLogIsAssignedToBillableDocuments: MessageKey = new MessageKey("WorkLogMessage", "WorkLogIsAssignedToBillableDocuments");
+  export const YouCanNotChangeAnApprovedWorkLog: MessageKey = new MessageKey("WorkLogMessage", "YouCanNotChangeAnApprovedWorkLog");
 }
 
 export module WorkLogOperation {
@@ -327,7 +327,7 @@ export module WorklogPermission {
   export const EditLockedWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.EditLockedWorkLogs");
 }
 
-export const WorkLogReminderChangeEntity = new Type<WorkLogReminderChangeEntity>("WorkLogReminderChange");
+export const WorkLogReminderChangeEntity: Type<WorkLogReminderChangeEntity> = new Type<WorkLogReminderChangeEntity>("WorkLogReminderChange");
 export interface WorkLogReminderChangeEntity extends Entities.Entity {
   Type: "WorkLogReminderChange";
   configuration: Entities.Lite<WorkLogReminderEntity>;
@@ -341,7 +341,7 @@ export module WorkLogReminderChangeOperation {
   export const Delete : Operations.DeleteSymbol<WorkLogReminderChangeEntity> = registerSymbol("Operation", "WorkLogReminderChangeOperation.Delete");
 }
 
-export const WorkLogReminderEntity = new Type<WorkLogReminderEntity>("WorkLogReminder");
+export const WorkLogReminderEntity: Type<WorkLogReminderEntity> = new Type<WorkLogReminderEntity>("WorkLogReminder");
 export interface WorkLogReminderEntity extends Entities.Entity {
   Type: "WorkLogReminder";
   user: Entities.Lite<Authorization.UserEntity>;
@@ -366,7 +366,7 @@ export module WorkLogReminderTask {
   export const CheckWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "WorkLogReminderTask.CheckWorkLogs");
 }
 
-export const WorkLogState = new EnumType<WorkLogState>("WorkLogState");
+export const WorkLogState: EnumType<WorkLogState> = new EnumType<WorkLogState>("WorkLogState");
 export type WorkLogState =
   "Draft" |
   "Approved" |

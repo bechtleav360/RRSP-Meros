@@ -2,7 +2,7 @@ import * as React from 'react'
 import { AutoLine, EntityLine, TypeContext } from '@framework/Lines'
 import { WorkLogReminderChangeEntity } from '../Meros.WorkLogs';
 
-export default function WorkLogReminderChange(p: { ctx: TypeContext<WorkLogReminderChangeEntity>, onChangeValues: () => void }) {
+export default function WorkLogReminderChange(p: { ctx: TypeContext<WorkLogReminderChangeEntity>, onChangeValues: () => void }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3, formGroupStyle: "Basic" });
 
 

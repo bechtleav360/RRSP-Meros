@@ -8,7 +8,7 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project'
 
 
-export const CustomerEntity = new Type<CustomerEntity>("Customer");
+export const CustomerEntity: Type<CustomerEntity> = new Type<CustomerEntity>("Customer");
 export interface CustomerEntity extends Entities.Entity {
   Type: "Customer";
   internalName: string;
@@ -17,7 +17,7 @@ export interface CustomerEntity extends Entities.Entity {
   groups: Entities.MList<CustomerGroupEntity>;
 }
 
-export const CustomerGroupEntity = new Type<CustomerGroupEntity>("CustomerGroup");
+export const CustomerGroupEntity: Type<CustomerGroupEntity> = new Type<CustomerGroupEntity>("CustomerGroup");
 export interface CustomerGroupEntity extends Entities.Entity {
   Type: "CustomerGroup";
   name: string;
@@ -36,7 +36,7 @@ export module CustomerOperation {
   export const DeleteWithAlternative : Operations.DeleteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.DeleteWithAlternative");
 }
 
-export const CustomerProjectEntity = new Type<CustomerProjectEntity>("CustomerProject");
+export const CustomerProjectEntity: Type<CustomerProjectEntity> = new Type<CustomerProjectEntity>("CustomerProject");
 export interface CustomerProjectEntity extends Entities.Entity {
   Type: "CustomerProject";
   customer: Entities.Lite<CustomerEntity>;

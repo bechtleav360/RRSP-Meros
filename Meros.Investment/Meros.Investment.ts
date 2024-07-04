@@ -12,7 +12,7 @@ import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
-export const InternalProjectModel = new Type<InternalProjectModel>("InternalProjectModel");
+export const InternalProjectModel: Type<InternalProjectModel> = new Type<InternalProjectModel>("InternalProjectModel");
 export interface InternalProjectModel extends Entities.ModelEntity {
   Type: "InternalProjectModel";
   role: string;
@@ -28,12 +28,12 @@ export module InvestmentAlert {
 }
 
 export module InvestmentAlertMessage {
-  export const TargetHasBeenSentForApproval = new MessageKey("InvestmentAlertMessage", "TargetHasBeenSentForApproval");
-  export const TargetApprovedBy0 = new MessageKey("InvestmentAlertMessage", "TargetApprovedBy0");
-  export const TargetRejectedBy0 = new MessageKey("InvestmentAlertMessage", "TargetRejectedBy0");
+  export const TargetHasBeenSentForApproval: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetHasBeenSentForApproval");
+  export const TargetApprovedBy0: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetApprovedBy0");
+  export const TargetRejectedBy0: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetRejectedBy0");
 }
 
-export const InvestmentEntity = new Type<InvestmentEntity>("Investment");
+export const InvestmentEntity: Type<InvestmentEntity> = new Type<InvestmentEntity>("Investment");
 export interface InvestmentEntity extends Entities.Entity {
   Type: "Investment";
   requester: Entities.Lite<Authorization.UserEntity>;
@@ -68,31 +68,31 @@ export module InvestmentFileType {
 }
 
 export module InvestmentMessage {
-  export const ProjectIsNotSelected = new MessageKey("InvestmentMessage", "ProjectIsNotSelected");
-  export const InvestmentHasNotAssignedToAnyProject = new MessageKey("InvestmentMessage", "InvestmentHasNotAssignedToAnyProject");
-  export const AlreadyAssigned = new MessageKey("InvestmentMessage", "AlreadyAssigned");
-  export const Next = new MessageKey("InvestmentMessage", "Next");
-  export const Year = new MessageKey("InvestmentMessage", "Year");
-  export const PleaseWriteWhyYouAreRejctingTheInvestmentRequest = new MessageKey("InvestmentMessage", "PleaseWriteWhyYouAreRejctingTheInvestmentRequest");
-  export const MoreThanOneProjectIsSelected = new MessageKey("InvestmentMessage", "MoreThanOneProjectIsSelected");
-  export const SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1 = new MessageKey("InvestmentMessage", "SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1");
-  export const TheOrderPositionBookableDurationIsFrom0To1Contact2 = new MessageKey("InvestmentMessage", "TheOrderPositionBookableDurationIsFrom0To1Contact2");
-  export const InvestmentIsNotApproved = new MessageKey("InvestmentMessage", "InvestmentIsNotApproved");
-  export const Consumed = new MessageKey("InvestmentMessage", "Consumed");
-  export const Used = new MessageKey("InvestmentMessage", "Used");
-  export const InvestmentPlannedDurationDoesntMatchWithBookableFrom = new MessageKey("InvestmentMessage", "InvestmentPlannedDurationDoesntMatchWithBookableFrom");
-  export const InvestmentPlannedDurationDoesntMatchWithBookableTo = new MessageKey("InvestmentMessage", "InvestmentPlannedDurationDoesntMatchWithBookableTo");
-  export const InvestmentApproverIsNotConfigured = new MessageKey("InvestmentMessage", "InvestmentApproverIsNotConfigured");
-  export const PlannedStartDateAndPlannedEndDateShouldBeInSameYear = new MessageKey("InvestmentMessage", "PlannedStartDateAndPlannedEndDateShouldBeInSameYear");
-  export const BookableFromDoesntMatchWithInvestmentPlannedDuration = new MessageKey("InvestmentMessage", "BookableFromDoesntMatchWithInvestmentPlannedDuration");
-  export const BookableToDoesntMatchWithInvestmentPlannedDuration = new MessageKey("InvestmentMessage", "BookableToDoesntMatchWithInvestmentPlannedDuration");
-  export const InvestId = new MessageKey("InvestmentMessage", "InvestId");
-  export const ProjectManagerIsNotDefined = new MessageKey("InvestmentMessage", "ProjectManagerIsNotDefined");
-  export const InternalProjectCustomerIsNotDefinedInConfiguration = new MessageKey("InvestmentMessage", "InternalProjectCustomerIsNotDefinedInConfiguration");
-  export const PricePerHourIsNotDefinedInConfiguration = new MessageKey("InvestmentMessage", "PricePerHourIsNotDefinedInConfiguration");
-  export const TotalDays = new MessageKey("InvestmentMessage", "TotalDays");
-  export const HRSupervisorIsNotConfigured = new MessageKey("InvestmentMessage", "HRSupervisorIsNotConfigured");
-  export const InvestmentTemplateIsNotCreated = new MessageKey("InvestmentMessage", "InvestmentTemplateIsNotCreated");
+  export const ProjectIsNotSelected: MessageKey = new MessageKey("InvestmentMessage", "ProjectIsNotSelected");
+  export const InvestmentHasNotAssignedToAnyProject: MessageKey = new MessageKey("InvestmentMessage", "InvestmentHasNotAssignedToAnyProject");
+  export const AlreadyAssigned: MessageKey = new MessageKey("InvestmentMessage", "AlreadyAssigned");
+  export const Next: MessageKey = new MessageKey("InvestmentMessage", "Next");
+  export const Year: MessageKey = new MessageKey("InvestmentMessage", "Year");
+  export const PleaseWriteWhyYouAreRejctingTheInvestmentRequest: MessageKey = new MessageKey("InvestmentMessage", "PleaseWriteWhyYouAreRejctingTheInvestmentRequest");
+  export const MoreThanOneProjectIsSelected: MessageKey = new MessageKey("InvestmentMessage", "MoreThanOneProjectIsSelected");
+  export const SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1: MessageKey = new MessageKey("InvestmentMessage", "SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1");
+  export const TheOrderPositionBookableDurationIsFrom0To1Contact2: MessageKey = new MessageKey("InvestmentMessage", "TheOrderPositionBookableDurationIsFrom0To1Contact2");
+  export const InvestmentIsNotApproved: MessageKey = new MessageKey("InvestmentMessage", "InvestmentIsNotApproved");
+  export const Consumed: MessageKey = new MessageKey("InvestmentMessage", "Consumed");
+  export const Used: MessageKey = new MessageKey("InvestmentMessage", "Used");
+  export const InvestmentPlannedDurationDoesntMatchWithBookableFrom: MessageKey = new MessageKey("InvestmentMessage", "InvestmentPlannedDurationDoesntMatchWithBookableFrom");
+  export const InvestmentPlannedDurationDoesntMatchWithBookableTo: MessageKey = new MessageKey("InvestmentMessage", "InvestmentPlannedDurationDoesntMatchWithBookableTo");
+  export const InvestmentApproverIsNotConfigured: MessageKey = new MessageKey("InvestmentMessage", "InvestmentApproverIsNotConfigured");
+  export const PlannedStartDateAndPlannedEndDateShouldBeInSameYear: MessageKey = new MessageKey("InvestmentMessage", "PlannedStartDateAndPlannedEndDateShouldBeInSameYear");
+  export const BookableFromDoesntMatchWithInvestmentPlannedDuration: MessageKey = new MessageKey("InvestmentMessage", "BookableFromDoesntMatchWithInvestmentPlannedDuration");
+  export const BookableToDoesntMatchWithInvestmentPlannedDuration: MessageKey = new MessageKey("InvestmentMessage", "BookableToDoesntMatchWithInvestmentPlannedDuration");
+  export const InvestId: MessageKey = new MessageKey("InvestmentMessage", "InvestId");
+  export const ProjectManagerIsNotDefined: MessageKey = new MessageKey("InvestmentMessage", "ProjectManagerIsNotDefined");
+  export const InternalProjectCustomerIsNotDefinedInConfiguration: MessageKey = new MessageKey("InvestmentMessage", "InternalProjectCustomerIsNotDefinedInConfiguration");
+  export const PricePerHourIsNotDefinedInConfiguration: MessageKey = new MessageKey("InvestmentMessage", "PricePerHourIsNotDefinedInConfiguration");
+  export const TotalDays: MessageKey = new MessageKey("InvestmentMessage", "TotalDays");
+  export const HRSupervisorIsNotConfigured: MessageKey = new MessageKey("InvestmentMessage", "HRSupervisorIsNotConfigured");
+  export const InvestmentTemplateIsNotCreated: MessageKey = new MessageKey("InvestmentMessage", "InvestmentTemplateIsNotCreated");
 }
 
 export module InvestmentOperation {
@@ -109,7 +109,7 @@ export module InvestmentOperation {
   export const Delete : Operations.DeleteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Delete");
 }
 
-export const InvestmentState = new EnumType<InvestmentState>("InvestmentState");
+export const InvestmentState: EnumType<InvestmentState> = new EnumType<InvestmentState>("InvestmentState");
 export type InvestmentState =
   "Draft" |
   "Generated" |
@@ -118,7 +118,7 @@ export type InvestmentState =
   "Rejected" |
   "Archived";
 
-export const OrderPositionInvestmentMixin = new Type<OrderPositionInvestmentMixin>("OrderPositionInvestmentMixin");
+export const OrderPositionInvestmentMixin: Type<OrderPositionInvestmentMixin> = new Type<OrderPositionInvestmentMixin>("OrderPositionInvestmentMixin");
 export interface OrderPositionInvestmentMixin extends Entities.MixinEntity {
   Type: "OrderPositionInvestmentMixin";
   investment: Entities.Lite<InvestmentEntity> | null;

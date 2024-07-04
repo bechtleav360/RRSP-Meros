@@ -17,7 +17,7 @@ export default function TaskHistory(p: {
   ctx: TypeContext<TaskEntity>,
   history: TasksClient.HistoryInfoUnion[],
   reload: () => void,
-}) {
+}): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
 

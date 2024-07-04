@@ -13,7 +13,7 @@ interface CalendarModalProps extends IModalProps<string[] | undefined> {
   initialDate?: string;
 }
 
-export default function CalendarModal(p: CalendarModalProps,): React.JSX.Element {
+function CalendarModal(p: CalendarModalProps,): React.JSX.Element {
 
   const [show, setShow] = React.useState<boolean>(true)
 
@@ -57,10 +57,13 @@ export default function CalendarModal(p: CalendarModalProps,): React.JSX.Element
   );
 }
 
-CalendarModal.show = (initialDate: string | undefined): Promise<string[] | undefined> => {
-  return openModal<string[] | undefined>(<CalendarModal initialDate={initialDate} />);
+namespace CalendarModal {
+  export function show(initialDate: string | undefined): Promise<string[] | undefined> {
+    return openModal<string[] | undefined>(<CalendarModal initialDate={initialDate} />);
+  }
 }
 
+export default CalendarModal;
 
 interface MultiCalendarProps {
   dates: string[];

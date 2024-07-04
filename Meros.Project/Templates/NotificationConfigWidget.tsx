@@ -24,7 +24,7 @@ export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> 
   return <NotificationConfigIcon lite={p.lite} result={result} onClick={handleOnClick} />
 }
 
-export function NotificationConfigIcon(p: { lite: Lite<ProjectEntity>, result: ProjectClient.NotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }) {
+export function NotificationConfigIcon(p: { lite: Lite<ProjectEntity>, result: ProjectClient.NotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }): React.JSX.Element {
 
   const res = p.result;
   if (res == null)

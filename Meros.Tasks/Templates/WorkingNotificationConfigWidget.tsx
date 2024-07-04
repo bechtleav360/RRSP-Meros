@@ -22,7 +22,7 @@ export default function WorkingNotificationConfigWidget(p: { lite: Lite<TaskEnti
   return <WorkingNotificationConfigIcon lite={p.lite} result={result} onClick={handleOnClick} />
 }
 
-export function WorkingNotificationConfigIcon(p: { lite: Lite<TaskEntity | ColumnEntity>, result: TasksClient.WorkingNotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }) {
+export function WorkingNotificationConfigIcon(p: { lite: Lite<TaskEntity | ColumnEntity>, result: TasksClient.WorkingNotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }): React.JSX.Element {
 
   const res = p.result;
   if (res == null)

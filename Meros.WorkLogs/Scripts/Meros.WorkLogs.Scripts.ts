@@ -11,12 +11,12 @@ import * as Orders from '../../Meros.Project/Orders/Meros.Project.Orders'
 import * as Project from '../../Meros.Project/Meros.Project'
 
 
-export const BillableBehaviour = new EnumType<BillableBehaviour>("BillableBehaviour");
+export const BillableBehaviour: EnumType<BillableBehaviour> = new EnumType<BillableBehaviour>("BillableBehaviour");
 export type BillableBehaviour =
   "NotWorkable" |
   "Workable";
 
-export const BillableUserGroupEntity = new Type<BillableUserGroupEntity>("BillableUserGroup");
+export const BillableUserGroupEntity: Type<BillableUserGroupEntity> = new Type<BillableUserGroupEntity>("BillableUserGroup");
 export interface BillableUserGroupEntity extends Entities.Entity {
   Type: "BillableUserGroup";
   name: string;
@@ -28,7 +28,7 @@ export module BillableUserGroupOperation {
   export const Delete : Operations.DeleteSymbol<BillableUserGroupEntity> = registerSymbol("Operation", "BillableUserGroupOperation.Delete");
 }
 
-export const BillingRuleEntity = new Type<BillingRuleEntity>("BillingRule");
+export const BillingRuleEntity: Type<BillingRuleEntity> = new Type<BillingRuleEntity>("BillingRule");
 export interface BillingRuleEntity extends Entities.Entity {
   Type: "BillingRule";
   billingScript: Entities.Lite<BillingScriptEntity>;
@@ -40,31 +40,31 @@ export interface BillingRuleEntity extends Entities.Entity {
   thenOrderPosition: Entities.Lite<Orders.OrderPositionEntity> | null;
 }
 
-export const BillingRuleEvalEmbedded = new Type<BillingRuleEvalEmbedded>("BillingRuleEvalEmbedded");
+export const BillingRuleEvalEmbedded: Type<BillingRuleEvalEmbedded> = new Type<BillingRuleEvalEmbedded>("BillingRuleEvalEmbedded");
 export interface BillingRuleEvalEmbedded extends Entities.EmbeddedEntity {
   Type: "BillingRuleEvalEmbedded";
   user: Entities.Lite<Authorization.UserEntity>;
   task: Entities.Lite<Tasks.TaskEntity>;
 }
 
-export const BillingRuleEvalModel = new Type<BillingRuleEvalModel>("BillingRuleEvalModel");
+export const BillingRuleEvalModel: Type<BillingRuleEvalModel> = new Type<BillingRuleEvalModel>("BillingRuleEvalModel");
 export interface BillingRuleEvalModel extends Entities.ModelEntity {
   Type: "BillingRuleEvalModel";
   test: BillingRuleEvalEmbedded | null;
 }
 
 export module BillingRuleMessage {
-  export const Conditions = new MessageKey("BillingRuleMessage", "Conditions");
-  export const AllTheNotNullConditionsShouldBeSatisfiedByAWorkLogAND = new MessageKey("BillingRuleMessage", "AllTheNotNullConditionsShouldBeSatisfiedByAWorkLogAND");
-  export const Result = new MessageKey("BillingRuleMessage", "Result");
-  export const Candidates = new MessageKey("BillingRuleMessage", "Candidates");
-  export const ApplicableToOnlyConditions = new MessageKey("BillingRuleMessage", "ApplicableToOnlyConditions");
-  export const ApplicableToConditionsAndPriority = new MessageKey("BillingRuleMessage", "ApplicableToConditionsAndPriority");
-  export const SaveChangesFirst = new MessageKey("BillingRuleMessage", "SaveChangesFirst");
-  export const NoRuleFound = new MessageKey("BillingRuleMessage", "NoRuleFound");
+  export const Conditions: MessageKey = new MessageKey("BillingRuleMessage", "Conditions");
+  export const AllTheNotNullConditionsShouldBeSatisfiedByAWorkLogAND: MessageKey = new MessageKey("BillingRuleMessage", "AllTheNotNullConditionsShouldBeSatisfiedByAWorkLogAND");
+  export const Result: MessageKey = new MessageKey("BillingRuleMessage", "Result");
+  export const Candidates: MessageKey = new MessageKey("BillingRuleMessage", "Candidates");
+  export const ApplicableToOnlyConditions: MessageKey = new MessageKey("BillingRuleMessage", "ApplicableToOnlyConditions");
+  export const ApplicableToConditionsAndPriority: MessageKey = new MessageKey("BillingRuleMessage", "ApplicableToConditionsAndPriority");
+  export const SaveChangesFirst: MessageKey = new MessageKey("BillingRuleMessage", "SaveChangesFirst");
+  export const NoRuleFound: MessageKey = new MessageKey("BillingRuleMessage", "NoRuleFound");
 }
 
-export const BillingScriptEntity = new Type<BillingScriptEntity>("BillingScript");
+export const BillingScriptEntity: Type<BillingScriptEntity> = new Type<BillingScriptEntity>("BillingScript");
 export interface BillingScriptEntity extends Entities.Entity {
   Type: "BillingScript";
   project: Entities.Lite<Project.ProjectEntity>;
@@ -72,22 +72,22 @@ export interface BillingScriptEntity extends Entities.Entity {
 }
 
 export module BillingScriptMessage {
-  export const LabelDoesNotMatch = new MessageKey("BillingScriptMessage", "LabelDoesNotMatch");
-  export const UserGroupDoesNotMatch = new MessageKey("BillingScriptMessage", "UserGroupDoesNotMatch");
-  export const TaskDoesNotMatch = new MessageKey("BillingScriptMessage", "TaskDoesNotMatch");
-  export const InheritedLabels = new MessageKey("BillingScriptMessage", "InheritedLabels");
-  export const TaskAncestors = new MessageKey("BillingScriptMessage", "TaskAncestors");
-  export const BelongingUserGroups = new MessageKey("BillingScriptMessage", "BelongingUserGroups");
-  export const TableMode = new MessageKey("BillingScriptMessage", "TableMode");
-  export const ScriptMode = new MessageKey("BillingScriptMessage", "ScriptMode");
-  export const FindCandidateWorklogs = new MessageKey("BillingScriptMessage", "FindCandidateWorklogs");
-  export const Matches = new MessageKey("BillingScriptMessage", "Matches");
-  export const MatchesBecauseOfAncestor = new MessageKey("BillingScriptMessage", "MatchesBecauseOfAncestor");
-  export const DoesNotMatch = new MessageKey("BillingScriptMessage", "DoesNotMatch");
-  export const _0Matches = new MessageKey("BillingScriptMessage", "_0Matches");
-  export const _0MatchesBecauseOfAncestor = new MessageKey("BillingScriptMessage", "_0MatchesBecauseOfAncestor");
-  export const _0DoesNotMatch = new MessageKey("BillingScriptMessage", "_0DoesNotMatch");
-  export const ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue = new MessageKey("BillingScriptMessage", "ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue");
+  export const LabelDoesNotMatch: MessageKey = new MessageKey("BillingScriptMessage", "LabelDoesNotMatch");
+  export const UserGroupDoesNotMatch: MessageKey = new MessageKey("BillingScriptMessage", "UserGroupDoesNotMatch");
+  export const TaskDoesNotMatch: MessageKey = new MessageKey("BillingScriptMessage", "TaskDoesNotMatch");
+  export const InheritedLabels: MessageKey = new MessageKey("BillingScriptMessage", "InheritedLabels");
+  export const TaskAncestors: MessageKey = new MessageKey("BillingScriptMessage", "TaskAncestors");
+  export const BelongingUserGroups: MessageKey = new MessageKey("BillingScriptMessage", "BelongingUserGroups");
+  export const TableMode: MessageKey = new MessageKey("BillingScriptMessage", "TableMode");
+  export const ScriptMode: MessageKey = new MessageKey("BillingScriptMessage", "ScriptMode");
+  export const FindCandidateWorklogs: MessageKey = new MessageKey("BillingScriptMessage", "FindCandidateWorklogs");
+  export const Matches: MessageKey = new MessageKey("BillingScriptMessage", "Matches");
+  export const MatchesBecauseOfAncestor: MessageKey = new MessageKey("BillingScriptMessage", "MatchesBecauseOfAncestor");
+  export const DoesNotMatch: MessageKey = new MessageKey("BillingScriptMessage", "DoesNotMatch");
+  export const _0Matches: MessageKey = new MessageKey("BillingScriptMessage", "_0Matches");
+  export const _0MatchesBecauseOfAncestor: MessageKey = new MessageKey("BillingScriptMessage", "_0MatchesBecauseOfAncestor");
+  export const _0DoesNotMatch: MessageKey = new MessageKey("BillingScriptMessage", "_0DoesNotMatch");
+  export const ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue: MessageKey = new MessageKey("BillingScriptMessage", "ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue");
 }
 
 export module BillingScriptOperation {

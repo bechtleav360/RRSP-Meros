@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ProjectEntity } from '../Meros.Project/Meros.Project';
 
-export default function BoardDropdown(props: {}): React.JSX.Element {
+export default function BoardDropdown(props: {}): React.JSX.Element | null {
 
   var boards = useAPI(signal => !Navigator.isViewable(BoardEntity) ? Promise.resolve(null) : TasksClient.API.boards(), []);
 
