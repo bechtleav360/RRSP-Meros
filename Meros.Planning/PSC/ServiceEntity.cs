@@ -46,6 +46,7 @@ public static class ProjectServiceOperation
     public static readonly ExecuteSymbol<ProjectServiceEntity> Save;
     public static readonly ExecuteSymbol<ProjectEntity> ImportServiceTemplate;
     public static readonly ExecuteSymbol<ProjectServiceEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ProjectServiceEntity> Move;
     public static readonly DeleteSymbol<ProjectServiceEntity> Delete;
 }
 
@@ -87,11 +88,13 @@ public static class ServiceTemplateOperation
 {
     public static readonly ExecuteSymbol<ServiceTemplateEntity> Save;
     public static readonly ExecuteSymbol<ServiceTemplateEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ServiceTemplateEntity> Move;
     public static readonly DeleteSymbol<ServiceTemplateEntity> Delete;
 }
 
 public class ServiceEstimationModel : ModelEntity
 {
+    public Lite<ProjectEntity> Project { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public int NumberOfWeeks { get; set; }

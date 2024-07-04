@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Drawing;
 using Meros.Planning.WBS;
+using Meros.Planning.WorkPackage;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
@@ -74,6 +75,8 @@ public class PSCImportModel : ModelEntity
     public Lite<ProjectEntity> Project { get; set; }
 
     public FileEmbedded File { get; set; }
+
+    public bool UpdateExistingRecords { get; set; }
 }
 
 public class PSCImportResultModel : ModelEntity
@@ -87,10 +90,24 @@ public class PSCImportResultModel : ModelEntity
     public List<string> Errors { get; set; } = [];
 }
 
+public class PSCMoveModel : ModelEntity
+{
+    public PSCMoveTo MoveTo { get; set; }
+    [ImplementedBy(typeof(ProjectDeliverableEntity), typeof(ProjectGoalEntity), typeof(ProjectRequirementEntity), 
+        typeof(ProjectServiceEntity), typeof(ServiceTemplateEntity), typeof(ProjectWorkPackageEntity))]
+    public Lite<IProjectScope> Sibling { get; set; }
+}
+
 [InTypeScript(true)]
 public enum NewNodePosition
 {
     SiblingBefore,
     SiblingAfter,
     Child
+}
+
+public enum PSCMoveTo
+{
+    Before,
+    After,
 }

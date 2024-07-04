@@ -3,10 +3,11 @@
 }
 
 .rounded-badge-contract {
-    margin-left: auto; 
+    margin-left: auto;
     margin-right: auto;
-    color: white; 
+    color: white;
     border-radius: 60px !important;
+    padding: 0px 10px;
 }
 
 .rounded-badge-contract span {
@@ -17,7 +18,7 @@
 }
 
 .rounded-badge-contract span svg {
-    padding: 5px 0px;
+    padding: 5px 2px;
 }
 
 .callout-contract {

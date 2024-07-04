@@ -26,10 +26,13 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }) {
   var [sameStartDate, setSameStartDate] = React.useState(false);
   React.useEffect(() => {
     setSameStartDate(ctx.value.purchaseDateEqualsStartDate);
-    if (ctx.value.terminationPeriod) {
-      var startdate = DateTime.fromISO(sameStartDate ? ctx.value.orderDate : ctx.value.startDate);
-      var datetime = DateTime.fromISO(startdate.plus({ months: ctx.value.terminationPeriod }).toString()).toFormat("dd.MM.yyyy");
+    if (ctx.value.terminationPeriod && ctx.value.runTime && ((ctx.value.orderDate && (ctx.value.purchaseDateEqualsStartDate == true)) || ctx.value.startDate)) {
+      var startdate = DateTime.fromISO(sameStartDate ? ctx.value.orderDate : ctx.value.startDate!.valueOf());
+      var datetime = DateTime.fromISO(startdate.plus({ months: ctx.value.runTime }).minus({ months: ctx.value.terminationPeriod }).toString()).toFormat("dd.MM.yyyy");
       setTerminationText(ContractMessage.TheContractMustBeTerminatedBy0AtTheLatest.niceToString(datetime));
+    }
+    else {
+      setTerminationText("");
     }
     if (ctx.value.contractType == "Subscription" || ctx.value.contractType == "VolumeLicensing") {
       setInterval(true);
@@ -40,9 +43,9 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }) {
   });
 
   function updateTerminationText() {
-    if (ctx.value.terminationPeriod) {
-      var startdate = DateTime.fromISO(sameStartDate ? ctx.value.orderDate : ctx.value.startDate);
-      var datetime = DateTime.fromISO(startdate.plus({ months: ctx.value.terminationPeriod }).toString()).toFormat("dd.MM.yyyy");
+    if (ctx.value.terminationPeriod && ctx.value.runTime && ((ctx.value.orderDate && (ctx.value.purchaseDateEqualsStartDate == true)) || ctx.value.startDate)) {
+      var startdate = DateTime.fromISO(sameStartDate ? ctx.value.orderDate : ctx.value.startDate!.valueOf());
+      var datetime = DateTime.fromISO(startdate.plus({ months: ctx.value.runTime }).minus({ months: ctx.value.terminationPeriod }).toString()).toFormat("dd.MM.yyyy");
       setTerminationText(ContractMessage.TheContractMustBeTerminatedBy0AtTheLatest.niceToString(datetime));
     }
     forceUpdate();
@@ -73,6 +76,7 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }) {
             <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(a => a.contractType)} mandatory onChange={forceUpdate} />
               {interval && <AutoLine ctx={ctx.subCtx(a => a.renewType)} mandatory /> }
+              {interval && <AutoLine ctx={ctx.subCtx(a => a.runTime)} mandatory /> }
               {interval && <AutoLine ctx={ctx.subCtx(a => a.paymentMethod)} mandatory />}
               {interval && <AutoLine ctx={ctx.subCtx(a => a.terminationPeriod)} mandatory onChange={forceUpdate} />}
               {(interval && ctx.value.terminationPeriod) && <span style={{ color: "orange", fontSize: "80%" }}>{terminationText}</span> }

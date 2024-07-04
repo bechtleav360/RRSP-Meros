@@ -1,3 +1,7 @@
+export interface IProjectScope {
+  saving?: Promise<void> | "saved" | "error";
+}
+
 export interface ProjectGoalEntity {
   saving?: Promise<void> | "saved" | "error";
 }

@@ -39,12 +39,19 @@ public static class DeliverableLogic
 
             new Execute(ProjectDeliverableOperation.CreateSibling)
             {
-                CanBeNew = true,
-                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectDeliverableEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
+            new Execute(ProjectDeliverableOperation.Move)
+            {
+                Execute = (e, args) =>
+                {
+                    var model = args.GetArg<PSCMoveModel>();
+                    e.HandleMove(model);
                 },
             }.Register();
 
