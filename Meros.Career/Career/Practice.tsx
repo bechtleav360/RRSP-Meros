@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
-import { CarrerPathEntity, OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
+import { CareerPathEntity, PracticeEntity, UserCareerMixin } from '../Meros.Career';
 import { SearchControl, SearchValue, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { SimpleHtmlEditor } from './SalaryRange';
@@ -38,21 +38,21 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }) {
 
       {ctx.value.isNew || <div className="mb-4">
         <SearchControl showTitle="display-7" ctx={ctx} findOptions={{
-        queryName: CarrerPathEntity,
+        queryName: CareerPathEntity,
         filterOptions: [{
-          token: CarrerPathEntity.token(a => a.relatedToPractice),
+          token: CareerPathEntity.token(a => a.relatedToPractice),
           value: ctx.value,
         },
         {
-          token: CarrerPathEntity.token(a => a.organizationalUnit),
+          token: CareerPathEntity.token(a => a.organizationalUnit),
           value: ctx.value.organizationalUnit,
         }
         ],
         columnOptionsMode: "ReplaceAll",
         columnOptions: [
-          { token: CarrerPathEntity.token(a => a.id), },
-          { token: CarrerPathEntity.token(a => a.name), },
-          { token: CarrerPathEntity.token(a => a.entity.specificSkills).separatedByComma(), },
+          { token: CareerPathEntity.token(a => a.id), },
+          { token: CareerPathEntity.token(a => a.name), },
+          { token: CareerPathEntity.token(a => a.entity.specificSkills).separatedByComma(), },
         ]
       }} />
       </div>}

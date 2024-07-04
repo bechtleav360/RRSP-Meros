@@ -175,11 +175,11 @@ public static class ExperienceOperation
 
 public class SkillMatrixModel : ModelEntity
 {
-    public Lite<CarrerPathEntity> CarrerPath { get; set; }
+    public Lite<CareerPathEntity> CarrerPath { get; set; }
 
     public bool IncludeGeneralSkills { get; set; }
 
-    public CarrerPathMode CarrerPathMode { get; set; }
+    public CareerPathMode CareerPathMode { get; set; }
 
     public Lite<UserEntity>? User { get; set; }
     
@@ -190,7 +190,7 @@ public class SkillMatrixModel : ModelEntity
     public SkillLevel? Level { get; set; }
 }
 
-public enum CarrerPathMode
+public enum CareerPathMode
 {
     UsersAndSkills,
     OnlyUsers,

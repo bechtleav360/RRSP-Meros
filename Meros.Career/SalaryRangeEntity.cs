@@ -3,14 +3,13 @@ namespace Meros.Career;
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class PositionEntity : Entity
 {
-    [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
-    public Lite<CarrerPathEntity> CarrerPath { get; set; }
+    public Lite<CareerPathEntity> CareerPath { get; set; }
 
     public SalaryRangeEntity SalaryRange { get; set; }
 
@@ -26,7 +25,7 @@ public static class PositionOperation
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
-public class CarrerPathEntity : Entity
+public class CareerPathEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
@@ -47,11 +46,11 @@ public class CarrerPathEntity : Entity
 }
 
 [AutoInit]
-public static class CarrerPathOperation
+public static class CareerPathOperation
 {
-    public static readonly ExecuteSymbol<CarrerPathEntity> Save;
-    public static readonly ExecuteSymbol<CarrerPathEntity> RegeneratePositions;
-    public static readonly DeleteSymbol<CarrerPathEntity> Delete;
+    public static readonly ExecuteSymbol<CareerPathEntity> Save;
+    public static readonly ExecuteSymbol<CareerPathEntity> RegeneratePositions;
+    public static readonly DeleteSymbol<CareerPathEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]

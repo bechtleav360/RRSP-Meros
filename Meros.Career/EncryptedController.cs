@@ -8,7 +8,7 @@ public class EncryptedController : ControllerBase
     [HttpGet("api/getEncryptedApplicationName")]
     public string? EncryptedApplicationName()
     {
-        return CarrerLogic.GetEncryptedApplicationName();
+        return CareerLogic.GetEncryptedApplicationName();
     }
 
     [HttpPost("api/setEncryptedApplicationName")]
@@ -16,8 +16,10 @@ public class EncryptedController : ControllerBase
     {
         using (var tr = new Transaction())
         {
-            if (changeKey.OldEncryptedApplicationName.DefaultText(null) != CarrerLogic.GetEncryptedApplicationName().DefaultText(null))
+            if (changeKey.OldEncryptedApplicationName.DefaultText(null) != CareerLogic.GetEncryptedApplicationName().DefaultText(null))
                 throw new InvalidOperationException("Invalid Key");
+
+            CareerLogic.SetEncryptedApplicationName(changeKey.NewEncryptedApplicationName);
 
             foreach (var item in changeKey.UserChanges)
             {

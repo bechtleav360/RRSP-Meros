@@ -6,7 +6,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { SimpleHtmlEditor } from './SalaryRange';
 import { Finder } from '@framework/Finder';
 import { useAPIWithReload } from '@framework/Hooks';
-import { usersInPosition } from '../CarrerClient';
+import { usersInPosition } from '../CareerClient';
 import { toLite } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { Cryptography } from './Cryptography';
@@ -24,7 +24,7 @@ export default function Position(p: { ctx: TypeContext<PositionEntity> }) {
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.salaryRange)} readOnly={!p.ctx.value.isNew} />
-          <AutoLine ctx={ctx.subCtx(s => s.carrerPath)} readOnly={!p.ctx.value.isNew} />
+          <AutoLine ctx={ctx.subCtx(s => s.careerPath)} readOnly={!p.ctx.value.isNew} />
         </div>
       </div>
 
@@ -37,7 +37,7 @@ function EncryptedSearchLine(p: { ctx: TypeContext<PositionEntity> }) {
 
   const globalKey = Cryptography.useGlobalKey(true);
 
-  const [u, reload] = useAPIWithReload(() => p.ctx.value.carrerPath && usersInPosition(toLite(p.ctx.value), p.ctx.value.carrerPath, globalKey), [p.ctx.value.carrerPath, globalKey], { avoidReset: true });
+  const [u, reload] = useAPIWithReload(() => p.ctx.value.careerPath && usersInPosition(toLite(p.ctx.value), p.ctx.value.careerPath, globalKey), [p.ctx.value.careerPath, globalKey], { avoidReset: true });
 
   return (
     <FormGroup ctx={p.ctx} label={UserEntity.nicePluralName()}>

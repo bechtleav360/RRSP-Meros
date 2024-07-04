@@ -3,7 +3,7 @@ using Signum.Engine.Sync;
 
 namespace Meros.Career;
 
-public static class CarrerLogic
+public static class CareerLogic
 {
     [AutoExpressionField]
     public static IQueryable<UserEntity> AssignedUsers(this RoleDefinitionEntity e) =>
@@ -15,8 +15,8 @@ public static class CarrerLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<PositionEntity> Positions(this CarrerPathEntity cp) =>
-        As.Expression(() => Database.Query<PositionEntity>().Where(a => a.CarrerPath.Is(cp)));
+    public static IQueryable<PositionEntity> Positions(this CareerPathEntity cp) =>
+        As.Expression(() => Database.Query<PositionEntity>().Where(a => a.CareerPath.Is(cp)));
 
 
     public static Func<string?> GetEncryptedApplicationName;
@@ -95,9 +95,9 @@ public static class CarrerLogic
 
 
 
-            sb.Include<CarrerPathEntity>()
-                  .WithSave(CarrerPathOperation.Save)
-                  .WithDelete(CarrerPathOperation.Delete)
+            sb.Include<CareerPathEntity>()
+                  .WithSave(CareerPathOperation.Save)
+                  .WithDelete(CareerPathOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -108,7 +108,8 @@ public static class CarrerLogic
                   });
 
             sb.Include<PositionEntity>()
-                .WithExpressionFrom((CarrerPathEntity cp) => cp.Positions())
+                .WithUniqueIndex(a => new { a.Name, a.CareerPath })
+                .WithExpressionFrom((CareerPathEntity cp) => cp.Positions())
                 .WithSave(PositionOperation.Save)
                 .WithDelete(PositionOperation.Delete)
                 .WithQuery(() => e => new
@@ -116,49 +117,74 @@ public static class CarrerLogic
                     Entity = e,
                     e.Id,
                     e.Name,
-                    e.CarrerPath,
+                    e.CareerPath,
                     e.SalaryRange,
                 });
 
 
-            new Graph<CarrerPathEntity>.Execute(CarrerPathOperation.RegeneratePositions)
+            new Graph<CareerPathEntity>.Execute(CareerPathOperation.RegeneratePositions)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, args) => {
                     var name = args.GetArg<string>();
 
-                    var oldPositions = e.Positions().ToList().GroupBy(a => a.SalaryRange).ToDictionaryEx(a => a.Key, a => a.FirstEx());
+                    var oldPositions = e.Positions().ToList().GroupToDictionary(a => a.SalaryRange);
 
-                    var newPositions = Database.Query<SalaryRangeEntity>().ToList().Select(sr => new PositionEntity
+                    var newPositions = Database.Query<SalaryRangeEntity>().ToList()
+                    .SelectMany(sr => sr.PositionNamePattern.SplitNoEmpty(",")
+                    .Select(pattern => new PositionEntity
                     {
-                        Name = sr.PositionNamePattern.Replace("XXX", name),
+                        Name = pattern.Trim().Replace("XXX", name),
                         SalaryRange = sr,
-                        CarrerPath = e.ToLite(),
-                    }).ToDictionary(a => a.SalaryRange);
+                        CareerPath = e.ToLite(),
+                    })).GroupToDictionary(a => a.SalaryRange);
 
                     var newEntities = new List<PositionEntity>();
                     Synchronizer.Synchronize(
                           newDictionary: newPositions,
                           oldDictionary: oldPositions,
-                          createNew: (k, n) =>
+                          createNew: (k, nGr) =>
                           {
-                              newEntities.Add(n);
+                              newEntities.AddRange(nGr);
                           },
-                          removeOld: (k, o) =>
+                          removeOld: (k, oGr) =>
                           {
                           },
-                          merge: (k, n, o) =>
+                          merge: (k, nGr, oGr) =>
                           {
-                              o.Name = n.Name;
+                              StringDistance sd = new StringDistance();
 
-                              if (GraphExplorer.IsGraphModified(o))
+                              var list = (from o in oGr
+                                          from n in nGr
+                                          select new
+                                          {
+                                              o,
+                                              n,
+                                              des = sd.LongestCommonSubsequence(o.Name, n.Name)
+                                          }).OrderByDescending(a => a.des)
+                                          .ToList();
+
+                              var nGr2 = nGr.ToList();
+                              var oGr2 = oGr.ToList();
+                              while (list.Count > 0)
                               {
-                                  o.Execute(PositionOperation.Save);
+                                  var a = list.First();
+                                  a.o.Name = a.n.Name;
+                                  if (GraphExplorer.IsGraphModified(a.o))
+                                  {
+                                      a.o.Execute(PositionOperation.Save);
+                                  }
+                                  oGr2.Remove(a.o);
+                                  nGr2.Remove(a.n);
+                                  list.RemoveAll(b => b.o.Is(a.o) || b.n.Is(a.n));
                               }
+
+                              if (nGr2.Any())
+                                  newEntities.AddRange(nGr2);
                           });
 
-                    BulkInserter.BulkInsertQueryIds(newEntities, n => n.SalaryRange);
+                    BulkInserter.BulkInsertQueryIds(newEntities, n => n.Name);
                 
                 },
             }.Register();

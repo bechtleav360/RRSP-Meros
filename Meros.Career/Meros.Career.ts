@@ -10,9 +10,9 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
-export const CarrerPathEntity = new Type<CarrerPathEntity>("CarrerPath");
-export interface CarrerPathEntity extends Entities.Entity {
-  Type: "CarrerPath";
+export const CareerPathEntity = new Type<CareerPathEntity>("CareerPath");
+export interface CareerPathEntity extends Entities.Entity {
+  Type: "CareerPath";
   name: string;
   description: string | null;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
@@ -20,16 +20,16 @@ export interface CarrerPathEntity extends Entities.Entity {
   specificSkills: Entities.MList<Entities.Lite<SkillEntity>>;
 }
 
-export const CarrerPathMode = new EnumType<CarrerPathMode>("CarrerPathMode");
-export type CarrerPathMode =
+export const CareerPathMode = new EnumType<CareerPathMode>("CareerPathMode");
+export type CareerPathMode =
   "UsersAndSkills" |
   "OnlyUsers" |
   "OnlySkills";
 
-export module CarrerPathOperation {
-  export const Save : Operations.ExecuteSymbol<CarrerPathEntity> = registerSymbol("Operation", "CarrerPathOperation.Save");
-  export const RegeneratePositions : Operations.ExecuteSymbol<CarrerPathEntity> = registerSymbol("Operation", "CarrerPathOperation.RegeneratePositions");
-  export const Delete : Operations.DeleteSymbol<CarrerPathEntity> = registerSymbol("Operation", "CarrerPathOperation.Delete");
+export module CareerPathOperation {
+  export const Save : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Save");
+  export const RegeneratePositions : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.RegeneratePositions");
+  export const Delete : Operations.DeleteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Delete");
 }
 
 export const ChangeGlobalKeyModel = new Type<ChangeGlobalKeyModel>("ChangeGlobalKeyModel");
@@ -105,7 +105,7 @@ export interface PositionEntity extends Entities.Entity {
   Type: "Position";
   name: string;
   description: string | null;
-  carrerPath: Entities.Lite<CarrerPathEntity>;
+  careerPath: Entities.Lite<CareerPathEntity>;
   salaryRange: SalaryRangeEntity;
 }
 
@@ -275,9 +275,9 @@ export interface SkillLiteModel extends Entities.ModelEntity {
 export const SkillMatrixModel = new Type<SkillMatrixModel>("SkillMatrixModel");
 export interface SkillMatrixModel extends Entities.ModelEntity {
   Type: "SkillMatrixModel";
-  carrerPath: Entities.Lite<CarrerPathEntity>;
+  carrerPath: Entities.Lite<CareerPathEntity>;
   includeGeneralSkills: boolean;
-  carrerPathMode: CarrerPathMode;
+  careerPathMode: CareerPathMode;
   user: Entities.Lite<Authorization.UserEntity> | null;
   skillGroup: Entities.Lite<SkillGroupEntity> | null;
   skill: Entities.Lite<SkillEntity> | null;
@@ -312,9 +312,10 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   firstName: string;
   lastName: string;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
-  carrerPath: Entities.Lite<CarrerPathEntity> | null;
+  carrerPath: Entities.Lite<CareerPathEntity> | null;
   practice: Entities.Lite<PracticeEntity> | null;
   encryptedUserKey: string | null;
+  encryptedApplicationName: string | null;
   encryptedPosition: string | null;
 }
 

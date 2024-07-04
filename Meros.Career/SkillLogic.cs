@@ -6,8 +6,8 @@ public static class SkillLogic
 {
 
     [AutoExpressionField]
-    public static IQueryable<CarrerPathEntity> CarrerPaths(this SkillEntity practice) =>
-        As.Expression(() => Database.Query<CarrerPathEntity>().Where(a => a.SpecificSkills.Contains(practice.ToLite())));
+    public static IQueryable<CareerPathEntity> CarrerPaths(this SkillEntity practice) =>
+        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Contains(practice.ToLite())));
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
     {

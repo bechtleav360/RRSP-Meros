@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { AutoLine, EntityCombo, EntityLine, EntityStrip, TypeContext } from '@framework/Lines'
-import { CarrerPathEntity, CarrerPathOperation, OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
+import { CareerPathEntity, CareerPathOperation, OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { useForceUpdate } from '@framework/Hooks';
@@ -8,7 +8,7 @@ import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext } from '@framework/Operations';
 
 
-export default function CarrerPath(p: { ctx: TypeContext<CarrerPathEntity>; }) {
+export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
   return (
@@ -41,16 +41,20 @@ export default function CarrerPath(p: { ctx: TypeContext<CarrerPathEntity>; }) {
       {ctx.value.isNew || <SearchControl showTitle="display-6"
         extraButtons={sc => [{
           order: -1,
-          button: <OperationButton eoc={EntityOperationContext.fromTypeContext(p.ctx, CarrerPathOperation.RegeneratePositions)}
+          button: <OperationButton eoc={EntityOperationContext.fromTypeContext(p.ctx, CareerPathOperation.RegeneratePositions)}
             onOperationClick={async eoc => { await eoc.click(); sc.doSearchPage1(); }} />
         }]}
         findOptions={{
-        queryName: PositionEntity,
-        filterOptions: [{
-          token: PositionEntity.token(a => a.carrerPath),
-          value: ctx.value,
-        }]
-      }} />}
+          queryName: PositionEntity,
+          filterOptions: [{
+            token: PositionEntity.token(a => a.careerPath),
+            value: ctx.value,
+          }],
+          orderOptions: [{
+            token: PositionEntity.token(a => a.salaryRange),
+            orderType: "Ascending",
+          }]
+        }} />}
     </div>
   );
 }
