@@ -6,8 +6,9 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
-import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
+import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 
@@ -27,7 +28,7 @@ export interface ProjectAssumptionEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export interface ProjectConstrainEntity {
+export interface ProjectConstraintEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
@@ -36,6 +37,10 @@ export interface ProjectDeliverableEntity {
 }
 
 export interface ProjectServiceEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectChangeRequestEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
@@ -49,6 +54,29 @@ export type AssumptionStatus =
   "InProgress" |
   "Done" |
   "OnHold";
+
+export module ChangeRequestFileType {
+  export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "ChangeRequestFileType.ReportFile");
+  export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "ChangeRequestFileType.Attachment");
+}
+
+export module ChangeRequestMessage {
+  export const ChangeRequestTemplateNotFound = new MessageKey("ChangeRequestMessage", "ChangeRequestTemplateNotFound");
+  export const Generate = new MessageKey("ChangeRequestMessage", "Generate");
+}
+
+export const ChangeRequestPriority = new EnumType<ChangeRequestPriority>("ChangeRequestPriority");
+export type ChangeRequestPriority =
+  "Low" |
+  "Medium" |
+  "High";
+
+export const ChangeRequestStatus = new EnumType<ChangeRequestStatus>("ChangeRequestStatus");
+export type ChangeRequestStatus =
+  "Draft" |
+  "HandedOverToCustomer" |
+  "Accepted" |
+  "Declined";
 
 export const EstimationSizeEntity = new Type<EstimationSizeEntity>("EstimationSize");
 export interface EstimationSizeEntity extends Entities.Entity {
@@ -91,9 +119,50 @@ export module ProjectAssumptionOperation {
   export const Delete : Operations.DeleteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Delete");
 }
 
-export const ProjectConstrainEntity = new Type<ProjectConstrainEntity>("ProjectConstrain");
-export interface ProjectConstrainEntity extends Entities.Entity {
-  Type: "ProjectConstrain";
+export const ProjectChangeRequestEntity = new Type<ProjectChangeRequestEntity>("ProjectChangeRequest");
+export interface ProjectChangeRequestEntity extends Entities.Entity, IProjectScope {
+  Type: "ProjectChangeRequest";
+  project: Entities.Lite<Project.ProjectEntity>;
+  parent: Entities.Lite<ProjectGoalEntity> | null;
+  routeId: string | null;
+  requestDate: string /*DateOnly*/;
+  priority: ChangeRequestPriority;
+  title: string;
+  attachments: Entities.MList<Files.FilePathEmbedded>;
+  status: ChangeRequestStatus;
+  cost: number;
+  affectedComponentsOrSystems: string | null;
+  affectedThirdPartySystems: string | null;
+  plannedReleaseDate: string /*DateOnly*/ | null;
+  implementationRisks: string | null;
+  nonImplementationRisks: string | null;
+  generatedFile: Files.FilePathEmbedded | null;
+}
+
+export module ProjectChangeRequestOperation {
+  export const Create : Operations.ConstructSymbol_Simple<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.Create");
+  export const Save : Operations.ExecuteSymbol<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.Move");
+  export const Generate : Operations.ExecuteSymbol<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.Generate");
+  export const Delete : Operations.DeleteSymbol<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.Delete");
+}
+
+export const ProjectChangeRequestTemplateEntity = new Type<ProjectChangeRequestTemplateEntity>("ProjectChangeRequestTemplate");
+export interface ProjectChangeRequestTemplateEntity extends Entities.Entity {
+  Type: "ProjectChangeRequestTemplate";
+  project: Entities.Lite<Project.ProjectEntity>;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export module ProjectChangeRequestTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectChangeRequestTemplateEntity> = registerSymbol("Operation", "ProjectChangeRequestTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectChangeRequestTemplateEntity> = registerSymbol("Operation", "ProjectChangeRequestTemplateOperation.Delete");
+}
+
+export const ProjectConstraintEntity = new Type<ProjectConstraintEntity>("ProjectConstraint");
+export interface ProjectConstraintEntity extends Entities.Entity {
+  Type: "ProjectConstraint";
   project: Entities.Lite<Project.ProjectEntity>;
   number: number | null;
   title: string;
@@ -105,9 +174,9 @@ export interface ProjectConstrainEntity extends Entities.Entity {
   event: Entities.Lite<Roadmap.EventEntity> | null;
 }
 
-export module ProjectConstrainOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectConstrainEntity> = registerSymbol("Operation", "ProjectConstrainOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectConstrainEntity> = registerSymbol("Operation", "ProjectConstrainOperation.Delete");
+export module ProjectConstraintOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Delete");
 }
 
 export const ProjectDeliverableEntity = new Type<ProjectDeliverableEntity>("ProjectDeliverable");

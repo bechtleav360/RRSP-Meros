@@ -244,11 +244,3 @@ public static class WorkPackageLogic
     }
 }
 
-class AllocationInfo
-{
-    public Lite<RoleEntity> role;
-    public Lite<ProjectWorkPackageEntity> workPackage;
-    public int week;
-    public decimal amount;
-}
-

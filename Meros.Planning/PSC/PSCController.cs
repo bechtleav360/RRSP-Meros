@@ -18,17 +18,6 @@ public class PSCController : ControllerBase
         return RequirementLogic.ImportFromExcel(model);
     }
 
-    [HttpGet("api/psc/downloadExcelTemplate")]
-    public FileStreamResult DownloadExcelTemplate()
-    {
-        using (AuthLogic.Disable())
-        {
-            var file = PSCLogic.ExcelTemplate ?? throw new InvalidOperationException(PSCMessage.ExcelTemplateIsNotDefined.NiceToString());
-
-            return MimeMapping.GetFileStreamResult(new MemoryStream(file.BinaryFile), file.FileName);
-        }
-    }
-
     [HttpPost("api/psc/exportPSCToExcel")]
     public FileStreamResult ExportPSCToExcel([FromBody, Required] Lite<ProjectEntity> project)
     {

@@ -5,7 +5,7 @@ import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toL
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCMessage, ProjectConstrainEntity, ProjectConstrainOperation } from '../Meros.Planning.PSC'
+import { PSCMessage, ProjectConstraintEntity, ProjectConstraintOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
 import { GraphExplorer, MemberInfo } from '@framework/Reflection'
@@ -13,7 +13,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
@@ -31,17 +31,17 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project.id!.toString();
-  const hubKey = `${ProjectConstrainEntity.typeName}${projectId}`;
-  var hasWriteAccess = React.useMemo(() => ProjectConstrainEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+  const hubKey = `${ProjectConstraintEntity.typeName}${projectId}`;
+  var hasWriteAccess = React.useMemo(() => ProjectConstraintEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const conn = useSignalRConnection("/api/pschub");
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectConstrainEntity[]) => Finder.fetchEntities({
-    queryName: ProjectConstrainEntity,
-    filterOptions: [{ token: ProjectConstrainEntity.token(p => p.entity.project), value: p.project }],
-    orderOptions: [{ token: ProjectConstrainEntity.token(p => p.entity.number), orderType: 'Ascending' }]
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectConstraintEntity[]) => Finder.fetchEntities({
+    queryName: ProjectConstraintEntity,
+    filterOptions: [{ token: ProjectConstraintEntity.token(p => p.entity.project), value: p.project }],
+    orderOptions: [{ token: ProjectConstraintEntity.token(p => p.entity.number), orderType: 'Ascending' }]
   }).then(list => {
     var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
@@ -61,7 +61,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
     });
 
     var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newNode = prevNewNode && prevNewNode.saving != 'saved' ? prevNewNode : ProjectConstrainEntity.New({ project: p.project });
+    var newNode = prevNewNode && prevNewNode.saving != 'saved' ? prevNewNode : ProjectConstraintEntity.New({ project: p.project });
     if (hasWriteAccess)
       list.push(newNode);
     return list;
@@ -81,7 +81,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
-  var typeHelp = useAPI(() => HelpClient.API.type(ProjectConstrainEntity.typeName), []);
+  var typeHelp = useAPI(() => HelpClient.API.type(ProjectConstraintEntity.typeName), []);
 
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
@@ -94,12 +94,12 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
       conn?.send("AddLock", hubKey, toLite(node));
   }
 
-  function handleSaveAndRemoveLock(node: ProjectConstrainEntity) {
+  function handleSaveAndRemoveLock(node: ProjectConstraintEntity) {
     var lite = toLite(node, node.isNew);
 
     var { saving, ...cloned } = node;
     if (node.isNew || (GraphExplorer.hasChanges(cloned))) {
-      node.saving = Operations.API.executeEntity(cloned, ProjectConstrainOperation.Save).then(g => {
+      node.saving = Operations.API.executeEntity(cloned, ProjectConstraintOperation.Save).then(g => {
         node.saving = "saved"
         forceUpdate();
         if (lite.id)
@@ -146,10 +146,10 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
 
 function NodeWithChildren(p: {
   hasWriteAccess: boolean,
-  node: ProjectConstrainEntity,
+  node: ProjectConstraintEntity,
   onRefresh: () => void,
-  onFocus: (n: ProjectConstrainEntity) => void,
-  onSaveAndRemoveLock: (n: ProjectConstrainEntity) => void,
+  onFocus: (n: ProjectConstraintEntity) => void,
+  onSaveAndRemoveLock: (n: ProjectConstraintEntity) => void,
   connections: PSCClient.PSCConnection[],
   typeHelp: TypeHelpEntity | null | undefined,
 }) {
@@ -200,7 +200,7 @@ function NodeWithChildren(p: {
             style: "warning",
           }).then(result => {
             if (result == 'yes') {
-              Operations.API.deleteEntity(ctx.value, ProjectConstrainOperation.Delete).then(() => {
+              Operations.API.deleteEntity(ctx.value, ProjectConstraintOperation.Delete).then(() => {
                 Operations.notifySuccess();
                 p.onRefresh();
               });
@@ -210,32 +210,36 @@ function NodeWithChildren(p: {
         {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
       </td>
       <td style={{ width: '4%', padding: '2px' }}>
-        {BorderedText(ctx.subCtx(c => c.number))}
+        {renderBorderedText(ctx.subCtx(c => c.number))}
         {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
       </td>
       <td style={{ width: '30%', padding: '2px' }}>
-        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == clickedItem) : BorderedText(ctx.subCtx(g => g.title), setClickedItem, undefined, { minHeight: 50 })}
+        {editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate}
+          valueHtmlAttributes={{ style: { minHeight: 140 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == clickedItem) :
+          renderBorderedText(ctx.subCtx(g => g.title), setClickedItem, undefined, { minHeight: 140 })}
       </td>
       <td style={{ width: '30%', padding: '2px' }}>
-        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate}
+        {editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={forceUpdate}
           initiallyFocused={ctx.subCtx(g => g.description).niceName() == clickedItem}
           small
           toolbarButtons={() => <div />}
           spellCheck
-        />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 50 })}
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.description), setClickedItem, { minHeight: 140 })}
       </td>
       <td style={{ width: '10%', padding: '2px' }}>
-        {ControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
-        {ControlWithHelp(node, ctx.subCtx(g => g.eventDate), <AutoLine ctx={ctx.subCtx(g => g.eventDate)} mandatory={ctx.value.isEvent} onChange={forceUpdate} />, p.connections, p.typeHelp)}
-        {ControlWithHelp(node, ctx.subCtx(g => g.isEvent), <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} readOnly={ctx.value.eventDate == null ? true : undefined} onChange={forceUpdate} inlineCheckbox='block' label='' />, p.connections, p.typeHelp)}
+        {renderControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+        {renderControlWithHelp(node, ctx.subCtx(g => g.eventDate), <AutoLine ctx={ctx.subCtx(g => g.eventDate)} mandatory={ctx.value.isEvent} onChange={forceUpdate} />, p.connections, p.typeHelp)}
+        {renderControlWithHelp(node, ctx.subCtx(g => g.isEvent), <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} readOnly={ctx.value.eventDate == null ? true : undefined} onChange={forceUpdate} inlineCheckbox='block' label='' />, p.connections, p.typeHelp)}
       </td>
       <td style={{ width: '26%', padding: '2px' }}>
-        {editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate}
+        {editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={forceUpdate}
           initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == clickedItem}
           small
           toolbarButtons={() => <div />}
           spellCheck
-        />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == clickedItem) : BorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 50 })}
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.otherInformation), setClickedItem, { minHeight: 140 })}
       </td>
     </tr>
   );

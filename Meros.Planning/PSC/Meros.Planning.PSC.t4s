@@ -14,7 +14,7 @@ export interface ProjectAssumptionEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export interface ProjectConstrainEntity {
+export interface ProjectConstraintEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
@@ -23,6 +23,10 @@ export interface ProjectDeliverableEntity {
 }
 
 export interface ProjectServiceEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ProjectChangeRequestEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectAssumptionEntity, ProjectGoalEntity } from "../Meros.Planning.PSC";
-import { BorderedHtml } from "../PSCClient";
+import { renderBorderedHtml } from "../PSCClient";
 
 export default function ProjectAssumption(p: { ctx: TypeContext<ProjectAssumptionEntity> }) {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
@@ -14,8 +14,8 @@ export default function ProjectAssumption(p: { ctx: TypeContext<ProjectAssumptio
       <AutoLine ctx={ctx.subCtx(s => s.deadline)} />
       <AutoLine ctx={ctx.subCtx(s => s.validationStatus)} />
       <AutoLine ctx={ctx.subCtx(s => s.isRisk)} />
-      {BorderedHtml(ctx.subCtx(s => s.description), () => null, { minHeight: 50 })}
-      {BorderedHtml(ctx.subCtx(s => s.otherInformation), () => null, { minHeight: 50 })}
+      {renderBorderedHtml(ctx.subCtx(s => s.description), () => null, { minHeight: 52 })}
+      {renderBorderedHtml(ctx.subCtx(s => s.otherInformation), () => null, { minHeight: 52 })}
     </div>
   );
 }

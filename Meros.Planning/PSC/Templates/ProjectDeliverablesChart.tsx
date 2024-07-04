@@ -13,7 +13,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, BorderedText, FocusableItem, ControlWithHelp, BorderedHtml, createRGB, isReadOnly, errorMsg, handleDelete } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml, createRGB, isReadOnly, errorMsg, handleDelete } from '../PSCClient'
 import { urlProviders } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
@@ -557,13 +557,13 @@ function NodeDetail(p: {
           ]
         }} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.parent))} />
       <ProjectMemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.project} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />
-      {ControlWithHelp(p.entity, ctx.subCtx(n => n.description), <HtmlEditorLine ctx={ctx.subCtx(n => n.description)}
+      {renderControlWithHelp(p.entity, ctx.subCtx(n => n.description), <HtmlEditorLine ctx={ctx.subCtx(n => n.description)}
         readOnly={ctx.readOnly ? true : undefined}
         small
         toolbarButtons={() => <div />}
         spellCheck
       />, p.connections, p.typeHelp)}
-      {ControlWithHelp(p.entity, ctx.subCtx(n => n.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(n => n.otherInformation)}
+      {renderControlWithHelp(p.entity, ctx.subCtx(n => n.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(n => n.otherInformation)}
         readOnly={ctx.readOnly ? true : undefined}
         small
         toolbarButtons={() => <div />}

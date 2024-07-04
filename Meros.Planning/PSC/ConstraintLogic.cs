@@ -2,13 +2,13 @@ using Meros.Roadmap;
 
 namespace Meros.Planning.PSC;
 
-public static class ConstrainLogic
+public static class ConstraintLogic
 {
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            sb.Include<ProjectConstrainEntity>()
+            sb.Include<ProjectConstraintEntity>()
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -22,18 +22,18 @@ public static class ConstrainLogic
         }
     }
 
-    public class ProjectConstrainGraph : Graph<ProjectConstrainEntity>
+    public class ProjectConstrainGraph : Graph<ProjectConstraintEntity>
     {
         public static void Register()
         {
-            new Execute(ProjectConstrainOperation.Save)
+            new Execute(ProjectConstraintOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
                     if (e.IsNew)
-                        e.SetReadonly(w => w.Number, (Database.Query<ProjectConstrainEntity>().Where(p => p.Project.Is(e.Project)).Max(p => p.Number) ?? 0) + 1 );
+                        e.SetReadonly(w => w.Number, (Database.Query<ProjectConstraintEntity>().Where(p => p.Project.Is(e.Project)).Max(p => p.Number) ?? 0) + 1 );
 
                     if (e.IsEvent && e.Event == null)
                     {
@@ -61,7 +61,7 @@ public static class ConstrainLogic
                 },
             }.Register();
 
-            new Delete(ProjectConstrainOperation.Delete)
+            new Delete(ProjectConstraintOperation.Delete)
             {
                 Delete = (e, _) =>
                 {

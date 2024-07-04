@@ -14,23 +14,19 @@ using Signum.Utilities.Reflection;
 using Meros.Planning.WorkPackage;
 using HtmlAgilityPack;
 using Meros.Planning.WBS;
+using Signum.Word;
 
 namespace Meros.Planning.PSC;
 
 public static class PSCLogic
 {
-    static Func<FileEmbedded?> getExcelTemplate = null!;
-    public static FileEmbedded? ExcelTemplate
-    {
-        get { return getExcelTemplate(); }
-    }
-
-    public static void Start(SchemaBuilder sb, Func<FileEmbedded?> getExcelTemplateConfig)
+    public static void Start(SchemaBuilder sb, 
+        IFileTypeAlgorithm changeRequestReportFileFolder, 
+        IFileTypeAlgorithm changeRequestAttachmentFileFolder,
+        Func<Lite<WordTemplateEntity>?> getChangeRequestReportTemplateConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            getExcelTemplate = getExcelTemplateConfig;
-
             if (sb.WebServerBuilder != null)
             {
                 ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);
@@ -40,9 +36,10 @@ public static class PSCLogic
             GoalLogic.Start(sb);
             RequirementLogic.Start(sb);
             AssumptionLogic.Start(sb);
-            ConstrainLogic.Start(sb);
+            ConstraintLogic.Start(sb);
             ServiceLogic.Start(sb);
             DeliverableLogic.Start(sb);
+            ChangeRequestLogic.Start(sb, changeRequestReportFileFolder, changeRequestAttachmentFileFolder, getChangeRequestReportTemplateConfig);
         }
     }
 
@@ -205,6 +202,7 @@ public static class PSCLogic
                 AddConstrains(project, workbookPart, sheets);
                 AddServices(project, workbookPart, sheets);
                 AddDeliverables(project, workbookPart, sheets);
+                AddChangeRequests(project, workbookPart, sheets);
 
                 workbookPart.Workbook.Save();
             }
@@ -415,7 +413,7 @@ public static class PSCLogic
         worksheetPart.Worksheet = new Worksheet();
         SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 50 } });
 
-        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectConstrainEntity).NicePluralName() };
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectConstraintEntity).NicePluralName() };
         sheets.Append(newSheet);
 
         SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
@@ -424,19 +422,19 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.Number).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.Number).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectConstrainEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Number).ToList();
+        var nodes = Database.Query<ProjectConstraintEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Number).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -546,6 +544,79 @@ public static class PSCLogic
                     ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                     ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
+                ];
+
+            row.Append(rowCells);
+
+            sheetData.AppendChild(row);
+        }
+        worksheetPart.Worksheet.Save();
+    }
+
+    private static void AddChangeRequests(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    {
+        WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        worksheetPart.Worksheet = new Worksheet();
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { 
+            { 1, 10 }, 
+            { 2, 10 }, 
+            { 3, 50 }, 
+            { 4, 10 }, 
+            { 5, 10 }, 
+            { 6, 10 }, 
+            { 7, 10 },
+            { 8, 50 },
+            { 9, 50 },
+            { 10, 50 },
+            { 11, 50 },
+            { 12, 50 },
+        });
+
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectChangeRequestEntity).NicePluralName() };
+        sheets.Append(newSheet);
+
+        SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+        // header
+        var hRow = new Row();
+        List<Cell> cells =
+        [
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.RequestDate).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Priority).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
+            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Cost).NiceName()} ({ProjectServiceMessage.PD.NiceToString()})", CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.PlannedReleaseDate).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.ImplementationRisks).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.NonImplementationRisks).NiceName(), CellValues.String, 2),
+        ];
+        hRow.Append(cells);
+
+        sheetData.AppendChild(hRow);
+
+        // data rows
+        var nodes = Database.Query<ProjectChangeRequestEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).ToList();
+        foreach (var node in nodes)
+        {
+            var row = new Row();
+            List<Cell> rowCells =
+                [
+                    ConstructCell(node.UniqID, CellValues.String, 1),
+                    ConstructCell(node.RouteId!, CellValues.String, 1),
+                    ConstructCell(node.Title, CellValues.String, 5),
+                    ConstructCell(node.RequestDate.ToShortDateString(), CellValues.String, 1),
+                    ConstructCell(node.Priority.NiceToString(), CellValues.String, 1),
+                    ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
+                    ConstructCell(node.Cost.ToString(), CellValues.String, 1),
+                    ConstructCell(ConvertHtmlToPlainText(node.AffectedComponentsOrSystems ?? ""), CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.AffectedThirdPartySystems ?? ""), CellValues.String, 5),
+                    ConstructCell(node.PlannedReleaseDate?.ToShortDateString() ?? "", CellValues.String, 1),
+                    ConstructCell(ConvertHtmlToPlainText(node.ImplementationRisks?? ""), CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.NonImplementationRisks?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
