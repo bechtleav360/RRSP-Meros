@@ -70,6 +70,25 @@
     <Member Name="OnHold" Description="Zurückgestellt" />
     <Member Name="Open" Description="Offen" />
   </Type>
+  <Type Name="ChangeRequestFileType">
+    <Member Name="Attachment" Description="Anhang" />
+    <Member Name="ReportFile" Description="Berichtsdatei" />
+  </Type>
+  <Type Name="ChangeRequestMessage">
+    <Member Name="ChangeRequestTemplateNotFound" Description="Vorlage für Change Request nicht gefunden" />
+    <Member Name="Generate" Description="Generieren" />
+  </Type>
+  <Type Name="ChangeRequestPriority" Description="Priorität des Change Request">
+    <Member Name="High" Description="Hoch" />
+    <Member Name="Low" Description="Niedrig" />
+    <Member Name="Medium" Description="Mittel" />
+  </Type>
+  <Type Name="ChangeRequestStatus" Description="Change Request Status">
+    <Member Name="Accepted" Description="Angenommen" />
+    <Member Name="Declined" Description="Abgelehnt" />
+    <Member Name="Draft" Description="Entwurf " />
+    <Member Name="HandedOverToCustomer" Description="Übergabe an den Kunden" />
+  </Type>
   <Type Name="DayPlanEntity" Description="Tagesplan" PluralDescription="Tag plen" Gender="m">
     <Member Name="AvailableTime" Description="Verfügbare Zeit" />
     <Member Name="Date" Description="Datum" />
@@ -150,11 +169,46 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectConstrainEntity" Description="Projektbeschränkung" PluralDescription="Einschränkungen des Projekts">
+  <Type Name="ProjectChangeRequestEntity" Description="">
+    <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
+    <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
+    <Member Name="Attachments" Description="Anhänge" />
+    <Member Name="Cost" Description="Kosten" />
+    <Member Name="GeneratedFile" Description="Generierte Datei" />
+    <Member Name="ImplementationRisks" Description="Risiken bei der Implementierung" />
+    <Member Name="NonImplementationRisks" Description="Risiken bei Nichtumsetzung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="PlannedReleaseDate" Description="Geplantes Veröffentlichungsdatum" />
+    <Member Name="Priority" Description="Priorität" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="RequestDate" Description="Datum der Anfrage" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Status" Description="Status" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ProjectChangeRequestOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Generate" Description="Generieren" />
+    <Member Name="Move" Description="Bewegen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectChangeRequestTemplateEntity" Description="Vorlage für Projektänderungsanträge" PluralDescription="Vorlagen für Projektänderungsanträge">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectChangeRequestTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectConstraintEntity" Description="Projektbeschränkung">
     <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Event" Description="Ereignis" />
-    <Member Name="EventDate" Description="Ereignisdatum" />
-    <Member Name="IsEvent" Description="Ist ein Ereignis" />
+    <Member Name="Event" Description="Veranstaltung" />
+    <Member Name="EventDate" Description="Datum der Veranstaltung" />
+    <Member Name="IsEvent" Description="Ist Ereignis" />
     <Member Name="Number" Description="Nummer" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />
@@ -162,7 +216,7 @@
     <Member Name="Title" Description="Titel" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
-  <Type Name="ProjectConstrainOperation">
+  <Type Name="ProjectConstraintOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -180,6 +234,7 @@
   <Type Name="ProjectDeliverableOperation">
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectGoalEntity" Description="Projektziel" Gender="n">
@@ -198,6 +253,7 @@
   <Type Name="ProjectGoalOperation">
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectPlanEmbedded" Description="Projektplan">
@@ -250,6 +306,7 @@
   <Type Name="ProjectRequirementOperation">
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectServiceEntity" Description="Projektdienstleistung">
@@ -272,6 +329,7 @@
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="ImportServiceTemplate" Description="Service-Vorlage importieren" />
+    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectSprintMixin">
@@ -325,12 +383,14 @@
   <Type Name="ProjectWorkPackageOperation">
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SavePlanning" Description="Planung speichern" />
   </Type>
   <Type Name="PSCImportModel" Description="PSC-Import">
     <Member Name="File" Description="Datei" />
     <Member Name="Project" Description="Projekt" />
+    <Member Name="UpdateExistingRecords" Description="Aktualisieren vorhandener Datensätze" />
   </Type>
   <Type Name="PSCImportResultModel" Description="Ergebnis des PSC-Imports">
     <Member Name="AlreadyExistsCount" Description="Bereits vorhandene Anzahl" />
@@ -363,6 +423,14 @@
     <Member Name="Sibling" Description="Geschwister" />
     <Member Name="SiblingOf0" Description="Geschwister von {0}" />
     <Member Name="YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0" Description="Sie können diesen Knoten nicht löschen, da einige Unterknoten dieses Knotens von anderen Benutzern gesperrt sind. Gesperrte Knoten route id sind {0}" />
+  </Type>
+  <Type Name="PSCMoveModel" Description="PSC-Umzug">
+    <Member Name="MoveTo" Description="Verschieben nach" />
+    <Member Name="Sibling" Description="Geschwister" />
+  </Type>
+  <Type Name="PSCMoveTo" Description="PSC zieht nach">
+    <Member Name="After" Description="Nach" />
+    <Member Name="Before" Description="Vor" />
   </Type>
   <Type Name="PublicHolidays">
     <Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
@@ -522,6 +590,7 @@
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="HoursPerWeek" Description="Stunden pro Woche" />
     <Member Name="NumberOfWeeks" Description="Anzahl der Wochen" />
+    <Member Name="Project" Description="Projekt" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="TotalValue" Description="Gesamtwert" />
   </Type>
@@ -539,6 +608,7 @@
   <Type Name="ServiceTemplateOperation">
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="SizeOperation">
@@ -608,6 +678,11 @@
   </Type>
   <Type Name="TaskAbsenceMixin">
     <Member Name="IsBookableAsAbsenceTime" Description="Ist als Abwesenheitszeit buchbar" />
+  </Type>
+  <Type Name="TaskFilterModel" Description="Aufgabenfilter">
+    <Member Name="Column" Description="Spalte" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Search" Description="Suche" />
   </Type>
   <Type Name="UserWeeklyPlanModel" Description="Benutzer-Wochenplan">
     <Member Name="Avialable" Description="Verfügbar" />
