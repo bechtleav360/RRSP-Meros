@@ -1,8 +1,4 @@
-﻿td a.skill-shy {
-    opacity: 0;
-    transition: opacity 0.4s;
-}
-
+﻿
 td:hover a.skill-shy {
     opacity: 1;
 }

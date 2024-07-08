@@ -8,11 +8,12 @@ import { SkillClient } from '../SkillClient';
 import { PositionEntity, PositionOperation, SalaryRangeEntity, SalaryRangeOperation, SkillEntity, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
-import { is, JavascriptMessage, Lite, newMListElement } from '@framework/Signum.Entities';
+import { EntityControlMessage, is, JavascriptMessage, Lite, newMListElement } from '@framework/Signum.Entities';
 import { QueryToken } from '@framework/FindOptions';
 import { Operations } from '@framework/Operations';
 import './SkillRating.css'
 import { getTypeInfo } from '@framework/Reflection';
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 
 export function StarLevelLine(p: { ctx: TypeContext<number | null>, skillEntity: SkillEntity | undefined, onChange?: ()=> void }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
@@ -77,7 +78,7 @@ function useSkill(liteOrName: Lite<SkillEntity> | string | undefined): SkillEnti
   if (allSkills == null)
     return undefined;
 
-  var name = typeof liteOrName == "string" ? liteOrName :
+  const name = typeof liteOrName == "string" ? liteOrName :
     SkillEntity.isLite(liteOrName) ? (SkillLiteModel.isInstance(liteOrName.model) ? liteOrName.model.name :
       typeof liteOrName.model == "string" ? liteOrName.model : null) :
       null;
@@ -87,11 +88,11 @@ function useSkill(liteOrName: Lite<SkillEntity> | string | undefined): SkillEnti
 
 export function StarLevelMaster(p: { value: number | null, token: QueryToken, skill: string | undefined, master: Lite<SalaryRangeEntity> | Lite<PositionEntity> | undefined }): React.JSX.Element {
 
-  var pr = React.useMemo(() => PropertyRoute.parseFull(p.token.propertyRoute!), [p.token.propertyRoute]);
+  const pr = React.useMemo(() => PropertyRoute.parseFull(p.token.propertyRoute!), [p.token.propertyRoute]);
 
-  var readonly = p.master == null || p.skill == null || getTypeInfo(p.master.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
+  const readonly = p.master == null || p.skill == null || getTypeInfo(p.master.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
 
-  var skill = useSkill(p.skill);
+  const skill = useSkill(p.skill);
 
   const [value, setValue] = React.useState<number | null>(p.value);
 
@@ -101,11 +102,22 @@ export function StarLevelMaster(p: { value: number | null, token: QueryToken, sk
   }, [p.value, p.token, p.skill]);
 
   return <StarLevelQuery level={value} readOnly={readonly} skill={skill} onChange={async lev => {
-    var us = await (SalaryRangeEntity.isLite(p.master) ? Navigator.API.fetch(p.master) : Navigator.API.fetch(p.master!));
-    var elem = us.skillLevels.firstOrNull(a => is(a.element.skill, skill));
-    if (!elem) {
-      elem = newMListElement(SkillLevelEmbedded.New({ skill: skill!, level: lev! }));
-      us.skillLevels.push(elem);
+    const us = await (SalaryRangeEntity.isLite(p.master) ? Navigator.API.fetch(p.master) : Navigator.API.fetch(p.master!));
+    let elem = us.skillLevels.firstOrNull(a => is(a.element.skill, skill));
+    if (lev != null) {
+      if (elem) {
+        elem.element.level = lev;
+        elem.element.modified = true;
+      } else {
+        elem = newMListElement(SkillLevelEmbedded.New({ skill: skill!, level: lev! }));
+        us.skillLevels.push(elem);
+        us.modified = true;
+      }
+    } else {
+      if (elem != null) {
+        us.skillLevels.remove(elem);
+        us.modified = true;
+      }
     }
 
     if (SalaryRangeEntity.isInstance(us)) {
@@ -119,7 +131,9 @@ export function StarLevelMaster(p: { value: number | null, token: QueryToken, sk
   }} />;
 }
 
-export function StarLevelUser(p: { value: number | null, token: QueryToken, skill: Lite<SkillEntity> | undefined, userSkill: Lite<UserSkillEntity> | undefined }): React.JSX.Element {
+export function StarLevelUser(p: {
+  value: number | null, token: QueryToken, skill: Lite<SkillEntity> | string | undefined, userSkill: Lite<UserSkillEntity> | undefined, user: Lite<UserEntity> | undefined
+  }): React.JSX.Element {
 
   var pr = React.useMemo(() => PropertyRoute.parseFull(p.token.propertyRoute!), [p.token.propertyRoute]);
 
@@ -134,9 +148,27 @@ export function StarLevelUser(p: { value: number | null, token: QueryToken, skil
       setValue(p.value);
   }, [p.value, p.token, p.skill]);
 
+  if (p.userSkill == null && p.user && p.skill) {
+    return (<a href="#" className={classes("level-link", "skill-shy")} onClick={async e => {
+      e.preventDefault();
+
+      var us = await Navigator.view(UserSkillEntity.New({
+        user: p.user!,
+        skill: skill!,
+      }));
+      
+      
+    }}>
+      <FontAwesomeIcon className="me-1" icon="plus" />
+      {EntityControlMessage.Create.niceToString()}
+    </a>
+    );
+  }
+
   return <StarLevelQuery level={value} readOnly={readonly} skill={skill} onChange={async val => {
     var us = await Navigator.API.fetch(p.userSkill!);
     (us as any)[pr.member!.name.firstLower()] = val;
+    us.modified = true;
     Operations.API.executeEntity(us, UserSkillOperation.Save);
     Operations.notifySuccess();
     setValue(val);
@@ -168,7 +200,7 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
           key={star}
           onClick={() => {
             if (editable) {
-              p.onChange(star);
+              p.onChange(star == p.level ? null : star);
             }
           }}
           onMouseEnter={() => editable && setHover(star)}

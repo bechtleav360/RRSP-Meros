@@ -6,6 +6,7 @@ import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
 import { StarLevelMaster, StarLevelUser } from "./Skills/StarLevel";
 import { Lite } from "@framework/Signum.Entities";
+import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 
 export namespace SkillClient {
   
@@ -21,8 +22,14 @@ export namespace SkillClient {
 
 
     var cellFormatterUserLevel = new Finder.CellFormatter((val, ctx, token) => {
+
+      var skill = token.key.startsWith("Skill[") ? token.key.after("Skill[").before("]") :
+        ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill))?.value
+
       return <StarLevelUser userSkill={ctx.row.entity as Lite<UserSkillEntity> | undefined}
-        value={val} token={token} skill={ctx.searchControl?.getRowValue(ctx.row, UserSkillEntity.token(a => a.skill))} />;
+        value={val} token={token}
+        skill={skill}
+        user={ctx.row.entity as Lite<UserEntity> | undefined} />;
     }, false);
 
     Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevel), cellFormatterUserLevel);

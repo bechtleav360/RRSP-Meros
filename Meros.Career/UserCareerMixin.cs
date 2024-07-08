@@ -129,6 +129,8 @@ public static class UserCareerPermission
 {
     public static PermissionSymbol ShowGlobalKey;
     public static PermissionSymbol ShowSkillLevelFromUser;
+    public static PermissionSymbol ShowSkillLevelPrincipalAlways;
+    public static PermissionSymbol ShowSkillLevelAutoEvaluatedAlways;
 }
 
 public class ChangeGlobalKeyModel : ModelEntity

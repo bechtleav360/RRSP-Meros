@@ -65,7 +65,7 @@ public static class SkillLogic
                 });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "Skills",
+                (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "UserSkill",
                 qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
 
             sb.Include<LearningEntity>()

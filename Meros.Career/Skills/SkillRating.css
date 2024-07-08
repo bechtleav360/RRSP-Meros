@@ -2,3 +2,8 @@
 .star-rating {
     white-space: nowrap;
 }
+
+td a.skill-shy {
+    opacity: 0;
+    transition: opacity 0.4s;
+}

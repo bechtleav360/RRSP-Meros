@@ -21,22 +21,34 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
   return (
     <div>
       <div className="row">
-        <div className="col-sm-3">
+        <div className="col-sm-4">
           <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly />
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-4">
           <EntityLine ctx={ctx.subCtx(s => s.skill)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-4">
-          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skillEntity={ctx.value.skill} />}
-        </div>
-        <div className="col-sm-2">
           <EnumLine ctx={ctx.subCtx(s => s.interest)} onRenderDropDownListItem={ddl => ddl.value == null ? <span>{ddl.label}</span> : <span className="px-2">
             <FontAwesomeIcon
               icon={ddl.value as SkillInterest == "High" ? "arrow-circle-up" : "arrow-circle-down"}
              /> {SkillInterest.niceToString(ddl.value)}</span>} />
         </div>
       </div>
+
+
+
+      <div className="row">
+        <div className="col-sm-4 centered-cell">
+          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skillEntity={ctx.value.skill} />}
+        </div>
+        <div className="col-sm-4 centered-cell pt-5">
+          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skillEntity={ctx.value.skill} />}
+        </div>
+        <div className="col-sm-4 centered-cell">
+          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromUser)} skillEntity={ctx.value.skill} />}
+        </div>
+      </div>
+
 
       {ctx.value.isNew || <SearchControl
         title={<><FontAwesomeIcon icon="graduation-cap" /> {LearningEntity.nicePluralName()}</>}

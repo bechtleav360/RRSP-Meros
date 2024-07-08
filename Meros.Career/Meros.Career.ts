@@ -318,6 +318,8 @@ export interface UserCareerMixin extends Entities.MixinEntity {
 export module UserCareerPermission {
   export const ShowGlobalKey : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowGlobalKey");
   export const ShowSkillLevelFromUser : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowSkillLevelFromUser");
+  export const ShowSkillLevelPrincipalAlways : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowSkillLevelPrincipalAlways");
+  export const ShowSkillLevelAutoEvaluatedAlways : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowSkillLevelAutoEvaluatedAlways");
 }
 
 export const UserSkillEntity: Type<UserSkillEntity> = new Type<UserSkillEntity>("UserSkill");

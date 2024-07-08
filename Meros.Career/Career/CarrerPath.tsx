@@ -17,14 +17,6 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.name)} />
-          {ctx.value.isNew || <SearchValueLine ctx={ctx} findOptions={{
-            queryName: UserEntity,
-            filterOptions: [{
-              token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.carrerPath),
-              value: ctx.value,
-            }]
-          }} />}
-
         </div>
         <div className="col-sm-6">
           <EntityCombo ctx={ctx.subCtx(s => s.organizationalUnit)} onChange={() => {
@@ -57,7 +49,11 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             orderType: "Ascending",
           }],
           columnOptionsMode: "Add",
-          columnOptions: ctx.value.specificSkills.map(s => ({ token: "Entity.Skill[" + (s.element.model as SkillLiteModel).name + "]" }) as ColumnOption)
+          columnOptions: ctx.value.specificSkills.map(s =>
+            ({
+              token: "Entity.Skill[" + (s.element.model as SkillLiteModel).name + "]",
+              displayName: (s.element.model as SkillLiteModel).name
+            }) as ColumnOption)
         }} />}
 
       {ctx.value.isNew || <SearchControl showTitle="display-6"
@@ -67,8 +63,16 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.carrerPath),
             value: ctx.value,
           }],
-          columnOptionsMode: "Add",
-          columnOptions: ctx.value.specificSkills.map(s => ({ token: "Entity.Skill[" + (s.element.model as SkillLiteModel).name + "]" }) as ColumnOption)
+          columnOptionsMode: "ReplaceAll",
+          columnOptions: [
+            { token: UserEntity.token(a => a.id) },
+            { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.firstName) },
+            { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.lastName) },
+            ...ctx.value.specificSkills.map(s => ({
+              token: "Entity.Skill[" + (s.element.model as SkillLiteModel).name + "]",
+              displayName: (s.element.model as SkillLiteModel).name
+            }) as ColumnOption)
+          ]
         }} />}
     </div>
   );

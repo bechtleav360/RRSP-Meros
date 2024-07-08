@@ -23,6 +23,16 @@ public class UserSkillEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Skill} - {User} : {SkillLevel}");
+
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        if(SkillLevel == null && SkillLevelFromPrincipal == SkillLevelFromUser)
+        {
+            SkillLevel = SkillLevelFromPrincipal;
+        }
+
+        base.PreSaving(ctx);
+    }
 }
 
 
