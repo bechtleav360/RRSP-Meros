@@ -1,10 +1,5 @@
-using DocumentFormat.OpenXml.Drawing;
-using Meros.Planning.WBS;
 using Meros.Project;
-using Meros.Project.Customers;
-using Meros.Protocol;
 using Microsoft.SqlServer.Types;
-using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;
 

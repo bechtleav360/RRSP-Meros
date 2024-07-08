@@ -11,10 +11,10 @@ public class WorkLocationLogEntity : Entity
 
     public DateTime LastChange { get; private set; }
 
-    public bool InOffice { get; set; }
+    public WorkLocation WorkLocation { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} {Date.ToShortDateString()}");
+    public override string ToString() => As.Expression(() => $"{User} {Date.ToShortDateString()} {WorkLocation}");
 
     protected override void PreSaving(PreSavingContext ctx)
     {
@@ -32,10 +32,6 @@ public static class WorkLocationLogOperation
 
 public enum WorkLocationLogMessage
 {
-    WorkLocation,
-    AtTheOffice,
-    AtHome,
-
     [Description("Where do you work today?")]
     WhereDoYouWorkToday,
 
@@ -46,4 +42,12 @@ public enum WorkLocationLogMessage
     WhereWillYouBeWorking0,
 
     WorkLocations,
+    AtTheOffice,
+}
+
+public enum WorkLocation
+{
+    Home,
+    Office,
+    Customer
 }

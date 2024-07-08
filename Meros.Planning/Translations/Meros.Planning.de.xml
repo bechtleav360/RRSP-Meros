@@ -169,7 +169,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectChangeRequestEntity" Description="">
+  <Type Name="ProjectChangeRequestEntity" Description="Projekt Change Request" PluralDescription="Projekt Change Requests">
     <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
     <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />

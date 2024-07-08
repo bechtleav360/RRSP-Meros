@@ -9,7 +9,7 @@ export default function WorkLocationLog(p: { ctx: TypeContext<WorkLocationLogEnt
       <EntityLine ctx={ctx.subCtx(b => b.user)} readOnly />
       <AutoLine ctx={ctx.subCtx(b => b.date)} readOnly />
       <AutoLine ctx={ctx.subCtx(b => b.lastChange)} readOnly />
-      <AutoLine ctx={ctx.subCtx(b => b.inOffice)} />
+      <AutoLine ctx={ctx.subCtx(b => b.workLocation)} />
     </div>
   );
 }

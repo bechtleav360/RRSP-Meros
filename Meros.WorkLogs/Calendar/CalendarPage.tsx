@@ -18,8 +18,8 @@ import { Operations } from '@framework/Operations'
 import { Navigator } from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
-import { getOrderPositionTypeToColor } from '../Templates/WorkLog'
-import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission } from '../Meros.WorkLogs'
+import { getOrderPositionTypeToColor, renderWorkLocationIcon } from '../Templates/WorkLog'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation } from '../Meros.WorkLogs'
 import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
@@ -266,7 +266,7 @@ function CalendarTable(p: {
     createWorkLog(date);
   }
 
-  function handleInOfficeClick(e: React.MouseEvent<any>, date: DateTime) {
+  function handleWorkLocationClick(e: React.MouseEvent<any>, date: DateTime) {
     e.preventDefault();
     e.stopPropagation();
 
@@ -279,12 +279,17 @@ function CalendarTable(p: {
     const wl = p.workLocationLogs[formattedDay];
 
     if (!wl) {
-      Constructor.construct(WorkLocationLogEntity, { date: date.toISODate()!, user: p.calendarModel.user, inOffice: false })
+      Constructor.construct(WorkLocationLogEntity, { date: date.toISODate()!, user: p.calendarModel.user, workLocation: "Home" })
         .then((wll) => wll && Operations.API.executeEntity(wll, WorkLocationLogOperation.Save))
         .then(() => p.reload());
     }
-    else if (wl.inOffice == false) {
-      wl.inOffice = true;
+    else if (wl.workLocation == "Home") {
+      wl.workLocation = "Office";
+      wl.modified = true;
+      Operations.API.executeEntity(wl, WorkLocationLogOperation.Save)
+        .then(() => p.reload());
+    } else if (wl.workLocation == "Office") {
+      wl.workLocation = "Customer";
       wl.modified = true;
       Operations.API.executeEntity(wl, WorkLocationLogOperation.Save)
         .then(() => p.reload());
@@ -370,7 +375,7 @@ function CalendarTable(p: {
 
                   var day = monday.set({ weekday: wd });
                   var dayFormatted = day.toISODate()!;
-                  var locationLogInOffice = p.workLocationLogs?.[dayFormatted]?.inOffice;
+                  var workLocation = p.workLocationLogs?.[dayFormatted]?.workLocation;
                   var canNotSetOlderThanTwoWeek = WorkLocationLogEntity.typeInfo().minTypeAllowed == "None" && day < DateTime.now().startOf('day').plus({ day: -13 });
                   var dayState = p.dayStates?.[dayFormatted];
                   return (
@@ -379,13 +384,13 @@ function CalendarTable(p: {
                       <div style={{ display: "flex", justifyContent: "space-between", marginLeft: "5px", flexWrap: "wrap" }}>
                         <div>
                           {day.toFormat("d")} &nbsp;
-                          {(locationLogInOffice != null || !canNotSetOlderThanTwoWeek) && <a href="#"
-                            title={locationLogInOffice == null ? undefined : locationLogInOffice ? WorkLocationLogMessage.AtTheOffice.niceToString() : WorkLocationLogMessage.AtHome.niceToString()}
-                            onClick={e => handleInOfficeClick(e, day)}
+                          {(workLocation != null || !canNotSetOlderThanTwoWeek) && <a href="#"
+                            title={workLocation == null ? undefined : WorkLocation.niceToString(workLocation)}
+                            onClick={e => handleWorkLocationClick(e, day)}
                             onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
                             style={{ width: "20px", display: "inline-block", textAlign: "center" }}
-                            className={locationLogInOffice != null ? "" : "calendar-create-hour"}>
-                            <FontAwesomeIcon icon={locationLogInOffice ? "building" : "house"} color={locationLogInOffice == null ? "#D5DBDB" : locationLogInOffice ? "#007400" : "#8f9aff"} />
+                            className={workLocation != null ? "" : "calendar-create-hour"}>
+                            {renderWorkLocationIcon(workLocation)}                           
                           </a>}
                         </div>
                         <div style={{ minWidth:60 }}>

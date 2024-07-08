@@ -1,8 +1,4 @@
 using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Spreadsheet;
-using Meros.Planning.WBS;
-using Microsoft.Extensions.Hosting;
-using Microsoft.SqlServer.Types;
 using Signum.Excel;
 using System.IO;
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;

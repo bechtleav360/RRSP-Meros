@@ -27,7 +27,7 @@ import { EntityOperations, OperationButton } from '@framework/Operations/EntityO
 import DurationLine from './DurationLine'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
-import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayRequestModel, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
+import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectMemberEntity, ProjectState } from '../../Meros.Project/Meros.Project'
 import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskState } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
@@ -117,19 +117,19 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
           MessageModal.show({
             shouldSelect: true,
-            title: WorkLocationLogMessage.WorkLocation.niceToString(),
+            title: WorkLocation.niceTypeName()!,
             message: diff > 0 ? WorkLocationLogMessage.WhereDidYouWork0.niceToString(DateTime.fromISO(date).toRelative({base : today }) + " (" + date + ")") :
               diff == 0 ? WorkLocationLogMessage.WhereDoYouWorkToday.niceToString() :
                 WorkLocationLogMessage.WhereWillYouBeWorking0.niceToString(DateTime.fromISO(date).toRelative({ base: today }) + " (" + date + ")"),
             style: "info",
             icon: "question",
-            buttons: "yes_no",
-            buttonHtmlAttributes: b => b == "yes" || b == "no" ? { className: "btn-light" } : undefined,
+            buttons: "yes_no_cancel",
+            buttonHtmlAttributes: b => b == "yes" || b == "no" || b == "cancel" ? { className: "btn-light" } : undefined,
             buttonContent: b => <span>
-              <FontAwesomeIcon icon={b == "no" ? "building" : "house"} color={b == "no" ? "#007400" : "#8f9aff"} />&nbsp;
-              {b == "no" ? WorkLocationLogMessage.AtTheOffice.niceToString() : WorkLocationLogMessage.AtHome.niceToString()}
+              {renderWorkLocationIcon(b == "cancel" ? "Customer" : b == "no" ? "Office" : "Home")} &nbsp;
+              {b == "cancel" ? WorkLocation.niceToString("Customer") : b == "no" ? WorkLocation.niceToString("Office") : WorkLocation.niceToString("Home")}
             </span>
-          }).then(ans => Constructor.construct(WorkLocationLogEntity, { date: ctx.value.date, user: ctx.value.user, inOffice: ans == 'no' })
+          }).then(ans => Constructor.construct(WorkLocationLogEntity, { date: ctx.value.date, user: ctx.value.user, workLocation: ans == "cancel" ? "Customer" : ans == 'no' ? "Office" : "Home"})
             .then((wll) => wll && Operations.API.executeEntity(wll, WorkLocationLogOperation.Save)));
         }
       });
@@ -1287,4 +1287,8 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
       }
     </FormGroup>
   );
+}
+
+export function renderWorkLocationIcon(wl?: WorkLocation): React.ReactNode {
+  return <FontAwesomeIcon icon={wl == "Customer" ? "briefcase" : wl == "Office" ? "building" : "house"} color={wl == null ? "#D5DBDB" : wl == "Customer" ? "#0d0074" : wl == "Office" ? "#007400" : "#8f9aff"} />
 }

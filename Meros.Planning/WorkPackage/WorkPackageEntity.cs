@@ -1,11 +1,8 @@
-using DocumentFormat.OpenXml.Drawing;
 using Meros.Planning.Base;
 using Meros.Planning.PSC;
-using Meros.Planning.WBS;
 using Meros.Project;
 using Meros.Risk;
 using Microsoft.SqlServer.Types;
-using Signum.Authorization;
 
 namespace Meros.Planning.WorkPackage;
 

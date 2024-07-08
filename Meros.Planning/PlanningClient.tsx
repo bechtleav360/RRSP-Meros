@@ -24,7 +24,6 @@ import { getQueryKey } from '@framework/Reflection'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { TaskEntity } from '../Meros.Tasks/Meros.Tasks'
-import { WBSItemEntity } from './WBS/Meros.Planning.WBS'
 import { PSCClient } from './PSC/PSCClient'
 import { BaseClient } from './Base/BaseClient'
 import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
@@ -44,8 +43,6 @@ export namespace PlanningClient {
     Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(ProjectRASCIMatrixEntity, m => import('./Templates/ProjectRasciMatrix'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIRoleEntity, m => import('./Templates/RASCIRole')));
-  
-    Navigator.addSettings(new EntitySettings(WBSItemEntity, m => import('./WBS/Templates/WBSItem')));
   
     Constructor.registerConstructor(ProjectRASCIMatrixEntity, async props => {
       var template = await Finder.find<RASCIMatrixTemplateEntity>({queryName: RASCIMatrixTemplateEntity});
