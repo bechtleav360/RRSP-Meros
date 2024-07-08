@@ -111,7 +111,7 @@ export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean, selected
 export function VideoViewer(p: {
   video: VideoEntity;
   refresh: () => void;
-}) {
+}) : React.JSX.Element {
 
   function handleOnPlay() {
     VideoClient.API.setVideoStarted(toLite(p.video)).then(p.refresh);
