@@ -128,6 +128,7 @@ public enum RoleAssignmentMessage
 public static class UserCareerPermission
 {
     public static PermissionSymbol ShowGlobalKey;
+    public static PermissionSymbol ShowSkillLevelFromUser;
 }
 
 public class ChangeGlobalKeyModel : ModelEntity

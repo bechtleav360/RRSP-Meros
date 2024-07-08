@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { AutoLine, EntityCombo, EntityLine, EntityStrip, TypeContext } from '@framework/Lines'
-import { CareerPathEntity, CareerPathOperation, OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
-import { SearchControl, SearchValueLine } from '@framework/Search';
+import { CareerPathEntity, CareerPathOperation, OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, SkillLiteModel, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
+import { ColumnOption, SearchControl, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { useForceUpdate } from '@framework/Hooks';
 import { OperationButton } from '@framework/Operations/EntityOperations';
@@ -37,7 +37,9 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           }} />
         </div>
       </div>
-      <EntityStrip ctx={ctx.subCtx(s => s.specificSkills)} labelColumns={2} />
+
+      <EntityStrip ctx={ctx.subCtx(s => s.specificSkills)} labelColumns={2} onChange={forceUpdate} />
+
       {ctx.value.isNew || <SearchControl showTitle="display-6"
         extraButtons={sc => [{
           order: -1,
@@ -53,7 +55,20 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           orderOptions: [{
             token: PositionEntity.token(a => a.salaryRange),
             orderType: "Ascending",
-          }]
+          }],
+          columnOptionsMode: "Add",
+          columnOptions: ctx.value.specificSkills.map(s => ({ token: "Entity.Skill[" + (s.element.model as SkillLiteModel).name + "]" }) as ColumnOption)
+        }} />}
+
+      {ctx.value.isNew || <SearchControl showTitle="display-6"
+        findOptions={{
+          queryName: UserEntity,
+          filterOptions: [{
+            token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.carrerPath),
+            value: ctx.value,
+          }],
+          columnOptionsMode: "Add",
+          columnOptions: ctx.value.specificSkills.map(s => ({ token: "Entity.Skill[" + (s.element.model as SkillLiteModel).name + "]" }) as ColumnOption)
         }} />}
     </div>
   );

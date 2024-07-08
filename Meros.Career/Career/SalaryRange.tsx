@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityCombo, TypeContext, AutoLine, FormGroup } from '@framework/Lines'
+import { EntityCombo, TypeContext, AutoLine, FormGroup, EntityTable } from '@framework/Lines'
 import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
@@ -12,47 +12,36 @@ import HtmlEditor, { HtmlEditorController } from '@extensions/Signum.HtmlEditor/
 import { BlockStyleButton, InlineStyleButton, Separator } from '@extensions/Signum.HtmlEditor/HtmlEditorButtons';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
+import { StarLevelLine } from '../Skills/StarLevel';
 
 export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
+  const forceUpdate = useForceUpdate();
 
   return (
     <div>
-
-
       <div className="row">
-        <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(s => s.level)} />
-        </div>
-        <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(s => s.minSalary)} />
-        </div>
-        <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(s => s.maxSalary)} />
-        </div>
-        <div className="col-sm-2">
+        <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.positionNamePattern)} />
         </div>
-      </div>
-
-      <div className="row">
-        <div className="col">
-          <SimpleHtmlEditor ctx={ctx.subCtx(a => a.leadership)} />
-        </div>
-        <div className="col">
-          <SimpleHtmlEditor ctx={ctx.subCtx(a => a.mentoring)} />
-        </div>
-        <div className="col">
-          <SimpleHtmlEditor ctx={ctx.subCtx(a => a.qualifications)} />
-        </div>
-        <div className="col">
-          <SimpleHtmlEditor ctx={ctx.subCtx(a => a.communications)} />
-        </div>
-        <div className="col">
-          <SimpleHtmlEditor ctx={ctx.subCtx(a => a.emotionalIntelligence)} />
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(s => s.minSalary)} />
+          <AutoLine ctx={ctx.subCtx(s => s.maxSalary)} />
         </div>
       </div>
+      <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
+        {
+          headerHtmlAttributes: { style: { width: "50%" } },
+          property: a => a.skill,
+          template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} view onChange={forceUpdate}
+            findOptions={{
+              queryName: SkillEntity,
+              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.isGeneral), value: true }]
+            }} />
+        },
+        { property: a => a.level, template: ctx => ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(a => a.level)} skillEntity={ctx.value.skill} /> },
+      ]} />
     </div>
   );
 }
@@ -73,15 +62,15 @@ export function SimpleHtmlEditor(p: { ctx: TypeContext<string | null>, htmlEdito
               new BasicCommandsPlugin(),
             ]}
             toolbarButtons={(c: HtmlEditorController) => <div className="sf-draft-toolbar">
-            <InlineStyleButton controller={c} style="BOLD" icon="bold" title="Bold (Ctrl + B)" />
-            <InlineStyleButton controller={c} style="ITALIC" icon="italic" title="Italic (Ctrl + I)" />
-            <InlineStyleButton controller={c} style="UNDERLINE" icon="underline" title="Underline (Ctrl + U)" />
-            <InlineStyleButton controller={c} style="CODE" icon="code" title="Code" />
-            <Separator />
-            <BlockStyleButton controller={c} blockType="unordered-list-item" icon="list-ul" title="Unordered list" />
-            <BlockStyleButton controller={c} blockType="ordered-list-item" icon="list-ol" title="Ordered list" />
-            {c.extraButtons()}
-          </div>}
+              <InlineStyleButton controller={c} style="BOLD" icon="bold" title="Bold (Ctrl + B)" />
+              <InlineStyleButton controller={c} style="ITALIC" icon="italic" title="Italic (Ctrl + I)" />
+              <InlineStyleButton controller={c} style="UNDERLINE" icon="underline" title="Underline (Ctrl + U)" />
+              <InlineStyleButton controller={c} style="CODE" icon="code" title="Code" />
+              <Separator />
+              <BlockStyleButton controller={c} blockType="unordered-list-item" icon="list-ul" title="Unordered list" />
+              <BlockStyleButton controller={c} blockType="ordered-list-item" icon="list-ol" title="Ordered list" />
+              {c.extraButtons()}
+            </div>}
             {...p}
           />
         </div>}

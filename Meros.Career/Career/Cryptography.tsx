@@ -315,12 +315,12 @@ export namespace Cryptography {
     }
   }
 
-  export async function changeGlobalKey() {
+  export async function changeGlobalKey(): Promise<void> {
     const encryptedAppName = await API.getEncryptedApplicationName();
     const model = await getChangeModel(encryptedAppName);
 
     if (model == null)
-      return null;
+      return undefined;
 
     var table = await Finder.getResultTableTyped({
       queryName: UserEntity,
@@ -362,7 +362,7 @@ export namespace Cryptography {
     });
   }
 
-  export async function changeUserKey(user: UserEntity) {
+  export async function changeUserKey(user: UserEntity): Promise<void> {
 
     const mixin = getMixin(user, UserCareerMixin);
     var encryptedUserKey = mixin.encryptedUserKey;

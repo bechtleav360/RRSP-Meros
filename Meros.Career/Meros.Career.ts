@@ -107,6 +107,7 @@ export interface PositionEntity extends Entities.Entity {
   description: string | null;
   careerPath: Entities.Lite<CareerPathEntity>;
   salaryRange: SalaryRangeEntity;
+  skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
 export module PositionMessage {
@@ -208,15 +209,10 @@ export type RoleDefinitionType =
 export const SalaryRangeEntity: Type<SalaryRangeEntity> = new Type<SalaryRangeEntity>("SalaryRange");
 export interface SalaryRangeEntity extends Entities.Entity {
   Type: "SalaryRange";
-  level: number;
-  leadership: string | null;
-  mentoring: string | null;
-  qualifications: string | null;
-  communications: string | null;
-  emotionalIntelligence: string | null;
   minSalary: number;
   maxSalary: number;
   positionNamePattern: string;
+  skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
 export module SalaryRangeOperation {
@@ -231,13 +227,14 @@ export module SkillCertificateFileType {
 export const SkillEntity: Type<SkillEntity> = new Type<SkillEntity>("Skill");
 export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
-  group: Entities.Lite<SkillGroupEntity>;
+  group: SkillGroupEntity;
   name: string;
   description: string | null;
-  keywordsBeginner: string | null;
-  keywordsIntermediate: string | null;
-  keywordsAdvanced: string | null;
-  keywordsMaster: string | null;
+  skillLevel1: string | null;
+  skillLevel2: string | null;
+  skillLevel3: string | null;
+  skillLevel4: string | null;
+  skillLevel5: string | null;
 }
 
 export const SkillGroupEntity: Type<SkillGroupEntity> = new Type<SkillGroupEntity>("SkillGroup");
@@ -257,13 +254,12 @@ export type SkillInterest =
   "High" |
   "Low";
 
-export const SkillLevel: EnumType<SkillLevel> = new EnumType<SkillLevel>("SkillLevel");
-export type SkillLevel =
-  "Beginner" |
-  "Intermediate" |
-  "Advanced" |
-  "Professional" |
-  "Master";
+export const SkillLevelEmbedded: Type<SkillLevelEmbedded> = new Type<SkillLevelEmbedded>("SkillLevelEmbedded");
+export interface SkillLevelEmbedded extends Entities.EmbeddedEntity {
+  Type: "SkillLevelEmbedded";
+  skill: SkillEntity;
+  level: number;
+}
 
 export const SkillLiteModel: Type<SkillLiteModel> = new Type<SkillLiteModel>("SkillLiteModel");
 export interface SkillLiteModel extends Entities.ModelEntity {
@@ -281,7 +277,7 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
   user: Entities.Lite<Authorization.UserEntity> | null;
   skillGroup: Entities.Lite<SkillGroupEntity> | null;
   skill: Entities.Lite<SkillEntity> | null;
-  level: SkillLevel | null;
+  level: number | null;
 }
 
 export module SkillSubGroupOperation {
@@ -321,6 +317,7 @@ export interface UserCareerMixin extends Entities.MixinEntity {
 
 export module UserCareerPermission {
   export const ShowGlobalKey : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowGlobalKey");
+  export const ShowSkillLevelFromUser : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowSkillLevelFromUser");
 }
 
 export const UserSkillEntity: Type<UserSkillEntity> = new Type<UserSkillEntity>("UserSkill");
@@ -328,7 +325,9 @@ export interface UserSkillEntity extends Entities.Entity {
   Type: "UserSkill";
   user: Entities.Lite<Authorization.UserEntity>;
   skill: SkillEntity;
-  level: SkillLevel;
+  skillLevelFromPrincipal: number | null;
+  skillLevelFromUser: number | null;
+  skillLevel: number | null;
   interest: SkillInterest | null;
 }
 

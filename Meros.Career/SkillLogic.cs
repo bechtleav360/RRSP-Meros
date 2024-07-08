@@ -1,3 +1,4 @@
+using Signum.Authorization;
 using Signum.Files;
 
 namespace Meros.Career;
@@ -8,6 +9,13 @@ public static class SkillLogic
     [AutoExpressionField]
     public static IQueryable<CareerPathEntity> CarrerPaths(this SkillEntity practice) =>
         As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Contains(practice.ToLite())));
+
+
+    [AutoExpressionField]
+    public static IQueryable<UserSkillEntity> UserSkills(this UserEntity e) =>
+        As.Expression(() => Database.Query<UserSkillEntity>().Where(a => a.User.Is(e)));
+
+    public static ResetLazy<HashSet<SkillEntity>> SkillCache;
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
     {
@@ -28,7 +36,7 @@ public static class SkillLogic
             sb.Include<SkillEntity>()
                 .WithUniqueIndex(s => new { s.Group, s.Name })
                 .WithExpressionTo(s => s.CarrerPaths())
-                .WithLiteModel(sk => new SkillLiteModel { Group = sk.Group, Name = sk.Name })
+                .WithLiteModel(sk => new SkillLiteModel { Group = sk.Group.ToLite(), Name = sk.Name })
                 .WithSave(SkillSubGroupOperation.Save)
                 .WithDelete(SkillSubGroupOperation.Delete)
                 .WithQuery(() => e => new
@@ -40,18 +48,25 @@ public static class SkillLogic
                     e.Group,
                 });
 
+            SkillCache = sb.GlobalLazy(() => Database.Query<SkillEntity>().ToHashSet(), new InvalidateWith(typeof(SkillEntity)));
+
             sb.Include<UserSkillEntity>()
                 .WithUniqueIndex(us => new { us.User, us.Skill })
                 .WithSave(UserSkillOperation.Save)
                 .WithDelete(UserSkillOperation.Delete)
+                .WithExpressionFrom((UserEntity u) => u.UserSkills())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.User,
                     e.Skill,
-                    e.Level
+                    e.SkillLevel
                 });
+
+            QueryLogic.Expressions.RegisterWithParameter(
+                (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "Skills",
+                qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
 
             sb.Include<LearningEntity>()
                 .WithSave(LearningOperation.Save)

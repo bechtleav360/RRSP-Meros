@@ -14,11 +14,16 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { Color, Gradient } from '@framework/Basics/Color'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { CareerPathEntity, CareerPathMode, ExperienceEntity, LearningEntity, SkillEntity, SkillGroupEntity, SkillLevel, SkillLiteModel, SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage } from '../Meros.Career'
+import {
+  CareerPathEntity, CareerPathMode, ExperienceEntity, LearningEntity, SkillEntity, SkillGroupEntity,
+  SkillLiteModel, SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage
+} from '../Meros.Career'
 import { FilterOption, filterOperations } from '@framework/FindOptions'
 import { EntityLink } from '@framework/Search'
 import "./SkillMatrix.css"
 import { SkillClient } from '../SkillClient'
+import { StarLevelLine, StarLevelRating } from './StarLevel'
+import { PositionRenderer } from '../CareerClient'
 
 export default function SkillMatrixPage(): React.JSX.Element {
 
@@ -47,8 +52,6 @@ export default function SkillMatrixPage(): React.JSX.Element {
       model.level != sm.level)
       AppContext.navigate("/SkillMatrix?" + getSearchFromModel(model), { replace: true });
   }, [refreshCount, model.carrerPath, model.careerPathMode, model.user, model.skillGroup, model.skill, model.level]);
-
-
 
   const skills = useAPI(signal => {
     if (model.skill)
@@ -101,14 +104,20 @@ export default function SkillMatrixPage(): React.JSX.Element {
     learning: LearningEntity.token(a => a.entity),
   }), [refreshCount, model.carrerPath, model.careerPathMode, model.user, model.skill, model.skillGroup], { avoidReset: true });
 
-  const users = useAPI(signal => model.user ? [model.user] :
-    model.carrerPath && (model.careerPathMode == "UsersAndSkills" || model.careerPathMode == "OnlyUsers") ?
-      Finder.fetchLites({
+  const users = useAPI(signal => 
+    (model.user || model.carrerPath && (model.careerPathMode == "UsersAndSkills" || model.careerPathMode == "OnlyUsers")) ?
+      Finder.getResultTableTyped({
         queryName: UserEntity,
         filterOptions: [
+          model.user ? { token: UserEntity.token(a => a.entity), value: model.user } :
           model.carrerPath && (model.careerPathMode == "UsersAndSkills" || model.careerPathMode == "OnlyUsers") ? { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(um => um.carrerPath), value: model.carrerPath } : null,
           ...SkillMatrixOptions.filterActiveUsers
         ],
+      }, {
+        user: UserEntity.token(a => a.entity),
+        encryptedUserKey: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey),
+        encryptedPosition: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedPosition),
+
       }) : null,
     [refreshCount, model.user, model.carrerPath], { avoidReset: true });
 
@@ -120,18 +129,25 @@ export default function SkillMatrixPage(): React.JSX.Element {
       model.user && { token: UserSkillEntity.token(a => a.user), value: model.user },
       model.skill && { token: UserSkillEntity.token(a => a.skill), value: model.skill },
       model.skillGroup && { token: UserSkillEntity.token(a => a.skill.group), value: model.skillGroup },
-      model.level && { token: UserSkillEntity.token(a => a.level), value: model.level },
+      model.level == null ? null : { token: UserSkillEntity.token(a => a.skillLevel), value: model.level },
     ]
   }, {
     user: UserSkillEntity.token(a => a.user),
+    encryptedUserKey: UserSkillEntity.token(a => a.user).mixin(UserCareerMixin).append(a => a.encryptedUserKey),
+    encryptedPosition: UserSkillEntity.token(a => a.user).mixin(UserCareerMixin).append(a => a.encryptedPosition),
+
     skill: UserSkillEntity.token(a => a.skill),
     interest: UserSkillEntity.token(a => a.entity.interest),
-    level: UserSkillEntity.token(a => a.level),
+    skillLevel: UserSkillEntity.token(a => a.skillLevel),
     userSkill: UserSkillEntity.token(a => a.entity),
   }), [refreshCount, model.carrerPath, model.careerPathMode, model.user, model.skill, model.skillGroup, model.level], { avoidReset: true });
 
   var finalSkills = skills === null ? userSkills?.map(a => a.skill).distinctBy(a => a.id as string) : skills;
-  var finalUsers = users === null ? userSkills?.map(a => a.user).distinctBy(a => a.id as string) : users;
+  var finalUsers = users === null ? userSkills?.map(a => ({
+    user: a.user,
+    encryptedPosition: a.encryptedPosition,
+    encryptedUserKey: a.encryptedUserKey,
+  })).distinctBy(a => a.user.id as string) : users;
 
   const learningByUser = learning?.groupToObject(a => a.user.id as string);
   const experienceByUser = experience?.groupToObject(a => a.user.id as string);
@@ -170,7 +186,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
           <EntityLine ctx={ctx.subCtx(m => m.skill)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(m => m.level)} onChange={forceUpdate} />
+          <StarLevelLine ctx={ctx.subCtx(m => m.level)} skillEntity={undefined} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
           <button className="btn btn-primary my-3" onClick={refresh}>
@@ -183,7 +199,9 @@ export default function SkillMatrixPage(): React.JSX.Element {
           <thead className="align-middle text-center" style={{ position: 'sticky', top: 55 }}>
             <tr className="table-primary" >
 
-              <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>{UserEntity.nicePluralName()}</th>
+              <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
+                {UserEntity.nicePluralName()}
+              </th>
               {model.carrerPath ?
                 <th
                   style={{ minWidth: 150, maxWidth: '200px!important' }}
@@ -207,7 +225,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
             </tr>
           </thead>
           <tbody>
-            {finalUsers?.map(u => {
+            {finalUsers?.map(a => {
+              const u = a.user;
               const edu = learningByUser?.[u.id as string]?.groupToObject(a => a.skill.id as string);
               const exp = experienceByUser?.[u.id as string]?.groupToObject(a => a.skill.id as string);
               const ski = skillByUser?.[u.id as string]?.toObject(a => a.skill.id as string);
@@ -218,30 +237,29 @@ export default function SkillMatrixPage(): React.JSX.Element {
                     <div className="d-flex align-items-center">
                       <EntityLink lite={u} />
                     </div>
+                     <PositionRenderer user={u} encryptedUserKey={{ value: a.encryptedUserKey }} encryptedPosition={a.encryptedPosition} />
                   </td>
 
                   {finalSkills?.map(skill => {
                     const edu2 = edu?.[skill.id as string];
                     const exp2 = exp?.[skill.id as string];
                     const ski2 = ski?.[skill.id as string];
-                    const color = ski2?.level && SkillClient.skillLevelColor(ski2.level);
 
                     return (
-                      <td key={skill.id} scope="col" style={color && { backgroundColor: color }}>
+                      <td key={skill.id} scope="col" >
                         {ski2 ?
-                          <a href="#" className="level-link" title={SkillLevel.niceToString(ski2.level)}
-                            style={{ color: Color.parse(color!).lerp(0.3, Color.Black).toString() }}
+                          <a href="#" className="level-link" title={UserSkillEntity.nicePropertyName(a => a.skillLevel) + " " + ski2.skillLevel}
                             onClick={async e => {
                               e.preventDefault();
                               await Navigator.view(ski2.userSkill);
                               refresh();
                             }}>
-                            <FontAwesomeIcon className="me-1"
-                              color={ski2.interest ? Color.parse(color!).lerp(0.6, Color.Black).toString() : undefined}
-                              icon={ski2.interest == "High" ? "arrow-circle-up" : ski2.interest == "Low" ? "arrow-circle-down" : "circle"} />
-                            {SkillLevel.niceToString(ski2.level)}
+                            <FontAwesomeIcon className="me-1" opacity={ski2.interest == null ? 0 : undefined}
+                              icon={ski2.interest == "High" ? "arrow-circle-up" : ski2.interest == "Low" ? "arrow-circle-down" : "circle"}
+                            />
+                            {ski2.skillLevel && <StarLevelRating level={ski2.skillLevel} />}
                           </a> :
-                          <a href="#" className="skill-shy level-link" onClick={async e => {
+                          <a href="#" className={classes("level-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
                             e.preventDefault();
 
                             await Navigator.view(UserSkillEntity.New({
@@ -255,8 +273,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
                             {EntityControlMessage.Create.niceToString()}
                           </a>
                         }
-                        {edu2?.map(e => <EntityLink key={e.learning.id} lite={e.learning} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="graduation-cap" /> {Navigator.renderLite(e.learning)}</EntityLink>)}
-                        {exp2?.map(e => <EntityLink key={e.experience.id} lite={e.experience} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="tools" /> {Navigator.renderLite(e.experience)}</EntityLink>)}
+                        {edu2?.map(e => <EntityLink key={e.learning.id} style={{ fontSize: "11px"}} lite={e.learning} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="graduation-cap" /> {Navigator.renderLite(e.learning)}</EntityLink>)}
+                        {exp2?.map(e => <EntityLink key={e.experience.id} style={{ fontSize: "11px" }} lite={e.experience} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="tools" /> {Navigator.renderLite(e.experience)}</EntityLink>)}
                       </td>
                     );
                   })}
@@ -287,7 +305,7 @@ function getModelFromSearch(search: string): SkillMatrixModel {
     careerPathMode: p.careerPathMode as CareerPathMode || "UsersAndSkills",
     skillGroup: p.skillGroup ? (parseLite(p.skillGroup) as Lite<SkillGroupEntity>) : undefined,
     skill: p.skill ? (parseLite(p.skill) as Lite<SkillEntity>) : undefined,
-    level: p.level ? p.level as SkillLevel : undefined
+    level: p.level ? parseInt(p.level)  : undefined
   });
 
   return model;
