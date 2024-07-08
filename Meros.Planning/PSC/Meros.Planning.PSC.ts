@@ -128,6 +128,7 @@ export interface ProjectChangeRequestEntity extends Entities.Entity, IProjectSco
   requestDate: string /*DateOnly*/;
   priority: ChangeRequestPriority;
   title: string;
+  summary: string | null;
   attachments: Entities.MList<Files.FilePathEmbedded>;
   status: ChangeRequestStatus;
   cost: number;

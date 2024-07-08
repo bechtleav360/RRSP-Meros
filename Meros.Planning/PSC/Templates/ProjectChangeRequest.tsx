@@ -24,6 +24,7 @@ export default function ProjectChangeRequest(p: { ctx: TypeContext<ProjectChange
         </div>
       </div>
       <AutoLine ctx={ctx.subCtx(cr => cr.title, { formGroupStyle: 'Basic' })} />
+      {renderBorderedHtml(ctx.subCtx(cr => cr.summary), () => null, { minHeight: 52 })}
       {renderBorderedHtml(ctx.subCtx(cr => cr.affectedComponentsOrSystems), () => null, { minHeight: 52 })}
       {renderBorderedHtml(ctx.subCtx(cr => cr.affectedThirdPartySystems), () => null, { minHeight: 52 })}
       {renderBorderedHtml(ctx.subCtx(cr => cr.implementationRisks), () => null, { minHeight: 52 })}

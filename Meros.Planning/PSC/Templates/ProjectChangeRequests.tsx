@@ -85,21 +85,30 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
         var ctx = p.ctx;
         var node = p.node;
         return (<>
-          <td style={{ width: '25%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) : renderBorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 52 })}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.attachments), <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={!p.editMode} />, p.connections, p.typeHelp)}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.generatedFile), <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />, p.connections, p.typeHelp)}
           </td>
-          <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          <td style={{ width: '23%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.summary), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.summary)} onBlur={p.forceUpdate}
+              initiallyFocused={ctx.subCtx(cr => cr.summary).niceName() == p.clickedItem}
+              small
+              toolbarButtons={() => <div />}
+              spellCheck
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />, p.connections, p.typeHelp), ctx.subCtx(cr => cr.summary).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(cr => cr.summary), p.setClickedItem, { minHeight: 140 })}
+          </td>
+          <td style={{ width: '8%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.requestDate), <AutoLine ctx={ctx.subCtx(cr => cr.requestDate)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.priority), <AutoLine ctx={ctx.subCtx(cr => cr.priority)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.plannedReleaseDate), <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
           </td>
-          <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          <td style={{ width: '8%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.status), <AutoLine ctx={ctx.subCtx(cr => cr.status)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.cost), <AutoLine ctx={ctx.subCtx(cr => cr.cost)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
           </td>
-          <td style={{ width: '22%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          <td style={{ width: '15%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.affectedComponentsOrSystems), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)} onBlur={p.forceUpdate}
               initiallyFocused={ctx.subCtx(cr => cr.affectedComponentsOrSystems).niceName() == p.clickedItem}
               small
@@ -113,7 +122,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
               spellCheck
             />, p.connections, p.typeHelp), ctx.subCtx(cr => cr.affectedThirdPartySystems).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(cr => cr.affectedThirdPartySystems), p.setClickedItem, { minHeight: 52 })}
           </td>
-          <td style={{ width: '22%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          <td style={{ width: '15%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.implementationRisks), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.implementationRisks)} onBlur={p.forceUpdate}
               initiallyFocused={ctx.subCtx(cr => cr.implementationRisks).niceName() == p.clickedItem}
               small

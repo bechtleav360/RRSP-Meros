@@ -32,6 +32,9 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
     [StringLengthValidator(MultiLine = true)]
     public string Title { get; set; }
 
+    [StringLengthValidator(MultiLine = true)]
+    public string? Summary { get; set; }
+
     [PreserveOrder, NoRepeatValidator]
     [DefaultFileType(nameof(ChangeRequestFileType.Attachment), nameof(ChangeRequestFileType))]
     public MList<FilePathEmbedded> Attachments { get; set; } = [];

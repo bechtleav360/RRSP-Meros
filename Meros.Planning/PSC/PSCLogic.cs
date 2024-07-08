@@ -570,6 +570,7 @@ public static class PSCLogic
             { 10, 50 },
             { 11, 50 },
             { 12, 50 },
+            { 13, 50 },
         });
 
         Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectChangeRequestEntity).NicePluralName() };
@@ -588,6 +589,7 @@ public static class PSCLogic
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Priority).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
             ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Cost).NiceName()} ({ProjectServiceMessage.PD.NiceToString()})", CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Summary).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.PlannedReleaseDate).NiceName(), CellValues.String, 2),
@@ -612,6 +614,7 @@ public static class PSCLogic
                     ConstructCell(node.Priority.NiceToString(), CellValues.String, 1),
                     ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
                     ConstructCell(node.Cost.ToString(), CellValues.String, 1),
+                    ConstructCell(ConvertHtmlToPlainText(node.Summary ?? ""), CellValues.String, 5),
                     ConstructCell(ConvertHtmlToPlainText(node.AffectedComponentsOrSystems ?? ""), CellValues.String, 5),
                     ConstructCell(ConvertHtmlToPlainText(node.AffectedThirdPartySystems ?? ""), CellValues.String, 5),
                     ConstructCell(node.PlannedReleaseDate?.ToShortDateString() ?? "", CellValues.String, 1),
