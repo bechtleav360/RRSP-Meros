@@ -248,7 +248,7 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
   }
 
   if (protocolPoints === undefined || connections === undefined) {
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
   }
 
 

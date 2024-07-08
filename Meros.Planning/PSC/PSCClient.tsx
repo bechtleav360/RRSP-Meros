@@ -4,7 +4,7 @@ import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/S
 import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getMixin, getToString, is, toLite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectConstrainEntity, ProjectConstrainOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, ProjectGoalEntity, ProjectGoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
+import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectChangeRequestEntity, ProjectChangeRequestOperation,  ProjectChangeRequestTemplateEntity,  ProjectConstraintEntity,  ProjectConstraintOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, ProjectGoalEntity, ProjectGoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EntityLink, FindOptions } from '../../../Framework/Signum/React/Search';
@@ -27,40 +27,52 @@ export namespace PSCClient {
 
     Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./Templates/ProjectGoal')));
     Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));
-    Navigator.addSettings(new EntitySettings(ProjectConstrainEntity, m => import('./Templates/ProjectConstrain')));
+    Navigator.addSettings(new EntitySettings(ProjectConstraintEntity, m => import('./Templates/ProjectConstraint')));
     Navigator.addSettings(new EntitySettings(ProjectAssumptionEntity, m => import('./Templates/ProjectAssumption')));
     Navigator.addSettings(new EntitySettings(ProjectServiceEntity, m => import('./Templates/ProjectService')));
     Navigator.addSettings(new EntitySettings(ProjectDeliverableEntity, m => import('./Templates/ProjectDeliverable')));
+    Navigator.addSettings(new EntitySettings(ProjectChangeRequestEntity, m => import('./Templates/ProjectChangeRequest')));
     Navigator.addSettings(new EntitySettings(ServiceTemplateEntity, m => import('./Templates/ServiceTemplate')));
     Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ServiceEstimation'), { modalSize: 'sm' }));
     Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'md' }));
+    Navigator.addSettings(new EntitySettings(ProjectChangeRequestTemplateEntity, m => import('./Templates/ProjectChangeRequestTemplate'), { modalSize: 'md' }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.Delete, { isVisible: e => false }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Delete, { isVisible: e => false }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectConstrainOperation.Save, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectConstrainOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectConstraintOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectConstraintOperation.Delete, { isVisible: e => false }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectAssumptionOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectAssumptionOperation.Delete, { isVisible: e => false }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.Delete, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.ImportServiceTemplate, { isVisible: e => false }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.Delete, { isVisible: e => false }));
 
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Delete, { isVisible: e => false }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.Move, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.Delete, { isVisible: e => false }));
 
     Navigator.getSettings(ProjectRiskEntity)!.overrideView((rep) => {
       var ar = getMixin(rep.ctx.value, RiskAssumptionMixin);
@@ -74,8 +86,8 @@ export namespace PSCClient {
                 <br />
                 <AutoLine ctx={mctx.subCtx(a => a.title, { formGroupStyle: 'Basic' })} />
                 <AutoLine ctx={mctx.subCtx(a => a.validatedBy, { formGroupStyle: 'Basic' })} />
-                {BorderedHtml(mctx.subCtx(a => a.description), () => null, { minHeight: 50 })}
-                {BorderedHtml(mctx.subCtx(a => a.otherInformation), () => null, { minHeight: 50 })}
+                {renderBorderedHtml(mctx.subCtx(a => a.description), () => null, { minHeight: 52 })}
+                {renderBorderedHtml(mctx.subCtx(a => a.otherInformation), () => null, { minHeight: 52 })}
               </div>
             );
           }} />
@@ -91,12 +103,7 @@ export namespace PSCClient {
       return ajaxPost({ url: `/api/psc/importPSCFromExcel` }, model);
     }
 
-    export function downloadExcelTemplate() {
-      ajaxGetRaw({ url: `/api/psc/downloadExcelTemplate` })
-        .then(response => saveFile(response));
-    }
-
-    export function exportPSCToExcel(project: Lite<ProjectEntity>) {
+    export function exportPSCToExcel(project: Lite<ProjectEntity>): void {
       ajaxPostRaw({ url: `/api/psc/exportPSCToExcel` }, project)
         .then(response => saveFile(response));
     }
@@ -115,47 +122,53 @@ export function CollaboratedUsers(p: { connections?: PSCClient.PSCConnection[] |
   return (<div className='d-flex'>{p.connections?.map((c, i) => <span className='me-1' key={i} style={{ opacity: c.locked.length > 0 ? 1 : 0.5 }}><SmallProfilePhoto user={c.user} /></span>)}</div>)
 }
 
-export function isReadOnly(entity: Entity, connections: PSCClient.PSCConnection[] | null) {
+export function isReadOnly(entity: Entity, connections: PSCClient.PSCConnection[] | null): true | undefined {
   return !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined;
 }
 
-export function isLockedByUser(entity: Entity, connections: PSCClient.PSCConnection[] | null) {
+export function isLockedByUser(entity: Entity, connections: PSCClient.PSCConnection[] | null): true | undefined {
   return !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && is(c.user, toLite(AppContext.currentUser! as UserEntity))) ? true : undefined;
 }
 
-export function FocusableItem(child: React.ReactElement, isActive: boolean): React.JSX.Element {
+export function renderFocusableItem(child: React.ReactElement, isActive: boolean): React.JSX.Element {
   return isActive ? <AutoFocus >{child}</AutoFocus> : child;
 }
 
-export function BorderedText(ctx: TypeContext<any | null>, onClick?: (s: string) => void, text?: string, extraStyle?: React.CSSProperties) {
+export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: string) => void, text?: string, extraStyle?: React.CSSProperties): React.JSX.Element {
 
   return <div className='form-group form-group-sm' onClick={e => onClick ? onClick(ctx.niceName()) : undefined}>
     <label className="label-sm">{ctx.niceName()}</label>
-    <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap', ...extraStyle }}>
+    <div className='form-control form-control-sm' style={{
+      backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, paddingTop: 4, paddingBottom: 4,
+      whiteSpace: 'pre-wrap', ...extraStyle
+    }}>
       {text ?? ctx.value}
     </div>
   </div>
 }
 
-export function BorderedHtml(ctx: TypeContext<any | null>, onClick: (s: string) => void, extraStyle?: React.CSSProperties) {
+export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: string) => void, extraStyle?: React.CSSProperties): React.JSX.Element {
 
-  return <div className='form-group form-group-sm' onClick={e => onClick(ctx.niceName())}>
+  return <div className='form-group form-group-sm'  onClick={e => onClick(ctx.niceName())}>
     <label className="label-sm">{ctx.niceName()}</label>
-    <div className='form-control form-control-sm' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, whiteSpace: 'pre-wrap', ...extraStyle }}>
+    <div className='form-control form-control-sm' style={{
+      backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, paddingLeft: 10, paddingRight: 10, paddingTop: 0, paddingBottom: 0,
+      whiteSpace: 'pre-wrap', ...extraStyle
+    }} >
       <HtmlViewer text={ctx.value} />
     </div>
   </div>
 }
 
-export function ControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined): React.JSX.Element {
+export function renderControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined): React.JSX.Element {
   return <div className='form-group form-group-sm'>
-    <label className="label-sm">{ctx.niceName()}</label> {isLockedByUser(node, connections,) && typeHelp && <HelpIcon ctx={ctx} typeHelp={typeHelp}></HelpIcon>}
+    <label className="label-sm" >{ctx.niceName()}{isLockedByUser(node, connections) && typeHelp && <HelpIcon ctx={ctx} typeHelp={typeHelp}></HelpIcon>}</label>
     {child}
     {errorMsg(node, ctx.memberInfo())}
   </div>
 }
 
-export function errorMsg(node: Entity, mi: MemberInfo) {
+export function errorMsg(node: Entity, mi: MemberInfo): React.JSX.Element | null {
   var ms = node.error;
   var field = mi.name.toLowerCase();
   var errMsg = ms && ms[field] && ms[field].length > 0 ? ms[field] : undefined;
@@ -171,7 +184,7 @@ export function createRGB(level: number, rgb: number) {
   return `rgb(${colorRGB},${colorRGB},${colorRGB})`;
 }
 
-export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, node: IProjectScope, operationKey: string, onRefresh: () => void, connections: PSCClient.PSCConnection[] | null, nodes: IProjectScope[]) {
+export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, node: IProjectScope, operationKey: string, onRefresh: () => void, connections: PSCClient.PSCConnection[] | null, nodes: IProjectScope[]): Promise<void> {
   e.preventDefault();
   var locked = connections!.flatMap(c => c.locked);
   var lockedChilds = nodes.filter(n => !n.isNew && !is(n, toLite(node)) && locked.some(l => is(l, toLite(n))) && n.routeId!.startsWith(node.routeId!));

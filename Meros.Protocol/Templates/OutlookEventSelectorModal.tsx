@@ -20,7 +20,7 @@ interface OutlookEventSelectorModalProps extends IModalProps<any> {
   date: DateTime;
 }
 
-export default function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps): React.JSX.Element {
+function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps): React.JSX.Element {
   const [show, setShow] = React.useState(true);
   const [selected, setSelected] = React.useState<ProjectClient.OutlookEvent | undefined>(undefined);
 
@@ -74,8 +74,21 @@ export default function OutlookEventSelectorModal(p: OutlookEventSelectorModalPr
     </Modal>
   )
 }
+namespace OutlookEventSelectorModal {
+  export function selectEvent(config?: OutlookEventSelectorConfig): Promise<ProjectClient.OutlookEvent | undefined> {
+    const { title, message, size, dialogClassName, date } = config || {} as OutlookEventSelectorConfig;
 
-export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: Event) => void, onDoubleClickEvent: (event:Event) => void}) {
+    return openModal<ProjectClient.OutlookEvent>(<OutlookEventSelectorModal
+      title={title || OutlookEventSelectorMessage.OutlookEvents.niceToString()}
+      message={message ?? OutlookEventSelectorMessage.PleaseSelectAnEvent.niceToString()}
+      size={size}
+      dialogClassName={dialogClassName}
+      date={date}
+    />);
+  };
+}
+
+export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: Event) => void, onDoubleClickEvent: (event:Event) => void}): React.JSX.Element {
   const [date, setDate] = useState(p.date.toJSDate());
   const [view, setView] = useState<View>(Views.MONTH);
   const [rangeStart, setRangeStart] = useState(p.date.startOf('month').toJSDate());
@@ -155,17 +168,7 @@ export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: 
   );
 }
 
-OutlookEventSelectorModal.selectEvent = (config?: OutlookEventSelectorConfig): Promise<ProjectClient.OutlookEvent | undefined> => {
-  const { title, message, size, dialogClassName, date } = config || {} as OutlookEventSelectorConfig;
-
-  return openModal<ProjectClient.OutlookEvent>(<OutlookEventSelectorModal
-    title={title || OutlookEventSelectorMessage.OutlookEvents.niceToString()}
-    message={message ?? OutlookEventSelectorMessage.PleaseSelectAnEvent.niceToString()}
-    size={size}
-    dialogClassName={dialogClassName}
-    date={date}
-  />);
-};
+export default OutlookEventSelectorModal;
 
 export interface OutlookEventSelectorConfig {
   title?: React.ReactNode;

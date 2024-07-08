@@ -181,7 +181,7 @@ export function IsoDocumentCell(p: { cell: ISODocumentEmbedded }): React.JSX.Ele
   );
 }
 
-export function NextIsoReport(p: { isr: ISOReportEntity }): React.JSX.Element {
+export function NextIsoReport(p: { isr: ISOReportEntity }): React.JSX.Element | null {
 
   const nextISR = Finder.useQuery(p.isr.isNew ? null : {
     queryName: ISOReportEntity,
@@ -201,7 +201,7 @@ export function NextIsoReport(p: { isr: ISOReportEntity }): React.JSX.Element {
   return <a href={Navigator.navigateRoute(lite)} target="_blank"><strong>{ISOReportMessage.Next.niceToString()}</strong> </a>
 }
 
-export function PreviousIsoReport(p: { isr: ISOReportEntity }): React.JSX.Element {
+export function PreviousIsoReport(p: { isr: ISOReportEntity }): React.JSX.Element | null {
 
   const previousISR = Finder.useQuery(p.isr.isNew ? null : {
     queryName: ISOReportEntity,

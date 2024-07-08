@@ -8,10 +8,10 @@ import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
-import { PSCClient, BorderedText, ControlWithHelp, FocusableItem, BorderedHtml } from '../PSCClient'
+import { PSCClient, renderBorderedText, renderControlWithHelp, renderFocusableItem, renderBorderedHtml } from '../PSCClient'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor, { PSCColumnRenderer } from './PSCEditor'
+import PSCEditor from './PSCEditor'
 
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -65,7 +65,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined || estimationSizes === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
     <PSCEditor
@@ -112,21 +112,25 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
         </button>
       ]}
       hasWriteAccess={hasWriteAccess}
-      renderColumns={p => {
+      isTree={true}
+      extraColumns={p => {
         var ctx = p.ctx;
         var node = p.node;
         return (
           <>
             <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {ControlWithHelp(node, ctx.subCtx(g => g.inOut), <AutoLine ctx={ctx.subCtx(g => g.inOut)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-              {ControlWithHelp(node, ctx.subCtx(g => g.origin), <AutoLine ctx={ctx.subCtx(g => g.origin)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-              {ControlWithHelp(node, ctx.subCtx(g => g.isFunctional), <CheckboxLine ctx={ctx.subCtx(g => g.isFunctional)} onChange={p.forceUpdate} inlineCheckbox='block' label={''} />, p.connections, p.typeHelp)}
+              {renderControlWithHelp(node, ctx.subCtx(g => g.inOut), <AutoLine ctx={ctx.subCtx(g => g.inOut)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+              {renderControlWithHelp(node, ctx.subCtx(g => g.origin), <AutoLine ctx={ctx.subCtx(g => g.origin)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+              {renderControlWithHelp(node, ctx.subCtx(g => g.isFunctional), <CheckboxLine ctx={ctx.subCtx(g => g.isFunctional)} onChange={p.forceUpdate} inlineCheckbox='block' label={''} />, p.connections, p.typeHelp)}
             </td>
             <td style={{ width: '21%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) : BorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 50 })}</td>
+              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate}
+                valueHtmlAttributes={{ style: { minHeight: 140 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) :
+                renderBorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 140 })}
+            </td>
             <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
               <div>
-                {ControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} view={false}
+                {renderControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} view={false}
                   itemHtmlAttributes={{ style: { maxWidth: 130, whiteSpace: 'nowrap', overflow: 'clip' } }}
                   findOptions={{
                     queryName: ProjectRequirementEntity,
@@ -138,12 +142,12 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
                     ],
                     includeDefaultFilters: false
                   }} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-                {ControlWithHelp(node, ctx.subCtx(g => g.estimation), <EntityCombo ctx={ctx.subCtx(g => g.estimation)} onChange={p.forceUpdate} data={estimationSizes} />, p.connections, p.typeHelp)}
-                {ControlWithHelp(node, ctx.subCtx(g => g.order), <AutoLine ctx={ctx.subCtx(g => g.order)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+                {renderControlWithHelp(node, ctx.subCtx(g => g.estimation), <EntityCombo ctx={ctx.subCtx(g => g.estimation)} onChange={p.forceUpdate} data={estimationSizes} />, p.connections, p.typeHelp)}
+                {renderControlWithHelp(node, ctx.subCtx(g => g.order), <AutoLine ctx={ctx.subCtx(g => g.order)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
               </div>
             </td>
             <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {ControlWithHelp(node, ctx.subCtx(g => g.targetGoals), <EntityStrip ctx={ctx.subCtx(g => g.targetGoals)}
+              {renderControlWithHelp(node, ctx.subCtx(g => g.targetGoals), <EntityStrip ctx={ctx.subCtx(g => g.targetGoals)}
                 onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 157, whiteSpace: 'nowrap', overflow: 'clip' } })}
                 findOptions={{
                   queryName: ProjectGoalEntity,
@@ -152,26 +156,28 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
                 }} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
             </td>
             <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
+              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
                 initiallyFocused={ctx.subCtx(g => g.description).niceName() == p.clickedItem}
                 small
                 toolbarButtons={() => <div />}
                 spellCheck
-              />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == p.clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), p.setClickedItem, { minHeight: 50 })}
+                htmlAttributes={{ style: { minHeight: 140 } }}
+              />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.description), p.setClickedItem, { minHeight: 140 })}
             </td>
             <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.testCase), <HtmlEditorLine ctx={ctx.subCtx(g => g.testCase)} onBlur={p.forceUpdate}
+              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.testCase), <HtmlEditorLine ctx={ctx.subCtx(g => g.testCase)} onBlur={p.forceUpdate}
                 initiallyFocused={ctx.subCtx(g => g.testCase).niceName() == p.clickedItem}
                 small
                 toolbarButtons={() => <div />}
                 spellCheck
-              />, p.connections, p.typeHelp), ctx.subCtx(g => g.testCase).niceName() == p.clickedItem) : BorderedHtml(ctx.subCtx(g => g.testCase), p.setClickedItem, { minHeight: 50 })}
+                htmlAttributes={{ style: { minHeight: 140 } }}
+              />, p.connections, p.typeHelp), ctx.subCtx(g => g.testCase).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.testCase), p.setClickedItem, { minHeight: 140 })}
             </td>
             <td style={{ width: '6%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
               <div>
-                {ControlWithHelp(node, ctx.subCtx(g => g.minimum), <AutoLine ctx={ctx.subCtx(g => g.minimum)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-                {ControlWithHelp(node, ctx.subCtx(g => g.goal), <AutoLine ctx={ctx.subCtx(g => g.goal)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-                {ControlWithHelp(node, ctx.subCtx(g => g.ideal), <AutoLine ctx={ctx.subCtx(g => g.ideal)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+                {renderControlWithHelp(node, ctx.subCtx(g => g.minimum), <AutoLine ctx={ctx.subCtx(g => g.minimum)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+                {renderControlWithHelp(node, ctx.subCtx(g => g.goal), <AutoLine ctx={ctx.subCtx(g => g.goal)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+                {renderControlWithHelp(node, ctx.subCtx(g => g.ideal), <AutoLine ctx={ctx.subCtx(g => g.ideal)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
               </div>
             </td>
           </>

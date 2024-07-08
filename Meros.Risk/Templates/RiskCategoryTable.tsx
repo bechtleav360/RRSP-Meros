@@ -93,7 +93,7 @@ interface CellContext {
 export function RiskCategoryTableViewer(p: {
   entity: RiskCategoryTableEntity;
   cellContent: (cc: CellContext) => React.ReactElement<any>;
-}) {
+}): React.JSX.Element {
   var entity = p.entity;
   var format = toNumberFormat("p0");
 

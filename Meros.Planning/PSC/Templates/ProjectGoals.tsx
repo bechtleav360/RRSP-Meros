@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { ProjectGoalEntity, ProjectGoalOperation } from '../Meros.Planning.PSC'
-import { BorderedText, FocusableItem, ControlWithHelp, BorderedHtml } from '../PSCClient'
+import { renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
@@ -53,7 +53,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
     <PSCEditor
@@ -66,15 +66,18 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
       moveOperationKey={ProjectGoalOperation.Move.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
-      renderColumns={p => {
+      isTree={true}
+      extraColumns={p => {
         var ctx = p.ctx;
         var node = p.node;
         return (<>
           <td style={{ width: '24%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) : BorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 50 })}
+            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate}
+              valueHtmlAttributes={{ style: { minHeight: 140 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) :
+              renderBorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 140 })}
           </td>
           <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {ControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={p.forceUpdate}
+            {renderControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={p.forceUpdate}
               itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
                 queryName: ProjectGoalEntity,
@@ -85,32 +88,35 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
                   { token: ProjectGoalEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
                 ]
               }} />, p.connections, p.typeHelp)}
-            {ControlWithHelp(node, ctx.subCtx(g => g.deadline), <AutoLine ctx={ctx.subCtx(g => g.deadline)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            {ControlWithHelp(node, ctx.subCtx(g => g.acceptedBy), <ProjectMemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={node.project} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+            {renderControlWithHelp(node, ctx.subCtx(g => g.deadline), <AutoLine ctx={ctx.subCtx(g => g.deadline)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+            {renderControlWithHelp(node, ctx.subCtx(g => g.acceptedBy), <ProjectMemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={node.project} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
           </td>
           <td style={{ width: '22%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
+            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
               initiallyFocused={ctx.subCtx(g => g.description).niceName() == p.clickedItem}
               small
               toolbarButtons={() => <div />}
               spellCheck
-            />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == p.clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), p.setClickedItem, { minHeight: 50 })}
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.description), p.setClickedItem, { minHeight: 140 })}
           </td>
           <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.keyResults), <HtmlEditorLine ctx={ctx.subCtx(g => g.keyResults)} onBlur={p.forceUpdate}
+            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.keyResults), <HtmlEditorLine ctx={ctx.subCtx(g => g.keyResults)} onBlur={p.forceUpdate}
               initiallyFocused={ctx.subCtx(g => g.keyResults).niceName() == p.clickedItem}
               small
               toolbarButtons={() => <div />}
               spellCheck
-            />, p.connections, p.typeHelp), ctx.subCtx(g => g.keyResults).niceName() == p.clickedItem) : BorderedHtml(ctx.subCtx(g => g.keyResults), p.setClickedItem, { minHeight: 50 })}
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />, p.connections, p.typeHelp), ctx.subCtx(g => g.keyResults).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.keyResults), p.setClickedItem, { minHeight: 140 })}
           </td>
           <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={p.forceUpdate}
+            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={p.forceUpdate}
               initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == p.clickedItem}
               small
               toolbarButtons={() => <div />}
               spellCheck
-            />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == p.clickedItem) : BorderedHtml(ctx.subCtx(g => g.otherInformation), p.setClickedItem, { minHeight: 50 })}
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.otherInformation), p.setClickedItem, { minHeight: 140 })}
           </td>
         </>);
       }}

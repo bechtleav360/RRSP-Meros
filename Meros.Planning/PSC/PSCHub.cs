@@ -25,9 +25,10 @@ public class PSCHub : Hub<IPSCClient>
     public override Task OnDisconnectedAsync(Exception? exception)
     {
          if(Connections.TryRemove(Context.ConnectionId, out var c))
+        {
             PSCServer.NotifySignalRClientsUsersChanged(c.Key);
-        else
             throw new Exception();
+        }
         return base.OnDisconnectedAsync(exception);
     }
 

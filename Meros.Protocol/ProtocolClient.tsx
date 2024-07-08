@@ -345,7 +345,7 @@ export namespace ProtocolClient {
       new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
   }
   
-  export function selectProtocolType(proj: Lite<ProjectEntity>) {
+  export function selectProtocolType(proj: Lite<ProjectEntity>): Promise<Lite<ProtocolTypeEntity> | undefined> {
     return Finder.fetchLites({
       queryName: ProtocolTypeEntity,
       filterOptions: [{ token: ProtocolTypeEntity.token(a => a.forProtocolPoint), value: false }]
@@ -422,7 +422,7 @@ export namespace ProtocolClient {
       return ajaxPost({ url: `/api/protocol/getProtocolEmailBody` }, model);
     }
   
-    export function downloadExcelTemplate() {
+    export function downloadExcelTemplate(): void {
       ajaxGetRaw({ url: `/api/protocol/downloadExcelTemplate` })
         .then(response => saveFile(response));
     }
@@ -489,7 +489,7 @@ export function ShowFormattedDescription(p: {
   project?: Lite<ProjectEntity>,
   htmlAttributes?: React.HTMLAttributes<HTMLDivElement>,
   width?: number,
-}): React.JSX.Element {
+}): React.JSX.Element | null {
 
   if (!p.data)
     return null;
@@ -520,7 +520,7 @@ export function ShowFormattedDescription(p: {
   </div>);
 }
 
-export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }): React.JSX.Element {
+export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }): React.JSX.Element | null{
   var milestone = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: MilestoneEntity.token(e => e.name),
     date: MilestoneEntity.token(e => e.targetDate),

@@ -10,7 +10,7 @@ interface PSCModalProps extends IModalProps<undefined> {
   message: (ref: React.Ref<IHasChanges>) => React.ReactElement
 }
 
-export function PSCModal(p: PSCModalProps): React.JSX.Element {
+function PSCModal(p: PSCModalProps): React.JSX.Element {
 
   const [show, setShow] = React.useState(true);
 
@@ -50,7 +50,10 @@ export function PSCModal(p: PSCModalProps): React.JSX.Element {
     </Modal>
   );
 }
+namespace PSCModal {
+  export function show(title: string, message: (ref: React.Ref<IHasChanges>) => React.ReactElement): Promise<null> {
+    return openModal(<PSCModal title={title} message={message} />).then(a => Promise.resolve(null));
+  }
+}
 
-PSCModal.show = (title: string, message: (ref: React.Ref<IHasChanges>) => React.ReactElement): Promise<null> => {
-  return openModal(<PSCModal title={title} message={message} />).then(a => Promise.resolve(null));
-} 
+export default PSCModal;

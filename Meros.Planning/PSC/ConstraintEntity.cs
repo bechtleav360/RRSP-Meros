@@ -9,7 +9,7 @@ using Signum.Utilities.Reflection;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectConstrainEntity : Entity
+public class ProjectConstraintEntity : Entity
 {
     public Lite<ProjectEntity> Project { get; set; }
 
@@ -42,16 +42,16 @@ public class ProjectConstrainEntity : Entity
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(EventDate) && IsEvent && EventDate == null)
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, ReflectionTools.GetPropertyInfo((ProjectConstrainEntity pc) => pc.IsEvent).NiceName());
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pc) => pc.IsEvent).NiceName());
 
         return base.PropertyValidation(pi);
     }
 }
 
 [AutoInit]
-public static class ProjectConstrainOperation
+public static class ProjectConstraintOperation
 {
-    public static readonly ExecuteSymbol<ProjectConstrainEntity> Save;
-    public static readonly DeleteSymbol<ProjectConstrainEntity> Delete;
+    public static readonly ExecuteSymbol<ProjectConstraintEntity> Save;
+    public static readonly DeleteSymbol<ProjectConstraintEntity> Delete;
 }
 

@@ -16,7 +16,7 @@ import { Color } from '@framework/Basics/Color'
 import * as AppContext from '@framework/AppContext'
 import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageConfigurationEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCModal } from '../../PSC/Templates/PSCModal'
+import PSCModal from '../../PSC/Templates/PSCModal'
 import ProjectWorkPackages from './ProjectWorkPackages'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'

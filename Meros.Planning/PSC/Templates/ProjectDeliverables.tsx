@@ -6,10 +6,10 @@ import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { BorderedText, FocusableItem, ControlWithHelp, BorderedHtml } from '../PSCClient'
+import { renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import { PSCModal } from './PSCModal'
+import PSCModal from './PSCModal'
 import ProjectDeliverablesChart from './ProjectDeliverablesChart'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { PSCColumnRenderer } from './PSCEditor'
@@ -54,7 +54,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
     <PSCEditor
@@ -74,16 +74,19 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
         </button>
       ]}
       hasWriteAccess={hasWriteAccess}
-      renderColumns={p => {
+      isTree={true}
+      extraColumns={p => {
         var ctx = p.ctx;
         var node = p.node;
         return (
           <>
             <td style={{ width: '30%', padding: '2px', backgroundColor: p.ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) : BorderedText(p.ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 50 })}
+              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate}
+                valueHtmlAttributes={{ style: { minHeight: 140 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) :
+                renderBorderedText(p.ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 140 })}
             </td>
             <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {ControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)}
+              {renderControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)}
                 onChange={p.forceUpdate}
                 itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
                 findOptions={{
@@ -95,23 +98,25 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
                     { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: p.node.routeId, frozen: true },
                   ]
                 }} />, p.connections, p.typeHelp)}
-              {ControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+              {renderControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
             </td>
             <td style={{ width: '29%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
+              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
                 initiallyFocused={ctx.subCtx(g => g.description).niceName() == p.clickedItem}
                 small
                 toolbarButtons={() => <div />}
                 spellCheck
-              />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == p.clickedItem) : BorderedHtml(ctx.subCtx(g => g.description), p.setClickedItem, { minHeight: 50 })}
+                htmlAttributes={{ style: { minHeight: 140 } }}
+              />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.description), p.setClickedItem, { minHeight: 140 })}
             </td>
             <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? FocusableItem(ControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={p.forceUpdate}
+              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={p.forceUpdate}
                 initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == p.clickedItem}
                 small
                 toolbarButtons={() => <div />}
                 spellCheck
-              />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == p.clickedItem) : BorderedHtml(ctx.subCtx(g => g.otherInformation), p.setClickedItem, { minHeight: 50 })}
+                htmlAttributes={{ style: { minHeight: 140 } }}
+              />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.otherInformation), p.setClickedItem, { minHeight: 140 })}
             </td>
           </>);
       }}

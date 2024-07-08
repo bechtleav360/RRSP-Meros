@@ -2,18 +2,22 @@ import React from "react";
 import { TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { PSCMessage, ProjectAssumptionEntity, ProjectConstrainEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, ProjectServiceEntity, ServiceTemplateEntity } from "../Meros.Planning.PSC";
+import {
+  PSCMessage, ProjectAssumptionEntity, ProjectChangeRequestEntity, ProjectConstraintEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity,
+  ProjectServiceEntity, ServiceTemplateEntity
+} from "../Meros.Planning.PSC";
 import ProjectGoals from "./ProjectGoals";
 import { toLite } from "@framework/Signum.Entities";
 import { Navigator } from "@framework/Navigator";
-import { PSCModal } from "./PSCModal";
+import PSCModal from "./PSCModal";
 import ProjectRequirements from "./ProjectRequirements";
 import ProjectAssumptions from "./ProjectAssumptions";
-import ProjectConstrains from "./ProjectConstrains";
+import ProjectConstrains from "./ProjectConstraints";
 import { ProjectServices } from "./ProjectServices";
 import { ServiceTemplates } from "./ServiceTemplates";
 import { PSCClient } from "../PSCClient";
 import ProjectDeliverables from "./ProjectDeliverables";
+import ProjectChangeRequests from "./ProjectChangeRequests";
 
 export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
@@ -50,10 +54,10 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): R
             onExplore={svc => PSCModal.show(ProjectAssumptionEntity.nicePluralName(), ref => <ProjectAssumptions project={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          {Navigator.isViewable(ProjectConstrainEntity) && <SearchValueLine ctx={ctx}
-            findOptions={{ queryName: ProjectConstrainEntity, filterOptions: [{ token: ProjectConstrainEntity.token(g => g.project), value: ctx.value, frozen: true }] }}
+          {Navigator.isViewable(ProjectConstraintEntity) && <SearchValueLine ctx={ctx}
+            findOptions={{ queryName: ProjectConstraintEntity, filterOptions: [{ token: ProjectConstraintEntity.token(g => g.project), value: ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectConstrainEntity.nicePluralName(), ref => <ProjectConstrains project={toLite(ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(ProjectConstraintEntity.nicePluralName(), ref => <ProjectConstrains project={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
           {Navigator.isViewable(ProjectServiceEntity) && <SearchValueLine ctx={ctx}
@@ -66,6 +70,12 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): R
             findOptions={{ queryName: ProjectDeliverableEntity, filterOptions: [{ token: ProjectDeliverableEntity.token(g => g.project), value: ctx.value, frozen: true }] }}
             isLink
             onExplore={svc => PSCModal.show(ProjectDeliverableEntity.nicePluralName(), ref => <ProjectDeliverables project={toLite(ctx.value)} innerRef={ref} />)
+              .then(() => Promise.resolve(true))}
+          />}
+          {Navigator.isViewable(ProjectChangeRequestEntity) && <SearchValueLine ctx={ctx}
+            findOptions={{ queryName: ProjectChangeRequestEntity, filterOptions: [{ token: ProjectChangeRequestEntity.token(g => g.project), value: ctx.value, frozen: true }] }}
+            isLink
+            onExplore={svc => PSCModal.show(ProjectChangeRequestEntity.nicePluralName(), ref => <ProjectChangeRequests project={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
         </fieldset>

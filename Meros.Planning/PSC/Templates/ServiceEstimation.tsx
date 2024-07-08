@@ -13,7 +13,7 @@ export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimatio
   var project = Navigator.useFetchInState(ctx.value.project);
 
   if (project === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   ctx.value.startDate = project?.plannedStartDate!;
   ctx.value.endDate = project?.plannedEndDate!;

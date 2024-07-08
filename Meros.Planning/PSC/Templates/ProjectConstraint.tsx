@@ -1,9 +1,9 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { ProjectConstrainEntity, ProjectGoalEntity } from "../Meros.Planning.PSC";
-import { BorderedHtml } from "../PSCClient";
+import { ProjectConstraintEntity, ProjectGoalEntity } from "../Meros.Planning.PSC";
+import { renderBorderedHtml } from "../PSCClient";
 
-export default function ProjectConstrain(p: { ctx: TypeContext<ProjectConstrainEntity> }): React.JSX.Element {
+export default function ProjectConstrain(p: { ctx: TypeContext<ProjectConstraintEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
 
   return (
@@ -14,8 +14,8 @@ export default function ProjectConstrain(p: { ctx: TypeContext<ProjectConstrainE
       <AutoLine ctx={ctx.subCtx(s => s.eventDate)} />
       <AutoLine ctx={ctx.subCtx(s => s.isEvent)} />
       <AutoLine ctx={ctx.subCtx(s => s.event)} />
-      {BorderedHtml(ctx.subCtx(s => s.description), () => null, { minHeight: 50 })}
-      {BorderedHtml(ctx.subCtx(s => s.otherInformation), () => null, { minHeight: 50 })}
+      {renderBorderedHtml(ctx.subCtx(s => s.description), () => null, { minHeight: 52 })}
+      {renderBorderedHtml(ctx.subCtx(s => s.otherInformation), () => null, { minHeight: 52 })}
     </div>
   );
 }

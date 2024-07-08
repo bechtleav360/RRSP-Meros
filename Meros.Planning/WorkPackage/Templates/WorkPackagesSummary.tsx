@@ -28,7 +28,7 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
   }), [p.projectId], { avoidReset: true });
 
   if (roles === undefined || services === undefined)
-    return JavascriptMessage.loading.niceToString();
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
 
   if (p.workPackages.filter(wp => !wp.isNew).some(wp => !wp.startDate || !wp.endDate))
@@ -173,6 +173,6 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
   </div>);
 }
 
-export function ISO2Local(date: string): React.JSX.Element {
+export function ISO2Local(date: string): string {
   return DateTime.fromISO(date).toLocaleString();
 }
