@@ -4,16 +4,12 @@ using DocumentFormat.OpenXml;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.API;
-using Signum.Entities;
 using Signum.Excel;
 using Signum.Files;
-using Signum.Translation.Instances;
 using System.Collections.ObjectModel;
 using System.IO;
 using Signum.Utilities.Reflection;
-using Meros.Planning.WorkPackage;
 using HtmlAgilityPack;
-using Meros.Planning.WBS;
 using Signum.Word;
 
 namespace Meros.Planning.PSC;

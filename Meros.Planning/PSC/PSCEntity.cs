@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Drawing;
-using Meros.Planning.WBS;
 using Meros.Planning.WorkPackage;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
