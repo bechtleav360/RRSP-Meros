@@ -369,7 +369,7 @@ public static class WorkLogLogic
                     DateWithLogs = wls == 0 ? null : (DateOnly?)cd.Date,
                     BillableWorkLogs = bls,
                     WorkLocation = workLocation == null ? 0 : 1,
-                    InOffice = workLocation != null && workLocation.InOffice ? 1 : 0,
+                    InOffice = workLocation != null && workLocation.WorkLocation != WorkLocation.Home ? 1 : 0,
                 })
                 .Column(a => a.WorkLocation, c => { c.OverrideDisplayName = () => WorkLocationLogMessage.WorkLocations.NiceToString(); c.Unit = "days"; })
                 .Column(a => a.InOffice, c => { c.OverrideDisplayName = () => WorkLocationLogMessage.AtTheOffice.NiceToString(); c.Unit = "days"; })

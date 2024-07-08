@@ -14,7 +14,7 @@ public static class WorkLocationLogLogic
                     e.User,
                     e.Date,
                     e.LastChange,
-                    e.InOffice
+                    e.WorkLocation
                 });
             WorkLocationLogGraph.Register();
         }

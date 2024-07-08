@@ -188,23 +188,27 @@ export interface WorkDayRequestModel extends Entities.ModelEntity {
   date: string /*DateOnly*/;
 }
 
+export const WorkLocation: EnumType<WorkLocation> = new EnumType<WorkLocation>("WorkLocation");
+export type WorkLocation =
+  "Home" |
+  "Office" |
+  "Customer";
+
 export const WorkLocationLogEntity: Type<WorkLocationLogEntity> = new Type<WorkLocationLogEntity>("WorkLocationLog");
 export interface WorkLocationLogEntity extends Entities.Entity {
   Type: "WorkLocationLog";
   user: Entities.Lite<Authorization.UserEntity>;
   date: string /*DateOnly*/;
   lastChange: string /*DateTime*/;
-  inOffice: boolean;
+  workLocation: WorkLocation;
 }
 
 export module WorkLocationLogMessage {
-  export const WorkLocation: MessageKey = new MessageKey("WorkLocationLogMessage", "WorkLocation");
-  export const AtTheOffice: MessageKey = new MessageKey("WorkLocationLogMessage", "AtTheOffice");
-  export const AtHome: MessageKey = new MessageKey("WorkLocationLogMessage", "AtHome");
   export const WhereDoYouWorkToday: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereDoYouWorkToday");
   export const WhereDidYouWork0: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereDidYouWork0");
   export const WhereWillYouBeWorking0: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereWillYouBeWorking0");
   export const WorkLocations: MessageKey = new MessageKey("WorkLocationLogMessage", "WorkLocations");
+  export const AtTheOffice: MessageKey = new MessageKey("WorkLocationLogMessage", "AtTheOffice");
 }
 
 export module WorkLocationLogOperation {
