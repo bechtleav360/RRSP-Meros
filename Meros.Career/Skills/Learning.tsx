@@ -48,10 +48,10 @@ export default function Learning(p: { ctx: TypeContext<LearningEntity> }): React
 
       <div className="row">
         <div className="col-sm-6">
-      <AutoLine ctx={ctx2.subCtx(s => s.name)} />
+          <AutoLine ctx={ctx.subCtx(s => s.name)} />
         </div>
         <div className="col-sm-6">
-      <AutoLine ctx={ctx2.subCtx(s => s.issuer)} />
+          <AutoLine ctx={ctx.subCtx(s => s.issuer)} />
         </div>
       </div>
 
@@ -73,7 +73,7 @@ export default function Learning(p: { ctx: TypeContext<LearningEntity> }): React
       </div>
 
       <AutoLine ctx={ctx2.subCtx(s => s.certificateFile)} />
-      
+
     </div>
   );
 

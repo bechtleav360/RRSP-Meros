@@ -9,6 +9,7 @@ export default function SkillGroup(p: { ctx: TypeContext<SkillGroupEntity> }): R
   return (
     <div>
       <AutoLine ctx={ctx.subCtx(s => s.name)} />
+      <AutoLine ctx={ctx.subCtx(s => s.isGeneral)} />
 
       {ctx.value.isNew || <SearchControl showTitle="display-4" findOptions={{
         queryName: SkillEntity,

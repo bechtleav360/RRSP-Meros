@@ -88,12 +88,14 @@ public static class CareerLogic
                   {
                       Entity = e,
                       e.Id,
-                      e.Level,
                       e.MinSalary,
                       e.MaxSalary,
+                      e.PositionNamePattern,
                   });
 
-
+            QueryLogic.Expressions.RegisterWithParameter(
+                (SalaryRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                qt => SkillLogic.SkillCache.Value.Where(a => a.Group.IsGeneral).Select(a => a.ToLite()));
 
             sb.Include<CareerPathEntity>()
                   .WithSave(CareerPathOperation.Save)
@@ -121,6 +123,9 @@ public static class CareerLogic
                     e.SalaryRange,
                 });
 
+            QueryLogic.Expressions.RegisterWithParameter(
+                (PositionEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                qt => SkillLogic.SkillCache.Value.Where(a => !a.Group.IsGeneral).Select(a => a.ToLite()));
 
             new Graph<CareerPathEntity>.Execute(CareerPathOperation.RegeneratePositions)
             {

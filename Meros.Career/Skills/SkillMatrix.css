@@ -21,4 +21,10 @@ td:hover a.skill-shy {
 .dark-transparent {
     color:#0000008f;
     display: block;
+    text-decoration: none;
 }
+
+.dark-transparent:hover{
+    text-decoration: underline;
+}
+

@@ -1,18 +1,21 @@
 import * as React from 'react'
-import { EntityCombo, TypeContext, AutoLine, FormGroup } from '@framework/Lines'
+import { EntityCombo, TypeContext, AutoLine, FormGroup, EntityTable } from '@framework/Lines'
 import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { SimpleHtmlEditor } from './SalaryRange';
 import { Finder } from '@framework/Finder';
-import { useAPIWithReload } from '@framework/Hooks';
+import { useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { usersInPosition } from '../CareerClient';
 import { toLite } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { Cryptography } from './Cryptography';
+import { StarLevelLine } from '../Skills/StarLevel';
 
 export default function Position(p: { ctx: TypeContext<PositionEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
+
+  const forceUpdate = useForceUpdate();
 
   return (
     <div>
@@ -27,6 +30,18 @@ export default function Position(p: { ctx: TypeContext<PositionEntity> }): React
           <AutoLine ctx={ctx.subCtx(s => s.careerPath)} readOnly={!p.ctx.value.isNew} />
         </div>
       </div>
+
+      <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
+        {
+          property: a => a.skill,
+          template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} onChange={forceUpdate}
+            findOptions={{
+              queryName: SkillEntity,
+              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.isGeneral), value: false }]
+            }} />
+        },
+        { property: a => a.level, template: ctx => ctx.value.skill &&  <StarLevelLine ctx={ctx.subCtx(a => a.level)} skillEntity={ctx.value.skill} /> },
+      ]} />
 
       <SimpleHtmlEditor ctx={ctx.subCtx(a => a.description, { labelColumns: 2 })} />
     </div>

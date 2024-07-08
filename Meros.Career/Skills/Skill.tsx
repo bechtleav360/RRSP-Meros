@@ -3,6 +3,7 @@ import { EntityCombo, TypeContext, AutoLine } from '@framework/Lines'
 import { SkillEntity, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { SkillClient } from '../SkillClient';
+import { StarLevelRating } from './StarLevel';
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -15,17 +16,20 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
       <AutoLine ctx={ctx.subCtx(s => s.description)} />
 
       <div className="row">
-        <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(s => s.keywordsBeginner)} labelHtmlAttributes={{ style: SkillClient.skillLevelStyle("Beginner") }} />
+        <div className="col">
+          <AutoLine ctx={ctxBasic.subCtx(s => s.skillLevel1)} labelIcon={<StarLevelRating level={1}/>}/>
         </div>
-        <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(s => s.keywordsIntermediate)} labelHtmlAttributes={{ style: SkillClient.skillLevelStyle("Intermediate") }} />
+        <div className="col">
+          <AutoLine ctx={ctxBasic.subCtx(s => s.skillLevel2)} labelIcon={<StarLevelRating level={2} />} />
         </div>
-        <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(s => s.keywordsAdvanced)} labelHtmlAttributes={{ style: SkillClient.skillLevelStyle("Advanced") }} />
+        <div className="col">
+          <AutoLine ctx={ctxBasic.subCtx(s => s.skillLevel3)} labelIcon={<StarLevelRating level={3} />} />
         </div>
-        <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(s => s.keywordsMaster)} labelHtmlAttributes={{ style: SkillClient.skillLevelStyle("Master") }} />
+        <div className="col">
+          <AutoLine ctx={ctxBasic.subCtx(s => s.skillLevel4)} labelIcon={<StarLevelRating level={4} />} />
+        </div>
+        <div className="col">
+          <AutoLine ctx={ctxBasic.subCtx(s => s.skillLevel5)} labelIcon={<StarLevelRating level={5} />} />
         </div>
       </div>
 

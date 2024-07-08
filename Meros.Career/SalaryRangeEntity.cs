@@ -13,9 +13,13 @@ public class PositionEntity : Entity
 
     public SalaryRangeEntity SalaryRange { get; set; }
 
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
+
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Name} (Level {SalaryRange.Level})");
+    public override string ToString() => As.Expression(() => $"{Name} (Level {SalaryRange.Id})");
 }
+
 
 [AutoInit]
 public static class PositionOperation
@@ -24,7 +28,15 @@ public static class PositionOperation
     public static readonly DeleteSymbol<PositionEntity> Delete;
 }
 
-[EntityKind(EntityKind.String, EntityData.Master)]
+public class SkillLevelEmbedded : EmbeddedEntity
+{
+    public SkillEntity Skill { get; set; }
+
+    [NumberBetweenValidator(1, 5)]
+    public int Level { get; set; }
+}
+
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class CareerPathEntity : Entity
 {
     [UniqueIndex]
@@ -41,6 +53,8 @@ public class CareerPathEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<SkillEntity>> SpecificSkills { get; set; } = new MList<Lite<SkillEntity>>();
 
+    
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -56,25 +70,6 @@ public static class CareerPathOperation
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
 public class SalaryRangeEntity : Entity
 {
-    [UniqueIndex]
-    [NumberBetweenValidator(1, 10)]
-    public int Level { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Leadership { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Mentoring { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Qualifications { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Communications { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? EmotionalIntelligence { get; set; }
-
     [Unit("€/Year")]
     public decimal MinSalary { get; set; }
 
@@ -84,8 +79,11 @@ public class SalaryRangeEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string PositionNamePattern { get; set; }
 
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
+
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"Level {Level} ({MinSalary}€ - {MaxSalary}€)");
+    public override string ToString() => As.Expression(() => $"Level {Id} ({MinSalary}€ - {MaxSalary}€)");
 }
 
 [AutoInit]

@@ -27,7 +27,7 @@ public static class SkillGroupOperation
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class SkillEntity : Entity
 {
-    public Lite<SkillGroupEntity> Group { get; set; }
+    public SkillGroupEntity Group { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -35,17 +35,20 @@ public class SkillEntity : Entity
     [StringLengthValidator(Max = 200, MultiLine =true)]
     public string? Description { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true)]
-    public string? KeywordsBeginner { get; set; }
+    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    public string? SkillLevel1 { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true)]
-    public string? KeywordsIntermediate { get; set; }
+    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    public string? SkillLevel2 { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true)]
-    public string? KeywordsAdvanced { get; set; }
+    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    public string? SkillLevel3 { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true)]
-    public string? KeywordsMaster { get; set; }
+    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    public string? SkillLevel4 { get; set; }
+
+    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    public string? SkillLevel5 { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -68,110 +71,6 @@ public class SkillLiteModel : ModelEntity
     public override string ToString() => As.Expression(() => Name);
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class UserSkillEntity : Entity
-{
-    public Lite<UserEntity> User { get; set; }
-
-    public SkillEntity Skill { get; set; }
-
-    public SkillLevel Level { get; set; }
-
-    public SkillInterest? Interest { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Skill} - {User} : {Level}");
-}
-
-
-[AutoInit]
-public static class UserSkillOperation
-{
-    public static readonly ExecuteSymbol<UserSkillEntity> Save;
-    public static readonly DeleteSymbol<UserSkillEntity> Delete;
-}
-
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class LearningEntity : Entity
-{
-    public LearningType Type { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? Issuer { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Description { get; set; }
-
-    [StringLengthValidator(Max = 300), URLValidator]
-    public string? Url { get; set; }
-
-    [Unit("Hrs")]
-    public decimal? Duration { get; set; }
-
-    public Lite<UserEntity> User { get; set; }
-
-    public Lite<SkillEntity> Skill { get; set; }
-
-    public DateOnly? Date { get; set; }
-
-    public DateOnly? ExpireDate { get; set; }
-
-    [DefaultFileType(nameof(SkillCertificateFileType.Certificate), nameof(SkillCertificateFileType))]
-    public FilePathEmbedded? CertificateFile { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-}
-
-public enum LearningType
-{
-    Course,
-    Certificate
-}
-
-[AutoInit]
-public static class LearningOperation
-{
-    public static readonly ExecuteSymbol<LearningEntity> Save;
-    public static readonly DeleteSymbol<LearningEntity> Delete;
-}
-
-
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ExperienceEntity : Entity
-{
-    [StringLengthValidator(Max = 100)]
-    public string ProjectName { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? Company { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Description { get; set; }
-
-    public DateOnly? From { get; set; }
-
-    public DateOnly? To { get; set; }
-
-    public Lite<UserEntity> User { get; set; }
-
-    [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
-    public MList<SkillEntity> UsedSkills { get; set; } = new MList<SkillEntity>();
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => ProjectName);
-}
-
-[AutoInit]
-public static class ExperienceOperation
-{
-    public static readonly ExecuteSymbol<ExperienceEntity> Save;
-    public static readonly DeleteSymbol<ExperienceEntity> Delete;
-}
-
 
 public class SkillMatrixModel : ModelEntity
 {
@@ -186,8 +85,9 @@ public class SkillMatrixModel : ModelEntity
     public Lite<SkillGroupEntity>? SkillGroup { get; set; }
 
     public Lite<SkillEntity>? Skill { get; set; }
-    
-    public SkillLevel? Level { get; set; }
+
+    [NumberBetweenValidator(1, 5)]
+    public int? Level { get; set; }
 }
 
 public enum CareerPathMode
@@ -195,15 +95,6 @@ public enum CareerPathMode
     UsersAndSkills,
     OnlyUsers,
     OnlySkills,
-}
-
-public enum SkillLevel
-{
-    Beginner = 1,
-    Intermediate,
-    Advanced,
-    Professional,
-    Master
 }
 
 public enum SkillInterest
