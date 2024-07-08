@@ -328,7 +328,7 @@ export interface UserSkillEntity extends Entities.Entity {
   user: Entities.Lite<Authorization.UserEntity>;
   skill: SkillEntity;
   skillLevelFromPrincipal: number | null;
-  skillLevelFromUser: number | null;
+  skillLevelFromTalent: number | null;
   skillLevel: number | null;
   interest: SkillInterest | null;
 }

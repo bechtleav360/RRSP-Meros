@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityLine, EntityTable, TypeContext, AutoLine, EnumLine, FormGroup } from '@framework/Lines'
-import { ExperienceEntity, UserSkillEntity, LearningEntity, SkillInterest } from '../Meros.Career';
+import { ExperienceEntity, UserSkillEntity, LearningEntity, SkillInterest, UserCareerPermission } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { Navigator } from '@framework/Navigator';
 import { SkillClient } from '../SkillClient';
@@ -45,7 +45,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
           {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skillEntity={ctx.value.skill} />}
         </div>
         <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromUser)} skillEntity={ctx.value.skill} />}
+          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skillEntity={ctx.value.skill} />}
         </div>
       </div>
 

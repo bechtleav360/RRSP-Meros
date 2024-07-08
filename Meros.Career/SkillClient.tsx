@@ -34,7 +34,7 @@ export namespace SkillClient {
 
     Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevel), cellFormatterUserLevel);
     Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal), cellFormatterUserLevel);
-    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromUser), cellFormatterUserLevel);
+    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromTalent), cellFormatterUserLevel);
 
 
     var cellFormatterSalary = new Finder.CellFormatter((val, ctx, token) => {

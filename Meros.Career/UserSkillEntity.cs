@@ -13,10 +13,10 @@ public class UserSkillEntity : Entity
     [NumberBetweenValidator(1, 5), Description("Skill Level (from Principal)")]
     public int? SkillLevelFromPrincipal { get; set; }
 
-    [NumberBetweenValidator(1, 5), Description("Skill Level (auto-evaluated)")]
-    public int? SkillLevelFromUser { get; set; }
+    [NumberBetweenValidator(1, 5), Description("Skill Level (from Talent)")]
+    public int? SkillLevelFromTalent { get; set; }
 
-    [NumberBetweenValidator(1, 5)]
+    [NumberBetweenValidator(1, 5), Description("Skill Level (final)")]
     public int? SkillLevel { get; set; }
 
     public SkillInterest? Interest { get; set; }
@@ -26,7 +26,7 @@ public class UserSkillEntity : Entity
 
     protected override void PreSaving(PreSavingContext ctx)
     {
-        if(SkillLevel == null && SkillLevelFromPrincipal == SkillLevelFromUser)
+        if(SkillLevel == null && SkillLevelFromPrincipal == SkillLevelFromTalent)
         {
             SkillLevel = SkillLevelFromPrincipal;
         }

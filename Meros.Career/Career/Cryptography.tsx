@@ -360,6 +360,20 @@ export namespace Cryptography {
       newEncryptedApplicationName: newEncryptedApplicationName,
       userChanges: userChanges
     });
+
+    cleanGlobalKey();
+  }
+
+  export function cleanGlobalKey() : void{
+    globalKey = null;
+    window.localStorage.removeItem(`globalKey`);
+    promiseGlobalKey = undefined;
+  }
+
+  export function cleanUserKey(): void {
+    userKey = null;
+    window.localStorage.removeItem(`userKey`);
+    promiseUserKey = undefined;
   }
 
   export async function changeUserKey(user: UserEntity): Promise<void> {
