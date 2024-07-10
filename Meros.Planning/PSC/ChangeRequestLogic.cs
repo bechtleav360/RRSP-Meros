@@ -41,7 +41,7 @@ public static class ChangeRequestLogic
                     e.RequestDate,
                     e.Status,
                     e.Title,
-                    e.Cost,
+                    e.ExactCost,
                     e.Project,
                 });
             ProjectChangeRequestGraph.Register();
@@ -74,7 +74,7 @@ public static class ChangeRequestLogic
                 {
                     RequestDate = Clock.Now.ToDateOnly(),
                     Status = ChangeRequestStatus.Draft,
-                    Cost = 0,
+                    ExactCost = 0,
                     Priority = ChangeRequestPriority.Low,
                 }
             }.Register();

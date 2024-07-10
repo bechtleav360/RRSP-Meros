@@ -36,8 +36,10 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
 
     public ChangeRequestStatus Status { get; set; }
 
+    public EstimationSizeEntity CostEstimate { get; set; }
+
     [Unit("PD")]
-    public decimal Cost { get; set; }
+    public decimal? ExactCost { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? AffectedComponentsOrSystems { get; set; }
@@ -58,6 +60,9 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"CR.{RouteId}");
+
+    [AutoExpressionField]
+    public string Cost => As.Expression(() =>  ExactCost.HasValue && ExactCost.Value > 0 ? ExactCost.Value.ToString() : CostEstimate.ToString());
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{RouteId} {Title}");

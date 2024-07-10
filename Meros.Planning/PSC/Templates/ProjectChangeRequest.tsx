@@ -17,7 +17,8 @@ export default function ProjectChangeRequest(p: { ctx: TypeContext<ProjectChange
           <AutoLine ctx={ctx.subCtx(cr => cr.status)} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(cr => cr.cost)} />
+          <AutoLine ctx={ctx.subCtx(cr => cr.costEstimate)} />
+          <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} />
           <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} />
           <AutoLine ctx={ctx.subCtx(cr => cr.attachments)} />
           <AutoLine ctx={ctx.subCtx(cr => cr.generatedFile)} hideIfNull />

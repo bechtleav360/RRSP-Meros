@@ -36,7 +36,8 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
         newItem.requestDate = oldItem.requestDate;
         newItem.priority = oldItem.priority;
         newItem.status = oldItem.status;
-        newItem.cost = oldItem.cost;
+        newItem.exactCost = oldItem.exactCost;
+        newItem.costEstimate = oldItem.costEstimate;
         newItem.generatedFile = oldItem.generatedFile;
         newItem.attachments = [...oldItem.attachments];
         newItem.affectedComponentsOrSystems = oldItem.affectedComponentsOrSystems;
@@ -108,7 +109,8 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
           </td>
           <td style={{ width: '8%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.status), <AutoLine ctx={ctx.subCtx(cr => cr.status)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.cost), <AutoLine ctx={ctx.subCtx(cr => cr.cost)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+            {renderControlWithHelp(node, ctx.subCtx(cr => cr.costEstimate), <AutoLine ctx={ctx.subCtx(cr => cr.costEstimate)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+            {renderControlWithHelp(node, ctx.subCtx(cr => cr.exactCost), <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
           </td>
           <td style={{ width: '15%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.affectedComponentsOrSystems), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)} onBlur={p.forceUpdate}
