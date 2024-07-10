@@ -198,8 +198,8 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
             let remainedResources = resources.filter(r => r.week.equals(week) && is(r.role, wp.assignedTo) && r.remained > 0);
             let remainedCapacity = remainedResources.sum(r => r.remained);
 
-            if (unAllocated > remainedCapacity)
-              errors.push(WorkPackageMessage.For0InWeek1ThereIsNotEnoughResourceToAllocate.niceToString(wp.routeId, week.toLocaleString()));
+            //if (unAllocated > remainedCapacity && prerequisites.length == 0)
+            //  errors.push(WorkPackageMessage.For0InWeek1ThereIsNotEnoughResourceToAllocate.niceToString(wp.routeId, week.toLocaleString()));
 
             if (unAllocated <= remainedCapacity) {
               while (unAllocated > 0) {
@@ -628,13 +628,13 @@ function ProjectWorkPackagesChart(p: {
                   {wp.wp.title}
                   {'\r\n'}
                   {wp.errors.join('\r\n')}
-                  {JSON.stringify({
-                    startDate: wp.startDate,
-                    endDate: wp.endDate,
-                    height: wp.height,
-                    localRow: wp.localRow,
-                    globalRow: wp.globalRow,
-                  }, null, 2)}
+                  {/*{JSON.stringify({*/}
+                  {/*  startDate: wp.startDate,*/}
+                  {/*  endDate: wp.endDate,*/}
+                  {/*  height: wp.height,*/}
+                  {/*  localRow: wp.localRow,*/}
+                  {/*  globalRow: wp.globalRow,*/}
+                  {/*}, null, 2)}*/}
                 </title>
               </g>
               {isParent && <svg x={1} y={(wpHeight - 20) / 2} width={20} height={20} cursor={mouseCursor}
@@ -657,7 +657,7 @@ function ProjectWorkPackagesChart(p: {
     </g>
 
     {<g>
-      {dependencies.map(d => <path key={"dependency" + d.to.lite.id} className="animated-rect"
+      {dependencies.map(d => <path key={`dependency ${d.from.lite.id}-${d.to.lite.id}`} className="animated-rect"
         d={`M ${d.from.x - 5} ${d.from.y} C ${d.from.x + (d.from.y == d.to.y ? 0 : 45)} ${d.from.y} ${d.to.x - (d.from.y == d.to.y ? 0 : 45)} ${d.to.y} ${d.to.x + 5} ${d.to.y}`}
         fill="none"
         stroke="orange"
