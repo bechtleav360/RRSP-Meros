@@ -166,7 +166,7 @@ public enum WorkPackageMessage
     Percent,
     NumberOfServices,
     ProjectSummary,
-    ChangeRequestTemplateNotFound,
+    WorkPackageTemplateNotFound,
     Generate
 }
 

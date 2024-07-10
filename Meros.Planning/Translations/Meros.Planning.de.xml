@@ -169,11 +169,13 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectChangeRequestEntity" >
+  <Type Name="ProjectChangeRequestEntity">
     <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
     <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />
     <Member Name="Cost" Description="Kosten" />
+    <Member Name="CostEstimate" Description="Kostenschätzung" />
+    <Member Name="ExactCost" Description="Genaue Kosten" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="ImplementationRisks" Description="Risiken bei der Implementierung" />
     <Member Name="NonImplementationRisks" Description="Risiken bei Nichtumsetzung" />
@@ -185,6 +187,7 @@
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Status" Description="Status" />
+    <Member Name="Summary" Description="Zusammenfassung" />
     <Member Name="Title" Description="Titel" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
@@ -359,13 +362,16 @@
   </Type>
   <Type Name="ProjectWorkPackageEntity" Description="Projektarbeitspaket" PluralDescription="Projektarbeitspakete" Gender="n">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Attachments" Description="Anhänge" />
     <Member Name="Deliverables" Description="Lieferumfang" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
     <Member Name="Prerequisites" Description="Voraussetzungen" />
+    <Member Name="Progress" Description="Fortschritt" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Purpose" Description="Zweck" />
     <Member Name="Requirements" Description="Anforderungen" />
@@ -375,6 +381,7 @@
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="SprintNumber" Description="Sprint-Nummer" />
     <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="Status" Description="Status" />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
     <Member Name="UniqID" Description="Uniq-ID" />
@@ -383,9 +390,18 @@
   <Type Name="ProjectWorkPackageOperation">
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Generate" Description="Generieren" />
     <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SavePlanning" Description="Planung speichern" />
+  </Type>
+  <Type Name="ProjectWorkPackageTemplateEntity" Description="Vorlage für Projektarbeitspakete" PluralDescription="Vorlagen für Projektarbeitspakete">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectWorkPackageTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PSCImportModel" Description="PSC-Import">
     <Member Name="File" Description="Datei" />
@@ -703,37 +719,6 @@
     <Member Name="NoChange" Description="Keine Änderung" />
     <Member Name="Updated" Description="Aktualisierte" />
   </Type>
-  <Type Name="WBSItemEntity" Description="WBS-Position">
-    <Member Name="Code" Description="Code" />
-    <Member Name="DeliveryItem" Description="Liefergegenstand" />
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Estimate" Description="Schätzung" />
-    <Member Name="IsBookable" Description="Ist buchbar" />
-    <Member Name="IsEpic" Description="Ist Epic" />
-    <Member Name="IsRoadmap" Description="Ist Roadmap" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Route" Description="Route" />
-    <Member Name="SkillOrArea" Description="Fertigkeit oder Bereich" />
-    <Member Name="Uncertainty" Description="Ungewissheit" />
-  </Type>
-  <Type Name="WBSItemOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="WBSMessage">
-    <Member Name="Code" Description="Code" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
-    <Member Name="Save" Description="Speichern" />
-    <Member Name="TableEditor" Description="Tabellen-Editor" />
-    <Member Name="VisualEditor" Description="Visueller Editor" />
-    <Member Name="WorkBreakdownStructure" Description="Projektstrukturplan" />
-  </Type>
-  <Type Name="WBSModel" Description="WBS">
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="WBSItems" Description="WBS-Positionen" />
-  </Type>
   <Type Name="WorkPackageConfigurationEntity" Description="Arbeitspaket-Konfiguration">
     <Member Name="HidePastSprints" Description="Vergangene Sprints ausblenden" />
     <Member Name="HideWeekNumber" Description="Wochennummer ausblenden" />
@@ -749,6 +734,10 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="WorkPackageFileType">
+    <Member Name="Attachment" Description="Anhang" />
+    <Member Name="ReportFile" Description="Berichtsdatei" />
+  </Type>
   <Type Name="WorkPackageMessage">
     <Member Name="AllocatedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
     <Member Name="AssignedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
@@ -760,6 +749,7 @@
     <Member Name="For0InWeek1ThereIsNotEnoughResourceToAllocate" Description="Für {0} in Woche {1} gibt es nicht genug Ressourcen, um sie zuzuweisen" />
     <Member Name="For0PlannedEffortIsNotSet" Description="Für {0} geplanter Aufwand nicht festgelegt ist" />
     <Member Name="For0RoleIsNotAssigned" Description="Für {0} ist keine Rolle zugewiesen" />
+    <Member Name="Generate" Description="Generieren" />
     <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
     <Member Name="NumberOfIterations" Description="Anzahl der Iterationen" />
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
@@ -776,6 +766,12 @@
     <Member Name="Summary" Description="Zusammenfassung" />
     <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />
+    <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
+  </Type>
+  <Type Name="WorkPackageStatus" Description="Status des Arbeitspakets">
+    <Member Name="Done" Description="Fertig" />
+    <Member Name="InProgress" Description="In Bearbeitung" />
+    <Member Name="Open" Description="Offen" />
   </Type>
   <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
     <Member Name="Epic" Description="Epic" />

@@ -371,7 +371,7 @@ public static class WorkPackageLogic
             {
                 Execute = (e, _) =>
                 {
-                    var tempate = e.ReportTemplate()?.Template ?? WorkPackageReportTemplate ?? throw new InvalidOperationException(WorkPackageMessage.ChangeRequestTemplateNotFound.NiceToString());
+                    var tempate = e.ReportTemplate()?.Template ?? WorkPackageReportTemplate ?? throw new InvalidOperationException(WorkPackageMessage.WorkPackageTemplateNotFound.NiceToString());
 
                     var file = tempate.CreateReportFileContent(e, model: new WorkPackageWordModel(e));
                     e.GeneratedFile = new FilePathEmbedded(ChangeRequestFileType.ReportFile, file.FileName, file.Bytes);

@@ -124,7 +124,7 @@ export module WorkPackageMessage {
   export const Percent: MessageKey = new MessageKey("WorkPackageMessage", "Percent");
   export const NumberOfServices: MessageKey = new MessageKey("WorkPackageMessage", "NumberOfServices");
   export const ProjectSummary: MessageKey = new MessageKey("WorkPackageMessage", "ProjectSummary");
-  export const ChangeRequestTemplateNotFound: MessageKey = new MessageKey("WorkPackageMessage", "ChangeRequestTemplateNotFound");
+  export const WorkPackageTemplateNotFound: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTemplateNotFound");
   export const Generate: MessageKey = new MessageKey("WorkPackageMessage", "Generate");
 }
 

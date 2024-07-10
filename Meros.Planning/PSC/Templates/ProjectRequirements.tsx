@@ -131,7 +131,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
             <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
               <div>
                 {renderControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} view={false}
-                  itemHtmlAttributes={{ style: { maxWidth: 130, whiteSpace: 'nowrap', overflow: 'clip' } }}
+                  itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
                   findOptions={{
                     queryName: ProjectRequirementEntity,
                     orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
@@ -147,8 +147,8 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
               </div>
             </td>
             <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {renderControlWithHelp(node, ctx.subCtx(g => g.targetGoals), <EntityStrip ctx={ctx.subCtx(g => g.targetGoals)}
-                onItemContainerHtmlAttributes={a => ({ style: { maxWidth: 157, whiteSpace: 'nowrap', overflow: 'clip' } })}
+              {renderControlWithHelp(node, ctx.subCtx(g => g.targetGoals), <EntityStrip ctx={ctx.subCtx(g => g.targetGoals)} vertical
+                onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 findOptions={{
                   queryName: ProjectGoalEntity,
                   orderOptions: [{ token: ProjectGoalEntity.token(g => g.routeId), orderType: 'Ascending' }],
