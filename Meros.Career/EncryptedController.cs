@@ -23,11 +23,15 @@ public class EncryptedController : ControllerBase
 
             foreach (var item in changeKey.UserChanges)
             {
-                var count = item.User.InDB().Where(a => a.Mixin<UserCareerMixin>().EncryptedUserKey == item.OldEncryptedUserKey)
+                var old = item.User.InDB(a => a.Mixin<UserCareerMixin>().EncryptedUserKey);
+                if (old != item.OldEncryptedUserKey)
+                    throw new InvalidOperationException("Unable to update " + item.User);
+
+                var count = item.User.InDB()
                     .UnsafeUpdate(a => a.Mixin<UserCareerMixin>().EncryptedUserKey, a => item.NewEncryptedUserKey);
 
-                if (count != 0)
-                    throw new InvalidOperationException("Unable to update " + item.User);
+                if (count == 0)
+                    throw new InvalidOperationException("No update made for " + item.User);
             }
 
             tr.Commit();

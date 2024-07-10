@@ -317,7 +317,8 @@ export interface UserCareerMixin extends Entities.MixinEntity {
 
 export module UserCareerPermission {
   export const ShowGlobalKey : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowGlobalKey");
-  export const ShowSkillLevelFromUser : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowSkillLevelFromUser");
+  export const ShowAlwaysSkillLevelFromTalent : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowAlwaysSkillLevelFromTalent");
+  export const ShowAlwaysSkillLevelFromPrincipal : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal");
 }
 
 export const UserSkillEntity: Type<UserSkillEntity> = new Type<UserSkillEntity>("UserSkill");
@@ -326,9 +327,10 @@ export interface UserSkillEntity extends Entities.Entity {
   user: Entities.Lite<Authorization.UserEntity>;
   skill: SkillEntity;
   skillLevelFromPrincipal: number | null;
-  skillLevelFromUser: number | null;
+  skillLevelFromTalent: number | null;
   skillLevel: number | null;
-  interest: SkillInterest | null;
+  interestFromTalent: SkillInterest | null;
+  state: UserSkillState;
 }
 
 export module UserSkillMessage {
@@ -340,5 +342,12 @@ export module UserSkillMessage {
 export module UserSkillOperation {
   export const Save : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Save");
   export const Delete : Operations.DeleteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Delete");
+  export const RestartSkillEstimation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillOperation.RestartSkillEstimation");
+  export const FinishSkillEstimations : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillOperation.FinishSkillEstimations");
 }
+
+export const UserSkillState: EnumType<UserSkillState> = new EnumType<UserSkillState>("UserSkillState");
+export type UserSkillState =
+  "Estimation" |
+  "Confirmed";
 

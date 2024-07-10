@@ -137,7 +137,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
     encryptedPosition: UserSkillEntity.token(a => a.user).mixin(UserCareerMixin).append(a => a.encryptedPosition),
 
     skill: UserSkillEntity.token(a => a.skill),
-    interest: UserSkillEntity.token(a => a.entity.interest),
+    interest: UserSkillEntity.token(a => a.entity.interestFromTalent),
     skillLevel: UserSkillEntity.token(a => a.skillLevel),
     userSkill: UserSkillEntity.token(a => a.entity),
   }), [refreshCount, model.carrerPath, model.careerPathMode, model.user, model.skill, model.skillGroup, model.level], { avoidReset: true });
@@ -237,7 +237,9 @@ export default function SkillMatrixPage(): React.JSX.Element {
                     <div className="d-flex align-items-center">
                       <EntityLink lite={u} />
                     </div>
+                    <small>
                      <PositionRenderer user={u} encryptedUserKey={{ value: a.encryptedUserKey }} encryptedPosition={a.encryptedPosition} />
+                    </small>
                   </td>
 
                   {finalSkills?.map(skill => {
@@ -257,7 +259,9 @@ export default function SkillMatrixPage(): React.JSX.Element {
                             <FontAwesomeIcon className="me-1" opacity={ski2.interest == null ? 0 : undefined}
                               icon={ski2.interest == "High" ? "arrow-circle-up" : ski2.interest == "Low" ? "arrow-circle-down" : "circle"}
                             />
-                            {ski2.skillLevel && <StarLevelRating level={ski2.skillLevel} />}
+                            {ski2.skillLevel ? <StarLevelRating level={ski2.skillLevel} /> :
+                              ski2.userSkill ? <span className="text-danger">Not set</span> : null
+                            }
                           </a> :
                           <a href="#" className={classes("level-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
                             e.preventDefault();

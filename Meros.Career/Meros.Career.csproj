@@ -9,6 +9,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <TypeScriptCompile Remove="Skills\RadarChart.tsx" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Include="Skills\RadarChart.tsx" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Microsoft.SqlServer.Types" Version="160.1000.6" />
 		<PackageReference Include="Microsoft.TeamFoundationServer.Client" Version="16.205.1" />
 		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.5.3">

@@ -29,10 +29,10 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
 
     var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
 
-    return await Cryptography.getWebCryptoKey(userKey);
+    return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
   }, [globalKey, mixin.encryptedUserKey]);
 
-  var finalUserKey = globalKeyPermission ? decryptedUserKey :
+  var finalUserKey = globalKeyPermission ? decryptedUserKey?.userWebCryptoKey :
     isCurrentUser ? userKey : null;
 
 
@@ -45,7 +45,7 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
           UserCareerMessage.EncryptedWithGlobalKey.niceToString()}>
         {id => <div className={p.ctx.inputGroupClass}>
           <FormControlReadonly ctx={p.ctx} id={id}>
-            {Boolean(mixin.encryptedUserKey) ? "••••" : undefined}
+            {Boolean(mixin.encryptedUserKey) ? (decryptedUserKey?.userKey ?? "••••") : undefined}
           </FormControlReadonly>
           {!p.ctx.readOnly && globalKey &&
             <a href="#" className={classes("sf-line-button", "sf-view", "btn input-group-text")} onClick={async e => {

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { EntityLine, EntityTable, TypeContext, AutoLine, EnumLine, FormGroup } from '@framework/Lines'
-import { ExperienceEntity, UserSkillEntity, LearningEntity, SkillInterest } from '../Meros.Career';
+import { EntityLine, EntityTable, TypeContext, AutoLine, EnumLine, FormGroup, NumberLine } from '@framework/Lines'
+import { ExperienceEntity, UserSkillEntity, LearningEntity, SkillInterest, UserCareerPermission } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { Navigator } from '@framework/Navigator';
 import { SkillClient } from '../SkillClient';
@@ -11,30 +11,42 @@ import SelectorModal from '@framework/SelectorModal';
 import { classes } from '@framework/Globals';
 import { newMListElement, toLite } from '@framework/Signum.Entities';
 import { StarLevelLine } from './StarLevel';
+import { isPermissionAuthorized } from '@framework/AppContext';
 
 
 
 export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): React.JSX.Element {
 
+  var isCompleted = p.ctx.value.skillLevel != null || (p.ctx.value.skillLevelFromPrincipal != null && p.ctx.value.skillLevelFromTalent != null);
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
   return (
     <div>
       <div className="row">
-        <div className="col-sm-3">
+        <div className="col-sm-4">
           <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly />
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-4">
           <EntityLine ctx={ctx.subCtx(s => s.skill)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-4">
-          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skillEntity={ctx.value.skill} />}
+          <AutoLine ctx={ctx.subCtx(s => s.state)} readOnly />
         </div>
-        <div className="col-sm-2">
-          <EnumLine ctx={ctx.subCtx(s => s.interest)} onRenderDropDownListItem={ddl => ddl.value == null ? <span>{ddl.label}</span> : <span className="px-2">
+      </div>
+
+      <div className="row">
+        <div className="col-sm-4 centered-cell">
+          {ctx.value.skill && (isPermissionAuthorized(UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal) || isCompleted)  && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skillEntity={ctx.value.skill} />}
+        </div>
+        <div className="col-sm-4 centered-cell pt-5">
+          {ctx.value.skill && (isPermissionAuthorized(UserCareerPermission.ShowAlwaysSkillLevelFromTalent) && isPermissionAuthorized(UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal) || isCompleted) && < StarLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skillEntity={ctx.value.skill} />}
+        </div>
+        <div className="col-sm-4 centered-cell">
+          {ctx.value.skill && (isPermissionAuthorized(UserCareerPermission.ShowAlwaysSkillLevelFromTalent) || isCompleted) && < StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skillEntity={ctx.value.skill} />}
+          <EnumLine ctx={ctx.subCtx(s => s.interestFromTalent)} onRenderDropDownListItem={ddl => ddl.value == null ? <span>{ddl.label}</span> : <span className="px-2">
             <FontAwesomeIcon
               icon={ddl.value as SkillInterest == "High" ? "arrow-circle-up" : "arrow-circle-down"}
-             /> {SkillInterest.niceToString(ddl.value)}</span>} />
+            /> {SkillInterest.niceToString(ddl.value)}</span>} />
         </div>
       </div>
 

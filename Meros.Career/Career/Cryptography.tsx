@@ -360,6 +360,20 @@ export namespace Cryptography {
       newEncryptedApplicationName: newEncryptedApplicationName,
       userChanges: userChanges
     });
+
+    cleanGlobalKey();
+  }
+
+  export function cleanGlobalKey() : void{
+    globalKey = null;
+    window.localStorage.removeItem(`globalKey`);
+    promiseGlobalKey = undefined;
+  }
+
+  export function cleanUserKey(): void {
+    userKey = null;
+    window.localStorage.removeItem(`userKey`);
+    promiseUserKey = undefined;
   }
 
   export async function changeUserKey(user: UserEntity): Promise<void> {
@@ -391,7 +405,7 @@ export namespace Cryptography {
           <code>{newUserKey}</code>
         </p>
         <p>
-          <a href={`mailto:${user.email}?subject=${encodeURIComponent("ReNew AVS user key")}&body=${encodeURIComponent("This is your private user key: " + newUserKey + "\n\n" + "Plese visit " + toAbsoluteUrl("~/") + " to use it. \n\nKind Regards " + getToString(AuthClient.currentUser()))}`} className="btn btn-sm btn-info">
+          <a href={`mailto:${user.email}?subject=${encodeURIComponent("ReNew AVS user key")}&body=${encodeURIComponent("This is your private user key: " + newUserKey + "\n\n" + "Plese visit " + location.origin + toAbsoluteUrl("~/") + " to use it. \n\nKind Regards " + getToString(AuthClient.currentUser()))}`} className="btn btn-sm btn-info">
             <FontAwesomeIcon icon="paper-plane" /> {UserCareerMessage.SendEmail.niceToString()}
           </a>
         </p>

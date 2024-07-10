@@ -8,11 +8,14 @@ import { SkillClient } from '../SkillClient';
 import { PositionEntity, PositionOperation, SalaryRangeEntity, SalaryRangeOperation, SkillEntity, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
-import { is, JavascriptMessage, Lite, newMListElement } from '@framework/Signum.Entities';
+import { EntityControlMessage, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
 import { QueryToken } from '@framework/FindOptions';
 import { Operations } from '@framework/Operations';
 import './SkillRating.css'
 import { getTypeInfo } from '@framework/Reflection';
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { Finder } from '@framework/Finder';
+import UserSkill from './UserSkill';
 
 export function StarLevelLine(p: { ctx: TypeContext<number | null>, skillEntity: SkillEntity | undefined, onChange?: ()=> void }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
@@ -77,7 +80,7 @@ function useSkill(liteOrName: Lite<SkillEntity> | string | undefined): SkillEnti
   if (allSkills == null)
     return undefined;
 
-  var name = typeof liteOrName == "string" ? liteOrName :
+  const name = typeof liteOrName == "string" ? liteOrName :
     SkillEntity.isLite(liteOrName) ? (SkillLiteModel.isInstance(liteOrName.model) ? liteOrName.model.name :
       typeof liteOrName.model == "string" ? liteOrName.model : null) :
       null;
@@ -85,62 +88,121 @@ function useSkill(liteOrName: Lite<SkillEntity> | string | undefined): SkillEnti
   return name == null ? null : allSkills.get(name);
 }
 
-export function StarLevelMaster(p: { value: number | null, token: QueryToken, skill: string | undefined, master: Lite<SalaryRangeEntity> | Lite<PositionEntity> | undefined }): React.JSX.Element {
+export function StarLevelMaster(p: {
+  value: number | null,
+  token: QueryToken,
+  skill: Lite<SkillEntity> | string | undefined,
+  master: Lite<SalaryRangeEntity> | Lite<PositionEntity> | undefined,
+  refresh: () => void,
+}): React.JSX.Element {
 
-  var pr = React.useMemo(() => PropertyRoute.parseFull(p.token.propertyRoute!), [p.token.propertyRoute]);
+  const pr = React.useMemo(() => PropertyRoute.parseFull(p.token.propertyRoute!), [p.token.propertyRoute]);
 
-  var readonly = p.master == null || p.skill == null || getTypeInfo(p.master.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
+  const skill = useSkill(p.skill);
 
-  var skill = useSkill(p.skill);
+  const master = skill && skill.group.isGeneral ? (SalaryRangeEntity.isLite(p.master) ? p.master : null) :
+    (PositionEntity.isLite(p.master) ? p.master : null)
 
-  const [value, setValue] = React.useState<number | null>(p.value);
+  const readonly = master == null || p.skill == null || getTypeInfo(master.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
 
-  React.useEffect(() => {
-    if (value != p.value)
-      setValue(p.value);
-  }, [p.value, p.token, p.skill]);
 
-  return <StarLevelQuery level={value} readOnly={readonly} skill={skill} onChange={async lev => {
-    var us = await (SalaryRangeEntity.isLite(p.master) ? Navigator.API.fetch(p.master) : Navigator.API.fetch(p.master!));
-    var elem = us.skillLevels.firstOrNull(a => is(a.element.skill, skill));
-    if (!elem) {
-      elem = newMListElement(SkillLevelEmbedded.New({ skill: skill!, level: lev! }));
-      us.skillLevels.push(elem);
+  return <StarLevelQuery level={p.value} readOnly={readonly} skill={skill} onChange={async lev => {
+    const us = await (SalaryRangeEntity.isLite(master) ? Navigator.API.fetch(master) : Navigator.API.fetch(master!));
+    let elem = us.skillLevels.firstOrNull(a => is(a.element.skill, skill));
+    if (lev != null) {
+      if (elem) {
+        elem.element.level = lev;
+        elem.element.modified = true;
+      } else {
+        elem = newMListElement(SkillLevelEmbedded.New({ skill: skill!, level: lev! }));
+        us.skillLevels.push(elem);
+        us.modified = true;
+      }
+    } else {
+      if (elem != null) {
+        us.skillLevels.remove(elem);
+        us.modified = true;
+      }
     }
 
     if (SalaryRangeEntity.isInstance(us)) {
-      Operations.API.executeEntity(us, SalaryRangeOperation.Save);
+      await Operations.API.executeEntity(us, SalaryRangeOperation.Save);
     } else {
-      Operations.API.executeEntity(us, PositionOperation.Save);
+      await Operations.API.executeEntity(us, PositionOperation.Save);
     }
 
     Operations.notifySuccess();
-    setValue(lev);
+    p.refresh();
   }} />;
 }
 
-export function StarLevelUser(p: { value: number | null, token: QueryToken, skill: Lite<SkillEntity> | undefined, userSkill: Lite<UserSkillEntity> | undefined }): React.JSX.Element {
+export function getRatingValue(userSkill: Lite<UserSkillEntity> | undefined): number | null {
+  var valueStr = (userSkill?.model as string | undefined)?.afterLast(":");
+  return valueStr ? parseInt(valueStr) : null;
+}
 
-  var pr = React.useMemo(() => PropertyRoute.parseFull(p.token.propertyRoute!), [p.token.propertyRoute]);
+export function StarLevelUser(p: {
+  skill: Lite<SkillEntity> | string | undefined,
+  userSkill: Lite<UserSkillEntity> | null,
+  user: Lite<UserEntity> | undefined,
+  refresh: ()=> void,
+  }): React.JSX.Element | null {
+    
+  const viewable = Navigator.isViewable(UserSkillEntity);
 
-  var readonly = p.userSkill == null || UserSkillEntity.typeInfo().maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
+  const skill = useSkill(p.skill);
 
-  var skill = useSkill(p.skill);
+  if (p.userSkill == null) {
 
-  const [value, setValue] = React.useState<number | null>(p.value);
+    if (p.user && p.skill && Navigator.isCreable(UserSkillEntity, { isSearch: true })) {
+      return (
+        <a href="#" className={classes("level-link", "skill-shy")} onClick={async e => {
+          e.preventDefault();
 
-  React.useEffect(() => {
-    if (value != p.value)
-      setValue(p.value);
-  }, [p.value, p.token, p.skill]);
+          await Navigator.view(UserSkillEntity.New({
+            user: p.user!,
+            skill: skill!,
+          }));
 
-  return <StarLevelQuery level={value} readOnly={readonly} skill={skill} onChange={async val => {
-    var us = await Navigator.API.fetch(p.userSkill!);
-    (us as any)[pr.member!.name.firstLower()] = val;
-    Operations.API.executeEntity(us, UserSkillOperation.Save);
-    Operations.notifySuccess();
-    setValue(val);
-  }} />;
+          p.refresh();
+        }}>
+          <FontAwesomeIcon className="me-1" icon="plus" />
+          {EntityControlMessage.Create.niceToString()}
+        </a>
+      );
+    }
+    else
+      return null;
+  } else {
+
+    var value = getRatingValue(p.userSkill);
+
+    var starts = value == null || skill == null ? <StarLevelRating level={value ?? 0} /> : 
+      <OverlayTrigger overlay={
+        <Tooltip>
+          {skill === undefined ? JavascriptMessage.loading.niceToString() :
+
+            (getKeywords(skill, value) ?? <small>- not set -</small>)}
+        </Tooltip>}>
+        <span>
+          <StarLevelRating level={value ?? 0} />
+        </span>
+      </OverlayTrigger>;
+      
+    if (!viewable)
+      return starts;
+
+    return (
+      <a href="#" className={classes("sf-pointer", viewable ? "disabled" : undefined)} onClick={async e => {
+        e.preventDefault();
+        await Navigator.view(p.userSkill!);
+
+        p.refresh();
+      }}>
+        {starts}
+      </a>
+    );
+  }
 }
 
 export function StarLevelQuery(p: { level: number | null, readOnly: boolean, skill: SkillEntity | null | undefined, onChange: (newValue: number | null) => void }): React.JSX.Element {
@@ -168,7 +230,7 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
           key={star}
           onClick={() => {
             if (editable) {
-              p.onChange(star);
+              p.onChange(star == p.level ? null : star);
             }
           }}
           onMouseEnter={() => editable && setHover(star)}
@@ -198,7 +260,7 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
 export function StarLevelRating(p: { level: number }): React.JSX.Element {
   const color = SkillClient.skillLevelColor(p.level) /*orange*/;
   return (
-    <span>
+    <span className = "star-rating">
       {Array.range(1, 6).map(i => i <= p.level ?
         <FontAwesomeIcon key={i} icon={["fas", "star"]} color={color} /> :
         <FontAwesomeIcon key={i} icon={"star"} color={"gray"} />)}
