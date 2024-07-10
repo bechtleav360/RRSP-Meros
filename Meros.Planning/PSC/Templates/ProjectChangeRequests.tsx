@@ -86,8 +86,10 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
         var node = p.node;
         return (<>
           <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) : renderBorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 52 })}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.attachments), <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={!p.editMode} />, p.connections, p.typeHelp)}
+            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate}
+              valueHtmlAttributes={{ style: { minHeight: 60 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) :
+                renderBorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 60 })}
+            {renderControlWithHelp(node, ctx.subCtx(cr => cr.attachments), <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={!p.editMode} />, p.connections, p.typeHelp, { minHeight: 100 })}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.generatedFile), <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />, p.connections, p.typeHelp)}
           </td>
           <td style={{ width: '23%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >

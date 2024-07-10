@@ -3,6 +3,8 @@ using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Risk;
 using Microsoft.SqlServer.Types;
+using Signum.Files;
+using Signum.Word;
 
 namespace Meros.Planning.WorkPackage;
 
@@ -65,8 +67,20 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
     
     public DateOnly? EndDate { get; set; }
 
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal Progress { get; set; }
+
+    public WorkPackageStatus Status { get; internal set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    [DefaultFileType(nameof(WorkPackageFileType.Attachment), nameof(WorkPackageFileType))]
+    public MList<FilePathEmbedded> Attachments { get; set; } = [];
+
+    [DefaultFileType(nameof(WorkPackageFileType.ReportFile), nameof(WorkPackageFileType))]
+    public FilePathEmbedded? GeneratedFile { get; set; }
+
     [AutoExpressionField]
-    public string UniqID => As.Expression(() => $"G.{RouteId}");
+    public string UniqID => As.Expression(() => $"WP.{RouteId}");
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{RouteId} {Title}");
@@ -81,6 +95,13 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
 
         return base.PropertyValidation(pi);
     }
+
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        Status = Progress == 0 ? WorkPackageStatus.Open : Progress < 1 ? WorkPackageStatus.InProgress : WorkPackageStatus.Done;
+
+        base.PreSaving(ctx);
+    }
 }
 
 [AutoInit]
@@ -89,6 +110,7 @@ public static class ProjectWorkPackageOperation
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Save;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> CreateSibling;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Move;
+    public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Generate;
     public static readonly ExecuteSymbol<ProjectEntity> SavePlanning;
     public static readonly DeleteSymbol<ProjectWorkPackageEntity> Delete;
 }
@@ -98,6 +120,13 @@ public enum WorkPackageType
     Epic,
     Story,
     Task
+}
+
+public enum WorkPackageStatus
+{
+    Open,
+    InProgress,
+    Done
 }
 
 public enum WorkPackageMessage
@@ -137,6 +166,8 @@ public enum WorkPackageMessage
     Percent,
     NumberOfServices,
     ProjectSummary,
+    ChangeRequestTemplateNotFound,
+    Generate
 }
 
 public class SavePlanModel : ModelEntity
@@ -146,4 +177,30 @@ public class SavePlanModel : ModelEntity
     public DateOnly StartDate { get; set; }
 
     public DateOnly EndDate { get; set; }
+}
+
+[AutoInit]
+public static class WorkPackageFileType
+{
+    public static readonly FileTypeSymbol ReportFile;
+    public static readonly FileTypeSymbol Attachment;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectWorkPackageTemplateEntity : Entity
+{
+    [UniqueIndex]
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public Lite<WordTemplateEntity> Template { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project}");
+}
+
+[AutoInit]
+public static class ProjectWorkPackageTemplateOperation
+{
+    public static readonly ExecuteSymbol<ProjectWorkPackageTemplateEntity> Save;
+    public static readonly DeleteSymbol<ProjectWorkPackageTemplateEntity> Delete;
 }

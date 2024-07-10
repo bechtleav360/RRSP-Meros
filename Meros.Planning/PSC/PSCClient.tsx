@@ -160,8 +160,8 @@ export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: st
   </div>
 }
 
-export function renderControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined): React.JSX.Element {
-  return <div className='form-group form-group-sm'>
+export function renderControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined, groupExtraStyle?: React.CSSProperties): React.JSX.Element {
+  return <div className='form-group form-group-sm' style={{ ...groupExtraStyle }}>
     <label className="label-sm" >{ctx.niceName()}{isLockedByUser(node, connections) && typeHelp && <HelpIcon ctx={ctx} typeHelp={typeHelp}></HelpIcon>}</label>
     {child}
     {errorMsg(node, ctx.memberInfo())}

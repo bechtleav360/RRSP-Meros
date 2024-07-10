@@ -206,7 +206,7 @@ public static class PSCLogic
         }
     }
 
-    private static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
+    public static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
     {
         Columns columns = new Columns();
 
@@ -625,7 +625,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
+    public static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
     {
         return new Cell()
         {
@@ -635,7 +635,7 @@ public static class PSCLogic
         };
     }
 
-    private static Stylesheet GenerateStylesheet()
+    public static Stylesheet GenerateStylesheet()
     {
         Fonts fonts = new Fonts(
             new Font( // Index 0 - default
