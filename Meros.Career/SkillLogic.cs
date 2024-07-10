@@ -1,4 +1,6 @@
 using Signum.Authorization;
+using Signum.Authorization.Rules;
+using Signum.DynamicQuery.Tokens;
 using Signum.Files;
 
 namespace Meros.Career;
@@ -64,6 +66,66 @@ public static class SkillLogic
                     e.SkillLevel
                 });
 
+
+
+            new Graph<UserEntity>.Execute(UserSkillOperation.RestartSkillEstimation)
+            {
+                CanExecuteExpression = a => a.UserSkills().Any(a => a.State == UserSkillState.Confirmed) ? null : "No Confirmed",
+                Execute = (e, _) => {
+                    e.UserSkills().Where(a => a.State == UserSkillState.Confirmed)
+                        .UnsafeUpdate()
+                        .Set(a => a.State, a => UserSkillState.Estimation)
+                        .Set(a => a.SkillLevelFromPrincipal, a => null)
+                        .Set(a => a.SkillLevelFromTalent, a => null)
+                        .Execute();
+                },
+            }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+
+
+            new Graph<UserEntity>.Execute(UserSkillOperation.FinishSkillEstimations)
+            {
+                CanExecuteExpression = a => a.UserSkills().Any(a => a.State == UserSkillState.Estimation) ? null : "No Estimation",
+                Execute = (e, _) => {
+                    e.UserSkills().Where(a => a.State == UserSkillState.Estimation)
+                        .UnsafeUpdate()
+                        .Set(a => a.State, a => UserSkillState.Confirmed)
+                        .Execute();
+                },
+            }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+
+            QueryUtils.OrderAdapters.Add(qt =>
+            {
+                if (qt.Type.UnNullify() == typeof(UserSkillEntity))
+                    return ctx =>
+                    {
+                        var exp = qt.BuildExpression(ctx);
+
+                        return Expression.Property(exp, nameof(UserSkillEntity.SkillLevel));
+                    };
+
+                return null;
+            });
+
+            EntityPropertyToken.CustomIsAllowed += pr =>
+            {
+                if (pr.RootType == typeof(UserSkillEntity))
+                {
+                    if (pr.PropertyInfo!.Name == nameof(UserSkillEntity.SkillLevelFromPrincipal))
+                    {
+                        if (!UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal.IsAuthorized())
+                            return UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal.Key + " is not authorized";
+                    }
+
+                    if (pr.PropertyInfo!.Name == nameof(UserSkillEntity.SkillLevelFromTalent))
+                    {
+                        if (!UserCareerPermission.ShowAlwaysSkillLevelFromTalent.IsAuthorized())
+                            return UserCareerPermission.ShowAlwaysSkillLevelFromTalent.Key + " is not authorized";
+                    }
+                }
+
+                return null;
+            };
+
             QueryLogic.Expressions.RegisterWithParameter(
                 (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "UserSkill",
                 qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
@@ -101,3 +163,4 @@ public static class SkillLogic
         }
     }
 }
+

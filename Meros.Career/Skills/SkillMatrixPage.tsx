@@ -137,7 +137,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
     encryptedPosition: UserSkillEntity.token(a => a.user).mixin(UserCareerMixin).append(a => a.encryptedPosition),
 
     skill: UserSkillEntity.token(a => a.skill),
-    interest: UserSkillEntity.token(a => a.entity.interest),
+    interest: UserSkillEntity.token(a => a.entity.interestFromTalent),
     skillLevel: UserSkillEntity.token(a => a.skillLevel),
     userSkill: UserSkillEntity.token(a => a.entity),
   }), [refreshCount, model.carrerPath, model.careerPathMode, model.user, model.skill, model.skillGroup, model.level], { avoidReset: true });
@@ -237,7 +237,9 @@ export default function SkillMatrixPage(): React.JSX.Element {
                     <div className="d-flex align-items-center">
                       <EntityLink lite={u} />
                     </div>
+                    <small>
                      <PositionRenderer user={u} encryptedUserKey={{ value: a.encryptedUserKey }} encryptedPosition={a.encryptedPosition} />
+                    </small>
                   </td>
 
                   {finalSkills?.map(skill => {

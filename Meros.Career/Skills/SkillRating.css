@@ -4,6 +4,11 @@
 }
 
 td a.skill-shy {
+    white-space: nowrap;
     opacity: 0;
     transition: opacity 0.4s;
+}
+
+td:hover a.skill-shy {
+    opacity: 1;
 }
