@@ -374,7 +374,7 @@ public static class WorkPackageLogic
                     var tempate = e.ReportTemplate()?.Template ?? WorkPackageReportTemplate ?? throw new InvalidOperationException(WorkPackageMessage.WorkPackageTemplateNotFound.NiceToString());
 
                     var file = tempate.CreateReportFileContent(e, model: new WorkPackageWordModel(e));
-                    e.GeneratedFile = new FilePathEmbedded(ChangeRequestFileType.ReportFile, file.FileName, file.Bytes);
+                    e.GeneratedFile = new FilePathEmbedded(WorkPackageFileType.ReportFile, file.FileName, file.Bytes);
                     e.Save();
 
                     var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
