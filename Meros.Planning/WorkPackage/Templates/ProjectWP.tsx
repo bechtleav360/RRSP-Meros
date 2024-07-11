@@ -6,12 +6,13 @@ import { toLite } from "@framework/Signum.Entities";
 import { Finder } from "@framework/Finder";
 import { Navigator } from "@framework/Navigator";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMessage } from "../../WorkPackage/Meros.Planning.WorkPackage";
+import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, WorkPackageConfigurationEntity, WorkPackageMessage } from "../../WorkPackage/Meros.Planning.WorkPackage";
 import PSCModal from "../../PSC/Templates/PSCModal";
 import ProjectWorkPackages from "./ProjectWorkPackages";
 import { Constructor } from "../../../../Framework/Signum/React/Constructor";
 import * as AppContext from "@framework/AppContext"
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
+import { Operations } from "../../../../Framework/Signum/React/Operations";
 
 export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
@@ -38,6 +39,11 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
               .then(() => Promise.resolve(true))}
           />}
           <button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>
+          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+            e.preventDefault();
+            Operations.API.executeEntity(ctx.value, ProjectWorkPackageOperation.SyncWorkPackages);
+          }}>{WorkPackageMessage.PushToJira.niceToString()}
+          </button>
         </fieldset>
     </div>
   </div>

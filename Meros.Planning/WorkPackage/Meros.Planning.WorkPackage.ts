@@ -129,6 +129,7 @@ export module WorkPackageMessage {
   export const WorkPackageTemplateNotFound: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTemplateNotFound");
   export const Generate: MessageKey = new MessageKey("WorkPackageMessage", "Generate");
   export const Project0WasNotFoundInJiraProjects: MessageKey = new MessageKey("WorkPackageMessage", "Project0WasNotFoundInJiraProjects");
+  export const PushToJira: MessageKey = new MessageKey("WorkPackageMessage", "PushToJira");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

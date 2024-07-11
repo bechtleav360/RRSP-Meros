@@ -441,12 +441,18 @@ public partial class JIRASynchronizer
         return JiraProject;
     }
 
-    public async Task<string> CreateIssue(JiraIssue issue)
+    public async Task<string> CreateIssue(JiraIssueToPush issue)
     {
         var url = baseURL + "/rest/api/2/issue";
-        var content = new StringContent(JsonConvert.SerializeObject(issue.Fields), Encoding.UTF8, "application/json");
+        var content = new StringContent(JsonConvert.SerializeObject(issue), Encoding.UTF8, "application/json");
 
         var response = await client.PostAsync(url, content);
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorResponse = await response.Content.ReadAsStringAsync();
+            var jiraErrorResponse = JsonConvert.DeserializeObject<JiraErrorResponse>(errorResponse);
+        }
+
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
@@ -454,12 +460,17 @@ public partial class JIRASynchronizer
         return createdIssue.Key;
     }
 
-    public async Task UpdateIssue(JiraIssue issue)
+    public async Task UpdateIssue(JiraIssueToPush issue)
     {
         var url = baseURL + $"/rest/api/2/issue/{issue.Key}";
         var content = new StringContent(JsonConvert.SerializeObject(issue), Encoding.UTF8, "application/json");
 
-        var response = await client.PostAsync(url, content);
+        var response = await client.PutAsync(url, content);
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorResponse = await response.Content.ReadAsStringAsync();
+            var jiraErrorResponse = JsonConvert.DeserializeObject<JiraErrorResponse>(errorResponse);
+        }
         response.EnsureSuccessStatusCode();
     }
 
@@ -579,6 +590,42 @@ public class CreatedJiraIssue
     public string Key { set; get; } = null!;
 
     public override string ToString() => $"{Id} {Key}";
+}
+
+public class JiraIssueToPush
+{
+    [JsonProperty("key")]
+    public string? Key { get; set; }
+
+    [JsonProperty("fields")]
+    public JiraIssueFieldsToPush Fields { get; set; }
+}
+
+public class JiraIssueFieldsToPush
+{
+    [JsonProperty("project")]
+    public JiraProjectToPush Project { get; set; }
+
+    [JsonProperty("summary")]
+    public string Summary { get; set; }
+
+    [JsonProperty("description")]
+    public string Description { get; set; }
+
+    [JsonProperty("issuetype")]
+    public JiraIssueTypeToPush IssueType { get; set; }
+}
+
+public class JiraProjectToPush
+{
+    [JsonProperty("id")]
+    public string Id { get; set; }
+}
+
+public class JiraIssueTypeToPush
+{
+    [JsonProperty("name")]
+    public string Name { get; set; }
 }
 
 public class JiraIssue
@@ -760,4 +807,13 @@ public class JiraProject
     public string ProjectTypeKey { get; set; }
 
     public override string ToString() => $"{Id} {Key} {Name}";
+}
+
+public class JiraErrorResponse
+{
+    [JsonProperty("errorMessages")]
+    public List<string> ErrorMessages { get; set; }
+
+    [JsonProperty("errors")]
+    public Dictionary<string, string> Errors { get; set; }
 }
