@@ -1,7 +1,9 @@
 using Microsoft.SqlServer.Types;
+using Newtonsoft.Json;
 using Signum.Authorization;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Net.Http;
 
 namespace Meros.Tasks;
 
@@ -405,7 +407,61 @@ public partial class JIRASynchronizer
         return result;
     }
 
-  
+    public async Task<List<JiraIssue>> GetAllIssues()
+    {
+        List<JiraIssue> result = new List<JiraIssue>();
+
+        int totalIssues = 0;
+        int readIssues = -1;
+
+        JiraIssueList issueList;
+
+        while (totalIssues >= readIssues)
+        {
+            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName
+                + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
+
+            result.AddRange(issueList.Issues);
+
+            readIssues += 100;
+
+            totalIssues = issueList.Total;
+        }
+
+        result = result.Distinct(ji => ji.Key).ToList();
+
+
+        return result;
+    }
+
+    public JiraProject? GetProject(string name)
+    {
+        List<JiraProject> projectList = GetJson<List<JiraProject>>(baseURL + "/rest/api/2/project").Result;
+        var JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName);
+        return JiraProject;
+    }
+
+    public async Task<string> CreateIssue(JiraIssue issue)
+    {
+        var url = baseURL + "/rest/api/2/issue";
+        var content = new StringContent(JsonConvert.SerializeObject(issue.Fields), Encoding.UTF8, "application/json");
+
+        var response = await client.PostAsync(url, content);
+        response.EnsureSuccessStatusCode();
+
+        var json = await response.Content.ReadAsStringAsync();
+        var createdIssue = JsonConvert.DeserializeObject<CreatedJiraIssue>(json);
+        return createdIssue.Key;
+    }
+
+    public async Task UpdateIssue(JiraIssue issue)
+    {
+        var url = baseURL + $"/rest/api/2/issue/{issue.Key}";
+        var content = new StringContent(JsonConvert.SerializeObject(issue), Encoding.UTF8, "application/json");
+
+        var response = await client.PostAsync(url, content);
+        response.EnsureSuccessStatusCode();
+    }
 
     public int SyncComments(JiraIssue issue, TaskEntity task, Dictionary<string, AttachmentEntity> allAttachmentsById, List<CommentEntity> current)
     {
@@ -514,6 +570,15 @@ public class JiraIssueList
 {
     public int Total { get; set; }
     public List<JiraIssue> Issues { get; set; } = new List<JiraIssue>();
+}
+
+public class CreatedJiraIssue
+{
+    public string Id { get; set; } = null!;
+
+    public string Key { set; get; } = null!;
+
+    public override string ToString() => $"{Id} {Key}";
 }
 
 public class JiraIssue

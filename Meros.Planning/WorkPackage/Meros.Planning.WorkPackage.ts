@@ -42,6 +42,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectS
   status: WorkPackageStatus;
   attachments: Entities.MList<Files.FilePathEmbedded>;
   generatedFile: Files.FilePathEmbedded | null;
+  issueKey: string | null;
 }
 
 export module ProjectWorkPackageOperation {
@@ -49,6 +50,7 @@ export module ProjectWorkPackageOperation {
   export const CreateSibling : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Move");
   export const Generate : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Generate");
+  export const SyncWorkPackages : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SyncWorkPackages");
   export const SavePlanning : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SavePlanning");
   export const Delete : Operations.DeleteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Delete");
 }
@@ -126,6 +128,7 @@ export module WorkPackageMessage {
   export const ProjectSummary: MessageKey = new MessageKey("WorkPackageMessage", "ProjectSummary");
   export const WorkPackageTemplateNotFound: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTemplateNotFound");
   export const Generate: MessageKey = new MessageKey("WorkPackageMessage", "Generate");
+  export const Project0WasNotFoundInJiraProjects: MessageKey = new MessageKey("WorkPackageMessage", "Project0WasNotFoundInJiraProjects");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

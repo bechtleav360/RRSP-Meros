@@ -79,6 +79,9 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
     [DefaultFileType(nameof(WorkPackageFileType.ReportFile), nameof(WorkPackageFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
 
+    [StringLengthValidator(Max = 100)]
+    public string? IssueKey { get; set; }
+
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"WP.{RouteId}");
 
@@ -111,6 +114,7 @@ public static class ProjectWorkPackageOperation
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> CreateSibling;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Move;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Generate;
+    public static readonly ExecuteSymbol<ProjectEntity> SyncWorkPackages;
     public static readonly ExecuteSymbol<ProjectEntity> SavePlanning;
     public static readonly DeleteSymbol<ProjectWorkPackageEntity> Delete;
 }
@@ -167,7 +171,9 @@ public enum WorkPackageMessage
     NumberOfServices,
     ProjectSummary,
     WorkPackageTemplateNotFound,
-    Generate
+    Generate,
+    [Description("Project {0} was not found in JIRA projects")]
+    Project0WasNotFoundInJiraProjects
 }
 
 public class SavePlanModel : ModelEntity

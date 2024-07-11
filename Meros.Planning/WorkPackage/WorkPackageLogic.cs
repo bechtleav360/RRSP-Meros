@@ -13,6 +13,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using Signum.Excel;
 using System.IO;
 using Signum.Utilities.Reflection;
+using Meros.Tasks;
 
 namespace Meros.Planning.WorkPackage;
 
@@ -105,6 +106,53 @@ public static class WorkPackageLogic
                         .Set(wp => wp.EndDate, wp => item.EndDate)
                         .Execute();
                     }
+                },
+            }.Register();
+
+            new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SyncWorkPackages)
+            {
+                Execute = (e, args) =>
+                {
+                    var projectName = e.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
+
+                    if (projectName.IsNullOrEmpty())
+                        new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Mixin<ProjectTaskMixin>().SyncIntegration)));
+                    
+                    JIRASynchronizer sync = new JIRASynchronizer(e.ToLite());
+
+                    var project = sync.GetProject(projectName!);
+                    if(project == null)
+                        new InvalidOperationException(WorkPackageMessage.Project0WasNotFoundInJiraProjects.NiceToString(projectName));
+
+                    var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(e)).OrderBy(wp => wp.RouteId).ToList();
+                    var issues = sync.GetAllIssues();
+
+                    using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
+                        foreach (var workPackage in workPackages.Where(wp => wp.Parent == null).ToList())
+                        {
+                            var issue = new JiraIssue
+                            {
+                                Key = workPackage.IssueKey!,
+                                Fields = new JiraIssueFields
+                                {                                    
+                                    Project = project,
+                                    Summary = workPackage.Title,
+                                    Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? ""),
+                                    Issuetype = new JiraIssueType { Name = workPackage.Type?.ToString() ?? WorkPackageType.Epic.ToString() },
+                                }
+                            };
+
+                            if (workPackage.IssueKey.HasText())
+                            {
+                                sync.UpdateIssue(issue);
+                            }
+                            else
+                            {
+                                var key = sync.CreateIssue(issue).Result;
+                                workPackage.IssueKey = key;
+                                workPackage.Save();
+                            }
+                        }
                 },
             }.Register();
         }
