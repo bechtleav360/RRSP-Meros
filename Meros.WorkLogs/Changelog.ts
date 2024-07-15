@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-07-15": ["fix Day lock for weekends"],
   "2024-07-08": ["add customer work location"],
   "2024-03-25": ["fix Sync Area to Team matching"],
   "2024-03-04": ["fix worklog reminder"],
