@@ -136,7 +136,7 @@ export function renderFocusableItem(child: React.ReactElement, isActive: boolean
 
 export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: string) => void, text?: string, extraStyle?: React.CSSProperties): React.JSX.Element {
 
-  return <div className='form-group form-group-sm' onClick={e => onClick ? onClick(ctx.niceName()) : undefined}>
+  return <div className='form-group form-group-sm' onClick={e => onClick?.(ctx.niceName())}>
     <label className="label-sm">{ctx.niceName()}</label>
     <div className='form-control form-control-sm' style={{
       backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, paddingTop: 4, paddingBottom: 4,
