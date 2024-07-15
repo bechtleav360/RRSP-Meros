@@ -3,7 +3,7 @@ import { TypeContext, AutoLine, EntityStrip, EntityTable, EntityLine } from '@fr
 import { SearchControl } from '../../../../Framework/Signum/React/Search';
 import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project';
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
-import { PlanningRoleEntity, UserWeeklyPlanModel } from '../Meros.Planning.Base';
+import { PlanningRoleEntity, PlanningRoleMessage, UserWeeklyPlanModel } from '../Meros.Planning.Base';
 import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { DefaultWeeklyProjectPlanEntity } from '../../Meros.Planning';
@@ -42,8 +42,11 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
           <AutoLine ctx={ctx.subCtx(s => s.name)} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(s => s.capacityPerWeek)} onChange={s => updateAllocated()} />
-          <AutoLine ctx={ctx.subCtx(s => s.allocated)} readOnly />
+          <AutoLine ctx={ctx.subCtx(s => s.capacityPerWeek)} onChange={s => updateAllocated()}
+            helpText={<span>{PlanningRoleMessage.RequiresAtLeast0Persons.niceToString(Math.ceil(ctx.value.capacityPerWeek / 5))}</span>} />
+          <AutoLine ctx={ctx.subCtx(s => s.allocated)} readOnly
+            helpText={ctx.value.allocated > 0 && ctx.value.unallocated > 0 && <span className='text-warning'> {PlanningRoleMessage.AllocatedCapacityOverwritesCapacityPerWeek.niceToString()}</span>} />
+          
           <AutoLine ctx={ctx.subCtx(s => s.unallocated)} readOnly />
         </div>
         <EntityTable ctx={ctx.subCtx(r => r.users)}

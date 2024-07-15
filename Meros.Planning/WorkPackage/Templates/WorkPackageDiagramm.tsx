@@ -109,13 +109,22 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
     filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: project }]
   }).then(list => {
     var weeks: DateTime[] = [];
-    for (var i = 0; i < 250; i++) 
+    for (var i = 0; i < 1000; i++) 
       weeks.push(startDate.plus({ 'week': i }));
 
     var rwi: ResourceWeeklyInfo[] = [];
     weeks.forEach(w => {
-      rwi.push(...list.flatMap(l => l.users.length == 0 ? [softCast<ResourceWeeklyInfo>({ week: w, allocated: [], role: l, capacity: l.capacityPerWeek, remained: l.capacityPerWeek })] :
-        l.users.map(u => softCast<ResourceWeeklyInfo>({ week: w, allocated: [], role: l, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity }))));
+      list.forEach(pr => {
+        if (pr.users.length == 0) {
+          var capacity = pr.capacityPerWeek;
+          while (capacity > 0) {
+            rwi.push(softCast<ResourceWeeklyInfo>({ week: w, allocated: [], role: pr, capacity: Math.min(capacity, 5), remained: Math.min(capacity, 5) }))
+            capacity -= 5;
+          }
+        } else {
+          rwi.push(...pr.users.map(u => softCast<ResourceWeeklyInfo>({ week: w, allocated: [], role: pr, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity })));
+        }
+      })
     });
 
     return rwi.map(r => r);
@@ -195,34 +204,34 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
           let week = wpStartDate.startOf('week');
           while (unAllocated > 0) {
 
-            let remainedResources = resources.filter(r => r.week.equals(week) && is(r.role, wp.assignedTo) && r.remained > 0);
-            let remainedCapacity = remainedResources.sum(r => r.remained);
+            let weekResources = resources.filter(r => r.week.equals(week) && is(r.role, wp.assignedTo) && r.remained > 0);
+            let remainedCapacity = weekResources.sum(r => r.remained);
 
             //if (unAllocated > remainedCapacity && prerequisites.length == 0)
             //  errors.push(WorkPackageMessage.For0InWeek1ThereIsNotEnoughResourceToAllocate.niceToString(wp.routeId, week.toLocaleString()));
 
             if (unAllocated <= remainedCapacity) {
               while (unAllocated > 0) {
-                remainedResources = [...remainedResources.filter(r => r.remained > 0 && !r.allocated.some(a => is(a.wp, wp)))];
-                let user = remainedResources.orderBy(r => r.remained).first();
-                let allocate = remainedResources.length == 1 ? unAllocated : Math.min(user.remained, Math.round(unAllocated / remainedResources.length));
-                user.allocated.push({ wp: wp, amount: allocate });
-                user.remained -= allocate;
+                let remainedResources = weekResources.filter(r => r.remained > 0 && !r.allocated.some(a => is(a.wp, wp)));
+                let resource = remainedResources.orderBy(r => r.remained).first();
+                let allocate = remainedResources.length == 1 ? unAllocated : Math.min(resource.remained, Math.round(unAllocated / remainedResources.length));
+                resource.allocated.push({ wp: wp, amount: allocate });
+                resource.remained -= allocate;
                 unAllocated -= allocate;
               }
 
-              var wpEndDate = week.plus({ day: Math.ceil(remainedResources.flatMap(r => r.allocated).filter(r => is(r.wp, wp)).max(r => r.amount)!) / 5 * 7 });
+              var wpEndDate = week.plus({ day: Math.ceil(weekResources.flatMap(r => r.allocated).filter(r => is(r.wp, wp)).max(r => r.amount)!) / 5 * 7 });
               infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: errors });
               unAllocated = 0;
             } else if (remainedCapacity > 0) {
 
               let internalUnAllocated = remainedCapacity;
               while (internalUnAllocated > 0) {
-                remainedResources = [...remainedResources.filter(r => r.remained > 0 && !r.allocated.some(a => is(a.wp, wp)))];
-                let user = remainedResources.orderBy(r => r.remained).first();
-                let allocate = remainedResources.length == 1 ? internalUnAllocated : Math.min(user.remained, Math.round(internalUnAllocated / remainedResources.length));
-                user.allocated.push({ wp: wp, amount: allocate });
-                user.remained -= allocate;
+                let remainedResources = weekResources.filter(r => r.remained > 0 && !r.allocated.some(a => is(a.wp, wp)));
+                let resource = remainedResources.orderBy(r => r.remained).first();
+                let allocate = remainedResources.length == 1 ? internalUnAllocated : Math.min(resource.remained, Math.round(internalUnAllocated / remainedResources.length));
+                resource.allocated.push({ wp: wp, amount: allocate });
+                resource.remained -= allocate;
                 internalUnAllocated -= allocate;
               }
               unAllocated -= remainedCapacity;
@@ -232,7 +241,8 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
         } else {
           // role is not assigned
           var wpEndDate = wpStartDate.plus({ day: effort / 5 * 7 });
-          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: [WorkPackageMessage.For0RoleIsNotAssigned.niceToString(wp.routeId)] });
+          errors.push(WorkPackageMessage.For0RoleIsNotAssigned.niceToString(wp.routeId));
+          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: errors });
         }
       }
     }
@@ -340,13 +350,11 @@ function ProjectWorkPackagesChart(p: {
   onReload: () => void,
   secondRenderMode: boolean
 }) {
+  var sprintDuration = p.configuration?.weeksPerSprint ?? 3;
   const wpHeight = 30;
   const wpMargin = 5;
-  const fullSprintWidth = 240;
-  const fullWeekWidth = 70;
   const lineColor = "lightGray";
   const [expandedList, setExpandedList] = React.useState<Lite<ProjectWorkPackageEntity>[]>([]);
-  var sprintDuration = p.configuration?.weeksPerSprint ?? 3;
 
   var sprints = React.useMemo(() => {
     var sl: SprintInfo[] = [];
@@ -434,12 +442,23 @@ function ProjectWorkPackagesChart(p: {
   var divWidth = p.div.clientWidth - 10;
 
   var dayWidth = divWidth / viewDaysCount;
+  const fullSprintWidth = 270;
+  const fullWeekWidth = 70;
+
+  const sprintWidth = sprintDuration * 7 * dayWidth;
+
+  const showYear = sprintWidth < fullSprintWidth;
+  const showMonth = dayWidth > 0.6 && sprintWidth < fullSprintWidth;
+  const showSprint = sprintWidth > 30;
+  const showWeek = dayWidth > 3;
 
   var xOffset = posX(viewStartDate);
 
   var yRule = Rule.create({
-    sprint: 30,
-    weeks: 30,
+    years: showYear ? 30 : 0,
+    months: showMonth ? 30 : 0,
+    sprint: showSprint ? 30 : 0,
+    weeks: showWeek ? 30 : 0,
     margin: 5,
     content: Math.max(([...p.infoMap.values()].max(w => w.globalRow!)! + 1) * (wpHeight + wpMargin), 100)
   });
@@ -468,8 +487,8 @@ function ProjectWorkPackagesChart(p: {
     if (e.deltaY < 0 && totalDays <= (7 * sprintDuration)) // min view size is one sprint
       return;
 
-    if (e.deltaY > 0 && (divWidth / totalDays) < 6) // reached max view size
-      return;
+    //if (e.deltaY > 0 && (divWidth / totalDays) < 6) // reached max view size
+    //  return;
 
     let ne = e/*.nativeEvent*/ as MouseEvent;
 
@@ -529,8 +548,44 @@ function ProjectWorkPackagesChart(p: {
     onMouseLeave={e => { e.preventDefault(); setMouseIsDown(false); setMouseIsMoved(false); }}
     cursor={mouseIsMoved && mouseIsDown ? "all-scroll" : undefined}
   >
+    {/* years */}
+    {yRule.size('years') && <g>
+      {planDays.groupBy(p => p.yearStart).map((gr, i) => {
+        var date = DateTime.fromISO(gr.key);
+        var yearWidth = gr.elements.length * dayWidth;
+
+        return (<g key={"year" + gr.key} className="animated-rect">
+          <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('years') + 1)} y1={yRule.size('years')} stroke={lineColor} />
+          <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('years') + 1)} y1={yRule.size('years')} y2={yRule.size('years')} x2={yearWidth * 2 /*avoid flickering*/} stroke={lineColor} />
+          <text className="animated-rect"
+            transform={translate(posX(date) - xOffset + yearWidth / 2, yRule.start('years') + yRule.size('years') / 2 + 1)}
+            dominantBaseline="middle"
+            textAnchor="middle"
+          >{DateTime.fromISO(gr.key).toFormat("yyyy")}</text>
+        </g>);
+      })}
+    </g>}
+
+    {/* months */}
+    {yRule.size('months') && <g>
+      {yRule.size('months') && planDays.groupBy(p => p.monthStart).map((gr, i) => {
+        var date = DateTime.fromISO(gr.key);
+        var monthWidth = gr.elements.length * dayWidth;
+
+        return (<g key={"month" + gr.key} className="animated-rect">
+          <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('months') + 1)} y1={yRule.size('months')} stroke={lineColor} />
+          <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('months') + 1)} y1={yRule.size('months')} y2={yRule.size('months')} x2={monthWidth * 2 /*avoid flickering*/} stroke={lineColor} />
+          <text className="animated-rect"
+            transform={translate(posX(date) - xOffset + monthWidth / 2, yRule.start('months') + yRule.size('months') / 2 + 1)}
+            dominantBaseline="middle"
+            textAnchor="middle"
+          >{dayWidth >= 1 ? date.toFormat(monthWidth > 90 ? "MMMM" : "MMM") : dayWidth > 0.5 ? date.month : ''}</text>
+        </g>);
+      })}
+    </g>}
+
     {/* sprints  */}
-    <g>
+    {yRule.size('sprint') && <g>
       {sprints.map((sp, i) => {
         var sprintWidth = sprintDuration * 7 * dayWidth;
         return (<g key={"sp" + sp.id} className="animated-rect">
@@ -542,17 +597,17 @@ function ProjectWorkPackagesChart(p: {
             dominantBaseline="middle"
             style={{ fontSize: "14px" }}
             textAnchor="middle"
-          >{sprintWidth >= fullSprintWidth ? sp.name : `Sprint ${sp.id}`}</text>
+          >{sprintWidth >= fullSprintWidth ? sp.name : sprintWidth > 60 ? `Sprint ${sp.id}` : sprintWidth > 30 ? `S${sp.id}` : sprintWidth > 24 ? sp.id : ''}</text>
         </g>);
       })}
-    </g>
+    </g>}
 
     {/* weeks  */}
-    <g>
+    {yRule.size('weeks') && <g>
       {planDays.filter(d => d.day >= sprints.first().startDate.toISODate()! && d.day <= sprints.last().endDate.toISODate()!).groupBy(p => p.weekStart).map((gr, i) => {
         var date = DateTime.fromISO(gr.key);
         var weekWidth = gr.elements.length * dayWidth;
-
+        var week = DateTime.fromISO(gr.key);
         return (<g key={"week" + gr.key} className="animated-rect">
           <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('weeks') + 1)} y1={yRule.size('weeks')} stroke={lineColor} />
           <line className="animated-rect" transform={translate(posX(date) + weekWidth - xOffset, yRule.start('weeks') + 1)} y1={yRule.size('weeks')} stroke={lineColor} />
@@ -562,10 +617,10 @@ function ProjectWorkPackagesChart(p: {
             dominantBaseline="middle"
             style={{ fontSize: "14px" }}
             textAnchor="middle"
-          >{weekWidth >= fullWeekWidth ? DateTime.fromISO(gr.key).toLocaleString() : DateTime.fromISO(gr.key).toFormat('dd.MM')}</text>
+          >{weekWidth >= fullWeekWidth ? week.toLocaleString() : dayWidth > 6 ? week.toFormat('dd.MM') : dayWidth > 3 ? week.weekNumber : ''}</text>
         </g>);
       })}
-    </g>
+    </g>}
 
     {/* workPackages  */}
     <g>

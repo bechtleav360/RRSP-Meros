@@ -20,6 +20,11 @@ export interface PlanningRoleEntity extends Entities.Entity {
   unallocated: number;
 }
 
+export module PlanningRoleMessage {
+  export const RequiresAtLeast0Persons: MessageKey = new MessageKey("PlanningRoleMessage", "RequiresAtLeast0Persons");
+  export const AllocatedCapacityOverwritesCapacityPerWeek: MessageKey = new MessageKey("PlanningRoleMessage", "AllocatedCapacityOverwritesCapacityPerWeek");
+}
+
 export module PlanningRoleOperation {
   export const Save : Operations.ExecuteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.Save");
   export const UpdateDefaultWeeklyPlan : Operations.ExecuteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.UpdateDefaultWeeklyPlan");
