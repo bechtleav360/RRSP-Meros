@@ -147,6 +147,10 @@
     <Member Name="Unallocated" Description="Nicht zugewiesene" />
     <Member Name="Users" Description="Benutzer" />
   </Type>
+  <Type Name="PlanningRoleMessage">
+    <Member Name="AllocatedCapacityOverwritesCapacityPerWeek" Description="Zugewiesene Kapazität überschreibt Kapazität pro Woche" />
+    <Member Name="RequiresAtLeast0Persons" Description="Benötigt mindestens {0} Personen" />
+  </Type>
   <Type Name="PlanningRoleOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
@@ -367,6 +371,7 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
+    <Member Name="IssueKey" Description="Ausgabeschlüssel" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
@@ -394,6 +399,7 @@
     <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SavePlanning" Description="Planung speichern" />
+    <Member Name="SyncWorkPackages" Description="Arbeitspakete synchronisieren" />
   </Type>
   <Type Name="ProjectWorkPackageTemplateEntity" Description="Vorlage für Projektarbeitspakete" PluralDescription="Vorlagen für Projektarbeitspakete">
     <Member Name="Project" Description="Projekt" />
@@ -757,13 +763,16 @@
     <Member Name="PD" Description="PT" />
     <Member Name="Percent" Description="Prozent" />
     <Member Name="PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram" Description="Planungsdaten nicht abgeschlossen sind, sichern Sie die Planung zunächst im Arbeitspaketdiagramm." />
+    <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
+    <Member Name="PushToJira" Description="Push zu Jira" />
     <Member Name="RequiredCapacity" Description="Erforderliche Kapazität" />
     <Member Name="RoleName" Description="Name der Rolle" />
     <Member Name="SavePlanning" Description="Planung speichern" />
     <Member Name="SecondRenderMode" Description="Zweiter Rendermodus" />
     <Member Name="Sprint0From1To2" Description="Sprint {0} von {1} nach {2}" />
     <Member Name="Summary" Description="Zusammenfassung" />
+    <Member Name="TypeOfChildWorkPackageShouldNotSetToEpic0" Description="Typ des untergeordneten Arbeitspakets, sollte nicht auf Epic festgelegt werden. &#xA; {0} " />
     <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />
     <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
