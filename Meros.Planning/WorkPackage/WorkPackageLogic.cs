@@ -116,13 +116,13 @@ public static class WorkPackageLogic
                     var projectName = e.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
 
                     if (projectName.IsNullOrEmpty())
-                        new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Mixin<ProjectTaskMixin>().SyncIntegration)));
+                        throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Mixin<ProjectTaskMixin>().SyncIntegration)));
                     
                     JIRASynchronizer sync = new JIRASynchronizer(e.ToLite());
 
                     var project = sync.GetProject(projectName!);
                     if(project == null)
-                        new InvalidOperationException(WorkPackageMessage.Project0WasNotFoundInJiraProjects.NiceToString(projectName));
+                        throw new InvalidOperationException(WorkPackageMessage.Project0WasNotFoundInJiraProjects.NiceToString(projectName));
 
                     var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(e)).OrderBy(wp => wp.RouteId).ToList();
                     var issues = sync.GetAllIssues();
@@ -130,15 +130,15 @@ public static class WorkPackageLogic
                     using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
                         foreach (var workPackage in workPackages.Where(wp => wp.Parent == null).ToList())
                         {
-                            var issue = new JiraIssue
+                            var issue = new JiraIssueToPush
                             {
-                                Key = workPackage.IssueKey!,
-                                Fields = new JiraIssueFields
-                                {                                    
-                                    Project = project,
+                                Key = workPackage.IssueKey,
+                                Fields = new JiraIssueFieldsToPush
+                                {
+                                    Project = new JiraProjectToPush { Id = project!.Id },
                                     Summary = workPackage.Title,
                                     Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? ""),
-                                    Issuetype = new JiraIssueType { Name = workPackage.Type?.ToString() ?? WorkPackageType.Epic.ToString() },
+                                    IssueType = new JiraIssueTypeToPush { Name = workPackage.Type?.ToString() ?? WorkPackageType.Epic.ToString() },
                                 }
                             };
 
@@ -148,9 +148,16 @@ public static class WorkPackageLogic
                             }
                             else
                             {
-                                var key = sync.CreateIssue(issue).Result;
-                                workPackage.IssueKey = key;
-                                workPackage.Save();
+                                try
+                                {
+                                    var key = sync.CreateIssue(issue).Result;
+                                    workPackage.IssueKey = key;
+                                    workPackage.Save();
+                                }
+                                catch (Exception ex)
+                                {
+                                    throw;
+                                }
                             }
                         }
                 },

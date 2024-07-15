@@ -173,7 +173,8 @@ public enum WorkPackageMessage
     WorkPackageTemplateNotFound,
     Generate,
     [Description("Project {0} was not found in JIRA projects")]
-    Project0WasNotFoundInJiraProjects
+    Project0WasNotFoundInJiraProjects,
+    PushToJira,
 }
 
 public class SavePlanModel : ModelEntity
