@@ -14,6 +14,7 @@ using Signum.Excel;
 using System.IO;
 using Signum.Utilities.Reflection;
 using Meros.Tasks;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace Meros.Planning.WorkPackage;
 
@@ -118,17 +119,25 @@ public static class WorkPackageLogic
                     if (projectName.IsNullOrEmpty())
                         throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Mixin<ProjectTaskMixin>().SyncIntegration)));
                     
+                    var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(e)).OrderBy(wp => wp.RouteId).ToList();
+
+                    var haveWrongType = workPackages.Where(wp => wp.Parent != null && wp.Type == WorkPackageType.Epic).ToList();
+
+                    if(haveWrongType.Count > 0)
+                        throw new InvalidOperationException(WorkPackageMessage.TypeOfChildWorkPackageShouldNotSetToEpic0.NiceToString(haveWrongType.Select(wp => wp.UniqID).ToString("\n")));
+
+
                     JIRASynchronizer sync = new JIRASynchronizer(e.ToLite());
 
                     var project = sync.GetProject(projectName!);
                     if(project == null)
                         throw new InvalidOperationException(WorkPackageMessage.Project0WasNotFoundInJiraProjects.NiceToString(projectName));
 
-                    var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(e)).OrderBy(wp => wp.RouteId).ToList();
-                    var issues = sync.GetAllIssues();
+                    var parentsKey = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.ToLite(), wp => wp.IssueKey!);
+                    var issues = sync.GetAllIssues().Result;
 
                     using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
-                        foreach (var workPackage in workPackages.Where(wp => wp.Parent == null).ToList())
+                        foreach (var workPackage in workPackages)
                         {
                             var issue = new JiraIssueToPush
                             {
@@ -138,7 +147,9 @@ public static class WorkPackageLogic
                                     Project = new JiraProjectToPush { Id = project!.Id },
                                     Summary = workPackage.Title,
                                     Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? ""),
-                                    IssueType = new JiraIssueTypeToPush { Name = workPackage.Type?.ToString() ?? WorkPackageType.Epic.ToString() },
+                                    IssueType = new JiraIssueTypeToPush { Name = workPackage.Type?.ToString() ?? (workPackage.Parent == null ? WorkPackageType.Epic.ToString() : WorkPackageType.Story.ToString()) },
+                                    Parent = workPackage.Parent == null ? null : new JiraParentToPush { Key = parentsKey.GetOrThrow(workPackage.Parent) },
+                                    StartDate = workPackage.StartDate,
                                 }
                             };
 
@@ -151,8 +162,8 @@ public static class WorkPackageLogic
                                 try
                                 {
                                     var key = sync.CreateIssue(issue).Result;
-                                    workPackage.IssueKey = key;
-                                    workPackage.Save();
+                                    workPackage.InDB().UnsafeUpdate(wp => wp.IssueKey, wp => key);
+                                    parentsKey.Add(workPackage.ToLite(), key);
                                 }
                                 catch (Exception ex)
                                 {
@@ -273,7 +284,7 @@ public static class WorkPackageLogic
 
     private static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
     {
-        Columns columns = new Columns();
+        DocumentFormat.OpenXml.Spreadsheet.Columns columns = new DocumentFormat.OpenXml.Spreadsheet.Columns();
 
         foreach (var columnWidth in columnWidths)
         {
@@ -341,6 +352,9 @@ public static class WorkPackageLogic
                 {
                     var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort });
                     var isNew = e.IsNew;
+
+                    if(!e.Type.HasValue)
+                        e.Type = e.Parent == null ? WorkPackageType.Epic : WorkPackageType.Story;
 
                     if (e.MinimumEffort.HasValue && e.RiskDrivenEffort.HasValue)
                     {

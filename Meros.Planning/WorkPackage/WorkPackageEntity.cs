@@ -175,6 +175,8 @@ public enum WorkPackageMessage
     [Description("Project {0} was not found in JIRA projects")]
     Project0WasNotFoundInJiraProjects,
     PushToJira,
+    [Description("Type of Child Work Package, should not set to Epic. \n {0} ")]
+    TypeOfChildWorkPackageShouldNotSetToEpic0,
 }
 
 public class SavePlanModel : ModelEntity

@@ -12,7 +12,8 @@ import ProjectWorkPackages from "./ProjectWorkPackages";
 import { Constructor } from "../../../../Framework/Signum/React/Constructor";
 import * as AppContext from "@framework/AppContext"
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
-import { Operations } from "../../../../Framework/Signum/React/Operations";
+import { EntityOperationContext, Operations } from "../../../../Framework/Signum/React/Operations";
+import { OperationButton } from "../../../../Framework/Signum/React/Operations/EntityOperations";
 
 export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
@@ -22,6 +23,7 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
     <div className="col-sm-6">
         <fieldset>
           <legend>{WorkPackageMessage.WorkPackages.niceToString()}</legend>
+          {false && <div className='mb-2 text-end'><OperationButton className='btn-sm' eoc={EntityOperationContext.fromTypeContext(ctx, ProjectWorkPackageOperation.SyncWorkPackages)} /></div>}
           {Navigator.isViewable(WorkPackageConfigurationEntity) && <SearchValueLine ctx={ctx}
             create='ifNull'
             onCreate={() => Constructor.construct(WorkPackageConfigurationEntity, { project: toLite(ctx.value) }).then(entity => entity && Navigator.view(entity))}
@@ -39,11 +41,6 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
               .then(() => Promise.resolve(true))}
           />}
           <button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>
-          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
-            e.preventDefault();
-            Operations.API.executeEntity(ctx.value, ProjectWorkPackageOperation.SyncWorkPackages);
-          }}>{WorkPackageMessage.PushToJira.niceToString()}
-          </button>
         </fieldset>
     </div>
   </div>

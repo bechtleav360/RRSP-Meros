@@ -1,9 +1,11 @@
 using Microsoft.SqlServer.Types;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Signum.Authorization;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Net.Http;
+using System.Net.Http.Headers;
 
 namespace Meros.Tasks;
 
@@ -614,6 +616,12 @@ public class JiraIssueFieldsToPush
 
     [JsonProperty("issuetype")]
     public JiraIssueTypeToPush IssueType { get; set; }
+
+    [JsonProperty("parent")]
+    public JiraParentToPush? Parent { get; set; }
+    
+    [JsonProperty("customfield_10044")]
+    public DateOnly? StartDate { get; set; }
 }
 
 public class JiraProjectToPush
@@ -628,6 +636,11 @@ public class JiraIssueTypeToPush
     public string Name { get; set; }
 }
 
+public class JiraParentToPush
+{
+    [JsonProperty("key")]
+    public string Key { get; set; }
+}
 public class JiraIssue
 {
     public string Id { get; set; } = null!;

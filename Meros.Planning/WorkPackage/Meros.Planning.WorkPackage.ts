@@ -130,6 +130,7 @@ export module WorkPackageMessage {
   export const Generate: MessageKey = new MessageKey("WorkPackageMessage", "Generate");
   export const Project0WasNotFoundInJiraProjects: MessageKey = new MessageKey("WorkPackageMessage", "Project0WasNotFoundInJiraProjects");
   export const PushToJira: MessageKey = new MessageKey("WorkPackageMessage", "PushToJira");
+  export const TypeOfChildWorkPackageShouldNotSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeOfChildWorkPackageShouldNotSetToEpic0");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
