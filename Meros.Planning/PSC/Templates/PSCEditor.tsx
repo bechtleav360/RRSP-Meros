@@ -71,6 +71,8 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
   const [expandedLevel, setExpandedLevel] = React.useState(1);
 
+  const [focused, setFocused] = React.useState<IProjectScope | undefined>(undefined);
+
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project?.id!.toString() ?? "Null";
   const hubKey = `${p.type.typeName}${projectId}`;
@@ -98,6 +100,14 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     if (!p.hasWriteAccess)
       return;
 
+    if (is(focused, node))
+      return;
+
+    if (focused) {
+      var prevNode = p.nodes?.single(n => is(n, focused));
+      handleSaveAndRemoveLock(prevNode);
+    }
+    setFocused(node as IProjectScope);
     if (!node.isNew)
       conn?.send("AddLock", hubKey, toLite(node));
   }
@@ -295,10 +305,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         onBlur={e => {
-          if (e.relatedTarget == null || DomUtils.closest(e.target, "tr") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
             setFocusing(false);
-            p.onSaveAndRemoveLock(ctx.value);
-          }
         }}
 
         onClick={e => {

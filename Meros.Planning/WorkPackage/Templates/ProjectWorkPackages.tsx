@@ -153,7 +153,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
                     p.forceUpdate();
                   }
                 }} />, p.connections, p.typeHelp), ctx.subCtx(wp => wp.sprintNumber).niceName() == p.clickedItem) : renderBorderedText(ctx.subCtx(wp => wp.sprintNumber), p.setClickedItem, node.sprintNumber ? sprints?.single(sp => sp.id == node.sprintNumber).name : undefined, { paddingLeft: 5 })}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.attachments), <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={!p.editMode} />, p.connections, p.typeHelp, { minHeight: 100 + node.attachments.length * 31 })}
+              {renderControlWithHelp(node, ctx.subCtx(wp => wp.attachments), <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={!p.editMode ? true : undefined} />, p.connections, p.typeHelp, { minHeight: 100 + node.attachments.length * 31 })}
               {renderControlWithHelp(node, ctx.subCtx(wp => wp.generatedFile), <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />, p.connections, p.typeHelp)}
             </td>
             <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
