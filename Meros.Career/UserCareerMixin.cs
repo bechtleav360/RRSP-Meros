@@ -19,7 +19,7 @@ public class UserCareerMixin : MixinEntity
     public string LastName { get; set; }
 
     public Lite<OrganizationalUnitEntity>? OrganizationalUnit { get; set; }
-    public Lite<CareerPathEntity>? CarrerPath { get; set; }
+    public Lite<CareerPathEntity>? CareerPath { get; set; }
     public Lite<PracticeEntity>? Practice { get; set; }
 
     //Encrypred with 
@@ -30,14 +30,14 @@ public class UserCareerMixin : MixinEntity
     public string? EncryptedApplicationName { get; set; }
 
     [StringLengthValidator(Max = 500)]
-    public string? EncryptedPosition { get; set; }
+    public string? EncryptedSalaryLevel { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if(pi.Name == nameof(EncryptedApplicationName))
             return (pi, EncryptedApplicationName).IsSetOnlyWhen(EncryptedUserKey != null);
 
-        if (pi.Name == nameof(EncryptedPosition) && EncryptedPosition.HasText() && EncryptedUserKey.IsNullOrEmpty())
+        if (pi.Name == nameof(EncryptedSalaryLevel) && EncryptedSalaryLevel.HasText() && EncryptedUserKey.IsNullOrEmpty())
             return ValidationMessage._0ShouldBeNull.NiceToString(pi.NiceName());
 
         return base.PropertyValidation(pi);

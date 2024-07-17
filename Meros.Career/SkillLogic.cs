@@ -9,7 +9,7 @@ public static class SkillLogic
 {
 
     [AutoExpressionField]
-    public static IQueryable<CareerPathEntity> CarrerPaths(this SkillEntity practice) =>
+    public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity practice) =>
         As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Contains(practice.ToLite())));
 
 
@@ -37,7 +37,7 @@ public static class SkillLogic
 
             sb.Include<SkillEntity>()
                 .WithUniqueIndex(s => new { s.Group, s.Name })
-                .WithExpressionTo(s => s.CarrerPaths())
+                .WithExpressionTo(s => s.CareerPaths())
                 .WithLiteModel(sk => new SkillLiteModel { Group = sk.Group.ToLite(), Name = sk.Name })
                 .WithSave(SkillSubGroupOperation.Save)
                 .WithDelete(SkillSubGroupOperation.Delete)
@@ -48,6 +48,7 @@ public static class SkillLogic
                     e.Name,
                     e.Description,
                     e.Group,
+                    e.NumLevels,
                 });
 
             SkillCache = sb.GlobalLazy(() => Database.Query<SkillEntity>().ToHashSet(), new InvalidateWith(typeof(SkillEntity)));

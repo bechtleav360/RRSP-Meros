@@ -1,39 +1,60 @@
+
+
+using DocumentFormat.OpenXml.Wordprocessing;
+
 namespace Meros.Career;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class PositionEntity : Entity
+public class CareerPathLevelEntity : Entity
 {
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Description { get; set; }
-
     public Lite<CareerPathEntity> CareerPath { get; set; }
 
-    public SalaryRangeEntity SalaryRange { get; set; }
+    public SalaryLevelEntity SalaryRange { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Name} (Level {SalaryRange.Id})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (Level {SalaryRange.Id})");
 }
 
 
 [AutoInit]
-public static class PositionOperation
+public static class CareerPathLevelOperation
 {
-    public static readonly ExecuteSymbol<PositionEntity> Save;
-    public static readonly DeleteSymbol<PositionEntity> Delete;
+    public static readonly ExecuteSymbol<CareerPathLevelEntity> Save;
+    public static readonly DeleteSymbol<CareerPathLevelEntity> Delete;
 }
 
 public class SkillLevelEmbedded : EmbeddedEntity
 {
     public SkillEntity Skill { get; set; }
 
-    [NumberBetweenValidator(1, 5)]
-    public int Level { get; set; }
+    [NumberBetweenValidator(0.5, 7), DecimalsValidator]
+    public decimal Level { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Level) && Skill != null)
+            return ValidationLevel(Level, Skill, pi);
+
+        return base.PropertyValidation(pi);
+    }
+
+    internal static string? ValidationLevel(decimal level, SkillEntity skill, PropertyInfo pi)
+    {
+        if (level <= 0 || level > skill.NumLevels)
+            return ValidationMessage._0HasToBeBetween1And2.NiceToString(pi.NiceName(), skill.AllowsHalfStar ? 0.5 : 1, level);
+
+        var rem = level % 1;
+        if (rem == 0)
+            return null;
+
+        if (rem != .5m || !skill.AllowsHalfStar)
+            return "Invalid decimail " + rem;
+
+        return null;
+    }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
@@ -63,12 +84,12 @@ public class CareerPathEntity : Entity
 public static class CareerPathOperation
 {
     public static readonly ExecuteSymbol<CareerPathEntity> Save;
-    public static readonly ExecuteSymbol<CareerPathEntity> RegeneratePositions;
+    public static readonly ExecuteSymbol<CareerPathEntity> RegenerateLevels;
     public static readonly DeleteSymbol<CareerPathEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
-public class SalaryRangeEntity : Entity
+public class SalaryLevelEntity : Entity
 {
     [Unit("€/Year")]
     public decimal MinSalary { get; set; }
@@ -76,8 +97,8 @@ public class SalaryRangeEntity : Entity
     [Unit("€/Year")]
     public decimal MaxSalary { get; set; }
 
-    [StringLengthValidator(Max = 100)]
-    public string PositionNamePattern { get; set; }
+    //[StringLengthValidator(Max = 100)]
+    //public string PositionNamePattern { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
@@ -87,10 +108,10 @@ public class SalaryRangeEntity : Entity
 }
 
 [AutoInit]
-public static class SalaryRangeOperation
+public static class SalaryLevelOperation
 {
-    public static readonly ExecuteSymbol<SalaryRangeEntity> Save;
-    public static readonly DeleteSymbol<SalaryRangeEntity> Delete;
+    public static readonly ExecuteSymbol<SalaryLevelEntity> Save;
+    public static readonly DeleteSymbol<SalaryLevelEntity> Delete;
 }
 
 public enum PositionMessage
@@ -103,3 +124,4 @@ public enum PositionMessage
 
     ThePositionIsNotUsed
 }
+

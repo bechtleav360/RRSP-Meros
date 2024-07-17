@@ -3,6 +3,10 @@
     white-space: nowrap;
 }
 
+.star-big{
+    font-size: 20px
+}
+
 td a.skill-shy {
     white-space: nowrap;
     opacity: 0;

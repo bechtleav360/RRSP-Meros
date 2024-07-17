@@ -15,8 +15,8 @@ public static class CareerLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<PositionEntity> Positions(this CareerPathEntity cp) =>
-        As.Expression(() => Database.Query<PositionEntity>().Where(a => a.CareerPath.Is(cp)));
+    public static IQueryable<CareerPathLevelEntity> Positions(this CareerPathEntity cp) =>
+        As.Expression(() => Database.Query<CareerPathLevelEntity>().Where(a => a.CareerPath.Is(cp)));
 
 
     public static Func<string?> GetEncryptedApplicationName;
@@ -81,20 +81,19 @@ public static class CareerLogic
                       e.AssignmentDuration,
                   });
 
-            sb.Include<SalaryRangeEntity>()
-                  .WithSave(SalaryRangeOperation.Save)
-                  .WithDelete(SalaryRangeOperation.Delete)
+            sb.Include<SalaryLevelEntity>()
+                  .WithSave(SalaryLevelOperation.Save)
+                  .WithDelete(SalaryLevelOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
                       e.Id,
                       e.MinSalary,
                       e.MaxSalary,
-                      e.PositionNamePattern,
                   });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (SalaryRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                (SalaryLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
                 qt => SkillLogic.SkillCache.Value.Where(a => a.Group.IsGeneral).Select(a => a.ToLite()));
 
             sb.Include<CareerPathEntity>()
@@ -109,43 +108,41 @@ public static class CareerLogic
                       e.RelatedToPractice,
                   });
 
-            sb.Include<PositionEntity>()
-                .WithUniqueIndex(a => new { a.Name, a.CareerPath })
+            sb.Include<CareerPathLevelEntity>()
+                .WithUniqueIndex(a => new { a.SalaryRange, a.CareerPath })
                 .WithExpressionFrom((CareerPathEntity cp) => cp.Positions())
-                .WithSave(PositionOperation.Save)
-                .WithDelete(PositionOperation.Delete)
+                .WithSave(CareerPathLevelOperation.Save)
+                .WithDelete(CareerPathLevelOperation.Delete)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Name,
                     e.CareerPath,
                     e.SalaryRange,
                 });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (PositionEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                (CareerPathLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
                 qt => SkillLogic.SkillCache.Value.Where(a => !a.Group.IsGeneral).Select(a => a.ToLite()));
 
-            new Graph<CareerPathEntity>.Execute(CareerPathOperation.RegeneratePositions)
+            new Graph<CareerPathEntity>.Execute(CareerPathOperation.RegenerateLevels)
             {
                 CanBeNew = true,
                 CanBeModified = true,
-                Execute = (e, args) => {
+                Execute = (e, args) => 
+                {
                     var name = args.GetArg<string>();
 
                     var oldPositions = e.Positions().ToList().GroupToDictionary(a => a.SalaryRange);
 
-                    var newPositions = Database.Query<SalaryRangeEntity>().ToList()
-                    .SelectMany(sr => sr.PositionNamePattern.SplitNoEmpty(",")
-                    .Select(pattern => new PositionEntity
+                    var newPositions = Database.Query<SalaryLevelEntity>().ToList()
+                    .Select(pattern => new CareerPathLevelEntity
                     {
-                        Name = pattern.Trim().Replace("XXX", name),
-                        SalaryRange = sr,
+                        SalaryRange = pattern,
                         CareerPath = e.ToLite(),
-                    })).GroupToDictionary(a => a.SalaryRange);
+                    }).GroupToDictionary(a => a.SalaryRange);
 
-                    var newEntities = new List<PositionEntity>();
+                    var newEntities = new List<CareerPathLevelEntity>();
                     Synchronizer.Synchronize(
                           newDictionary: newPositions,
                           oldDictionary: oldPositions,
@@ -155,45 +152,17 @@ public static class CareerLogic
                           },
                           removeOld: (k, oGr) =>
                           {
+
                           },
                           merge: (k, nGr, oGr) =>
                           {
-                              StringDistance sd = new StringDistance();
 
-                              var list = (from o in oGr
-                                          from n in nGr
-                                          select new
-                                          {
-                                              o,
-                                              n,
-                                              des = sd.LongestCommonSubsequence(o.Name, n.Name)
-                                          }).OrderByDescending(a => a.des)
-                                          .ToList();
-
-                              var nGr2 = nGr.ToList();
-                              var oGr2 = oGr.ToList();
-                              while (list.Count > 0)
-                              {
-                                  var a = list.First();
-                                  a.o.Name = a.n.Name;
-                                  if (GraphExplorer.IsGraphModified(a.o))
-                                  {
-                                      a.o.Execute(PositionOperation.Save);
-                                  }
-                                  oGr2.Remove(a.o);
-                                  nGr2.Remove(a.n);
-                                  list.RemoveAll(b => b.o.Is(a.o) || b.n.Is(a.n));
-                              }
-
-                              if (nGr2.Any())
-                                  newEntities.AddRange(nGr2);
                           });
 
-                    BulkInserter.BulkInsertQueryIds(newEntities, n => n.Name);
+                    BulkInserter.BulkInsertQueryIds(newEntities, n => n.SalaryRange);
                 
                 },
             }.Register();
-
 
 
             PermissionLogic.RegisterTypes(typeof(UserCareerPermission));

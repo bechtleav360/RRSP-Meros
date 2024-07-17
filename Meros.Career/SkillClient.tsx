@@ -1,13 +1,14 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { ExperienceEntity, LearningEntity, PositionEntity, SalaryRangeEntity, SkillEntity, SkillGroupEntity, UserSkillEntity, UserSkillOperation } from './Meros.Career';
+import { CareerPathLevelEntity, ExperienceEntity, LearningEntity, SalaryLevelEntity, SkillEntity, SkillGroupEntity, UserSkillEntity, UserSkillOperation } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
-import { StarLevelMaster, StarLevelRating, StarLevelUser } from "./Skills/StarLevel";
+import { SkillLevelRating, StarLevelMaster, StarLevelRating, StarLevelUser } from "./Skills/StarLevel";
 import { Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { EntityOperationSettings, Operations } from "@framework/Operations";
+import { Color, Gradient } from "@framework/Basics/Color";
 
 export namespace SkillClient {
   
@@ -23,8 +24,10 @@ export namespace SkillClient {
 
 
     var cellFormatterUserLevel = new Finder.CellFormatter((val, ctx, token) => {
-      
-      return val  && <StarLevelRating level={val}/>;
+
+      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill));
+
+      return val && <SkillLevelRating level={val} skill={skill?.value} />;
 
     }, false);
 
@@ -49,15 +52,15 @@ export namespace SkillClient {
     var cellFormatterSalary = new Finder.CellFormatter((val, ctx, token) => {
       return <StarLevelMaster
         refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
-        master={ctx.row.entity as Lite<SalaryRangeEntity> | Lite<PositionEntity> | undefined}
+        master={ctx.row.entity as Lite<SalaryLevelEntity> | Lite<CareerPathLevelEntity> | undefined}
         value={val}
         token={token}
         skill={token.key.after("Skill[").before("]")} />;
     }, false);
 
 
-    Finder.registerPropertyFormatter(SalaryRangeEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
-    Finder.registerPropertyFormatter(PositionEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
+    Finder.registerPropertyFormatter(SalaryLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
+    Finder.registerPropertyFormatter(CareerPathLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
 
     Operations.addSettings(new EntityOperationSettings(UserSkillOperation.FinishSkillEstimations, {
       icon: "tick",
@@ -76,14 +79,20 @@ export namespace SkillClient {
     //}
   }
 
-  export function skillLevelColor(skill: number): string | undefined {
-    switch (skill) {
-      case 1: return "#9ee75d";
-      case 2: return "#ffd600";
-      case 3: return "#F0B27A";
-      case 4: return "#EC7063";
-      case 5: return "#9B59B6";
-      default: undefined;
-    }
+
+  const gr = new Gradient([
+    { value: 0.00, color: Color.parse("#9ee75d") },
+    { value: 0.25, color: Color.parse("#ffd600") },
+    { value: 0.50, color: Color.parse("#F0B27A") },
+    { value: 0.75, color: Color.parse("#EC7063") },
+    { value: 1.00, color: Color.parse("#9B59B6") },
+  ])
+
+
+  export function skillLevelColor(level: number, skill: SkillEntity): string | undefined {
+
+    var min = skill.allowsHalfStar ? 0.5 : 1;
+
+    return gr.getCachedColor(skill.numLevels <= min ? 0 : ((level - min) / (skill.numLevels - min))).toString();
   }
 }

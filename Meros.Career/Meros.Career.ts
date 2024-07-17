@@ -20,6 +20,19 @@ export interface CareerPathEntity extends Entities.Entity {
   specificSkills: Entities.MList<Entities.Lite<SkillEntity>>;
 }
 
+export const CareerPathLevelEntity: Type<CareerPathLevelEntity> = new Type<CareerPathLevelEntity>("CareerPathLevel");
+export interface CareerPathLevelEntity extends Entities.Entity {
+  Type: "CareerPathLevel";
+  careerPath: Entities.Lite<CareerPathEntity>;
+  salaryRange: SalaryLevelEntity;
+  skillLevels: Entities.MList<SkillLevelEmbedded>;
+}
+
+export module CareerPathLevelOperation {
+  export const Save : Operations.ExecuteSymbol<CareerPathLevelEntity> = registerSymbol("Operation", "CareerPathLevelOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CareerPathLevelEntity> = registerSymbol("Operation", "CareerPathLevelOperation.Delete");
+}
+
 export const CareerPathMode: EnumType<CareerPathMode> = new EnumType<CareerPathMode>("CareerPathMode");
 export type CareerPathMode =
   "UsersAndSkills" |
@@ -28,7 +41,7 @@ export type CareerPathMode =
 
 export module CareerPathOperation {
   export const Save : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Save");
-  export const RegeneratePositions : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.RegeneratePositions");
+  export const RegenerateLevels : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.RegenerateLevels");
   export const Delete : Operations.DeleteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Delete");
 }
 
@@ -100,25 +113,10 @@ export module OrganizationalUnitOperation {
   export const Delete : Operations.DeleteSymbol<OrganizationalUnitEntity> = registerSymbol("Operation", "OrganizationalUnitOperation.Delete");
 }
 
-export const PositionEntity: Type<PositionEntity> = new Type<PositionEntity>("Position");
-export interface PositionEntity extends Entities.Entity {
-  Type: "Position";
-  name: string;
-  description: string | null;
-  careerPath: Entities.Lite<CareerPathEntity>;
-  salaryRange: SalaryRangeEntity;
-  skillLevels: Entities.MList<SkillLevelEmbedded>;
-}
-
 export module PositionMessage {
   export const WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey: MessageKey = new MessageKey("PositionMessage", "WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey");
   export const WarningThisPositionIsReferencedBy0Users: MessageKey = new MessageKey("PositionMessage", "WarningThisPositionIsReferencedBy0Users");
   export const ThePositionIsNotUsed: MessageKey = new MessageKey("PositionMessage", "ThePositionIsNotUsed");
-}
-
-export module PositionOperation {
-  export const Save : Operations.ExecuteSymbol<PositionEntity> = registerSymbol("Operation", "PositionOperation.Save");
-  export const Delete : Operations.DeleteSymbol<PositionEntity> = registerSymbol("Operation", "PositionOperation.Delete");
 }
 
 export const PracticeEntity: Type<PracticeEntity> = new Type<PracticeEntity>("Practice");
@@ -206,18 +204,17 @@ export type RoleDefinitionType =
   "MicroRole" |
   "MacroRole";
 
-export const SalaryRangeEntity: Type<SalaryRangeEntity> = new Type<SalaryRangeEntity>("SalaryRange");
-export interface SalaryRangeEntity extends Entities.Entity {
-  Type: "SalaryRange";
+export const SalaryLevelEntity: Type<SalaryLevelEntity> = new Type<SalaryLevelEntity>("SalaryLevel");
+export interface SalaryLevelEntity extends Entities.Entity {
+  Type: "SalaryLevel";
   minSalary: number;
   maxSalary: number;
-  positionNamePattern: string;
   skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
-export module SalaryRangeOperation {
-  export const Save : Operations.ExecuteSymbol<SalaryRangeEntity> = registerSymbol("Operation", "SalaryRangeOperation.Save");
-  export const Delete : Operations.DeleteSymbol<SalaryRangeEntity> = registerSymbol("Operation", "SalaryRangeOperation.Delete");
+export module SalaryLevelOperation {
+  export const Save : Operations.ExecuteSymbol<SalaryLevelEntity> = registerSymbol("Operation", "SalaryLevelOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SalaryLevelEntity> = registerSymbol("Operation", "SalaryLevelOperation.Delete");
 }
 
 export module SkillCertificateFileType {
@@ -229,12 +226,16 @@ export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
   group: SkillGroupEntity;
   name: string;
+  numLevels: number;
+  allowsHalfStar: boolean;
   description: string | null;
   skillLevel1: string | null;
   skillLevel2: string | null;
   skillLevel3: string | null;
   skillLevel4: string | null;
   skillLevel5: string | null;
+  skillLevel6: string | null;
+  skillLevel7: string | null;
 }
 
 export const SkillGroupEntity: Type<SkillGroupEntity> = new Type<SkillGroupEntity>("SkillGroup");
@@ -271,13 +272,12 @@ export interface SkillLiteModel extends Entities.ModelEntity {
 export const SkillMatrixModel: Type<SkillMatrixModel> = new Type<SkillMatrixModel>("SkillMatrixModel");
 export interface SkillMatrixModel extends Entities.ModelEntity {
   Type: "SkillMatrixModel";
-  carrerPath: Entities.Lite<CareerPathEntity>;
-  includeGeneralSkills: boolean;
+  careerPath: Entities.Lite<CareerPathEntity>;
   careerPathMode: CareerPathMode;
   user: Entities.Lite<Authorization.UserEntity> | null;
-  skillGroup: Entities.Lite<SkillGroupEntity> | null;
-  skill: Entities.Lite<SkillEntity> | null;
-  level: number | null;
+  onlyActiveUsers: boolean;
+  skillOrGroup: Entities.Lite<Entities.Entity> | null;
+  includeGeneralSkills: boolean;
 }
 
 export module SkillSubGroupOperation {
@@ -308,11 +308,11 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   firstName: string;
   lastName: string;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
-  carrerPath: Entities.Lite<CareerPathEntity> | null;
+  careerPath: Entities.Lite<CareerPathEntity> | null;
   practice: Entities.Lite<PracticeEntity> | null;
   encryptedUserKey: string | null;
   encryptedApplicationName: string | null;
-  encryptedPosition: string | null;
+  encryptedSalaryLevel: string | null;
 }
 
 export module UserCareerPermission {

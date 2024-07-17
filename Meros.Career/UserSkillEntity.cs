@@ -10,14 +10,14 @@ public class UserSkillEntity : Entity
 
     public SkillEntity Skill { get; set; }
 
-    [NumberBetweenValidator(1, 5), Description("Skill Level (from Principal)")]
-    public int? SkillLevelFromPrincipal { get; set; }
+    [NumberBetweenValidator(0.5, 7), Description("Skill Level (from Principal)")]
+    public decimal? SkillLevelFromPrincipal { get; set; }
 
-    [NumberBetweenValidator(1, 5), Description("Skill Level (from Talent)")]
-    public int? SkillLevelFromTalent { get; set; }
+    [NumberBetweenValidator(0.5, 7), Description("Skill Level (from Talent)")]
+    public decimal? SkillLevelFromTalent { get; set; }
 
-    [NumberBetweenValidator(1, 5), Description("Skill Level (final)")]
-    public int? SkillLevel { get; set; }
+    [NumberBetweenValidator(0.5, 7), Description("Skill Level (final)")]
+    public decimal? SkillLevel { get; set; }
 
     [Description("Intereset (from Talent)")]
     public SkillInterest? InterestFromTalent { get; set; }
@@ -35,6 +35,20 @@ public class UserSkillEntity : Entity
         }
 
         base.PreSaving(ctx);
+    }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(SkillLevelFromPrincipal) && SkillLevelFromPrincipal != null)
+            return SkillLevelEmbedded.ValidationLevel(SkillLevelFromPrincipal.Value, Skill, pi);
+
+        if (pi.Name == nameof(SkillLevelFromTalent) && SkillLevelFromTalent != null)
+            return SkillLevelEmbedded.ValidationLevel(SkillLevelFromTalent.Value, Skill, pi);
+
+        if (pi.Name == nameof(SkillLevel) && SkillLevel != null)
+            return SkillLevelEmbedded.ValidationLevel(SkillLevel.Value, Skill, pi);
+
+        return base.PropertyValidation(pi);
     }
 }
 

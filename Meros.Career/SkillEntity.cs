@@ -32,23 +32,33 @@ public class SkillEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine =true)]
+    public int NumLevels { get; set; } = 5;
+
+    public bool AllowsHalfStar { get; set; }
+
+    [StringLengthValidator(MultiLine =true)]
     public string? Description { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    [StringLengthValidator(MultiLine = true), Description("Skill Level 1")]
     public string? SkillLevel1 { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    [StringLengthValidator(MultiLine = true), Description("Skill Level 2")]
     public string? SkillLevel2 { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    [StringLengthValidator(MultiLine = true), Description("Skill Level 3")]
     public string? SkillLevel3 { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    [StringLengthValidator(MultiLine = true), Description("Skill Level 4")]
     public string? SkillLevel4 { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true), Description("Skill Level 1")]
+    [StringLengthValidator(MultiLine = true), Description("Skill Level 5")]
     public string? SkillLevel5 { get; set; }
+
+    [StringLengthValidator(MultiLine = true), Description("Skill Level 6")]
+    public string? SkillLevel6 { get; set; }
+
+    [StringLengthValidator(MultiLine = true), Description("Skill Level 7")]
+    public string? SkillLevel7 { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -74,20 +84,19 @@ public class SkillLiteModel : ModelEntity
 
 public class SkillMatrixModel : ModelEntity
 {
-    public Lite<CareerPathEntity> CarrerPath { get; set; }
+    public Lite<CareerPathEntity> CareerPath { get; set; }
 
-    public bool IncludeGeneralSkills { get; set; }
 
     public CareerPathMode CareerPathMode { get; set; }
 
     public Lite<UserEntity>? User { get; set; }
-    
-    public Lite<SkillGroupEntity>? SkillGroup { get; set; }
 
-    public Lite<SkillEntity>? Skill { get; set; }
+    public bool OnlyActiveUsers { get; set; }
 
-    [NumberBetweenValidator(1, 5)]
-    public int? Level { get; set; }
+    [ImplementedBy(typeof(SkillEntity), typeof(SkillGroupEntity))]
+    public Lite<Entity>? SkillOrGroup { get; set; }
+
+    public bool IncludeGeneralSkills { get; set; }
 }
 
 public enum CareerPathMode
