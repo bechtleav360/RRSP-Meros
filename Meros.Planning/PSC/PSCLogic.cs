@@ -206,7 +206,7 @@ public static class PSCLogic
         }
     }
 
-    private static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
+    public static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
     {
         Columns columns = new Columns();
 
@@ -584,7 +584,7 @@ public static class PSCLogic
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.RequestDate).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Priority).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
-            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Cost).NiceName()} ({ProjectServiceMessage.PD.NiceToString()})", CellValues.String, 2),
+            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.ExactCost).NiceName()} ({ProjectServiceMessage.PD.NiceToString()})", CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Summary).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),
@@ -609,7 +609,7 @@ public static class PSCLogic
                     ConstructCell(node.RequestDate.ToShortDateString(), CellValues.String, 1),
                     ConstructCell(node.Priority.NiceToString(), CellValues.String, 1),
                     ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
-                    ConstructCell(node.Cost.ToString(), CellValues.String, 1),
+                    ConstructCell(node.Cost, CellValues.String, 1),
                     ConstructCell(ConvertHtmlToPlainText(node.Summary ?? ""), CellValues.String, 5),
                     ConstructCell(ConvertHtmlToPlainText(node.AffectedComponentsOrSystems ?? ""), CellValues.String, 5),
                     ConstructCell(ConvertHtmlToPlainText(node.AffectedThirdPartySystems ?? ""), CellValues.String, 5),
@@ -625,7 +625,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
+    public static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
     {
         return new Cell()
         {
@@ -635,7 +635,7 @@ public static class PSCLogic
         };
     }
 
-    private static Stylesheet GenerateStylesheet()
+    public static Stylesheet GenerateStylesheet()
     {
         Fonts fonts = new Fonts(
             new Font( // Index 0 - default

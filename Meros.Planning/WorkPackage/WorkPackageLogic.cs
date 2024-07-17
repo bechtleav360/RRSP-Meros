@@ -5,11 +5,33 @@ using Signum.API;
 using Signum.Authorization.Rules;
 using Signum.Authorization;
 using Signum.Utilities.DataStructures;
+using Signum.Word;
+using Signum.Files;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Signum.Excel;
+using System.IO;
+using Signum.Utilities.Reflection;
+using Meros.Tasks;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace Meros.Planning.WorkPackage;
 
 public static class WorkPackageLogic
 {
+    static Func<Lite<WordTemplateEntity>?> getWorkPackageReportTemplate = null!;
+    public static Lite<WordTemplateEntity>? WorkPackageReportTemplate
+    {
+        get { return getWorkPackageReportTemplate(); }
+    }
+
+    [AutoExpressionField]
+    public static ProjectWorkPackageTemplateEntity? ReportTemplate(this ProjectWorkPackageEntity e) =>
+    As.Expression(() => Database.Query<ProjectWorkPackageTemplateEntity>()
+        .Where(pt => pt.Project.Is(e.Project))
+        .FirstOrDefault());
+
     [AutoExpressionField]
     public static WorkPackageConfigurationEntity? WorkPackageConfiguration(this ProjectEntity e) =>
         As.Expression(() => Database.Query<WorkPackageConfigurationEntity>().SingleOrDefault(a => a.Project.Is(e)));
@@ -18,8 +40,13 @@ public static class WorkPackageLogic
     public static IQueryable<ProjectWorkPackageEntity> Children(this ProjectWorkPackageEntity e) =>
         As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.RouteId!.StartsWith(e.RouteId!)));
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb,
+        IFileTypeAlgorithm workPackageReportFileFolder,
+        IFileTypeAlgorithm workPackageAttachmentFileFolder,
+        Func<Lite<WordTemplateEntity>?> getWorkPackageReportTemplateConfig)
     {
+        getWorkPackageReportTemplate = getWorkPackageReportTemplateConfig;
+
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<ProjectWorkPackageEntity>()
@@ -49,6 +76,23 @@ public static class WorkPackageLogic
                   });
             WorkPackageConfigurationGraph.Register();
 
+            sb.Include<ProjectWorkPackageTemplateEntity>()
+                .WithSave(ProjectWorkPackageTemplateOperation.Save)
+                .WithDelete(ProjectWorkPackageTemplateOperation.Delete)
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Project,
+                    e.Template
+                });
+
+            QueryLogic.Expressions.Register((ProjectWorkPackageEntity e) => e.ReportTemplate());
+
+            FileTypeLogic.Register(WorkPackageFileType.ReportFile, workPackageReportFileFolder);
+            FileTypeLogic.Register(WorkPackageFileType.Attachment, workPackageAttachmentFileFolder);
+
+
             new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SavePlanning)
             {
                 Execute = (e, args) =>
@@ -65,9 +109,191 @@ public static class WorkPackageLogic
                     }
                 },
             }.Register();
+
+            new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SyncWorkPackages)
+            {
+                Execute = (e, args) =>
+                {
+                    var projectName = e.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
+
+                    if (projectName.IsNullOrEmpty())
+                        throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Mixin<ProjectTaskMixin>().SyncIntegration)));
+                    
+                    var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(e)).OrderBy(wp => wp.RouteId).ToList();
+
+                    var haveWrongType = workPackages.Where(wp => wp.Parent != null && wp.Type == WorkPackageType.Epic).ToList();
+
+                    if(haveWrongType.Count > 0)
+                        throw new InvalidOperationException(WorkPackageMessage.TypeOfChildWorkPackageShouldNotSetToEpic0.NiceToString(haveWrongType.Select(wp => wp.UniqID).ToString("\n")));
+
+
+                    JIRASynchronizer sync = new JIRASynchronizer(e.ToLite());
+
+                    var project = sync.GetProject(projectName!);
+                    if(project == null)
+                        throw new InvalidOperationException(WorkPackageMessage.Project0WasNotFoundInJiraProjects.NiceToString(projectName));
+
+                    var parentsKey = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.ToLite(), wp => wp.IssueKey!);
+                    var issues = sync.GetAllIssues().Result;
+
+                    using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
+                        foreach (var workPackage in workPackages)
+                        {
+                            var issue = new JiraIssueToPush
+                            {
+                                Key = workPackage.IssueKey,
+                                Fields = new JiraIssueFieldsToPush
+                                {
+                                    Project = new JiraProjectToPush { Id = project!.Id },
+                                    Summary = workPackage.Title,
+                                    Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? ""),
+                                    IssueType = new JiraIssueTypeToPush { Name = workPackage.Type?.ToString() ?? (workPackage.Parent == null ? WorkPackageType.Epic.ToString() : WorkPackageType.Story.ToString()) },
+                                    Parent = workPackage.Parent == null ? null : new JiraParentToPush { Key = parentsKey.GetOrThrow(workPackage.Parent) },
+                                    StartDate = workPackage.StartDate,
+                                }
+                            };
+
+                            if (workPackage.IssueKey.HasText())
+                            {
+                                sync.UpdateIssue(issue);
+                            }
+                            else
+                            {
+                                try
+                                {
+                                    var key = sync.CreateIssue(issue).Result;
+                                    workPackage.InDB().UnsafeUpdate(wp => wp.IssueKey, wp => key);
+                                    parentsKey.Add(workPackage.ToLite(), key);
+                                }
+                                catch (Exception ex)
+                                {
+                                    throw;
+                                }
+                            }
+                        }
+                },
+            }.Register();
+        }
+
+    }
+
+    public static byte[] CreateExcel(Lite<ProjectEntity> project)
+    {
+        ExcelPermission.PlainExcel.AssertAuthorized();
+
+        using (MemoryStream stream = new MemoryStream())
+        {
+            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook))
+            {
+                WorkbookPart workbookPart = document.AddWorkbookPart();
+                workbookPart.Workbook = new Workbook();
+                Sheets sheets = workbookPart.Workbook.AppendChild(new Sheets());
+
+                // Adding style
+                WorkbookStylesPart stylePart = workbookPart.AddNewPart<WorkbookStylesPart>();
+                stylePart.Stylesheet = PSCLogic.GenerateStylesheet();
+                stylePart.Stylesheet.Save();
+
+                WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+                worksheetPart.Worksheet = new Worksheet();
+                SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> {
+                    { 1, 10 },
+                    { 2, 10 },
+                    { 3, 50 },
+                    { 4, 10 },
+                    { 5, 10 },
+                    { 6, 10 },
+                    { 7, 10 },
+                    { 8, 50 },
+                    { 9, 50 },
+                    { 10, 10 },
+                    { 11, 10 },
+                    { 12, 10 },
+                    { 13, 50 },
+                    { 14, 50 },
+                    { 15, 50 },
+                    { 16, 50 },
+                });
+
+                Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectWorkPackageEntity).NicePluralName() };
+                sheets.Append(newSheet);
+
+                SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+                // header
+                var hRow = new Row();
+                List<Cell> cells =
+                [
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.UniqID).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.RouteId).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Title).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.StartDate).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.EndDate).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Progress).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Status).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Purpose).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Description).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.MinimumEffort).NiceName()} ({WorkPackageMessage.PD.NiceToString()})", CellValues.String, 2),
+                    PSCLogic.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.RiskDrivenEffort).NiceName()} ({WorkPackageMessage.PD.NiceToString()})", CellValues.String, 2),
+                    PSCLogic.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.PlannedEffort).NiceName()} ({WorkPackageMessage.PD.NiceToString()})", CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Requirements).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Deliverables).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Prerequisites).NiceName(), CellValues.String, 2),
+                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Risks).NiceName(), CellValues.String, 2),
+                ];
+                hRow.Append(cells);
+
+                sheetData.AppendChild(hRow);
+
+                // data rows
+                var nodes = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(project)).OrderBy(wp => wp.Route).ToList();
+                foreach (var node in nodes)
+                {
+                    var row = new Row();
+                    List<Cell> rowCells =
+                        [
+                            PSCLogic.ConstructCell(node.UniqID, CellValues.String, 1),
+                            PSCLogic.ConstructCell(node.RouteId!, CellValues.String, 1),
+                            PSCLogic.ConstructCell(node.Title, CellValues.String, 5),
+                            PSCLogic.ConstructCell(node.StartDate?.ToShortDateString() ?? "", CellValues.String, 1),
+                            PSCLogic.ConstructCell(node.EndDate?.ToShortDateString() ?? "", CellValues.String, 1),
+                            PSCLogic.ConstructCell(node.Progress.ToString("p0"), CellValues.String, 1),
+                            PSCLogic.ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
+                            PSCLogic.ConstructCell(PSCLogic.ConvertHtmlToPlainText(node.Purpose ?? ""), CellValues.String, 5),
+                            PSCLogic.ConstructCell(PSCLogic.ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                            PSCLogic.ConstructCell(node.MinimumEffort?.ToString() ?? "", CellValues.String, 1),
+                            PSCLogic.ConstructCell(node.RiskDrivenEffort?.ToString() ?? "", CellValues.String, 1),
+                            PSCLogic.ConstructCell(node.PlannedEffort?.ToString() ?? "", CellValues.String, 1),
+                            PSCLogic.ConstructCell(node.Requirements.ToString("\n") ?? "", CellValues.String, 5),
+                            PSCLogic.ConstructCell(node.Deliverables.ToString("\n") ?? "", CellValues.String, 5),
+                            PSCLogic.ConstructCell(node.Prerequisites.ToString("\n") ?? "", CellValues.String, 5),
+                            PSCLogic.ConstructCell(node.Risks.ToString("\n") ?? "", CellValues.String, 5),
+                        ];
+
+                    row.Append(rowCells);
+
+                    sheetData.AppendChild(row);
+                }
+                worksheetPart.Worksheet.Save();
+
+                workbookPart.Workbook.Save();
+            }
+            return stream.ToArray();
         }
     }
 
+    private static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
+    {
+        DocumentFormat.OpenXml.Spreadsheet.Columns columns = new DocumentFormat.OpenXml.Spreadsheet.Columns();
+
+        foreach (var columnWidth in columnWidths)
+        {
+            DocumentFormat.OpenXml.Spreadsheet.Column column = new DocumentFormat.OpenXml.Spreadsheet.Column() { Min = (uint)columnWidth.Key, Max = (uint)columnWidth.Key, Width = columnWidth.Value, CustomWidth = true };
+            columns.Append(column);
+        }
+
+        worksheet.Append(columns);
+    }
 
     public class WorkPackageConfigurationGraph : Graph<WorkPackageConfigurationEntity>
     {
@@ -104,7 +330,7 @@ public static class WorkPackageLogic
 
         foreach (var predecessor in wp.Prerequisites)
         {
-            if (DetectCycle(predecessor.Retrieve(), new HashSet<Lite<ProjectWorkPackageEntity>>(visited))) 
+            if (DetectCycle(predecessor.Retrieve(), new HashSet<Lite<ProjectWorkPackageEntity>>(visited)))
             {
                 return true;
             }
@@ -127,6 +353,9 @@ public static class WorkPackageLogic
                     var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort });
                     var isNew = e.IsNew;
 
+                    if(!e.Type.HasValue)
+                        e.Type = e.Parent == null ? WorkPackageType.Epic : WorkPackageType.Story;
+
                     if (e.MinimumEffort.HasValue && e.RiskDrivenEffort.HasValue)
                     {
                         var riskWeight = e.Project.RetrieveFromCache().WorkPackageConfiguration()?.RiskDrivenEffortWeight ?? 0.5M;
@@ -135,7 +364,7 @@ public static class WorkPackageLogic
                     }
                     else
                         e.PlannedEffort = null;
-                    
+
                     e.HandleSave();
 
                     if (e.Parent != null)
@@ -176,7 +405,7 @@ public static class WorkPackageLogic
 
                         if (e.Parent != null && (oldData.MinimumEffort != e.MinimumEffort || oldData.RiskDrivenEffort != e.RiskDrivenEffort || oldData.PlannedEffort != e.PlannedEffort || !e.Parent.Is(oldData.Parent)))
                         {
-                            
+
                             e.Save();
                             var parents = Database.Query<ProjectWorkPackageEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
@@ -204,6 +433,23 @@ public static class WorkPackageLogic
                 {
                     var model = args.GetArg<PSCMoveModel>();
                     e.HandleMove(model);
+                },
+            }.Register();
+
+            new Execute(ProjectWorkPackageOperation.Generate)
+            {
+                Execute = (e, _) =>
+                {
+                    var tempate = e.ReportTemplate()?.Template ?? WorkPackageReportTemplate ?? throw new InvalidOperationException(WorkPackageMessage.WorkPackageTemplateNotFound.NiceToString());
+
+                    var file = tempate.CreateReportFileContent(e, model: new WorkPackageWordModel(e));
+                    e.GeneratedFile = new FilePathEmbedded(WorkPackageFileType.ReportFile, file.FileName, file.Bytes);
+                    e.Save();
+
+                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+                    var hubKey = $"{TypeLogic.GetCleanName(e.GetType())}{e.Project?.Id}";
+                    List<string> parentIds = [e.Parent?.Id.ToString() ?? "Null"];
+                    pd.Add(hubKey, parentIds);
                 },
             }.Register();
 
@@ -244,3 +490,14 @@ public static class WorkPackageLogic
     }
 }
 
+public class WorkPackageWordModel : WordModel<ProjectWorkPackageEntity>
+{
+    public WorkPackageWordModel(ProjectWorkPackageEntity e) : base(e)
+    {
+    }
+
+    public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
+    {
+        return HtmlToWordConverter.HtmlToWord(html, p);
+    }
+}

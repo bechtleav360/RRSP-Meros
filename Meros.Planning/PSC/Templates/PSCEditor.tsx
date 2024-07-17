@@ -4,7 +4,7 @@ import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { Entity, EntityControlMessage, JavascriptMessage, Lite, is, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo} from '../Meros.Planning.PSC'
+import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
 import { GraphExplorer, Type } from '@framework/Reflection'
@@ -62,7 +62,7 @@ interface PSCEditorProps<T extends IProjectScope> {
   isTree: boolean;
 }
 
-export default function PSCEditor<T extends IProjectScope>(p : PSCEditorProps<T>): string | React.JSX.Element {
+export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>): string | React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
 
@@ -70,6 +70,8 @@ export default function PSCEditor<T extends IProjectScope>(p : PSCEditorProps<T>
   const [draggedOver, setDraggedOver] = React.useState<DraggedOverInfo | undefined>(undefined);
 
   const [expandedLevel, setExpandedLevel] = React.useState(1);
+
+  const [focused, setFocused] = React.useState<IProjectScope | undefined>(undefined);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project?.id!.toString() ?? "Null";
@@ -98,6 +100,15 @@ export default function PSCEditor<T extends IProjectScope>(p : PSCEditorProps<T>
     if (!p.hasWriteAccess)
       return;
 
+    if (is(focused, node))
+      return;
+
+    if (focused) {
+      var prevNode = p.nodes?.singleOrNull(n => is(n, focused));
+      if (prevNode)
+        handleSaveAndRemoveLock(prevNode);
+    }
+    setFocused(node as IProjectScope);
     if (!node.isNew)
       conn?.send("AddLock", hubKey, toLite(node));
   }
@@ -106,7 +117,7 @@ export default function PSCEditor<T extends IProjectScope>(p : PSCEditorProps<T>
     var lite = toLite(node, node.isNew);
 
     var { saving, ...cloned } = node;
-    if (node.isNew || (GraphExplorer.hasChanges(cloned))) {
+    if (node.isNew || GraphExplorer.hasChanges(cloned) && typeof saving != "object") {
       node.saving = Operations.API.executeEntity(cloned, p.saveOperationKey).then(g => {
         node.saving = "saved"
         forceUpdate();
@@ -145,7 +156,7 @@ export default function PSCEditor<T extends IProjectScope>(p : PSCEditorProps<T>
         </div>
       </div>
       <div className='w-100 border' style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', display: 'inline-block' }}>
-        <table className="table">
+        <table className="table" style={{ tableLayout: 'fixed' }}>
           <tbody>
             {p.nodes?.filter(n => n.parent == null || n.isNew).map((g, index) =>
               <NodeWithChildren
@@ -275,7 +286,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
       return;
 
     var model = PSCMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
-    Operations.API.executeEntity(dragged, p.parentProps.moveOperationKey, model).then(g => p.parentProps.reloadNodes() );
+    Operations.API.executeEntity(dragged, p.parentProps.moveOperationKey, model).then(g => p.parentProps.reloadNodes());
   }
 
   function draggingStyle(): React.CSSProperties | undefined {
@@ -290,12 +301,16 @@ function NodeWithChildren<T extends IProjectScope>(p: {
 
   return (
     <>
-      <tr key={node.id} className={classes('form-control-sm')} 
+      <tr key={node.id} className={classes('form-control-sm')}
         onDragEnter={handleDragOver}
         onDragOver={handleDragOver}
-        onDrop={handleDrop}        
+        onDrop={handleDrop}
         onBlur={e => {
-          if (e.relatedTarget == null || DomUtils.closest(e.target, "tr") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
+        
+          if (e.relatedTarget == null ? !e.target.matches("input[type=file]")  :
+            DomUtils.closest(e.target, "tr.form-control-sm") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr.form-control-sm")) {
+            debugger;
+
             setFocusing(false);
             p.onSaveAndRemoveLock(ctx.value);
           }
@@ -331,37 +346,39 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
             style={{ cursor: 'move' }}
-          ><FontAwesomeIcon icon="bars" title={EntityControlMessage.Move.niceToString()} color={Color.parse(levelColor).opositePole().toString()} /></div>}         
+          ><FontAwesomeIcon icon="bars" title={EntityControlMessage.Move.niceToString()} color={Color.parse(levelColor).opositePole().toString()} /></div>}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          {renderBorderedText(ctx.subCtx(c => c.routeId))}
-          {!node.isNew && isLockedByUser(node, p.connections) && <div className='d-flex flex-column my-1'>
-            {p.parentProps.isTree && <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
-              e.preventDefault();
-              p.onSaveAndRemoveLock(node);
-              var child = p.parentProps.type.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) } as any);
-              Operations.API.executeEntity(child, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
-              ;
-            }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddChild.niceToString()}</button>}
-            <button className='btn btn-sm btn-outline-secondary' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
-              e.preventDefault();
-              p.onSaveAndRemoveLock(node);
-              var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) } as any);
-              Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
-            }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddSibling.niceToString()}</button>
-            {p.parentProps.rowExtraButtons?.(softCast<PSCColumnRenderer<T>>({
-              node: node,
-              editMode: editMode,
-              ctx: ctx,
-              forceUpdate: forceUpdate,
-              connections: p.connections,
-              typeHelp: p.typeHelp,
-              clickedItem: clickedItem,
-              setClickedItem: setClickedItem,
-              parentProps: p.parentProps
-            })).map((btn, i) => <div key={i}>{btn}</div>)}
-          </div>}
-          {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
+          <div style={{ minHeight: 200 }}>
+            {renderBorderedText(ctx.subCtx(c => c.routeId))}
+            {!node.isNew && isLockedByUser(node, p.connections) && <div className='d-flex flex-column my-1' >
+              {p.parentProps.isTree && <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                e.preventDefault();
+                p.onSaveAndRemoveLock(node);
+                var child = p.parentProps.type.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) } as any);
+                Operations.API.executeEntity(child, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
+                ;
+              }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddChild.niceToString()}</button>}
+              <button className='btn btn-sm btn-outline-secondary' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
+                e.preventDefault();
+                p.onSaveAndRemoveLock(node);
+                var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) } as any);
+                Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
+              }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddSibling.niceToString()}</button>
+              {p.parentProps.rowExtraButtons?.(softCast<PSCColumnRenderer<T>>({
+                node: node,
+                editMode: editMode,
+                ctx: ctx,
+                forceUpdate: forceUpdate,
+                connections: p.connections,
+                typeHelp: p.typeHelp,
+                clickedItem: clickedItem,
+                setClickedItem: setClickedItem,
+                parentProps: p.parentProps
+              })).map((btn, i) => <div key={i}>{btn}</div>)}
+            </div>}
+            {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
+          </div>
         </td>
         {p.parentProps.extraColumns(softCast<PSCColumnRenderer<T>>({
           node: node,

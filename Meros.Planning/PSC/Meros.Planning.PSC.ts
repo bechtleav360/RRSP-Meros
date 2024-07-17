@@ -131,7 +131,8 @@ export interface ProjectChangeRequestEntity extends Entities.Entity, IProjectSco
   summary: string | null;
   attachments: Entities.MList<Files.FilePathEmbedded>;
   status: ChangeRequestStatus;
-  cost: number;
+  costEstimate: EstimationSizeEntity;
+  exactCost: number | null;
   affectedComponentsOrSystems: string | null;
   affectedThirdPartySystems: string | null;
   plannedReleaseDate: string /*DateOnly*/ | null;

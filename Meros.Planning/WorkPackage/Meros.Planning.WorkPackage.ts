@@ -9,6 +9,8 @@ import * as Project from '../../Meros.Project/Meros.Project'
 import * as PSC from '../PSC/Meros.Planning.PSC'
 import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
+import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 
 export interface ProjectWorkPackageEntity {
   saving?: Promise<void> | "saved" | "error";
@@ -36,14 +38,33 @@ export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectS
   risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
   startDate: string /*DateOnly*/ | null;
   endDate: string /*DateOnly*/ | null;
+  progress: number;
+  status: WorkPackageStatus;
+  attachments: Entities.MList<Files.FilePathEmbedded>;
+  generatedFile: Files.FilePathEmbedded | null;
+  issueKey: string | null;
 }
 
 export module ProjectWorkPackageOperation {
   export const Save : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Move");
+  export const Generate : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Generate");
+  export const SyncWorkPackages : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SyncWorkPackages");
   export const SavePlanning : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SavePlanning");
   export const Delete : Operations.DeleteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Delete");
+}
+
+export const ProjectWorkPackageTemplateEntity: Type<ProjectWorkPackageTemplateEntity> = new Type<ProjectWorkPackageTemplateEntity>("ProjectWorkPackageTemplate");
+export interface ProjectWorkPackageTemplateEntity extends Entities.Entity {
+  Type: "ProjectWorkPackageTemplate";
+  project: Entities.Lite<Project.ProjectEntity>;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export module ProjectWorkPackageTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectWorkPackageTemplateEntity> = registerSymbol("Operation", "ProjectWorkPackageTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectWorkPackageTemplateEntity> = registerSymbol("Operation", "ProjectWorkPackageTemplateOperation.Delete");
 }
 
 export const SavePlanModel: Type<SavePlanModel> = new Type<SavePlanModel>("SavePlanModel");
@@ -73,6 +94,11 @@ export module WorkPackageConfigurationOperation {
   export const Delete : Operations.DeleteSymbol<WorkPackageConfigurationEntity> = registerSymbol("Operation", "WorkPackageConfigurationOperation.Delete");
 }
 
+export module WorkPackageFileType {
+  export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "WorkPackageFileType.ReportFile");
+  export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "WorkPackageFileType.Attachment");
+}
+
 export module WorkPackageMessage {
   export const WorkPackages: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackages");
   export const Sprint0From1To2: MessageKey = new MessageKey("WorkPackageMessage", "Sprint0From1To2");
@@ -100,7 +126,18 @@ export module WorkPackageMessage {
   export const Percent: MessageKey = new MessageKey("WorkPackageMessage", "Percent");
   export const NumberOfServices: MessageKey = new MessageKey("WorkPackageMessage", "NumberOfServices");
   export const ProjectSummary: MessageKey = new MessageKey("WorkPackageMessage", "ProjectSummary");
+  export const WorkPackageTemplateNotFound: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTemplateNotFound");
+  export const Generate: MessageKey = new MessageKey("WorkPackageMessage", "Generate");
+  export const Project0WasNotFoundInJiraProjects: MessageKey = new MessageKey("WorkPackageMessage", "Project0WasNotFoundInJiraProjects");
+  export const PushToJira: MessageKey = new MessageKey("WorkPackageMessage", "PushToJira");
+  export const TypeOfChildWorkPackageShouldNotSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeOfChildWorkPackageShouldNotSetToEpic0");
 }
+
+export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
+export type WorkPackageStatus =
+  "Open" |
+  "InProgress" |
+  "Done";
 
 export const WorkPackageType: EnumType<WorkPackageType> = new EnumType<WorkPackageType>("WorkPackageType");
 export type WorkPackageType =

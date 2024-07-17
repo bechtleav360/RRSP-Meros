@@ -12,11 +12,14 @@ export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimatio
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   var project = Navigator.useFetchInState(ctx.value.project);
 
+  React.useEffect(() => {
+    ctx.value.startDate = project?.plannedStartDate!;
+    ctx.value.endDate = project?.plannedEndDate!;
+    forceUpdate();
+  }, [project]);
+  
   if (project === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
-
-  ctx.value.startDate = project?.plannedStartDate!;
-  ctx.value.endDate = project?.plannedEndDate!;
 
   ctx.value.numberOfWeeks = ctx.value.startDate && ctx.value.endDate ? Math.round(DateTime.fromISO(ctx.value.endDate).diff(DateTime.fromISO(ctx.value.startDate), 'weeks').weeks) : 0;
   ctx.value.totalValue = Math.ceil(ctx.value.numberOfWeeks * (ctx.value.hoursPerWeek ?? 0) / 8);

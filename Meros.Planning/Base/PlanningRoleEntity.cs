@@ -68,3 +68,10 @@ public class UserWeeklyPlanModel : ModelEntity
     [Unit("PD")]
     public decimal Remained { get; set; }
 }
+
+public enum PlanningRoleMessage
+{
+    [Description("Requires at least {0} persons")]
+    RequiresAtLeast0Persons,
+    AllocatedCapacityOverwritesCapacityPerWeek,
+}

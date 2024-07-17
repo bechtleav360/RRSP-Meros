@@ -249,11 +249,6 @@
     <Member Name="Subject" Description="Betreff" />
     <Member Name="WebUrl" Description="Web-URL" />
   </Type>
-  <Type Name="ProductionUnit" Description="Produktionseinheit">
-    <Member Name="BIZ" Description="BIZ" />
-    <Member Name="DEV" Description="DEV" />
-    <Member Name="OPS" Description="OPS" />
-  </Type>
   <Type Name="ResourceLedgerEntity" Description="Ressourcen-Buch" Gender="n">
     <Member Name="BillingDocument" Description="Faktura" />
     <Member Name="CostCenter" Description="Kostenstelle" />
@@ -325,13 +320,9 @@
   <Type Name="UserWorkLogMixin">
     <Member Name="Contract" Description="Vertrag" />
     <Member Name="DLNName" Description="DLN-Name" />
-    <Member Name="Position" Description="Position" />
-    <Member Name="Principal" Description="Principal" />
-    <Member Name="ProductionUnit" Description="Produktionseinheit" />
     <Member Name="ResourceNumber" Description="Ressourcennummer" />
     <Member Name="SpecialResource" Description="Spezialressource" />
     <Member Name="TypicalDay" Description="Typischer Tag" />
-    <Member Name="YearlyTarget" Description="Jährliches Ziel" />
   </Type>
   <Type Name="WorkDayModel" Description="Arbeitstag">
     <Member Name="CompareWithUser" Description="Vergleichen mit Benutzer" />
@@ -342,19 +333,22 @@
     <Member Name="Date" Description="Datum" />
     <Member Name="User" Description="Benutzer" />
   </Type>
+  <Type Name="WorkLocation" Description="Arbeitsort">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Home" Description="Hause" />
+    <Member Name="Office" Description="Büro" />
+  </Type>
   <Type Name="WorkLocationLogEntity" Description="Arbeitsortprotokoll" PluralDescription="Arbeitsortprotokolle" Gender="n">
     <Member Name="Date" Description="Datum" />
-    <Member Name="InOffice" Description="Im Büro" />
     <Member Name="LastChange" Description="Letzte Änderung" />
     <Member Name="User" Description="Benutzer" />
+    <Member Name="WorkLocation" Description="Arbeitsort" />
   </Type>
   <Type Name="WorkLocationLogMessage">
-    <Member Name="AtHome" Description="Zu Hause" />
     <Member Name="AtTheOffice" Description="Im Büro" />
     <Member Name="WhereDidYouWork0" Description="Wo hast du {0} gearbeitet?" />
     <Member Name="WhereDoYouWorkToday" Description="Wo arbeitest du heute?" />
     <Member Name="WhereWillYouBeWorking0" Description="Wo wirst du {0} arbeiten?" />
-    <Member Name="WorkLocation" Description="Arbeitsort" />
     <Member Name="WorkLocations" Description="Arbeitsorte" />
   </Type>
   <Type Name="WorkLocationLogOperation">

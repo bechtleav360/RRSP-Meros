@@ -78,7 +78,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
           </td>
           <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {renderControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} onChange={p.forceUpdate}
-              itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
+              itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
                 queryName: ProjectGoalEntity,
                 orderOptions: [{ token: ProjectGoalEntity.token(g => g.routeId), orderType: 'Ascending' }],

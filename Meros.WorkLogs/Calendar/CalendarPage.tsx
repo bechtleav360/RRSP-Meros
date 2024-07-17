@@ -397,15 +397,15 @@ function CalendarTable(p: {
                           {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' && !isPermissionAuthorized(WorklogPermission.UnlockApprovedDay) ? <FontAwesomeIcon icon="lock" color="black" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
                             <a href="#"
                               title={dayState?.exceedsConsecutiveTime ? DayLogWarning.niceToString('ExceedsConsecutiveTimeLimit') :
-                                dayState?.userDayState == null && day.weekday >= 6 ? WorkLogMessage.UnlockTheDay.niceToString() :
+                                dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null ? WorkLogMessage.UnlockTheDay.niceToString() :
                                   dayState?.userDayState?.locked ? WorkLogMessage.UnlockTheDay.niceToString() : WorkLogMessage.LockTheDay.niceToString()}
 
                               onClick={dayState?.exceedsConsecutiveTime ? undefined :  e => handleLockDayClick(e, day)}
                               onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
                               style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
                             >
-                              <FontAwesomeIcon icon={(dayState?.userDayState == null && day.weekday >= 6) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
-                                color={(dayState?.userDayState == null && day.weekday >= 6) || dayState?.userDayState?.locked ? "black" : "orange"} />
+                              <FontAwesomeIcon icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
+                                color={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "black" : "orange"} />
                             </a>}</span>}
                           <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>

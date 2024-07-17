@@ -1,6 +1,8 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-07-15": ["fix WP diagram for big plans"],
+  "2024-07-10": ["export WP to PDF and Excel", "fix WP diagram warning", "add Cost Estimate to Change Request"],
   "2024-07-08": ["remove WBS"],
   "2024-07-04": ["add Project Change Request to PSC"],
   "2024-06-28": ["add move to PSC", "update requirement import"],
