@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { FormGroup, PropertyRoute, TypeContext } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { SkillClient } from '../SkillClient';
-import { CareerPathLevelEntity, CareerPathLevelOperation, SalaryLevelEntity, SalaryLevelOperation, SkillEntity, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
+import { CareerPathLevelEntity, CareerPathLevelOperation, SalaryLevelEntity, SalaryLevelOperation, SkillEntity, SkillGroupLiteModel, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
 import { EntityControlMessage, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
@@ -33,7 +33,21 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
       transition: "all 0.2s ease",
       whiteSpace: "pre-wrap",
     }}>{getKeywords(p.skill, level) || "- not set -"}</span>}>
-      {id => <div id={id} className={classes("star-rating", p.ctx.value == null && p.ctx.propertyRoute?.member?.required && "sf-mandatory", p.skill.allowsHalfStar ? "star-big" : undefined)}
+      {id => <div id={id}><span
+        className={classes("star-rating",
+          p.ctx.value == null && p.ctx.propertyRoute?.member?.required && "sf-mandatory",
+          p.skill.allowsHalfStar ? "star-big" : undefined,
+          p.ctx.error ? "sf-error" : undefined
+        )}
+        onClick={e => {
+          if (editable) {
+            var finalValue = getStarts(e, p.skill);
+            p.ctx.value = p.ctx.value == finalValue ? null : finalValue;
+            forceUpdate();
+            p.onChange?.();
+          }
+        }}
+        onMouseOver={e => editable && setHover(getStarts(e, p.skill))}
         onMouseLeave={() => editable && setHover(null)}>
         {Array.range(1, p.skill.numLevels + 1).map(star => {
 
@@ -49,55 +63,56 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
                 opacity: p.ctx.value == null ? .6 : undefined
               }}
               key={star}
-              onClick={e => {
-                if (editable) {
-                  var finalValue = star + getDelta(e, p.skill);
-                  p.ctx.value = p.ctx.value == finalValue ? null : finalValue;
-                  forceUpdate();
-                  p.onChange?.();
-                }
-              }}
-              onMouseEnter={e => editable && setHover(star + getDelta(e, p.skill))}
-              onMouseMove={e => p.skill.allowsHalfStar && editable && setHover(star + getDelta(e, p.skill))}>
-              {getStarIcon(hover ?? p.ctx.value ?? 0, star, color)}
+            >
+              {getStarIcon(hover ?? p.ctx.value ?? 0, star, color, hover, p.skill.allowsHalfStar)}
             </button>
           );
         })}
+      </span>
       </div>}
     </FormGroup>
   );
 }
 
-function getDelta(e: React.MouseEvent<HTMLButtonElement>, skill: SkillEntity): number {
-
-  if (!skill.allowsHalfStar)
-    return 0;
-
+function getStarts(e: React.MouseEvent<HTMLSpanElement>, skill: SkillEntity): number {
   const rect = e.currentTarget.getBoundingClientRect();
 
-  console.log(e.clientX - rect.left)
+  var subStep = (skill.allowsHalfStar ? 2 : 1);
 
-  if (e.clientX < (rect.left + rect.width / 2)) {
-    return -0.5
-  } else {
-    return 0;
-  }
+  var ratio = (e.clientX - rect.left) / rect.width;
+
+  var starsDecimal = ratio * skill.numLevels * subStep;
+
+  var result = Math.ceil(starsDecimal) / subStep;
+
+  console.log(`${ratio}\t${starsDecimal}\t${result}`);
+
+  return result;
 }
 
-function getStarIcon(level: number, star: number, color: string | undefined) {
-  if (star <= level)
-    return <FontAwesomeIcon key={star} className="fa-fw" icon={["fas", "star"]} color={color} />;
+function getStarIcon(level: number, star: number, color: string | undefined, hover: number | null, allowsHalfStar: boolean) {
+  //https://stackoverflow.com/questions/31775182/react-event-onmouseleave-not-triggered-when-moving-cursor-fast
+  const gray = hover == null ? "#bbb" : "#888";
 
-  if (star == level + .5)
+  if (!allowsHalfStar) {
     return (
       <span className="fa-layers fa-fw" key={star}>
-        <FontAwesomeIcon icon={"star"} color="gray" />
-        <FontAwesomeIcon icon={["fas", "star-half"]} color={color} />
+        <FontAwesomeIcon icon={"star"} color={gray} style={{ opacity: level < star ? 1 : 0 }} />
+        <FontAwesomeIcon icon={["fas", "star"]} color={color} style={{ opacity: star <= level ? 1 : 0 }} />
+      </span>
+    );
+  }
+  else {
+    return (
+      <span className="fa-layers fa-fw" key={star}>
+        <FontAwesomeIcon icon={"star"} color={gray} style={{ opacity: level < star ? 1 : 0 }} />
+        <FontAwesomeIcon icon={["fas", "star-half"]} color={color} opacity={star == level + .5 ? 1 : 0} />
+        <FontAwesomeIcon icon={["fas", "star"]} color={color} style={{ opacity: star <= level ? 1 : 0 }} />
       </span>
     );
 
+  }
 
-  return <FontAwesomeIcon key={star} className="fa-fw" icon={"star"} color="gray" />;
 }
 
 let allSkillsPromise: Promise<Map<string, SkillEntity>> | undefined;
@@ -143,16 +158,16 @@ export function StarLevelMaster(p: {
 
   const skill = useSkill(p.skill);
 
-  const master = skill && skill.group.isGeneral ?
+  const master = skill && ((skill.group.model as SkillGroupLiteModel).isGeneral ?
     (SalaryLevelEntity.isLite(p.master) ? p.master : null) :
-    (CareerPathLevelEntity.isLite(p.master) ? p.master : null)
+    (CareerPathLevelEntity.isLite(p.master) ? p.master : null));
 
   const readonly = master == null || p.skill == null || getTypeInfo(master.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
 
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.value}</span> :
-      < StarLevelQuery level={p.value} readOnly={readonly} skill={skill} onChange={async lev => {
+      <StarLevelQuery level={p.value} readOnly={readonly} skill={skill} onChange={async lev => {
         const us = await (SalaryLevelEntity.isLite(master) ? Navigator.API.fetch(master) : Navigator.API.fetch(master!));
         let elem = us.skillLevels.firstOrNull(a => is(a.element.skill, skill));
         if (lev != null) {
@@ -258,11 +273,23 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
   var level = hover ?? p.level ?? 0;
   const color = level == null ? undefined : SkillClient.skillLevelColor(level, p.skill) /*orange*/;
 
-  var stars = <span className={classes("star-rating", p.skill.allowsHalfStar && "star-big")} onMouseLeave={() => { editable && setHover(null) }}>
+  var stars = <span className={classes("star-rating", p.skill.allowsHalfStar && "star-big")}
+    onMouseLeave={e => { if (editable) { setHover(null); } }}
+    onMouseMove={e => { if (editable) { setHover(getStarts(e, p.skill)); } }}
+    onClick={e => {
+      if (editable) {
+        var finalValue = getStarts(e, p.skill);
+        console.log(finalValue);
+
+        p.onChange(finalValue == p.level ? null : finalValue);
+      }
+    }}
+  >
     {Array.range(1, p.skill.numLevels + 1).map(star => {
       var isOn = star <= (hover ?? p.level ?? 0);
       return (
         <button
+          key={star}
           type="button"
           style={{
             cursor: editable ? "pointer" : "not-allowed",
@@ -272,18 +299,8 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
             backgroundColor: "transparent",
             opacity: p.level == null ? .6 : undefined
           }}
-          key={star}
-          onClick={e => {
-            if (editable) {
-              var finalValue = star + getDelta(e, p.skill)
-
-              p.onChange(finalValue == p.level ? null : finalValue);
-            }
-          }}
-          onMouseEnter={e => { editable && setHover(star + getDelta(e, p.skill)) }}
-          onMouseMove={e => { p.skill.allowsHalfStar && editable && setHover(star + getDelta(e, p.skill)) }}
         >
-          {getStarIcon(level, star, color)}
+          {getStarIcon(level, star, color, hover, p.skill.allowsHalfStar)}
         </button>
       );
     })}
@@ -293,15 +310,14 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
     return stars;
 
   return (
-    <OverlayTrigger delay={1000} overlay={
+    <OverlayTrigger overlay={
       <Tooltip style={{ "--bs-tooltip-max-width": "unset" } as any}>
         {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
           <pre>{getKeywords(p.skill, hover ?? p.level ?? 0) ?? "- not set -"}</pre>}
-
       </Tooltip>}>
-      <div>
+      <span>
         {stars}
-      </div>
+      </span>
     </OverlayTrigger>
   );
 }
@@ -319,20 +335,20 @@ export function SkillLevelRating(p: { level: number, skill: Lite<SkillEntity> | 
         {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
           <pre>{getKeywords(skill, p.level) || "- not set -"}</pre>}
       </Tooltip>}>
-      <StarLevelRating level={p.level} skill={skill} />
+      <div>
+        <StarLevelRating level={p.level} skill={skill} />
+      </div>
     </OverlayTrigger>
   );
 
 }
 
 export function StarLevelRating(p: { level: number, skill: SkillEntity }): React.JSX.Element {
-  if (isNaN(p.level))
-    return <span className="text-danger">ERROR</span>
 
   const color = SkillClient.skillLevelColor(p.level, p.skill) /*orange*/;
   return (
     <span className={classes("star-rating", p.skill.allowsHalfStar && "star-big")}>
-      {Array.range(1, p.skill.numLevels + 1).map(i => getStarIcon(p.level, i, color))}
+      {Array.range(1, p.skill.numLevels + 1).map(i => getStarIcon(p.level, i, color, null, p.skill.allowsHalfStar))}
     </span>
   );
 }
@@ -350,3 +366,4 @@ function getKeywords(skill: SkillEntity, skillLevel: number) {
     default: return null;
   }
 }
+

@@ -17,20 +17,25 @@ export default function CareerPathLevel(p: { ctx: TypeContext<CareerPathLevelEnt
           <AutoLine ctx={ctx.subCtx(s => s.careerPath)} readOnly={!p.ctx.value.isNew} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(s => s.salaryRange)} readOnly={!p.ctx.value.isNew} />
+          <EntityCombo ctx={ctx.subCtx(s => s.salaryLevel)} readOnly={!p.ctx.value.isNew} view />
         </div>
       </div>
 
       <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
         {
+          headerHtmlAttributes: { style: { width : "25%" }},
           property: a => a.skill,
           template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} onChange={forceUpdate}
             findOptions={{
               queryName: SkillEntity,
-              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.isGeneral), value: false }]
+              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.entity!.isGeneral), value: false }]
             }} />
         },
-        { property: a => a.level, template: ctx => ctx.value.skill &&  <StarLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} /> },
+        {
+          property: a => a.level,
+          headerHtmlAttributes: { style: { width: "75%" } },
+          template: ctx => ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} />
+        },
       ]} />
     </div>
   );

@@ -35,7 +35,7 @@ export namespace CareerClient {
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
 
     Navigator.addSettings(new EntitySettings(OrganizationalUnitEntity, m => import('./Career/OrganizationalUnit')));
-    Navigator.addSettings(new EntitySettings(SalaryLevelEntity, m => import('./Career/SalaryLevel'), { modalSize: "md" }));
+    Navigator.addSettings(new EntitySettings(SalaryLevelEntity, m => import('./Career/SalaryLevel')));
     Navigator.addSettings(new EntitySettings(PracticeEntity, m => import('./Career/Practice')));
     Navigator.addSettings(new EntitySettings(RoleDefinitionEntity, m => import('./Career/RoleDefinition')));
     Navigator.addSettings(new EntitySettings(CareerPathEntity, m => import('./Career/CareerPath'), { modalSize: "xl" }));

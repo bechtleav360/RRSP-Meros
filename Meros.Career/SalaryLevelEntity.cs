@@ -9,13 +9,13 @@ public class CareerPathLevelEntity : Entity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
 
-    public SalaryLevelEntity SalaryRange { get; set; }
+    public SalaryLevelEntity SalaryLevel { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (Level {SalaryRange.Id})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (Level {SalaryLevel.Id})");
 }
 
 

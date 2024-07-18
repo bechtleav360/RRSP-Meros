@@ -25,6 +25,7 @@ import { SkillClient } from '../SkillClient'
 import { SkillLevelRating, StarLevelLine, StarLevelRating } from './StarLevel'
 import { SalaryLevelRenderer } from '../CareerClient'
 import { QueryTokenString } from '@framework/Reflection'
+import SkillGroup from './SkillGroup'
 
 export default function SkillMatrixPage(): React.JSX.Element {
 
@@ -73,7 +74,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
           { token: SkillEntity.token(a => a.entity.group), value: model.skillOrGroup },
         ],
         orderOptions: [
-          { token: SkillEntity.token(a => a.entity.group), orderType: "Ascending" },
+          { token: SkillEntity.token(a => a.entity.order), orderType: "Ascending" },
         ],
       });
     return null;
@@ -82,27 +83,27 @@ export default function SkillMatrixPage(): React.JSX.Element {
   const generalSkills = useAPI(() => Finder.fetchLites({
     queryName: SkillEntity,
     filterOptions: [
-      { token: SkillEntity.token(a => a.entity.group.isGeneral), value: true },
+      { token: SkillEntity.token(a => a.entity.group.entity!.isGeneral), value: true },
     ],
     orderOptions: [
-      { token: SkillEntity.token(a => a.entity.group), orderType: "Ascending" },
+      { token: SkillEntity.token(a => a.entity.order), orderType: "Ascending" },
     ],
   }), []);
 
   function filterSkill(skillToken: QueryTokenString<SkillEntity>): FilterOption {
-
-    var careerPath = model.careerPathMode == "OnlySkills" || model.careerPathMode == "UsersAndSkills" ? model.careerPath : null;
-
+    
     return {
       groupOperation: "Or",
       filters: [
-        model.includeGeneralSkills ? { token: skillToken.append(s => s.group.isGeneral), value: true } : null,
-        SkillEntity.isInstance(model.skillOrGroup) ? { token: skillToken, value: model.skillOrGroup } :
+        model.includeGeneralSkills ? { token: skillToken.append(s => s.group.entity!.isGeneral), value: true } : null,
+        SkillEntity.isLite(model.skillOrGroup) ? { token: skillToken, value: model.skillOrGroup } :
           {
             groupOperation: "And",
             filters: [
-              SkillEntity.isInstance(model.skillOrGroup) ? { token: skillToken.append(s => s.group), value: model.skillOrGroup } : undefined,
-              careerPath && { token: skillToken.expression<CareerPathEntity[]>("CareerPaths").any(), value: careerPath },
+              SkillGroupEntity.isLite(model.skillOrGroup) ? { token: skillToken.append(s => s.group), value: model.skillOrGroup } : undefined,
+              careerPathForSkills && { token: skillToken.expression<CareerPathEntity[]>("CareerPaths").any(), value: careerPathForSkills },
+
+              !model.skillOrGroup && !model.user && !model.careerPath ? { token: skillToken, value: null } : undefined //To avoid showing all the skills x all the users
             ]
           }
       ]
@@ -148,17 +149,17 @@ export default function SkillMatrixPage(): React.JSX.Element {
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skillOrGroup, model.includeGeneralSkills], { avoidReset: true });
 
   const users = useAPI(signal =>
-      Finder.getResultTableTyped({
-        queryName: UserEntity,
-        filterOptions: [
-          filterUser(UserEntity.token(e => e.entity)),
-        ],
-      }, {
-        user: UserEntity.token(a => a.entity),
-        encryptedUserKey: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey),
-        encryptedSalaryLevel: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedSalaryLevel),
+    Finder.getResultTableTyped({
+      queryName: UserEntity,
+      filterOptions: [
+        filterUser(UserEntity.token(e => e.entity)),
+      ],
+    }, {
+      user: UserEntity.token(a => a.entity),
+      encryptedUserKey: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey),
+      encryptedSalaryLevel: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedSalaryLevel),
 
-      }),
+    }),
     [refreshCount, careerPathForUsers, model.user, model.onlyActiveUsers], { avoidReset: true });
 
   const userSkills = useAPI(signal => Finder.getResultTableTyped({
@@ -178,7 +179,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
     userSkill: UserSkillEntity.token(a => a.entity),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skillOrGroup, model.includeGeneralSkills], { avoidReset: true });
 
-  
+
 
   var finalSkills = [
     ...(model.includeGeneralSkills ? generalSkills : undefined) ?? [],
@@ -223,7 +224,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
           <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} helpText={<CheckboxLine ctx={ctx.subCtx(a => a.onlyActiveUsers)} inlineCheckbox onChange={forceUpdate} />} />
         </div>
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(m => m.skillOrGroup)} onChange={forceUpdate} helpText={<CheckboxLine ctx={ctx.subCtx(a => a.includeGeneralSkills)} inlineCheckbox onChange={forceUpdate} />}/>
+          <EntityLine ctx={ctx.subCtx(m => m.skillOrGroup)} onChange={forceUpdate} helpText={<CheckboxLine ctx={ctx.subCtx(a => a.includeGeneralSkills)} inlineCheckbox onChange={forceUpdate} />} />
         </div>
         <div className="col-sm-3">
           <button className="btn btn-primary my-3" onClick={refresh}>
@@ -314,7 +315,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
                             {EntityControlMessage.Create.niceToString()}
                           </a>
                         }
-                        {edu2?.map(e => <EntityLink key={e.learning.id} style={{ fontSize: "11px"}} lite={e.learning} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="graduation-cap" /> {Navigator.renderLite(e.learning)}</EntityLink>)}
+                        {edu2?.map(e => <EntityLink key={e.learning.id} style={{ fontSize: "11px" }} lite={e.learning} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="graduation-cap" /> {Navigator.renderLite(e.learning)}</EntityLink>)}
                         {exp2?.map(e => <EntityLink key={e.experience.id} style={{ fontSize: "11px" }} lite={e.experience} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="tools" /> {Navigator.renderLite(e.experience)}</EntityLink>)}
                       </td>
                     );

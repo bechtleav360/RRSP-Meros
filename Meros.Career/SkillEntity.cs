@@ -13,6 +13,19 @@ public class SkillGroupEntity : Entity
 
     public bool IsGeneral { get; set; }
 
+    [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
+    public MList<SkillEntity> Skills { get; set; } = new MList<SkillEntity>();
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+public class SkillGroupLiteModel : ModelEntity
+{
+    public string Name { get; set; }
+
+    public bool IsGeneral { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -25,9 +38,10 @@ public static class SkillGroupOperation
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class SkillEntity : Entity
+public class SkillEntity : Entity, ICanBeOrdered
 {
-    public SkillGroupEntity Group { get; set; }
+    [NotNullValidator(Disabled = true)]
+    public Lite<SkillGroupEntity> Group { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -35,6 +49,8 @@ public class SkillEntity : Entity
     public int NumLevels { get; set; } = 5;
 
     public bool AllowsHalfStar { get; set; }
+    
+    public int Order { get; set; }
 
     [StringLengthValidator(MultiLine =true)]
     public string? Description { get; set; }
@@ -65,7 +81,7 @@ public class SkillEntity : Entity
 }
 
 [AutoInit]
-public static class SkillSubGroupOperation
+public static class SkillOperation
 {
     public static readonly ExecuteSymbol<SkillEntity> Save;
     public static readonly DeleteSymbol<SkillEntity> Delete;

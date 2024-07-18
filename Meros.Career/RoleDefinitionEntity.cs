@@ -11,7 +11,7 @@ public class RoleDefinitionEntity : Entity
 
     public RoleDefinitionScope? Scope { get; set; }
 
-    [StringLengthValidator(Max = 100), Unit("hours/year")]
+    [Unit("hours/year")]
     public int? MaxHours { get; set; }
 
     [StringLengthValidator(Max = 100)]
@@ -59,6 +59,7 @@ public enum RoleDefinitionMessage
 
 public enum RoleDefinitionScope
 {
+    AVS,
     OrganizationalUnit,
     Practice
 }

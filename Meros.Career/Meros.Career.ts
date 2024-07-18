@@ -24,7 +24,7 @@ export const CareerPathLevelEntity: Type<CareerPathLevelEntity> = new Type<Caree
 export interface CareerPathLevelEntity extends Entities.Entity {
   Type: "CareerPathLevel";
   careerPath: Entities.Lite<CareerPathEntity>;
-  salaryRange: SalaryLevelEntity;
+  salaryLevel: SalaryLevelEntity;
   skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
@@ -196,6 +196,7 @@ export module RoleDefinitionOperation {
 
 export const RoleDefinitionScope: EnumType<RoleDefinitionScope> = new EnumType<RoleDefinitionScope>("RoleDefinitionScope");
 export type RoleDefinitionScope =
+  "AVS" |
   "OrganizationalUnit" |
   "Practice";
 
@@ -224,10 +225,11 @@ export module SkillCertificateFileType {
 export const SkillEntity: Type<SkillEntity> = new Type<SkillEntity>("Skill");
 export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
-  group: SkillGroupEntity;
+  group: Entities.Lite<SkillGroupEntity>;
   name: string;
   numLevels: number;
   allowsHalfStar: boolean;
+  order: number;
   description: string | null;
   skillLevel1: string | null;
   skillLevel2: string | null;
@@ -241,6 +243,14 @@ export interface SkillEntity extends Entities.Entity {
 export const SkillGroupEntity: Type<SkillGroupEntity> = new Type<SkillGroupEntity>("SkillGroup");
 export interface SkillGroupEntity extends Entities.Entity {
   Type: "SkillGroup";
+  name: string;
+  isGeneral: boolean;
+  skills: Entities.MList<SkillEntity>;
+}
+
+export const SkillGroupLiteModel: Type<SkillGroupLiteModel> = new Type<SkillGroupLiteModel>("SkillGroupLiteModel");
+export interface SkillGroupLiteModel extends Entities.ModelEntity {
+  Type: "SkillGroupLiteModel";
   name: string;
   isGeneral: boolean;
 }
@@ -280,9 +290,9 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
   includeGeneralSkills: boolean;
 }
 
-export module SkillSubGroupOperation {
-  export const Save : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillSubGroupOperation.Save");
-  export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillSubGroupOperation.Delete");
+export module SkillOperation {
+  export const Save : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
 }
 
 export module UserCareerMessage {

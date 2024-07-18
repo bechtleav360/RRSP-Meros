@@ -28,8 +28,12 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
   const generalSkills = Finder.useFetchLites({
     queryName: SkillEntity,
     filterOptions: [{
-      token: SkillEntity.token(a => a.entity.group.isGeneral),
+      token: SkillEntity.token(a => a.entity.group.entity!.isGeneral),
       value: true
+    }],
+    orderOptions: [{
+      token: SkillEntity.token(a => a.entity.order),
+      orderType: "Ascending",
     }]
   }) ?? [];
 
@@ -75,8 +79,7 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
         </div>
         <div className="col-sm-6 centered-cell">
           <RadarChart
-            allSkills={allSkills}
-            maxValue={5}
+            skills={allSkills}
             levels={5}
             w={400}
             h={400}
@@ -127,13 +130,13 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             value: ctx.value,
           }],
           orderOptions: [{
-            token: CareerPathLevelEntity.token(a => a.salaryRange),
+            token: CareerPathLevelEntity.token(a => a.salaryLevel),
             orderType: "Ascending",
           }],
           columnOptionsMode: "ReplaceAll",
           columnOptions: [
             { token: CareerPathLevelEntity.token(a => a.id) },
-            { token: CareerPathLevelEntity.token(a => a.salaryRange) },
+            { token: CareerPathLevelEntity.token(a => a.salaryLevel) },
 
             ...(showGeneral ? generalSkills.map(s => ({
               token: "Entity.SalaryRange.Skill[" + getName(s) + "]",

@@ -3,6 +3,11 @@
     white-space: nowrap;
 }
 
+.has-error .star-rating {
+    border-color: #a94442 !important;
+    border: 1px solid;
+}
+
 .star-big{
     font-size: 20px
 }

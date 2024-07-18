@@ -34,12 +34,12 @@ export default function SalaryLevel(p: { ctx: TypeContext<SalaryLevelEntity> }):
       </div>
       <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
         {
-          headerHtmlAttributes: { style: { width: "50%" } },
+          //headerHtmlAttributes: { style: { width: "50%" } },
           property: a => a.skill,
           template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} view onChange={forceUpdate}
             findOptions={{
               queryName: SkillEntity,
-              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.isGeneral), value: true }]
+              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.entity!.isGeneral), value: true }]
             }} />
         },
         { property: a => a.level, template: ctx => ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} /> },
