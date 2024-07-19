@@ -9,7 +9,7 @@ public class RoleDefinitionEntity : Entity
 
     public RoleDefinitionType Type { get; set; }
 
-    public RoleDefinitionScope? Scope { get; set; }
+    public RoleDefinitionScope Scope { get; set; }
 
     [Unit("hours/year")]
     public int? MaxHours { get; set; }
@@ -22,7 +22,6 @@ public class RoleDefinitionEntity : Entity
 
     [StringLengthValidator(MultiLine = true)]
     public string? Tasks { get; set; }
-
 
     [StringLengthValidator(MultiLine = true)]
     public string? Requirements { get; set; }

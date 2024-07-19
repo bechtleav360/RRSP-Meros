@@ -49,9 +49,13 @@ public static class CareerLogic
                   {
                       Entity = e,
                       e.Id,
+                      e.CreationDate,
                       e.User,
                       e.Role,
+                      e.Scope,
                       e.Status,
+                      e.FromDate,
+                      e.ToDate
                   });
 
             sb.Include<PracticeEntity>()

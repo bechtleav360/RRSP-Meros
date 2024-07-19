@@ -143,6 +143,7 @@ export interface RoleAssignmentEntity extends Entities.Entity {
   creationDate: string /*DateTime*/;
   user: Entities.Lite<Authorization.UserEntity>;
   role: Entities.Lite<RoleDefinitionEntity>;
+  scope: Entities.Lite<Entities.Entity> | null;
   status: RoleAssignmentStatus;
   fromDate: string /*DateOnly*/ | null;
   toDate: string /*DateOnly*/ | null;
@@ -171,7 +172,7 @@ export interface RoleDefinitionEntity extends Entities.Entity {
   Type: "RoleDefinition";
   name: string;
   type: RoleDefinitionType;
-  scope: RoleDefinitionScope | null;
+  scope: RoleDefinitionScope;
   maxHours: number | null;
   assignmentDuration: string | null;
   description: string | null;

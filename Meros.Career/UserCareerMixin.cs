@@ -53,6 +53,9 @@ public class RoleAssignmentEntity : Entity
 
     public Lite<RoleDefinitionEntity> Role { get; set; }
 
+    [ImplementedBy(typeof(PracticeEntity), typeof(OrganizationalUnitEntity))]
+    public Lite<Entity>? Scope { get; set; }
+
     public RoleAssignmentStatus Status { get; set; }
 
     public DateOnly? FromDate { get; set; }
@@ -72,6 +75,32 @@ public class RoleAssignmentEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
+        if(pi.Name == nameof(Scope) && Role != null)
+        {
+            var scope = Role.InDB(a => a.Scope);
+
+            switch (scope)
+            {
+                case RoleDefinitionScope.AVS:
+                    if (Scope != null)
+                        return ValidationMessage._0ShouldBeNull.NiceToString(pi.NiceName());
+                    break;
+                case RoleDefinitionScope.OrganizationalUnit:
+                    if (Scope is not Lite<OrganizationalUnitEntity>)
+                        return ValidationMessage._0ShouldBeOfType1.NiceToString(pi.NiceName(), typeof(OrganizationalUnitEntity).NiceName());
+                    break;
+                case RoleDefinitionScope.Practice:
+                    if (Scope is not Lite<PracticeEntity>)
+                        return ValidationMessage._0ShouldBeOfType1.NiceToString(pi.NiceName(), typeof(PracticeEntity).NiceName());
+                    break;
+                default:
+                    break;
+            }
+
+
+
+        }
+
         return stateValidator.Validate(this, pi) ?? base.PropertyValidation(pi);
     }
 }
