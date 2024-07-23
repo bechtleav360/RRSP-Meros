@@ -15,6 +15,8 @@ using System.IO;
 using Signum.Utilities.Reflection;
 using Meros.Tasks;
 using DocumentFormat.OpenXml.Wordprocessing;
+using Microsoft.VisualStudio.Services.WebApi;
+using System.Collections.Frozen;
 
 namespace Meros.Planning.WorkPackage;
 
@@ -114,6 +116,10 @@ public static class WorkPackageLogic
             {
                 Execute = (e, args) =>
                 {
+
+                    //Database.Query<ProjectWorkPackageEntity>().UnsafeUpdate(wp => wp.IssueKey, wp => null);
+                    //return;
+                    
                     var projectName = e.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
 
                     if (projectName.IsNullOrEmpty())
@@ -121,21 +127,32 @@ public static class WorkPackageLogic
                     
                     var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(e)).OrderBy(wp => wp.RouteId).ToList();
 
-                    var haveWrongType = workPackages.Where(wp => wp.Parent != null && wp.Type == WorkPackageType.Epic).ToList();
+                    var wpDic = workPackages.ToFrozenDictionary(wp => wp.ToLite());
 
-                    if(haveWrongType.Count > 0)
-                        throw new InvalidOperationException(WorkPackageMessage.TypeOfChildWorkPackageShouldNotSetToEpic0.NiceToString(haveWrongType.Select(wp => wp.UniqID).ToString("\n")));
+                    var moreThan3Levels = workPackages.Where(wp => wp.RouteId!.Count(a => a == '.') > 3).ToList();
+                    if(moreThan3Levels.Count > 0)
+                        throw new InvalidOperationException(WorkPackageMessage.HeirarchyLevelCanNotBeMoreThan3Levels0.NiceToString(moreThan3Levels.Select(wp => wp.UniqID).ToString("\n")));
 
+                    var childWithEpicType = workPackages.Where(wp => wp.Parent != null && wp.Type == WorkPackageType.Epic).ToList();
+                    if (childWithEpicType.Count > 0)
+                        throw new InvalidOperationException(WorkPackageMessage.TypeCanNotSetToEpic0.NiceToString(childWithEpicType.Select(wp => wp.UniqID).ToString("\n")));
+
+                    var parentIsNotEpicType = workPackages.Where(wp => wp.Parent != null && wp.RouteId!.Count(a => a == '.') == 2 && (wp.Type == WorkPackageType.Story || wp.Type == WorkPackageType.Task) && wpDic.GetOrThrow(wp.Parent).Type != WorkPackageType.Epic).Select(wp => wp.Parent!).Distinct().ToList();
+                    if (parentIsNotEpicType.Count > 0)
+                        throw new InvalidOperationException(WorkPackageMessage.TypeMustSetToEpic0.NiceToString(parentIsNotEpicType.Select(wp => wpDic.GetOrThrow(wp).UniqID).ToString("\n")));
+
+                    var childIsNotSubTask = workPackages.Where(wp => wp.Parent != null && wp.Type != WorkPackageType.SubTask && (wpDic.GetOrThrow(wp.Parent).Type == WorkPackageType.Task || wpDic.GetOrThrow(wp.Parent).Type == WorkPackageType.Story)).ToList();
+                    if (childIsNotSubTask.Count > 0)
+                        throw new InvalidOperationException(WorkPackageMessage.TypeMustSetToSubTask0.NiceToString(childIsNotSubTask.Select(wp => wp.UniqID).ToString("\n")));
 
                     JIRASynchronizer sync = new JIRASynchronizer(e.ToLite());
 
-                    var project = sync.GetProject(projectName!);
-                    if(project == null)
-                        throw new InvalidOperationException(WorkPackageMessage.Project0WasNotFoundInJiraProjects.NiceToString(projectName));
+                    var project = sync.GetProject(projectName!) ?? throw new InvalidOperationException(WorkPackageMessage.Project0WasNotFoundInJiraProjects.NiceToString(projectName));
+                    var issueKeys = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.ToLite(), wp => wp.IssueKey!);
 
-                    var parentsKey = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.ToLite(), wp => wp.IssueKey!);
-                    var issues = sync.GetAllIssues().Result;
-
+                    //var issueTypes = sync.GetIssueTypes(project.Id);
+                    //var issues = sync.GetAllIssues().Result;
+                    
                     using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
                         foreach (var workPackage in workPackages)
                         {
@@ -145,30 +162,33 @@ public static class WorkPackageLogic
                                 Fields = new JiraIssueFieldsToPush
                                 {
                                     Project = new JiraProjectToPush { Id = project!.Id },
-                                    Summary = workPackage.Title,
-                                    Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? ""),
-                                    IssueType = new JiraIssueTypeToPush { Name = workPackage.Type?.ToString() ?? (workPackage.Parent == null ? WorkPackageType.Epic.ToString() : WorkPackageType.Story.ToString()) },
-                                    Parent = workPackage.Parent == null ? null : new JiraParentToPush { Key = parentsKey.GetOrThrow(workPackage.Parent) },
-                                    StartDate = workPackage.StartDate,
+                                    Summary = workPackage.ToString(),
+                                    Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? workPackage.ToString()),
+                                    IssueType = new JiraIssueTypeToPush { Name = workPackage.Type == WorkPackageType.SubTask ? "Sub-task" : (workPackage.Type?.ToString() ?? (workPackage.Parent == null ? WorkPackageType.Epic.ToString() : WorkPackageType.Story.ToString())) },
+                                    Parent = workPackage.Parent == null ? null : new JiraParentToPush { Key = issueKeys.GetOrThrow(workPackage.Parent) },
                                 }
                             };
 
-                            if (workPackage.IssueKey.HasText())
+                            try
                             {
-                                sync.UpdateIssue(issue);
-                            }
-                            else
-                            {
-                                try
+                                if (workPackage.IssueKey.HasText())
+                                {
+                                    sync.UpdateIssue(issue);
+                                }
+                                else
                                 {
                                     var key = sync.CreateIssue(issue).Result;
                                     workPackage.InDB().UnsafeUpdate(wp => wp.IssueKey, wp => key);
-                                    parentsKey.Add(workPackage.ToLite(), key);
+                                    workPackage.IssueKey = key;
+                                    issueKeys.Add(workPackage.ToLite(), key);
                                 }
-                                catch (Exception ex)
-                                {
-                                    throw;
-                                }
+                                var prevWorkPackage = workPackages.Where(wp => wp.Parent.Is(workPackage.Parent) && (bool)(wp.Route < workPackage.Route)).OrderByDescending(wp => wp.Route).FirstOrDefault();
+                                if(prevWorkPackage != null)
+                                    sync.RankIssues(workPackage.IssueKey, null, issueKeys.GetOrThrow(prevWorkPackage.ToLite()));
+                            }
+                            catch (Exception)
+                            {
+                                throw;
                             }
                         }
                 },
@@ -350,11 +370,19 @@ public static class WorkPackageLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
-                    var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort });
+                    var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort});
                     var isNew = e.IsNew;
 
                     if(!e.Type.HasValue)
-                        e.Type = e.Parent == null ? WorkPackageType.Epic : WorkPackageType.Story;
+                    {
+                        if (e.Parent == null)
+                            e.Type = WorkPackageType.Epic;
+                        else
+                        {
+                            var parentType = e.Parent.InDB(wp => wp.Type);
+                            e.Type = parentType == WorkPackageType.Epic ? WorkPackageType.Story : WorkPackageType.SubTask;
+                        }
+                    }
 
                     if (e.MinimumEffort.HasValue && e.RiskDrivenEffort.HasValue)
                     {

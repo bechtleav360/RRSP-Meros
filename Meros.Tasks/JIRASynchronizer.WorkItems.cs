@@ -443,6 +443,37 @@ public partial class JIRASynchronizer
         return JiraProject;
     }
 
+    public async Task<List<JiraIssueType>> GetIssueTypes(string projectId)
+    {
+        //var response = await client.GetAsync(baseURL + $"/rest/api/2/issuetype/{projectId}");
+
+        //if (response.IsSuccessStatusCode)
+        //{
+        //    var responseContent = await response.Content.ReadAsStringAsync();
+        //    JArray issueTypes = JArray.Parse(responseContent);
+
+        //    foreach (var issueType in issueTypes)
+        //    {
+
+        //        if (issueType)
+        //        {
+
+        //        }
+        //        string id = issueType["id"].ToString();
+        //        string name = issueType["name"].ToString();
+        //        string description = issueType["description"].ToString();
+        //    }
+        //}
+        //else
+        //{
+        //    var responseContent = await response.Content.ReadAsStringAsync();
+        //    throw new Exception($"Error retrieving issue types: {response.StatusCode}, {responseContent}");
+        //}
+
+        List<JiraIssueType> issueTypeList = GetJson<List<JiraIssueType>>(baseURL + $"/rest/api/2/issuetype").Result;
+        return issueTypeList;
+    }
+
     public async Task<string> CreateIssue(JiraIssueToPush issue)
     {
         var url = baseURL + "/rest/api/2/issue";
@@ -453,6 +484,7 @@ public partial class JIRASynchronizer
         {
             var errorResponse = await response.Content.ReadAsStringAsync();
             var jiraErrorResponse = JsonConvert.DeserializeObject<JiraErrorResponse>(errorResponse);
+            throw new Exception($"Error creating issue: {response.StatusCode}, {jiraErrorResponse}");
         }
 
         response.EnsureSuccessStatusCode();
@@ -472,8 +504,27 @@ public partial class JIRASynchronizer
         {
             var errorResponse = await response.Content.ReadAsStringAsync();
             var jiraErrorResponse = JsonConvert.DeserializeObject<JiraErrorResponse>(errorResponse);
+            throw new Exception($"Error updating issue: {response.StatusCode}, {jiraErrorResponse}");
         }
-        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task RankIssues(string issueToRank, string? rankBeforeIssue, string? rankAfterIssue)
+    {
+        var payload = new JObject
+        {
+            ["issues"] = new JArray(issueToRank),
+            ["rankBeforeIssue"] = rankBeforeIssue,
+            ["rankAfterIssue"] = rankAfterIssue
+        };
+
+        var content = new StringContent(payload.ToString(), Encoding.UTF8, "application/json");
+        var response = await client.PutAsync(baseURL + "/rest/agile/1.0/issue/rank", content);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var responseContent = await response.Content.ReadAsStringAsync();
+            throw new Exception($"Error ranking issue: {response.StatusCode}, {responseContent}");
+        }
     }
 
     public int SyncComments(JiraIssue issue, TaskEntity task, Dictionary<string, AttachmentEntity> allAttachmentsById, List<CommentEntity> current)
@@ -619,9 +670,7 @@ public class JiraIssueFieldsToPush
 
     [JsonProperty("parent")]
     public JiraParentToPush? Parent { get; set; }
-    
-    [JsonProperty("customfield_10044")]
-    public DateOnly? StartDate { get; set; }
+
 }
 
 public class JiraProjectToPush
