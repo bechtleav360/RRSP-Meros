@@ -147,6 +147,7 @@ export interface RoleAssignmentEntity extends Entities.Entity {
   status: RoleAssignmentStatus;
   fromDate: string /*DateOnly*/ | null;
   toDate: string /*DateOnly*/ | null;
+  letterOfApplication: string | null;
 }
 
 export module RoleAssignmentMessage {

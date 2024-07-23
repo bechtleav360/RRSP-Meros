@@ -48,14 +48,15 @@ export default function SalaryLevel(p: { ctx: TypeContext<SalaryLevelEntity> }):
   );
 }
 
-export function SimpleHtmlEditor(p: { ctx: TypeContext<string | null>, htmlEditorRef?: React.Ref<HtmlEditorController>; }): React.JSX.Element {
+export function SimpleHtmlEditor(p: { ctx: TypeContext<string | null>, htmlEditorRef?: React.Ref<HtmlEditorController>; mandatory?: boolean }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   return (
     <ErrorBoundary>
       <FormGroup ctx={p.ctx} label={p.ctx.propertyRoute!.member!.niceName}>
-        {div => <div className={classes("html-editor-line", !p.ctx.value && p.ctx.propertyRoute?.member?.required && "sf-mandatory")}>
+        {div => <div className={classes("html-editor-line")}>
           {getTimeMachineIcon({ ctx: p.ctx })}
           <HtmlEditor
+            mandatory={(p.mandatory ?? p.ctx.propertyRoute?.member?.required)}
             onBlur={forceUpdate}
             binding={p.ctx.binding}
             ref={p.htmlEditorRef}
