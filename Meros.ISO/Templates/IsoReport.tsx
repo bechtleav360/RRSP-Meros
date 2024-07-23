@@ -119,7 +119,9 @@ function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded>}) {
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }}
       /> </td>
-      <td> <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+      <td>       
+        {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> }
+      </td>
       <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );
