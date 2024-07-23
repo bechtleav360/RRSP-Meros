@@ -123,7 +123,8 @@ public enum WorkPackageType
 {
     Epic,
     Story,
-    Task
+    Task,
+    SubTask,
 }
 
 public enum WorkPackageStatus

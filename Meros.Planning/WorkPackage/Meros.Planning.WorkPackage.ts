@@ -143,5 +143,6 @@ export const WorkPackageType: EnumType<WorkPackageType> = new EnumType<WorkPacka
 export type WorkPackageType =
   "Epic" |
   "Story" |
-  "Task";
+  "Task" |
+  "SubTask";
 
