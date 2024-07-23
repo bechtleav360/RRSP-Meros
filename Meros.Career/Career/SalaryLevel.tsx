@@ -34,7 +34,7 @@ export default function SalaryLevel(p: { ctx: TypeContext<SalaryLevelEntity> }):
       </div>
       <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
         {
-          //headerHtmlAttributes: { style: { width: "50%" } },
+          headerHtmlAttributes: { style: { width: "30%" } },
           property: a => a.skill,
           template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} view onChange={forceUpdate}
             findOptions={{
