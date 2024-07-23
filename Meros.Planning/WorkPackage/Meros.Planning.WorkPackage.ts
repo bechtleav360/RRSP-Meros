@@ -130,7 +130,10 @@ export module WorkPackageMessage {
   export const Generate: MessageKey = new MessageKey("WorkPackageMessage", "Generate");
   export const Project0WasNotFoundInJiraProjects: MessageKey = new MessageKey("WorkPackageMessage", "Project0WasNotFoundInJiraProjects");
   export const PushToJira: MessageKey = new MessageKey("WorkPackageMessage", "PushToJira");
-  export const TypeOfChildWorkPackageShouldNotSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeOfChildWorkPackageShouldNotSetToEpic0");
+  export const HeirarchyLevelCanNotBeMoreThan3Levels0: MessageKey = new MessageKey("WorkPackageMessage", "HeirarchyLevelCanNotBeMoreThan3Levels0");
+  export const TypeCanNotSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeCanNotSetToEpic0");
+  export const TypeMustSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToEpic0");
+  export const TypeMustSetToSubTask0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToSubTask0");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
@@ -143,5 +146,6 @@ export const WorkPackageType: EnumType<WorkPackageType> = new EnumType<WorkPacka
 export type WorkPackageType =
   "Epic" |
   "Story" |
-  "Task";
+  "Task" |
+  "SubTask";
 
