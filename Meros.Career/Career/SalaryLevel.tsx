@@ -1,6 +1,6 @@
 import * as React from 'react'
-import { EntityCombo, TypeContext, AutoLine, FormGroup, EntityTable } from '@framework/Lines'
-import { OrganizationalUnitEntity, PositionEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
+import { EntityCombo, TypeContext, AutoLine, FormGroup, EntityTable, FormControlReadonly } from '@framework/Lines'
+import { SalaryLevelEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
@@ -14,7 +14,7 @@ import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
 import { StarLevelLine } from '../Skills/StarLevel';
 
-export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }): React.JSX.Element {
+export default function SalaryLevel(p: { ctx: TypeContext<SalaryLevelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
   const forceUpdate = useForceUpdate();
@@ -23,7 +23,9 @@ export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }):
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(s => s.positionNamePattern)} />
+          <FormGroup label={SalaryLevelEntity.niceName()} ctx={ctx}>
+            {id => <FormControlReadonly id={id} ctx={ctx}>{ctx.value.id}</FormControlReadonly>}
+          </FormGroup>
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.minSalary)} />
@@ -32,15 +34,15 @@ export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }):
       </div>
       <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
         {
-          headerHtmlAttributes: { style: { width: "50%" } },
+          //headerHtmlAttributes: { style: { width: "50%" } },
           property: a => a.skill,
           template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} view onChange={forceUpdate}
             findOptions={{
               queryName: SkillEntity,
-              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.isGeneral), value: true }]
+              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.entity!.isGeneral), value: true }]
             }} />
         },
-        { property: a => a.level, template: ctx => ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(a => a.level)} skillEntity={ctx.value.skill} /> },
+        { property: a => a.level, template: ctx => ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} /> },
       ]} />
     </div>
   );

@@ -19,7 +19,7 @@ public class UserCareerMixin : MixinEntity
     public string LastName { get; set; }
 
     public Lite<OrganizationalUnitEntity>? OrganizationalUnit { get; set; }
-    public Lite<CareerPathEntity>? CarrerPath { get; set; }
+    public Lite<CareerPathEntity>? CareerPath { get; set; }
     public Lite<PracticeEntity>? Practice { get; set; }
 
     //Encrypred with 
@@ -30,14 +30,14 @@ public class UserCareerMixin : MixinEntity
     public string? EncryptedApplicationName { get; set; }
 
     [StringLengthValidator(Max = 500)]
-    public string? EncryptedPosition { get; set; }
+    public string? EncryptedSalaryLevel { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if(pi.Name == nameof(EncryptedApplicationName))
             return (pi, EncryptedApplicationName).IsSetOnlyWhen(EncryptedUserKey != null);
 
-        if (pi.Name == nameof(EncryptedPosition) && EncryptedPosition.HasText() && EncryptedUserKey.IsNullOrEmpty())
+        if (pi.Name == nameof(EncryptedSalaryLevel) && EncryptedSalaryLevel.HasText() && EncryptedUserKey.IsNullOrEmpty())
             return ValidationMessage._0ShouldBeNull.NiceToString(pi.NiceName());
 
         return base.PropertyValidation(pi);
@@ -52,6 +52,9 @@ public class RoleAssignmentEntity : Entity
     public Lite<UserEntity> User { get; set; }
 
     public Lite<RoleDefinitionEntity> Role { get; set; }
+
+    [ImplementedBy(typeof(PracticeEntity), typeof(OrganizationalUnitEntity))]
+    public Lite<Entity>? Scope { get; set; }
 
     public RoleAssignmentStatus Status { get; set; }
 
@@ -72,6 +75,32 @@ public class RoleAssignmentEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
+        if(pi.Name == nameof(Scope) && Role != null)
+        {
+            var scope = Role.InDB(a => a.Scope);
+
+            switch (scope)
+            {
+                case RoleDefinitionScope.AVS:
+                    if (Scope != null)
+                        return ValidationMessage._0ShouldBeNull.NiceToString(pi.NiceName());
+                    break;
+                case RoleDefinitionScope.OrganizationalUnit:
+                    if (Scope is not Lite<OrganizationalUnitEntity>)
+                        return ValidationMessage._0ShouldBeOfType1.NiceToString(pi.NiceName(), typeof(OrganizationalUnitEntity).NiceName());
+                    break;
+                case RoleDefinitionScope.Practice:
+                    if (Scope is not Lite<PracticeEntity>)
+                        return ValidationMessage._0ShouldBeOfType1.NiceToString(pi.NiceName(), typeof(PracticeEntity).NiceName());
+                    break;
+                default:
+                    break;
+            }
+
+
+
+        }
+
         return stateValidator.Validate(this, pi) ?? base.PropertyValidation(pi);
     }
 }

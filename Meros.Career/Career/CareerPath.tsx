@@ -1,6 +1,9 @@
 import * as React from 'react'
 import { AutoLine, EntityCombo, EntityLine, EntityStrip, TypeContext } from '@framework/Lines'
-import { CareerPathEntity, CareerPathOperation, PositionEntity, PracticeEntity, SkillEntity, SkillLiteModel, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
+import {
+  CareerPathEntity, CareerPathLevelEntity, CareerPathOperation,
+  PracticeEntity, SkillEntity, SkillLiteModel, UserCareerMixin
+} from '../Meros.Career';
 import { ColumnOption, SearchControl, SearchControlHandler } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { useForceUpdate } from '@framework/Hooks';
@@ -21,13 +24,16 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const refPositions = React.useRef<SearchControlHandler>(null);
   const refUsers = React.useRef<SearchControlHandler>(null);
-
-
+  
   const generalSkills = Finder.useFetchLites({
     queryName: SkillEntity,
     filterOptions: [{
-      token: SkillEntity.token(a => a.entity.group.isGeneral),
+      token: SkillEntity.token(a => a.entity.group.entity!.isGeneral),
       value: true
+    }],
+    orderOptions: [{
+      token: SkillEntity.token(a => a.entity.order),
+      orderType: "Ascending",
     }]
   }) ?? [];
 
@@ -73,8 +79,7 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
         </div>
         <div className="col-sm-6 centered-cell">
           <RadarChart
-            allSkills={allSkills}
-            maxValue={5}
+            skills={allSkills}
             levels={5}
             w={400}
             h={400}
@@ -115,24 +120,23 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
       {ctx.value.isNew || <SearchControl showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate} onResult={forceUpdate}
         extraButtons={sc => [{
           order: -1,
-          button: <OperationButton eoc={EntityOperationContext.fromTypeContext(p.ctx, CareerPathOperation.RegeneratePositions)}
+          button: <OperationButton eoc={EntityOperationContext.fromTypeContext(p.ctx, CareerPathOperation.RegenerateLevels)}
             onOperationClick={async eoc => { await eoc.click(); sc.doSearchPage1(); }} />
         }]}
         findOptions={{
-          queryName: PositionEntity,
+          queryName: CareerPathLevelEntity,
           filterOptions: [{
-            token: PositionEntity.token(a => a.careerPath),
+            token: CareerPathLevelEntity.token(a => a.careerPath),
             value: ctx.value,
           }],
           orderOptions: [{
-            token: PositionEntity.token(a => a.salaryRange),
+            token: CareerPathLevelEntity.token(a => a.salaryLevel),
             orderType: "Ascending",
           }],
           columnOptionsMode: "ReplaceAll",
           columnOptions: [
-            { token: PositionEntity.token(a => a.id) },
-            { token: PositionEntity.token(a => a.name) },
-            { token: PositionEntity.token(a => a.salaryRange) },
+            { token: CareerPathLevelEntity.token(a => a.id) },
+            { token: CareerPathLevelEntity.token(a => a.salaryLevel) },
 
             ...(showGeneral ? generalSkills.map(s => ({
               token: "Entity.SalaryRange.Skill[" + getName(s) + "]",
@@ -151,7 +155,7 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
         findOptions={{
           queryName: UserEntity,
           filterOptions: [{
-            token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.carrerPath),
+            token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.careerPath),
             value: ctx.value,
           }],
           columnOptionsMode: "ReplaceAll",
@@ -159,7 +163,7 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             { token: UserEntity.token(a => a.id) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.firstName) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.lastName) },
-            { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedPosition) },
+            { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedSalaryLevel) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey), hiddenColumn: true },
             ...allSkills.map(skill => ({
               token: "Entity.UserSkill[" + getName(skill) + "]",

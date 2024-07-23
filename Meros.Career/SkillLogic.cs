@@ -9,7 +9,7 @@ public static class SkillLogic
 {
 
     [AutoExpressionField]
-    public static IQueryable<CareerPathEntity> CarrerPaths(this SkillEntity practice) =>
+    public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity practice) =>
         As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Contains(practice.ToLite())));
 
 
@@ -24,6 +24,8 @@ public static class SkillLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<SkillGroupEntity>()
+                .WithLiteModel(sg => new SkillGroupLiteModel {  IsGeneral = sg.IsGeneral, Name = sg.Name})
+                .WithVirtualMList(a => a.Skills, s => s.Group, SkillOperation.Save, SkillOperation.Delete)
                 .WithSave(SkillGroupOperation.Save)
                 .WithDelete(SkillGroupOperation.Delete)
                 .WithUniqueIndex(a => a.IsGeneral, a => a.IsGeneral)
@@ -31,16 +33,17 @@ public static class SkillLogic
                 {
                     Entity = e,
                     e.Id,
-                    e.Name
+                    e.Name,
+                    e.IsGeneral,
                 });
 
 
             sb.Include<SkillEntity>()
                 .WithUniqueIndex(s => new { s.Group, s.Name })
-                .WithExpressionTo(s => s.CarrerPaths())
-                .WithLiteModel(sk => new SkillLiteModel { Group = sk.Group.ToLite(), Name = sk.Name })
-                .WithSave(SkillSubGroupOperation.Save)
-                .WithDelete(SkillSubGroupOperation.Delete)
+                .WithExpressionTo(s => s.CareerPaths())
+                .WithLiteModel(sk => new SkillLiteModel { Group = sk.Group, Name = sk.Name })
+                .WithSave(SkillOperation.Save)
+                .WithDelete(SkillOperation.Delete)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -48,6 +51,7 @@ public static class SkillLogic
                     e.Name,
                     e.Description,
                     e.Group,
+                    e.NumLevels,
                 });
 
             SkillCache = sb.GlobalLazy(() => Database.Query<SkillEntity>().ToHashSet(), new InvalidateWith(typeof(SkillEntity)));
