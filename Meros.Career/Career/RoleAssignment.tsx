@@ -2,18 +2,21 @@ import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, FormGroup } from '@framework/Lines'
 import { Finder } from '@framework/Finder'
 import { RoleAssignmentEntity, RoleDefinitionEntity, UserCareerMixin } from '../Meros.Career';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient';
 import { SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { useForceUpdate } from '@framework/Hooks';
+import { SimpleHtmlEditor } from './SalaryLevel';
+import { is } from '@framework/Signum.Entities';
 
 
 export default function RoleAssignment(p: { ctx: TypeContext<RoleAssignmentEntity> }): React.JSX.Element {
-  var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
-  var isOld = !ctx.value.isNew;
-  var readOnly = RoleAssignmentEntity.typeInfo().minTypeAllowed == "Read";
+  const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
+  const isOld = !ctx.value.isNew;
+  const isTalent = RoleAssignmentEntity.typeInfo().minTypeAllowed != "Write";
   const forceUpdate = useForceUpdate();
-
+  const type = Finder.useInDB(p.ctx.value.role, RoleDefinitionEntity.token(a => a.type)); 
 
   async function recalculateScope() {
 
@@ -43,11 +46,12 @@ export default function RoleAssignment(p: { ctx: TypeContext<RoleAssignmentEntit
           <AutoLine ctx={ctx.subCtx(a => a.scope)} readOnly={isOld} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(a => a.status)} readOnly={readOnly} onChange={forceUpdate} />
-          <AutoLine ctx={ctx.subCtx(a => a.fromDate)} readOnly={readOnly} mandatory={ctx.value.status == "Assigned" || ctx.value.status == "Finished"} />
-          <AutoLine ctx={ctx.subCtx(a => a.toDate)} readOnly={readOnly} mandatory={ctx.value.status == "Finished"} />
+          <AutoLine ctx={ctx.subCtx(a => a.status)} readOnly={isTalent} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(a => a.fromDate)} readOnly={isTalent} mandatory={ctx.value.status == "Assigned" || ctx.value.status == "Finished"} />
+          <AutoLine ctx={ctx.subCtx(a => a.toDate)} readOnly={isTalent} mandatory={ctx.value.status == "Finished"} />
         </div>
       </div>
+      {type == "MacroRole" && (!isTalent || is(ctx.value.user, AuthClient.currentUser())) && <SimpleHtmlEditor ctx={ctx.subCtx(s => s.letterOfApplication)} mandatory />}
 
     </div>
   );

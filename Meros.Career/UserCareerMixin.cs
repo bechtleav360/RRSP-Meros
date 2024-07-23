@@ -61,6 +61,9 @@ public class RoleAssignmentEntity : Entity
     public DateOnly? FromDate { get; set; }
     public DateOnly? ToDate { get; set; }
 
+    [StringLengthValidator(MultiLine = true)]
+    public string? LetterOfApplication { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{User} {Role} {Status}");
 
