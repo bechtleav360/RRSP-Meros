@@ -139,7 +139,9 @@ function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string,
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }} />
       </td>
-      <td rowSpan={p.rawspan}> <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+      <td rowSpan={p.rawspan}>
+        {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} />}
+      </td>
       <td rowSpan={p.rawspan}> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );
