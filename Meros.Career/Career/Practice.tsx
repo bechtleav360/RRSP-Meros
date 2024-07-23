@@ -3,7 +3,7 @@ import { EntityCombo, TypeContext, AutoLine, EntityStrip } from '@framework/Line
 import { CareerPathEntity, PracticeEntity, UserCareerMixin } from '../Meros.Career';
 import { SearchControl, SearchValue, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { SimpleHtmlEditor } from './SalaryRange';
+import { SimpleHtmlEditor } from './SalaryLevel';
 
 export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

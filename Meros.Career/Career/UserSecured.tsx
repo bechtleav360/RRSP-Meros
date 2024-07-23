@@ -2,7 +2,7 @@ import * as React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { EntityCombo, FormControlReadonly, FormGroup, TypeContext } from '@framework/Lines';
-import { CareerPathEntity, PositionEntity, PracticeEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
+import { CareerPathEntity, SalaryLevelEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
 import { Lite, getMixin, is } from '@framework/Signum.Entities';
 import { Navigator } from '@framework/Navigator';
 import { classes } from '@framework/Globals';
@@ -64,9 +64,9 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
       </FormGroup>
 
       {finalUserKey ?
-        <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedPosition, { formGroupStyle: "Basic", readOnly: globalKey == null })} userKey={finalUserKey} careerPath={mixin.carrerPath} />
+        <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic", readOnly: globalKey == null })} userKey={finalUserKey} careerPath={mixin.careerPath} />
         :
-        <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedPosition, { formGroupStyle: "Basic" })}
+        <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic" })}
           helpText={!globalKey && globalKeyPermission ?
             UserCareerMessage.Introduce0ToChangeIt.niceToString().formatHtml(< a href="#" onClick={e => { e.preventDefault(); Cryptography.askGlobalKey(); }}>{UserCareerMessage.GlobalKey.niceToString()}</a>) :
             isCurrentUser && userKey ? UserCareerMessage.Introduce0ToSeeIt.niceToString(<a href="#" onClick={e => { e.preventDefault(); Cryptography.askUserKey(); }}>{UserCareerMessage.UserKey.niceToString()}</a>) :
@@ -74,10 +74,10 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
           {id => <div className={p.ctx.inputGroupClass}>
 
             <FormControlReadonly ctx={p.ctx} id={id}>
-              {Boolean(mixin.encryptedPosition) ? "••••" : undefined}
+              {Boolean(mixin.encryptedSalaryLevel) ? "••••" : undefined}
             </FormControlReadonly>
             <a href="#"
-              className={classes("sf-line-button", "sf-view", "btn input-group-text", !globalKeyPermission && !(currentUser && mixin.encryptedPosition) && "disabled")}
+              className={classes("sf-line-button", "sf-view", "btn input-group-text", !globalKeyPermission && !(currentUser && mixin.encryptedSalaryLevel) && "disabled")}
               onClick={e => {
                 e.preventDefault();
                 if (globalKeyPermission)
@@ -107,7 +107,7 @@ function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: Cry
 
     var positionId = await Cryptography.decryptData(p.userKey, p.ctx.value, "userKey");
 
-    var lite = newLite(PositionEntity, positionId);
+    var lite = newLite(SalaryLevelEntity, positionId);
     try {
       await Navigator.API.fillLiteModels(lite);
     } catch (e) {
@@ -116,7 +116,7 @@ function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: Cry
     return lite;
   }, [p.userKey, p.ctx.value]);
 
-  var ctx2 = new TypeContext<Lite<PositionEntity> | null>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<Lite<PositionEntity> | null>(p.ctx.binding,
+  var ctx2 = new TypeContext<Lite<SalaryLevelEntity> | null>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<Lite<SalaryLevelEntity> | null>(p.ctx.binding,
     position ?? null,
     async newVal => {
       var encrypted = newVal == null ? null : await Cryptography.encryptData(p.userKey, newVal.id!.toString());
@@ -126,15 +126,9 @@ function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: Cry
 
   return (
     <EntityCombo ctx={ctx2} formGroupStyle="Basic"
-      type={{ name: PositionEntity.typeName, isLite: true }}
+      type={{ name: SalaryLevelEntity.typeName, isLite: true }}
       helpText={UserCareerMessage.EncryptedWithUserKey.niceToString()}
-      findOptions={{
-        queryName: PositionEntity,
-        filterOptions: [{
-          token: PositionEntity.token(a => a.careerPath),
-          value: p.careerPath
-        }]
-      }} extraButtons={vl => 
+      extraButtons={vl => 
         <a href="#"
           className={classes("sf-line-button", "sf-view", "btn input-group-text", "disabled")}>
           <FontAwesomeIcon icon={"lock-open"} />

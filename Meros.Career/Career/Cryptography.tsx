@@ -12,7 +12,7 @@ import { RetryFilter, ajaxGet, ajaxPost } from '@framework/Services';
 import { UserEntity, UserOperation } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { isPermissionAuthorized, toAbsoluteUrl } from '@framework/AppContext';
 import ErrorModal from '@framework/Modals/ErrorModal';
-import { ChangeGlobalKeyModel, PositionEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
+import { CareerPathLevelEntity, ChangeGlobalKeyModel, SalaryLevelEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 
@@ -194,7 +194,7 @@ export namespace Cryptography {
     return userKey;
   }
 
-  export function useCurrentPosition(): PositionEntity | null | "locked" | undefined {
+  export function useCurrentSalaryLevel(): SalaryLevelEntity | null | "locked" | undefined {
 
     const userKey = useUserKey();
 
@@ -205,7 +205,7 @@ export namespace Cryptography {
       if (cu == null)
         return null;
 
-      const ep = getMixin(cu, UserCareerMixin).encryptedPosition;
+      const ep = getMixin(cu, UserCareerMixin).encryptedSalaryLevel;
       if (ep == null)
         return null;
 
@@ -214,7 +214,7 @@ export namespace Cryptography {
 
       var id = await decryptData(userKey, ep, "userKey");
 
-      return await Navigator.API.fetchEntity(PositionEntity, id);
+      return await Navigator.API.fetchEntity(SalaryLevelEntity, id);
 
     }, [userKey, cu]);
   }
@@ -389,9 +389,9 @@ export namespace Cryptography {
 
     mixin.encryptedApplicationName = await encryptData(newKey, ApplicationName);
     mixin.encryptedUserKey = await encryptData(globalKey!, newUserKey);
-    
-    if (oldKey && mixin.encryptedPosition) {
-      mixin.encryptedPosition = await encryptData(newKey, await decryptData(oldKey, mixin.encryptedPosition!, "oldUserKey"));
+
+    if (oldKey && mixin.encryptedSalaryLevel) {
+      mixin.encryptedSalaryLevel = await encryptData(newKey, await decryptData(oldKey, mixin.encryptedSalaryLevel!, "oldUserKey"));
     }
     mixin.modified = true;
 

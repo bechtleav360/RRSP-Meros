@@ -104,8 +104,9 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
       return;
 
     if (focused) {
-      var prevNode = p.nodes?.single(n => is(n, focused));
-      handleSaveAndRemoveLock(prevNode);
+      var prevNode = p.nodes?.singleOrNull(n => is(n, focused));
+      if (prevNode)
+        handleSaveAndRemoveLock(prevNode);
     }
     setFocused(node as IProjectScope);
     if (!node.isNew)
@@ -116,7 +117,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     var lite = toLite(node, node.isNew);
 
     var { saving, ...cloned } = node;
-    if (node.isNew || (GraphExplorer.hasChanges(cloned))) {
+    if (node.isNew || GraphExplorer.hasChanges(cloned) && typeof saving != "object") {
       node.saving = Operations.API.executeEntity(cloned, p.saveOperationKey).then(g => {
         node.saving = "saved"
         forceUpdate();
@@ -305,7 +306,14 @@ function NodeWithChildren<T extends IProjectScope>(p: {
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         onBlur={e => {
+        
+          if (e.relatedTarget == null ? !e.target.matches("input[type=file]")  :
+            DomUtils.closest(e.target, "tr.form-control-sm") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr.form-control-sm")) {
+            debugger;
+
             setFocusing(false);
+            p.onSaveAndRemoveLock(ctx.value);
+          }
         }}
 
         onClick={e => {
