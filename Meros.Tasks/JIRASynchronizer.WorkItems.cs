@@ -409,19 +409,20 @@ public partial class JIRASynchronizer
         return result;
     }
 
-    public async Task<List<JiraIssue>> GetAllIssues()
+    public async Task<List<JiraSyncedIssue>> GetSyncedIssues(DateOnly minDate, DateOnly maxDate)
     {
-        List<JiraIssue> result = new List<JiraIssue>();
+        List<JiraSyncedIssue> result = new List<JiraSyncedIssue>();
 
         int totalIssues = 0;
         int readIssues = -1;
 
-        JiraIssueList issueList;
+        JiraSyncedIssueList issueList;
 
         while (totalIssues >= readIssues)
         {
-            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName
-                + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
+            issueList = await GetJson<JiraSyncedIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName
+                + "' and updated >= " + minDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                + " and updated <= " + maxDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
 
             result.AddRange(issueList.Issues);
 
@@ -443,7 +444,7 @@ public partial class JIRASynchronizer
         return JiraProject;
     }
 
-    public async Task<string> CreateIssue(JiraIssueToPush issue)
+    public async Task<string> CreateIssue(JiraSyncedIssue issue)
     {
         var url = baseURL + "/rest/api/2/issue";
         var content = new StringContent(JsonConvert.SerializeObject(issue), Encoding.UTF8, "application/json");
@@ -463,7 +464,7 @@ public partial class JIRASynchronizer
         return createdIssue.Key;
     }
 
-    public async Task UpdateIssue(JiraIssueToPush issue)
+    public async Task UpdateIssue(JiraSyncedIssue issue)
     {
         var url = baseURL + $"/rest/api/2/issue/{issue.Key}";
         var content = new StringContent(JsonConvert.SerializeObject(issue), Encoding.UTF8, "application/json");
@@ -605,6 +606,12 @@ public class JiraIssueList
     public List<JiraIssue> Issues { get; set; } = new List<JiraIssue>();
 }
 
+public class JiraSyncedIssueList
+{
+    public int Total { get; set; }
+    public List<JiraSyncedIssue> Issues { get; set; } = new List<JiraSyncedIssue>();
+}
+
 public class CreatedJiraIssue
 {
     public string Id { get; set; } = null!;
@@ -614,19 +621,19 @@ public class CreatedJiraIssue
     public override string ToString() => $"{Id} {Key}";
 }
 
-public class JiraIssueToPush
+public class JiraSyncedIssue
 {
     [JsonProperty("key")]
     public string? Key { get; set; }
 
     [JsonProperty("fields")]
-    public JiraIssueFieldsToPush Fields { get; set; }
+    public JiraSyncedIssueFields Fields { get; set; }
 }
 
-public class JiraIssueFieldsToPush
+public class JiraSyncedIssueFields
 {
     [JsonProperty("project")]
-    public JiraProjectToPush Project { get; set; }
+    public JiraSyncedProject Project { get; set; }
 
     [JsonProperty("summary")]
     public string Summary { get; set; }
@@ -635,35 +642,48 @@ public class JiraIssueFieldsToPush
     public string Description { get; set; }
 
     [JsonProperty("issuetype")]
-    public JiraIssueTypeToPush IssueType { get; set; }
+    public JiraSyncedIssueType IssueType { get; set; }
 
     [JsonProperty("parent")]
-    public JiraParentToPush? Parent { get; set; }
-
-    [JsonProperty("customfield_10164")]
-    public bool? IsWorkPackage { get; set; }
+    public JiraSyncedParent? Parent { get; set; }
 
     [JsonProperty("customfield_10165")]
     public string? WPId { get; set; }
+
+    [JsonProperty("customfield_10166")]
+    public string? IsWorkPackage { get; set; }
+
+    [JsonProperty("customfield_10167")]
+    public string? Purpose { get; set; }
+
+    [JsonProperty("customfield_10168")]
+    public decimal? Progress { get; set; }
+
+    [JsonProperty("customfield_10169")]
+    public DateOnly? StartDate { get; set; }
+
+    [JsonProperty("customfield_10170")]
+    public DateOnly? EndDate { get; set; }
 }
 
-public class JiraProjectToPush
+public class JiraSyncedProject
 {
     [JsonProperty("id")]
     public string Id { get; set; }
 }
 
-public class JiraIssueTypeToPush
+public class JiraSyncedIssueType
 {
     [JsonProperty("name")]
     public string Name { get; set; }
 }
 
-public class JiraParentToPush
+public class JiraSyncedParent
 {
     [JsonProperty("key")]
     public string Key { get; set; }
 }
+
 public class JiraIssue
 {
     public string Id { get; set; } = null!;

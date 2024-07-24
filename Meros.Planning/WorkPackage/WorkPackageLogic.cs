@@ -150,23 +150,26 @@ public static class WorkPackageLogic
                     var project = sync.GetProject(projectName!) ?? throw new InvalidOperationException(WorkPackageMessage.Project0WasNotFoundInJiraProjects.NiceToString(projectName));
                     var issueKeys = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.ToLite(), wp => wp.IssueKey!);
 
-                    var issues = sync.GetIssues(Clock.Today.YearStart().AddYears(-5), Clock.Today.YearStart().AddYears(5)).Result;
+                    var issues = sync.GetSyncedIssues(Clock.Today.YearStart().AddYears(-5), Clock.Today.YearStart().AddYears(5)).Result;
 
                     using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
                         foreach (var workPackage in workPackages)
                         {
-                            var issue = new JiraIssueToPush
+                            var issue = new JiraSyncedIssue
                             {
                                 Key = workPackage.IssueKey,
-                                Fields = new JiraIssueFieldsToPush
+                                Fields = new JiraSyncedIssueFields
                                 {
-                                    Project = new JiraProjectToPush { Id = project!.Id },
+                                    Project = new JiraSyncedProject { Id = project!.Id },
                                     Summary = workPackage.ToString(),
                                     Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? workPackage.ToString()),
-                                    IssueType = new JiraIssueTypeToPush { Name = workPackage.Type == WorkPackageType.SubTask ? "Sub-task" : (workPackage.Type?.ToString() ?? (workPackage.Parent == null ? WorkPackageType.Epic.ToString() : WorkPackageType.Story.ToString())) },
-                                    Parent = workPackage.Parent == null ? null : new JiraParentToPush { Key = issueKeys.GetOrThrow(workPackage.Parent) },
-                                    IsWorkPackage = true,
+                                    IssueType = new JiraSyncedIssueType { Name = workPackage.Type == WorkPackageType.SubTask ? "Sub-task" : (workPackage.Type?.ToString() ?? (workPackage.Parent == null ? WorkPackageType.Epic.ToString() : WorkPackageType.Story.ToString())) },
+                                    Parent = workPackage.Parent == null ? null : new JiraSyncedParent { Key = issueKeys.GetOrThrow(workPackage.Parent) },
                                     WPId = workPackage.Id.ToString(),
+                                    Purpose = workPackage.Purpose,
+                                    Progress = workPackage.Progress,
+                                    StartDate = workPackage.StartDate,
+                                    EndDate = workPackage.EndDate,
                                 }
                             };
 
