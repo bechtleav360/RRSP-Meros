@@ -443,37 +443,6 @@ public partial class JIRASynchronizer
         return JiraProject;
     }
 
-    public async Task<List<JiraIssueType>> GetIssueTypes(string projectId)
-    {
-        //var response = await client.GetAsync(baseURL + $"/rest/api/2/issuetype/{projectId}");
-
-        //if (response.IsSuccessStatusCode)
-        //{
-        //    var responseContent = await response.Content.ReadAsStringAsync();
-        //    JArray issueTypes = JArray.Parse(responseContent);
-
-        //    foreach (var issueType in issueTypes)
-        //    {
-
-        //        if (issueType)
-        //        {
-
-        //        }
-        //        string id = issueType["id"].ToString();
-        //        string name = issueType["name"].ToString();
-        //        string description = issueType["description"].ToString();
-        //    }
-        //}
-        //else
-        //{
-        //    var responseContent = await response.Content.ReadAsStringAsync();
-        //    throw new Exception($"Error retrieving issue types: {response.StatusCode}, {responseContent}");
-        //}
-
-        List<JiraIssueType> issueTypeList = GetJson<List<JiraIssueType>>(baseURL + $"/rest/api/2/issuetype").Result;
-        return issueTypeList;
-    }
-
     public async Task<string> CreateIssue(JiraIssueToPush issue)
     {
         var url = baseURL + "/rest/api/2/issue";
@@ -671,6 +640,11 @@ public class JiraIssueFieldsToPush
     [JsonProperty("parent")]
     public JiraParentToPush? Parent { get; set; }
 
+    [JsonProperty("customfield_10164")]
+    public bool? IsWorkPackage { get; set; }
+
+    [JsonProperty("customfield_10165")]
+    public string? WPId { get; set; }
 }
 
 public class JiraProjectToPush
