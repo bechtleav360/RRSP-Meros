@@ -92,7 +92,7 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
                   ...(showGeneral ? generalSkills.map(s => ({
                     skill: s,
-                    value: refPositions.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.SalaryRange.Skill[" + getName(s) + "]")?.value ?? null
+                    value: refPositions.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.SalaryLevel.Skill[" + getName(s) + "]")?.value ?? null
                   }) as SkillValue) : []),
 
                   ...(showSpecific ? specificSkills.map(s => ({
@@ -139,7 +139,7 @@ export default function CarrerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             { token: CareerPathLevelEntity.token(a => a.salaryLevel) },
 
             ...(showGeneral ? generalSkills.map(s => ({
-              token: "Entity.SalaryRange.Skill[" + getName(s) + "]",
+              token: "Entity.SalaryLevel.Skill[" + getName(s) + "]",
               displayName: getName(s)
             }) as ColumnOption) : []),
 
