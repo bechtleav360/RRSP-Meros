@@ -497,6 +497,18 @@ public partial class JIRASynchronizer
         }
     }
 
+    public async Task DeleteIssue(string issueKey)
+    {
+
+        var response = await client.DeleteAsync(baseURL + $"/rest/api/2/issue/{issueKey}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var responseContent = await response.Content.ReadAsStringAsync();
+            throw new Exception($"Error deleting issue: {response.StatusCode}, {responseContent}");
+        }
+    }
+
     public int SyncComments(JiraIssue issue, TaskEntity task, Dictionary<string, AttachmentEntity> allAttachmentsById, List<CommentEntity> current)
     {
         using (HeavyProfiler.Log("SyncComments"))

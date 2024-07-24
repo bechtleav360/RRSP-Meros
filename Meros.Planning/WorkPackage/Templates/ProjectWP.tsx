@@ -23,7 +23,7 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
     <div className="col-sm-6">
         <fieldset>
           <legend>{WorkPackageMessage.WorkPackages.niceToString()}</legend>
-          {<div className='mb-2 text-end'><OperationButton className='btn-sm' eoc={EntityOperationContext.fromTypeContext(ctx, ProjectWorkPackageOperation.SyncWorkPackages)} /></div>}
+          {false && <div className='mb-2 text-end'><OperationButton className='btn-sm' eoc={EntityOperationContext.fromTypeContext(ctx, ProjectWorkPackageOperation.SyncWorkPackages)} /></div>}
           {Navigator.isViewable(WorkPackageConfigurationEntity) && <SearchValueLine ctx={ctx}
             create='ifNull'
             onCreate={() => Constructor.construct(WorkPackageConfigurationEntity, { project: toLite(ctx.value) }).then(entity => entity && Navigator.view(entity))}
