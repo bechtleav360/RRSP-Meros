@@ -75,6 +75,11 @@ export interface SavePlanModel extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
+export const SyncSource: EnumType<SyncSource> = new EnumType<SyncSource>("SyncSource");
+export type SyncSource =
+  "Agile360" |
+  "Jira";
+
 export const WorkPackageConfigurationEntity: Type<WorkPackageConfigurationEntity> = new Type<WorkPackageConfigurationEntity>("WorkPackageConfiguration");
 export interface WorkPackageConfigurationEntity extends Entities.Entity {
   Type: "WorkPackageConfiguration";
@@ -134,6 +139,10 @@ export module WorkPackageMessage {
   export const TypeCanNotSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeCanNotSetToEpic0");
   export const TypeMustSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToEpic0");
   export const TypeMustSetToSubTask0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToSubTask0");
+  export const TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPlaeseSelectTheSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPlaeseSelectTheSyncSource");
+  export const WorkPackagesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackagesAreChangedAfterSyncStart");
+  export const JiraIssuesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "JiraIssuesAreChangedAfterSyncStart");
+  export const SelectSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "SelectSyncSource");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
@@ -142,10 +151,40 @@ export type WorkPackageStatus =
   "InProgress" |
   "Done";
 
+export const WorkPackageSyncEntity: Type<WorkPackageSyncEntity> = new Type<WorkPackageSyncEntity>("WorkPackageSync");
+export interface WorkPackageSyncEntity extends Entities.Entity {
+  Type: "WorkPackageSync";
+  project: Entities.Lite<Project.ProjectEntity>;
+  syncTime: string /*DateTime*/;
+}
+
+export const WorkPackageSyncModel: Type<WorkPackageSyncModel> = new Type<WorkPackageSyncModel>("WorkPackageSyncModel");
+export interface WorkPackageSyncModel extends Entities.ModelEntity {
+  Type: "WorkPackageSyncModel";
+  startTime: string /*DateTime*/;
+  lastSyncTime: string /*DateTime*/;
+  conflicts: Entities.MList<WPSyncConflictEmbedded>;
+}
+
+export module WorkPackageSyncOperation {
+  export const Save : Operations.ExecuteSymbol<WorkPackageSyncEntity> = registerSymbol("Operation", "WorkPackageSyncOperation.Save");
+  export const Delete : Operations.DeleteSymbol<WorkPackageSyncEntity> = registerSymbol("Operation", "WorkPackageSyncOperation.Delete");
+}
+
 export const WorkPackageType: EnumType<WorkPackageType> = new EnumType<WorkPackageType>("WorkPackageType");
 export type WorkPackageType =
   "Epic" |
   "Story" |
   "Task" |
   "SubTask";
+
+export const WPSyncConflictEmbedded: Type<WPSyncConflictEmbedded> = new Type<WPSyncConflictEmbedded>("WPSyncConflictEmbedded");
+export interface WPSyncConflictEmbedded extends Entities.EmbeddedEntity {
+  Type: "WPSyncConflictEmbedded";
+  workPackage: Entities.Lite<ProjectWorkPackageEntity>;
+  wPUpdatedOn: string /*DateTime*/;
+  issueKey: string;
+  issueUpdatedOn: string /*DateTime*/;
+  source: SyncSource;
+}
 

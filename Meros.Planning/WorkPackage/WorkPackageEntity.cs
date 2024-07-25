@@ -184,6 +184,10 @@ public enum WorkPackageMessage
     TypeMustSetToEpic0,
     [Description("Type must set to Sub Task. \n {0} ")]
     TypeMustSetToSubTask0,
+    TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPlaeseSelectTheSyncSource,
+    WorkPackagesAreChangedAfterSyncStart,
+    JiraIssuesAreChangedAfterSyncStart,
+    SelectSyncSource
 }
 
 public class SavePlanModel : ModelEntity
@@ -220,3 +224,47 @@ public static class ProjectWorkPackageTemplateOperation
     public static readonly ExecuteSymbol<ProjectWorkPackageTemplateEntity> Save;
     public static readonly DeleteSymbol<ProjectWorkPackageTemplateEntity> Delete;
 }
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class WorkPackageSyncEntity : Entity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public DateTime SyncTime { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project} {SyncTime.ToShortDateString()}");
+}
+
+[AutoInit]
+public static class WorkPackageSyncOperation
+{
+    public static readonly ExecuteSymbol<WorkPackageSyncEntity> Save;
+    public static readonly DeleteSymbol<WorkPackageSyncEntity> Delete;
+}
+
+public class WorkPackageSyncModel : ModelEntity
+{
+    public DateTime StartTime { get; set; }
+    public DateTime LastSyncTime { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<WPSyncConflictEmbedded> Conflicts { get; set; } = [];
+}
+
+public class WPSyncConflictEmbedded : EmbeddedEntity
+{
+    public Lite<ProjectWorkPackageEntity> WorkPackage { get; set; }
+    public DateTime WPUpdatedOn { get; set; }
+    public string IssueKey { get; set; }
+    public DateTime IssueUpdatedOn { get; set; }
+    public SyncSource Source { get; set; }
+}
+
+public enum SyncSource
+{
+    Agile360,
+    Jira,    
+}
+
+

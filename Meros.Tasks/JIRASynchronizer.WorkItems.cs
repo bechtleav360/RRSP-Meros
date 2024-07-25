@@ -618,84 +618,6 @@ public class JiraIssueList
     public List<JiraIssue> Issues { get; set; } = new List<JiraIssue>();
 }
 
-public class JiraSyncedIssueList
-{
-    public int Total { get; set; }
-    public List<JiraSyncedIssue> Issues { get; set; } = new List<JiraSyncedIssue>();
-}
-
-public class CreatedJiraIssue
-{
-    public string Id { get; set; } = null!;
-
-    public string Key { set; get; } = null!;
-
-    public override string ToString() => $"{Id} {Key}";
-}
-
-public class JiraSyncedIssue
-{
-    [JsonProperty("key")]
-    public string? Key { get; set; }
-
-    [JsonProperty("fields")]
-    public JiraSyncedIssueFields Fields { get; set; }
-}
-
-public class JiraSyncedIssueFields
-{
-    [JsonProperty("project")]
-    public JiraSyncedProject Project { get; set; }
-
-    [JsonProperty("summary")]
-    public string Summary { get; set; }
-
-    [JsonProperty("description")]
-    public string Description { get; set; }
-
-    [JsonProperty("issuetype")]
-    public JiraSyncedIssueType IssueType { get; set; }
-
-    [JsonProperty("parent")]
-    public JiraSyncedParent? Parent { get; set; }
-
-    [JsonProperty("customfield_10165")]
-    public string? WPId { get; set; }
-
-    [JsonProperty("customfield_10166")]
-    public string? IsWorkPackage { get; set; }
-
-    [JsonProperty("customfield_10167")]
-    public string? Purpose { get; set; }
-
-    [JsonProperty("customfield_10168")]
-    public decimal? Progress { get; set; }
-
-    [JsonProperty("customfield_10169")]
-    public DateOnly? StartDate { get; set; }
-
-    [JsonProperty("customfield_10170")]
-    public DateOnly? EndDate { get; set; }
-}
-
-public class JiraSyncedProject
-{
-    [JsonProperty("id")]
-    public string Id { get; set; }
-}
-
-public class JiraSyncedIssueType
-{
-    [JsonProperty("name")]
-    public string Name { get; set; }
-}
-
-public class JiraSyncedParent
-{
-    [JsonProperty("key")]
-    public string Key { get; set; }
-}
-
 public class JiraIssue
 {
     public string Id { get; set; } = null!;
@@ -706,7 +628,6 @@ public class JiraIssue
 
     public override string ToString() => $"{Id} {Key}";
 }
-
 
 public class JiraIssueFields
 {
@@ -746,9 +667,7 @@ public class JiraIssueFields
 
     public override string ToString() => Summary;
 }
-
-
-   
+  
 
 public class JiraSubtask
 {
@@ -884,4 +803,91 @@ public class JiraErrorResponse
 
     [JsonProperty("errors")]
     public Dictionary<string, string> Errors { get; set; }
+}
+
+public class JiraSyncedIssueList
+{
+    public int Total { get; set; }
+    public List<JiraSyncedIssue> Issues { get; set; } = new List<JiraSyncedIssue>();
+}
+
+public class CreatedJiraIssue
+{
+    public string Id { get; set; } = null!;
+
+    public string Key { set; get; } = null!;
+
+    public override string ToString() => $"{Id} {Key}";
+}
+
+public class JiraSyncedIssue
+{
+    [JsonProperty("key")]
+    public string? Key { get; set; }
+
+    [JsonProperty("fields")]
+    public JiraSyncedIssueFields Fields { get; set; }
+}
+
+public class JiraSyncedIssueFields
+{
+    [JsonProperty("project")]
+    public JiraSyncedProject Project { get; set; }
+
+    [JsonProperty("summary")]
+    public string Summary { get; set; }
+
+    [JsonProperty("description")]
+    public string Description { get; set; }
+
+    [JsonProperty("issuetype")]
+    public JiraSyncedIssueType IssueType { get; set; }
+
+    [JsonProperty("parent")]
+    public JiraSyncedParent? Parent { get; set; }
+
+    [JsonProperty("customfield_10165")]
+    public string? WPId { get; set; }
+
+    [JsonProperty("customfield_10166")]
+    public JiraSyncedOption? IsWorkPackage { get; set; }
+
+    [JsonProperty("customfield_10167")]
+    public string? Purpose { get; set; }
+
+    [JsonProperty("customfield_10168")]
+    public decimal? Progress { get; set; }
+
+    [JsonProperty("customfield_10169")]
+    public DateOnly? StartDate { get; set; }
+
+    [JsonProperty("customfield_10170")]
+    public DateOnly? EndDate { get; set; }
+
+    [JsonProperty("updated")]
+    public DateTime? Updated { get; set; }
+}
+
+public class JiraSyncedProject
+{
+    [JsonProperty("id")]
+    public string Id { get; set; }
+}
+
+public class JiraSyncedIssueType
+{
+    [JsonProperty("name")]
+    public string Name { get; set; }
+}
+
+public class JiraSyncedParent
+{
+    [JsonProperty("key")]
+    public string Key { get; set; }
+}
+
+public class JiraSyncedOption
+{
+    [JsonProperty("value")]
+    public string Value { get; set; }
 }
