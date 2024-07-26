@@ -105,7 +105,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
     if (focused) {
       var prevNode = p.nodes?.singleOrNull(n => is(n, focused));
-      if (prevNode)
+      if (prevNode && !prevNode.isNew)
         handleSaveAndRemoveLock(prevNode);
     }
     setFocused(node as IProjectScope);
