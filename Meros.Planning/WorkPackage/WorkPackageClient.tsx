@@ -31,9 +31,8 @@ export namespace WorkPackageClient {
         onClick: async eoc => {
           var model = await API.getConflicts(eoc.getLite());
 
-
           if (model.conflicts.length == 0) {
-            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, model);
+            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
             return;
           }
 
@@ -44,8 +43,7 @@ export namespace WorkPackageClient {
             message: <WorkPackageSync ctx={TypeContext.root(model)} />
           });
           if (result == 'ok')
-            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, model);
-
+            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
         },
       }));
   }

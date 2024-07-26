@@ -1,6 +1,7 @@
 using Microsoft.SqlServer.Types;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
 using Signum.Authorization;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -447,7 +448,12 @@ public partial class JIRASynchronizer
     public async Task<string> CreateIssue(JiraSyncedIssue issue)
     {
         var url = baseURL + "/rest/api/2/issue";
-        var content = new StringContent(JsonConvert.SerializeObject(issue), Encoding.UTF8, "application/json");
+        var jsonSettings = new JsonSerializerSettings
+        {
+            ContractResolver = new ShouldSerializeContractResolver()
+        };
+
+        var content = new StringContent(JsonConvert.SerializeObject(issue, jsonSettings), Encoding.UTF8, "application/json");
 
         var response = await client.PostAsync(url, content);
         if (!response.IsSuccessStatusCode)
@@ -589,6 +595,21 @@ public partial class JIRASynchronizer
         }
 
         return eternity;
+    }
+}
+
+public class ShouldSerializeContractResolver : DefaultContractResolver
+{
+    protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
+    {
+        var property = base.CreateProperty(member, memberSerialization);
+
+        if (property.PropertyName == "Updated")
+        {
+            property.ShouldSerialize = instance => false;
+        }
+
+        return property;
     }
 }
 
@@ -865,6 +886,7 @@ public class JiraSyncedIssueFields
     public DateOnly? EndDate { get; set; }
 
     [JsonProperty("updated")]
+    [JsonIgnore]
     public DateTime? Updated { get; set; }
 }
 

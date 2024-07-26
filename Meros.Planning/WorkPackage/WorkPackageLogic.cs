@@ -294,7 +294,7 @@ public static class WorkPackageLogic
       
         var issueByKey = sync.GetSyncedIssues(lastSync.ToDateOnly(), Clock.Today).Result.ToFrozenDictionary(i => i.Key!);
 
-        model.Conflicts = workPackages.Where(wp => wp.LastOperationLog()!.Start > lastSync && issueByKey.ContainsKey(wp.IssueKey!)).Select(wp => new WPSyncConflictEmbedded 
+        model.Conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog()!.Start > lastSync && issueByKey.ContainsKey(wp.IssueKey!)).Select(wp => new WPSyncConflictEmbedded 
         {
             WorkPackage = wp.ToLite(),
             WPUpdatedOn = wp.LastOperationLog()!.Start,
