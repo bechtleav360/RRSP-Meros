@@ -48,9 +48,9 @@ public class ISOReportEntity : Entity
     [Description("051: Liste der Ansprechpartner")]
     public ISODocumentEmbedded ListOfContactPersons { get; set; }
 
-    public ProjectProgressType IsoDocuments { get; private set; }
+    public ProjectProgressType ISODocuments { get; private set; }
 
-    public ProjectProgressType IsoFolder { get; private set; }
+    public ProjectProgressType ISOFolder { get; private set; }
 
     [StringLengthValidator(Max = 200), URLValidator]
     public string FileLocationLink { get; set; }
@@ -76,7 +76,7 @@ public class ISOReportEntity : Entity
         newList.Add(KickOffOrInitialSprintPlanning.Status);
         newList.Add(BacklogReference.Status);
         newList.Add(ListOfContactPersons.Status);
-        IsoDocuments = newList.Max();
+        ISODocuments = newList.Max();
 
         newList.Clear();
         newList.Add(OfferingGroupFolder.Status);
@@ -84,9 +84,9 @@ public class ISOReportEntity : Entity
         newList.Add(ConfigurationGroupFolder.Status);
         newList.Add(LogisticGroupFolder.Status);
         newList.Add(PlanningGroupFolder.Status);
-        IsoFolder = newList.Max();
+        ISOFolder = newList.Max();
 
-        ISOCompliant = IsoDocuments == ProjectProgressType.Ok && IsoFolder == ProjectProgressType.Ok;
+        ISOCompliant = ISODocuments == ProjectProgressType.Ok && ISOFolder == ProjectProgressType.Ok;
     }
 
     [AutoExpressionField]
@@ -96,7 +96,7 @@ public class ISOReportEntity : Entity
 [AutoInit]
 public static class ISOReportOperation
 {
-    public static readonly ConstructSymbol<ISOReportEntity>.From<ProjectEntity> CreateIsoReportFromProject;
+    public static readonly ConstructSymbol<ISOReportEntity>.From<ProjectEntity> CreateISOReportFromProject;
     public static readonly ConstructSymbol<ISOReportEntity>.From<ISOReportEntity> Clone;
     public static readonly ExecuteSymbol<ISOReportEntity> Save;
     public static readonly DeleteSymbol<ISOReportEntity> Delete;
@@ -104,7 +104,7 @@ public static class ISOReportOperation
 
 public class ISODocumentEmbedded : EmbeddedEntity
 {
-    public ProjectProgressType LastStatus { get; set; }
+    public ProjectProgressType? LastStatus { get; set; }
     
     public ProjectProgressType Status { get; set; }
 
@@ -185,7 +185,7 @@ public class ISO9001SettingsEmbedded : EmbeddedEntity
     [Description("ISO 9001 Project type")]
     public ISO9001ProjectType ISO9001ProjectType { get; private set; }
 
-    public Lite<UserEntity>? IsoReportCreator { get; set; }
+    public Lite<UserEntity>? ISOReportCreator { get; set; }
 }
 
 
@@ -234,5 +234,5 @@ public enum ISO9001ProjectType
 [AutoInit]
 public static class ProjectIsoTask
 {
-    public static SimpleTaskSymbol SetIsoSetting;
+    public static SimpleTaskSymbol SetISOSetting;
 }

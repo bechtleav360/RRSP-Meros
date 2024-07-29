@@ -184,7 +184,7 @@ public enum WorkPackageMessage
     TypeMustSetToEpic0,
     [Description("Type must set to Sub Task. \n {0} ")]
     TypeMustSetToSubTask0,
-    TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPlaeseSelectTheSyncSource,
+    TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource,
     WorkPackagesAreChangedAfterSyncStart,
     JiraIssuesAreChangedAfterSyncStart,
     SelectSyncSource

@@ -173,7 +173,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectChangeRequestEntity">
+  <Type Name="ProjectChangeRequestEntity" Description="Projekt Change Request" PluralDescription="Projekt Change Requests">
     <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
     <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />
@@ -698,6 +698,10 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="SyncSource" Description="Sync-Quelle">
+    <Member Name="Agile360" Description="Agile360" />
+    <Member Name="Jira" Description="Jira" />
+  </Type>
   <Type Name="TaskAbsenceMixin">
     <Member Name="IsBookableAsAbsenceTime" Description="Ist als Abwesenheitszeit buchbar" />
   </Type>
@@ -756,6 +760,8 @@
     <Member Name="For0PlannedEffortIsNotSet" Description="Für {0} geplanter Aufwand nicht festgelegt ist" />
     <Member Name="For0RoleIsNotAssigned" Description="Für {0} ist keine Rolle zugewiesen" />
     <Member Name="Generate" Description="Generieren" />
+    <Member Name="HeirarchyLevelCanNotBeMoreThan3Levels0" Description="Die Hierarchiestufe kann nicht mehr als 3 Stufen betragen.&#xA; {0}" />
+    <Member Name="JiraIssuesAreChangedAfterSyncStart" Description="Jira-Issues werden nach dem Sync-Start geändert" />
     <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
     <Member Name="NumberOfIterations" Description="Anzahl der Iterationen" />
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
@@ -770,11 +776,16 @@
     <Member Name="RoleName" Description="Name der Rolle" />
     <Member Name="SavePlanning" Description="Planung speichern" />
     <Member Name="SecondRenderMode" Description="Zweiter Rendermodus" />
+    <Member Name="SelectSyncSource" Description="Sync-Quelle auswählen" />
     <Member Name="Sprint0From1To2" Description="Sprint {0} von {1} nach {2}" />
     <Member Name="Summary" Description="Zusammenfassung" />
-    <Member Name="TypeOfChildWorkPackageShouldNotSetToEpic0" Description="Typ des untergeordneten Arbeitspakets, sollte nicht auf Epic festgelegt werden. &#xA; {0} " />
+    <Member Name="TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource" Description="Diese Arbeitspakete werden sowohl in Agile360 als auch in Jira aktualisiert, bitte wählen Sie die Sync-Quelle" />
+    <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
+    <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
+    <Member Name="TypeMustSetToSubTask0" Description="Typ muss auf Unteraufgabe eingestellt sein.&#xA; {0}" />
     <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />
+    <Member Name="WorkPackagesAreChangedAfterSyncStart" Description="Arbeitspakete werden nach dem Sync-Start geändert" />
     <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
   </Type>
   <Type Name="WorkPackageStatus" Description="Status des Arbeitspakets">
@@ -782,9 +793,30 @@
     <Member Name="InProgress" Description="In Bearbeitung" />
     <Member Name="Open" Description="Offen" />
   </Type>
+  <Type Name="WorkPackageSyncEntity" Description="Arbeitspaket-Synchronisation">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SyncTime" Description="Synchronisationszeit" />
+  </Type>
+  <Type Name="WorkPackageSyncModel" Description="Synchronisierung von Arbeitspaketen">
+    <Member Name="Conflicts" Description="Konflikte" />
+    <Member Name="LastSyncTime" Description="Letzte Synchronisationszeit" />
+    <Member Name="StartTime" Description="Startzeit" />
+  </Type>
+  <Type Name="WorkPackageSyncOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
     <Member Name="Epic" Description="Epic" />
     <Member Name="Story" Description="Story" />
+    <Member Name="SubTask" Description="Unteraufgabe" />
     <Member Name="Task" Description="Aufgabe" />
+  </Type>
+  <Type Name="WPSyncConflictEmbedded" Description="WP-Synchronisationskonflikt">
+    <Member Name="IssueKey" Description="Ausgabeschlüssel" />
+    <Member Name="IssueUpdatedOn" Description="Ausgabe aktualisiert am" />
+    <Member Name="Source" Description="Quelle" />
+    <Member Name="WorkPackage" Description="Arbeitspaket" />
+    <Member Name="WPUpdatedOn" Description="WP aktualisiert am" />
   </Type>
 </Translations>

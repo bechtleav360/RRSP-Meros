@@ -139,7 +139,7 @@ export module WorkPackageMessage {
   export const TypeCanNotSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeCanNotSetToEpic0");
   export const TypeMustSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToEpic0");
   export const TypeMustSetToSubTask0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToSubTask0");
-  export const TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPlaeseSelectTheSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPlaeseSelectTheSyncSource");
+  export const TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource");
   export const WorkPackagesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackagesAreChangedAfterSyncStart");
   export const JiraIssuesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "JiraIssuesAreChangedAfterSyncStart");
   export const SelectSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "SelectSyncSource");

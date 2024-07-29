@@ -4,26 +4,11 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Constructor } from '@framework/Constructor'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import * as AppContext from "@framework/AppContext"
-import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin } from '@framework/Signum.Entities'
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
-import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
-import { classes, softCast } from '@framework/Globals';
-import SelectorModal from '@framework/SelectorModal';
-import { FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
+import { Lite, JavascriptMessage } from '@framework/Signum.Entities'
 import { ColorCircle, IsoDocumentCell } from './Templates/IsoReport';
 import { toAbsoluteUrl } from '@framework/AppContext';
-import { OverlayTrigger } from 'react-bootstrap'
-import { Popover } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { onWidgets } from '@framework/Frames/Widgets'
-import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
-import MessageModal from '@framework/Modals/MessageModal'
-import { ImportComponent } from '@framework/ImportComponent'
-import { TypeaheadOptions } from '@framework/Components/Typeahead'
-import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
-import { useAPI } from '@framework/Hooks'
+import { ajaxPostRaw, saveFile } from '@framework/Services'
 import { CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation, DocumentTypeCriteriaEntity, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, ProjectIsoMixin } from './Meros.ISO'
 import { ProjectEntity, ProjectMessage, ProjectState, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
@@ -123,7 +108,7 @@ export namespace ISOClient {
       if (proj == null)
         return undefined;
   
-      return await Operations.API.constructFromLite(proj, ISOReportOperation.CreateIsoReportFromProject);
+      return await Operations.API.constructFromLite(proj, ISOReportOperation.CreateISOReportFromProject);
     });
   
     Finder.formatRules.push({
@@ -135,10 +120,10 @@ export namespace ISOClient {
     });
   
   
-    Finder.registerPropertyFormatter(ISOReportEntity.tryPropertyRoute(a => a.isoDocuments), new Finder.CellFormatter((a, ctx) => !a ? undefined :
+    Finder.registerPropertyFormatter(ISOReportEntity.tryPropertyRoute(a => a.iSODocuments), new Finder.CellFormatter((a, ctx) => !a ? undefined :
       <ColorCircle status={a} />, false));
   
-    Finder.registerPropertyFormatter(ISOReportEntity.tryPropertyRoute(a => a.isoFolder), new Finder.CellFormatter((a, ctx) => !a ? undefined :
+    Finder.registerPropertyFormatter(ISOReportEntity.tryPropertyRoute(a => a.iSOFolder), new Finder.CellFormatter((a, ctx) => !a ? undefined :
       <ColorCircle status={a} />, false));
   
     Finder.registerPropertyFormatter(ISOReportEntity.tryPropertyRoute(a => a.fileLocationLink), new Finder.CellFormatter((a, ctx) => !a ? undefined :

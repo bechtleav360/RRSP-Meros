@@ -24,7 +24,7 @@ export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }): Reac
           </div>
           <div className="col-sm-4">
             <AutoLine ctx={ectx.subCtx(i => i.iSO9001ProjectType)} readOnly />
-            <EntityLine ctx={ectx.subCtx(i => i.isoReportCreator)} />
+            <EntityLine ctx={ectx.subCtx(i => i.iSOReportCreator)} />
           </div>
           {!ctx.value.isNew && <div className="col-sm-2">
             {eocCreateIsoDocuments && (isoMixin.iSO9001Settings?.iSO9001ProjectType == 'ISO9001UseBFP' || isoMixin.iSO9001Settings?.iSO9001ProjectType == 'ISO9001UseSEF') &&
