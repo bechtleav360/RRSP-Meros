@@ -164,7 +164,7 @@ public static class WorkPackageLogic
                                     IssueType = new JiraSyncedIssueType { Name = workPackage.Type == WorkPackageType.SubTask ? "Sub-task" : (workPackage.Type?.ToString() ?? (workPackage.Parent == null ? WorkPackageType.Epic.ToString() : WorkPackageType.Story.ToString())) },
                                     Parent = workPackage.Parent == null ? null : new JiraSyncedParent { Key = issueByWP.GetOrThrow(workPackage.Parent) },
                                     WPId = workPackage.Id.ToString(),
-                                    Purpose = workPackage.Purpose,
+                                    Purpose = PSCLogic.ConvertHtmlToPlainText(workPackage.Purpose ?? ""),
                                     Progress = workPackage.Progress,
                                     StartDate = workPackage.StartDate,
                                     EndDate = workPackage.EndDate,
