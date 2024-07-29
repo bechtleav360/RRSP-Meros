@@ -604,7 +604,7 @@ public class ShouldSerializeContractResolver : DefaultContractResolver
     {
         var property = base.CreateProperty(member, memberSerialization);
 
-        if (property.PropertyName == "Updated")
+        if (property.PropertyName == "updated")
         {
             property.ShouldSerialize = instance => false;
         }
@@ -886,7 +886,6 @@ public class JiraSyncedIssueFields
     public DateOnly? EndDate { get; set; }
 
     [JsonProperty("updated")]
-    [JsonIgnore]
     public DateTime? Updated { get; set; }
 }
 

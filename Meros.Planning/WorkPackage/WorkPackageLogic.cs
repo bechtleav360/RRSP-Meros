@@ -293,8 +293,9 @@ public static class WorkPackageLogic
         JIRASynchronizer sync = new JIRASynchronizer(prj);
       
         var issueByKey = sync.GetSyncedIssues(lastSync.ToDateOnly(), Clock.Today).Result.ToFrozenDictionary(i => i.Key!);
+        var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && issueByKey.ContainsKey(wp.IssueKey!)).ToList();
 
-        model.Conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog()!.Start > lastSync && issueByKey.ContainsKey(wp.IssueKey!)).Select(wp => new WPSyncConflictEmbedded 
+        model.Conflicts = conflicts.Select(wp => new WPSyncConflictEmbedded 
         {
             WorkPackage = wp.ToLite(),
             WPUpdatedOn = wp.LastOperationLog()!.Start,
