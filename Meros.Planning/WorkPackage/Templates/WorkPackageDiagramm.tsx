@@ -12,7 +12,7 @@ import { newLite } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
 import { useThrottle } from '@framework/Hooks'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
-import { Color } from '@framework/Basics/Color'
+import { Color, Gradient } from '@framework/Basics/Color'
 import * as AppContext from '@framework/AppContext'
 import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageConfigurationEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
@@ -75,8 +75,6 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
 
   const params = useParams() as { projectId: string | undefined };
 
-  const forceUpdate = useForceUpdate();
-
   const [refreshCount, setRefreshCount] = React.useState<number>(0);
   const [isFullScreen, setIsFullScreen] = React.useState(false);
   const [secondRenderMode, setSecondRenderMode] = React.useState(false);
@@ -86,8 +84,6 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
   const svgRef = React.useRef<SVGSVGElement>(null);
 
   const { size, setContainer, element: div } = useSize(100, 200, true);
-
-  const location = useLocation();
 
   var project = React.useMemo(() => params.projectId ? newLite(ProjectEntity, params.projectId) : null, [params]);
 
@@ -355,6 +351,12 @@ function ProjectWorkPackagesChart(p: {
   const wpMargin = 5;
   const lineColor = "lightGray";
   const [expandedList, setExpandedList] = React.useState<Lite<ProjectWorkPackageEntity>[]>([]);
+
+  const gradient = new Gradient([
+    { value: 0, color: Color.parse('#f1f1f1') },
+    { value: 0.5, color: Color.parse('#e7f5ad') },
+    { value: 1, color: Color.parse('#008c44') }
+  ]);
 
   var sprints = React.useMemo(() => {
     var sl: SprintInfo[] = [];
@@ -651,7 +653,7 @@ function ProjectWorkPackagesChart(p: {
             d.to.y = wpStartY + (wpHeight / 2);
           });
 
-          let wpColor = "lightBlue";
+          let wpColor = gradient.getColor(wp.wp.progress).toString();
           var hasError = wp.errors.length > 0;
 
           return (
