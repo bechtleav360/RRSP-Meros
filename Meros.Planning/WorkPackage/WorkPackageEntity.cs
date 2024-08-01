@@ -187,7 +187,11 @@ public enum WorkPackageMessage
     TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource,
     WorkPackagesAreChangedAfterSyncStart,
     JiraIssuesAreChangedAfterSyncStart,
-    SelectSyncSource
+    SelectSyncSource,
+    BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet,
+    WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty,
+    [Description("Jira Project Settings Error: Custom Field {0} in Issue Type {1} not found.")]
+    JiraProjectSettingsErrorCustomField0InIssueType1NotFound
 }
 
 public class SavePlanModel : ModelEntity
@@ -267,4 +271,47 @@ public enum SyncSource
     Jira,    
 }
 
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class WPSyncConfigurationEntity : Entity
+{
+    [UniqueIndex]
+    public Lite<ProjectEntity>? Project { get; set; }
 
+    public WPCustomFieldConfigurationEmbedded? JIRA { get; set; }
+    public WPCustomFieldConfigurationEmbedded? TFS { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(JIRA) && JIRA == null && TFS == null)
+            return WorkPackageMessage.BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet.NiceToString();
+        return base.PropertyValidation(pi);
+    }
+}
+
+[AutoInit]
+public static class WPSyncConfigurationOperation
+{
+    public static readonly ExecuteSymbol<WPSyncConfigurationEntity> Save;
+    public static readonly DeleteSymbol<WPSyncConfigurationEntity> Delete;
+}
+
+public class WPCustomFieldConfigurationEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Max = 100)]
+    public string WorkPackageIDField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string IsWorkPackageField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string PurposeField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string ProgressField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string StartDateField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string EndDateField { get; set; }
+}

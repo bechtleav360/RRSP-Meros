@@ -143,6 +143,9 @@ export module WorkPackageMessage {
   export const WorkPackagesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackagesAreChangedAfterSyncStart");
   export const JiraIssuesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "JiraIssuesAreChangedAfterSyncStart");
   export const SelectSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "SelectSyncSource");
+  export const BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet: MessageKey = new MessageKey("WorkPackageMessage", "BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet");
+  export const WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty");
+  export const JiraProjectSettingsErrorCustomField0InIssueType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "JiraProjectSettingsErrorCustomField0InIssueType1NotFound");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
@@ -177,6 +180,30 @@ export type WorkPackageType =
   "Story" |
   "Task" |
   "SubTask";
+
+export const WPCustomFieldConfigurationEmbedded: Type<WPCustomFieldConfigurationEmbedded> = new Type<WPCustomFieldConfigurationEmbedded>("WPCustomFieldConfigurationEmbedded");
+export interface WPCustomFieldConfigurationEmbedded extends Entities.EmbeddedEntity {
+  Type: "WPCustomFieldConfigurationEmbedded";
+  workPackageIDField: string;
+  isWorkPackageField: string;
+  purposeField: string;
+  progressField: string;
+  startDateField: string;
+  endDateField: string;
+}
+
+export const WPSyncConfigurationEntity: Type<WPSyncConfigurationEntity> = new Type<WPSyncConfigurationEntity>("WPSyncConfiguration");
+export interface WPSyncConfigurationEntity extends Entities.Entity {
+  Type: "WPSyncConfiguration";
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  jIRA: WPCustomFieldConfigurationEmbedded | null;
+  tFS: WPCustomFieldConfigurationEmbedded | null;
+}
+
+export module WPSyncConfigurationOperation {
+  export const Save : Operations.ExecuteSymbol<WPSyncConfigurationEntity> = registerSymbol("Operation", "WPSyncConfigurationOperation.Save");
+  export const Delete : Operations.DeleteSymbol<WPSyncConfigurationEntity> = registerSymbol("Operation", "WPSyncConfigurationOperation.Delete");
+}
 
 export const WPSyncConflictEmbedded: Type<WPSyncConflictEmbedded> = new Type<WPSyncConflictEmbedded>("WPSyncConflictEmbedded");
 export interface WPSyncConflictEmbedded extends Entities.EmbeddedEntity {
