@@ -29,7 +29,7 @@ public class WorkPackageController : ControllerBase
         return WorkPackageLogic.GetConflicts(project);
     }
 
-    [HttpGet("api/wp/getCustomFields")]
+    [HttpGet("api/wp/getCustomFields/{projectId}")]
     public List<JiraField> GetCustomFields(int projectId)
     {
         var project = Lite.Create<ProjectEntity>(projectId);
