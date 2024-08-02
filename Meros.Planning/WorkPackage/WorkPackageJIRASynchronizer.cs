@@ -47,7 +47,6 @@ public partial class WorkPackageJIRASynchronizer
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteCredentials));
         jiraProject = GetProject();
-        CheckCustomFields();
     }
 
     public async Task<List<JiraIssue>> GetIssues(DateOnly minDate, DateOnly maxDate)
@@ -114,6 +113,12 @@ public partial class WorkPackageJIRASynchronizer
         });
     }
 
+    public async Task<List<JiraField>> GetFields()
+    {
+        List<JiraField> fields = await GetJson<List<JiraField>>(baseURL + $"/rest/api/2/field");
+        return fields;
+    }
+
     public async Task<string> CreateIssue(JiraIssue issue)
     {
         var url = baseURL + "/rest/api/2/issue";
@@ -129,7 +134,7 @@ public partial class WorkPackageJIRASynchronizer
         {
             var errorResponse = await response.Content.ReadAsStringAsync();
             var jiraErrorResponse = JsonConvert.DeserializeObject<JiraErrorResponse>(errorResponse);
-            throw new Exception($"Error creating issue: {response.StatusCode}, {jiraErrorResponse}");
+            throw new ApplicationException($"Error creating issue: {response.StatusCode}, {jiraErrorResponse}");
         }
 
         response.EnsureSuccessStatusCode();
@@ -149,7 +154,7 @@ public partial class WorkPackageJIRASynchronizer
         {
             var errorResponse = await response.Content.ReadAsStringAsync();
             var jiraErrorResponse = JsonConvert.DeserializeObject<JiraErrorResponse>(errorResponse);
-            throw new Exception($"Error updating issue: {response.StatusCode}, {jiraErrorResponse}");
+            throw new ApplicationException($"Error updating issue: {response.StatusCode}, {jiraErrorResponse}");
         }
     }
 
@@ -168,7 +173,7 @@ public partial class WorkPackageJIRASynchronizer
         if (!response.IsSuccessStatusCode)
         {
             var responseContent = await response.Content.ReadAsStringAsync();
-            throw new Exception($"Error ranking issue: {response.StatusCode}, {responseContent}");
+            throw new ApplicationException($"Error ranking issue: {response.StatusCode}, {responseContent}");
         }
     }
 
@@ -180,7 +185,7 @@ public partial class WorkPackageJIRASynchronizer
         if (!response.IsSuccessStatusCode)
         {
             var responseContent = await response.Content.ReadAsStringAsync();
-            throw new Exception($"Error deleting issue: {response.StatusCode}, {responseContent}");
+            throw new ApplicationException($"Error deleting issue: {response.StatusCode}, {responseContent}");
         }
     }
 
@@ -249,23 +254,30 @@ public class JiraIssue
 
 public class CreateMetaResponse
 {
-    public List<JiraProjectIssueTypes> Projects { get; set; } = [];
+    public List<CreateMetaProject> Projects { get; set; } = [];
 }
 
-public class JiraProjectIssueTypes
+public class CreateMetaProject
 {
-    public List<JiraIssueTypeField> IssueTypes { get; set; } = [];
+    public List<CreatMetaIssueType> IssueTypes { get; set; } = [];
 }
 
-public class JiraIssueTypeField
+public class CreatMetaIssueType
 {
     public string Name { get; set; }
-    public Dictionary<string, JiraField> Fields { get; set; }
+    public Dictionary<string, CreateMetaField> Fields { get; set; }
+}
+
+public class CreateMetaField
+{
+    public string FieldId { get; set; }
+    public string Name { get; set; }
+    public bool Custom { get; set; }
 }
 
 public class JiraField
 {
-    public string FieldId { get; set; }
+    public string Id { get; set; }
     public string Name { get; set; }
     public bool Custom { get; set; }
 }

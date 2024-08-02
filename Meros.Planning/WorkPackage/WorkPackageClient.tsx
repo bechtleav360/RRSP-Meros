@@ -58,5 +58,15 @@ export namespace WorkPackageClient {
     export function getConflicts(project: Lite<ProjectEntity>): Promise<WorkPackageSyncModel> {
       return ajaxGet({ url: "/api/wp/getConflicts/" + project.id });
     }
+
+    export function getCustomFields(): Promise<JiraField[]> {
+      return ajaxGet({ url: "/api/wp/getCustomFields" });
+    }
+  }
+
+  export interface JiraField{
+    id: string;
+    name: string;
+    custom: boolean;
   }
 }

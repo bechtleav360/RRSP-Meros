@@ -28,6 +28,16 @@ public class WorkPackageController : ControllerBase
         var project = Lite.Create<ProjectEntity>(projectId);
         return WorkPackageLogic.GetConflicts(project);
     }
+
+    [HttpGet("api/wp/getCustomFields")]
+    public List<JiraField> GetCustomFields(int projectId)
+    {
+        var project = Lite.Create<ProjectEntity>(projectId);
+        var sync = new WorkPackageJIRASynchronizer(project);
+
+        var fields = sync.GetFields().Result;
+        return fields.Where(f => f.Custom).ToList();
+    }
 }
 
 
