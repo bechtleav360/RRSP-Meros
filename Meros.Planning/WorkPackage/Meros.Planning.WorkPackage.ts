@@ -78,7 +78,8 @@ export interface SavePlanModel extends Entities.ModelEntity {
 export const SyncSource: EnumType<SyncSource> = new EnumType<SyncSource>("SyncSource");
 export type SyncSource =
   "Agile360" |
-  "Jira";
+  "JIRA" |
+  "TFS";
 
 export const WorkPackageConfigurationEntity: Type<WorkPackageConfigurationEntity> = new Type<WorkPackageConfigurationEntity>("WorkPackageConfiguration");
 export interface WorkPackageConfigurationEntity extends Entities.Entity {
@@ -135,17 +136,22 @@ export module WorkPackageMessage {
   export const Generate: MessageKey = new MessageKey("WorkPackageMessage", "Generate");
   export const Project0WasNotFoundInJiraProjects: MessageKey = new MessageKey("WorkPackageMessage", "Project0WasNotFoundInJiraProjects");
   export const PushToJira: MessageKey = new MessageKey("WorkPackageMessage", "PushToJira");
-  export const HeirarchyLevelCanNotBeMoreThan3Levels0: MessageKey = new MessageKey("WorkPackageMessage", "HeirarchyLevelCanNotBeMoreThan3Levels0");
+  export const In0HeirarchyLevelCanNotBeMoreThan1Levels2: MessageKey = new MessageKey("WorkPackageMessage", "In0HeirarchyLevelCanNotBeMoreThan1Levels2");
   export const TypeCanNotSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeCanNotSetToEpic0");
   export const TypeMustSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToEpic0");
-  export const TypeMustSetToSubTask0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToSubTask0");
+  export const TypeMustSetToTask0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToTask0");
   export const TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource");
   export const WorkPackagesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackagesAreChangedAfterSyncStart");
   export const JiraIssuesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "JiraIssuesAreChangedAfterSyncStart");
   export const SelectSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "SelectSyncSource");
   export const BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet: MessageKey = new MessageKey("WorkPackageMessage", "BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet");
   export const WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty");
+  export const WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty");
   export const JiraProjectSettingsErrorCustomField0InIssueType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "JiraProjectSettingsErrorCustomField0InIssueType1NotFound");
+  export const ThereIsNotAnyMappingFor0: MessageKey = new MessageKey("WorkPackageMessage", "ThereIsNotAnyMappingFor0");
+  export const WorkPackageTypeIsNotDefined0: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypeIsNotDefined0");
+  export const WorkPackageTypeIsNotValid: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypeIsNotValid");
+  export const TFSWorkItemsAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "TFSWorkItemsAreChangedAfterSyncStart");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
@@ -177,9 +183,9 @@ export module WorkPackageSyncOperation {
 export const WorkPackageType: EnumType<WorkPackageType> = new EnumType<WorkPackageType>("WorkPackageType");
 export type WorkPackageType =
   "Epic" |
-  "Story" |
-  "Task" |
-  "SubTask";
+  "Feature" |
+  "UserStory" |
+  "Task";
 
 export const WPCustomFieldConfigurationEmbedded: Type<WPCustomFieldConfigurationEmbedded> = new Type<WPCustomFieldConfigurationEmbedded>("WPCustomFieldConfigurationEmbedded");
 export interface WPCustomFieldConfigurationEmbedded extends Entities.EmbeddedEntity {
@@ -190,6 +196,7 @@ export interface WPCustomFieldConfigurationEmbedded extends Entities.EmbeddedEnt
   progressField: string;
   startDateField: string;
   endDateField: string;
+  wPTypes: Entities.MList<WPTypeMapEmbedded>;
 }
 
 export const WPSyncConfigurationEntity: Type<WPSyncConfigurationEntity> = new Type<WPSyncConfigurationEntity>("WPSyncConfiguration");
@@ -213,5 +220,12 @@ export interface WPSyncConflictEmbedded extends Entities.EmbeddedEntity {
   issueKey: string;
   issueUpdatedOn: string /*DateTime*/;
   source: SyncSource;
+}
+
+export const WPTypeMapEmbedded: Type<WPTypeMapEmbedded> = new Type<WPTypeMapEmbedded>("WPTypeMapEmbedded");
+export interface WPTypeMapEmbedded extends Entities.EmbeddedEntity {
+  Type: "WPTypeMapEmbedded";
+  workPackageType: WorkPackageType;
+  mappedTo: string;
 }
 

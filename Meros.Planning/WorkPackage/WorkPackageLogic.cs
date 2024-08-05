@@ -13,6 +13,8 @@ using Meros.Tasks;
 
 using System.Collections.Frozen;
 using Newtonsoft.Json.Linq;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
 
 namespace Meros.Planning.WorkPackage;
 
@@ -133,6 +135,10 @@ public static class WorkPackageLogic
                 Execute = (e, args) =>
                 {                   
                     var projectName = e.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
+                    
+                    var syncType = e.Mixin<ProjectTaskMixin>().SyncIntegration?.SynchronizationType;
+                    if(syncType != ProjectSynchronizationType.JIRA && syncType != ProjectSynchronizationType.TFS)
+                        throw new ApplicationException($"Unsupported Sync Type: {syncType}");
 
                     var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(e)).OrderBy(wp => wp.RouteId).ToList();
 
@@ -142,137 +148,243 @@ public static class WorkPackageLogic
 
                     var model = args.GetArg<WorkPackageSyncModel>();
 
-                    WorkPackageJIRASynchronizer sync = new WorkPackageJIRASynchronizer(e.ToLite());
-
-                    var issueByWP = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.ToLite(), wp => wp.IssueKey!);
-
-                    var issues = sync.GetIssues(Clock.Today.AddYears(-5), Clock.Today).Result;
-
-                    if (workPackages.Any(wp => wp.LastOperationLog()!.Start > model.StartTime))
-                        throw new InvalidOperationException(WorkPackageMessage.WorkPackagesAreChangedAfterSyncStart.NiceToString());
-
-                    if (issues.Any(i => i.Fields != null && i.Fields["updated"] != null && i.Fields["updated"]!.ToString().HasText() && DateTime.Parse(i.Fields["updated"]!.ToString()!).ToUniversalTime() > model.StartTime))
-                        throw new InvalidOperationException(WorkPackageMessage.JiraIssuesAreChangedAfterSyncStart.NiceToString());
-
-                    using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
+                    if(syncType == ProjectSynchronizationType.JIRA)
                     {
-                        foreach (var workPackage in workPackages)
+                        WorkPackageJIRASynchronizer sync = new WorkPackageJIRASynchronizer(e.ToLite());
+                        var config = sync.config.JIRA!;
+                        var issueByWP = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.ToLite(), wp => wp.IssueKey!);
+
+                        var issues = sync.GetIssues(Clock.Today.AddYears(-5), Clock.Today).Result;
+
+                        if (workPackages.Any(wp => wp.LastOperationLog()!.Start > model.StartTime))
+                            throw new InvalidOperationException(WorkPackageMessage.WorkPackagesAreChangedAfterSyncStart.NiceToString());
+
+                        if (issues.Any(i => i.Fields != null && i.Fields["updated"] != null && i.Fields["updated"]!.ToString().HasText() && DateTime.Parse(i.Fields["updated"]!.ToString()!).ToUniversalTime() > model.StartTime))
+                            throw new InvalidOperationException(WorkPackageMessage.JiraIssuesAreChangedAfterSyncStart.NiceToString());
+
+                        using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
                         {
-                            var fields = new JObject
+                            foreach (var workPackage in workPackages)
+                            {
+                                var fields = new JObject
                             {
                                 { "project", new JObject { { "id", sync.jiraProject.Id } } },
                                 { "summary", workPackage.Title },
                                 { "description", PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? workPackage.ToString()) },
-                                { "issuetype", new JObject { { "name", workPackage.Type == WorkPackageType.SubTask ? "Sub-task" : (workPackage.Type?.ToString() ?? (workPackage.Parent == null ? WorkPackageType.Epic.ToString() : WorkPackageType.Story.ToString())) } } }
-                            };
-    
-                            if(workPackage.Parent != null)
-                                fields.Add("parent", new JObject { { "key", issueByWP.GetOrThrow(workPackage.Parent) } });
-
-                            fields.Add(sync.config!.JIRA!.WorkPackageIDField, workPackage.Id.ToString());
-                            fields.Add(sync.config!.JIRA!.PurposeField, PSCLogic.ConvertHtmlToPlainText(workPackage.Purpose ?? ""));
-    
-                            fields.Add(sync.config!.JIRA!.ProgressField, workPackage.Progress * 100);
-
-                            if(workPackage.StartDate.HasValue)
-                                fields.Add(sync.config!.JIRA!.StartDateField, workPackage.StartDate.Value.ToString("yyyy-MM-dd"));
-
-                            if(workPackage.EndDate.HasValue)
-                                fields.Add(sync.config!.JIRA!.EndDateField, workPackage.EndDate.Value.ToString("yyyy-MM-dd"));
-
-
-                            var issue = new JiraIssue
-                            {
-                                Key = workPackage.IssueKey,
-                                Fields = fields
+                                { "issuetype", new JObject { { "name", sync.WorkPackageTypeToJiraIssueType(workPackage.Type!.Value)  } } }
                             };
 
-                            if (workPackage.IssueKey.HasText())
-                            {
-                                if (issues.Any(i => i.Key == workPackage.IssueKey))
+                                if (workPackage.Parent != null)
+                                    fields.Add("parent", new JObject { { "key", issueByWP.GetOrThrow(workPackage.Parent) } });
+
+                                fields.Add(config.WorkPackageIDField, workPackage.Id.ToString());
+                                fields.Add(config.PurposeField, PSCLogic.ConvertHtmlToPlainText(workPackage.Purpose ?? ""));
+
+                                fields.Add(config.ProgressField, workPackage.Progress * 100);
+
+                                if (workPackage.StartDate.HasValue)
+                                    fields.Add(config.StartDateField, workPackage.StartDate.Value.ToString("yyyy-MM-dd"));
+
+                                if (workPackage.EndDate.HasValue)
+                                    fields.Add(config.EndDateField, workPackage.EndDate.Value.ToString("yyyy-MM-dd"));
+
+
+                                var issue = new JiraIssue
                                 {
-                                    var log = workPackage.LastOperationLog()!.Start;
-                                    if (workPackage.LastOperationLog()!.Start > model.LastSyncTime)
+                                    Key = workPackage.IssueKey,
+                                    Fields = fields
+                                };
+
+                                if (workPackage.IssueKey.HasText())
+                                {
+                                    if (issues.Any(i => i.Key == workPackage.IssueKey))
                                     {
-                                        var hasConflict = model.Conflicts.SingleOrDefault(s => s.WorkPackage.Is(workPackage));
-                                        if (hasConflict == null || hasConflict.Source == SyncSource.Agile360)
-                                            sync.UpdateIssue(issue);
+                                        var log = workPackage.LastOperationLog()!.Start;
+                                        if (workPackage.LastOperationLog()!.Start > model.LastSyncTime)
+                                        {
+                                            var hasConflict = model.Conflicts.SingleOrDefault(s => s.WorkPackage.Is(workPackage));
+                                            if (hasConflict == null || hasConflict.Source == SyncSource.Agile360)
+                                                sync.UpdateIssue(issue);
+                                        }
+                                    }
+                                    else // work package deleted on Jira
+                                    {
+                                        var key = sync.CreateIssue(issue).Result;
+                                        workPackage.InDB().UnsafeUpdate(wp => wp.IssueKey, wp => key);
+                                        workPackage.IssueKey = key;
+                                        issueByWP.Remove(workPackage.ToLite());
+                                        issueByWP.Add(workPackage.ToLite(), key);
                                     }
                                 }
-                                else // work package deleted on Jira
+                                else
                                 {
                                     var key = sync.CreateIssue(issue).Result;
                                     workPackage.InDB().UnsafeUpdate(wp => wp.IssueKey, wp => key);
                                     workPackage.IssueKey = key;
-                                    issueByWP.Remove(workPackage.ToLite());
                                     issueByWP.Add(workPackage.ToLite(), key);
                                 }
+                                var prevWorkPackage = workPackages.Where(wp => wp.Parent.Is(workPackage.Parent) && (bool)(wp.Route < workPackage.Route)).OrderByDescending(wp => wp.Route).FirstOrDefault();
+                                if (prevWorkPackage != null)
+                                    sync.RankIssues(workPackage.IssueKey, null, issueByWP.GetOrThrow(prevWorkPackage.ToLite()));
                             }
-                            else
+
+                            foreach (var deletedWP in issues.Where(i => i.Fields != null && i.Fields[config.WorkPackageIDField]!.ToString().HasText() && workPackages.None(wp => wp.Id.ToString() == i.Fields![config.WorkPackageIDField]!.ToString())).OrderByDescending(i => sync.JiraIssueTypeToWorkPackageType(i.Fields["issuetype"]!["name"]!.ToString())))
                             {
-                                var key = sync.CreateIssue(issue).Result;
-                                workPackage.InDB().UnsafeUpdate(wp => wp.IssueKey, wp => key);
-                                workPackage.IssueKey = key;
-                                issueByWP.Add(workPackage.ToLite(), key);
+                                sync.DeleteIssue(deletedWP.Key!);
                             }
-                            var prevWorkPackage = workPackages.Where(wp => wp.Parent.Is(workPackage.Parent) && (bool)(wp.Route < workPackage.Route)).OrderByDescending(wp => wp.Route).FirstOrDefault();
-                            if (prevWorkPackage != null)
-                                sync.RankIssues(workPackage.IssueKey, null, issueByWP.GetOrThrow(prevWorkPackage.ToLite()));
-                        }
 
-                        foreach (var deletedWP in issues.Where(i => i.Fields != null && i.Fields[sync.config.JIRA!.WorkPackageIDField]!.ToString().HasText() && workPackages.None(wp => wp.Id.ToString() == i.Fields![sync.config.JIRA!.WorkPackageIDField]!.ToString())).OrderByDescending(i => JiraIssueTypeToWP(i.Fields["issuetype"]!["name"]!.ToString())))
-                        {
-                            sync.DeleteIssue(deletedWP.Key!);
-                        }
-
-                        foreach (var createdIssue in issues.Where(i => i.Fields != null && i.Fields[sync.config.JIRA!.IsWorkPackageField]!.ToString().HasText() && i.Fields[sync.config.JIRA!.WorkPackageIDField]!.ToString().IsNullOrEmpty()).OrderBy(i => JiraIssueTypeToWP(i.Fields["issuetype"]!["name"]!.ToString())))
-                        {
-                            var wp = new ProjectWorkPackageEntity
+                            foreach (var createdIssue in issues.Where(i => i.Fields != null && i.Fields[config.IsWorkPackageField]!.ToString().HasText() && i.Fields[config.WorkPackageIDField]!.ToString().IsNullOrEmpty()).OrderBy(i => sync.JiraIssueTypeToWorkPackageType(i.Fields["issuetype"]!["name"]!.ToString())))
                             {
-                                Project = e.ToLite(),
-                                IssueKey = createdIssue.Key!,
-                                Parent = createdIssue.Fields["parent"] == null ? null : wpByIssue.GetOrThrow(createdIssue.Fields["parent"]!["key"]!.ToString()).ToLite(),
-                                Title = createdIssue.Fields["summary"]!.ToString(),
-                                Description = createdIssue.Fields["description"]!.ToString(),
-                                Purpose = createdIssue.Fields[sync.config.JIRA!.PurposeField]!.ToString(),
-                                Progress = createdIssue.Fields[sync.config.JIRA!.ProgressField]!.ToString().HasText() ? decimal.Parse(createdIssue.Fields[sync.config.JIRA!.ProgressField]!.ToString()) / 100 : 0,
-                            }.Execute(ProjectWorkPackageOperation.Save);
-                            wpByIssue.Add(createdIssue.Key!, wp);
-                            createdIssue.Fields[sync.config.JIRA!.WorkPackageIDField] = wp.Id.ToString();
-                            sync.UpdateIssue(createdIssue);
-                        }
-
-                        foreach (var updatedIssue in issues.Where(i => i.Fields[sync.config.JIRA!.WorkPackageIDField]!.ToString().HasText() && DateTime.Parse(i.Fields["updated"]!.ToString()) > model.LastSyncTime).OrderBy(i => JiraIssueTypeToWP(i.Fields["issuetype"]!["name"]!.ToString())))
-                        {
-                            var hasConflict = model.Conflicts.SingleOrDefault(s => s.IssueKey == updatedIssue.Key);
-                            if (hasConflict == null || hasConflict.Source == SyncSource.Jira)
-                            {
-                                var wp = wpByIssue.GetOrThrow(updatedIssue.Key!);
-                                wp.Title = updatedIssue.Fields["summary"]!.ToString();
-                                wp.Description = updatedIssue.Fields["description"]!.ToString();
-                                wp.Purpose = updatedIssue.Fields[sync.config.JIRA!.PurposeField]!.ToString();
-                                wp.Progress = updatedIssue.Fields[sync.config.JIRA!.ProgressField]!.ToString().HasText() ? decimal.Parse(updatedIssue.Fields[sync.config.JIRA!.ProgressField]!.ToString()) / 100 : 0;
-                                wp.Execute(ProjectWorkPackageOperation.Save);
+                                var wp = new ProjectWorkPackageEntity
+                                {
+                                    Project = e.ToLite(),
+                                    IssueKey = createdIssue.Key!,
+                                    Parent = createdIssue.Fields["parent"] == null ? null : wpByIssue.GetOrThrow(createdIssue.Fields["parent"]!["key"]!.ToString()).ToLite(),
+                                    Title = createdIssue.Fields["summary"]!.ToString(),
+                                    Description = createdIssue.Fields["description"]!.ToString(),
+                                    Purpose = createdIssue.Fields[config.PurposeField]!.ToString(),
+                                    Progress = createdIssue.Fields[config.ProgressField]!.ToString().HasText() ? decimal.Parse(createdIssue.Fields[config.ProgressField]!.ToString()) / 100 : 0,
+                                }.Execute(ProjectWorkPackageOperation.Save);
+                                wpByIssue.Add(createdIssue.Key!, wp);
+                                createdIssue.Fields[config.WorkPackageIDField] = wp.Id.ToString();
+                                sync.UpdateIssue(createdIssue);
                             }
-                        }
 
-                        new WorkPackageSyncEntity
-                        {
-                            Project = e.ToLite(),
-                            SyncTime = Clock.Now,
-                        }.Execute(WorkPackageSyncOperation.Save);
+                            foreach (var updatedIssue in issues.Where(i => i.Fields[config.WorkPackageIDField]!.ToString().HasText() && DateTime.Parse(i.Fields["updated"]!.ToString()) > model.LastSyncTime).OrderBy(i => sync.JiraIssueTypeToWorkPackageType(i.Fields["issuetype"]!["name"]!.ToString())))
+                            {
+                                var hasConflict = model.Conflicts.SingleOrDefault(s => s.IssueKey == updatedIssue.Key);
+                                if (hasConflict == null || hasConflict.Source == SyncSource.JIRA)
+                                {
+                                    var wp = wpByIssue.GetOrThrow(updatedIssue.Key!);
+                                    wp.Title = updatedIssue.Fields["summary"]!.ToString();
+                                    wp.Description = updatedIssue.Fields["description"]!.ToString();
+                                    wp.Purpose = updatedIssue.Fields[config.PurposeField]!.ToString();
+                                    wp.Progress = updatedIssue.Fields[config.ProgressField]!.ToString().HasText() ? decimal.Parse(updatedIssue.Fields[config.ProgressField]!.ToString()) / 100 : 0;
+                                    wp.Execute(ProjectWorkPackageOperation.Save);
+                                }
+                            }
+
+                        }
                     }
+                    else if (syncType == ProjectSynchronizationType.TFS)
+                    {
+                        WorkPackageTFSSynchronizer sync = new WorkPackageTFSSynchronizer(e.ToLite());
+
+                        var config = sync.config.TFS!;
+                        var workItemsByWP = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.ToLite(), wp => wp.IssueKey!);
+
+                        var workItems = sync.GetAllWorkItems(Clock.Today.AddYears(-5), Clock.Today);
+
+                        if (workPackages.Any(wp => wp.LastOperationLog()!.Start > model.StartTime))
+                            throw new InvalidOperationException(WorkPackageMessage.WorkPackagesAreChangedAfterSyncStart.NiceToString());
+
+                        if (workItems.Any(i => i.Fields != null && i.Fields["System.ChangedDate"] != null && i.Fields["System.ChangedDate"]!.ToString().HasText() && DateTime.Parse(i.Fields["System.ChangedDate"]!.ToString()!).ToUniversalTime() > model.StartTime))
+                            throw new InvalidOperationException(WorkPackageMessage.TFSWorkItemsAreChangedAfterSyncStart.NiceToString());
+
+                        using (OperationLogic.AllowSave<ProjectWorkPackageEntity>())
+                        {
+                            foreach (var workPackage in workPackages)
+                            {
+                                var workItemData = new WorkItemData 
+                                { 
+                                    Title = workPackage.Title,
+                                    WorkItemType = sync.WorkPackageTypeToTFSWorkItemType(workPackage.Type!.Value),
+                                    Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? workPackage.ToString()),
+                                    ParentId = workPackage.Parent == null ? null : workItemsByWP.GetOrThrow(workPackage.Parent),
+                                };
+
+                                workItemData.CustomFields.Add(config.WorkPackageIDField, workPackage.Id.ToString());
+                                workItemData.CustomFields.Add(config.PurposeField, PSCLogic.ConvertHtmlToPlainText(workPackage.Purpose ?? ""));
+                                workItemData.CustomFields.Add(config.ProgressField, workPackage.Progress * 100);
+
+                                if (workPackage.StartDate.HasValue)
+                                    workItemData.CustomFields.Add(config.StartDateField, workPackage.StartDate.Value.ToString("yyyy-MM-dd"));
+
+                                if (workPackage.EndDate.HasValue)
+                                    workItemData.CustomFields.Add(config.EndDateField, workPackage.EndDate.Value.ToString("yyyy-MM-dd"));
+
+                                if (workPackage.IssueKey.HasText())
+                                {
+                                    var wi = workItems.SingleOrDefault(i => i.Id.ToString() == workPackage.IssueKey);
+                                    if (wi != null)
+                                    {
+                                        workItemData.Id = workPackage.IssueKey.ToInt();
+                                        var log = workPackage.LastOperationLog()!.Start;
+                                        if (workPackage.LastOperationLog()!.Start > model.LastSyncTime)
+                                        {
+                                            var hasConflict = model.Conflicts.SingleOrDefault(s => s.WorkPackage.Is(workPackage));
+                                            if (hasConflict == null || hasConflict.Source == SyncSource.Agile360)
+                                                sync.UpdateWorkItemAsync(workItemData, wi);
+                                        }
+                                    }
+                                    else // work package deleted on Jira
+                                    {
+                                        var key = sync.CreateWorkItemAsync(workItemData).Result.Id.ToString()!;
+                                        workPackage.InDB().UnsafeUpdate(wp => wp.IssueKey, wp => key);
+                                        workPackage.IssueKey = key;
+                                        workItemsByWP.Remove(workPackage.ToLite());
+                                        workItemsByWP.Add(workPackage.ToLite(), key);
+                                    }
+                                }
+                                else
+                                {
+                                    var key = sync.CreateWorkItemAsync(workItemData).Result.Id.ToString()!;
+                                    workPackage.InDB().UnsafeUpdate(wp => wp.IssueKey, wp => key);
+                                    workPackage.IssueKey = key;
+                                    workItemsByWP.Add(workPackage.ToLite(), key);
+                                }
+                                sync.UpdateWorkItemPositionAsync(int.Parse(workPackage.IssueKey!), int.Parse(workPackage.RouteId!.RemoveEnd(1).Split('.').Last()));                                    
+                            }
+
+                            foreach (var deletedWP in workItems.Where(i => i.Fields != null && i.Fields[config.WorkPackageIDField]!.ToString().HasText() && workPackages.None(wp => wp.Id.ToString() == i.Fields![config.WorkPackageIDField]!.ToString())).OrderByDescending(i => sync.TFSWorkItemTypeToWorkPackageType(i.Fields["System.WorkItemType"].ToString()!)))
+                            {
+                                sync.DeleteWorkItemAsync(deletedWP.Id!.Value);
+                            }
+
+                            foreach (var createdWorkItem in workItems.Where(i => i.Fields != null && i.Fields[config.IsWorkPackageField]!.ToString().HasText() && i.Fields[config.WorkPackageIDField]!.ToString().IsNullOrEmpty()).OrderBy(i => sync.TFSWorkItemTypeToWorkPackageType(i.Fields["System.WorkItemType"].ToString()!)))
+                            {
+                                var wp = new ProjectWorkPackageEntity
+                                {
+                                    Project = e.ToLite(),
+                                    IssueKey = createdWorkItem.Id.ToString()!,
+                                    Parent = createdWorkItem.Fields.TryGetValue("System.Parent", out var parent) ? wpByIssue.GetOrThrow(parent.ToString()!).ToLite() : null,
+                                    Title = createdWorkItem.Fields["System.Title"].ToString()!,
+                                    Description = createdWorkItem.Fields["System.Description"].ToString(),
+                                    Purpose = createdWorkItem.Fields.TryGetValue(config.PurposeField, out var purpose) ? (string)purpose : null,
+                                    Progress = createdWorkItem.Fields.TryGetValue(config.ProgressField, out var progress) ? (Int64)progress / 100 : 0,
+                                }.Execute(ProjectWorkPackageOperation.Save);
+                                wpByIssue.Add(createdWorkItem.Id.ToString()!, wp);
+                                createdWorkItem.Fields[config.WorkPackageIDField] = wp.Id.ToString();
+                                sync.UpdateWorkItemWorkPackageIdAsync(createdWorkItem, wp.Id.ToString());
+                            }
+
+                            foreach (var updatedWorkItems in workItems.Where(i => i.Fields[config.WorkPackageIDField]!.ToString().HasText() && DateTime.Parse(i.Fields["System.ChangedDate"].ToString()!) > model.LastSyncTime).OrderBy(i => sync.TFSWorkItemTypeToWorkPackageType(i.Fields["System.WorkItemType"].ToString()!)))
+                            {
+                                var hasConflict = model.Conflicts.SingleOrDefault(s => s.IssueKey == updatedWorkItems.Id.ToString());
+                                if (hasConflict == null || hasConflict.Source == SyncSource.JIRA)
+                                {
+                                    var wp = wpByIssue.GetOrThrow(updatedWorkItems.Id.ToString()!);
+                                    wp.Title = updatedWorkItems.Fields["System.Title"].ToString()!;
+                                    wp.Description = updatedWorkItems.Fields["System.Description"].ToString();
+                                    wp.Purpose = updatedWorkItems.Fields.TryGetValue(config.PurposeField, out var purpose) ? (string)purpose : null;
+                                    wp.Progress = updatedWorkItems.Fields.TryGetValue(config.ProgressField, out var progress) ? (Int64)progress / 100 : 0;
+                                    wp.Execute(ProjectWorkPackageOperation.Save);
+                                }
+                            }
+                        }
+                    }
+
+                    new WorkPackageSyncEntity
+                    {
+                        Project = e.ToLite(),
+                        SyncTime = Clock.Now,
+                    }.Execute(WorkPackageSyncOperation.Save);
                 },
             }.Register();
         }
 
     }
-
-    private static WorkPackageType JiraIssueTypeToWP(string name)
-    {
-        return name == "Sub-task" ? WorkPackageType.SubTask : Enum.Parse<WorkPackageType>(name);
-    }
-
+    
     public static WorkPackageSyncModel GetConflicts(Lite<ProjectEntity> prj)
     {
         ProjectEntity project = prj.RetrieveFromCache();
@@ -287,42 +399,71 @@ public static class WorkPackageLogic
 
         var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(project)).OrderBy(wp => wp.RouteId).ToList();
 
-        var wpDic = workPackages.ToFrozenDictionary(wp => wp.ToLite());
+        var syncType = project.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType;
+
+        if (syncType == ProjectSynchronizationType.JIRA || syncType == ProjectSynchronizationType.TFS)
+            ValidateWorkPackagesForSync(workPackages, syncType);
+        else
+            throw new ApplicationException($"Unsupported Sync Type: {syncType}");
 
         var wpByIssue = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.IssueKey!);
 
-        var moreThan3Levels = workPackages.Where(wp => wp.RouteId!.Count(a => a == '.') > 3).ToList();
-        if (moreThan3Levels.Count > 0)
-            throw new InvalidOperationException(WorkPackageMessage.HeirarchyLevelCanNotBeMoreThan3Levels0.NiceToString(moreThan3Levels.Select(wp => wp.UniqID).ToString("\n")));
-
-        var childWithEpicType = workPackages.Where(wp => wp.Parent != null && wp.Type == WorkPackageType.Epic).ToList();
-        if (childWithEpicType.Count > 0)
-            throw new InvalidOperationException(WorkPackageMessage.TypeCanNotSetToEpic0.NiceToString(childWithEpicType.Select(wp => wp.UniqID).ToString("\n")));
-
-        var parentIsNotEpicType = workPackages.Where(wp => wp.Parent != null && wp.RouteId!.Count(a => a == '.') == 2 && (wp.Type == WorkPackageType.Story || wp.Type == WorkPackageType.Task) && wpDic.GetOrThrow(wp.Parent).Type != WorkPackageType.Epic).Select(wp => wp.Parent!).Distinct().ToList();
-        if (parentIsNotEpicType.Count > 0)
-            throw new InvalidOperationException(WorkPackageMessage.TypeMustSetToEpic0.NiceToString(parentIsNotEpicType.Select(wp => wpDic.GetOrThrow(wp).UniqID).ToString("\n")));
-
-        var childIsNotSubTask = workPackages.Where(wp => wp.Parent != null && wp.Type != WorkPackageType.SubTask && (wpDic.GetOrThrow(wp.Parent).Type == WorkPackageType.Task || wpDic.GetOrThrow(wp.Parent).Type == WorkPackageType.Story)).ToList();
-        if (childIsNotSubTask.Count > 0)
-            throw new InvalidOperationException(WorkPackageMessage.TypeMustSetToSubTask0.NiceToString(childIsNotSubTask.Select(wp => wp.UniqID).ToString("\n")));
-      
-        WorkPackageJIRASynchronizer sync = new WorkPackageJIRASynchronizer(prj);
-        sync.CheckCustomFields();
-      
-        var issueByKey = sync.GetIssues(lastSync.ToDateOnly(), Clock.Today).Result.ToFrozenDictionary(i => i.Key!);
-        var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && issueByKey.ContainsKey(wp.IssueKey!)).ToList();
-
-        model.Conflicts = conflicts.Select(wp => new WPSyncConflictEmbedded 
+        if(syncType == ProjectSynchronizationType.JIRA)
         {
-            WorkPackage = wp.ToLite(),
-            WPUpdatedOn = wp.LastOperationLog()!.Start,
-            IssueKey = wp.IssueKey!,
-            IssueUpdatedOn = DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!),
-            Source = wp.LastOperationLog()!.Start > DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!) ? SyncSource.Agile360 : SyncSource.Jira,
-        }).ToMList();
+            WorkPackageJIRASynchronizer sync = new WorkPackageJIRASynchronizer(prj);
+            sync.CheckCustomFields();
+
+            var issueByKey = sync.GetIssues(lastSync.ToDateOnly(), Clock.Today).Result.ToFrozenDictionary(i => i.Key!);
+            var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && issueByKey.ContainsKey(wp.IssueKey!)).ToList();
+
+            model.Conflicts = conflicts.Select(wp => new WPSyncConflictEmbedded
+            {
+                WorkPackage = wp.ToLite(),
+                WPUpdatedOn = wp.LastOperationLog()!.Start,
+                IssueKey = wp.IssueKey!,
+                IssueUpdatedOn = DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!),
+                Source = wp.LastOperationLog()!.Start > DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!) ? SyncSource.Agile360 : SyncSource.JIRA,
+            }).ToMList();
+        }
+        else if(syncType == ProjectSynchronizationType.TFS)
+        {
+            WorkPackageTFSSynchronizer sync = new WorkPackageTFSSynchronizer(prj);
+            
+            //sync.CheckCustomFields();
+
+            var workItemsByKey = sync.GetAllWorkItems(lastSync.ToDateOnly(), Clock.Today).ToFrozenDictionary(i => i.Id.ToString()!);
+            var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && workItemsByKey.ContainsKey(wp.IssueKey!)).ToList();
+
+            model.Conflicts = conflicts.Select(wp => new WPSyncConflictEmbedded
+            {
+                WorkPackage = wp.ToLite(),
+                WPUpdatedOn = wp.LastOperationLog()!.Start,
+                IssueKey = wp.IssueKey!,
+                IssueUpdatedOn = DateTime.Parse(workItemsByKey.GetOrThrow(wp.IssueKey!).Fields["System.ChangedDate"]!.ToString()!),
+                Source = wp.LastOperationLog()!.Start > DateTime.Parse(workItemsByKey.GetOrThrow(wp.IssueKey!).Fields["System.ChangedDate"]!.ToString()!) ? SyncSource.Agile360 : SyncSource.TFS,
+            }).ToMList();
+        }
 
         return model;
+    }
+
+    private static void ValidateWorkPackagesForSync(List<ProjectWorkPackageEntity> workPackages, ProjectSynchronizationType syncType)
+    {
+        var wpDic = workPackages.ToFrozenDictionary(wp => wp.ToLite());
+
+        var emptyType = workPackages.Where(wp => wp.Type == null).ToList();
+        if (emptyType.Count > 0)
+            throw new InvalidOperationException(WorkPackageMessage.WorkPackageTypeIsNotDefined0.NiceToString(emptyType.Select(wp => wp.UniqID).ToString("\n")));
+
+        var invalidChildType = workPackages.Where(wp => wp.Parent != null && wpDic.GetOrThrow(wp.Parent).Type >= wp.Type).ToList();
+        if (invalidChildType.Count > 0)
+            throw new InvalidOperationException(WorkPackageMessage.WorkPackageTypeIsNotValid.NiceToString(invalidChildType.Select(wp => $"{wp.UniqID} {wp.Type}").ToString("\n")));
+
+        var maxLevel = syncType == ProjectSynchronizationType.JIRA ? 3 : 4;
+
+        var moreThanMaxLevels = workPackages.Where(wp => wp.RouteId!.Count(a => a == '.') > maxLevel).ToList();
+        if (moreThanMaxLevels.Count > 0)
+            throw new InvalidOperationException(WorkPackageMessage.In0HeirarchyLevelCanNotBeMoreThan1Levels2.NiceToString(syncType.ToString(), maxLevel, moreThanMaxLevels.Select(wp => wp.UniqID).ToString("\n")));
     }
 
     public static byte[] CreateExcel(Lite<ProjectEntity> project)
@@ -508,7 +649,7 @@ public static class WorkPackageLogic
                         else
                         {
                             var parentType = e.Parent.InDB(wp => wp.Type);
-                            e.Type = parentType == WorkPackageType.Epic ? WorkPackageType.Story : WorkPackageType.SubTask;
+                            e.Type = parentType == WorkPackageType.Epic ? WorkPackageType.Feature : parentType == WorkPackageType.Feature ? WorkPackageType.UserStory : WorkPackageType.Task;
                         }
                     }
 

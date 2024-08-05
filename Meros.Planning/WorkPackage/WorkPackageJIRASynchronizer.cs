@@ -90,27 +90,38 @@ public partial class WorkPackageJIRASynchronizer
 
         Enum.GetValues<WorkPackageType>().ToList().ForEach(type =>
         {
-            var issueType = type == WorkPackageType.SubTask ? "Sub-task" : type.ToString();
+            var issueType = WorkPackageTypeToJiraIssueType(type);
+
             var fields = meta.Projects.First().IssueTypes.First(it => it.Name == issueType).Fields.Keys;
 
             if (fields.None(f => f == config.JIRA!.WorkPackageIDField))
-                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Work Package Id", type.NiceToString()));
+                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Work Package Id", issueType));
 
             if (fields.None(f => f == config.JIRA!.IsWorkPackageField))
-                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Is Work Package", type.NiceToString()));
+                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Is Work Package", issueType));
 
             if (fields.None(f => f == config.JIRA!.PurposeField))
-                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Purpose", type.NiceToString()));
+                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Purpose", issueType));
 
             if (fields.None(f => f == config.JIRA!.ProgressField))
-                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Progress", type.NiceToString()));
+                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Progress", issueType));
 
             if (fields.None(f => f == config.JIRA!.StartDateField))
-                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Start Date", type.NiceToString()));
+                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("Start Date", issueType));
 
             if (fields.None(f => f == config.JIRA!.EndDateField))
-                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("End Date", type.NiceToString()));
+                throw new ApplicationException(WorkPackageMessage.JiraProjectSettingsErrorCustomField0InIssueType1NotFound.NiceToString("End Date", issueType));
         });
+    }
+
+    public string WorkPackageTypeToJiraIssueType(WorkPackageType type)
+    {
+        return config.JIRA!.WPTypes.SingleEx(wpt => wpt.WorkPackageType == type).MappedTo;
+    }
+
+    public WorkPackageType JiraIssueTypeToWorkPackageType(string issueType)
+    {
+        return config.JIRA!.WPTypes.SingleEx(wpt => wpt.MappedTo == issueType).WorkPackageType;
     }
 
     public async Task<List<JiraField>> GetFields()
