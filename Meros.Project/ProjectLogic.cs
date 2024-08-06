@@ -80,7 +80,6 @@ public static class ProjectLogic
                   Entity = p,
                   p.Id,
                   p.Name,
-                  p.Description,
                   p.ProjectManager,
                   p.State,
               });
