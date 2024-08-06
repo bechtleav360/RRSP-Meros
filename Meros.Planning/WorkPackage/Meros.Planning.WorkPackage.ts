@@ -150,8 +150,10 @@ export module WorkPackageMessage {
   export const JiraProjectSettingsErrorCustomField0InIssueType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "JiraProjectSettingsErrorCustomField0InIssueType1NotFound");
   export const ThereIsNotAnyMappingFor0: MessageKey = new MessageKey("WorkPackageMessage", "ThereIsNotAnyMappingFor0");
   export const WorkPackageTypeIsNotDefined0: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypeIsNotDefined0");
-  export const WorkPackageTypeIsNotValid: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypeIsNotValid");
+  export const ChildWorkPackageTypeIsNotValidAccordingToTheParentType: MessageKey = new MessageKey("WorkPackageMessage", "ChildWorkPackageTypeIsNotValidAccordingToTheParentType");
   export const TFSWorkItemsAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "TFSWorkItemsAreChangedAfterSyncStart");
+  export const TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound");
+  export const WorkPackageTypes0AreNotMappedIn1Settings2: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypes0AreNotMappedIn1Settings2");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
@@ -226,6 +228,7 @@ export const WPTypeMapEmbedded: Type<WPTypeMapEmbedded> = new Type<WPTypeMapEmbe
 export interface WPTypeMapEmbedded extends Entities.EmbeddedEntity {
   Type: "WPTypeMapEmbedded";
   workPackageType: WorkPackageType;
-  mappedTo: string;
+  isNotMapped: boolean;
+  mappedTo: string | null;
 }
 

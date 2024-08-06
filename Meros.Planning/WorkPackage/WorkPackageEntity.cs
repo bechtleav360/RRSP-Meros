@@ -4,6 +4,7 @@ using Meros.Project;
 using Meros.Risk;
 using Microsoft.SqlServer.Types;
 using Signum.Files;
+using Signum.Utilities.Reflection;
 using Signum.Word;
 
 namespace Meros.Planning.WorkPackage;
@@ -191,15 +192,19 @@ public enum WorkPackageMessage
     BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet,
     WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty,
     WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty,
-    [Description("Jira Project Settings Error: Custom Field {0} in Issue Type {1} not found.")]
+    [Description("JIRA Project Settings Error: Custom Field {0} in Issue type {1} not found.")]
     JiraProjectSettingsErrorCustomField0InIssueType1NotFound,
     [Description("There is not any mapping for {0}")]
     ThereIsNotAnyMappingFor0,
     [Description("Work package type is not defined. \n {0} ")]
     WorkPackageTypeIsNotDefined0,
-    [Description("Work package type is not valid. \n {0} ")]
-    WorkPackageTypeIsNotValid,
+    [Description("Child work package type is not valid according to the Parent type. \n {0} ")]
+    ChildWorkPackageTypeIsNotValidAccordingToTheParentType,
     TFSWorkItemsAreChangedAfterSyncStart,
+    [Description("TFS Project Settings Error: Custom Field {0} in Work Item type {1} not found.")]
+    TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound,
+    [Description("Work package types {0}, are not mapped in {1}. \n {2}")]
+    WorkPackageTypes0AreNotMappedIn1Settings2,
 }
 
 public class SavePlanModel : ModelEntity
@@ -355,7 +360,17 @@ public class WPCustomFieldConfigurationEmbedded : EmbeddedEntity
 public class WPTypeMapEmbedded : EmbeddedEntity
 {
     public WorkPackageType WorkPackageType { get; set; }
+    
+    public bool IsNotMapped { get; set; }
 
     [StringLengthValidator(Max = 30)]
-    public string MappedTo { get; set; }
+    public string? MappedTo { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(MappedTo) && MappedTo.IsNullOrEmpty() && !IsNotMapped)
+            return ValidationMessage._0IsMandatoryWhen1IsNotSet.NiceToString(pi.NiceName(), ReflectionTools.GetPropertyInfo(() => IsNotMapped).NiceName());
+
+        return base.PropertyValidation(pi);
+    }
 }

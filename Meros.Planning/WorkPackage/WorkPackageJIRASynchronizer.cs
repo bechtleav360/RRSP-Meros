@@ -92,6 +92,9 @@ public partial class WorkPackageJIRASynchronizer
         {
             var issueType = WorkPackageTypeToJiraIssueType(type);
 
+            if (issueType.IsNullOrEmpty())
+                return;
+
             var fields = meta.Projects.First().IssueTypes.First(it => it.Name == issueType).Fields.Keys;
 
             if (fields.None(f => f == config.JIRA!.WorkPackageIDField))
@@ -114,9 +117,12 @@ public partial class WorkPackageJIRASynchronizer
         });
     }
 
-    public string WorkPackageTypeToJiraIssueType(WorkPackageType type)
+    public string? WorkPackageTypeToJiraIssueType(WorkPackageType type)
     {
-        return config.JIRA!.WPTypes.SingleEx(wpt => wpt.WorkPackageType == type).MappedTo;
+        var f = config.JIRA!.WPTypes.SingleEx(wpt => wpt.WorkPackageType == type);
+        if (f == null)
+            return null;
+        return f.MappedTo;
     }
 
     public WorkPackageType JiraIssueTypeToWorkPackageType(string issueType)

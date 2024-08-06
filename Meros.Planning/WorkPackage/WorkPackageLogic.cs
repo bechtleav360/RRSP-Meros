@@ -37,6 +37,10 @@ public static class WorkPackageLogic
         As.Expression(() => Database.Query<WorkPackageConfigurationEntity>().SingleOrDefault(a => a.Project.Is(e)));
 
     [AutoExpressionField]
+    public static WPSyncConfigurationEntity? WorkPackageSyncConfiguration(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<WPSyncConfigurationEntity>().Where(a => a.Project.Is(e) || a.Project == null).OrderByDescending(s => s.Project).FirstOrDefault());
+
+    [AutoExpressionField]
     public static IQueryable<ProjectWorkPackageEntity> Children(this ProjectWorkPackageEntity e) =>
         As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.RouteId!.StartsWith(e.RouteId!)));
 
@@ -103,6 +107,7 @@ public static class WorkPackageLogic
             sb.Include<WPSyncConfigurationEntity>()
                   .WithSave(WPSyncConfigurationOperation.Save)
                   .WithDelete(WPSyncConfigurationOperation.Delete)
+                  .WithExpressionFrom((ProjectEntity prj) => prj.WorkPackageSyncConfiguration())
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -133,22 +138,22 @@ public static class WorkPackageLogic
             new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SyncWorkPackages)
             {
                 Execute = (e, args) =>
-                {                   
+                {
                     var projectName = e.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
-                    
+
                     var syncType = e.Mixin<ProjectTaskMixin>().SyncIntegration?.SynchronizationType;
-                    if(syncType != ProjectSynchronizationType.JIRA && syncType != ProjectSynchronizationType.TFS)
+                    if (syncType != ProjectSynchronizationType.JIRA && syncType != ProjectSynchronizationType.TFS)
                         throw new ApplicationException($"Unsupported Sync Type: {syncType}");
 
                     var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(e)).OrderBy(wp => wp.RouteId).ToList();
 
                     var wpDic = workPackages.ToFrozenDictionary(wp => wp.ToLite());
-                    
+
                     var wpByIssue = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.IssueKey!);
 
                     var model = args.GetArg<WorkPackageSyncModel>();
 
-                    if(syncType == ProjectSynchronizationType.JIRA)
+                    if (syncType == ProjectSynchronizationType.JIRA)
                     {
                         WorkPackageJIRASynchronizer sync = new WorkPackageJIRASynchronizer(e.ToLite());
                         var config = sync.config.JIRA!;
@@ -167,12 +172,12 @@ public static class WorkPackageLogic
                             foreach (var workPackage in workPackages)
                             {
                                 var fields = new JObject
-                            {
-                                { "project", new JObject { { "id", sync.jiraProject.Id } } },
-                                { "summary", workPackage.Title },
-                                { "description", PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? workPackage.ToString()) },
-                                { "issuetype", new JObject { { "name", sync.WorkPackageTypeToJiraIssueType(workPackage.Type!.Value)  } } }
-                            };
+                                {
+                                    { "project", new JObject { { "id", sync.jiraProject.Id } } },
+                                    { "summary", workPackage.Title },
+                                    { "description", PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? workPackage.ToString()) },
+                                    { "issuetype", new JObject { { "name", sync.WorkPackageTypeToJiraIssueType(workPackage.Type!.Value)  } } }
+                                };
 
                                 if (workPackage.Parent != null)
                                     fields.Add("parent", new JObject { { "key", issueByWP.GetOrThrow(workPackage.Parent) } });
@@ -285,10 +290,10 @@ public static class WorkPackageLogic
                         {
                             foreach (var workPackage in workPackages)
                             {
-                                var workItemData = new WorkItemData 
-                                { 
+                                var workItemData = new WorkItemData
+                                {
                                     Title = workPackage.Title,
-                                    WorkItemType = sync.WorkPackageTypeToTFSWorkItemType(workPackage.Type!.Value),
+                                    WorkItemType = sync.WorkPackageTypeToTFSWorkItemType(workPackage.Type!.Value)!,
                                     Description = PSCLogic.ConvertHtmlToPlainText(workPackage.Description ?? workPackage.ToString()),
                                     ParentId = workPackage.Parent == null ? null : workItemsByWP.GetOrThrow(workPackage.Parent),
                                 };
@@ -333,7 +338,7 @@ public static class WorkPackageLogic
                                     workPackage.IssueKey = key;
                                     workItemsByWP.Add(workPackage.ToLite(), key);
                                 }
-                                sync.UpdateWorkItemPositionAsync(int.Parse(workPackage.IssueKey!), int.Parse(workPackage.RouteId!.RemoveEnd(1).Split('.').Last()));                                    
+                                sync.UpdateWorkItemPositionAsync(int.Parse(workPackage.IssueKey!), int.Parse(workPackage.RouteId!.RemoveEnd(1).Split('.').Last()));
                             }
 
                             foreach (var deletedWP in workItems.Where(i => i.Fields != null && i.Fields[config.WorkPackageIDField]!.ToString().HasText() && workPackages.None(wp => wp.Id.ToString() == i.Fields![config.WorkPackageIDField]!.ToString())).OrderByDescending(i => sync.TFSWorkItemTypeToWorkPackageType(i.Fields["System.WorkItemType"].ToString()!)))
@@ -384,7 +389,7 @@ public static class WorkPackageLogic
         }
 
     }
-    
+
     public static WorkPackageSyncModel GetConflicts(Lite<ProjectEntity> prj)
     {
         ProjectEntity project = prj.RetrieveFromCache();
@@ -401,14 +406,16 @@ public static class WorkPackageLogic
 
         var syncType = project.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType;
 
+        var syncConfig = prj.RetrieveFromCache().WorkPackageSyncConfiguration() ?? throw new ApplicationException(ValidationMessage._0IsEmpty.NiceToString(typeof(WPSyncConfigurationEntity).NiceName()));
+
         if (syncType == ProjectSynchronizationType.JIRA || syncType == ProjectSynchronizationType.TFS)
-            ValidateWorkPackagesForSync(workPackages, syncType);
+            ValidateWorkPackagesForSync(workPackages, syncType, syncConfig);
         else
             throw new ApplicationException($"Unsupported Sync Type: {syncType}");
 
         var wpByIssue = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.IssueKey!);
 
-        if(syncType == ProjectSynchronizationType.JIRA)
+        if (syncType == ProjectSynchronizationType.JIRA)
         {
             WorkPackageJIRASynchronizer sync = new WorkPackageJIRASynchronizer(prj);
             sync.CheckCustomFields();
@@ -425,11 +432,11 @@ public static class WorkPackageLogic
                 Source = wp.LastOperationLog()!.Start > DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!) ? SyncSource.Agile360 : SyncSource.JIRA,
             }).ToMList();
         }
-        else if(syncType == ProjectSynchronizationType.TFS)
+        else if (syncType == ProjectSynchronizationType.TFS)
         {
             WorkPackageTFSSynchronizer sync = new WorkPackageTFSSynchronizer(prj);
-            
-            //sync.CheckCustomFields();
+
+            sync.CheckCustomFields();
 
             var workItemsByKey = sync.GetAllWorkItems(lastSync.ToDateOnly(), Clock.Today).ToFrozenDictionary(i => i.Id.ToString()!);
             var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && workItemsByKey.ContainsKey(wp.IssueKey!)).ToList();
@@ -447,7 +454,7 @@ public static class WorkPackageLogic
         return model;
     }
 
-    private static void ValidateWorkPackagesForSync(List<ProjectWorkPackageEntity> workPackages, ProjectSynchronizationType syncType)
+    private static void ValidateWorkPackagesForSync(List<ProjectWorkPackageEntity> workPackages, ProjectSynchronizationType syncType, WPSyncConfigurationEntity config)
     {
         var wpDic = workPackages.ToFrozenDictionary(wp => wp.ToLite());
 
@@ -457,13 +464,18 @@ public static class WorkPackageLogic
 
         var invalidChildType = workPackages.Where(wp => wp.Parent != null && wpDic.GetOrThrow(wp.Parent).Type >= wp.Type).ToList();
         if (invalidChildType.Count > 0)
-            throw new InvalidOperationException(WorkPackageMessage.WorkPackageTypeIsNotValid.NiceToString(invalidChildType.Select(wp => $"{wp.UniqID} {wp.Type}").ToString("\n")));
+            throw new InvalidOperationException(WorkPackageMessage.ChildWorkPackageTypeIsNotValidAccordingToTheParentType.NiceToString(invalidChildType.Select(wp => $"{wp.UniqID} {wp.Type}").ToString("\n")));
 
         var maxLevel = syncType == ProjectSynchronizationType.JIRA ? 3 : 4;
 
         var moreThanMaxLevels = workPackages.Where(wp => wp.RouteId!.Count(a => a == '.') > maxLevel).ToList();
         if (moreThanMaxLevels.Count > 0)
             throw new InvalidOperationException(WorkPackageMessage.In0HeirarchyLevelCanNotBeMoreThan1Levels2.NiceToString(syncType.ToString(), maxLevel, moreThanMaxLevels.Select(wp => wp.UniqID).ToString("\n")));
+
+        var isNotMappedTypes = syncType == ProjectSynchronizationType.JIRA ? config.JIRA!.WPTypes.Where(t => t.IsNotMapped).Select(t => t.WorkPackageType).ToList() : config.TFS!.WPTypes.Where(t => t.IsNotMapped).Select(t => t.WorkPackageType).ToList();
+        var WPwithNotMappedTypes = workPackages.Where(wp =>  isNotMappedTypes.Contains(wp.Type!.Value)).ToList();
+        if(WPwithNotMappedTypes.Count > 0)
+            throw new InvalidOperationException(WorkPackageMessage.WorkPackageTypes0AreNotMappedIn1Settings2.NiceToString(isNotMappedTypes.ToString(","), syncType.NiceToString(), WPwithNotMappedTypes.Select(wp => $"{wp.UniqID} {wp.Type}").ToString("\n")));
     }
 
     public static byte[] CreateExcel(Lite<ProjectEntity> project)
@@ -639,10 +651,10 @@ public static class WorkPackageLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
-                    var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort});
+                    var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort });
                     var isNew = e.IsNew;
 
-                    if(!e.Type.HasValue)
+                    if (!e.Type.HasValue)
                     {
                         if (e.Parent == null)
                             e.Type = WorkPackageType.Epic;

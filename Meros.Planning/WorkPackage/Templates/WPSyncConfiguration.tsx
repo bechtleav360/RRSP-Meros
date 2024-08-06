@@ -3,7 +3,7 @@ import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines"
 import { WPSyncConfigurationEntity } from "../Meros.Planning.WorkPackage";
 
 export default function WPSyncConfiguration(p: { ctx: TypeContext<WPSyncConfigurationEntity> }): React.JSX.Element {
-  var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
+  var ctx = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns:4 });
   return (
     <div className="row">
       <div className="col-sm-6">

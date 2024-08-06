@@ -10,6 +10,7 @@ using Meros.Tasks;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
 using System.Globalization;
 using Aspose.Pdf.Forms;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace Meros.Planning.WorkPackage;
 
@@ -60,6 +61,44 @@ public partial class WorkPackageTFSSynchronizer
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         client.DefaultRequestHeaders.Authorization = authenticationHeader;
     }
+
+    public void CheckCustomFields()
+    {
+        WorkItemTrackingHttpClient client = connection!.GetClient<WorkItemTrackingHttpClient>();
+
+
+        Enum.GetValues<WorkPackageType>().ToList().ForEach(type =>
+        {
+            
+            var workItemType = WorkPackageTypeToTFSWorkItemType(type);
+
+            if (workItemType == null)
+                return;
+
+            var tfsConfig = config.TFS!;          
+
+            List<WorkItemTypeFieldWithReferences> fields = client.GetWorkItemTypeFieldsWithReferencesAsync(projectName, workItemType).Result;
+
+            if (fields.None(f => f.ReferenceName == tfsConfig.WorkPackageIDField))
+                throw new ApplicationException(WorkPackageMessage.TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound.NiceToString("Work Package Id", workItemType));
+
+            if (fields.None(f => f.ReferenceName == tfsConfig.IsWorkPackageField))
+                throw new ApplicationException(WorkPackageMessage.TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound.NiceToString("Is Work Package", workItemType));
+
+            if (fields.None(f => f.ReferenceName == tfsConfig.PurposeField))
+                throw new ApplicationException(WorkPackageMessage.TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound.NiceToString("Purpose", workItemType));
+
+            if (fields.None(f => f.ReferenceName == tfsConfig.ProgressField))
+                throw new ApplicationException(WorkPackageMessage.TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound.NiceToString("Progress", workItemType));
+
+            if (fields.None(f => f.ReferenceName == tfsConfig.StartDateField))
+                throw new ApplicationException(WorkPackageMessage.TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound.NiceToString("Start Date", workItemType));
+
+            if (fields.None(f => f.ReferenceName == tfsConfig.EndDateField))
+                throw new ApplicationException(WorkPackageMessage.TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound.NiceToString("End Date", workItemType));
+        });
+    }
+
 
     public List<WorkItem> GetAllWorkItems(DateOnly minDate, DateOnly maxDate)
     {
@@ -244,9 +283,12 @@ public partial class WorkPackageTFSSynchronizer
         await client.DeleteWorkItemAsync(workItemId);
     }
 
-    public string WorkPackageTypeToTFSWorkItemType(WorkPackageType type)
+    public string? WorkPackageTypeToTFSWorkItemType(WorkPackageType type)
     {
-        return config.TFS!.WPTypes.SingleEx(wpt => wpt.WorkPackageType == type).MappedTo;
+        var f = config.TFS!.WPTypes.SingleEx(wpt => wpt.WorkPackageType == type);
+        if (f.IsNotMapped)
+            return null;
+        return f.MappedTo;
     }
 
     public WorkPackageType TFSWorkItemTypeToWorkPackageType(string workItemType)
