@@ -36,6 +36,7 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
 
     public ChangeRequestStatus Status { get; set; }
 
+    [Unit("PD")]
     public EstimationSizeEntity CostEstimate { get; set; }
 
     [Unit("PD")]
@@ -124,5 +125,6 @@ public static class ChangeRequestFileType
 public enum ChangeRequestMessage
 {
     ChangeRequestTemplateNotFound,
-    Generate
+    Generate,
+    PD
 }

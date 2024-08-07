@@ -1,7 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
-  "2024-08-07": ["remove sprint start date restriction"],
+  "2024-08-07": ["remove sprint start date restriction", "show unit of change request cost estimate"],
   "2024-07-29": ["set WP color on diagram"],
   "2024-07-15": ["fix WP diagram for big plans"],
   "2024-07-10": ["export WP to PDF and Excel", "fix WP diagram warning", "add Cost Estimate to Change Request"],

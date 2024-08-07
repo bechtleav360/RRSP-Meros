@@ -4,7 +4,7 @@ import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { ChangeRequestMessage, ProjectChangeRequestEntity, ProjectChangeRequestOperation } from '../Meros.Planning.PSC'
+import { ChangeRequestMessage, ProjectChangeRequestEntity, ProjectChangeRequestOperation, PSCMessage } from '../Meros.Planning.PSC'
 import { renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
@@ -102,14 +102,16 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
               htmlAttributes={{ style: { minHeight: 140 } }}
             />, p.connections, p.typeHelp), ctx.subCtx(cr => cr.summary).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(cr => cr.summary), p.setClickedItem, { minHeight: 140 })}
           </td>
-          <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          <td style={{ width: '8%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.requestDate), <AutoLine ctx={ctx.subCtx(cr => cr.requestDate)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.priority), <AutoLine ctx={ctx.subCtx(cr => cr.priority)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.plannedReleaseDate), <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
           </td>
-          <td style={{ width: '8%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.status), <AutoLine ctx={ctx.subCtx(cr => cr.status)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.costEstimate), <EntityCombo ctx={ctx.subCtx(cr => cr.costEstimate)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+            {renderControlWithHelp(node, ctx.subCtx(cr => cr.costEstimate), <EntityCombo ctx={ctx.subCtx(cr => cr.costEstimate)} onChange={p.forceUpdate}
+              extraButtons={vl => <span className="input-group-text">{ChangeRequestMessage.PD.niceToString()}</span>}
+            />, p.connections, p.typeHelp)}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.exactCost), <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
           </td>
           <td style={{ width: '15%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >

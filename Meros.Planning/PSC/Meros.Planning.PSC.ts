@@ -63,6 +63,7 @@ export module ChangeRequestFileType {
 export module ChangeRequestMessage {
   export const ChangeRequestTemplateNotFound: MessageKey = new MessageKey("ChangeRequestMessage", "ChangeRequestTemplateNotFound");
   export const Generate: MessageKey = new MessageKey("ChangeRequestMessage", "Generate");
+  export const PD: MessageKey = new MessageKey("ChangeRequestMessage", "PD");
 }
 
 export const ChangeRequestPriority: EnumType<ChangeRequestPriority> = new EnumType<ChangeRequestPriority>("ChangeRequestPriority");
