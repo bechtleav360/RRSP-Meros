@@ -331,6 +331,8 @@ public enum ProjectMessage
     Planning,
     Execution,
     Configuration,
+    From,
+    To,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

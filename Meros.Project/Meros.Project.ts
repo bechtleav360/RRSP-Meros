@@ -238,6 +238,8 @@ export module ProjectMessage {
   export const Planning: MessageKey = new MessageKey("ProjectMessage", "Planning");
   export const Execution: MessageKey = new MessageKey("ProjectMessage", "Execution");
   export const Configuration: MessageKey = new MessageKey("ProjectMessage", "Configuration");
+  export const From: MessageKey = new MessageKey("ProjectMessage", "From");
+  export const To: MessageKey = new MessageKey("ProjectMessage", "To");
 }
 
 export module ProjectOperation {
