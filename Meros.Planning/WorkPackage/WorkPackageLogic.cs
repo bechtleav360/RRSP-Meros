@@ -400,11 +400,12 @@ public static class WorkPackageLogic
 
         var lastSync = Database.Query<WorkPackageSyncEntity>().Where(s => s.Project.Is(prj)).OrderByDescending(s => s.SyncTime).FirstOrDefault()?.SyncTime ?? Clock.Now.AddYears(-1);
 
-        var model = new WorkPackageSyncModel { StartTime = DateTime.Now.ToUniversalTime(), LastSyncTime = lastSync };
 
         var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(project)).OrderBy(wp => wp.RouteId).ToList();
 
         var syncType = project.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType;
+        
+        var model = new WorkPackageSyncModel { StartTime = DateTime.Now.ToUniversalTime(), LastSyncTime = lastSync, SyncType = syncType };
 
         var syncConfig = prj.RetrieveFromCache().WorkPackageSyncConfiguration() ?? throw new ApplicationException(ValidationMessage._0IsEmpty.NiceToString(typeof(WPSyncConfigurationEntity).NiceName()));
 

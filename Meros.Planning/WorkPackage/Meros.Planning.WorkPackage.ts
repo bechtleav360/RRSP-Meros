@@ -11,6 +11,7 @@ import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
+import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 
 export interface ProjectWorkPackageEntity {
   saving?: Promise<void> | "saved" | "error";
@@ -140,7 +141,7 @@ export module WorkPackageMessage {
   export const TypeCanNotSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeCanNotSetToEpic0");
   export const TypeMustSetToEpic0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToEpic0");
   export const TypeMustSetToTask0: MessageKey = new MessageKey("WorkPackageMessage", "TypeMustSetToTask0");
-  export const TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource");
+  export const TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource");
   export const WorkPackagesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackagesAreChangedAfterSyncStart");
   export const JiraIssuesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "JiraIssuesAreChangedAfterSyncStart");
   export const SelectSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "SelectSyncSource");
@@ -174,6 +175,7 @@ export interface WorkPackageSyncModel extends Entities.ModelEntity {
   Type: "WorkPackageSyncModel";
   startTime: string /*DateTime*/;
   lastSyncTime: string /*DateTime*/;
+  syncType: Tasks.ProjectSynchronizationType;
   conflicts: Entities.MList<WPSyncConflictEmbedded>;
 }
 

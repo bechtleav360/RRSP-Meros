@@ -181,8 +181,4 @@ public enum SprintMessage
     HowIsYourMotivationToday,
     [Description("Action Tracker")]
     ActionTracker,
-    [Description("M")]
-    MilestonesShort,
-    [Description("E")]
-    EventsShort,
 }

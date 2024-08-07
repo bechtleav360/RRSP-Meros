@@ -2,6 +2,7 @@ using Meros.Planning.Base;
 using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Risk;
+using Meros.Tasks;
 using Microsoft.SqlServer.Types;
 using Signum.Files;
 using Signum.Utilities.Reflection;
@@ -183,9 +184,10 @@ public enum WorkPackageMessage
     TypeCanNotSetToEpic0,
     [Description("Type must set to Epic. \n {0} ")]
     TypeMustSetToEpic0,
-    [Description("Type must set to Sub Task. \n {0} ")]
+    [Description("Type must set to Task. \n {0} ")]
     TypeMustSetToTask0,
-    TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource,
+    [Description("These work packages are updated both in Agile360 and {0}, please select the Sync source:")]
+    TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource,
     WorkPackagesAreChangedAfterSyncStart,
     JiraIssuesAreChangedAfterSyncStart,
     SelectSyncSource,
@@ -264,7 +266,7 @@ public class WorkPackageSyncModel : ModelEntity
 {
     public DateTime StartTime { get; set; }
     public DateTime LastSyncTime { get; set; }
-
+    public ProjectSynchronizationType SyncType { get; set; }
     [PreserveOrder, NoRepeatValidator]
     public MList<WPSyncConflictEmbedded> Conflicts { get; set; } = [];
 }

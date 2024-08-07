@@ -5,7 +5,7 @@ import { WorkPackageMessage, WorkPackageSyncModel } from "../Meros.Planning.Work
 export default function WorkPackageSync(p: { ctx: TypeContext<WorkPackageSyncModel> }): React.JSX.Element {
   return (
     <div>
-      <h5>{WorkPackageMessage.TheseWorkPackagesAreUpdatedBothInAgile360AndJiraPleaseSelectTheSyncSource.niceToString()}</h5>
+      <h5>{WorkPackageMessage.TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource.niceToString(p.ctx.value.syncType)}</h5>
       <EntityTable ctx={p.ctx.subCtx(m => m.conflicts)} columns={[
         {
           property: s => s.workPackage,

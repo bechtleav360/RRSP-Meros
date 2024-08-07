@@ -357,7 +357,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                     <div style={{ display: 'flex' }}>
                       <div title={MilestoneEntity.niceName()} style={{ width: '50%', display: "flex" }}>
                         {milestones?.[wd.toISODate()!] && <>
-                          <span style={{ padding: "3px 0px" }}>{SprintMessage.MilestonesShort.niceToString()}: </span>
+                          <span style={{ padding: "3px 0px" }}>{MilestoneEntity.niceName()[0]}: </span>
                           <span>
                             <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: "None" })} initialValue={milestones[wd.toISODate()!]}
                               findOptions={{
@@ -380,7 +380,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                       </div>
                       <div title={EventEntity.niceName()} style={{ width: '50%', display: "flex" }}>
                         {events?.[wd.toISODate()!] && <>
-                          <span style={{ padding: "3px 0px" }}>{SprintMessage.EventsShort.niceToString()}: </span>
+                          <span style={{ padding: "3px 0px" }}>{EventEntity.niceName()[0]}: </span>
                           <span>
                             <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: "None" })} initialValue={events[wd.toISODate()!]}
                               findOptions={{
@@ -542,6 +542,7 @@ function SprintDay(p: {
               parentKey={id}
               taskInfo={ti}
               sprintDay={sd!}
+              locked={p.locked}
               onSave={p.onSaveSprintDay}
               onReload={p.onReload}
             />
@@ -609,24 +610,24 @@ function SprintDay(p: {
   );
 }
 
-function Task(p: { index: number, parentKey: string, taskInfo: TaskInfo, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void, onReload: () => void }) {
+function Task(p: { index: number, parentKey: string, taskInfo: TaskInfo, sprintDay: SprintDayEntity, locked: boolean, onSave: (sd: SprintDayEntity) => void, onReload: () => void }) {
   var isWeekly = p.sprintDay.isWeeklyGoal;
   var task = p.taskInfo.task;
   return (
-    <Draggable draggableId={p.parentKey + task.id!.toString()} index={p.index}>
-      {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) => <div className="m-1 p-1 border bg-white" draggable={true}
+    <Draggable draggableId={p.parentKey + task.id!.toString()} index={p.index} isDragDisabled={p.locked}>
+      {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) => <div className="m-1 p-1 border bg-white" draggable={!p.locked}
         ref={providedDraggable.innerRef}
         {...providedDraggable.draggableProps}
         {...providedDraggable.dragHandleProps}
       >
         <div className="d-flex" style={{ overflow: 'hidden', textOverflow: 'clip' }}>
-          <a className='me-1' href="#" onClick={e => {
+          {!p.locked && <a className='me-1' href="#" onClick={e => {
             e.preventDefault();
 
             var t = p.sprintDay.tasks.single(t => is(t.element, task));
             p.sprintDay.tasks.remove(t);
             p.onSave(p.sprintDay);
-          }}><FontAwesomeIcon icon='xmark' color='red' /></a>
+          }}><FontAwesomeIcon icon='xmark' color='red' /></a>}
           <small><EntityLink lite={task} onNavigated={() => p.onReload()} /></small>
         </div>
         <div className='d-flex justify-content-between'>

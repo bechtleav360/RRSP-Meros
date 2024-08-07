@@ -265,7 +265,7 @@ public static class AbsenceTimeLogic
 
         var availableTime = e.User.InDB(u => u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay);
         
-        var should = e.StartDate.To(e.EndDate.AddDays(1)).Select(d => new DayPlanEntity
+        var should = e.StartDate.To(e.EndDate.AddDays(1)).Where(d => d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday).Select(d => new DayPlanEntity
             {
                 User = e.User,
                 Date = d,
