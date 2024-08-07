@@ -55,7 +55,7 @@ public static class SprintLogic
                   .WithSave(SprintDayOperation.Save)
                   .WithDelete(SprintDayOperation.Delete)
                   .WithExpressionFrom((TaskEntity t) => t.SprintDays())
-                  .WithUniqueIndex(e => new {e.Sprint, e.User, e.Date })
+                  .WithUniqueIndex(e => new {e.Sprint, e.User, e.Date, e.IsWeeklyGoal })
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -63,6 +63,7 @@ public static class SprintLogic
                       e.Sprint,
                       e.User,
                       e.Date,
+                      e.IsWeeklyGoal,
                       e.Mood
                   });
 

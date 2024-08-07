@@ -186,14 +186,18 @@ export default function SprintViewerPage(): React.JSX.Element {
   var sprintDuration = sprint ? endDate.diff(startDate, 'week').weeks : 0;
   var userLite = toLite(AuthClient.currentUser());
   var curentUserIsMember = members?.some(m => is(m.user, userLite));
-  var lockedWeek = sprint?.lockedWeeks.singleOrNull(w => w.element.weekNumber == weekNumber);
+  var weekIsLocked = sprint?.lockedWeeks.singleOrNull(w => w.element.weekNumber == weekNumber);
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
   if (sprint) {
-    for (var i = 0; i < 6; i++) {
-      days.push(startDate.plus({ week: weekNumber - 1 }).plus({ day: i }));
+    for (var i = 0; i < 7; i++) {
+      var day = startDate.plus({ week: weekNumber - 1 }).plus({ day: i });
+      if (day.weekday < 6)
+        days.push(day);
     }
+    var weeklyGoalsDay = days.last().plus({ day: 1 });
+    days.push(weeklyGoalsDay);
   }
 
   function saveSprintDay(sd: SprintDayEntity) {
@@ -228,7 +232,11 @@ export default function SprintViewerPage(): React.JSX.Element {
 
       var dsd = getSprintDayFromDragId(destination.droppableId);
       if (dsd == null) {
-        dsd = SprintDayEntity.New({ sprint: toLite(sprint!), user: parseLite(destination.droppableId.before('#')) as Lite<UserEntity>, date: destination.droppableId.after('#') });
+        var params = destination.droppableId.split('#');
+        var user = parseLite(params[0]);
+        var date = params[1];
+        var isWeeklyGoal = params[2] == '1';
+        dsd = SprintDayEntity.New({ sprint: toLite(sprint!), user: user as Lite<UserEntity>, date: date, isWeeklyGoal: isWeeklyGoal });
       }
       dsd.tasks.insertAt(destination.index, newMListElement(task.element));
       saveSprintDay(ssd);
@@ -237,9 +245,11 @@ export default function SprintViewerPage(): React.JSX.Element {
   }
 
   function getSprintDayFromDragId(id: string) {
-    var user = parseLite(id.before('#'));
-    var date = id.after('#');
-    return sprintDays?.singleOrNull(sd => sd.date == date && is(user, sd.user));
+    var params = id.split('#');
+    var user = parseLite(params[0]);
+    var date = params[1];
+    var isWeeklyGoal = params[2] == '1';
+    return sprintDays?.singleOrNull(sd => sd.date == date && is(user, sd.user) && sd.isWeeklyGoal == isWeeklyGoal);
   }
 
   const absenceColor = '#ffb6c130';
@@ -288,15 +298,15 @@ export default function SprintViewerPage(): React.JSX.Element {
             </a>
             <a className="ms-4" href="#" style={arrowStyle(true)} onClick={e => {
               e.preventDefault();
-              if (lockedWeek) {
-                sprint!.lockedWeeks.remove(lockedWeek);
+              if (weekIsLocked) {
+                sprint!.lockedWeeks.remove(weekIsLocked);
               } else {
                 sprint!.lockedWeeks.push(newMListElement(SprintWeekEntity.New({ weekNumber: weekNumber })));
               }
               sprint!.modified = true;
               Operations.API.executeEntity(sprint!, SprintOperation.Save).then(p => reloadSprint());
             }} >
-              <FontAwesomeIcon icon={lockedWeek ? "lock" : "lock-open"} color={lockedWeek ? "black" : "orange"} />
+              <FontAwesomeIcon icon={weekIsLocked ? "lock" : "lock-open"} color={weekIsLocked ? "black" : "orange"} />
             </a>
             <a className="ms-4" href="#" style={arrowStyle(true)} onClick={e => {
               e.preventDefault();
@@ -337,7 +347,7 @@ export default function SprintViewerPage(): React.JSX.Element {
               <tr >
                 <th style={{ width: '13%' }}>{SprintMessage.Person.niceToString()}</th>
                 {days.map(wd => <th key={wd.day} style={{ width: '13%' }}>
-                  {wd.weekday < 6 ? `${wd.weekdayLong} - ${wd.toLocaleString()}` : SprintMessage.WeeklyTarget.niceToString()}
+                  {wd != days.last() ? `${wd.weekdayLong} - ${wd.toLocaleString()}` : SprintMessage.WeeklyTarget.niceToString()}
                 </th>)}
               </tr>
               <tr>
@@ -404,33 +414,34 @@ export default function SprintViewerPage(): React.JSX.Element {
                   </div>
                 </td>
                 {days.map(wd => {
-                  var sd = sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.toISODate()).singleOrNull();
-                  var gd = wd.weekday == 6 ? null : sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.endOf('week').plus({ 'days': -1 }).toISODate()).singleOrNull();
+                  var isWeeklyGoal = days.last() == wd;
+                  var sd = sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.toISODate() && sd.isWeeklyGoal == isWeeklyGoal).singleOrNull();
+                  var gd = isWeeklyGoal ? null : sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == days.last().toISODate() && sd.isWeeklyGoal).singleOrNull();
                   return <td key={wd.day} style={{ backgroundColor: Boolean(absenceDays && absenceDays[wd.toISODate()!]?.some(u => is(u, userLite))) ? absenceColor : undefined }} >
                     {taskDic && <SprintDay
                       sprintDay={sd}
                       goalsDay={gd}
                       project={sprint!.project}
-                      locked={lockedWeek != null}
+                      locked={weekIsLocked != null}
                       taskDic={taskDic}
                       user={userLite}
                       date={wd}
                       onSaveSprintDay={saveSprintDay}
                       onTaskSelected={tasks => {
                         if (sd == null) {
-                          sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
+                          sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()!, isWeeklyGoal: isWeeklyGoal });
                         }
                         tasks.forEach(t => sd!.tasks.push(newMListElement(t)));
                         saveSprintDay(sd);
                         reloadTaskDic();
                       }}
 
-                      onMoodSelected={wd.weekday == 6 ? undefined : mood => {
+                      onMoodSelected={isWeeklyGoal ? undefined : mood => {
                         if (sd?.mood == mood)
                           return;
 
                         if (sd == null) {
-                          sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()! });
+                          sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: userLite, date: wd.toISODate()!, isWeeklyGoal: false });
                         }
                         sd.mood = mood;
                         saveSprintDay(sd);
@@ -458,33 +469,34 @@ export default function SprintViewerPage(): React.JSX.Element {
                       </div>
                     </td>
                     {days.map(wd => {
-                      var sd = sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.toISODate()).singleOrNull();
-                      var gd = wd.weekday == 6 ? null : sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.endOf('week').plus({ 'days': -1 }).toISODate()).singleOrNull();
+                      var isWeeklyGoal = days.last() == wd;
+                      var sd = sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.toISODate() && sd.isWeeklyGoal == isWeeklyGoal).singleOrNull();
+                      var gd = isWeeklyGoal ? null : sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == days.last().toISODate() && sd.isWeeklyGoal).singleOrNull();
                       return <td key={wd.day} style={{ backgroundColor: Boolean(absenceDays && absenceDays[wd.toISODate()!]?.some(u => is(u, m.user))) ? absenceColor : undefined }}>
                         {taskDic && <SprintDay
                           sprintDay={sd}
                           goalsDay={gd}
                           project={sprint!.project}
-                          locked={lockedWeek != null}
+                          locked={weekIsLocked != null}
                           taskDic={taskDic}
                           user={m.user}
                           date={wd}
                           onSaveSprintDay={saveSprintDay}
                           onTaskSelected={tasks => {
                             if (sd == null) {
-                              sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
+                              sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()!, isWeeklyGoal: isWeeklyGoal });
                             }
                             tasks.forEach(t => sd!.tasks.push(newMListElement(t)));
                             saveSprintDay(sd);
                             reloadTaskDic();
                           }}
 
-                          onMoodSelected={wd.weekday == 6 ? undefined : mood => {
+                          onMoodSelected={isWeeklyGoal ? undefined : mood => {
                             if (sd?.mood == mood)
                               return;
 
                             if (sd == null) {
-                              sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()! });
+                              sd = SprintDayEntity.New({ sprint: toLite(sprint!), user: m.user, date: wd.toISODate()!, isWeeklyGoal: false });
                             }
                             sd.mood = mood;
                             saveSprintDay(sd);
@@ -517,7 +529,7 @@ function SprintDay(p: {
   onReload: () => void
 }) {
   var sd = p.sprintDay;
-  var id = `${liteKey(p.user)}#${p.date.toISODate()}`;
+  var id = `${liteKey(p.user)}#${p.date.toISODate()}#${p.goalsDay ? 0 : 1}`;
   return (
     <Droppable droppableId={id}>
       {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (
@@ -598,7 +610,7 @@ function SprintDay(p: {
 }
 
 function Task(p: { index: number, parentKey: string, taskInfo: TaskInfo, sprintDay: SprintDayEntity, onSave: (sd: SprintDayEntity) => void, onReload: () => void }) {
-  var isWeekly = DateTime.fromISO(p.sprintDay.date).weekday == 6;
+  var isWeekly = p.sprintDay.isWeeklyGoal;
   var task = p.taskInfo.task;
   return (
     <Draggable draggableId={p.parentKey + task.id!.toString()} index={p.index}>

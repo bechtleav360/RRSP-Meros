@@ -4,6 +4,7 @@ using Meros.Protocol;
 using Meros.Roadmap;
 using Meros.Tasks;
 using Signum.Authorization;
+using Signum.Utilities.Reflection;
 
 namespace Meros.Planning.Sprint;
 
@@ -69,6 +70,7 @@ public class SprintDayEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<TaskEntity>> Tasks { get; set; } = [];
 
+    public bool IsWeeklyGoal { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{User} {Date.ToShortDateString()}");
@@ -87,16 +89,7 @@ public class SprintConfigurationEmbedded : EmbeddedEntity
     public int Duration { get; set; }
 
     public DateOnly StartDate { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(StartDate) && !StartDate.WeekStart().Equals(StartDate))
-            return SprintMessage.OnlyTheFirstDayOfTheWeekCanBeSelected.NiceToString();
-
-        return base.PropertyValidation(pi);
-    }
 }
-
 
 public class ProjectSprintMixin : MixinEntity
 {
@@ -177,7 +170,7 @@ public enum SprintMessage
     SelectParentTask,
     SprintHUB,
     ProjectSprintConfigurationIsEmpty,
-    OnlyTheFirstDayOfTheWeekCanBeSelected,
+    OnlyWorkingDaysOfTheWeekCanBeSelected,
     [Description("What results did you achieve/complete yesterday?")]
     WhatResultsDidYouAchieveCompleteYesterday,
     [Description("What results are you achieving today?")]
