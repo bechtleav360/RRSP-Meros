@@ -16,15 +16,13 @@ export default function Event(p: { ctx: TypeContext<EventEntity> }): React.JSX.E
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.project)} readOnly />
           {ctx.value.project && <DecryptCtx
-            onlySetOnBlur
             ctx={ctx.subCtx(r => r.name)}
             project={ctx.value.project}
             children={opt => {
               if (opt.isLoading)
                 return <>{JavascriptMessage.loading.niceToString()}</>;
-              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
-                extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
-              /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
+              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />} /> :
+                <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
             }} />}
         </div>
         <div className="col-sm-6">

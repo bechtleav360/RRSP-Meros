@@ -5,7 +5,8 @@ import { Finder } from '@framework/Finder';
 import { MilestoneEntity, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
+import { DecryptCtx, LockedContent, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
+import HtmlEditorLine from '../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine';
 
 export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -16,13 +17,12 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): Rea
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(m => m.project)} readOnly />
           {ctx.value.project && <DecryptCtx
-            onlySetOnBlur
             ctx={ctx.subCtx(m => m.name)}
             project={ctx.value.project}
             children={opt => {
               if (opt.isLoading)
                 return <>{JavascriptMessage.loading.niceToString()}</>;
-              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
+              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} 
                 extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
               /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
             }} />}
@@ -46,17 +46,28 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): Rea
           <AutoLine ctx={ctx.subCtx(m => m.color)} />
         </div>
       </div>
-      {ctx.value.project && <DecryptCtx
-        onlySetOnBlur
-        ctx={ctx.subCtx(m => m.description)}
-        project={ctx.value.project}
-        children={opt => {
-          if (opt.isLoading)
-            return <>{JavascriptMessage.loading.niceToString()}</>;
-          return (opt.ctx ? <TextAreaLine ctx={opt.ctx} labelColumns={2} valueHtmlAttributes={{ onBlur: opt.onBlur }}
-            extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
-          /> : <LockedLine ctx={ctx.subCtx(m => m.description, { labelColumns: 2 })} project={ctx.value.project} />);
-        }} />}
+      <span >
+        <label className="label-sm">{MilestoneEntity.nicePropertyName(m => m.description)}</label>
+        {ctx.value.project && <DecryptCtx
+          ctx={ctx.subCtx(t => t.description)}
+          project={ctx.value.project}
+          children={opt => {
+            if (opt.isLoading)
+              return <>{JavascriptMessage.loading.niceToString()}</>;
+            return (<div className="d-flex align-items-baseline">
+              {opt.isEncryped && <LockedContent project={ctx.value.project} unlocked={opt.ctx !== undefined} />}
+              {opt.ctx !== undefined && <HtmlEditorLine
+                ctx={opt.ctx}
+                small
+                htmlAttributes={{ style: { width: "100%", backgroundColor: opt.ctx.readOnly ? "#e9ecef" : "" } }}
+                readOnly={opt.ctx.readOnly}
+                toolbarButtons={() => <div />}
+                spellCheck
+              />}
+            </div>);
+          }} />}
+
+      </span>
       {!ctx.value.isNew && <fieldset>
         <legend>To Do</legend>
         <SearchControl

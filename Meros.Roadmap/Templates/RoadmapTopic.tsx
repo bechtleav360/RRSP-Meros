@@ -22,16 +22,14 @@ export default function RoadmapTopic(p: { ctx: TypeContext<RoadmapTopicEntity> }
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.roadmap)} readOnly />
-          {projectInfo?.project && < DecryptCtx
-            onlySetOnBlur
+          {projectInfo?.project && < DecryptCtx            
             ctx={ctx.subCtx(r => r.name)}
             project={projectInfo.project}
             children={opt => {
               if (opt.isLoading)
                 return <>{JavascriptMessage.loading.niceToString()}</>;
-              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} valueHtmlAttributes={{ onBlur: opt.onBlur }}
-                extraButtons={() => opt.isEncryped && <UnlockedButton project={projectInfo!.project} />}
-              /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={projectInfo!.project} />);
+              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} extraButtons={() => opt.isEncryped && <UnlockedButton project={projectInfo!.project} />} /> :
+                <LockedLine ctx={ctx.subCtx(r => r.name)} project={projectInfo!.project} />);
             }} />}
         </div>
         <div className="col-sm-6">
