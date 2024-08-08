@@ -150,27 +150,27 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
               },
               {
                 header: <span>{StatementOfWorkMessage.StaffBasicValue.niceToString()} €</span>,
-                template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice),
+                template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice!),
                 headerHtmlAttributes: { style: { width: "8%" } },
-                footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice), { style: { fontWeight: 'bold' } }),
+                footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice!), { style: { fontWeight: 'bold' } }),
               },
               {
                 header: <span>{StatementOfWorkMessage.StaffMonthlyRate.niceToString()} €</span>,
-                template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice * 21),
+                template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice! * 21),
                 headerHtmlAttributes: { style: { width: "8%" } },
-                footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice * 21), { style: { fontWeight: 'bold' } }),
+                footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice! * 21), { style: { fontWeight: 'bold' } }),
               },
               {
                 header: <span>{StatementOfWorkMessage.StaffAnnualValue.niceToString()} €</span>,
-                template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice * 21 * 12),
+                template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice! * 21 * 12),
                 headerHtmlAttributes: { style: { width: "8%" } },
-                footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice * 21 * 12), { style: { fontWeight: 'bold' } }),
+                footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice! * 21 * 12), { style: { fontWeight: 'bold' } }),
               },
               {
                 header: <span>{StatementOfWorkMessage.StaffContractValue.niceToString()} €</span>,
-                template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice * 21 * 12 * ctx.value.duration),
+                template: (ectx, row) => renderNumber(ectx.value.requiredStaff * ctx.value.perDayPrice! * 21 * 12 * ctx.value.duration),
                 headerHtmlAttributes: { style: { width: "8%" } },
-                footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice * 21 * 12 * ctx.value.duration), { style: { fontWeight: 'bold' } }),
+                footer: renderNumber(ctx.value.services.sum(s => s.element.requiredStaff * ctx.value.perDayPrice! * 21 * 12 * ctx.value.duration), { style: { fontWeight: 'bold' } }),
               },
             ]} />
           <div className="d-flex mt-2" style={{ float: 'right' }}>

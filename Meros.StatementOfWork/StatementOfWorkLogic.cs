@@ -26,7 +26,7 @@ public static class StatementOfWorkLogic
     public static decimal ContractValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.AnnualValue() * e.Parent.Entity.Duration);
 
     [AutoExpressionField]
-    public static decimal StaffBasicValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.Parent.Entity.PerDayPrice * e.RequiredStaff);
+    public static decimal StaffBasicValue(this StatementOfWorkServiceEntity e) => As.Expression(() => e.Parent.Entity.PerDayPrice!.Value * e.RequiredStaff);
 
     [AutoExpressionField]
     public static decimal StaffMonthlyRate(this StatementOfWorkServiceEntity e) => As.Expression(() => e.StaffBasicValue() * 1.2m);
