@@ -104,17 +104,17 @@ public static class MeetingProtocolFileType
 
 public class ParticipantEmbedded : EmbeddedEntity
 {
-    static ParticipantEmbedded ()
-    {
-        Validator.PropertyValidator((ParticipantEmbedded p) => p.Member)
-            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+    //static ParticipantEmbedded ()
+    //{
+    //    Validator.PropertyValidator((ParticipantEmbedded p) => p.Member)
+    //        .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
 
-        Validator.PropertyValidator((ParticipantEmbedded p) => p.Position)
-            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+    //    Validator.PropertyValidator((ParticipantEmbedded p) => p.Position)
+    //        .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
 
-        Validator.PropertyValidator((ParticipantEmbedded p) => p.State)
-            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
-    }
+    //    Validator.PropertyValidator((ParticipantEmbedded p) => p.State)
+    //        .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+    //}
 
     [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
     [ForceNullable]

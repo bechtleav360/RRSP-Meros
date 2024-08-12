@@ -661,8 +661,8 @@ public static class ProtocolLogic
                             p.Member is ExternalProjectMemberEntity epm ? targetExternalProjectMembers.GetOrThrow(new { epm.FirstName, epm.LastName }) :
                             throw new UnexpectedValueException(p.Member);
                     });
-                    
-                    var pmDic = mp.ProtocolPoints().Where(pp => pp.Responsible != null).DistinctBy(pp => pp.Responsible).Select(pp => pp.Responsible!.Retrieve()).ToDictionary(r => r.ToLite());
+
+                    var pmDic = mp.ProtocolPoints().ToList().Where(pp => pp.Responsible != null).DistinctBy(pp => pp.Responsible).Select(pp => pp.Responsible!.Retrieve()).ToDictionary(r => r.ToLite());
 
                     using (OperationLogic.AllowSave<ProtocolPointEntity>())
                     {
