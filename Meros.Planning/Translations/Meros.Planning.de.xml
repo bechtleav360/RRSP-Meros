@@ -65,6 +65,9 @@
     <Member Name="Other" Description="Andere" />
     <Member Name="Vacation" Description="Urlaub" />
   </Type>
+  <Type Name="AssumptionMessage">
+    <Member Name="RiskFromAssumption0" Description="Risiko aus der Annahme: {0}" />
+  </Type>
   <Type Name="AssumptionStatus" Description="Status der Annahme">
     <Member Name="Done" Description="Erledigt" />
     <Member Name="InProgress" Description="In Bearbeitung" />

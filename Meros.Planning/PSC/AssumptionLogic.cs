@@ -62,7 +62,7 @@ public static class AssumptionLogic
                                 Project = e.Project,
                                 Customer = customer,
                                 Date = Clock.Now.ToDateOnly(),
-                                Title = $"Risk from assumption: {e}",
+                                Title = AssumptionMessage.RiskFromAssumption0.NiceToString(e.ToString()),
                                 RiskNumber = (Database.Query<ProjectRiskEntity>().Where(pr => pr.Project.Is(e.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                                 Status = RiskStatusType.Draft,                                
                             }.SetMixin((RiskAssumptionMixin r) => r.Assumption, e.ToLite()).Save();

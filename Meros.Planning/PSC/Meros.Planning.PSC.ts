@@ -48,6 +48,10 @@ export interface ServiceTemplateEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
+export module AssumptionMessage {
+  export const RiskFromAssumption0: MessageKey = new MessageKey("AssumptionMessage", "RiskFromAssumption0");
+}
+
 export const AssumptionStatus: EnumType<AssumptionStatus> = new EnumType<AssumptionStatus>("AssumptionStatus");
 export type AssumptionStatus =
   "Open" |
