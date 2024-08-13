@@ -118,6 +118,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
                       return;
                     node.estimation = m.totalValue;
                     node.modified = true;
+                    p.forceUpdate();
                   });
                 }} className="sf-line-button input-group-text" >
                   <FontAwesomeIcon icon="ellipsis" />
