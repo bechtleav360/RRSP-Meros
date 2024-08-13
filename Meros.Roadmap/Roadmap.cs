@@ -70,7 +70,8 @@ public enum RoadmapMessage
     NewTopic,
     NewEvent,
     NewMilestone,
-    DownloadChart
+    DownloadChart,
+    SecondRenderMode
 }
 
 

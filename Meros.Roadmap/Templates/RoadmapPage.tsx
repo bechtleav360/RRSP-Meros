@@ -68,6 +68,7 @@ export default function Roadmap(): React.JSX.Element | null {
 
   const [refreshCount, setRefreshCount] = React.useState<number>(0);
   const [isFullScreen, setIsFullScreen] = React.useState(false);
+  const [secondRenderMode, setSecondRenderMode] = React.useState(false);
 
   useThrottle(isFullScreen, 200);
 
@@ -132,9 +133,11 @@ export default function Roadmap(): React.JSX.Element | null {
         if (notOverlapped.length == 0) {
           notOverlapped.push(m);
         }
-        else if (m.startDate > notOverlapped.last().targetDate) {
-          notOverlapped.push(m);
-        }
+        else {
+          var lastTargetDate = DateTime.fromISO(notOverlapped.last().targetDate).plus({'day': 1}).toISODate()!;
+          if(!secondRenderMode && m.startDate >= lastTargetDate || m.startDate > lastTargetDate)
+            notOverlapped.push(m);    
+        }       
       });
       topic.milestones.push(notOverlapped);
       overlapped = overlapped.filter(m => !notOverlapped.contains(m));
@@ -162,12 +165,20 @@ export default function Roadmap(): React.JSX.Element | null {
       zIndex: 10000,
     })}>
       <div className="row my-2 alert alert-secondary">
-        <div className="col-sm-6 d-flex align-items-center">
+        <div className="col-sm-4 d-flex align-items-center">
           <h5 className="m-0" style={{ whiteSpace: 'nowrap' }}>{RoadmapEntity.niceName()}: <EncryptedText project={roadmap.project} cryptoKey={cryptoKey} text={roadmap.name} >{text => <>
             {cryptoKey && <LockedContent project={roadmap!.project} unlocked={cryptoKey != "Locked"} />}
             <span>{text}</span></>}
           </EncryptedText>
           </h5> {roadmap && <a href="#" className="ms-1" style={{ whiteSpace: 'nowrap' }} onClick={() => AppContext.navigate(Navigator.navigateRoute(roadmap!.project))}>{getToString(roadmap.project).etc(30)}</a>}
+        </div>
+        <div className="col-sm-2">
+          <div className='d-block form-text'>
+            <label className="label-sm" htmlFor="renderMode">
+              <input className='form-check-input me-1' type='checkbox' id="renderMode" onChange={e => setSecondRenderMode(e.target.checked)} />
+              {RoadmapMessage.SecondRenderMode.niceToString()}
+            </label>
+          </div>
         </div>
         {roadmap && <div className="col-sm-3 d-flex">
           <button className="btn btn-sm btn-outline-primary" onClick={e => {
