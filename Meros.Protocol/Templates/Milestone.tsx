@@ -7,6 +7,7 @@ import { JavascriptMessage } from '@framework/Signum.Entities';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { DecryptCtx, LockedContent, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
 import HtmlEditorLine from '../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine';
+import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 
 export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -32,7 +33,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): Rea
           <AutoLine ctx={ctx.subCtx(m => m.uncertainity)} />
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(m => m.responsible)} />
+          <ProjectMemberLine ctx={ctx.subCtx(m => m.responsible)} project={ctx.value.project} />
           <EntityCombo ctx={ctx.subCtx(m => m.prerequisiteMilestone)}
             findOptions={{
               queryName: MilestoneEntity,

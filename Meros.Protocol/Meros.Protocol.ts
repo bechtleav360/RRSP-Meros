@@ -7,10 +7,10 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
-import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 import { FilterOption } from '@framework/Search';
@@ -87,7 +87,7 @@ export interface MilestoneEntity extends Entities.Entity {
   targetDate: string /*DateOnly*/;
   uncertainity: number | null;
   description: string | null;
-  responsible: Entities.Lite<Authorization.UserEntity>;
+  responsible: Entities.Lite<Project.IProjectMember>;
   prerequisiteMilestone: Entities.Lite<MilestoneEntity> | null;
   color: string | null;
   order: number;
