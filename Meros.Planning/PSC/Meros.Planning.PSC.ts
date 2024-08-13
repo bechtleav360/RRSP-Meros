@@ -189,6 +189,7 @@ export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope
   parent: Entities.Lite<ProjectDeliverableEntity> | null;
   routeId: string | null;
   title: string;
+  oneTimeOnly: boolean;
   description: string | null;
   owner: Entities.Lite<Project.IProjectMember> | null;
   otherInformation: string | null;

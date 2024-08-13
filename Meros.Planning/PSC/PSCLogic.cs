@@ -506,7 +506,7 @@ public static class PSCLogic
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
-        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 15 }, { 7, 50 } });
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 15 }, { 7, 50 }, {8, 10 } });
 
         Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectDeliverableEntity).NicePluralName() };
         sheets.Append(newSheet);
@@ -523,6 +523,7 @@ public static class PSCLogic
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.OneTimeOnly).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
@@ -541,6 +542,7 @@ public static class PSCLogic
                     ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                     ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
+                    ConstructCell(node.OneTimeOnly.ToString(), CellValues.String, 1),
                 ];
 
             row.Append(rowCells);

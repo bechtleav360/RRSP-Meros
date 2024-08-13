@@ -23,7 +23,7 @@ import { IHasChanges, TypeContext } from '../../../../Framework/Signum/React/Typ
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { DeliverablesTree } from './ProjectDeliverableTree'
-import { AutoLine, EntityLine, TextAreaLine } from "@framework/Lines"
+import { AutoLine, CheckboxLine, EntityLine, TextAreaLine } from "@framework/Lines"
 import { TypeHelpEntity } from '@extensions/Signum.Help/Signum.Help'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
@@ -228,6 +228,7 @@ function NodeDetail(p: {
           ]
         }} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.parent))} />
       <ProjectMemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.project} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />
+      <CheckboxLine ctx={ctx.subCtx(n => n.oneTimeOnly)} inlineCheckbox />
       {renderControlWithHelp(p.entity, ctx.subCtx(n => n.description), <HtmlEditorLine ctx={ctx.subCtx(n => n.description)}
         readOnly={ctx.readOnly ? true : undefined}
         small

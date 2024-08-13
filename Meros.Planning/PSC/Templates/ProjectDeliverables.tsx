@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, EntityLine, TextAreaLine } from '@framework/Lines'
+import { TypeContext, EntityLine, TextAreaLine, CheckboxLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
@@ -99,6 +99,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
                   ]
                 }} />, p.connections, p.typeHelp)}
               {renderControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+              {renderControlWithHelp(node, ctx.subCtx(g => g.oneTimeOnly), <CheckboxLine ctx={ctx.subCtx(g => g.oneTimeOnly)} onChange={p.forceUpdate} inlineCheckbox='block' label='' />, p.connections, p.typeHelp)}
             </td>
             <td style={{ width: '29%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
               {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
