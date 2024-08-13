@@ -231,7 +231,6 @@
   </Type>
   <Type Name="ProjectDeliverableEntity" Description="Liefergegenstand" PluralDescription="Liefergegenstände" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
-    <Member Name="OneTimeOnly" Description="Nur einmalig" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Parent" Description="Elternteil" />

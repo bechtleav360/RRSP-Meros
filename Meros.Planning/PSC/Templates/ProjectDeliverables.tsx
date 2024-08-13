@@ -99,7 +99,6 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
                   ]
                 }} />, p.connections, p.typeHelp)}
               {renderControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(g => g.oneTimeOnly), <CheckboxLine ctx={ctx.subCtx(g => g.oneTimeOnly)} onChange={p.forceUpdate} inlineCheckbox='block' label='' />, p.connections, p.typeHelp)}
             </td>
             <td style={{ width: '29%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
               {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}

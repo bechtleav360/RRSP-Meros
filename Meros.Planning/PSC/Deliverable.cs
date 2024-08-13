@@ -21,8 +21,6 @@ public class ProjectDeliverableEntity : Entity, IProjectScope
     [StringLengthValidator(MultiLine =true)]
     public string Title { get; set; }
 
-    public bool OneTimeOnly { get; set; }
-
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
