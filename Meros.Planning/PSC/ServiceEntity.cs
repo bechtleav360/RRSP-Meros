@@ -28,6 +28,7 @@ public class ProjectServiceEntity : Entity, IProjectScope
 
     public Lite<PlanningRoleEntity>? AssignedTo{ get; set; }
 
+    [Unit("PD")]
     public int? Estimation { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -70,6 +71,7 @@ public class ServiceTemplateEntity : Entity, IProjectScope
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
+    [Unit("PD")]
     public int? Estimation { get; set; }
 
     [StringLengthValidator(MultiLine = true)]

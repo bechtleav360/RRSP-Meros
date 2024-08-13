@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
+import { ChangeRequestMessage, EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { PSCClient, renderBorderedText, renderControlWithHelp, renderFocusableItem, renderBorderedHtml } from '../PSCClient'
@@ -142,7 +142,9 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
                     ],
                     includeDefaultFilters: false
                   }} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-                {renderControlWithHelp(node, ctx.subCtx(g => g.estimation), <EntityCombo ctx={ctx.subCtx(g => g.estimation)} onChange={p.forceUpdate} data={estimationSizes} />, p.connections, p.typeHelp)}
+                {renderControlWithHelp(node, ctx.subCtx(g => g.estimation), <EntityCombo ctx={ctx.subCtx(g => g.estimation)} onChange={p.forceUpdate} data={estimationSizes}
+                  extraButtons={vl => <span className="input-group-text">{ChangeRequestMessage.PD.niceToString()}</span>}
+                />, p.connections, p.typeHelp)}
                 {renderControlWithHelp(node, ctx.subCtx(g => g.order), <AutoLine ctx={ctx.subCtx(g => g.order)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
               </div>
             </td>
