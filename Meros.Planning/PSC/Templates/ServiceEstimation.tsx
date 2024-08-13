@@ -18,7 +18,7 @@ export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimatio
     forceUpdate();
   }, [project]);
   
-  ctx.value.numberOfWeeks = ctx.value.startDate && ctx.value.endDate ? Math.round(DateTime.fromISO(ctx.value.endDate).diff(DateTime.fromISO(ctx.value.startDate), 'weeks').weeks) : 0;
+  ctx.value.numberOfWeeks = ctx.value.startDate && ctx.value.endDate ? DateTime.fromISO(ctx.value.endDate).diff(DateTime.fromISO(ctx.value.startDate), 'weeks').weeks : 0;
   ctx.value.totalValue = Math.ceil(ctx.value.numberOfWeeks * (ctx.value.hoursPerWeek ?? 0) / 8);
 
   return (

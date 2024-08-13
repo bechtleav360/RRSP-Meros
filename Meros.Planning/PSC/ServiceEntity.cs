@@ -99,7 +99,7 @@ public class ServiceEstimationModel : ModelEntity
     public Lite<ProjectEntity> Project { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
-    public int NumberOfWeeks { get; set; }
+    public decimal NumberOfWeeks { get; set; }
     [Unit("Hrs")]
     public decimal HoursPerWeek { get; set; }
     [Unit("PD")]
