@@ -93,7 +93,7 @@ export default function Roadmap(): React.JSX.Element | null {
   var roadmap = useAPI(() => params == undefined || params.roadmapId == undefined ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: RoadmapEntity,
     filterOptions: [{ token: RoadmapEntity.token(r => r.entity), value: newLite(RoadmapEntity, params.roadmapId) }]
-  }).then(list => list.firstOrNull()), [params.roadmapId]);
+  }).then(list => list.firstOrNull()), [params.roadmapId, refreshCount], {avoidReset: true});
 
   var cryptoKey = useCryptoKey(roadmap?.project);
 
@@ -191,14 +191,14 @@ export default function Roadmap(): React.JSX.Element | null {
               if (e) {
                 roadmap!.events.push(newMListElement(e));
                 roadmap!.modified = true;
-                Operations.API.executeEntity(roadmap!, RoadmapOperation.Save).then(() => setRefreshCount(a => a + 1));
+                Operations.API.executeEntity(roadmap!, RoadmapOperation.Save).then(e => e && setRefreshCount(a => a + 1));
               }
             });
           }}>
             <FontAwesomeIcon icon="plus" className="me-1" title={RoadmapMessage.NewEvent.niceToString()} />{RoadmapMessage.NewEvent.niceToString()}
           </button>
           <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
-            Navigator.view(MilestoneEntity.New({ project: roadmap?.project })).then(e => setRefreshCount(a => a + 1));
+            Navigator.view(MilestoneEntity.New({ project: roadmap?.project })).then(e => e && setRefreshCount(a => a + 1));
           }}>
             <FontAwesomeIcon icon="plus" className="me-1" title={RoadmapMessage.NewMilestone.niceToString()} />{RoadmapMessage.NewMilestone.niceToString()}
           </button>
