@@ -246,7 +246,7 @@ export default function SprintViewerPage(): React.JSX.Element {
 
   function getSprintDayFromDragId(id: string) {
     var params = id.split('#');
-    var user = parseLite(params[0]);
+    var user = parseLite(params[0]) as Lite<UserEntity>;
     var date = params[1];
     var isWeeklyGoal = params[2] == '1';
     return sprintDays?.singleOrNull(sd => sd.date == date && is(user, sd.user) && sd.isWeeklyGoal == isWeeklyGoal);
@@ -529,7 +529,7 @@ function SprintDay(p: {
   onReload: () => void
 }) {
   var sd = p.sprintDay;
-  var id = `${liteKey(p.user)}#${p.date.toISODate()}#${p.goalsDay ? 0 : 1}`;
+  var id = `${liteKey(p.user)}#${p.date.toISODate()}#${p.goalsDay != sd ? 0 : 1}`;
   return (
     <Droppable droppableId={id}>
       {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (
