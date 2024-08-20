@@ -68,7 +68,7 @@ export function DeliverablesTree(p: {
     roots.forEach((n, i) => {
       chartWidth += (NODE_WIDTH + getNodeAndChildrenLevel(n) * HORIZONTAL_SPACING);
     });
-    chartHeight += (roots.map((w, i) => p.nodes.filter(c => c.routeId?.startsWith(w.routeId!)).sum(c => calculateNodeHeight(splitTextIntoLines(getToString(c), NODE_WIDTH - 20, measureText), yRule.size('nodeHeight'), 20)) + yRule.size('nodeMargin')).max() ?? 600);
+    chartHeight += (roots.map((w, i) => p.nodes.filter(c => c.routeId?.startsWith(w.routeId!)).sum(c => calculateNodeHeight(splitTextIntoLines(getToString(c), NODE_WIDTH - 20, measureText), yRule.size('nodeHeight'), 20) + yRule.size('nodeMargin'))).max() ?? 600);
   }
   chartWidth = Math.max(minWidth, chartWidth);
 
