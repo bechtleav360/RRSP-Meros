@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-08-20": ["fix WP Diagram when sprint start date is not Monday"],
   "2024-08-13": ["deliverables chart with full title rendering", "add unit for requirement, service and service template estimation"],
   "2024-08-07": ["remove sprint start date restriction", "show unit of change request cost estimate", "fix locked week on Sprint HUB was modifiable", "fix absence time bug"],
   "2024-07-29": ["set WP color on diagram"],

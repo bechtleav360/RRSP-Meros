@@ -32,7 +32,6 @@ import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorizatio
 interface PlanDay {
   day: string;
   isSaturday: boolean;
-  weekStart: string;
   monthStart: string;
   yearStart: string;
 }
@@ -45,7 +44,8 @@ interface SprintInfo {
 }
 
 interface ResourceWeeklyInfo {
-  week: DateTime,
+  weekStart: DateTime,
+  weekEnd: DateTime,
   role: PlanningRoleEntity;
   user?: Lite<UserEntity>;
   capacity: number;
@@ -98,7 +98,7 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
     filterOptions: [{ token: WorkPackageConfigurationEntity.token(wp => wp.project), value: project }]
   }).then(list => list.singleOrNull()), [project]);
 
-  var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate).startOf('week') : DateTime.now().startOf('week'), [configuration]);
+  var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate) : DateTime.now(), [configuration]);
 
   var resources = useAPI(() => project && startDate && Finder.fetchEntities({
     queryName: PlanningRoleEntity,
@@ -114,11 +114,11 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
         if (pr.users.length == 0) {
           var capacity = pr.capacityPerWeek;
           while (capacity > 0) {
-            rwi.push(softCast<ResourceWeeklyInfo>({ week: w, allocated: [], role: pr, capacity: Math.min(capacity, 5), remained: Math.min(capacity, 5) }))
+            rwi.push(softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({'day': 6}), allocated: [], role: pr, capacity: Math.min(capacity, 5), remained: Math.min(capacity, 5) }))
             capacity -= 5;
           }
         } else {
-          rwi.push(...pr.users.map(u => softCast<ResourceWeeklyInfo>({ week: w, allocated: [], role: pr, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity })));
+          rwi.push(...pr.users.map(u => softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({'day': 6}), allocated: [], role: pr, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity })));
         }
       })
     });
@@ -197,10 +197,10 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
 
         if (wp.assignedTo != null && resources?.some(r => is(r.role, wp.assignedTo))) {
           let unAllocated = effort;
-          let week = wpStartDate.startOf('week');
+          let week = wpStartDate;
           while (unAllocated > 0) {
 
-            let weekResources = resources.filter(r => r.week.equals(week) && is(r.role, wp.assignedTo) && r.remained > 0);
+            let weekResources = resources.filter(r => week >= r.weekStart && week <= r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0);
             let remainedCapacity = weekResources.sum(r => r.remained);
 
             //if (unAllocated > remainedCapacity && prerequisites.length == 0)
@@ -510,6 +510,22 @@ function ProjectWorkPackagesChart(p: {
     return clamp.diff(chartStartDate, "days").days * dayWidth;
   }
 
+  function allDays(startDate: DateTime, endDate: DateTime): PlanDay[] {
+
+    const numDays = endDate.diff(startDate, 'days').days;
+    const days: Array<PlanDay> = [];
+    for (let i = 0; i <= numDays; i++) {
+      var d = startDate.plus({ day: i });
+      days.push({
+        isSaturday: d.weekday == 6,
+        day: startDate.plus({ day: i }).toISODate()!,
+        monthStart: d.startOf('month').toISODate()!,
+        yearStart: d.startOf('year').toISODate()!,
+      });
+    }
+    return days;
+  }
+
   function handleMouseMove(e: React.MouseEvent<SVGElement, MouseEvent>) {
     e.preventDefault();
     e.stopPropagation();
@@ -533,14 +549,16 @@ function ProjectWorkPackagesChart(p: {
     }
   }
 
+  function getSprintWeek(day : DateTime) {
+    
+  }
   var mouseCursor = mouseIsMoved && mouseIsDown ? undefined : "pointer";
 
   var currentDate: DateTime | undefined = DateTime.now();
   if (currentDate < viewStartDate || currentDate > viewEndDate)
     currentDate = undefined;
 
-  var rowIndex = 0;
-  return (<svg xmlns="http://www.w3.org/2000/svg" ref={p.svgRef}
+  return (<svg xmlns="http://www.w3.org/2000/svg" ref={p.svgRef}    
     width={divWidth}
     height={yRule.end('content') + 2}
     shapeRendering={'auto'}
@@ -600,26 +618,25 @@ function ProjectWorkPackagesChart(p: {
             style={{ fontSize: "14px" }}
             textAnchor="middle"
           >{sprintWidth >= fullSprintWidth ? sp.name : sprintWidth > 60 ? `Sprint ${sp.id}` : sprintWidth > 30 ? `S${sp.id}` : sprintWidth > 24 ? sp.id : ''}</text>
-        </g>);
-      })}
-    </g>}
 
-    {/* weeks  */}
-    {yRule.size('weeks') && <g>
-      {planDays.filter(d => d.day >= sprints.first().startDate.toISODate()! && d.day <= sprints.last().endDate.toISODate()!).groupBy(p => p.weekStart).map((gr, i) => {
-        var date = DateTime.fromISO(gr.key);
-        var weekWidth = gr.elements.length * dayWidth;
-        var week = DateTime.fromISO(gr.key);
-        return (<g key={"week" + gr.key} className="animated-rect">
-          <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('weeks') + 1)} y1={yRule.size('weeks')} stroke={lineColor} />
-          <line className="animated-rect" transform={translate(posX(date) + weekWidth - xOffset, yRule.start('weeks') + 1)} y1={yRule.size('weeks')} stroke={lineColor} />
-          <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('weeks') + 1)} y1={yRule.size('weeks')} y2={yRule.size('weeks')} x2={weekWidth} stroke={lineColor} />
-          <text className="animated-rect"
-            transform={translate(posX(date) - xOffset + weekWidth / 2, yRule.start('weeks') + yRule.size('weeks') / 2 + 1)}
-            dominantBaseline="middle"
-            style={{ fontSize: "14px" }}
-            textAnchor="middle"
-          >{weekWidth >= fullWeekWidth ? week.toLocaleString() : dayWidth > 6 ? week.toFormat('dd.MM') : dayWidth > 3 ? week.weekNumber : ''}</text>
+          {/* weeks  */}
+          {yRule.size('weeks') && <g>
+            {[...Array(sprintDuration)].map((gr, i) => {
+              var date = sp.startDate.plus({'week' : i});
+              var weekWidth = 7 * dayWidth;
+              return (<g key={"week" + date.toISODate()} className="animated-rect">
+                <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('weeks') + 1)} y1={yRule.size('weeks')} stroke={lineColor} />
+                <line className="animated-rect" transform={translate(posX(date) + weekWidth - xOffset, yRule.start('weeks') + 1)} y1={yRule.size('weeks')} stroke={lineColor} />
+                <line className="animated-rect" transform={translate(posX(date) - xOffset, yRule.start('weeks') + 1)} y1={yRule.size('weeks')} y2={yRule.size('weeks')} x2={weekWidth} stroke={lineColor} />
+                <text className="animated-rect"
+                  transform={translate(posX(date) - xOffset + weekWidth / 2, yRule.start('weeks') + yRule.size('weeks') / 2 + 1)}
+                  dominantBaseline="middle"
+                  style={{ fontSize: "14px" }}
+                  textAnchor="middle"
+                >{weekWidth >= fullWeekWidth ? date.toLocaleString() : dayWidth > 6 ? date.toFormat('dd.MM') : dayWidth > 3 ? (i+1) : ''}</text>
+              </g>);
+            })}
+          </g>}
         </g>);
       })}
     </g>}
@@ -728,23 +745,6 @@ function ProjectWorkPackagesChart(p: {
     <rect x={1} y={1} width={viewDaysCount * dayWidth - 1} height={yRule.end('content')} stroke="black" strokeWidth={1} fill="none" />
   </svg>
   );
-}
-
-function allDays(startDate: DateTime, endDate: DateTime): PlanDay[] {
-
-  const numDays = endDate.diff(startDate, 'days').days;
-  const days: Array<PlanDay> = [];
-  for (let i = 0; i <= numDays; i++) {
-    var d = startDate.plus({ day: i });
-    days.push({
-      isSaturday: d.weekday == 6,
-      day: startDate.plus({ day: i }).toISODate()!,
-      weekStart: d.startOf('week').toISODate()!,
-      monthStart: d.startOf('month').toISODate()!,
-      yearStart: d.startOf('year').toISODate()!,
-    });
-  }
-  return days;
 }
 
 function standardize_color(str: string) {
