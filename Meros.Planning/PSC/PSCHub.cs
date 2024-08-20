@@ -24,10 +24,9 @@ public class PSCHub : Hub<IPSCClient>
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {
-         if(Connections.TryRemove(Context.ConnectionId, out var c))
+        if (Connections.TryRemove(Context.ConnectionId, out var c))
         {
             PSCServer.NotifySignalRClientsUsersChanged(c.Key);
-            throw new Exception();
         }
         return base.OnDisconnectedAsync(exception);
     }
@@ -39,7 +38,7 @@ public class PSCHub : Hub<IPSCClient>
 
     public Task EnterPSC(string key, Lite<UserEntity> user)
     {
-        var newCon = new PSCConnection { ConnectionId = Context.ConnectionId, Key = key, User =  user};
+        var newCon = new PSCConnection { ConnectionId = Context.ConnectionId, Key = key, User = user };
         if (!Connections.TryAdd(Context.ConnectionId, newCon))
             throw new Exception();
         Groups.AddToGroupAsync(Context.ConnectionId, key);
@@ -49,7 +48,7 @@ public class PSCHub : Hub<IPSCClient>
 
     public Task AddLock(string key, Lite<Entity> lite)
     {
-        if(Connections.TryGetValue(Context.ConnectionId, out var c))
+        if (Connections.TryGetValue(Context.ConnectionId, out var c))
         {
             if (key != c.Key)
                 throw new Exception();
@@ -62,7 +61,7 @@ public class PSCHub : Hub<IPSCClient>
 
         return Task.CompletedTask;
     }
-    
+
     public Task RemoveLock(string key, Lite<Entity> lite)
     {
         if (Connections.TryGetValue(Context.ConnectionId, out var c))
