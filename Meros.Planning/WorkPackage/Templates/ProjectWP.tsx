@@ -14,6 +14,7 @@ import * as AppContext from "@framework/AppContext"
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
 import { EntityOperationContext, Operations } from "../../../../Framework/Signum/React/Operations";
 import { OperationButton } from "../../../../Framework/Signum/React/Operations/EntityOperations";
+import { TypeHelpIcon } from "@extensions/Signum.Help/HelpWidget";
 
 export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
@@ -43,6 +44,7 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
             findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
           />}
           {Navigator.isViewable(ProjectWorkPackageEntity) && <SearchValueLine ctx={ctx}
+            label={() => <span>{ProjectWorkPackageEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectWorkPackageEntity.typeName} /></span>}
             findOptions={{ queryName: ProjectWorkPackageEntity, filterOptions: [{ token: ProjectWorkPackageEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
             isLink
             onExplore={svc => PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={toLite(p.ctx.value)} innerRef={ref} />)
