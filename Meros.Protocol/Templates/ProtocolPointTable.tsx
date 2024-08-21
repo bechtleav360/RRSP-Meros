@@ -5,7 +5,7 @@ import { EntityLink } from '@framework/Search';
 import { getToString, is, JavascriptMessage, Lite, liteKey, MListElement, ModelState, newMListElement, OperationMessage, toLite } from '@framework/Signum.Entities';
 import { Navigator } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
-import { Operations } from '@framework/Operations';
+import { EntityOperationContext, Operations } from '@framework/Operations';
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { AgendaPointEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolExcelImportModel, MeetingProtocolOperation, ProtocolModel, ProtocolPointOperation, ProtocolPointMoveModel, ProtocolPointTypeEntity, PushConfluenceEmbedded } from '../Meros.Protocol';
 import { EntityTableColumn, EntityTableController, EntityTableRowHandle } from '@framework/Lines/EntityTable';
@@ -28,7 +28,7 @@ import { ValidationError } from '../../../Framework/Signum/React/Services';
 import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
 
-export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }): React.JSX.Element {
+export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var modelCtx = TypeContext.root(p.model).subCtx({ formGroupStyle: 'Basic' });
@@ -37,6 +37,7 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
   var responsibles = p.meetingProtocol.participants.map(a => a.element.member).notNull().map(m => toLite(m, false, m.abbreviation || undefined)).distinctBy(a => liteKey(a));
 
   var allParticipants = React.useMemo(() => newLite(ExternalProjectMemberEntity, -999, ProtocolMessage.AllParticipants.niceToString()), []);
+  var eocSaveMP = EntityOperationContext.fromTypeContext(p.ctx, MeetingProtocolOperation.Save);
 
   var implicitExternalProjectMembers = useAPI(() => {
     return Finder.fetchEntities({
@@ -140,6 +141,24 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
       });
     } else {
       conn?.send("RemoveLock", hubKey, lite);
+    }
+  }
+
+  function handleSaveAndKeepLock(node: ProtocolPointEntity) {
+    var lite = toLite(node, node.isNew);
+
+    var { saving, ...cloned } = node;
+    if (node.isNew || (GraphExplorer.hasChanges(cloned))) {
+      node.saving = /*delay().then(() =>*/ Operations.API.executeEntity(cloned, ProtocolPointOperation.Save)/*)*/.then(g => {
+        node.saving = "saved"
+        forceUpdate();
+      }, error => {
+        if (error instanceof ValidationError) {
+          GraphExplorer.setModelState(node, error.modelState, "");
+        }
+        node.saving = "error";
+        forceUpdate();
+      });
     }
   }
 
@@ -420,12 +439,19 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
                       return 'not-handled';
                     }}
                     keyBindingFn={e => {
-                      if (e.ctrlKey && e.key == KeyNames.enter) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        return "create-last-row";
-                      }
+                      if (e.ctrlKey) {
+                        if(e.key == 's' || e.key == 'S') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleSaveAndKeepLock(ectx.value);
+                          eocSaveMP?.click();
+                        } else if(e.key == KeyNames.enter) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          return "create-last-row";
+                        }
 
+                      } 
                       return getDefaultKeyBinding(e);
                     }}
 

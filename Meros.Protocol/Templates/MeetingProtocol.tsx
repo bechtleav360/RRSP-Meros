@@ -266,7 +266,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 ]}
             />
 
-            {ctx.value.isNew || projectSetting?.isEncrypted == null || <ProtocolPointTable model={model}
+            {ctx.value.isNew || projectSetting?.isEncrypted == null || <ProtocolPointTable ctx={ctx} model={model}
                 meetingProtocol={ctx.value} isEncrypted={projectSetting.isEncrypted} isReadOnly={ctx.readOnly} confluence={projectSetting.pushConfluence} />}
         </div>
     );
