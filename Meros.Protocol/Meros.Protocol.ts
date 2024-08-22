@@ -232,6 +232,7 @@ export module ProtocolMessage {
   export const ProtocolPointIsOnlyVisibleForCreatorAndResponsible: MessageKey = new MessageKey("ProtocolMessage", "ProtocolPointIsOnlyVisibleForCreatorAndResponsible");
   export const EmailText: MessageKey = new MessageKey("ProtocolMessage", "EmailText");
   export const EditEmailText: MessageKey = new MessageKey("ProtocolMessage", "EditEmailText");
+  export const AllActiveProtocolPointsHaveFollowing: MessageKey = new MessageKey("ProtocolMessage", "AllActiveProtocolPointsHaveFollowing");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");

@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-08-22": ["disable Create Next Meeting Protocol if it has follow up"],
   "2024-08-13": ["select milestone responsible from project members"],
   "2024-04-19": ["fix Protocol Points Collaboration"],
   "2024-04-04": ["add Collaboration feature to Protocol Points"],

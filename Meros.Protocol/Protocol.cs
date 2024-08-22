@@ -228,7 +228,8 @@ public enum ProtocolMessage
     MeetingProtocolTemplateNotFound,
     ProtocolPointIsOnlyVisibleForCreatorAndResponsible,
     EmailText,
-    EditEmailText
+    EditEmailText,
+    AllActiveProtocolPointsHaveFollowing
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
