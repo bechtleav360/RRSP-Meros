@@ -579,8 +579,7 @@ public static class ProtocolLogic
 
             new ConstructFrom<MeetingProtocolEntity>(MeetingProtocolOperation.CreateNextFromMeetingProtocol)
             {
-                CanConstruct = mp => mp.ProtocolPoints().Count() > 0 && mp.ProtocolPoints().Where(pp => pp.State == ProtocolPointState.InProgress || pp.State == ProtocolPointState.Open)
-                    .All(pp => Database.Query<ProtocolPointEntity>().Any(pp2 => pp2.Previous.Is(pp))) ? ProtocolMessage.AllActiveProtocolPointsHaveFollowing.NiceToString() : null,
+                CanConstruct = mp => mp.ProtocolPoints().Count() > 0 && mp.ProtocolPoints().Where(pp => pp.State == ProtocolPointState.InProgress || pp.State == ProtocolPointState.Open).All(pp => pp.Following().Any()) ? ProtocolMessage.AllActiveProtocolPointsHaveFollowing.NiceToString() : null,
                 Construct = (prot, _) =>
                 {
                     var mp = new MeetingProtocolEntity
