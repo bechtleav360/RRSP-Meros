@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.Project.Orders;
 using Signum.Alerts;
 using Signum.Authorization;
@@ -268,7 +269,7 @@ public static class ContractLogic
                 {
                     e.Status = ContractStatus.Deactivated;
                     if (e.NotificationOnStatusChange)
-                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractDeactivated, recipient: u, groupTarget: e.ToLite()));
+                        e.PersonInCharge.ForEach(u => e.NotifyAll(u, (avoidSendMail) => e.CreateAlert(ContractAlert.ContractDeactivated, recipient: u, groupTarget: e.ToLite(), avoidSendMail: avoidSendMail)));
                     e.Save();
                 },
             }.Register();
@@ -283,7 +284,7 @@ public static class ContractLogic
                 {
                     e.Status = ContractStatus.Active;
                     if (e.NotificationOnStatusChange)
-                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractReactivated, recipient: u, groupTarget: e.ToLite()));
+                        e.PersonInCharge.ForEach(u => e.NotifyAll(u, (avoidSendMail) => e.CreateAlert(ContractAlert.ContractReactivated, recipient: u, groupTarget: e.ToLite(), avoidSendMail: avoidSendMail)));
                     e.Save();
                 },
             }.Register();
@@ -298,7 +299,7 @@ public static class ContractLogic
                 {
                     e.Status = ContractStatus.Active;
                     if (e.NotificationOnStatusChange)
-                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAutomaticallyRenewed, recipient: u, groupTarget: e.ToLite()));
+                        e.PersonInCharge.ForEach(u => e.NotifyAll(u, (avoidSendMail) => e.CreateAlert(ContractAlert.ContractAutomaticallyRenewed, recipient: u, groupTarget: e.ToLite(), avoidSendMail: avoidSendMail)));
                     e.Save();
                 },
             }.Register();
@@ -313,7 +314,7 @@ public static class ContractLogic
                 {
                     e.Status = ContractStatus.Active;
                     if (e.NotificationOnStatusChange)
-                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractManuallyRenewed, recipient: u, groupTarget: e.ToLite()));
+                        e.PersonInCharge.ForEach(u => e.NotifyAll(u, (avoidSendMail) => e.CreateAlert(ContractAlert.ContractManuallyRenewed, recipient: u, groupTarget: e.ToLite(), avoidSendMail: avoidSendMail)));
                     e.Save();
                 },
             }.Register();
@@ -328,8 +329,7 @@ public static class ContractLogic
                 {
                     e.Status = ContractStatus.AboutToExpire;
                     if (e.NotificationOnStatusChange)
-                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: new[] { ExpirationDate(e).ToString("dd.MM.yyyy") }, recipient: u, groupTarget: e.ToLite()));
-                    //e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: [ExpirationDate(e).ToString("dd.MM.yyyy")], recipient: u, groupTarget: e.ToLite()));
+                        e.PersonInCharge.ForEach(u => e.NotifyAll(u, (avoidSendMail) => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: new[] { ExpirationDate(e).ToString("dd.MM.yyyy") }, recipient: u, groupTarget: e.ToLite(), avoidSendMail: avoidSendMail)));
 
                     e.Save();
                 },
@@ -345,7 +345,7 @@ public static class ContractLogic
                 {
                     e.Status = ContractStatus.Expired;
                     if(e.NotificationOnStatusChange)
-                        e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractAboutToExpire, textArguments: [ExpirationDate(e).ToString("dd.MM.yyyy")], recipient: u, groupTarget: e.ToLite()));
+                        e.PersonInCharge.ForEach(u => e.NotifyAll(u, (avoidSendMail) => e.CreateAlert(ContractAlert.ContractExpired, textArguments: new[] { ExpirationDate(e).ToString("dd.MM.yyyy") }, recipient: u, groupTarget: e.ToLite(), avoidSendMail: avoidSendMail)));
                     e.Save();
                 },
             }.Register();
@@ -361,7 +361,8 @@ public static class ContractLogic
                     var cd = Database.RetrieveAll<ContractDocumentEntity>().Where(d => d.Contract.Is(e)).ToList();
                     cd.ForEach(d => d.Delete());
 
-                    e.PersonInCharge.ForEach(u => e.CreateAlert(ContractAlert.ContractRemoved, recipient: u, groupTarget: e.ToLite()));
+                    if (e.NotificationOnStatusChange)
+                        e.PersonInCharge.ForEach(u => e.NotifyAll(u, (avoidSendMail) => e.CreateAlert(ContractAlert.ContractRemoved, recipient: u, groupTarget: e.ToLite(), avoidSendMail: avoidSendMail)));
                     e.Delete();
                 }
             }.Register();
@@ -377,7 +378,7 @@ public static class ContractLogic
             return "N/A";
 
         DateOnly startDate = c.PurchaseDateEqualsStartDate ? c.OrderDate: c.StartDate!.Value;
-        return startDate.AddMonths(c.PaymentInterval!.Value).ToString();
+        return startDate.AddMonths(c.RunTime ?? 0).AddMonths((c.TerminationPeriod ?? 0)*-1).ToString();
     }
 
     public static DateOnly ExpirationDate(ContractEntity c)
@@ -386,7 +387,7 @@ public static class ContractLogic
             throw new ApplicationException(ContractMessage._0CantExpireBecauseThereIsNoPaymentInterval.NiceToString(c));
 
         DateOnly startDate = c.PurchaseDateEqualsStartDate ? c.OrderDate : c.StartDate!.Value;
-        return startDate.AddMonths(c.PaymentInterval!.Value);
+        return startDate.AddMonths(c.RunTime ?? 0).AddMonths((c.TerminationPeriod ?? 0) * -1);
     }
 
     public static void ValidateExpirationDate(ContractEntity c)
@@ -395,5 +396,38 @@ public static class ContractLogic
         var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
         if(ed < sd)
             throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
+    }
+
+    public static void NotifyAll(this ContractEntity contract, Lite<UserEntity> user, Func<bool, AlertEntity?> createAlert)
+    {
+        if (contract.NotificationViaEmail)
+        {
+            AlertEntity? firstAlert = null;
+            if (firstAlert == null)
+                firstAlert = createAlert(true);
+            else
+                createAlert(true);
+
+            var urlLeft = EmailLogic.Configuration.UrlLeft;
+            using (AuthLogic.Disable())
+            {
+                var mail = new EmailMessageEntity
+                {
+                    Recipients = { new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailAddress = user.Entity.EmailOwnerData.Email! } },
+                    Subject = firstAlert!.Title,
+                    IsBodyHtml = true,
+                    Body = new BigStringEmbedded
+                    {
+                        Text = AlertLogic.AlertNotificationMail.GetAlertText(firstAlert!).Value +
+                        $"""<p>{(AlertMessage.PleaseVisit0.NiceToString($"""<a href="{urlLeft}">{urlLeft}</a>"""))}</p>"""
+                    }
+                };
+                EmailLogic.SendMail(mail);
+            }
+        }
+        else
+        {
+            createAlert(false);
+        }
     }
 }

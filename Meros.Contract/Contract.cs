@@ -51,6 +51,7 @@ public class ContractEntity : Entity
     public string? InvoiceURL { get; set; }
 
     public bool NotificationOnStatusChange { get; set; }
+    public bool NotificationViaEmail { get; set; }
 
     public ContractStatus Status { get; set; } = ContractStatus.Active;
 
@@ -208,6 +209,7 @@ public enum ContractMessage
     PleaseSaveFirstBeforeAccessing0,
     [Description("Expiration date {0} is older than start date {1}")]
     ExpirationDate0IsOlderThanStartDate1,
+    ThereIsCurrentlyNoDocumentToShow,
 }
 
 [AutoInit]

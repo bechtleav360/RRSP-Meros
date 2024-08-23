@@ -26,7 +26,7 @@ export namespace ContractClient {
     Navigator.addSettings(new EntitySettings(ProductActivationEntity, a => import('./Templates/ProductActivation'), { modalSize: "xs" }));
 
 
-    Navigator.addSettings(new EntitySettings(ContractDocumentEntity, a => import('./Templates/ContractDocument'), { modalSize: "xs" }));
+    Navigator.addSettings(new EntitySettings(ContractDocumentEntity, a => import('./Templates/ContractDocument')));
     Constructor.registerConstructor(ContractDocumentEntity, props => ContractDocumentEntity.New({ user: toLite(AuthClient.currentUser()), uploadDate: DateTime.now().toString(), ...props }));
 
     Operations.addSettings(new EntityOperationSettings(ContractOperation.Deactivate, { color: "warning", hideOnCanExecute: false }));

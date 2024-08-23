@@ -1,0 +1,36 @@
+import { JavascriptMessage } from '@framework/Signum.Entities';
+import React from 'react';
+import { downloadFile } from '@extensions/Signum.Files/Components/FileDownloader';
+import { useAPI } from '@framework/Hooks';
+import { TypeContext } from '@framework/Lines';
+import { ContractDocumentEntity, ContractEntity, ContractMessage } from '../Meros.Contract';
+
+function toBase64(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+
+export default function DocumentRenderer(p: { ctx: TypeContext<ContractDocumentEntity> }): React.JSX.Element {
+
+  const base64 = useAPI(() =>
+    p.ctx.value.document!.binaryFile ? Promise.resolve("data:application/pdf;base64," + p.ctx.value.document!.binaryFile) :
+      downloadFile(p.ctx.value.document!).then(res => res.blob()).then(blob => toBase64(blob)), [p.ctx.value.document]);
+  const ctx = p.ctx;
+
+  if (ctx.value.document) {
+    if (base64 == undefined)
+      return <div>{JavascriptMessage.loading.niceToString()}</div>;
+
+    return (
+      <object data={base64} type="application/pdf" style={{ width: "100%", height: "100vh" }}>
+        <embed src={base64} type="application/pdf" />
+      </object>
+    );
+  }
+  return (<div>{ContractMessage.ThereIsCurrentlyNoDocumentToShow.niceToString()}</div>);
+}
