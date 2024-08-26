@@ -11,7 +11,7 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
 
-  var initialValue = useAPI(() => Finder.getResultTable({
+  var initialValue = (ctx.value.isNew) ? 0 : useAPI(() => Finder.getResultTable({
     queryName: ContractProductEntity,
     filterOptions: [
       { token: ContractProductEntity.token(c => c.entity.contract), value: ctx.value.contract },
