@@ -394,7 +394,9 @@ public static class ContractLogic
     {
         var ed = ExpirationDate(c);
         var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
-        if(ed < sd)
+        if (ed < Clock.Today)
+            throw new ApplicationException(ContractMessage.ExpirationDate0CannotBeInThePast.NiceToString(ed));
+        if (ed < sd)
             throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
     }
 

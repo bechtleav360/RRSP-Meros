@@ -105,6 +105,7 @@ export module ContractMessage {
   export const UnexpectedExpirationDate0: MessageKey = new MessageKey("ContractMessage", "UnexpectedExpirationDate0");
   export const PleaseSaveFirstBeforeAccessing0: MessageKey = new MessageKey("ContractMessage", "PleaseSaveFirstBeforeAccessing0");
   export const ExpirationDate0IsOlderThanStartDate1: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0IsOlderThanStartDate1");
+  export const ExpirationDate0CannotBeInThePast: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0CannotBeInThePast");
   export const ThereIsCurrentlyNoDocumentToShow: MessageKey = new MessageKey("ContractMessage", "ThereIsCurrentlyNoDocumentToShow");
 }
 

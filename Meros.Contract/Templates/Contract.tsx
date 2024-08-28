@@ -26,9 +26,9 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
   }
 
   function getTerminationText() {
-    if (ctx.value.terminationPeriod && ctx.value.runTime && ((ctx.value.orderDate && (ctx.value.purchaseDateEqualsStartDate == true)) || ctx.value.startDate)) {
+    if (ctx.value.terminationPeriod! >= 0 && ctx.value.runTime && ((ctx.value.orderDate && (ctx.value.purchaseDateEqualsStartDate == true)) || ctx.value.startDate)) {
       var startdate = DateTime.fromISO(ctx.value.purchaseDateEqualsStartDate ? ctx.value.orderDate : ctx.value.startDate!.valueOf());
-      var datetime = DateTime.fromISO(startdate.plus({ months: ctx.value.runTime }).minus({ months: ctx.value.terminationPeriod }).toString()).toFormat("dd.MM.yyyy");
+      var datetime = DateTime.fromISO(startdate.plus({ months: ctx.value.runTime }).minus({ months: ctx.value.terminationPeriod! }).toString()).toFormat("dd.MM.yyyy");
       return ContractMessage.TheContractMustBeTerminatedBy0AtTheLatest.niceToString(datetime);
     }
     return "";
@@ -68,7 +68,7 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
               {interval && <AutoLine ctx={ctx.subCtx(a => a.runTime)} mandatory />}
               {interval && <AutoLine ctx={ctx.subCtx(a => a.paymentMethod)} mandatory />}
               {interval && <AutoLine ctx={ctx.subCtx(a => a.terminationPeriod)} mandatory onChange={forceUpdate} />}
-              {(interval && ctx.value.terminationPeriod) && <span style={{ color: "orange", fontSize: "80%" }}>{getTerminationText()}</span>}
+              {(interval && ctx.value.terminationPeriod != null) && <span style={{ color: "orange", fontSize: "80%" }}>{getTerminationText()}</span>}
               <EntityStrip ctx={ctx.subCtx(a => a.personInCharge)} mandatory vertical />
               <EntityStrip ctx={ctx.subCtx(a => a.projects)} mandatory vertical />
               <AutoLine ctx={ctx.subCtx(a => a.sum)} mandatory />
