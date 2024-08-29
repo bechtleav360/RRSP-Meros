@@ -579,7 +579,7 @@ public static class ProtocolLogic
 
             new ConstructFrom<MeetingProtocolEntity>(MeetingProtocolOperation.CreateNextFromMeetingProtocol)
             {
-                CanConstruct = mp => mp.ProtocolPoints().Count() > 0 && mp.ProtocolPoints().Where(pp => pp.State == ProtocolPointState.InProgress || pp.State == ProtocolPointState.Open).All(pp => pp.Following().Any()) ? ProtocolMessage.AllActiveProtocolPointsHaveFollowing.NiceToString() : null,
+                //CanConstruct = mp => mp.ProtocolPoints().Count() > 0 && mp.ProtocolPoints().Where(pp => pp.State == ProtocolPointState.InProgress || pp.State == ProtocolPointState.Open).All(pp => pp.Following().Any()) ? ProtocolMessage.AllActiveProtocolPointsHaveFollowing.NiceToString() : null,
                 Construct = (prot, _) =>
                 {
                     var mp = new MeetingProtocolEntity
@@ -678,6 +678,7 @@ public static class ProtocolLogic
                                 pp.Responsible is Lite<ExternalProjectMemberEntity> epm ? targetExternalProjectMembers.GetOrThrow(epm.InDB(p => new { p.FirstName, p.LastName })).ToLite() :
                                 throw new UnexpectedValueException(pp.Responsible);
                             }
+                            pp.Save();
                         });
                     }
 
