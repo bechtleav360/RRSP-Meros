@@ -31,7 +31,7 @@ import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
-  var modelCtx = TypeContext.root(p.model).subCtx({ formGroupStyle: 'Basic' });
+  var modelCtx = TypeContext.root(p.model).subCtx({ formGroupStyle: 'Basic', readOnly: p.ctx.readOnly });
   var decision = Finder.useFetchAllLite(ProtocolPointDecisionEntity);
   var types = useAPI(() => Navigator.API.fetchAll(ProtocolPointTypeEntity), []);
   var responsibles = p.meetingProtocol.participants.map(a => a.element.member).notNull().map(m => toLite(m, false, m.abbreviation || undefined)).distinctBy(a => liteKey(a));
@@ -258,7 +258,7 @@ export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, 
   }
 
   function isReadOnly(entity: ProtocolPointEntity) {
-    return !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
+    return p.ctx.readOnly || !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
   }
 
   function FocusedUser(entity: ProtocolPointEntity) {
@@ -509,7 +509,7 @@ export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, 
           },
           {
             property: p => p.print,
-            header: <label style={{ whiteSpace: "nowrap" }} title={ProtocolPointEntity.nicePropertyName(p => p.print)}><input type="checkbox" checked={modelCtx.value.protocolPoints?.filter(l => !l.element.isNew).every(a => a.element.print)} className="form-check-input" onChange={() => {
+            header: <label style={{ whiteSpace: "nowrap" }} title={ProtocolPointEntity.nicePropertyName(p => p.print)}><input disabled={p.ctx.readOnly ? true : undefined} type="checkbox" checked={modelCtx.value.protocolPoints?.filter(l => !l.element.isNew).every(a => a.element.print)} className="form-check-input" onChange={() => {
               var checked = modelCtx.value.protocolPoints?.filter(l => !l.element.isNew).every(a => a.element.print);
               p.model.protocolPoints.filter(pp => !pp.element.isNew && !isReadOnly(pp.element) && pp.element.print == checked).forEach(pp => {
                 conn?.send("AddLock", hubKey, toLite(pp.element));
