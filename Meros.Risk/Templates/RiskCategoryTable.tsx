@@ -74,6 +74,7 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
           }
 
           cell.category = (cell.category + 1) % ctx.value.categories.length;
+          cell.modified = true;
 
           forceUpdate();
         }}>{cc.category?.name ?? " - none -"}</button>} />}
