@@ -30,6 +30,9 @@ public static class BoardLogic
     public static IQueryable<BoardEntity> Boards(this ProjectEntity p) =>
         As.Expression(() => Database.Query<BoardEntity>().Where(a => a.Project.Is(p)));
 
+    [AutoExpressionField]
+    public static IQueryable<ColumnEntity> Columns(this ProjectEntity p) =>
+        As.Expression(() => Database.Query<ColumnEntity>().Where(a => a.Project.Is(p)));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -50,7 +53,8 @@ public static class BoardLogic
                 });
 
             sb.Include<ColumnEntity>()
-                .WithQuery(() => c => new 
+                .WithExpressionFrom((ProjectEntity pe) => pe.Columns())
+                .WithQuery(() => c => new
                 {
                     Entity = c,
                     c.Id,
