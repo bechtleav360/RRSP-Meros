@@ -22,7 +22,7 @@ import { FilterOption, QueryToken, filterOperations } from '@framework/FindOptio
 import { EntityLink } from '@framework/Search'
 import "./SkillMatrix.css"
 import { SkillClient } from '../SkillClient'
-import { SkillLevelRating, StarLevelLine, StarLevelRating } from './StarLevel'
+import { SkillLevelRating, StarLevelLine, LevelRating } from './SkillLevel'
 import { SalaryLevelRenderer } from '../CareerClient'
 import { QueryTokenString } from '@framework/Reflection'
 import SkillGroup from './SkillGroup'
@@ -234,7 +234,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
       </div>
       <div className={classes("mt-3")} >
         <table className="table table-bordered" style={{ width: "initial" }}>
-          <thead className="align-middle text-center" style={{ position: 'sticky', top: 55 }}>
+          <thead className="align-middle text-center" style={{ position: 'sticky', top: -1 }}>
             <tr className="table-primary" >
 
               <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>

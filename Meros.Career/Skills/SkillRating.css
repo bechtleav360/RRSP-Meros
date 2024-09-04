@@ -1,15 +1,25 @@
 ﻿
-.star-rating {
-    white-space: nowrap;
+.level-rating {
+    display: inline-flex;
+    width: 100px;
+    height: 20px;
 }
 
-.has-error .star-rating {
+    .level-rating > div,
+    .level-rating > button {
+        flex-basis: 0;
+        flex-grow: 1;
+    }
+
+    .level-rating > button > div {
+        height: 100%;
+        width: 100%;
+    }
+
+
+.has-error .level-rating {
     border-color: #a94442 !important;
     border: 1px solid;
-}
-
-.star-big{
-    font-size: 20px
 }
 
 td a.skill-shy {

@@ -10,7 +10,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import SelectorModal from '@framework/SelectorModal';
 import { classes } from '@framework/Globals';
 import { newMListElement, toLite } from '@framework/Signum.Entities';
-import { StarLevelLine } from './StarLevel';
+import { StarLevelLine } from './SkillLevel';
 import { isPermissionAuthorized } from '@framework/AppContext';
 
 

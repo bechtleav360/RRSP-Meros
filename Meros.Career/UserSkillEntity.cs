@@ -19,6 +19,9 @@ public class UserSkillEntity : Entity
     [NumberBetweenValidator(0.5, 7), Description("Skill Level (final)")]
     public decimal? SkillLevel { get; set; }
 
+    //[NumberBetweenValidator(0.5, 7), Description("Skill Level (final)")]
+    //public decimal? PreviousSkillLevel { get; set; }
+
     [Description("Intereset (from Talent)")]
     public SkillInterest? InterestFromTalent { get; set; }
 

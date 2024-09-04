@@ -46,11 +46,9 @@ public class SkillEntity : Entity, ICanBeOrdered
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public int NumLevels { get; set; } = 5;
 
-    public bool AllowsHalfStar { get; set; }
-    
     public int Order { get; set; }
+    public int NumLevels { get; set; } = 5;
 
     [StringLengthValidator(MultiLine =true)]
     public string? Description { get; set; }

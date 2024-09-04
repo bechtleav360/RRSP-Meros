@@ -229,9 +229,8 @@ export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
   group: Entities.Lite<SkillGroupEntity>;
   name: string;
-  numLevels: number;
-  allowsHalfStar: boolean;
   order: number;
+  numLevels: number;
   description: string | null;
   skillLevel1: string | null;
   skillLevel2: string | null;
