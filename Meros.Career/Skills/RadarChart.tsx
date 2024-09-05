@@ -68,14 +68,14 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
     return null;
 
   //Scale for the radius
-  const rScale = p.skills.map(s => (s.model as SkillLiteModel).name).toObject(name => name, name => d3.scaleLinear()
+  const rScale = p.skills.map(s => getSkillName(s)).toObject(name => name, name => d3.scaleLinear()
     .range([radius * p.centerMargin, radius])
     .domain([0, allSkills.get(name)!.numLevels])
   );
 
 
   function getRScaleValue(sv: SkillValue) {
-    return rScale[(sv.skill.model as SkillLiteModel).name!](sv.value ?? 0);
+    return rScale[getSkillName(sv.skill)!](sv.value ?? 0);
   }
 
   var radarLine = d3.lineRadial<SkillValue>()
@@ -134,9 +134,8 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
                 dy="0.35em"
                 x={radius * p.labelFactor * Math.cos(angleSlice * i - Math.PI / 2)}
                 y={radius * p.labelFactor * Math.sin(angleSlice * i - Math.PI / 2)}
-                style={{ fontSize: "11px" }}
-              >
-                {getToString(d)}
+                style={{ fontSize: "11px" }}>
+                {(d.model as SkillLiteModel).name}
               </text>
             </g>
           ))}

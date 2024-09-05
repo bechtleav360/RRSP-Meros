@@ -30,9 +30,6 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
           <EntityLine ctx={ctx.subCtx(s => s.skill)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-3">
-          <AutoLine ctx={ctx.subCtx(s => s.state)} readOnly />
-        </div>
-        <div className="col-sm-3">
           <EnumLine ctx={ctx.subCtx(s => s.interestFromTalent)} onRenderDropDownListItem={ddl => ddl.value == null ? <span>{ddl.label}</span> : <span className="px-2">
             <FontAwesomeIcon
               icon={ddl.value as SkillInterest == "High" ? "arrow-circle-up" : "arrow-circle-down"}

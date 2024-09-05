@@ -1,6 +1,6 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathLevelEntity, ExperienceEntity, LearningEntity, SalaryLevelEntity, SkillEntity, SkillGroupEntity, UserSkillEntity, UserSkillOperation } from './Meros.Career';
+import { CareerPathLevelEntity, ExperienceEntity, LearningEntity, SalaryLevelEntity, SkillEntity, SkillGroupEntity, UserSkillEntity, UserSkillEvaluationOperation, UserSkillOperation } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
@@ -70,14 +70,34 @@ export namespace SkillClient {
     Finder.registerPropertyFormatter(SalaryLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
     Finder.registerPropertyFormatter(CareerPathLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
 
-    Operations.addSettings(new EntityOperationSettings(UserSkillOperation.FinishSkillEstimations, {
-      icon: "tick",
-      color: "success"
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.StartUserEvaluation, {
+      icon: "flag-checkered",
+      color: "success",
+      hideOnCanExecute: true,
     }));
 
-    Operations.addSettings(new EntityOperationSettings(UserSkillOperation.RestartSkillEstimation, {
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishUserEvaluation, {
+      icon: "check",
+      color: "success",
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishPrincipalEvaluation, {
+      icon: "check-double",
+      color: "success",
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishAgreement, {
+      icon: "handshake",
+      color: "success",
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.RestartEvaluation, {
       icon: "undo",
-      color: "warning"
+      color: "warning",
+      hideOnCanExecute: true,
     }));
   }
 

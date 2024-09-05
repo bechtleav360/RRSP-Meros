@@ -55,10 +55,6 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
         return showSkills.some(g => is(group, g));
       });
 
-  function getName(skill: Lite<SkillEntity>): string {
-    return (skill.model as SkillLiteModel).name;
-  }
-  
   return (
     <div>
 
@@ -74,7 +70,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               queryName: PracticeEntity,
               filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
             }} />
-             <EntityStrip ctx={ctx.subCtx(s => s.specificSkills)}
+            <EntityStrip ctx={ctx.subCtx(s => s.specificSkills)}
               groupElementsBy={d => getToString((d.model as SkillLiteModel).group)}
               labelColumns={2} onChange={forceUpdate} />
           </div>
@@ -113,11 +109,11 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                       showSkills == "general" ?
                         (generalSkills ?? []).map<SkillValue>(s => ({
                           skill: s,
-                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.SalaryLevel.Skill[" + getName(s) + "]")?.value ?? null
+                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.SalaryLevel.Skill[" + getSkillName(s) + "]")?.value ?? null
                         })) :
                         selectedSkills.map<SkillValue>(s => ({
                           skill: s,
-                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.Skill[" + getName(s) + "]")?.value ?? null
+                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.Skill[" + getSkillName(s) + "]")?.value ?? null
                         }))
 
 
@@ -131,7 +127,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   filled: arr.length == 1,
                   skills: selectedSkills.map(s => ({
                     skill: s,
-                    value: getRatingValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getName(s) + "]")?.value as any) ?? null
+                    value: getRatingValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s) + "]")?.value as any) ?? null
                   }) as SkillValue)
                 } as UserSkillPack)
               }) ?? [],
@@ -164,13 +160,13 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             { token: CareerPathLevelEntity.token(a => a.salaryLevel) },
             ...(showSkills == null ? [] :
               showSkills == "general" ? generalSkills.map(s => ({
-              token: "Entity.SalaryLevel.Skill[" + getName(s) + "]",
-              displayName: getName(s)
+                token: "Entity.SalaryLevel.Skill[" + getSkillName(s) + "]",
+                displayName: (s.model as SkillLiteModel).name
               }) as ColumnOption) :
                 selectedSkills.map(s => ({
-              token: "Entity.Skill[" + getName(s) + "]",
-              displayName: getName(s)
-            }) as ColumnOption)),
+                  token: "Entity.Skill[" + getSkillName(s) + "]",
+                  displayName: (s.model as SkillLiteModel).name
+                }) as ColumnOption)),
           ]
         }} />}
 
@@ -189,8 +185,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedSalaryLevel) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey), hiddenColumn: true },
             ...selectedSkills.map(skill => ({
-              token: "Entity.UserSkill[" + getName(skill) + "]",
-              displayName: getName(skill)
+              token: "Entity.UserSkill[" + getSkillName(skill) + "]",
+              displayName: (skill.model as SkillLiteModel).name
             }) as ColumnOption)
           ]
         }} />}

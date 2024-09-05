@@ -229,6 +229,7 @@ export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
   group: Entities.Lite<SkillGroupEntity>;
   name: string;
+  subName: string | null;
   order: number;
   numLevels: number;
   description: string | null;
@@ -240,6 +241,13 @@ export interface SkillEntity extends Entities.Entity {
   skillLevel6: string | null;
   skillLevel7: string | null;
 }
+
+export const SkillEvaluationStatus: EnumType<SkillEvaluationStatus> = new EnumType<SkillEvaluationStatus>("SkillEvaluationStatus");
+export type SkillEvaluationStatus =
+  "Idle" |
+  "UserEvaluation" |
+  "PrincipalEvaluation" |
+  "Agreement";
 
 export const SkillGroupEntity: Type<SkillGroupEntity> = new Type<SkillGroupEntity>("SkillGroup");
 export interface SkillGroupEntity extends Entities.Entity {
@@ -278,6 +286,7 @@ export interface SkillLiteModel extends Entities.ModelEntity {
   Type: "SkillLiteModel";
   group: Entities.Lite<SkillGroupEntity>;
   name: string;
+  subName: string | null;
 }
 
 export const SkillMatrixModel: Type<SkillMatrixModel> = new Type<SkillMatrixModel>("SkillMatrixModel");
@@ -324,6 +333,7 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   encryptedUserKey: string | null;
   encryptedApplicationName: string | null;
   encryptedSalaryLevel: string | null;
+  skillEvaluationStatus: SkillEvaluationStatus;
 }
 
 export module UserCareerPermission {
@@ -340,8 +350,16 @@ export interface UserSkillEntity extends Entities.Entity {
   skillLevelFromPrincipal: number | null;
   skillLevelFromTalent: number | null;
   skillLevel: number | null;
+  newSkillLevel: number | null;
   interestFromTalent: SkillInterest | null;
-  state: UserSkillState;
+}
+
+export module UserSkillEvaluationOperation {
+  export const StartUserEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.StartUserEvaluation");
+  export const FinishUserEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishUserEvaluation");
+  export const FinishPrincipalEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishPrincipalEvaluation");
+  export const FinishAgreement : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishAgreement");
+  export const RestartEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.RestartEvaluation");
 }
 
 export module UserSkillMessage {
@@ -353,12 +371,5 @@ export module UserSkillMessage {
 export module UserSkillOperation {
   export const Save : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Save");
   export const Delete : Operations.DeleteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Delete");
-  export const RestartSkillEstimation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillOperation.RestartSkillEstimation");
-  export const FinishSkillEstimations : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillOperation.FinishSkillEstimations");
 }
-
-export const UserSkillState: EnumType<UserSkillState> = new EnumType<UserSkillState>("UserSkillState");
-export type UserSkillState =
-  "Estimation" |
-  "Confirmed";
 

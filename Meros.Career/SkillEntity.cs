@@ -1,3 +1,4 @@
+using Azure.Storage.Blobs.Models;
 using Signum.Authorization;
 using Signum.Files;
 
@@ -46,11 +47,13 @@ public class SkillEntity : Entity, ICanBeOrdered
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    [StringLengthValidator(Max = 100)]
+    public string? SubName { get; set; }
 
     public int Order { get; set; }
     public int NumLevels { get; set; } = 5;
 
-    [StringLengthValidator(MultiLine =true)]
+    [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
     [StringLengthValidator(MultiLine = true), Description("Skill Level 1")]
@@ -75,7 +78,7 @@ public class SkillEntity : Entity, ICanBeOrdered
     public string? SkillLevel7 { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
+    public override string ToString() => As.Expression(() => SubName == null ? Name : $"{Name} / {SubName}");
 }
 
 [AutoInit]
@@ -91,8 +94,11 @@ public class SkillLiteModel : ModelEntity
 
     public string Name { get; set; }
 
+    [StringLengthValidator(Max = 100)]
+    public string? SubName { get; set; }
+
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
+    public override string ToString() => As.Expression(() => SubName == null ? Name : $"{Name} / {SubName}");
 }
 
 

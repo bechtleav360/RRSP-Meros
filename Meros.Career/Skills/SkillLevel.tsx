@@ -8,7 +8,7 @@ import { SkillClient } from '../SkillClient';
 import { CareerPathLevelEntity, CareerPathLevelOperation, SalaryLevelEntity, SalaryLevelOperation, SkillEntity, SkillGroupLiteModel, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
-import { EntityControlMessage, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
+import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
 import { QueryToken } from '@framework/FindOptions';
 import { Operations } from '@framework/Operations';
 import './SkillRating.css'
@@ -116,7 +116,7 @@ function getLevelDiv(selected: number, current: number, total: number, hover: nu
 let allSkillsPromise: Promise<Map<string, SkillEntity>> | undefined;
 
 export function useAllSkills(): Map<string, SkillEntity> | undefined {
-  const [allSkills, reload] = useAPIWithReload(() => allSkillsPromise ??= Navigator.API.fetchAll(SkillEntity).then(list => list.toMap(a => a.name)), []);
+  const [allSkills, reload] = useAPIWithReload(() => allSkillsPromise ??= Navigator.API.fetchAll(SkillEntity).then(list => list.toMap(a => getToString(a))), []);
 
   Navigator.useEntityChanged(SkillEntity, () => {
     allSkillsPromise = undefined;
@@ -141,11 +141,8 @@ function useSkill(liteOrName: Lite<SkillEntity> | string | undefined): SkillEnti
   return name == null ? null : allSkills.get(name);
 }
 
-export function getSkillName(liteOrName: Lite<SkillEntity> | string): string | null {
-  return typeof liteOrName == "string" ? liteOrName :
-    SkillEntity.isLite(liteOrName) ? (SkillLiteModel.isInstance(liteOrName.model) ? liteOrName.model.name :
-      typeof liteOrName.model == "string" ? liteOrName.model : null) :
-      null;
+export function getSkillName(liteOrName: Lite<SkillEntity> | string): string {
+  return typeof liteOrName == "string" ? liteOrName : getToString(liteOrName);
 }
 
 export function StarLevelMaster(p: {
