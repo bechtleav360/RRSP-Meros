@@ -16,10 +16,13 @@ public class UserSkillEntity : Entity
     [NumberBetweenValidator(0.5, 7), Description("Skill Level (from Talent)")]
     public decimal? SkillLevelFromTalent { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level (final)")]
+    [NumberBetweenValidator(0.5, 7), Description("Skill Level")]
     public decimal? SkillLevel { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level (final)")]
+    [AutoExpressionField]
+    public bool IsConflict => As.Expression(() => SkillLevelFromTalent != SkillLevelFromPrincipal);
+
+    [NumberBetweenValidator(0.5, 7), Description("New Skill Level")]
     public decimal? NewSkillLevel { get; set; }
 
     [Description("Intereset (from Talent)")]
@@ -27,16 +30,6 @@ public class UserSkillEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Skill} - {User}: {SkillLevel}");
-
-    protected override void PreSaving(PreSavingContext ctx)
-    {
-        if(NewSkillLevel == null && SkillLevelFromPrincipal != null && SkillLevelFromPrincipal == SkillLevelFromTalent)
-        {
-            NewSkillLevel = SkillLevelFromPrincipal;
-        }
-
-        base.PreSaving(ctx);
-    }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {

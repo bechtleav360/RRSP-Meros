@@ -16,6 +16,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
     <div>
       <EntityCombo ctx={ctx.subCtx(s => s.group)} create />
       <AutoLine ctx={ctx.subCtx(s => s.name)} />
+      <AutoLine ctx={ctx.subCtx(s => s.subName)} />
       <AutoLine ctx={ctx.subCtx(s => s.description)} />
       <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2} onChange={() => {
         ctx.value.numLevels = Math.max(1, Math.min(ctx.value.numLevels ?? 5, 7));

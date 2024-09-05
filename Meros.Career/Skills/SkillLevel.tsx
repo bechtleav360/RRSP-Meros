@@ -21,7 +21,7 @@ import { Color, Gradient } from '@framework/Basics/Color';
 
 export const NotSet = "- description not set -";
 
-export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, onChange?: () => void }): React.JSX.Element {
+export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, onChange?: () => void, strong?: boolean }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
   const editable = !(p.ctx.readOnly || p.ctx.propertyRoute!.member!.isReadOnly || p.ctx.propertyRoute!.member!.propertyAllowed == "Read");
@@ -29,7 +29,7 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
   const level = hover ?? p.ctx.value;
 
   return (
-    <FormGroup ctx={p.ctx} helpText={level != null && <span style={{
+    <FormGroup ctx={p.ctx} labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }} helpText={level != null && <span style={{
       marginTop: hover ? "20px" : undefined,
       display: "inline-block",
       transition: "all 0.2s ease",

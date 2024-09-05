@@ -9,6 +9,7 @@ import { useAllSkills, gradient, getSkillName } from './SkillLevel';
 
 export interface UserSkillPack {
   label: Lite<UserEntity> | Lite<CareerPathLevelEntity>;
+  subLabel?: string | null;
   color?: string;
   skills: SkillValue[];
   filled?: boolean;
@@ -176,7 +177,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
                 >
                 </circle>
             ))}
-            <title>{getToString(d.label)}</title>
+            <title>{getToString(d.label)} {d.subLabel}</title>
           </g>
         ))}
 

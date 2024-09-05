@@ -95,26 +95,6 @@ public static class SkillLogic
                 return null;
             });
 
-            EntityPropertyToken.CustomIsAllowed += pr =>
-            {
-                if (pr.RootType == typeof(UserSkillEntity))
-                {
-                    if (pr.PropertyInfo!.Name == nameof(UserSkillEntity.SkillLevelFromPrincipal))
-                    {
-                        if (!UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal.IsAuthorized())
-                            return UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal.Key + " is not authorized";
-                    }
-
-                    if (pr.PropertyInfo!.Name == nameof(UserSkillEntity.SkillLevelFromTalent))
-                    {
-                        if (!UserCareerPermission.ShowAlwaysSkillLevelFromTalent.IsAuthorized())
-                            return UserCareerPermission.ShowAlwaysSkillLevelFromTalent.Key + " is not authorized";
-                    }
-                }
-
-                return null;
-            };
-
             QueryLogic.Expressions.RegisterWithParameter(
                 (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "UserSkill",
                 qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
@@ -180,17 +160,17 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.UserEvaluation },
             ToStates = { SkillEvaluationStatus.PrincipalEvaluation },
-            Execute = (e, _) =>
+            Execute = (user, _) =>
             {
                 var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.Group.Entity.IsGeneral ||
-                e.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
+                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
                 );
 
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(UserEntity.Current) && a.Skill.Is(s) && a.SkillLevelFromTalent != null)).ToList();
+                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.SkillLevelFromTalent != null)).ToList();
                 if (missingSkills.Any())
                     throw new InvalidOperationException("There are many skills not yet evaluated by talent:" + missingSkills.CommaAnd(a => a.Name));
 
-                e.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
+                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
             },
         }.Register();
 
@@ -199,17 +179,23 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.PrincipalEvaluation },
             ToStates = { SkillEvaluationStatus.Agreement },
-            Execute = (e, _) =>
+            Execute = (user, _) =>
             {
                 var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.Group.Entity.IsGeneral ||
-                e.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
+                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
                 );
 
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(UserEntity.Current) && a.Skill.Is(s) && a.SkillLevelFromPrincipal != null)).ToList();
+                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.SkillLevelFromPrincipal != null)).ToList();
                 if (missingSkills.Any())
                     throw new InvalidOperationException("There are many skills not yet evaluated by principal:" + missingSkills.CommaAnd(a => a.Name));
 
-                e.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Agreement;
+                Database.Query<UserSkillEntity>().Where(us => us.User.Is(user) && mandatorySkills.Contains(us.Skill))
+                    .Where(a => !a.IsConflict)
+                    .UnsafeUpdate()
+                    .Set(a => a.NewSkillLevel, a => a.SkillLevelFromPrincipal)
+                    .Execute();
+
+                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Agreement;
             },
         }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
@@ -218,17 +204,17 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.Agreement },
             ToStates = { SkillEvaluationStatus.Idle },
-            Execute = (e, _) =>
+            Execute = (user, _) =>
             {
                 var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.Group.Entity.IsGeneral ||
-                e.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
+                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
                 );
 
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(UserEntity.Current) && a.Skill.Is(s) && a.NewSkillLevel != null)).ToList();
+                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.NewSkillLevel != null)).ToList();
                 if (missingSkills.Any())
                     throw new InvalidOperationException("There are many skills not yet with a new skill level:" + missingSkills.CommaAnd(a => a.Name));
 
-                Database.Query<UserSkillEntity>().Where(us => us.User.Is(UserEntity.Current) && mandatorySkills.Contains(us.Skill))
+                Database.Query<UserSkillEntity>().Where(us => us.User.Is(user) && mandatorySkills.Contains(us.Skill))
                 .UnsafeUpdate()
                 .Set(a => a.SkillLevel, a => a.NewSkillLevel)
                 .Set(a => a.SkillLevelFromPrincipal, a => null)
@@ -236,7 +222,7 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
                 .Set(a => a.NewSkillLevel, a => null)
                 .Execute();
 
-                e.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Idle;
+                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Idle;
             },
         }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
     }
