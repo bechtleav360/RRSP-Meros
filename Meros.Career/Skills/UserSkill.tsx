@@ -10,14 +10,13 @@ import { useForceUpdate } from '@framework/Hooks';
 import SelectorModal from '@framework/SelectorModal';
 import { classes } from '@framework/Globals';
 import { newMListElement, toLite } from '@framework/Signum.Entities';
-import { StarLevelLine } from './StarLevel';
+import { StarLevelLine } from './SkillLevel';
 import { isPermissionAuthorized } from '@framework/AppContext';
 
 
 
 export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): React.JSX.Element {
 
-  var isCompleted = p.ctx.value.skillLevel != null || (p.ctx.value.skillLevelFromPrincipal != null && p.ctx.value.skillLevelFromTalent != null);
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
   return (
@@ -30,9 +29,6 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
           <EntityLine ctx={ctx.subCtx(s => s.skill)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-3">
-          <AutoLine ctx={ctx.subCtx(s => s.state)} readOnly />
-        </div>
-        <div className="col-sm-3">
           <EnumLine ctx={ctx.subCtx(s => s.interestFromTalent)} onRenderDropDownListItem={ddl => ddl.value == null ? <span>{ddl.label}</span> : <span className="px-2">
             <FontAwesomeIcon
               icon={ddl.value as SkillInterest == "High" ? "arrow-circle-up" : "arrow-circle-down"}
@@ -42,13 +38,14 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
 
       <div className="row">
         <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && (isPermissionAuthorized(UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal) || isCompleted)  && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} />}
         </div>
         <div className="col-sm-4 centered-cell ">
-          {ctx.value.skill && (isPermissionAuthorized(UserCareerPermission.ShowAlwaysSkillLevelFromTalent) && isPermissionAuthorized(UserCareerPermission.ShowAlwaysSkillLevelFromPrincipal) || isCompleted) && < StarLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.newSkillLevel)} skill={ctx.value.skill} strong />}
         </div>
         <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && (isPermissionAuthorized(UserCareerPermission.ShowAlwaysSkillLevelFromTalent) || isCompleted) && < StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} />}
 
   
         </div>

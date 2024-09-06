@@ -4,13 +4,15 @@ import * as d3 from 'd3';
 import { CareerPathLevelEntity, SkillEntity, SkillLiteModel, UserSkillEntity } from '../Meros.Career';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getToString, Lite } from '@framework/Signum.Entities';
-import { useAllSkills } from './StarLevel';
+import { useAllSkills, gradient, getSkillName } from './SkillLevel';
 
 
 export interface UserSkillPack {
   label: Lite<UserEntity> | Lite<CareerPathLevelEntity>;
+  subLabel?: string | null;
   color?: string;
   skills: SkillValue[];
+  filled?: boolean;
 }
 
 export interface SkillValue {
@@ -29,13 +31,11 @@ interface RadarChartProps {
     bottom: number;
     left: number;
   };           // The margins of the SVG
-  levels?: number;           // How many levels or inner circles should there be drawn
-  //maxValue?: number;         // What is the value that the biggest circle will represent
+  centerMargin?: number;
   labelFactor?: number;      // How much farther than the radius of the outer circle should the labels be placed
-  wrapWidth?: number;        // The number of pixels after which a label needs to be given a new line
   opacityArea?: number;      // The opacity of the area of the blob
   dotRadius?: number;        // The size of the colored circles of each blob
-  opacityCircles?: number;   // The opacity of the circles of each blob
+  opacityBackground?: number;   // The opacity of the circles of each blob
   strokeWidth?: number;      // The width of the stroke around each blob
   roundStrokes?: boolean;    // If true the area and stroke will follow a round path (cardinal-closed)
   colorScheme?: string[]; // Color function
@@ -43,25 +43,22 @@ interface RadarChartProps {
 
 export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Element | null {
 
-  const cfg = Object.assign({}, {
+  const p = Object.assign({}, {
     w: 600,				//Width of the circle
     h: 600,				//Height of the circle
-    margin: { top: 60, right: 60, bottom: 60, left: 60 }, //The margins of the SVG
-    levels: 3,				//How many levels or inner circles should there be drawn
+    margin: { top: 60, right: 100, bottom: 60, left: 100 }, //The margins of the SVG
+    centerMargin: 0.1,
     labelFactor: 1.25, 	//How much farther than the radius of the outer circle should the labels be placed
-    wrapWidth: 60, 		//The number of pixels after which a label needs to be given a new line
     opacityArea: 0.35, 	//The opacity of the area of the blob
     dotRadius: 4, 			//The size of the colored circles of each blog
-    opacityCircles: 0.1, 	//The opacity of the circles of each blob
-    strokeWidth: 2, 		//The width of the stroke around each blob
+    opacityBackground: 0.05, 	//The opacity of the circles of each blob
+    strokeWidth: 1, 		//The width of the stroke around each blob
     roundStrokes: false,	//If true the area and stroke will follow a round path (cardinal-closed)
     colorScheme: d3.schemeCategory10	//Color function
   }, props);
-
-  var color = d3.scaleOrdinal(cfg.colorScheme);
-
-  const total = cfg.skills.length;
-  const radius = Math.min(cfg.w / 2, cfg.h / 2); 	//Radius of the outermost circle
+  
+  const total = p.skills.length;
+  const radius = Math.min(p.w / 2, p.h / 2); 	//Radius of the outermost circle
   const angleSlice = Math.PI * 2 / total;		//The width in radians of each "slice"
 
 
@@ -72,29 +69,29 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
     return null;
 
   //Scale for the radius
-  const rScale = cfg.skills.map(s => (s.model as SkillLiteModel).name).toObject(name => name, name => d3.scaleLinear()
-    .range([0, radius])
+  const rScale = p.skills.map(s => getSkillName(s)).toObject(name => name, name => d3.scaleLinear()
+    .range([radius * p.centerMargin, radius])
     .domain([0, allSkills.get(name)!.numLevels])
   );
 
 
   function getRScaleValue(sv: SkillValue) {
-    return rScale[(sv.skill.model as SkillLiteModel).name!](sv.value ?? 0);
+    return rScale[getSkillName(sv.skill)!](sv.value ?? 0);
   }
 
   var radarLine = d3.lineRadial<SkillValue>()
-    .curve(cfg.roundStrokes ? d3.curveLinearClosed : d3.curveCardinalClosed)
+    .curve(p.roundStrokes ? d3.curveLinearClosed : d3.curveCardinalClosed)
     .radius(d => getRScaleValue(d))
     .angle((d, i) => i * angleSlice);
 
 
   return (
     <svg
-      width={cfg.w + cfg.margin.left + cfg.margin.right}
-      height={cfg.h + cfg.margin.top + cfg.margin.bottom}
+      width={p.w + p.margin.left + p.margin.right}
+      height={p.h + p.margin.top + p.margin.bottom}
       className={`radar`}
     >
-      <g transform={`translate(${cfg.w / 2 + cfg.margin.left}, ${cfg.h / 2 + cfg.margin.top})`}>
+      <g transform={`translate(${p.w / 2 + p.margin.left}, ${p.h / 2 + p.margin.top})`}>
         <defs>
           <filter id="glow">
             <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
@@ -103,23 +100,26 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+          <defs>
+            <radialGradient id="myGradient" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={radius}>
+              <stop offset="0%" stopColor="rgb(94 50 196)" />
+              {/*<stop offset={((p.centerMargin / 2) * 100).toFixed(2) + "%"} stopColor="white" />*/}
+              {gradient.list.map(a => <stop key={a.value} offset={(100 * (p.centerMargin + (a.value * (1 - p.centerMargin)))).toFixed(2) + "%"} stopColor={a.color.toString()} />)}
+     
+            </radialGradient>
+          </defs>
         </defs>
 
         <g className="axisWrapper">
-          {d3.range(1, (cfg.levels + 1)).reverse().map((d, i) => (
-            <circle
-              key={`level-${i}`}
-              className="gridCircle"
-              r={radius / cfg.levels * d}
-              style={{
-                fill: "#CDCDCD",
-                stroke: "#CDCDCD",
-                fillOpacity: cfg.opacityCircles,
-                filter: "url(#glow)"
-              }}
-            />
-          ))}
-          {cfg.skills.map((d, i) => (
+          <circle
+            className="gridCircle"
+            r={radius}
+            style={{
+              fill: "url(#myGradient)",
+              fillOpacity: p.opacityBackground,
+            }}
+          />
+          {p.skills.map((d, i) => (
             <g key={`axis-${i}`} className="axis">
               <line
                 x1={0}
@@ -127,17 +127,16 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
                 x2={radius * 1.1 * Math.cos(angleSlice * i - Math.PI / 2)}
                 y2={radius * 1.1 * Math.sin(angleSlice * i - Math.PI / 2)}
                 className="line"
-                style={{ stroke: "white", strokeWidth: "2px" }}
+                style={{ stroke: "#999", strokeWidth: "1px" }}
               />
               <text
                 className="legend"
                 textAnchor="middle"
                 dy="0.35em"
-                x={radius * cfg.labelFactor * Math.cos(angleSlice * i - Math.PI / 2)}
-                y={radius * cfg.labelFactor * Math.sin(angleSlice * i - Math.PI / 2)}
-                style={{ fontSize: "11px" }}
-              >
-                {getToString(d)}
+                x={radius * p.labelFactor * Math.cos(angleSlice * i - Math.PI / 2)}
+                y={radius * p.labelFactor * Math.sin(angleSlice * i - Math.PI / 2)}
+                style={{ fontSize: "11px" }}>
+                {(d.model as SkillLiteModel).name}
               </text>
             </g>
           ))}
@@ -147,8 +146,8 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
           <g key={`radarWrapper-${i}`} className="radarWrapper">
             <path
               className="radarArea"
-              fill={d.color ?? color(i.toString())}
-              fillOpacity={hover == null ? cfg.opacityArea : hover == d ? 0.7 : 0.1}
+              fill="url(#myGradient)"
+              fillOpacity={hover == null ? (d.filled ? 1 : 0)  : hover == d ? 0.7 : 0}
               d={radarLine(d.skills)!}
               onMouseOver={(e) => setHover(d)}
               onMouseOut={() => setHover(null)}
@@ -157,8 +156,8 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
               className="radarStroke"
               d={radarLine(d.skills)!}
               style={{
-                strokeWidth: `${cfg.strokeWidth}px`,
-                stroke: d.color ?? color(i.toString()),
+                strokeWidth: `${p.strokeWidth}px`,
+                stroke: d.color,
                 fill: "none",
                 filter: "url(#glow)"
               }}
@@ -168,17 +167,17 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
               <circle
                 key={`radarCircle-${i}-${j}`}
                 className="radarCircle"
-                r={cfg.dotRadius}
+                r={p.dotRadius}
                 cx={getRScaleValue(point) * Math.cos(angleSlice * j - Math.PI / 2)}
                 cy={getRScaleValue(point) * Math.sin(angleSlice * j - Math.PI / 2)}
                 style={{
-                  fill: d.color ?? color(i.toString()!),
+                  fill: gradient.getCachedColor(point.value / allSkills.get(getSkillName(point.skill)!)!.numLevels).toString(),
                   fillOpacity: 0.8
                 }}
                 >
-                  <title>Hi!</title>
                 </circle>
             ))}
+            <title>{getToString(d.label)} {d.subLabel}</title>
           </g>
         ))}
 

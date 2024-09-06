@@ -135,8 +135,6 @@ public static class CareerLogic
                 CanBeModified = true,
                 Execute = (e, args) => 
                 {
-                    var name = args.GetArg<string>();
-
                     var oldPositions = e.Positions().ToList().GroupToDictionary(a => a.SalaryLevel);
 
                     var newPositions = Database.Query<SalaryLevelEntity>().ToList()

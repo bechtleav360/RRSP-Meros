@@ -12,7 +12,7 @@ import HtmlEditor, { HtmlEditorController } from '@extensions/Signum.HtmlEditor/
 import { BlockStyleButton, InlineStyleButton, Separator } from '@extensions/Signum.HtmlEditor/HtmlEditorButtons';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
-import { StarLevelLine } from '../Skills/StarLevel';
+import { StarLevelLine } from '../Skills/SkillLevel';
 
 export default function SalaryLevel(p: { ctx: TypeContext<SalaryLevelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -34,7 +34,7 @@ export default function SalaryLevel(p: { ctx: TypeContext<SalaryLevelEntity> }):
       </div>
       <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
         {
-          headerHtmlAttributes: { style: { width: "30%" } },
+          headerHtmlAttributes: { style: { width: "20%" } },
           property: a => a.skill,
           template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} view onChange={forceUpdate}
             findOptions={{
@@ -42,7 +42,11 @@ export default function SalaryLevel(p: { ctx: TypeContext<SalaryLevelEntity> }):
               filterOptions: [{ token: SkillEntity.token(a => a.entity.group.entity!.isGeneral), value: true }]
             }} />
         },
-        { property: a => a.level, template: ctx => ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} /> },
+        {
+          headerHtmlAttributes: { style: { width: "100%" } },
+          property: a => a.level,
+          template: ctx => ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} />
+        },
       ]} />
     </div>
   );

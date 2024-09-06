@@ -16,26 +16,20 @@ public class UserSkillEntity : Entity
     [NumberBetweenValidator(0.5, 7), Description("Skill Level (from Talent)")]
     public decimal? SkillLevelFromTalent { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level (final)")]
+    [NumberBetweenValidator(0.5, 7), Description("Skill Level")]
     public decimal? SkillLevel { get; set; }
+
+    [AutoExpressionField]
+    public bool IsConflict => As.Expression(() => SkillLevelFromTalent != SkillLevelFromPrincipal);
+
+    [NumberBetweenValidator(0.5, 7), Description("New Skill Level")]
+    public decimal? NewSkillLevel { get; set; }
 
     [Description("Intereset (from Talent)")]
     public SkillInterest? InterestFromTalent { get; set; }
 
-    public UserSkillState State { get; set; }
-
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Skill} - {User}: {SkillLevel}");
-
-    protected override void PreSaving(PreSavingContext ctx)
-    {
-        if(SkillLevel == null && SkillLevelFromPrincipal == SkillLevelFromTalent)
-        {
-            SkillLevel = SkillLevelFromPrincipal;
-        }
-
-        base.PreSaving(ctx);
-    }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -52,22 +46,12 @@ public class UserSkillEntity : Entity
     }
 }
 
-public enum UserSkillState
-{
-    Estimation,
-    Confirmed,
-}
-
-
 
 [AutoInit]
 public static class UserSkillOperation
 {
     public static readonly ExecuteSymbol<UserSkillEntity> Save;
     public static readonly DeleteSymbol<UserSkillEntity> Delete;
-
-    public static readonly ExecuteSymbol<UserEntity> RestartSkillEstimation;
-    public static readonly ExecuteSymbol<UserEntity> FinishSkillEstimations;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

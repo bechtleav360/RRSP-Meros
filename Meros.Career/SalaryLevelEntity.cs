@@ -30,8 +30,8 @@ public class SkillLevelEmbedded : EmbeddedEntity
 {
     public SkillEntity Skill { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), DecimalsValidator]
-    public decimal Level { get; set; }
+    [NumberBetweenValidator(1, 7)]
+    public int Level { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -44,14 +44,7 @@ public class SkillLevelEmbedded : EmbeddedEntity
     internal static string? ValidationLevel(decimal level, SkillEntity skill, PropertyInfo pi)
     {
         if (level <= 0 || level > skill.NumLevels)
-            return ValidationMessage._0HasToBeBetween1And2.NiceToString(pi.NiceName(), skill.AllowsHalfStar ? 0.5 : 1, level);
-
-        var rem = level % 1;
-        if (rem == 0)
-            return null;
-
-        if (rem != .5m || !skill.AllowsHalfStar)
-            return "Invalid decimail " + rem;
+            return ValidationMessage._0HasToBeBetween1And2.NiceToString(pi.NiceName(), 1, level);
 
         return null;
     }

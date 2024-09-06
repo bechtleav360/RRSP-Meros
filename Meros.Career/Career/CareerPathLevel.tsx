@@ -2,7 +2,7 @@ import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, EntityTable } from '@framework/Lines'
 import { CareerPathLevelEntity, SkillEntity } from '../Meros.Career';
 import { useForceUpdate } from '@framework/Hooks';
-import { StarLevelLine } from '../Skills/StarLevel';
+import { StarLevelLine } from '../Skills/SkillLevel';
 
 export default function CareerPathLevel(p: { ctx: TypeContext<CareerPathLevelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

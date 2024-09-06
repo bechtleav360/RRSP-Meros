@@ -8,7 +8,7 @@ import { SkillClient } from '../SkillClient';
 import { CareerPathLevelEntity, CareerPathLevelOperation, SalaryLevelEntity, SalaryLevelOperation, SkillEntity, SkillGroupLiteModel, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
-import { EntityControlMessage, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
+import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
 import { QueryToken } from '@framework/FindOptions';
 import { Operations } from '@framework/Operations';
 import './SkillRating.css'
@@ -17,26 +17,28 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { Finder } from '@framework/Finder';
 import UserSkill from './UserSkill';
 import SalaryLevel from '../Career/SalaryLevel';
+import { Color, Gradient } from '@framework/Basics/Color';
 
-export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, onChange?: () => void }): React.JSX.Element {
+export const NotSet = "- description not set -";
+
+export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, onChange?: () => void, strong?: boolean }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
   const editable = !(p.ctx.readOnly || p.ctx.propertyRoute!.member!.isReadOnly || p.ctx.propertyRoute!.member!.propertyAllowed == "Read");
 
   const level = hover ?? p.ctx.value;
-  const color = level != null ? SkillClient.skillLevelColor(level, p.skill) : undefined;
 
   return (
-    <FormGroup ctx={p.ctx} helpText={level != null && <span style={{
+    <FormGroup ctx={p.ctx} labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }} helpText={level != null && <span style={{
       marginTop: hover ? "20px" : undefined,
       display: "inline-block",
       transition: "all 0.2s ease",
       whiteSpace: "pre-wrap",
-    }}>{getKeywords(p.skill, level) || "- not set -"}</span>}>
-      {id => <div id={id}><span
-        className={classes("star-rating",
+    }}>{getKeywords(p.skill, level) || NotSet}</span>}>
+      {id => <div id={id}><div 
+        className={classes("level-rating",
+          "mx-auto",
           p.ctx.value == null && p.ctx.propertyRoute?.member?.required && "sf-mandatory",
-          p.skill.allowsHalfStar ? "star-big" : undefined,
           p.ctx.error ? "sf-error" : undefined
         )}
         onClick={e => {
@@ -49,7 +51,7 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
         }}
         onMouseOver={e => editable && setHover(getStarts(e, p.skill))}
         onMouseLeave={() => editable && setHover(null)}>
-        {Array.range(1, p.skill.numLevels + 1).map(star => {
+        {Array.range(1, p.skill.numLevels + 1).map(current => {
 
           return (
             <button
@@ -62,13 +64,13 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
                 backgroundColor: "transparent",
                 opacity: p.ctx.value == null ? .6 : undefined
               }}
-              key={star}
+              key={current}
             >
-              {getStarIcon(hover ?? p.ctx.value ?? 0, star, color, hover, p.skill.allowsHalfStar)}
+              {getLevelDiv(hover ?? p.ctx.value ?? 0, current, p.skill.numLevels,  hover)}
             </button>
           );
         })}
-      </span>
+      </div>
       </div>}
     </FormGroup>
   );
@@ -77,48 +79,44 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
 function getStarts(e: React.MouseEvent<HTMLSpanElement>, skill: SkillEntity): number {
   const rect = e.currentTarget.getBoundingClientRect();
 
-  var subStep = (skill.allowsHalfStar ? 2 : 1);
-
   var ratio = (e.clientX - rect.left) / rect.width;
 
-  var starsDecimal = ratio * skill.numLevels * subStep;
+  var starsDecimal = ratio * skill.numLevels;
 
-  var result = Math.ceil(starsDecimal) / subStep;
+  var result = Math.ceil(starsDecimal);
 
   console.log(`${ratio}\t${starsDecimal}\t${result}`);
 
   return result;
 }
 
-function getStarIcon(level: number, star: number, color: string | undefined, hover: number | null, allowsHalfStar: boolean) {
-  //https://stackoverflow.com/questions/31775182/react-event-onmouseleave-not-triggered-when-moving-cursor-fast
-  const gray = hover == null ? "#bbb" : "#888";
+export const gradient: Gradient = new Gradient([
+  { value: 0 / 7, color: Color.parse("#3286C4") },
+  { value: 1 / 7, color: Color.parse("#03A9E5") },
+  { value: 2 / 7, color: Color.parse("#0AAB8C") },
+  { value: 3 / 7, color: Color.parse("#6CC060") },
+  { value: 4 / 7, color: Color.parse("#C6CA51") },
+  { value: 5 / 7, color: Color.parse("#F3A540") },
+  { value: 6 / 7, color: Color.parse("#EE5A36") },
+  { value: 7 / 7, color: Color.parse("#E83348") },
+]);
 
-  if (!allowsHalfStar) {
-    return (
-      <span className="fa-layers fa-fw" key={star}>
-        <FontAwesomeIcon icon={"star"} color={gray} style={{ opacity: level < star ? 1 : 0 }} />
-        <FontAwesomeIcon icon={["fas", "star"]} color={color} style={{ opacity: star <= level ? 1 : 0 }} />
-      </span>
-    );
-  }
-  else {
-    return (
-      <span className="fa-layers fa-fw" key={star}>
-        <FontAwesomeIcon icon={"star"} color={gray} style={{ opacity: level < star ? 1 : 0 }} />
-        <FontAwesomeIcon icon={["fas", "star-half"]} color={color} opacity={star == level + .5 ? 1 : 0} />
-        <FontAwesomeIcon icon={["fas", "star"]} color={color} style={{ opacity: star <= level ? 1 : 0 }} />
-      </span>
-    );
-
-  }
-
+function getLevelDiv(selected: number, current: number, total: number, hover: number | null) {
+  return (
+    <div className="level-step"
+      key={current}
+      style={{
+      opacity: hover != null && hover != current ? .6 : undefined,
+      backgroundColor: current <= selected ? gradient.getCachedColor((current) / total).toString() : "#ddd"
+    }}>
+    </div>
+  );
 }
 
 let allSkillsPromise: Promise<Map<string, SkillEntity>> | undefined;
 
 export function useAllSkills(): Map<string, SkillEntity> | undefined {
-  const [allSkills, reload] = useAPIWithReload(() => allSkillsPromise ??= Navigator.API.fetchAll(SkillEntity).then(list => list.toMap(a => a.name)), []);
+  const [allSkills, reload] = useAPIWithReload(() => allSkillsPromise ??= Navigator.API.fetchAll(SkillEntity).then(list => list.toMap(a => getToString(a))), []);
 
   Navigator.useEntityChanged(SkillEntity, () => {
     allSkillsPromise = undefined;
@@ -138,12 +136,13 @@ function useSkill(liteOrName: Lite<SkillEntity> | string | undefined): SkillEnti
   if (allSkills == null)
     return undefined;
 
-  const name = typeof liteOrName == "string" ? liteOrName :
-    SkillEntity.isLite(liteOrName) ? (SkillLiteModel.isInstance(liteOrName.model) ? liteOrName.model.name :
-      typeof liteOrName.model == "string" ? liteOrName.model : null) :
-      null;
+  const name = getSkillName(liteOrName);
 
   return name == null ? null : allSkills.get(name);
+}
+
+export function getSkillName(liteOrName: Lite<SkillEntity> | string): string {
+  return typeof liteOrName == "string" ? liteOrName : getToString(liteOrName);
 }
 
 export function StarLevelMaster(p: {
@@ -202,7 +201,7 @@ export function getRatingValue(userSkill: Lite<UserSkillEntity> | undefined): nu
   return valueStr?.trim() ? parseInt(valueStr) : null;
 }
 
-export function StarLevelUser(p: {
+export function SkillLevelUser(p: {
   skill: Lite<SkillEntity> | string | undefined,
   userSkill: Lite<UserSkillEntity> | null,
   user: Lite<UserEntity> | undefined,
@@ -241,11 +240,11 @@ export function StarLevelUser(p: {
     if (skill == null)
       return "…";
 
-    var starts = value == null ? <StarLevelRating level={value ?? 0} skill={skill} /> :
+    var starts = value == null ? <LevelRating level={value ?? 0} skill={skill} /> :
       <OverlayTrigger
-        overlay={<Tooltip style={{ "--bs-tooltip-max-width": "unset" } as any}><pre>{getKeywords(skill, value) ?? "- not set -"}</pre></Tooltip>}>
+        overlay={<Tooltip style={{ "--bs-tooltip-max-width": "unset" } as any}><pre>{getKeywords(skill, value) ?? NotSet}</pre></Tooltip>}>
         <span>
-          <StarLevelRating level={value ?? 0} skill={skill} />
+          <LevelRating level={value ?? 0} skill={skill} />
         </span>
       </OverlayTrigger>;
 
@@ -271,9 +270,8 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
   const editable = !p.readOnly;
 
   var level = hover ?? p.level ?? 0;
-  const color = level == null ? undefined : SkillClient.skillLevelColor(level, p.skill) /*orange*/;
 
-  var stars = <span className={classes("star-rating", p.skill.allowsHalfStar && "star-big")}
+  var stars = <span className={classes("level-rating")}
     onMouseLeave={e => { if (editable) { setHover(null); } }}
     onMouseMove={e => { if (editable) { setHover(getStarts(e, p.skill)); } }}
     onClick={e => {
@@ -285,11 +283,11 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
       }
     }}
   >
-    {Array.range(1, p.skill.numLevels + 1).map(star => {
-      var isOn = star <= (hover ?? p.level ?? 0);
+    {Array.range(1, p.skill.numLevels + 1).map(current => {
+      var isOn = current <= (hover ?? p.level ?? 0);
       return (
         <button
-          key={star}
+          key={current}
           type="button"
           style={{
             cursor: editable ? "pointer" : "not-allowed",
@@ -300,7 +298,7 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
             opacity: p.level == null ? .6 : undefined
           }}
         >
-          {getStarIcon(level, star, color, hover, p.skill.allowsHalfStar)}
+          {getLevelDiv(level, current, p.skill.numLevels, hover)}
         </button>
       );
     })}
@@ -313,7 +311,7 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
     <OverlayTrigger overlay={
       <Tooltip style={{ "--bs-tooltip-max-width": "unset" } as any}>
         {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
-          <pre>{getKeywords(p.skill, hover ?? p.level ?? 0) ?? "- not set -"}</pre>}
+          <pre>{getKeywords(p.skill, hover ?? p.level ?? 0) ?? NotSet}</pre>}
       </Tooltip>}>
       <span>
         {stars}
@@ -333,28 +331,31 @@ export function SkillLevelRating(p: { level: number, skill: Lite<SkillEntity> | 
     <OverlayTrigger overlay={
       <Tooltip style={{ "--bs-tooltip-max-width": "unset" } as any}>
         {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
-          <pre>{getKeywords(skill, p.level) || "- not set -"}</pre>}
+          <pre>{getKeywords(skill, p.level) || NotSet}</pre>}
       </Tooltip>}>
       <div>
-        <StarLevelRating level={p.level} skill={skill} />
+        <LevelRating level={p.level} skill={skill} />
       </div>
     </OverlayTrigger>
   );
 
 }
 
-export function StarLevelRating(p: { level: number, skill: SkillEntity }): React.JSX.Element {
-
-  const color = SkillClient.skillLevelColor(p.level, p.skill) /*orange*/;
+export function LevelRating(p: { level: number, skill: SkillEntity }): React.JSX.Element {
+  
   return (
-    <span className={classes("star-rating", p.skill.allowsHalfStar && "star-big")}>
-      {Array.range(1, p.skill.numLevels + 1).map(i => getStarIcon(p.level, i, color, null, p.skill.allowsHalfStar))}
+    <span className={classes("level-rating")}>
+      {Array.range(1, p.skill.numLevels + 1).map(i => getLevelDiv(p.level, i, p.skill.numLevels, null))}
     </span>
   );
 }
 
 
-function getKeywords(skill: SkillEntity, skillLevel: number) {
+export function getKeywords(skill: SkillEntity, skillLevel: number): string | null {
+
+  if (skillLevel <= 0 && skillLevel > skill.numLevels)
+    return "invalid skill level!";
+
   switch (Math.ceil(skillLevel)) {
     case 1: return skill.skillLevel1;
     case 2: return skill.skillLevel2;

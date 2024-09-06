@@ -1,9 +1,9 @@
 import * as React from 'react'
-import { EntityCombo, TypeContext, AutoLine, CheckboxLine } from '@framework/Lines'
+import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine } from '@framework/Lines'
 import { SkillEntity, UserSkillEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { SkillClient } from '../SkillClient';
-import { StarLevelRating } from './StarLevel';
+import { LevelRating } from './SkillLevel';
 import { useForceUpdate } from '@framework/Hooks';
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
@@ -14,17 +14,20 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
 
   return (
     <div>
-      {!ctx.value.isNew && < EntityCombo ctx={ctx.subCtx(s => s.group)} create />}
+      <EntityCombo ctx={ctx.subCtx(s => s.group)} create />
       <AutoLine ctx={ctx.subCtx(s => s.name)} />
+      <AutoLine ctx={ctx.subCtx(s => s.subName)} />
       <AutoLine ctx={ctx.subCtx(s => s.description)} />
       <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2} onChange={() => {
         ctx.value.numLevels = Math.max(1, Math.min(ctx.value.numLevels ?? 5, 7));
         forceUpdate();
-      }} helpText={<CheckboxLine ctx={ctx.subCtx(a => a.allowsHalfStar)} inlineCheckbox onChange={forceUpdate} />} />
+      }}/>
 
       {
         Array.range(1, ctx.value.numLevels + 1).map(level =>
-          <AutoLine key={level} ctx={ctxBasic.subCtx("skillLevel" + level)} labelIcon={<StarLevelRating level={level} skill={ctx.value} />} />
+          <>
+          <TextAreaLine key={level} ctx={ctxBasic.subCtx("skillLevel" + level)} labelIcon={<LevelRating level={level} skill={ctx.value} />} />
+          </>
         )
       }
 
