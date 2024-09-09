@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-09-09": ["fix move Task in Sprint Hub"],
   "2024-09-06": ["update WP progress based on children progresses"],
   "2024-08-28": ["fix WP diagram"],
   "2024-08-21": ["add Help Icon to PSC and WP"],
