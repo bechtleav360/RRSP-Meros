@@ -218,27 +218,32 @@ export default function SkillMatrixPage(): React.JSX.Element {
       <div className={classes("mt-3")} >
         <table className="table table-bordered" style={{ width: "initial" }}>
           <thead className="align-middle text-center" style={{ position: 'sticky', top: -1 }}>
-            <tr className="table-primary" >
+            {model.careerPath && <tr className="table-primary" >
 
               <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
                 {UserEntity.nicePluralName()}
               </th>
-              {model.careerPath ?
-                <th
-                  style={{ minWidth: 150, maxWidth: '200px!important' }}
-                  scope="col"
-                  colSpan={finalSkills?.length ?? 0}>
-                  <span style={{ whiteSpace: "pre" }}>{getToString(model.careerPath)}</span>
-                </th> :
-                finalSkills?.groupBy(sk => skillGroupsMap?.get(sk.id!)).map(sg => <th
+              {
+                finalSkills?.groupBy(sk => skillGroupsMap?.get(sk.id!), sg => sg?.id?.toString() ?? "none").map(sg => <th
                   key={sg.key?.id?.toString() ?? "none"}
                   style={{ minWidth: 150, maxWidth: '200px!important' }}
                   scope="col"
                   colSpan={sg.elements.length}>
-                  <span style={{ whiteSpace: "pre" }}>{getToString(sg.key)}</span>
-                </th>)}
+                  <span style={{ whiteSpace: "pre" }}>{sg.key == null ? "..." : getToString(sg.key)}</span>
+                </th>)
+              }
+              <th
+                style={{ minWidth: 150, maxWidth: '200px!important' }}
+                scope="col"
+                colSpan={finalSkills?.length ?? 0}>
+                <span style={{ whiteSpace: "pre" }}>{getToString(model.careerPath)}</span>
+              </th>
             </tr>
+            }
             <tr className="table-primary">
+              {!model.careerPath && <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
+                {UserEntity.nicePluralName()}
+              </th>}
               {finalSkills?.map(ssg => <th
                 key={ssg.id} style={{ maxWidth: '150px!important' }} scope="col">
                 <EntityLink lite={ssg} style={{ whiteSpace: "pre" }} />
