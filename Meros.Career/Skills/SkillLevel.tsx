@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { FormGroup, PropertyRoute, TypeContext } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { SkillClient } from '../SkillClient';
-import { CareerPathLevelEntity, CareerPathLevelOperation, SalaryLevelEntity, SalaryLevelOperation, SkillEntity, SkillGroupLiteModel, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
+import { CareerPathLevelEntity, CareerPathLevelOperation, PracticeEntity, SalaryLevelEntity, SalaryLevelOperation, SkillEntity, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
 import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
@@ -157,7 +157,7 @@ export function StarLevelMaster(p: {
 
   const skill = useSkill(p.skill);
 
-  const master = skill && ((skill.group.model as SkillGroupLiteModel).isGeneral ?
+  const master = skill && (skill.isGeneral ?
     (SalaryLevelEntity.isLite(p.master) ? p.master : null) :
     (CareerPathLevelEntity.isLite(p.master) ? p.master : null));
 
@@ -356,15 +356,14 @@ export function getKeywords(skill: SkillEntity, skillLevel: number): string | nu
   if (skillLevel <= 0 && skillLevel > skill.numLevels)
     return "invalid skill level!";
 
-  switch (Math.ceil(skillLevel)) {
-    case 1: return skill.skillLevel1;
-    case 2: return skill.skillLevel2;
-    case 3: return skill.skillLevel3;
-    case 4: return skill.skillLevel4;
-    case 5: return skill.skillLevel5;
-    case 6: return skill.skillLevel6;
-    case 7: return skill.skillLevel7;
-    default: return null;
-  }
+  return skill.levelDescriptions.singleOrNull(a => a.element.level == skillLevel && a.element.practice == null)?.element.description ?? null;
+}
+
+export function getHelpText(skill: SkillEntity, skillLevel: number, practice: Lite<PracticeEntity>): string | null {
+
+  if (skillLevel <= 0 && skillLevel > skill.numLevels)
+    return "invalid skill level!";
+
+  return skill.levelDescriptions.singleOrNull(a => a.element.level == skillLevel && is(a.element.practice, practice))?.element.description ?? null;
 }
 

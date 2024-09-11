@@ -1,10 +1,10 @@
 import * as React from 'react'
 import { useLocation } from 'react-router'
 import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, CheckboxLine, EntityStrip } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
+import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite, toMList } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { classes } from '@framework/Globals'
@@ -25,7 +25,6 @@ import { SkillClient } from '../SkillClient'
 import { SkillLevelRating, StarLevelLine, LevelRating } from './SkillLevel'
 import { SalaryLevelRenderer } from '../CareerClient'
 import { QueryTokenString } from '@framework/Reflection'
-import SkillGroup from './SkillGroup'
 
 export default function SkillMatrixPage(): React.JSX.Element {
 
@@ -36,8 +35,6 @@ export default function SkillMatrixPage(): React.JSX.Element {
     var m = getModelFromSearch(location.search);
     return m;
   }, []);
-
-
 
   function refresh() {
     setRefreshCount(a => a + 1)
@@ -52,38 +49,29 @@ export default function SkillMatrixPage(): React.JSX.Element {
       model.careerPathMode != sm.careerPathMode ||
       model.includeGeneralSkills != sm.includeGeneralSkills ||
       !is(model.user, sm.user) ||
-      !is(model.skillOrGroup, sm.skillOrGroup))
+      model.skills.length != sm.skills.length)
       AppContext.navigate("/SkillMatrix?" + getSearchFromModel(model), { replace: true });
-  }, [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skillOrGroup, model.includeGeneralSkills,]);
+  }, [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills,]);
 
   const careerPathForSkills = (model.careerPathMode == "UsersAndSkills" || model.careerPathMode == "OnlySkills") ? model.careerPath : undefined;
   const careerPathForUsers = (model.careerPathMode == "UsersAndSkills" || model.careerPathMode == "OnlyUsers") ? model.careerPath : undefined;
 
+  const careerPathForSkillsEntity = Navigator.useFetchInState(careerPathForSkills);
+
   const skills = useAPI(signal => {
-    if (SkillEntity.isLite(model.skillOrGroup))
-      return [model.skillOrGroup];
+    if (model.skills.length > 0)
+      return model.skills.map(a => a.element);
 
     if (careerPathForSkills)
-      return Navigator.API.fetch(careerPathForSkills)
-        .then(a => a.specificSkills.map(a => a.element).filter(s => model.skillOrGroup == null || is(model.skillOrGroup, (s.model as SkillLiteModel).group)));
+      return careerPathForSkillsEntity?.specificSkills.map(a => a.element.skill) ?? [];
 
-    if (model.skillOrGroup)
-      return Finder.fetchLites({
-        queryName: SkillEntity,
-        filterOptions: [
-          { token: SkillEntity.token(a => a.entity.group), value: model.skillOrGroup },
-        ],
-        orderOptions: [
-          { token: SkillEntity.token(a => a.entity.order), orderType: "Ascending" },
-        ],
-      });
     return null;
-  }, [refreshCount, careerPathForSkills, model.skillOrGroup, model.includeGeneralSkills], { avoidReset: true });
+  }, [refreshCount, careerPathForSkills, careerPathForSkillsEntity, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
   const generalSkills = useAPI(() => Finder.fetchLites({
     queryName: SkillEntity,
     filterOptions: [
-      { token: SkillEntity.token(a => a.entity.group.entity!.isGeneral), value: true },
+      { token: SkillEntity.token(a => a.entity.isGeneral), value: true },
     ],
     orderOptions: [
       { token: SkillEntity.token(a => a.entity.order), orderType: "Ascending" },
@@ -95,17 +83,10 @@ export default function SkillMatrixPage(): React.JSX.Element {
     return {
       groupOperation: "Or",
       filters: [
-        model.includeGeneralSkills ? { token: skillToken.append(s => s.group.entity!.isGeneral), value: true } : null,
-        SkillEntity.isLite(model.skillOrGroup) ? { token: skillToken, value: model.skillOrGroup } :
-          {
-            groupOperation: "And",
-            filters: [
-              SkillGroupEntity.isLite(model.skillOrGroup) ? { token: skillToken.append(s => s.group), value: model.skillOrGroup } : undefined,
-              careerPathForSkills && { token: skillToken.expression<CareerPathEntity[]>("CareerPaths").any(), value: careerPathForSkills },
-
-              !model.skillOrGroup && !model.user && !model.careerPath ? { token: skillToken, value: null } : undefined //To avoid showing all the skills x all the users
-            ]
-          }
+        model.includeGeneralSkills ? { token: skillToken.append(s => s.isGeneral), value: true } : null,
+        model.skills.length > 0 ? { token: skillToken, operation: "IsIn", value: model.skills.map(a => a.element) } : 
+          careerPathForSkills ? { token: skillToken.expression<CareerPathEntity[]>("CareerPaths").any(), value: model.careerPath } :
+            model.user ? undefined : { token: skillToken, value: null }  //To avoid showing all the skills x all the users
       ]
     };
   }
@@ -134,7 +115,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
     user: ExperienceEntity.token(a => a.user),
     skill: ExperienceEntity.token(a => a.entity.usedSkills).element(),
     experience: ExperienceEntity.token(a => a.entity),
-  }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skillOrGroup, model.includeGeneralSkills], { avoidReset: true });
+  }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
   const learning = useAPI(signal => Finder.getResultTableTyped({
     queryName: LearningEntity,
@@ -146,7 +127,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
     user: LearningEntity.token(a => a.user),
     skill: LearningEntity.token(a => a.skill),
     learning: LearningEntity.token(a => a.entity),
-  }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skillOrGroup, model.includeGeneralSkills], { avoidReset: true });
+  }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
   const users = useAPI(signal =>
     Finder.getResultTableTyped({
@@ -177,13 +158,13 @@ export default function SkillMatrixPage(): React.JSX.Element {
     interest: UserSkillEntity.token(a => a.entity.interestFromTalent),
     skillLevel: UserSkillEntity.token(a => a.skillLevel),
     userSkill: UserSkillEntity.token(a => a.entity),
-  }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skillOrGroup, model.includeGeneralSkills], { avoidReset: true });
+  }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
 
 
   var finalSkills = [
     ...(model.includeGeneralSkills ? generalSkills : undefined) ?? [],
-    ...(model.skillOrGroup == null && careerPathForSkills == null ? userSkills?.map(a => a.skill).distinctBy(a => a.id as string) : skills) ?? []
+    ...(model.skills.length == 0 && careerPathForSkills == null ? userSkills?.map(a => a.skill).distinctBy(a => a.id as string) : skills) ?? []
   ].distinctBy(a => a.id as string);
   console.log({ finalSkills, generalSkills, skills, userSkills, model });
 
@@ -196,6 +177,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
   const learningByUser = learning?.groupToObject(a => a.user.id as string);
   const experienceByUser = experience?.groupToObject(a => a.user.id as string);
   const skillByUser = userSkills?.groupToObject(a => a.user.id as string);
+
+  const skillGroupsMap = careerPathForSkillsEntity?.specificSkills.toMap(a => a.element.skill.id!, a => a.element.group);
 
   return (
     <div>
@@ -224,7 +207,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
           <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} helpText={<CheckboxLine ctx={ctx.subCtx(a => a.onlyActiveUsers)} inlineCheckbox onChange={forceUpdate} />} />
         </div>
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(m => m.skillOrGroup)} onChange={forceUpdate} helpText={<CheckboxLine ctx={ctx.subCtx(a => a.includeGeneralSkills)} inlineCheckbox onChange={forceUpdate} />} />
+          <EntityStrip ctx={ctx.subCtx(m => m.skills)} onChange={forceUpdate} helpText={<CheckboxLine ctx={ctx.subCtx(a => a.includeGeneralSkills)} inlineCheckbox onChange={forceUpdate} />} />
         </div>
         <div className="col-sm-3">
           <button className="btn btn-primary my-3" onClick={refresh}>
@@ -235,27 +218,32 @@ export default function SkillMatrixPage(): React.JSX.Element {
       <div className={classes("mt-3")} >
         <table className="table table-bordered" style={{ width: "initial" }}>
           <thead className="align-middle text-center" style={{ position: 'sticky', top: -1 }}>
-            <tr className="table-primary" >
+            {model.careerPath && <tr className="table-primary" >
 
               <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
                 {UserEntity.nicePluralName()}
               </th>
-              {model.careerPath ?
-                <th
-                  style={{ minWidth: 150, maxWidth: '200px!important' }}
-                  scope="col"
-                  colSpan={finalSkills?.length ?? 0}>
-                  <span style={{ whiteSpace: "pre" }}>{getToString(model.careerPath)}</span>
-                </th> :
-                finalSkills?.map(sg => (sg.model as SkillLiteModel)).groupBy(m => m.group.id).map(sg => <th
-                  key={sg.key}
+              {
+                finalSkills?.groupBy(sk => skillGroupsMap?.get(sk.id!), sg => sg?.id?.toString() ?? "none").map(sg => <th
+                  key={sg.key?.id?.toString() ?? "none"}
                   style={{ minWidth: 150, maxWidth: '200px!important' }}
                   scope="col"
                   colSpan={sg.elements.length}>
-                  <EntityLink lite={sg.elements.first().group} style={{ whiteSpace: "pre" }} />
-                </th>)}
+                  <span style={{ whiteSpace: "pre" }}>{sg.key == null ? "..." : getToString(sg.key)}</span>
+                </th>)
+              }
+              <th
+                style={{ minWidth: 150, maxWidth: '200px!important' }}
+                scope="col"
+                colSpan={finalSkills?.length ?? 0}>
+                <span style={{ whiteSpace: "pre" }}>{getToString(model.careerPath)}</span>
+              </th>
             </tr>
+            }
             <tr className="table-primary">
+              {!model.careerPath && <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
+                {UserEntity.nicePluralName()}
+              </th>}
               {finalSkills?.map(ssg => <th
                 key={ssg.id} style={{ maxWidth: '150px!important' }} scope="col">
                 <EntityLink lite={ssg} style={{ whiteSpace: "pre" }} />
@@ -349,7 +337,7 @@ function getModelFromSearch(search: string): SkillMatrixModel {
     careerPathMode: p.careerPathMode as CareerPathMode || "UsersAndSkills",
     user: p.user ? parseLite(p.user) as Lite<UserEntity> : undefined,
     onlyActiveUsers: p.onlyActive == "false" ? false : true,
-    skillOrGroup: p.skillOrGroup ? (parseLite(p.skillOrGroup) as Lite<SkillGroupEntity> | Lite<SkillEntity>) : undefined,
+    skills: toMList(p.skills ? p.skills.split("|").map(part => parseLite(part) as Lite<SkillEntity>) : []),
     includeGeneralSkills: p.general == "false" ? false : true,
   });
 
@@ -362,7 +350,7 @@ function getSearchFromModel(model: SkillMatrixModel): string {
     careerPathMode: model.careerPathMode == "UsersAndSkills" ? undefined : model.careerPathMode,
     user: model.user ? liteKey(model.user) : undefined,
     onlyActive: model.onlyActiveUsers ? undefined : false,
-    skillOrGroup: model.skillOrGroup ? liteKey(model.skillOrGroup) : undefined,
+    skills: model.skills ? model.skills.map(sk => liteKey(sk.element)).join("|") : undefined,
     general: model.includeGeneralSkills ? undefined : false,
   });
 }

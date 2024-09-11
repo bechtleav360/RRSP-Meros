@@ -39,7 +39,7 @@ export default function SalaryLevel(p: { ctx: TypeContext<SalaryLevelEntity> }):
           template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} view onChange={forceUpdate}
             findOptions={{
               queryName: SkillEntity,
-              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.entity!.isGeneral), value: true }]
+              filterOptions: [{ token: SkillEntity.token(a => a.entity!.isGeneral), value: true }]
             }} />
         },
         {
