@@ -60,7 +60,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ExternalProjectMemberEntity" Description="externes Projektmitglied" PluralDescription="Externe Projektmitglieder" Gender="n">
-    <Member Name="Abbreviation" Description="Anrede" />
+    <Member Name="Abbreviation" Description="Abkürzung" />
     <Member Name="Company" Description="Firma" />
     <Member Name="Deleted" Description="Gelöscht" />
     <Member Name="Email" Description="E-Mail" />
