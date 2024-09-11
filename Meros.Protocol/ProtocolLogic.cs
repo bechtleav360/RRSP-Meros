@@ -94,6 +94,9 @@ public static class ProtocolLogic
         e.IsAll ? ProtocolMessage.AllParticipants.NiceToString() : $"{e.Responsible}");
 
     [AutoExpressionField]
+    public static MeetingProtocolEntity? Next(this MeetingProtocolEntity e) => As.Expression(() => Database.Query<MeetingProtocolEntity>().SingleOrDefault(mp => mp.Previous.Is(e)));
+
+    [AutoExpressionField]
     public static ProjectProtocolTemplateEntity? ReportTemplate(this MeetingProtocolEntity e) =>
     As.Expression(() => Database.Query<ProjectProtocolTemplateEntity>()
         .Where(pt => pt.Project.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
@@ -140,6 +143,7 @@ public static class ProtocolLogic
                 });
 
             QueryLogic.Expressions.Register((MeetingProtocolEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
+            QueryLogic.Expressions.Register((MeetingProtocolEntity e) => e.Next());
 
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.Following(), ProtocolMessage.Following);
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.IsWatched(), ProtocolMessage.IsWatched);
@@ -579,11 +583,12 @@ public static class ProtocolLogic
 
             new ConstructFrom<MeetingProtocolEntity>(MeetingProtocolOperation.CreateNextFromMeetingProtocol)
             {
-                //CanConstruct = mp => mp.ProtocolPoints().Count() > 0 && mp.ProtocolPoints().Where(pp => pp.State == ProtocolPointState.InProgress || pp.State == ProtocolPointState.Open).All(pp => pp.Following().Any()) ? ProtocolMessage.AllActiveProtocolPointsHaveFollowing.NiceToString() : null,
+                CanConstruct = mp => mp.Next() != null ? ProtocolMessage.TheMeetingProtocol0IsFollowingThisMeetingProtocol.NiceToString(mp.Next()!.ToString()) : null,
                 Construct = (prot, _) =>
                 {
                     var mp = new MeetingProtocolEntity
                     {
+                        Previous = prot.ToLite(),
                         Title = prot.Title,
                         StartTime = prot.StartTime,
                         EndTime = prot.EndTime,

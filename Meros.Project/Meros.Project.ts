@@ -7,6 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 export interface IDynamicTaskScript {
@@ -153,6 +154,11 @@ export interface ProjectEntity extends Entities.Entity {
   enableEncryption: boolean;
   encryptedSecret: string | null;
   isInternalProject: boolean;
+  projectOrganizationChart: Files.FilePathEmbedded | null;
+}
+
+export module ProjectFileType {
+  export const ChartFile : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectFileType.ChartFile");
 }
 
 export const ProjectMemberEntity: Type<ProjectMemberEntity> = new Type<ProjectMemberEntity>("ProjectMember");

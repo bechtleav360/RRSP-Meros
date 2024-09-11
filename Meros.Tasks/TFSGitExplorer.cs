@@ -49,7 +49,7 @@ public static class TFSGitExplorer
                     .SelectMany(t => teamClient.GetTeamMembersWithExtendedPropertiesAsync(p.Id.ToString()!, t.Id.ToString()!).Result).Select(a => a.Identity).Distinct(a => a.Id).ToList()
                 }).ToList();
 
-            var users = Database.Query<UserEntity>().Where(a => a.Email.HasText()).ToDictionary(a => a.Email!, a => a.ToLite(), StringComparer.InvariantCultureIgnoreCase);
+            var users = Database.Query<UserEntity>().Where(a => a.State == UserState.Active && a.Email.HasText()).ToDictionary(a => a.Email!, a => a.ToLite(), StringComparer.InvariantCultureIgnoreCase);
 
             return new TFsCache
             {

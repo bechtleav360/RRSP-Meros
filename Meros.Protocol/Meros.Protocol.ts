@@ -42,6 +42,7 @@ export type MeetingProtocolEmailTemplateType =
 export const MeetingProtocolEntity: Type<MeetingProtocolEntity> = new Type<MeetingProtocolEntity>("MeetingProtocol");
 export interface MeetingProtocolEntity extends Entities.Entity {
   Type: "MeetingProtocol";
+  previous: Entities.Lite<MeetingProtocolEntity> | null;
   creationDate: string /*DateTime*/;
   project: Entities.Lite<Project.ProjectEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
@@ -233,6 +234,7 @@ export module ProtocolMessage {
   export const EmailText: MessageKey = new MessageKey("ProtocolMessage", "EmailText");
   export const EditEmailText: MessageKey = new MessageKey("ProtocolMessage", "EditEmailText");
   export const AllActiveProtocolPointsHaveFollowing: MessageKey = new MessageKey("ProtocolMessage", "AllActiveProtocolPointsHaveFollowing");
+  export const TheMeetingProtocol0IsFollowingThisMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "TheMeetingProtocol0IsFollowingThisMeetingProtocol");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");

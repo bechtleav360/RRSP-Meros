@@ -10,7 +10,7 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    public Lite<ProjectGoalEntity>? Parent { get; set; }
+    public Lite<ProjectChangeRequestEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
