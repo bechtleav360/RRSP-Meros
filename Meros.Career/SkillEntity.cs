@@ -4,7 +4,7 @@ using Signum.Files;
 namespace Meros.Career;
 
 
-[EntityKind(EntityKind.Main, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
 public class SkillGroupEntity : Entity
 {
     [UniqueIndex]
@@ -24,7 +24,7 @@ public static class SkillGroupOperation
 }
 
 
-[EntityKind(EntityKind.Main, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
 public class SkillAlternativesGroupEntity : Entity
 {
     [UniqueIndex]

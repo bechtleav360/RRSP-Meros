@@ -315,7 +315,7 @@ export interface SkillWithGroupEmbedded extends Entities.EmbeddedEntity {
   Type: "SkillWithGroupEmbedded";
   skill: Entities.Lite<SkillEntity>;
   group: Entities.Lite<SkillGroupEntity>;
-  alternativeGroup: Entities.Lite<SkillGroupEntity> | null;
+  alternativeGroup: Entities.Lite<SkillAlternativesGroupEntity> | null;
 }
 
 export module UserCareerMessage {

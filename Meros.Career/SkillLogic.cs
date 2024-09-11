@@ -73,7 +73,7 @@ public static class SkillLogic
 
             new Graph<SkillEntity>.Execute(SkillOperation.DeleteSimilarAndKeepThis)
             {
-                CanExecute = s => Database.Query<SkillEntity>().Any(a => !a.Is(a) && a.Name == s.Name) ? null : "Only skill with this name",
+                CanExecute = s => Database.Query<SkillEntity>().Any(a => !a.Is(s) && a.Name == s.Name) ? null : "Only skill with this name",
                 Execute = (s, _) => {
                     var others = Database.Query<SkillEntity>().Where(a => !a.Is(s) && a.Name == s.Name).ToList();
 

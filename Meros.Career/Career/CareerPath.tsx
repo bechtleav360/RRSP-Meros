@@ -31,7 +31,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const [showSkills, setShowSkills] = React.useState<Lite<SkillGroupEntity>[] | "general" | null>("general");
 
-  const specificSkillGroups = ctx.value.specificSkills.map(a => a.element.group).distinctBy(a => a.id);
+  const specificSkillGroups = ctx.value.specificSkills.filter(a => a.element.group != null).map(a => a.element.group).distinctBy(a => a.id);
 
   React.useEffect(() => {
 
@@ -49,7 +49,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const selectedSkills = showSkills == null ? [] :
     showSkills == "general" ? (generalSkills ?? []) :
-      ctx.value.specificSkills.filter(mle => showSkills.some(gr => is(mle.element.group, gr))).map(mle => mle.element.skill);
+      ctx.value.specificSkills.filter(mle => mle.element.skill && showSkills.some(gr => is(mle.element.group, gr))).map(mle => mle.element.skill);
 
   return (
     <div>
