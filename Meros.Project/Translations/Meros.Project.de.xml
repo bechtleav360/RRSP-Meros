@@ -262,7 +262,11 @@
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="ProjectManager" Description="Projektleiter" />
+    <Member Name="ProjectOrganizationChart" Description="Projektorganigramm" />
     <Member Name="State" Description="Zustand" />
+  </Type>
+  <Type Name="ProjectFileType">
+    <Member Name="ChartFile" Description="Diagramm-Datei" />
   </Type>
   <Type Name="ProjectMemberEntity" Description="Projektmitglied" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />

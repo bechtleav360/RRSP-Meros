@@ -1,5 +1,6 @@
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Files;
 
 namespace Meros.Project;
 
@@ -30,6 +31,9 @@ public class ProjectEntity : Entity
     public string? EncryptedSecret { get; set; }
     
     public bool IsInternalProject { get; set; }
+
+    [DefaultFileType(nameof(ProjectFileType.ChartFile), nameof(ProjectFileType))]
+    public FilePathEmbedded? ProjectOrganizationChart { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -409,4 +413,10 @@ public class StakeholderEmailRecipientsModel : ModelEntity
 public static class ProjectPermission
 {
     public static PermissionSymbol CanCreateProject;
+}
+
+[AutoInit]
+public static class ProjectFileType
+{
+    public static readonly FileTypeSymbol ChartFile;
 }
