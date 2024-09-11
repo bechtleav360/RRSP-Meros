@@ -15,7 +15,6 @@ export namespace SkillClient {
 
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
 
-    Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Skills/SkillGroup')));
     Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill')));
     Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
@@ -105,7 +104,7 @@ export namespace SkillClient {
     return Finder.useFetchLites({
       queryName: SkillEntity,
       filterOptions: [{
-        token: SkillEntity.token(a => a.entity.group.entity!.isGeneral),
+        token: SkillEntity.token(a => a.entity.isGeneral),
         value: true
       }],
       orderOptions: [{

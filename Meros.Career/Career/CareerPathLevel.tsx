@@ -28,7 +28,7 @@ export default function CareerPathLevel(p: { ctx: TypeContext<CareerPathLevelEnt
           template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} onChange={forceUpdate}
             findOptions={{
               queryName: SkillEntity,
-              filterOptions: [{ token: SkillEntity.token(a => a.entity.group.entity!.isGeneral), value: false }]
+              filterOptions: [{ token: SkillEntity.token(a => a.entity.isGeneral), value: false }]
             }} />
         },
         {

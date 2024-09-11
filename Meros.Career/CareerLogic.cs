@@ -86,6 +86,7 @@ public static class CareerLogic
                   });
 
             sb.Include<SalaryLevelEntity>()
+                  .WithUniqueIndexMList(a=>a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
                   .WithSave(SalaryLevelOperation.Save)
                   .WithDelete(SalaryLevelOperation.Delete)
                   .WithQuery(() => e => new
@@ -98,9 +99,10 @@ public static class CareerLogic
 
             QueryLogic.Expressions.RegisterWithParameter(
                 (SalaryLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
-                qt => SkillLogic.SkillCache.Value.Where(a => a.Group.GetModel<SkillGroupLiteModel>().IsGeneral).Select(a => a.ToLite()));
+                qt => SkillLogic.SkillCache.Value.Where(a => a.IsGeneral).Select(a => a.ToLite()));
 
             sb.Include<CareerPathEntity>()
+                  .WithUniqueIndexMList(path => path.SpecificSkills, mle => new { mle.Parent, mle.Element.Skill })
                   .WithSave(CareerPathOperation.Save)
                   .WithDelete(CareerPathOperation.Delete)
                   .WithQuery(() => e => new
@@ -127,7 +129,7 @@ public static class CareerLogic
 
             QueryLogic.Expressions.RegisterWithParameter(
                 (CareerPathLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
-                qt => SkillLogic.SkillCache.Value.Where(a => !a.Group.GetModel<SkillGroupLiteModel>().IsGeneral).Select(a => a.ToLite()));
+                qt => SkillLogic.SkillCache.Value.Where(a => !a.IsGeneral).Select(a => a.ToLite()));
 
             new Graph<CareerPathEntity>.Execute(CareerPathOperation.RegenerateLevels)
             {

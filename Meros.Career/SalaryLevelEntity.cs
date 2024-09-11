@@ -64,13 +64,25 @@ public class CareerPathEntity : Entity
 
     public Lite<PracticeEntity>? RelatedToPractice { get; set; }
 
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<SkillEntity>> SpecificSkills { get; set; } = new MList<Lite<SkillEntity>>();
+    [PreserveOrder]
+    public MList<SkillWithGroupEmbedded> SpecificSkills { get; set; } = new MList<SkillWithGroupEmbedded>();
 
-    
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        base.PreSaving(ctx);
+    }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+}
+
+public class SkillWithGroupEmbedded : EmbeddedEntity
+{
+    public Lite<SkillEntity> Skill { get; set; }
+
+    public Lite<SkillGroupEntity> Group { get; set; }
+    
+    public Lite<SkillAlternativesGroupEntity>? AlternativeGroup { get; set; }
 }
 
 [AutoInit]

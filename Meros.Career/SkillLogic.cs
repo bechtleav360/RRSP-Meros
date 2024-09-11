@@ -18,10 +18,9 @@ namespace Meros.Career;
 
 public static class SkillLogic
 {
-
     [AutoExpressionField]
     public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity practice) =>
-        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Contains(practice.ToLite())));
+        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Any(ss => ss.Skill.Is(practice))));
 
 
     [AutoExpressionField]
@@ -35,24 +34,29 @@ public static class SkillLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<SkillGroupEntity>()
-                .WithLiteModel(sg => new SkillGroupLiteModel { IsGeneral = sg.IsGeneral, Name = sg.Name })
-                .WithVirtualMList(a => a.Skills, s => s.Group, SkillOperation.Save, SkillOperation.Delete)
                 .WithSave(SkillGroupOperation.Save)
                 .WithDelete(SkillGroupOperation.Delete)
-                .WithUniqueIndex(a => a.IsGeneral, a => a.IsGeneral)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.Name,
-                    e.IsGeneral,
+                });
+          sb.Include<SkillAlternativesGroupEntity>()
+                .WithSave(SkillAlternativesGroupOperation.Save)
+                .WithDelete(SkillAlternativesGroupOperation.Delete)
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Name,
                 });
 
 
             sb.Include<SkillEntity>()
-                .WithUniqueIndex(s => new { s.Group, s.Name, s.SubName })
+                .WithUniqueIndex(s => new { s.Name, s.SubName })
                 .WithExpressionTo(s => s.CareerPaths())
-                .WithLiteModel(sk => new SkillLiteModel { Group = sk.Group, Name = sk.Name, SubName = sk.SubName })
+                .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, SubName = sk.SubName, IsGeneral = sk.IsGeneral })
                 .WithSave(SkillOperation.Save)
                 .WithDelete(SkillOperation.Delete)
                 .WithQuery(() => e => new
@@ -62,9 +66,25 @@ public static class SkillLogic
                     e.Name,
                     e.SubName,
                     e.Description,
-                    e.Group,
+                    e.IsGeneral,
                     e.NumLevels,
                 });
+
+
+            new Graph<SkillEntity>.Execute(SkillOperation.DeleteSimilarAndKeepThis)
+            {
+                CanExecute = s => Database.Query<SkillEntity>().Any(a => !a.Is(a) && a.Name == s.Name) ? null : "Only skill with this name",
+                Execute = (s, _) => {
+                    var others = Database.Query<SkillEntity>().Where(a => !a.Is(s) && a.Name == s.Name).ToList();
+
+                    foreach (var o in others)
+                    {
+                        Administrator.MoveAllForeignKeys(o.ToLite(), s.ToLite());
+
+                        o.Delete();
+                    }
+                },
+            }.Register();
 
             SkillCache = sb.GlobalLazy(() => Database.Query<SkillEntity>().ToHashSet(), new InvalidateWith(typeof(SkillEntity)));
 
@@ -162,8 +182,8 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             ToStates = { SkillEvaluationStatus.PrincipalEvaluation },
             Execute = (user, _) =>
             {
-                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.Group.Entity.IsGeneral ||
-                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
+                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
+                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills.Select(ss => ss.Skill)).Contains(a.ToLite())
                 );
 
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.SkillLevelFromTalent != null)).ToList();
@@ -181,8 +201,8 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             ToStates = { SkillEvaluationStatus.Agreement },
             Execute = (user, _) =>
             {
-                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.Group.Entity.IsGeneral ||
-                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
+                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
+                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
                 );
 
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.SkillLevelFromPrincipal != null)).ToList();
@@ -206,8 +226,8 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             ToStates = { SkillEvaluationStatus.Idle },
             Execute = (user, _) =>
             {
-                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.Group.Entity.IsGeneral ||
-                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Contains(a.ToLite())
+                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
+                user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
                 );
 
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.NewSkillLevel != null)).ToList();

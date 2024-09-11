@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityCombo, EntityLine, EntityStrip, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityCombo, EntityLine, EntityStrip, EntityTable, TypeContext } from '@framework/Lines'
 import {
   CareerPathEntity, CareerPathLevelEntity, CareerPathOperation,
   PracticeEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, UserCareerMixin
@@ -31,8 +31,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const [showSkills, setShowSkills] = React.useState<Lite<SkillGroupEntity>[] | "general" | null>("general");
 
-  const specificSkills = ctx.value.specificSkills.map(a => a.element);
-  const specificSkillGroups = specificSkills.map(a => (a.model as SkillLiteModel).group).distinctBy(a => a.id);
+  const specificSkillGroups = ctx.value.specificSkills.map(a => a.element.group).distinctBy(a => a.id);
 
   React.useEffect(() => {
 
@@ -50,10 +49,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const selectedSkills = showSkills == null ? [] :
     showSkills == "general" ? (generalSkills ?? []) :
-      specificSkills.filter(skill => {
-        const group = (skill.model as SkillLiteModel).group;
-        return showSkills.some(g => is(group, g));
-      });
+      ctx.value.specificSkills.filter(mle => showSkills.some(gr => is(mle.element.group, gr))).map(mle => mle.element.skill);
 
   return (
     <div>
@@ -70,8 +66,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               queryName: PracticeEntity,
               filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
             }} />
-            <EntityStrip ctx={ctx.subCtx(s => s.specificSkills)}
-              groupElementsBy={d => getToString((d.model as SkillLiteModel).group)}
+            <EntityTable ctx={ctx.subCtx(s => s.specificSkills)}
               labelColumns={2} onChange={forceUpdate} />
           </div>
           <div className="d-flex flex-grow-1">
