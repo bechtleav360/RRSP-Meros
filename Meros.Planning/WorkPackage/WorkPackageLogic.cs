@@ -156,7 +156,7 @@ public static class WorkPackageLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
-                    var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort });
+                    var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort, n.Progress });
                     var isNew = e.IsNew;
 
                     if (!e.Type.HasValue)
@@ -217,7 +217,7 @@ public static class WorkPackageLogic
                             }
                         }
 
-                        if (e.Parent != null && (oldData.MinimumEffort != e.MinimumEffort || oldData.RiskDrivenEffort != e.RiskDrivenEffort || oldData.PlannedEffort != e.PlannedEffort || !e.Parent.Is(oldData.Parent)))
+                        if (e.Parent != null && (oldData.Progress != e.Progress || oldData.MinimumEffort != e.MinimumEffort || oldData.RiskDrivenEffort != e.RiskDrivenEffort || oldData.PlannedEffort != e.PlannedEffort || !e.Parent.Is(oldData.Parent)))
                         {
 
                             e.Save();
@@ -294,7 +294,7 @@ public static class WorkPackageLogic
             var peSum = children.Sum(s => s.PlannedEffort) ?? 0;
             var progressSum = peSum > 0 ? (children.Sum(s => s.PlannedEffort * s.Progress) ?? 0) / peSum : 0;
 
-            if (meSum != item.MinimumEffort || reSum != item.RiskDrivenEffort || peSum != item.PlannedEffort)
+            if (meSum != item.MinimumEffort || reSum != item.RiskDrivenEffort || peSum != item.PlannedEffort || progressSum != item.Progress)
             {
                 item.InDB().UnsafeUpdate()
                     .Set(w => w.MinimumEffort, w => meSum)
