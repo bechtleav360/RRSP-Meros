@@ -166,7 +166,6 @@ export default function SkillMatrixPage(): React.JSX.Element {
     ...(model.includeGeneralSkills ? generalSkills : undefined) ?? [],
     ...(model.skills.length == 0 && careerPathForSkills == null ? userSkills?.map(a => a.skill).distinctBy(a => a.id as string) : skills) ?? []
   ].distinctBy(a => a.id as string);
-  console.log({ finalSkills, generalSkills, skills, userSkills, model });
 
   var finalUsers = model.user == null && careerPathForUsers == null ? userSkills?.map(a => ({
     user: a.user,
@@ -218,7 +217,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
       <div className={classes("mt-3")} >
         <table className="table table-bordered" style={{ width: "initial" }}>
           <thead className="align-middle text-center" style={{ position: 'sticky', top: -1 }}>
-            {model.careerPath && <tr className="table-primary" >
+            {model.careerPath ? <>
+              <tr className="table-primary" >
 
               <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
                 {UserEntity.nicePluralName()}
@@ -232,14 +232,16 @@ export default function SkillMatrixPage(): React.JSX.Element {
                   <span style={{ whiteSpace: "pre" }}>{sg.key == null ? "..." : getToString(sg.key)}</span>
                 </th>)
               }
-              <th
-                style={{ minWidth: 150, maxWidth: '200px!important' }}
-                scope="col"
-                colSpan={finalSkills?.length ?? 0}>
-                <span style={{ whiteSpace: "pre" }}>{getToString(model.careerPath)}</span>
-              </th>
-            </tr>
-            }
+              </tr>
+              <tr className="table-primary">
+                {
+                  finalSkills?.groupBy(sk => skillGroupsMap?.get(sk.id!), sg => sg?.id?.toString() ?? "none").flatMap(sg => sg.elements).map(ssg => <th
+                    key={ssg.id} style={{ maxWidth: '150px!important' }} scope="col">
+                    <EntityLink lite={ssg} style={{ whiteSpace: "pre" }} />
+                  </th>)
+                }
+              </tr>
+            </> :
             <tr className="table-primary">
               {!model.careerPath && <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
                 {UserEntity.nicePluralName()}
@@ -249,6 +251,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
                 <EntityLink lite={ssg} style={{ whiteSpace: "pre" }} />
               </th>)}
             </tr>
+            }
           </thead>
           <tbody>
             {finalUsers?.map(a => {

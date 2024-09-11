@@ -1,12 +1,13 @@
 import * as React from 'react'
-import { AutoLine, EntityCombo, EntityLine, EntityStrip, EntityTable, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityBaseController, EntityCombo, EntityLine, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
   CareerPathEntity, CareerPathLevelEntity, CareerPathOperation,
-  PracticeEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, UserCareerMixin
+  PracticeEntity, SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, UserCareerMixin
 } from '../Meros.Career';
-import { ColumnOption, SearchControl, SearchControlHandler } from '@framework/Search';
+import { ColumnOption, EntityLink, SearchControl, SearchControlHandler } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
+import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext } from '@framework/Operations';
@@ -15,8 +16,9 @@ import { getRatingValue, getSkillName, useAllSkills } from '../Skills/SkillLevel
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
-import { getToString, is, Lite } from '@framework/Signum.Entities';
+import { getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities';
 import { SkillClient } from '../SkillClient';
+import { ResultRow } from '@framework/FindOptions';
 
 
 
@@ -66,8 +68,9 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               queryName: PracticeEntity,
               filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
             }} />
-            <EntityTable ctx={ctx.subCtx(s => s.specificSkills)}
-              labelColumns={2} onChange={forceUpdate} />
+            <div className="my-3">
+            <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={forceUpdate} />
+            </div>
           </div>
           <div className="d-flex flex-grow-1">
             <ButtonGroup aria-label="Basic example" className="mt-auto">
@@ -189,3 +192,110 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
   );
 }
 
+function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, onChange: ()=> void }) {
+
+  const [groups, setGroups] = React.useState<Lite<SkillGroupEntity>[]>([]);
+
+  React.useEffect(() => {
+    setGroups(p.ctx.value.map(a => a.element.group).distinctBy(a => a.id));
+  }, [p.ctx.value]);
+
+  return (
+    <div>
+      {
+        groups.map(gr =>
+          <SkillGroup ctx={p.ctx}
+            group={gr}
+            onChange={p.onChange}
+            onRemove={() => {
+              p.ctx.value.extract(a => is(a.element.group, gr));
+              setGroups(groups.filter(a => !is(a, gr)));
+              p.onChange();
+            }} />
+        )
+      }
+      <a href="#" className="lead sf-line-button sf-create" onClick={e => {
+        e.preventDefault();
+        Finder.find(SkillGroupEntity).then(sg => sg && !groups.some(a => is(a, sg)) && setGroups([...groups, sg]));
+      }}>
+        {EntityBaseController.getCreateIcon()} Add New Skill Group
+      </a>
+    </div>
+  );
+}
+
+function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group: Lite<SkillGroupEntity>, onRemove: ()=> void, onChange: ()=> void }) {
+
+  const [altGroups, setAltGroups] = React.useState<Lite<SkillAlternativesGroupEntity>[]>([]);
+
+  React.useEffect(() => {
+    setAltGroups(p.ctx.value.filter(a => is(a.element.group, p.group)).map(a => a.element.alternativeGroup).notNull().distinctBy(a => a.id));
+  }, [p.ctx.value]);
+
+
+
+  function getEntityStrip(altGr: Lite<SkillAlternativesGroupEntity> | null) {
+    var ac = new FindOptionsAutocompleteConfig({ queryName: SkillEntity, filterOptions: [{ token: SkillEntity.token(a => a.isGeneral), value: false }] });
+    ac.getItemFromEntity = (e: SkillWithGroupEmbedded) => Promise.resolve(({ entity: e.skill, columns: [] }) as ResultRow);
+    ac.getEntityFromItem = (e: ResultRow) => Promise.resolve(SkillWithGroupEmbedded.New({ skill: e.entity as Lite<SkillEntity>, group: p.group, alternativeGroup: altGr }));
+
+
+    const label = (altGr && <span>
+      <a href="#" className="me-1 sf-line-button sf-remove" onClick={e => {
+        e.preventDefault();
+        p.ctx.value.extract(a => is(a.element.alternativeGroup, altGr));
+        setAltGroups(altGroups.filter(a => !is(a, altGr)));
+        p.onChange();
+      }}>
+        {EntityBaseController.getRemoveIcon()}
+      </a>
+      {getToString(altGr)} (Alternatives)
+    </span>);
+
+    return <EntityStrip label={label} formGroupStyle={altGr ? "Basic" : "None"} ctx={p.ctx}
+      filterRows={rows => rows.filter(r => is(r.value.group, p.group) && is(r.value.alternativeGroup, altGr))}
+      autocomplete={ac}
+      onView={gr => Navigator.view(gr.skill).then(s => {
+        if (!s)
+          return undefined;
+        gr.skill = toLite(s);
+        return gr;
+      })}
+      onRenderItem={e => Navigator.renderLite(e.skill)} 
+      create={false}
+    />
+  }
+
+
+  return (
+    <div className="mb-3">
+      <h3 className="lead">
+        <a href="#" className="sf-line-button sf-remove" onClick={e => {
+          e.preventDefault();
+          p.onRemove();
+      }}>
+        {EntityBaseController.getRemoveIcon()}
+        </a> {getToString(p.group)}
+      </h3>
+
+      {getEntityStrip(null)}
+
+      {
+        altGroups.map(altGr => <div className="ms-2">
+          {getEntityStrip(altGr)}
+        </div>)
+
+      }
+      <a href="#"  className="sf-line-button sf-create" onClick={e => {
+        e.preventDefault();
+        Finder.find(SkillAlternativesGroupEntity)
+          .then(ag => {
+            if (ag && !altGroups.some(a => is(a, ag)) && !p.ctx.value.some(mle => mle.element.alternativeGroup, ag))
+              setAltGroups([...altGroups, ag]);
+          });
+      }}>
+        {EntityBaseController.getCreateIcon()} Add group of alternative skills  
+      </a>
+    </div>
+  );
+}
