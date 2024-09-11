@@ -52,7 +52,7 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
         columnOptions: [
           { token: CareerPathEntity.token(a => a.id), },
           { token: CareerPathEntity.token(a => a.name), },
-          { token: CareerPathEntity.token(a => a.entity.specificSkills).separatedByComma(), },
+          { token: CareerPathEntity.token(a => a.entity.specificSkills).separatedByComma().append(a => a.skill), },
         ]
       }} />
       </div>}
