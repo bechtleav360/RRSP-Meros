@@ -56,6 +56,7 @@ public static class SkillLogic
             sb.Include<SkillEntity>()
                 .WithUniqueIndex(s => new { s.Name, s.SubName })
                 .WithExpressionTo(s => s.CareerPaths())
+                .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
                 .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, SubName = sk.SubName, IsGeneral = sk.IsGeneral })
                 .WithSave(SkillOperation.Save)
                 .WithDelete(SkillOperation.Delete)
@@ -79,6 +80,9 @@ public static class SkillLogic
 
                     foreach (var o in others)
                     {
+                        o.LevelDescriptions.Clear();
+                        o.Save();
+
                         Administrator.MoveAllForeignKeys(o.ToLite(), s.ToLite());
 
                         o.Delete();
