@@ -121,6 +121,10 @@ export type SortTasksBy =
   "SortByMyLastWorkLogs" |
   "SortByMyLastTaskChanges";
 
+export module SpecialResourceTask {
+  export const ClearExpiredSpecialResource : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "SpecialResourceTask.ClearExpiredSpecialResource");
+}
+
 export const SyncWorkPlanModel: Type<SyncWorkPlanModel> = new Type<SyncWorkPlanModel>("SyncWorkPlanModel");
 export interface SyncWorkPlanModel extends Entities.ModelEntity {
   Type: "SyncWorkPlanModel";
@@ -169,6 +173,7 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   contract: Entities.Lite<UserContractEntity> | null;
   resourceNumber: number | null;
   specialResource: Entities.Lite<Documents.SpecialResourceEntity> | null;
+  specialResourceEndDate: string /*DateOnly*/ | null;
   dLNName: string | null;
   typicalDay: TypicalDayEmbedded;
 }
