@@ -1,6 +1,7 @@
 using DocumentFormat.OpenXml.Wordprocessing;
 using Meros.WorkLogs.Documents;
 using Signum.Authorization;
+using Signum.Scheduler;
 
 namespace Meros.WorkLogs;
 
@@ -16,6 +17,8 @@ public class UserWorkLogMixin : MixinEntity
     public int? ResourceNumber { get; set; }
 
     public Lite<SpecialResourceEntity>? SpecialResource { get; set; }
+
+    public DateOnly? SpecialResourceEndDate { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string? DLNName { get; set; }
@@ -57,4 +60,10 @@ public static class UserContractOperation
 {
     public static readonly ExecuteSymbol<UserContractEntity> Save;
     public static readonly DeleteSymbol<UserContractEntity> Delete;
+}
+
+[AutoInit]
+public static class SpecialResourceTask
+{
+    public static SimpleTaskSymbol ClearExpiredSpecialResource;
 }

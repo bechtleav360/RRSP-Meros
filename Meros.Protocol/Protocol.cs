@@ -233,7 +233,10 @@ public enum ProtocolMessage
     EditEmailText,
     AllActiveProtocolPointsHaveFollowing,
     [Description("The meeting protocol {0}, is following this meeting protocol.")]
-    TheMeetingProtocol0IsFollowingThisMeetingProtocol
+    TheMeetingProtocol0IsFollowingThisMeetingProtocol,
+    [Description("Do you want to create a follow up meeting protocol?")]
+    DoYouWantToCreateAFollowUpMeetingProtocol,
+    ThereIsAMeetingProtocolWithThisTypeAndCustomer
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
