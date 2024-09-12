@@ -235,6 +235,8 @@ export module ProtocolMessage {
   export const EditEmailText: MessageKey = new MessageKey("ProtocolMessage", "EditEmailText");
   export const AllActiveProtocolPointsHaveFollowing: MessageKey = new MessageKey("ProtocolMessage", "AllActiveProtocolPointsHaveFollowing");
   export const TheMeetingProtocol0IsFollowingThisMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "TheMeetingProtocol0IsFollowingThisMeetingProtocol");
+  export const DoYouWantToCreateAFollowUpMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "DoYouWantToCreateAFollowUpMeetingProtocol");
+  export const ThereIsAMeetingProtocolWithThisTypeAndCustomer: MessageKey = new MessageKey("ProtocolMessage", "ThereIsAMeetingProtocolWithThisTypeAndCustomer");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");

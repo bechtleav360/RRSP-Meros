@@ -564,11 +564,14 @@ public static class ProtocolLogic
                     var type = args.GetArg<Lite<ProtocolTypeEntity>>();
 
                     var customer = args.TryGetArgC<Lite<CustomerEntity>>();
+                    
+                    var createFollowUp = args.GetArg<bool>();
 
-                    var last = pr.MeetingProtocols().Where(a => a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date);
-
-                    if (last != null)
+                    if (createFollowUp)
+                    {
+                        var last = pr.MeetingProtocols().Where(a => a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
                         return last.ConstructFrom(MeetingProtocolOperation.CreateNextFromMeetingProtocol);
+                    }
 
                     return new MeetingProtocolEntity
                     {

@@ -232,8 +232,26 @@ export namespace ProtocolClient {
   
       if (cus == null && customers.length > 0)
         return;
+
+      var last = await Finder.fetchLites({
+        queryName: MeetingProtocolEntity,
+        filterOptions:[
+          {token: MeetingProtocolEntity.token(mp => mp.project), value: proj},
+          {token: MeetingProtocolEntity.token(mp => mp.type), value: type},
+          {token: MeetingProtocolEntity.token(mp => mp.customer), value: cus},
+        ]
+      });
+      var createFollowUp = last.length > 0;
+      if (last.length > 0) {
+        var btn  = await MessageModal.show({
+          title: ProtocolMessage.ThereIsAMeetingProtocolWithThisTypeAndCustomer.niceToString(),
+          message: ProtocolMessage.DoYouWantToCreateAFollowUpMeetingProtocol.niceToString(),
+          buttons: 'yes_no'
+        });
+        createFollowUp = btn == 'yes';
+      }
   
-      return await Operations.API.constructFromLite(proj, MeetingProtocolOperation.CreateMeetingProtocolFromProject, type, cus);
+      return await Operations.API.constructFromLite(proj, MeetingProtocolOperation.CreateMeetingProtocolFromProject, createFollowUp, type, cus);
     });
   
     Operations.addSettings(new EntityOperationSettings(ProtocolPointOperation.CreateProtocolPointFromProject, {
