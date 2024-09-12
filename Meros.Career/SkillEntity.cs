@@ -64,6 +64,16 @@ public class SkillEntity : Entity, ICanBeOrdered
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelDescriptionEmbedded> LevelDescriptions { get; set; } = new MList<SkillLevelDescriptionEmbedded>();
 
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(LevelDescriptions))
+        {
+            return NoRepeatValidatorAttribute.ByKey(LevelDescriptions, a => new { a.Level, a.Practice });
+
+        }
+        return base.PropertyValidation(pi);
+    }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => SubName == null ? Name : $"{Name} / {SubName}");
 }

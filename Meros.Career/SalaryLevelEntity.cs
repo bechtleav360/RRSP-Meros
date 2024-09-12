@@ -67,9 +67,15 @@ public class CareerPathEntity : Entity
     [PreserveOrder]
     public MList<SkillWithGroupEmbedded> SpecificSkills { get; set; } = new MList<SkillWithGroupEmbedded>();
 
-    protected override void PreSaving(PreSavingContext ctx)
+
+    protected override string? PropertyValidation(PropertyInfo pi)
     {
-        base.PreSaving(ctx);
+        if(pi.Name == nameof(SpecificSkills))
+        {
+            return NoRepeatValidatorAttribute.ByKey(SpecificSkills, a => a.Skill);
+        }
+
+        return base.PropertyValidation(pi);
     }
 
     [AutoExpressionField]
