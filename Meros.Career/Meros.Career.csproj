@@ -42,6 +42,10 @@
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="Certificates\" />
+	</ItemGroup>
+
 	<ProjectExtensions><VisualStudio><UserProperties NpmRestoreOnProjectOpen="True" /></VisualStudio></ProjectExtensions>
 
     

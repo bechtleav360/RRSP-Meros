@@ -1,6 +1,7 @@
 
 
 using DocumentFormat.OpenXml.Wordprocessing;
+using Signum.Utilities;
 
 namespace Meros.Career;
 
@@ -72,7 +73,21 @@ public class CareerPathEntity : Entity
     {
         if(pi.Name == nameof(SpecificSkills))
         {
-            return NoRepeatValidatorAttribute.ByKey(SpecificSkills, a => a.Skill);
+            var res = NoRepeatValidatorAttribute.ByKey(SpecificSkills, a => a.Skill);
+
+            if (res != null)
+                return res;
+
+            res = SpecificSkills
+                .Where(a => a.AlternativeGroup != null)
+                .GroupBy(a => a.AlternativeGroup)
+                .Where(gr => gr.Select(a => a.Group).Distinct().Count() > 1)
+                .ToString(gr => $"{gr.Key} is duplicated in {gr.Select(a => a.Group).Distinct().CommaAnd()}", ", ");
+
+            if (res.HasText())
+                return res;
+
+            return null;
         }
 
         return base.PropertyValidation(pi);

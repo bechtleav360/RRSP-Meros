@@ -4,7 +4,7 @@ import {
   CareerPathEntity, CareerPathLevelEntity, CareerPathOperation,
   PracticeEntity, SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, UserCareerMixin
 } from '../Meros.Career';
-import { ColumnOption, EntityLink, SearchControl, SearchControlHandler } from '@framework/Search';
+import { ColumnOption, EntityLink, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
 import { Navigator } from '@framework/Navigator';
@@ -69,7 +69,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
             }} />
             <div className="my-3">
-            <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={forceUpdate} />
+              <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={() => { ctx.value.modified = true; forceUpdate(); }} />
             </div>
           </div>
           <div className="d-flex flex-grow-1">
@@ -216,7 +216,17 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
       }
       <a href="#" className="lead sf-line-button sf-create" onClick={e => {
         e.preventDefault();
-        Finder.find(SkillGroupEntity).then(sg => sg && !groups.some(a => is(a, sg)) && setGroups([...groups, sg]));
+        Finder.find<SkillGroupEntity>({
+          queryName: SkillGroupEntity,
+          filterOptions: [
+            {
+              token: SkillGroupEntity.token(a => a.entity),
+              operation: "IsNotIn",
+              value: p.ctx.value.map(a => a.element.group).notNull().distinctBy(a => a.id)
+            }
+          ]
+        })
+          .then(sg => sg && !groups.some(a => is(a, sg)) && setGroups([...groups, sg]));
       }}>
         {EntityBaseController.getCreateIcon()} Add New Skill Group
       </a>
@@ -235,7 +245,23 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
 
 
   function getEntityStrip(altGr: Lite<SkillAlternativesGroupEntity> | null) {
-    var ac = new FindOptionsAutocompleteConfig({ queryName: SkillEntity, filterOptions: [{ token: SkillEntity.token(a => a.isGeneral), value: false }] });
+
+    var fo: FindOptions = {
+      queryName: SkillEntity,
+      filterOptions: [
+        {
+          token: SkillEntity.token(a => a.isGeneral),
+          value: false
+        },
+        {
+          token: SkillEntity.token(a => a.entity),
+          operation: "IsNotIn",
+          value: [...p.ctx.value.map(a => a.element.skill)]
+        }
+      ]
+    };
+
+    var ac = new FindOptionsAutocompleteConfig(fo);
     ac.getItemFromEntity = (e: SkillWithGroupEmbedded) => Promise.resolve(({ entity: e.skill, columns: [] }) as ResultRow);
     ac.getEntityFromItem = (e: ResultRow) => Promise.resolve(SkillWithGroupEmbedded.New({ skill: e.entity as Lite<SkillEntity>, group: p.group, alternativeGroup: altGr }));
 
@@ -253,6 +279,11 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
     </span>);
 
     return <EntityStrip label={label} formGroupStyle={altGr ? "Basic" : "None"} ctx={p.ctx}
+      find
+      onFindMany={() => {
+        return Finder.findMany<SkillEntity>(fo)
+          .then(skills => skills?.map(s => SkillWithGroupEmbedded.New({ skill: s, group: p.group, alternativeGroup: altGr })))
+      }}
       filterRows={rows => rows.filter(r => is(r.value.group, p.group) && is(r.value.alternativeGroup, altGr))}
       autocomplete={ac}
       onView={gr => Navigator.view(gr.skill).then(s => {
@@ -288,7 +319,16 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
       }
       <a href="#"  className="sf-line-button sf-create" onClick={e => {
         e.preventDefault();
-        Finder.find(SkillAlternativesGroupEntity)
+        Finder.find<SkillAlternativesGroupEntity>({
+          queryName: SkillAlternativesGroupEntity,
+          filterOptions: [
+            {
+              token: SkillAlternativesGroupEntity.token(a => a.entity),
+              operation: "IsNotIn",
+              value: p.ctx.value.map(a => a.element.alternativeGroup).notNull().distinctBy(a => a.id)
+            }
+          ]
+        })
           .then(ag => {
             if (ag && !altGroups.some(a => is(a, ag)) && !p.ctx.value.some(mle => mle.element.alternativeGroup, ag))
               setAltGroups([...altGroups, ag]);

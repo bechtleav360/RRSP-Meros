@@ -346,6 +346,7 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   encryptedUserKey: string | null;
   encryptedApplicationName: string | null;
   encryptedSalaryLevel: string | null;
+  entryDate: string /*DateOnly*/ | null;
   skillEvaluationStatus: SkillEvaluationStatus;
 }
 

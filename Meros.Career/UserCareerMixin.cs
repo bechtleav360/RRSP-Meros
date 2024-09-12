@@ -32,6 +32,8 @@ public class UserCareerMixin : MixinEntity
     [StringLengthValidator(Max = 500)]
     public string? EncryptedSalaryLevel { get; set; }
 
+    public DateOnly? EntryDate { get; set; }
+
     public SkillEvaluationStatus SkillEvaluationStatus { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
