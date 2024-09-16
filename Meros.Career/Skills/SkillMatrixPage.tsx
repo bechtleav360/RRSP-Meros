@@ -15,7 +15,7 @@ import { Color, Gradient } from '@framework/Basics/Color'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  CareerPathEntity, CareerPathMode, ExperienceEntity, LearningEntity, SkillEntity, SkillGroupEntity,
+  CareerPathEntity, CareerPathMode, ExperienceEntity, TrainingEntity, UserTrainingEntity, SkillEntity, SkillGroupEntity,
   SkillLiteModel, SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage
 } from '../Meros.Career'
 import { FilterOption, QueryToken, filterOperations } from '@framework/FindOptions'
@@ -109,24 +109,25 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: ExperienceEntity,
     filterOptions: [
       filterUser(ExperienceEntity.token(a => a.user.entity!)),
-      filterSkill(ExperienceEntity.token(a => a.entity.usedSkills).element())
+      filterSkill(ExperienceEntity.token(a => a.entity.usedSkills).element().append(a=>a.skill))
     ]
   }, {
     user: ExperienceEntity.token(a => a.user),
-    skill: ExperienceEntity.token(a => a.entity.usedSkills).element(),
+    skill: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a=>a.skill),
     experience: ExperienceEntity.token(a => a.entity),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
   const learning = useAPI(signal => Finder.getResultTableTyped({
-    queryName: LearningEntity,
+    queryName: UserTrainingEntity,
     filterOptions: [
-      filterUser(LearningEntity.token(a => a.user.entity!)),
-      filterSkill(LearningEntity.token(a => a.entity.skill.entity!))
+      filterUser(UserTrainingEntity.token(a => a.user.entity!)),
+      filterSkill(UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill))
     ]
   }, {
-    user: LearningEntity.token(a => a.user),
-    skill: LearningEntity.token(a => a.skill),
-    learning: LearningEntity.token(a => a.entity),
+    user: UserTrainingEntity.token(a => a.user),
+    skill: UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill),
+    userTraining: UserTrainingEntity.token(a => a.entity),
+    type: UserTrainingEntity.token(a => a.entity.training.entity?.type),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
   const users = useAPI(signal =>
@@ -306,7 +307,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
                             {EntityControlMessage.Create.niceToString()}
                           </a>
                         }
-                        {edu2?.map(e => <EntityLink key={e.learning.id} style={{ fontSize: "11px" }} lite={e.learning} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="graduation-cap" /> {Navigator.renderLite(e.learning)}</EntityLink>)}
+                        {edu2?.map(e => <EntityLink key={e.userTraining.id} style={{ fontSize: "11px" }} lite={e.userTraining} onNavigated={refresh} className="dark-transparent">{e.type == "Certificate" ? <FontAwesomeIcon icon="file-certificate" /> : <FontAwesomeIcon icon="book-open-cover" />} {Navigator.renderLite(e.userTraining)}</EntityLink>)}
                         {exp2?.map(e => <EntityLink key={e.experience.id} style={{ fontSize: "11px" }} lite={e.experience} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="tools" /> {Navigator.renderLite(e.experience)}</EntityLink>)}
                       </td>
                     );

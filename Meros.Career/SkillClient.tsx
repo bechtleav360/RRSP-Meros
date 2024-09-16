@@ -1,13 +1,14 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathLevelEntity, ExperienceEntity, LearningEntity, SalaryLevelEntity, SkillEntity, SkillGroupEntity, UserSkillEntity, UserSkillEvaluationOperation, UserSkillOperation } from './Meros.Career';
+import { CareerPathLevelEntity, ExperienceEntity, SalaryLevelEntity, SkillEntity, TrainingEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
-import { SkillLevelRating, StarLevelMaster, LevelRating, SkillLevelUser } from "./Skills/SkillLevel";
+import { SkillLevelRating, SkillLevelMaster, SkillLevelUser } from "./Skills/SkillLevel";
 import { Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { EntityOperationSettings, Operations } from "@framework/Operations";
+import Experience from "./Skills/Experience";
 
 export namespace SkillClient {
   
@@ -18,7 +19,8 @@ export namespace SkillClient {
     Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill')));
     Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
-    Navigator.addSettings(new EntitySettings(LearningEntity, m => import('./Skills/Learning')));
+    Navigator.addSettings(new EntitySettings(TrainingEntity, m => import('./Skills/Training')));
+    Navigator.addSettings(new EntitySettings(UserTrainingEntity, m => import('./Skills/UserTraining')));
 
 
     var cellFormatterUserLevel = new Finder.CellFormatter((val, ctx, token) => {
@@ -47,6 +49,23 @@ export namespace SkillClient {
 
     }, false));
 
+
+    Finder.registerPropertyFormatter(ExperienceEntity.tryPropertyRoute(a => a.usedSkills[0].element.level), new Finder.CellFormatter((val, ctx, token) => {
+
+      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill));
+
+      return val && <SkillLevelRating level={val} skill={skill?.value} />;
+
+    }, false));
+
+    Finder.registerPropertyFormatter(TrainingEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), new Finder.CellFormatter((val, ctx, token) => {
+
+      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill));
+
+      return val && <SkillLevelRating level={val} skill={skill?.value} />;
+
+    }, false));
+
     var cellFormatterSalary = new Finder.CellFormatter((val, ctx, token) => {
 
       var skill = token.key.tryBetween("Skill[", "]");
@@ -56,7 +75,7 @@ export namespace SkillClient {
 
 
       return (
-        <StarLevelMaster
+        <SkillLevelMaster
           refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
           master={ctx.row.entity as Lite<SalaryLevelEntity> | Lite<CareerPathLevelEntity> | undefined}
           value={val}
@@ -68,6 +87,7 @@ export namespace SkillClient {
 
     Finder.registerPropertyFormatter(SalaryLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
     Finder.registerPropertyFormatter(CareerPathLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
+
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.StartUserEvaluation, {
       icon: "flag-checkered",

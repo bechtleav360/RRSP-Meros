@@ -54,83 +54,29 @@ public static class UserSkillOperation
     public static readonly DeleteSymbol<UserSkillEntity> Delete;
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class LearningEntity : Entity
-{
-    public LearningType Type { get; set; }
 
+
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class CourseTypeEntity : Entity
+{
+    [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? Issuer { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Description { get; set; }
-
-    [StringLengthValidator(Max = 300), URLValidator]
-    public string? Url { get; set; }
 
     [Unit("Hrs")]
     public decimal? Duration { get; set; }
 
-    public Lite<UserEntity> User { get; set; }
-
-    public Lite<SkillEntity> Skill { get; set; }
-
-    public DateOnly? Date { get; set; }
-
-    public DateOnly? ExpireDate { get; set; }
-
-    [DefaultFileType(nameof(SkillCertificateFileType.Certificate), nameof(SkillCertificateFileType))]
-    public FilePathEmbedded? CertificateFile { get; set; }
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
-public enum LearningType
-{
-    Course,
-    Certificate
-}
-
 [AutoInit]
-public static class LearningOperation
+public static class CourseTypeOperation
 {
-    public static readonly ExecuteSymbol<LearningEntity> Save;
-    public static readonly DeleteSymbol<LearningEntity> Delete;
+    public static readonly ExecuteSymbol<CourseTypeEntity> Save;
+    public static readonly DeleteSymbol<CourseTypeEntity> Delete;
 }
 
-
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ExperienceEntity : Entity
-{
-    [StringLengthValidator(Max = 100)]
-    public string ProjectName { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? Company { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Description { get; set; }
-
-    public DateOnly? From { get; set; }
-
-    public DateOnly? To { get; set; }
-
-    public Lite<UserEntity> User { get; set; }
-
-    [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
-    public MList<SkillEntity> UsedSkills { get; set; } = new MList<SkillEntity>();
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => ProjectName);
-}
-
-[AutoInit]
-public static class ExperienceOperation
-{
-    public static readonly ExecuteSymbol<ExperienceEntity> Save;
-    public static readonly DeleteSymbol<ExperienceEntity> Delete;
-}
