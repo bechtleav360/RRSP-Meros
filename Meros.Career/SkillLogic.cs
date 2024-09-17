@@ -27,6 +27,11 @@ public static class SkillLogic
     public static IQueryable<UserSkillEntity> UserSkills(this UserEntity e) =>
         As.Expression(() => Database.Query<UserSkillEntity>().Where(a => a.User.Is(e)));
 
+    [AutoExpressionField]
+    public static IQueryable<UserSkillEntity> UserSkills(this SkillEntity s) =>
+        As.Expression(() => Database.Query<UserSkillEntity>().Where(a => a.Skill.Is(s)));
+
+
     public static ResetLazy<HashSet<SkillEntity>> SkillCache;
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
@@ -97,6 +102,7 @@ public static class SkillLogic
                 .WithSave(UserSkillOperation.Save)
                 .WithDelete(UserSkillOperation.Delete)
                 .WithExpressionFrom((UserEntity u) => u.UserSkills())
+                .WithExpressionFrom((SkillEntity u) => u.UserSkills())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -123,23 +129,39 @@ public static class SkillLogic
                 (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "UserSkill",
                 qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
 
-            sb.Include<LearningEntity>()
-                .WithSave(LearningOperation.Save)
-                .WithDelete(LearningOperation.Delete)
+            sb.Include<TrainingEntity>()
+                .WithSave(TrainingOperation.Save)
+                .WithDelete(TrainingOperation.Delete)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.User,
-                    e.Skill,
                     e.Name,
+                    e.Type,
+                    e.Issuer,
                     e.Duration,
-                    e.Date,
-                    e.ExpireDate,
+                    e.Price,
+                    e.Expirable,
+                    e.Url,
                 });
 
+            sb.Include<UserTrainingEntity>()
+                 .WithSave(UserTrainingOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Training.Retrieve().SkillLevels))
+                 .WithDelete(UserTrainingOperation.Delete)
+                 .WithQuery(() => e => new
+                 {
+                     Entity = e,
+                     e.Id,
+                     e.User,
+                     e.Training,
+                     e.Date,
+                     e.ExpireDate,
+                     e.CetificationCode,
+                     e.CertificateFile,
+                 });
+
             sb.Include<ExperienceEntity>()
-                .WithSave(ExperienceOperation.Save)
+                .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills))
                 .WithDelete(ExperienceOperation.Delete)
                 .WithQuery(() => e => new
                 {
@@ -156,6 +178,34 @@ public static class SkillLogic
 
             UserSkillEvaluaitonGraph.Register();
         }
+    }
+
+    static void CreateMissingUserSkills(Lite<UserEntity> user, IEnumerable<SkillLevelEmbedded> levels)
+    {
+        var skills = levels.Select(a => a.Skill).ToList();
+
+        var result = Database.Query<UserSkillEntity>().Where(a => a.User.Is(user) && skills.Contains(a.Skill))
+            .ToDictionary(a => a.Skill);
+
+        var remaining = levels
+            .Where(a => !result.ContainsKey(a.Skill))
+            .ToList();
+
+        if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel), PropertyAllowed.Write) == null)
+            remaining.Select(a => new UserSkillEntity
+            {
+                User = user,
+                Skill = a.Skill,
+                SkillLevel = a.Level
+            }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
+
+        else if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel), PropertyAllowed.Write) == null)
+            remaining.Select(a => new UserSkillEntity
+            {
+                User = user,
+                Skill = a.Skill,
+                SkillLevelFromTalent = a.Level
+            }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
     }
 }
 

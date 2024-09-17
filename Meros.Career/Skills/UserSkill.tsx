@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityLine, EntityTable, TypeContext, AutoLine, EnumLine, FormGroup, NumberLine } from '@framework/Lines'
-import { ExperienceEntity, UserSkillEntity, LearningEntity, SkillInterest, UserCareerPermission } from '../Meros.Career';
+import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillLevelEmbedded } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { Navigator } from '@framework/Navigator';
 import { SkillClient } from '../SkillClient';
@@ -51,30 +51,53 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
         </div>
       </div>
 
-      {ctx.value.isNew || <SearchControl
-        title={<><FontAwesomeIcon icon="graduation-cap" /> {LearningEntity.nicePluralName()}</>}
-        showTitle="h4"
-        findOptions={{
-        queryName: LearningEntity,
-        filterOptions: [
-          { token: LearningEntity.token(a => a.user), value: ctx.value.user },
-          { token: LearningEntity.token(a => a.skill), value: ctx.value.skill },
-        ],
-      }} />}
 
-      {ctx.value.isNew || <SearchControl
-        title={<><FontAwesomeIcon icon="tools" /> {ExperienceEntity.nicePluralName()}</>}
-        showTitle="h4"
-        findOptions={{
-          queryName: ExperienceEntity,
-          filterOptions: [
-            { token: ExperienceEntity.token(a => a.user), value: ctx.value.user },
-            { token: ExperienceEntity.token(a => a.entity.usedSkills).any(), value: ctx.value.skill },
-          ],
-        }}
-        onCreate={async scl => Navigator.view(ExperienceEntity.New({ user: ctx.value.user, usedSkills: [newMListElement(ctx.value.skill)] }))}
-
-      />}
+      {ctx.value.isNew || <div className="row">
+        <div className="col-sm-6">
+          <SearchControl
+            title={<><FontAwesomeIcon icon="graduation-cap" /> {TrainingEntity.nicePluralName()}</>}
+            showTitle="h4"
+            findOptions={{
+              queryName: UserTrainingEntity,
+              filterOptions: [
+                { token: UserTrainingEntity.token(a => a.user), value: ctx.value.user },
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
+              ],
+              columnOptionsMode: "Add",
+              columnOptions: [
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
+              ],
+              orderOptions: [
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
+              ]
+            }} />
+        </div>
+        <div className="col-sm-6">
+          <SearchControl
+            title={<><FontAwesomeIcon icon="tools" /> {ExperienceEntity.nicePluralName()}</>}
+            showTitle="h4"
+            findOptions={{
+              queryName: ExperienceEntity,
+              filterOptions: [
+                { token: ExperienceEntity.token(a => a.user), value: ctx.value.user },
+                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
+              ],
+              columnOptionsMode: "Add",
+              columnOptions: [
+                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level) }
+              ],
+              orderOptions: [
+                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level), orderType: "Descending" }
+              ]
+            }}
+            onCreate={async scl => Navigator.view(ExperienceEntity.New({
+              user: ctx.value.user,
+              usedSkills: [newMListElement(SkillLevelEmbedded.New({ skill: ctx.value.skill }))]
+            }))}
+          />
+        </div>
+      </div>
+      }
     </div>
   );
 }

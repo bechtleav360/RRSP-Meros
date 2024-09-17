@@ -16,7 +16,7 @@ public class CareerPathLevelEntity : Entity
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (Level {SalaryLevel.Id})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryLevel {SalaryLevel.Id})");
 }
 
 
@@ -67,7 +67,6 @@ public class CareerPathEntity : Entity
 
     [PreserveOrder]
     public MList<SkillWithGroupEmbedded> SpecificSkills { get; set; } = new MList<SkillWithGroupEmbedded>();
-
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {

@@ -17,7 +17,7 @@ export default function CareerPathLevel(p: { ctx: TypeContext<CareerPathLevelEnt
           <AutoLine ctx={ctx.subCtx(s => s.careerPath)} readOnly={!p.ctx.value.isNew} />
         </div>
         <div className="col-sm-6">
-          <EntityCombo ctx={ctx.subCtx(s => s.salaryLevel)} readOnly={!p.ctx.value.isNew} view />
+          <EntityCombo ctx={ctx.subCtx(s => s.salaryLevel)} view />
         </div>
       </div>
 

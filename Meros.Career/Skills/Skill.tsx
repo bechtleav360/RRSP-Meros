@@ -1,13 +1,15 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController } from '@framework/Lines'
-import { PracticeEntity, SkillEntity, SkillLevelDescriptionEmbedded, UserSkillEntity } from '../Meros.Career';
-import { EntityLink, SearchControl } from '@framework/Search';
+import { CareerPathEntity, CareerPathLevelEntity, ExperienceEntity, PracticeEntity, SkillEntity, SkillLevelDescriptionEmbedded, TrainingEntity, UserSkillEntity } from '../Meros.Career';
+import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
 import { SkillClient } from '../SkillClient';
 import { LevelRating } from './SkillLevel';
 import { useForceUpdate } from '@framework/Hooks';
 import { mlistItemContext } from '@framework/TypeContext';
 import { getToString, newMListElement } from '@framework/Signum.Entities';
+import { Tabs, Tab } from 'react-bootstrap';
 import { Finder } from '@framework/Finder';
+import { getQueryKey, getQueryNiceName } from '@framework/Reflection';
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
 
@@ -72,14 +74,91 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           />)
       }
 
-      {ctx.value.isNew || <SearchControl showTitle="display-6" findOptions={{
-        queryName: UserSkillEntity,
-        filterOptions: [{
-          token: UserSkillEntity.token(a => a.skill),
-          value: ctx.value,
-        }]
-      }} />}
+      {ctx.value.isNew || <Tabs>
+        {getTab({
+          queryName: UserSkillEntity,
+          filterOptions: [{
+            token: UserSkillEntity.token(a => a.skill),
+            value: ctx.value,
+          }],
+          orderOptions: [{
+            token: UserSkillEntity.token(a => a.skillLevel),
+            orderType: "Descending"
+          }],
+        })}
+
+        {getTab({
+          queryName: CareerPathEntity,
+          filterOptions: [{
+            token: CareerPathEntity.token(a => a.entity.specificSkills).any().append(a => a.skill),
+            value: ctx.value,
+          }],
+        })}
+
+        {getTab({
+          queryName: CareerPathLevelEntity,
+          filterOptions: [{
+            token: CareerPathLevelEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
+            value: ctx.value,
+            removeElementWarning: true,
+          }],
+          columnOptionsMode: "Add",
+          columnOptions: [{
+            token: CareerPathLevelEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+          }],
+          orderOptions: [{
+            token: CareerPathLevelEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            orderType: "Descending"
+          }],
+        })}
+
+        {getTab({
+          queryName: TrainingEntity,
+          filterOptions: [{
+            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
+            value: ctx.value,
+            removeElementWarning: true,
+          }],
+          columnOptionsMode: "Add",
+          columnOptions: [{
+            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+          }],
+          orderOptions: [{
+            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            orderType: "Descending"
+          }],
+        })}
+
+        {getTab({
+          queryName: ExperienceEntity,
+          filterOptions: [{
+            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill),
+            value: ctx.value,
+            removeElementWarning: true,
+          }],
+          columnOptionsMode: "Add",
+          columnOptions: [{
+            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level),
+          }],
+          orderOptions: [{
+            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level),
+            orderType: "Descending"
+          }],
+        })}
+      </Tabs>
+      }
     </div>
   );
+}
+
+
+function getTab(fo: FindOptions) {
+
+  return (
+    <Tab eventKey={getQueryKey(fo.queryName)} title={<span>{getQueryNiceName(fo.queryName)} <SearchValue findOptions={fo} /></span>}>
+      <SearchControl findOptions={fo} />
+    </Tab>
+  );
+
 }
 

@@ -38,7 +38,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
   const projectId = p.project.id!.toString();
   const hubKey = `${ProjectDeliverableEntity.typeName}${projectId}`;
   var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
-  const { size, setContainer, element: div } = useSize(100, 200, true);
+  const { size, setContainer, element: div } = useSize({ initialTimeout: 100, resizeTimeout: 200, autoResetOnHide: true});
 
   const conn = useSignalRConnection("/api/pschub");
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
