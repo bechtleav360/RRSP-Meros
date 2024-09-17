@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { JavascriptMessage, Lite, getMixin, getToString } from '@framework/Signum.Entities';
+import { JavascriptMessage, Lite, getMixin, getToString, is } from '@framework/Signum.Entities';
 import AutoLineModal from '@framework/AutoLineModal';
 import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
@@ -106,7 +106,7 @@ export namespace Cryptography {
       }
 
     }, [askIfNeeded, result]);
-   
+
     return result;
   }
 
@@ -153,7 +153,7 @@ export namespace Cryptography {
 
     if (globalKey)
       return;
-      
+
     const encryptedAppName = await API.getEncryptedApplicationName();
 
     if (encryptedAppName == null)
@@ -219,7 +219,53 @@ export namespace Cryptography {
     }, [userKey, cu]);
   }
 
-  async function tryAutoUserKey() : Promise<void> {
+  export function useUserSalaryLevel(userLite: Lite<UserEntity> | null | undefined): SalaryLevelEntity | null | "locked" | undefined {
+
+    var finalUserKey: CryptoKey | null | undefined = undefined;
+    var decryptedUserKey: string | undefined = undefined;
+    var globalKey: CryptoKey | null | undefined | "not-allowed" = 'not-allowed';
+    const globalKeyPermission = isPermissionAuthorized(UserCareerPermission.ShowGlobalKey);
+    var user = useAPI(() => userLite === undefined ? Promise.resolve(undefined) : userLite === null ? Promise.resolve(null) : Navigator.API.fetch(userLite), [userLite]);
+
+    if (!globalKeyPermission) {
+
+      if (!is(AuthClient.currentUser(), user))
+        finalUserKey = null;
+      else
+        finalUserKey = Cryptography.useUserKey();
+
+    } else {
+
+      globalKey = Cryptography.useGlobalKey(false);
+      const decryptedUserKeyObj = useAPI(async (signal) => {
+        if (globalKey == null || globalKey == "not-allowed" || user == null)
+          return null;
+        var mixin = getMixin(user, UserCareerMixin);
+        if (mixin.encryptedUserKey == null)
+          return null;
+        var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
+
+        return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
+      }, [globalKey, user]);
+      finalUserKey = decryptedUserKeyObj?.userWebCryptoKey;
+      decryptedUserKey = decryptedUserKeyObj?.userKey;
+    }
+
+    return useAPI(async () => {
+      if (user === undefined)
+        return undefined;
+      if (user === null || finalUserKey == null)
+        return null;
+      
+      var mixin = getMixin(user, UserCareerMixin);
+      if (mixin.encryptedSalaryLevel == null)
+        return null;
+      var id = await decryptData(finalUserKey, mixin.encryptedSalaryLevel , "userKey");
+      return await Navigator.API.fetchEntity(SalaryLevelEntity, id);
+    }, [finalUserKey, user]);
+  }
+
+  async function tryAutoUserKey(): Promise<void> {
     try {
 
       let password = window.localStorage.getItem(`userKey`);
@@ -273,7 +319,7 @@ export namespace Cryptography {
     var data = await decryptData(key, getMixin(AuthClient.currentUser(), UserCareerMixin).encryptedApplicationName!, "userKey");
     if (data != ApplicationName)
       throw new Error("Invalid Encrypted position");
-      
+
     window.localStorage.setItem(`userKey`, password);
     userKey = key;
     document.dispatchEvent(new CustomEvent("userKey"));
@@ -341,7 +387,7 @@ export namespace Cryptography {
     if (model.oldGlobalKey) {
 
       const oldGlobalKey = await Cryptography.getWebCryptoKey(model.oldGlobalKey!);
-      
+
       userChanges = await Promise.all(table.map(async a => {
         const userKey = await decryptData(oldGlobalKey, a.oldEncryptedUserKey!, "oldGLobalKey");
 
@@ -364,7 +410,7 @@ export namespace Cryptography {
     cleanGlobalKey();
   }
 
-  export function cleanGlobalKey() : void{
+  export function cleanGlobalKey(): void {
     globalKey = null;
     window.localStorage.removeItem(`globalKey`);
     promiseGlobalKey = undefined;
@@ -384,7 +430,7 @@ export namespace Cryptography {
     var oldKey = encryptedUserKey ? await getWebCryptoKey(await decryptData(globalKey!, encryptedUserKey, "globalKey")) : null;
 
     var newUserKey = window.crypto.randomUUID();
-    
+
     var newKey = await getWebCryptoKey(newUserKey);
 
     mixin.encryptedApplicationName = await encryptData(newKey, ApplicationName);
@@ -415,7 +461,7 @@ export namespace Cryptography {
 
   }
 
-  
+
   export namespace API {
     export function getEncryptedApplicationName(): Promise<string | null> {
       return ajaxGet({ url: "/api/getEncryptedApplicationName" });

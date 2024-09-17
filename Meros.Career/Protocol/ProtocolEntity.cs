@@ -7,7 +7,7 @@ public class ProtocolEntity : Entity
 {
     public Lite<UserEntity> User { get; set; }
 
-    public DateOnly Date { get; set; }
+    public DateOnly Date { get; set; } = Clock.Today;
 
     public ProtocolType Type { get; set; }
 

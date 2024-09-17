@@ -15,37 +15,39 @@ import ErrorModal from '@framework/Modals/ErrorModal';
 
 export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Element {
   
-  const globalKey = Cryptography.useGlobalKey(false);
-  const userKey = Cryptography.useUserKey();
-  const isCurrentUser = is(AuthClient.currentUser(), p.ctx.value);
-
+  var finalUserKey : CryptoKey | null | undefined = undefined;
+  var decryptedUserKey : string | undefined = undefined;
+  var globalKey: CryptoKey | null | undefined | "not-allowed" = 'not-allowed';
+  var mixin = getMixin(p.ctx.value, UserCareerMixin);
   const globalKeyPermission = isPermissionAuthorized(UserCareerPermission.ShowGlobalKey);
 
-  var mixin = getMixin(p.ctx.value, UserCareerMixin);
+  if(!globalKeyPermission)
+  {
+    if(!is(AuthClient.currentUser(), p.ctx.value))
+      finalUserKey = null;
+    else
+      finalUserKey = Cryptography.useUserKey();
+  } else {
 
-  const decryptedUserKey = useAPI(async (signal) => {
-    if (globalKey == null || globalKey == "not-allowed" || mixin.encryptedUserKey == null)
-      return null;
-
-    var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
-
-    return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
-  }, [globalKey, mixin.encryptedUserKey]);
-
-  var finalUserKey = globalKeyPermission ? decryptedUserKey?.userWebCryptoKey :
-    isCurrentUser ? userKey : null;
-
+    globalKey = Cryptography.useGlobalKey(false);
+    const decryptedUserKeyObj = useAPI(async (signal) => {
+      if (globalKey == null || globalKey == "not-allowed" || mixin.encryptedUserKey == null)
+        return null;
+  
+      var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
+  
+      return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
+    }, [globalKey, mixin.encryptedUserKey]);
+    finalUserKey = decryptedUserKeyObj?.userWebCryptoKey;
+    decryptedUserKey = decryptedUserKeyObj?.userKey;
+  }
 
   return (
     <div>
-
-      <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedUserKey, { formGroupStyle: "Basic" })}
-        helpText={!globalKey && globalKeyPermission ?
-          UserCareerMessage.Introduce0ToChangeIt.niceToString().formatHtml(<a href="#" onClick={e => { e.preventDefault(); Cryptography.askGlobalKey(); }}>{UserCareerMessage.GlobalKey.niceToString()}</a>) :
-          UserCareerMessage.EncryptedWithGlobalKey.niceToString()}>
+      <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedUserKey, { formGroupStyle: "Basic" })} htmlAttributes={{style: {visibility: !globalKeyPermission ? 'hidden' : undefined}}} >
         {id => <div className={p.ctx.inputGroupClass}>
           <FormControlReadonly ctx={p.ctx} id={id}>
-            {Boolean(mixin.encryptedUserKey) ? (decryptedUserKey?.userKey ?? "••••") : undefined}
+            {Boolean(mixin.encryptedUserKey) ? (decryptedUserKey ?? "••••") : undefined}
           </FormControlReadonly>
           {!p.ctx.readOnly && globalKey &&
             <a href="#" className={classes("sf-line-button", "sf-view", "btn input-group-text")} onClick={async e => {
@@ -62,15 +64,10 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
           }
         </div>}
       </FormGroup>
-
       {finalUserKey ?
-        <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic", readOnly: globalKey == null })} userKey={finalUserKey} careerPath={mixin.careerPath} />
+        <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic", readOnly: globalKey == null ? true : undefined })} userKey={finalUserKey} careerPath={mixin.careerPath} />
         :
-        <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic" })}
-          helpText={!globalKey && globalKeyPermission ?
-            UserCareerMessage.Introduce0ToChangeIt.niceToString().formatHtml(< a href="#" onClick={e => { e.preventDefault(); Cryptography.askGlobalKey(); }}>{UserCareerMessage.GlobalKey.niceToString()}</a>) :
-            isCurrentUser && userKey ? UserCareerMessage.Introduce0ToSeeIt.niceToString(<a href="#" onClick={e => { e.preventDefault(); Cryptography.askUserKey(); }}>{UserCareerMessage.UserKey.niceToString()}</a>) :
-              UserCareerMessage.EncryptedWithUserKey.niceToString()}>
+        <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic" })} >
           {id => <div className={p.ctx.inputGroupClass}>
 
             <FormControlReadonly ctx={p.ctx} id={id}>
@@ -93,7 +90,6 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
           </div>}
         </FormGroup>
       }
-
     </div>
   );
 }
@@ -101,13 +97,13 @@ export function UserSecured(p: { ctx: TypeContext<UserEntity>; }): React.JSX.Ele
 
 function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: CryptoKey, careerPath: Lite<CareerPathEntity> | null }) {
   const forceUpdate = useForceUpdate();
-  const position = useAPI(async signal => {
+  const salaryLevel = useAPI(async signal => {
     if (p.ctx.value == null)
       return null;
 
-    var positionId = await Cryptography.decryptData(p.userKey, p.ctx.value, "userKey");
+    var salaryLevelId = await Cryptography.decryptData(p.userKey, p.ctx.value, "userKey");
 
-    var lite = newLite(SalaryLevelEntity, positionId);
+    var lite = newLite(SalaryLevelEntity, salaryLevelId);
     try {
       await Navigator.API.fillLiteModels(lite);
     } catch (e) {
@@ -117,7 +113,7 @@ function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: Cry
   }, [p.userKey, p.ctx.value]);
 
   var ctx2 = new TypeContext<Lite<SalaryLevelEntity> | null>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<Lite<SalaryLevelEntity> | null>(p.ctx.binding,
-    position ?? null,
+    salaryLevel ?? null,
     async newVal => {
       var encrypted = newVal == null ? null : await Cryptography.encryptData(p.userKey, newVal.id!.toString());
       p.ctx.value = encrypted;
@@ -127,7 +123,6 @@ function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: Cry
   return (
     <EntityCombo ctx={ctx2} formGroupStyle="Basic"
       type={{ name: SalaryLevelEntity.typeName, isLite: true }}
-      helpText={UserCareerMessage.EncryptedWithUserKey.niceToString()}
       extraButtons={vl => 
         <a href="#"
           className={classes("sf-line-button", "sf-view", "btn input-group-text", "disabled")}>

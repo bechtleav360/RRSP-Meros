@@ -1,0 +1,90 @@
+using Signum.Authorization;
+
+namespace Meros.Career.Planning;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class PlanningEntity : Entity
+{
+    public Lite<UserEntity> User { get; set; }
+    public DateOnly Date { get; set; } = Clock.Today;
+    public PlanningState State { get; set; }
+    public Lite<PlanningEntity>? Previous { get; set; }
+
+    [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
+    public MList<PlanningTargetEntity> Targets { get; set; } = [];
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{User} - {Date}");
+}
+
+[AutoInit]
+public static class PlanningOperation
+{    
+    public static readonly ConstructSymbol<PlanningEntity>.From<UserEntity> CreatePlanFromUser;
+    public static readonly ConstructSymbol<PlanningEntity>.From<PlanningEntity> CreateNext;
+    public static readonly ExecuteSymbol<PlanningEntity> Save;
+    public static readonly DeleteSymbol<PlanningEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class PlanningTargetEntity : Entity, ICanBeOrdered
+{
+    [NotNullValidator(Disabled =true)]
+    public Lite<PlanningEntity> Planning { get; set; }
+    public PlanningTargetType Type { get; set; }
+    [Unit("€")]
+    public decimal? Money { get; set; }
+    public DateOnly? EndDate { get; set; }
+    public bool Completed { get; set; }
+    [StringLengthValidator(Max = int.MaxValue)]
+    public string? Text { get; set; }
+    
+    public int Order { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Planning} - {Type}");
+}
+
+[AutoInit]
+public static class PlanningTargetOperation
+{
+    public static readonly ConstructSymbol<PlanningTargetEntity>.From<PlanningTargetEntity> Clone;
+    public static readonly ExecuteSymbol<PlanningTargetEntity> Save;
+    public static readonly DeleteSymbol<PlanningTargetEntity> Delete;
+}
+
+public class PlanningModel : ModelEntity
+{
+    public Lite<UserEntity> User { get; set; }
+    public DateOnly Date { get; set; }
+    public CareerPathLevelEntity CareerPathLevel { get; set; }
+    public Lite<CareerPathLevelEntity> PlannedCareerPathLevel { get; set; }
+    public Lite<SalaryLevelEntity> PlannedSalaryLevel { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
+}
+
+public enum PlanningTargetType
+{
+    Certificate,
+    Learning,
+    Experience,
+    Text
+}
+
+public enum PlanningState
+{
+    New,
+    Active,
+    Closed
+}
+
+public enum PlanningMessage
+{
+    ThisPlanIsNotTheLastPlan,
+    Next
+}
