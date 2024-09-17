@@ -1,6 +1,7 @@
 
 
 using DocumentFormat.OpenXml.Wordprocessing;
+using Signum.Utilities;
 
 namespace Meros.Career;
 
@@ -15,7 +16,7 @@ public class CareerPathLevelEntity : Entity
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (Level {SalaryLevel.Id})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryLevel {SalaryLevel.Id})");
 }
 
 
@@ -67,12 +68,25 @@ public class CareerPathEntity : Entity
     [PreserveOrder]
     public MList<SkillWithGroupEmbedded> SpecificSkills { get; set; } = new MList<SkillWithGroupEmbedded>();
 
-
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if(pi.Name == nameof(SpecificSkills))
         {
-            return NoRepeatValidatorAttribute.ByKey(SpecificSkills, a => a.Skill);
+            var res = NoRepeatValidatorAttribute.ByKey(SpecificSkills, a => a.Skill);
+
+            if (res != null)
+                return res;
+
+            res = SpecificSkills
+                .Where(a => a.AlternativeGroup != null)
+                .GroupBy(a => a.AlternativeGroup)
+                .Where(gr => gr.Select(a => a.Group).Distinct().Count() > 1)
+                .ToString(gr => $"{gr.Key} is duplicated in {gr.Select(a => a.Group).Distinct().CommaAnd()}", ", ");
+
+            if (res.HasText())
+                return res;
+
+            return null;
         }
 
         return base.PropertyValidation(pi);

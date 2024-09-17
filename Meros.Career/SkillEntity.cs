@@ -75,7 +75,7 @@ public class SkillEntity : Entity, ICanBeOrdered
     }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => SubName == null ? Name : $"{Name} / {SubName}");
+    public override string ToString() => As.Expression(() => SubName.HasText() ? $"{Name} / {SubName}" : Name);
 }
 
 public class SkillLevelDescriptionEmbedded : EmbeddedEntity
@@ -106,7 +106,7 @@ public class SkillLiteModel : ModelEntity
     public bool IsGeneral { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => SubName == null ? Name : $"{Name} / {SubName}");
+    public override string ToString() => As.Expression(() => SubName.HasText() ? $"{Name} / {SubName}" : Name);
 }
 
 

@@ -43,13 +43,13 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
         )}
         onClick={e => {
           if (editable) {
-            var finalValue = getStarts(e, p.skill);
+            var finalValue = getLevel(e, p.skill);
             p.ctx.value = p.ctx.value == finalValue ? null : finalValue;
             forceUpdate();
             p.onChange?.();
           }
         }}
-        onMouseOver={e => editable && setHover(getStarts(e, p.skill))}
+        onMouseOver={e => editable && setHover(getLevel(e, p.skill))}
         onMouseLeave={() => editable && setHover(null)}>
         {Array.range(1, p.skill.numLevels + 1).map(current => {
 
@@ -76,16 +76,14 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
   );
 }
 
-function getStarts(e: React.MouseEvent<HTMLSpanElement>, skill: SkillEntity): number {
+function getLevel(e: React.MouseEvent<HTMLSpanElement>, skill: SkillEntity): number {
   const rect = e.currentTarget.getBoundingClientRect();
 
   var ratio = (e.clientX - rect.left) / rect.width;
 
-  var starsDecimal = ratio * skill.numLevels;
+  var levelDecimal = ratio * skill.numLevels;
 
-  var result = Math.ceil(starsDecimal);
-
-  console.log(`${ratio}\t${starsDecimal}\t${result}`);
+  var result = Math.ceil(levelDecimal);
 
   return result;
 }
@@ -145,7 +143,7 @@ export function getSkillName(liteOrName: Lite<SkillEntity> | string): string {
   return typeof liteOrName == "string" ? liteOrName : getToString(liteOrName);
 }
 
-export function StarLevelMaster(p: {
+export function SkillLevelMaster(p: {
   value: number | null,
   token: QueryToken,
   skill: Lite<SkillEntity> | string | undefined,
@@ -166,7 +164,7 @@ export function StarLevelMaster(p: {
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.value}</span> :
-      <StarLevelQuery level={p.value} readOnly={readonly} skill={skill} onChange={async lev => {
+      <SkillLevelQuery level={p.value} readOnly={readonly} skill={skill} onChange={async lev => {
         const us = await (SalaryLevelEntity.isLite(master) ? Navigator.API.fetch(master) : Navigator.API.fetch(master!));
         let elem = us.skillLevels.firstOrNull(a => is(a.element.skill, skill));
         if (lev != null) {
@@ -264,7 +262,7 @@ export function SkillLevelUser(p: {
   }
 }
 
-export function StarLevelQuery(p: { level: number | null, readOnly: boolean, skill: SkillEntity, onChange: (newValue: number | null) => void }): React.JSX.Element {
+export function SkillLevelQuery(p: { level: number | null, readOnly: boolean, skill: SkillEntity, mandatory?: boolean, onChange: (newValue: number | null) => void }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
   const editable = !p.readOnly;
@@ -273,10 +271,10 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
 
   var stars = <span className={classes("level-rating")}
     onMouseLeave={e => { if (editable) { setHover(null); } }}
-    onMouseMove={e => { if (editable) { setHover(getStarts(e, p.skill)); } }}
+    onMouseMove={e => { if (editable) { setHover(getLevel(e, p.skill)); } }}
     onClick={e => {
       if (editable) {
-        var finalValue = getStarts(e, p.skill);
+        var finalValue = getLevel(e, p.skill);
         console.log(finalValue);
 
         p.onChange(finalValue == p.level ? null : finalValue);
@@ -313,7 +311,7 @@ export function StarLevelQuery(p: { level: number | null, readOnly: boolean, ski
         {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
           <pre>{getKeywords(p.skill, hover ?? p.level ?? 0) ?? NotSet}</pre>}
       </Tooltip>}>
-      <span>
+      <span style={{ display: "inline-flex" }} className={p.mandatory && !p.level ? "sf-mandatory" : undefined}>
         {stars}
       </span>
     </OverlayTrigger>
