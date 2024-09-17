@@ -49,7 +49,7 @@ export default function BillableDayPage(): React.JSX.Element {
 
   var ctx = TypeContext.root(model);
 
-  const { size, setContainer } = useSize(100, 100);
+  const { size, setContainer } = useSize({initialTimeout: 100, resizeTimeout: 100});
 
   React.useEffect(() => {
     
