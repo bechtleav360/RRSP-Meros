@@ -219,50 +219,57 @@ export namespace Cryptography {
     }, [userKey, cu]);
   }
 
+  export function useUserKeyForUser(user: UserEntity | null | undefined):  CryptoKey | undefined | null {
+
+    const userKey = Cryptography.useUserKey();
+    const globalKey = Cryptography.useGlobalKey(false);
+    const userKeyfromGlobal = useUserKeyFromGlobalKey(user, globalKey);
+
+    if (!isPermissionAuthorized(UserCareerPermission.ShowGlobalKey)) {
+      return is(AuthClient.currentUser(), user) ? userKey : null;
+    } else {
+      return userKeyfromGlobal?.userWebCryptoKey;
+    }
+  }
+
+  export function useUserKeyFromGlobalKey(user: UserEntity | null | undefined, globalKey: CryptoKey | null | undefined | "not-allowed"): { userKey: string, userWebCryptoKey: CryptoKey } | undefined | null {
+
+    const decryptedUserKeyObj = useAPI(async (signal) => {
+      if (globalKey == null || globalKey == "not-allowed" || user == null)
+        return null;
+
+      var mixin = getMixin(user, UserCareerMixin);
+      if (mixin.encryptedUserKey == null)
+        return null;
+
+      var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
+
+      return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
+    }, [globalKey, user]);
+
+    return decryptedUserKeyObj;
+
+  }
+
   export function useUserSalaryLevel(userLite: Lite<UserEntity> | null | undefined): SalaryLevelEntity | null | "locked" | undefined {
 
-    var finalUserKey: CryptoKey | null | undefined = undefined;
-    var decryptedUserKey: string | undefined = undefined;
-    var globalKey: CryptoKey | null | undefined | "not-allowed" = 'not-allowed';
-    const globalKeyPermission = isPermissionAuthorized(UserCareerPermission.ShowGlobalKey);
+
     var user = useAPI(() => userLite === undefined ? Promise.resolve(undefined) : userLite === null ? Promise.resolve(null) : Navigator.API.fetch(userLite), [userLite]);
 
-    if (!globalKeyPermission) {
-
-      if (!is(AuthClient.currentUser(), user))
-        finalUserKey = null;
-      else
-        finalUserKey = Cryptography.useUserKey();
-
-    } else {
-
-      globalKey = Cryptography.useGlobalKey(false);
-      const decryptedUserKeyObj = useAPI(async (signal) => {
-        if (globalKey == null || globalKey == "not-allowed" || user == null)
-          return null;
-        var mixin = getMixin(user, UserCareerMixin);
-        if (mixin.encryptedUserKey == null)
-          return null;
-        var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
-
-        return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
-      }, [globalKey, user]);
-      finalUserKey = decryptedUserKeyObj?.userWebCryptoKey;
-      decryptedUserKey = decryptedUserKeyObj?.userKey;
-    }
+    var userKey = useUserKeyForUser(user);
 
     return useAPI(async () => {
       if (user === undefined)
         return undefined;
-      if (user === null || finalUserKey == null)
+      if (user === null || userKey == null)
         return null;
       
       var mixin = getMixin(user, UserCareerMixin);
       if (mixin.encryptedSalaryLevel == null)
         return null;
-      var id = await decryptData(finalUserKey, mixin.encryptedSalaryLevel , "userKey");
+      var id = await decryptData(userKey, mixin.encryptedSalaryLevel , "userKey");
       return await Navigator.API.fetchEntity(SalaryLevelEntity, id);
-    }, [finalUserKey, user]);
+    }, [userKey, user]);
   }
 
   async function tryAutoUserKey(): Promise<void> {
