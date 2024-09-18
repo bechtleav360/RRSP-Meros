@@ -26,8 +26,16 @@ export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React
         </div>
       </div>
       <AutoLine ctx={ctx.subCtx(pr => pr.title)} />
-      {!ctx.readOnly && <AutoLine ctx={ctx.subCtx(pr => pr.text)} onChange={forceUpdate}/>}
-      <Markdown className='mt-2'>{ctx.value.text}</Markdown>
+      <div className="row">
+        {!ctx.readOnly && <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(pr => pr.text)} onChange={forceUpdate}/>
+        </div>}
+        <div className={`col-sm-${ctx.readOnly ? 12 : 6}`}>
+          <label>Preview</label>
+          <div className='form-control form-control-sm' style={{minHeight: 50}}><Markdown >{ctx.value.text}</Markdown></div>
+          
+        </div>
+      </div>
     </div>
   );
 }

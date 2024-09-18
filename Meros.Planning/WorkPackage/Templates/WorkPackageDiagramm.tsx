@@ -84,7 +84,7 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
 
   const svgRef = React.useRef<SVGSVGElement>(null);
 
-  const { size, setContainer, element: div } = useSize(100, 200, true);
+  const { size, setContainer, element: div } = useSize({ initialTimeout: 100, resizeTimeout: 200, autoResetOnHide: true});
 
   var project = React.useMemo(() => params.projectId ? newLite(ProjectEntity, params.projectId) : null, [params]);
 

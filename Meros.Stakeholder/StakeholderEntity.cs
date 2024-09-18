@@ -94,7 +94,7 @@ public class StakeholderLogEntity : Entity
 
     public DateOnly Date { get; set; } 
 
-    [StringLengthValidator(Max = 200, MultiLine = true)]
+    [StringLengthValidator(MultiLine = true)]
     public string Comment { get; set; }
 }
 

@@ -1914,9 +1914,9 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       columnOptionsMode: "ReplaceAll",
       columnOptions: [
         { token: ProjectEntity.token(a => a.entity) },
-        { token: ProjectEntity.token(a => a.entity.averageDailyRate) },
         { token: ProjectEntity.token(a => a.entity.plannedStartDate) },
         { token: ProjectEntity.token(a => a.entity.plannedEndDate) },
+        canSeeOrders ? { token: ProjectEntity.token(a => a.entity.averageDailyRate) } : undefined,
       ],
     });
 
@@ -1930,12 +1930,12 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       columnOptionsMode: "ReplaceAll",
       columnOptions: [
         { token: LabelEntity.token(a => a.entity.project) },
-        { token: LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) },
+        canSeeOrders ? { token: LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) } : undefined,
       ],
     });
 
-    var projectsInfo = (await projects).rows.map<ProjectLabelInfo>(row => ({ project: row.columns[0], averageDailyRate: row.columns[1], startDate: row.columns[2], endDate: row.columns[3] }));
-    var projectLabel = (await labels).rows.map<ProjectLabelInfo>(row => ({ project: row.columns[0], label: row.entity as Lite<LabelEntity>, averageDailyRate: row.columns[1] }));
+    var projectsInfo = (await projects).rows.map<ProjectLabelInfo>(row => ({ project: row.columns[0], startDate: row.columns[1], endDate: row.columns[2], averageDailyRate: canSeeOrders ? row.columns[3] : 0 }));
+    var projectLabel = (await labels).rows.map<ProjectLabelInfo>(row => ({ project: row.columns[0], label: row.entity as Lite<LabelEntity>, averageDailyRate: canSeeOrders ? row.columns[1] : 0 }));
 
     return [...projectsInfo, ...projectLabel].orderBy(a => getToString(a.label)).orderBy(a => getToString(a.project));
   }

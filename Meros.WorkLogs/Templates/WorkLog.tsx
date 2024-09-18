@@ -82,7 +82,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
     });
   }
 
-  const { size, setContainer } = useSize(100, 100);
+  const { size, setContainer } = useSize({ initialTimeout: 100, resizeTimeout: 100});
 
   const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADClient.getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
   const ctxOtherWorkday = TypeContext.root(workDayModel, { formGroupStyle: "Basic" });
