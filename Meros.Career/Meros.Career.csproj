@@ -9,6 +9,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <TypeScriptCompile Remove="node_modules\**" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <TypeScriptCompile Remove="Skills\RadarChart.tsx" />
 	</ItemGroup>
 
@@ -44,6 +48,7 @@
 
 	<ItemGroup>
 	  <Folder Include="Certificates\" />
+	  <Folder Include="Planning\Template\" />
 	</ItemGroup>
 
 	<ProjectExtensions><VisualStudio><UserProperties NpmRestoreOnProjectOpen="True" /></VisualStudio></ProjectExtensions>
