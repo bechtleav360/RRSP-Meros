@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityLine, EntityTable, TypeContext, AutoLine, EnumLine, FormGroup, NumberLine } from '@framework/Lines'
-import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillDegreeEmbedded } from '../Meros.Career';
+import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillDegreeEmbedded, CertificateEntity, UserCertificateEntity } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { Navigator } from '@framework/Navigator';
 import { SkillClient } from '../SkillClient';
@@ -53,7 +53,26 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
 
 
       {ctx.value.isNew || <div className="row">
-        <div className="col-sm-6">
+        <div className="col-sm-4">
+          <SearchControl
+            title={<><FontAwesomeIcon icon="certificate" /> {CertificateEntity.nicePluralName()}</>}
+            showTitle="h4"
+            findOptions={{
+              queryName: UserCertificateEntity,
+              filterOptions: [
+                { token: UserCertificateEntity.token(a => a.user), value: ctx.value.user },
+                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillDegrees).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
+              ],
+              columnOptionsMode: "Add",
+              columnOptions: [
+                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillDegrees).element().append(a => a.degree) }
+              ],
+              orderOptions: [
+                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillDegrees).element().append(a => a.degree), orderType: "Descending" }
+              ]
+            }} />
+        </div>
+        <div className="col-sm-4">
           <SearchControl
             title={<><FontAwesomeIcon icon="graduation-cap" /> {TrainingEntity.nicePluralName()}</>}
             showTitle="h4"
@@ -72,7 +91,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               ]
             }} />
         </div>
-        <div className="col-sm-6">
+        <div className="col-sm-4">
           <SearchControl
             title={<><FontAwesomeIcon icon="tools" /> {ExperienceEntity.nicePluralName()}</>}
             showTitle="h4"

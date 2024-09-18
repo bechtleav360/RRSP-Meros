@@ -129,6 +129,36 @@ public static class SkillLogic
                 (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "UserSkill",
                 qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
 
+            sb.Include<CertificateEntity>()
+              .WithSave(CertificateOperation.Save)
+              .WithDelete(CertificateOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.Issuer,
+                  e.Duration,
+                  e.Price,
+                  e.Expirable,
+                  e.Url,
+              });
+
+            sb.Include<UserCertificateEntity>()
+                 .WithSave(UserCertificateOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Certificate.Retrieve().SkillDegrees))
+                 .WithDelete(UserCertificateOperation.Delete)
+                 .WithQuery(() => e => new
+                 {
+                     Entity = e,
+                     e.Id,
+                     e.User,
+                     e.Certificate,
+                     e.Date,
+                     e.ExpireDate,
+                     e.CetificationCode,
+                     e.CertificateFile,
+                 });
+
             sb.Include<TrainingEntity>()
                 .WithSave(TrainingOperation.Save)
                 .WithDelete(TrainingOperation.Delete)

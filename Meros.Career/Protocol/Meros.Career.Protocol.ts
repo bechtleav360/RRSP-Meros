@@ -6,6 +6,7 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
 export const ProtocolEntity: Type<ProtocolEntity> = new Type<ProtocolEntity>("Protocol");
@@ -16,6 +17,11 @@ export interface ProtocolEntity extends Entities.Entity {
   type: ProtocolType;
   title: string;
   text: string;
+  attachments: Entities.MList<Files.FilePathEmbedded>;
+}
+
+export module ProtocolFileType {
+  export const ProtocolAttachment : Files.FileTypeSymbol = registerSymbol("FileType", "ProtocolFileType.ProtocolAttachment");
 }
 
 export module ProtocolOperation {
