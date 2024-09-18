@@ -171,7 +171,7 @@ export default function SprintViewerPage(): React.JSX.Element {
   }).then(list => list.filter(t => t.task != null).toObjectDistinct(t => t.task.id?.toString()!, t => softCast<TaskInfo>({
     task: t.task,
     column: t.column,
-    labels: (t.labels as Lite<LabelEntity>[]),
+    labels: (t.labels as unknown as Lite<LabelEntity>[]),
     subTasks: t.subTasks,
     activeSubTasks: t.activeSubTasks,
   }))), [model.sprint], { avoidReset: true });
