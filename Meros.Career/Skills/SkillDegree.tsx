@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { FormGroup, PropertyRoute, TypeContext } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { SkillClient } from '../SkillClient';
-import { CareerPathLevelEntity, CareerPathLevelOperation, PracticeEntity, SalaryLevelEntity, SalaryLevelOperation, SkillEntity, SkillLevelEmbedded, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
+import { CareerPathLevelEntity, CareerPathLevelOperation, PracticeEntity, SalaryLevelEntity, SalaryLevelOperation, SkillDegreeEmbedded, SkillEntity, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
 import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
@@ -16,27 +16,26 @@ import { getTypeInfo } from '@framework/Reflection';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { Finder } from '@framework/Finder';
 import UserSkill from './UserSkill';
-import SalaryLevel from '../Career/SalaryLevel';
 import { Color, Gradient } from '@framework/Basics/Color';
 
 export const NotSet = "- description not set -";
 
-export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, onChange?: () => void, strong?: boolean }): React.JSX.Element {
+export function SkillDegreeLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, onChange?: () => void, strong?: boolean }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
   const editable = !(p.ctx.readOnly || p.ctx.propertyRoute!.member!.isReadOnly || p.ctx.propertyRoute!.member!.propertyAllowed == "Read");
 
-  const level = hover ?? p.ctx.value;
+  const degree = hover ?? p.ctx.value;
 
   return (
-    <FormGroup ctx={p.ctx} labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }} helpText={level != null && <span style={{
+    <FormGroup ctx={p.ctx} labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }} helpText={degree != null && <span style={{
       marginTop: hover ? "20px" : undefined,
       display: "inline-block",
       transition: "all 0.2s ease",
       whiteSpace: "pre-wrap",
-    }}>{getKeywords(p.skill, level) || NotSet}</span>}>
+    }}>{getKeywords(p.skill, degree) || NotSet}</span>}>
       {id => <div id={id}><div 
-        className={classes("level-rating",
+        className={classes("degree-rating",
           "mx-auto",
           p.ctx.value == null && p.ctx.propertyRoute?.member?.required && "sf-mandatory",
           p.ctx.error ? "sf-error" : undefined
@@ -51,7 +50,7 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
         }}
         onMouseOver={e => editable && setHover(getLevel(e, p.skill))}
         onMouseLeave={() => editable && setHover(null)}>
-        {Array.range(1, p.skill.numLevels + 1).map(current => {
+        {Array.range(1, p.skill.numDegrees + 1).map(current => {
 
           return (
             <button
@@ -66,7 +65,7 @@ export function StarLevelLine(p: { ctx: TypeContext<number | null>, skill: Skill
               }}
               key={current}
             >
-              {getLevelDiv(hover ?? p.ctx.value ?? 0, current, p.skill.numLevels,  hover)}
+              {getLevelDiv(hover ?? p.ctx.value ?? 0, current, p.skill.numDegrees,  hover)}
             </button>
           );
         })}
@@ -81,7 +80,7 @@ function getLevel(e: React.MouseEvent<HTMLSpanElement>, skill: SkillEntity): num
 
   var ratio = (e.clientX - rect.left) / rect.width;
 
-  var levelDecimal = ratio * skill.numLevels;
+  var levelDecimal = ratio * skill.numDegrees;
 
   var result = Math.ceil(levelDecimal);
 
@@ -101,7 +100,7 @@ export const gradient: Gradient = new Gradient([
 
 function getLevelDiv(selected: number, current: number, total: number, hover: number | null) {
   return (
-    <div className="level-step"
+    <div className="degree-step"
       key={current}
       style={{
       opacity: hover != null && hover != current ? .6 : undefined,
@@ -143,7 +142,7 @@ export function getSkillName(liteOrName: Lite<SkillEntity> | string): string {
   return typeof liteOrName == "string" ? liteOrName : getToString(liteOrName);
 }
 
-export function SkillLevelMaster(p: {
+export function SkillDegreeMaster(p: {
   value: number | null,
   token: QueryToken,
   skill: Lite<SkillEntity> | string | undefined,
@@ -164,21 +163,21 @@ export function SkillLevelMaster(p: {
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.value}</span> :
-      <SkillLevelQuery level={p.value} readOnly={readonly} skill={skill} onChange={async lev => {
+      <SkillDegreeQuery degree={p.value} readOnly={readonly} skill={skill} onChange={async deg => {
         const us = await (SalaryLevelEntity.isLite(master) ? Navigator.API.fetch(master) : Navigator.API.fetch(master!));
-        let elem = us.skillLevels.firstOrNull(a => is(a.element.skill, skill));
-        if (lev != null) {
+        let elem = us.skillDegrees.firstOrNull(a => is(a.element.skill, skill));
+        if (deg != null) {
           if (elem) {
-            elem.element.level = lev;
+            elem.element.degree = deg;
             elem.element.modified = true;
           } else {
-            elem = newMListElement(SkillLevelEmbedded.New({ skill: skill!, level: lev! }));
-            us.skillLevels.push(elem);
+            elem = newMListElement(SkillDegreeEmbedded.New({ skill: skill!, degree: deg! }));
+            us.skillDegrees.push(elem);
             us.modified = true;
           }
         } else {
           if (elem != null) {
-            us.skillLevels.remove(elem);
+            us.skillDegrees.remove(elem);
             us.modified = true;
           }
         }
@@ -199,7 +198,7 @@ export function getRatingValue(userSkill: Lite<UserSkillEntity> | undefined): nu
   return valueStr?.trim() ? parseInt(valueStr) : null;
 }
 
-export function SkillLevelUser(p: {
+export function SkillDegreeUser(p: {
   skill: Lite<SkillEntity> | string | undefined,
   userSkill: Lite<UserSkillEntity> | null,
   user: Lite<UserEntity> | undefined,
@@ -214,7 +213,7 @@ export function SkillLevelUser(p: {
 
     if (p.user && p.skill && Navigator.isCreable(UserSkillEntity, { isSearch: true })) {
       return (
-        <a href="#" className={classes("level-link", "skill-shy")} onClick={async e => {
+        <a href="#" className={classes("degree-link", "skill-shy")} onClick={async e => {
           e.preventDefault();
 
           await Navigator.view(UserSkillEntity.New({
@@ -238,11 +237,11 @@ export function SkillLevelUser(p: {
     if (skill == null)
       return "…";
 
-    var starts = value == null ? <LevelRating level={value ?? 0} skill={skill} /> :
+    var starts = value == null ? <SkillDegree degree={value ?? 0} skill={skill} /> :
       <OverlayTrigger
         overlay={<Tooltip style={{ "--bs-tooltip-max-width": "unset" } as any}><pre>{getKeywords(skill, value) ?? NotSet}</pre></Tooltip>}>
         <span>
-          <LevelRating level={value ?? 0} skill={skill} />
+          <SkillDegree degree={value ?? 0} skill={skill} />
         </span>
       </OverlayTrigger>;
 
@@ -262,14 +261,14 @@ export function SkillLevelUser(p: {
   }
 }
 
-export function SkillLevelQuery(p: { level: number | null, readOnly: boolean, skill: SkillEntity, mandatory?: boolean, onChange: (newValue: number | null) => void }): React.JSX.Element {
+export function SkillDegreeQuery(p: { degree: number | null, readOnly: boolean, skill: SkillEntity, mandatory?: boolean, onChange: (newValue: number | null) => void }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
   const editable = !p.readOnly;
 
-  var level = hover ?? p.level ?? 0;
+  var degree = hover ?? p.degree ?? 0;
 
-  var stars = <span className={classes("level-rating")}
+  var stars = <span className={classes("degree-rating")}
     onMouseLeave={e => { if (editable) { setHover(null); } }}
     onMouseMove={e => { if (editable) { setHover(getLevel(e, p.skill)); } }}
     onClick={e => {
@@ -277,12 +276,12 @@ export function SkillLevelQuery(p: { level: number | null, readOnly: boolean, sk
         var finalValue = getLevel(e, p.skill);
         console.log(finalValue);
 
-        p.onChange(finalValue == p.level ? null : finalValue);
+        p.onChange(finalValue == p.degree ? null : finalValue);
       }
     }}
   >
-    {Array.range(1, p.skill.numLevels + 1).map(current => {
-      var isOn = current <= (hover ?? p.level ?? 0);
+    {Array.range(1, p.skill.numDegrees + 1).map(current => {
+      var isOn = current <= (hover ?? p.degree ?? 0);
       return (
         <button
           key={current}
@@ -293,10 +292,10 @@ export function SkillLevelQuery(p: { level: number | null, readOnly: boolean, sk
             outline: "none",
             padding: "0px",
             backgroundColor: "transparent",
-            opacity: p.level == null ? .6 : undefined
+            opacity: p.degree == null ? .6 : undefined
           }}
         >
-          {getLevelDiv(level, current, p.skill.numLevels, hover)}
+          {getLevelDiv(degree, current, p.skill.numDegrees, hover)}
         </button>
       );
     })}
@@ -309,59 +308,59 @@ export function SkillLevelQuery(p: { level: number | null, readOnly: boolean, sk
     <OverlayTrigger overlay={
       <Tooltip style={{ "--bs-tooltip-max-width": "unset" } as any}>
         {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
-          <pre>{getKeywords(p.skill, hover ?? p.level ?? 0) ?? NotSet}</pre>}
+          <pre>{getKeywords(p.skill, hover ?? p.degree ?? 0) ?? NotSet}</pre>}
       </Tooltip>}>
-      <span style={{ display: "inline-flex" }} className={p.mandatory && !p.level ? "sf-mandatory" : undefined}>
+      <span style={{ display: "inline-flex" }} className={p.mandatory && !p.degree ? "sf-mandatory" : undefined}>
         {stars}
       </span>
     </OverlayTrigger>
   );
 }
 
-export function SkillLevelRating(p: { level: number, skill: Lite<SkillEntity> | undefined }): React.JSX.Element {
+export function SkillDegreeTooltip(p: { degree: number, skill: Lite<SkillEntity> | undefined }): React.JSX.Element {
 
   var skill = useSkill(p.skill);
 
   if (!skill)
-    return <span>{p.level}</span>;
+    return <span>{p.degree}</span>;
 
   return (
     <OverlayTrigger overlay={
       <Tooltip style={{ "--bs-tooltip-max-width": "unset" } as any}>
         {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
-          <pre>{getKeywords(skill, p.level) || NotSet}</pre>}
+          <pre>{getKeywords(skill, p.degree) || NotSet}</pre>}
       </Tooltip>}>
       <div>
-        <LevelRating level={p.level} skill={skill} />
+        <SkillDegree degree={p.degree} skill={skill} />
       </div>
     </OverlayTrigger>
   );
 
 }
 
-export function LevelRating(p: { level: number, skill: SkillEntity }): React.JSX.Element {
+export function SkillDegree(p: { degree: number, skill: SkillEntity }): React.JSX.Element {
   
   return (
-    <span className={classes("level-rating")}>
-      {Array.range(1, p.skill.numLevels + 1).map(i => getLevelDiv(p.level, i, p.skill.numLevels, null))}
+    <span className={classes("degree-rating")}>
+      {Array.range(1, p.skill.numDegrees + 1).map(i => getLevelDiv(p.degree, i, p.skill.numDegrees, null))}
     </span>
   );
 }
 
 
-export function getKeywords(skill: SkillEntity, skillLevel: number): string | null {
+export function getKeywords(skill: SkillEntity, skillDegree: number): string | null {
 
-  if (skillLevel <= 0 && skillLevel > skill.numLevels)
-    return "invalid skill level!";
+  if (skillDegree <= 0 && skillDegree > skill.numDegrees)
+    return "invalid skill degree!";
 
-  return skill.levelDescriptions.singleOrNull(a => a.element.level == skillLevel && a.element.practice == null)?.element.description ?? null;
+  return skill.degreeDescriptions.singleOrNull(a => a.element.degree == skillDegree && a.element.practice == null)?.element.description ?? null;
 }
 
-export function getHelpText(skill: SkillEntity, skillLevel: number, practice: Lite<PracticeEntity>): string | null {
+export function getHelpText(skill: SkillEntity, skillDegree: number, practice: Lite<PracticeEntity>): string | null {
 
-  if (skillLevel <= 0 && skillLevel > skill.numLevels)
-    return "invalid skill level!";
+  if (skillDegree <= 0 && skillDegree > skill.numDegrees)
+    return "invalid skill degree!";
 
-  return skill.levelDescriptions.singleOrNull(a => a.element.level == skillLevel && is(a.element.practice, practice))?.element.description ?? null;
+  return skill.degreeDescriptions.singleOrNull(a => a.element.degree == skillDegree && is(a.element.practice, practice))?.element.description ?? null;
 }
 

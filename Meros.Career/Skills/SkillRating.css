@@ -1,24 +1,24 @@
 ﻿
-.level-rating {
+.degree-rating {
     display: inline-flex;
     width: 100px;
     height: 20px;
     user-select: none;
 }
 
-    .level-rating > div,
-    .level-rating > button {
+    .degree-rating > div,
+    .degree-rating > button {
         flex-basis: 0;
         flex-grow: 1;
     }
 
-    .level-rating > button > div {
-        height: 100%;
-        width: 100%;
-    }
+        .degree-rating > button > div {
+            height: 100%;
+            width: 100%;
+        }
 
 
-.has-error .level-rating {
+.has-error .degree-rating {
     border-color: #a94442 !important;
     border: 1px solid;
 }

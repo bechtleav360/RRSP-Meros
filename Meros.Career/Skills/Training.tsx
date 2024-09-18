@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { EntityLine, EntityTable, TypeContext, AutoLine, FormGroup, FormControlReadonly, TextBoxLine, FindOptionsAutocompleteConfig, EntityStrip, CheckboxLine } from '@framework/Lines'
-import { ExperienceMessage, SkillEntity, SkillLevelDescriptionEmbedded, SkillLevelEmbedded, TrainingEntity, UserSkillEntity, UserTrainingEntity } from '../Meros.Career';
+import { ExperienceMessage, SkillDegreeEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, UserTrainingEntity } from '../Meros.Career';
 import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
@@ -10,7 +10,7 @@ import { classes } from '@framework/Globals';
 import { getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities';
 import { EntityLink, FindOptions, SearchControl } from '@framework/Search';
 import { ResultRow } from '@framework/FindOptions';
-import { SkillLevelMaster, SkillLevelQuery, SkillLevelRating } from './SkillLevel';
+import { SkillDegreeMaster, SkillDegreeQuery, SkillDegreeTooltip } from './SkillDegree';
 import { SkillClient } from '../SkillClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries';
@@ -59,12 +59,9 @@ export default function Training(p: { ctx: TypeContext<TrainingEntity> }): React
 
         </div>
         <div className="col-sm-4">
-          <SkillLevelStripLine ctx={ctx.subCtx(a => a.skillLevels)} />
+          <SkillDegreeStrip ctx={ctx.subCtx(a => a.skillDegrees)} />
         </div>
       </div>
-
-    
-
 
     </div>
   );
@@ -90,7 +87,7 @@ export default function Training(p: { ctx: TypeContext<TrainingEntity> }): React
   }
 }
 
-export function SkillLevelStripLine(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user?: Lite<UserEntity>, userTickRefreshKey?: number, mySkills?: boolean }): React.JSX.Element {
+export function SkillDegreeStrip(p: { ctx: TypeContext<MList<SkillDegreeEmbedded>>, user?: Lite<UserEntity>, userTickRefreshKey?: number, mySkills?: boolean }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
 
@@ -111,12 +108,12 @@ export function SkillLevelStripLine(p: { ctx: TypeContext<MList<SkillLevelEmbedd
   };
 
   var ac = new FindOptionsAutocompleteConfig(fo);
-  ac.getItemFromEntity = (e: SkillLevelEmbedded) => Promise.resolve(({ entity: toLite(e.skill), columns: [] }) as ResultRow);
-  ac.getEntityFromItem = async (e: ResultRow) => SkillLevelEmbedded.New({
+  ac.getItemFromEntity = (e: SkillDegreeEmbedded) => Promise.resolve(({ entity: toLite(e.skill), columns: [] }) as ResultRow);
+  ac.getEntityFromItem = async (e: ResultRow) => SkillDegreeEmbedded.New({
     skill: await Navigator.API.fetch(e.entity as Lite<SkillEntity>)
   });
 
-  async function getSkillLevel(skill: Lite<SkillEntity>): Promise<SkillLevelEmbedded> {
+  async function getSkillDegree(skill: Lite<SkillEntity>): Promise<SkillDegreeEmbedded> {
 
     if (p.mySkills) {
 
@@ -129,17 +126,17 @@ export function SkillLevelStripLine(p: { ctx: TypeContext<MList<SkillLevelEmbedd
       }))[0];
 
       if (us != null)
-        return SkillLevelEmbedded.New({
+        return SkillDegreeEmbedded.New({
           skill: us.skill,
-          level: us.skillLevel ??
-            (is(AuthClient.currentUser(), p.user) ? us.skillLevelFromTalent : us.skillLevelFromPrincipal) ??
+          degree: us.skillDegree ??
+            (is(AuthClient.currentUser(), p.user) ? us.skillDegreeFromTalent : us.skillDegreeFromPrincipal) ??
             undefined!
         }); 
 
     } 
 
     const sk = await Navigator.API.fetch(skill);
-    return SkillLevelEmbedded.New({ skill: sk });
+    return SkillDegreeEmbedded.New({ skill: sk });
     
   }
 
@@ -160,13 +157,13 @@ export function SkillLevelStripLine(p: { ctx: TypeContext<MList<SkillLevelEmbedd
                 label: is(AuthClient.currentUser(), p.user) ? "My Skills" : "Skills from " + getToString(p.user)
               }
             }] })
-          .then(skills => skills && Promise.all(skills.map(s => getSkillLevel(s))))
+          .then(skills => skills && Promise.all(skills.map(s => getSkillDegree(s))))
       }}
       autocomplete={ac}
       view={false}
       onRenderItem={e => <div className="d-flex gap-1 align-items-center">
-        <SkillLevelQuery skill={e.skill} level={e.level} mandatory onChange={newValue => {
-          e.level = newValue!;
+        <SkillDegreeQuery skill={e.skill} degree={e.degree} mandatory onChange={degree => {
+          e.degree = degree!;
           e.modified = true;
           forceUpdate();
         }} readOnly={p.ctx.readOnly} />

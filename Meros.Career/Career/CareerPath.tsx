@@ -12,7 +12,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext } from '@framework/Operations';
 import { RadarChart, UserSkillPack, SkillValue } from '../Skills/RadarChart';
-import { getRatingValue, getSkillName, useAllSkills } from '../Skills/SkillLevel';
+import { getRatingValue, getSkillName, useAllSkills } from '../Skills/SkillDegree';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
@@ -31,27 +31,27 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const generalSkills = SkillClient.useGeneralSkills();
 
-  const [showSkills, setShowSkills] = React.useState<Lite<SkillGroupEntity>[] | "general" | null>("general");
+  const [showSkillsGroups, setShowSkillsGroups] = React.useState<Lite<SkillGroupEntity>[] | "general" | null>("general");
 
   const specificSkillGroups = ctx.value.specificSkills.filter(a => a.element.group != null).map(a => a.element.group).distinctBy(a => a.id);
 
   React.useEffect(() => {
 
-    if (showSkills != "general" && showSkills != null) {
+    if (showSkillsGroups != "general" && showSkillsGroups != null) {
 
-      var filtered = showSkills.filter(a => !specificSkillGroups.some(b => is(b, a)));
+      var filtered = showSkillsGroups.filter(a => !specificSkillGroups.some(b => is(b, a)));
       if (filtered.length == 0) {
-        setShowSkills("general");
+        setShowSkillsGroups("general");
       }
-      else if (filtered.length != showSkills.length) {
-        setShowSkills(filtered);
+      else if (filtered.length != showSkillsGroups.length) {
+        setShowSkillsGroups(filtered);
       }
     }
   }, [specificSkillGroups.length]);
 
-  const selectedSkills = showSkills == null ? [] :
-    showSkills == "general" ? (generalSkills ?? []) :
-      ctx.value.specificSkills.filter(mle => mle.element.skill && showSkills.some(gr => is(mle.element.group, gr))).map(mle => mle.element.skill);
+  const selectedSkills = showSkillsGroups == null ? [] :
+    showSkillsGroups == "general" ? (generalSkills ?? []) :
+      ctx.value.specificSkills.filter(mle => mle.element.skill && showSkillsGroups.some(gr => is(mle.element.group, gr))).map(mle => mle.element.skill);
 
   return (
     <div>
@@ -74,14 +74,14 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           </div>
           <div className="d-flex flex-grow-1">
             <ButtonGroup aria-label="Basic example" className="mt-auto">
-              <Button variant="warning" className="me-3" active={showSkills == "general"} onClick={() => setShowSkills("general")}>General Skills</Button>
+              <Button variant="warning" className="me-3" active={showSkillsGroups == "general"} onClick={() => setShowSkillsGroups("general")}>General Skills</Button>
 
-              {specificSkillGroups.map(g => <Button key={g.id} variant="warning" className="me-1" active={Array.isArray(showSkills) && showSkills.some(g2 => is(g2, g))} onClick={e => {
+              {specificSkillGroups.map(g => <Button key={g.id} variant="warning" className="me-1" active={Array.isArray(showSkillsGroups) && showSkillsGroups.some(g2 => is(g2, g))} onClick={e => {
                 if (e.shiftKey || e.ctrlKey) {
-                  setShowSkills(showSkills == null || showSkills == "general" ? [g] :
-                    showSkills.some(a => is(a, g)) ? showSkills.filter(ss => !is(ss, g)) : [...showSkills, g]);
+                  setShowSkillsGroups(showSkillsGroups == null || showSkillsGroups == "general" ? [g] :
+                    showSkillsGroups.some(a => is(a, g)) ? showSkillsGroups.filter(ss => !is(ss, g)) : [...showSkillsGroups, g]);
                 } else {
-                  setShowSkills([g]);
+                  setShowSkillsGroups([g]);
                 }
 
               }}>{getToString(g)}</Button>)}
@@ -103,8 +103,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   label: rr.entity,
                   color: "#888",
                   skills:
-                    showSkills == null ? [] :
-                      showSkills == "general" ?
+                    showSkillsGroups == null ? [] :
+                      showSkillsGroups == "general" ?
                         (generalSkills ?? []).map<SkillValue>(s => ({
                           skill: s,
                           value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.SalaryLevel.Skill[" + getSkillName(s) + "]")?.value ?? null
@@ -156,8 +156,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           columnOptions: [
             { token: CareerPathLevelEntity.token(a => a.id) },
             { token: CareerPathLevelEntity.token(a => a.salaryLevel) },
-            ...(showSkills == null ? [] :
-              showSkills == "general" ? generalSkills.map(s => ({
+            ...(showSkillsGroups == null ? [] :
+              showSkillsGroups == "general" ? generalSkills.map(s => ({
                 token: "Entity.SalaryLevel.Skill[" + getSkillName(s) + "]",
                 displayName: (s.model as SkillLiteModel).name
               }) as ColumnOption) :

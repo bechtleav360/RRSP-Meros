@@ -2,7 +2,7 @@ import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, EntityTable } from '@framework/Lines'
 import { CareerPathLevelEntity, SkillEntity } from '../Meros.Career';
 import { useForceUpdate } from '@framework/Hooks';
-import { StarLevelLine } from '../Skills/SkillLevel';
+import { SkillDegreeLine } from '../Skills/SkillDegree';
 
 export default function CareerPathLevel(p: { ctx: TypeContext<CareerPathLevelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -21,7 +21,7 @@ export default function CareerPathLevel(p: { ctx: TypeContext<CareerPathLevelEnt
         </div>
       </div>
 
-      <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
+      <EntityTable ctx={ctx.subCtx(s => s.skillDegrees)} columns={[
         {
           headerHtmlAttributes: { style: { width : "25%" }},
           property: a => a.skill,
@@ -32,9 +32,9 @@ export default function CareerPathLevel(p: { ctx: TypeContext<CareerPathLevelEnt
             }} />
         },
         {
-          property: a => a.level,
+          property: a => a.degree,
           headerHtmlAttributes: { style: { width: "75%" } },
-          template: ctx => ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} />
+          template: ctx => ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(a => a.degree)} skill={ctx.value.skill} />
         },
       ]} />
     </div>
