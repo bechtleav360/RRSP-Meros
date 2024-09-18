@@ -1,6 +1,6 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathLevelEntity, ExperienceEntity, SalaryLevelEntity, SkillEntity, TrainingEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
+import { CareerPathLevelEntity, CertificateEntity, ExperienceEntity, SalaryLevelEntity, SkillEntity, TrainingEntity, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
@@ -21,6 +21,8 @@ export namespace SkillClient {
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
     Navigator.addSettings(new EntitySettings(TrainingEntity, m => import('./Skills/Training')));
     Navigator.addSettings(new EntitySettings(UserTrainingEntity, m => import('./Skills/UserTraining')));
+    Navigator.addSettings(new EntitySettings(CertificateEntity, m => import('./Skills/Certificate')));
+    Navigator.addSettings(new EntitySettings(UserCertificateEntity, m => import('./Skills/UserCertificate')));
 
 
     var cellFormatterUserLevel = new Finder.CellFormatter((val, ctx, token) => {

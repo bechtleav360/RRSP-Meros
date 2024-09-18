@@ -1,7 +1,7 @@
 import React from "react";
 import { AutoLine, CheckboxLine, EntityRepeater, EntityTable, TextAreaLine, TextBoxLine, TypeContext } from "@framework/Lines";
 import { PlanningEntity, PlanningTargetEntity } from "../Meros.Career.Planning";
-import { SkillDegreeStrip } from "../../Skills/Training";
+import { SkillDegreeStrip } from "../../Skills/SkillDegreeStrip";
 
 export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 4 });

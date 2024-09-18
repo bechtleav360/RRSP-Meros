@@ -10,7 +10,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
-import { SkillDegreeStrip } from './Training';
+import { SkillDegreeStrip } from './SkillDegreeStrip';
 
 export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });

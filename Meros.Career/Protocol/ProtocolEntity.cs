@@ -1,4 +1,5 @@
 using Signum.Authorization;
+using Signum.Files;
 
 namespace Meros.Career.Protocol;
 
@@ -16,6 +17,10 @@ public class ProtocolEntity : Entity
     [StringLengthValidator(Max = int.MaxValue, MultiLine = true)]
     public string Text { get; set; }
 
+    [PreserveOrder, NoRepeatValidator]
+    [DefaultFileType(nameof(ProtocolFileType.ProtocolAttachment), nameof(ProtocolFileType))]
+    public MList<FilePathEmbedded> Attachments { get; set; } = new MList<FilePathEmbedded>();
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{User} - {Date} - {Title}");
 }
@@ -31,4 +36,10 @@ public enum ProtocolType
 {
     Feedback,
     InternalNotes
+}
+
+[AutoInit]
+public static class ProtocolFileType
+{
+    public static readonly FileTypeSymbol ProtocolAttachment;
 }

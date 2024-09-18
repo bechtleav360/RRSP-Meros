@@ -1,8 +1,10 @@
+using Signum.Files;
+
 namespace Meros.Career.Protocol;
 
 public static class ProtocolLogic
 {
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm attachment)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -18,6 +20,8 @@ public static class ProtocolLogic
                     e.Type,
                     e.Title
                 });
+
+            FileTypeLogic.Register(ProtocolFileType.ProtocolAttachment, attachment);
         }
     }
 }

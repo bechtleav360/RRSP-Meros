@@ -45,6 +45,24 @@ export module CareerPathOperation {
   export const Delete : Operations.DeleteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Delete");
 }
 
+export const CertificateEntity: Type<CertificateEntity> = new Type<CertificateEntity>("Certificate");
+export interface CertificateEntity extends Entities.Entity {
+  Type: "Certificate";
+  name: string;
+  issuer: string | null;
+  description: string | null;
+  duration: number | null;
+  price: number | null;
+  expirable: boolean;
+  url: string | null;
+  skillDegrees: Entities.MList<SkillDegreeEmbedded>;
+}
+
+export module CertificateOperation {
+  export const Save : Operations.ExecuteSymbol<CertificateEntity> = registerSymbol("Operation", "CertificateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CertificateEntity> = registerSymbol("Operation", "CertificateOperation.Delete");
+}
+
 export const ChangeGlobalKeyModel: Type<ChangeGlobalKeyModel> = new Type<ChangeGlobalKeyModel>("ChangeGlobalKeyModel");
 export interface ChangeGlobalKeyModel extends Entities.ModelEntity {
   Type: "ChangeGlobalKeyModel";
@@ -326,8 +344,7 @@ export module TrainingOperation {
 
 export const TrainingType: EnumType<TrainingType> = new EnumType<TrainingType>("TrainingType");
 export type TrainingType =
-  "Course" |
-  "Certificate";
+  "Course";
 
 export module UserCareerMessage {
   export const ThisKeyIsNotValid: MessageKey = new MessageKey("UserCareerMessage", "ThisKeyIsNotValid");
@@ -363,6 +380,23 @@ export interface UserCareerMixin extends Entities.MixinEntity {
 
 export module UserCareerPermission {
   export const ShowGlobalKey : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowGlobalKey");
+}
+
+export const UserCertificateEntity: Type<UserCertificateEntity> = new Type<UserCertificateEntity>("UserCertificate");
+export interface UserCertificateEntity extends Entities.Entity {
+  Type: "UserCertificate";
+  user: Entities.Lite<Authorization.UserEntity>;
+  certificate: Entities.Lite<CertificateEntity>;
+  date: string /*DateOnly*/ | null;
+  expireDate: string /*DateOnly*/ | null;
+  cetificationCode: string | null;
+  notes: string | null;
+  certificateFile: Files.FilePathEmbedded | null;
+}
+
+export module UserCertificateOperation {
+  export const Save : Operations.ExecuteSymbol<UserCertificateEntity> = registerSymbol("Operation", "UserCertificateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<UserCertificateEntity> = registerSymbol("Operation", "UserCertificateOperation.Delete");
 }
 
 export const UserSkillEntity: Type<UserSkillEntity> = new Type<UserSkillEntity>("UserSkill");

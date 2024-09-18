@@ -7,6 +7,7 @@ import { getToString, newMListElement } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProtocolEntity } from '../Meros.Career.Protocol';
 import Markdown from 'react-markdown';
+import { MultiFileLine } from '@extensions/Signum.Files/Files';
 
 export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -36,6 +37,8 @@ export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React
           
         </div>
       </div>
+
+      <MultiFileLine ctx={ctx.subCtx(pr => pr.attachments)} />
     </div>
   );
 }

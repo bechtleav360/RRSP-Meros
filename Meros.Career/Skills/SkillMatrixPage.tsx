@@ -16,7 +16,8 @@ import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   CareerPathEntity, CareerPathMode, ExperienceEntity, TrainingEntity, UserTrainingEntity, SkillEntity, SkillGroupEntity,
-  SkillLiteModel, SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage
+  SkillLiteModel, SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage,
+  UserCertificateEntity
 } from '../Meros.Career'
 import { FilterOption, QueryToken, filterOperations } from '@framework/FindOptions'
 import { EntityLink } from '@framework/Search'
@@ -117,7 +118,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
     experience: ExperienceEntity.token(a => a.entity),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
-  const learning = useAPI(signal => Finder.getResultTableTyped({
+  const trining = useAPI(signal => Finder.getResultTableTyped({
     queryName: UserTrainingEntity,
     filterOptions: [
       filterUser(UserTrainingEntity.token(a => a.user.entity!)),
@@ -128,6 +129,18 @@ export default function SkillMatrixPage(): React.JSX.Element {
     skill: UserTrainingEntity.token(a => a.entity.training.entity?.skillDegrees!).element().append(a => a.skill),
     userTraining: UserTrainingEntity.token(a => a.entity),
     type: UserTrainingEntity.token(a => a.entity.training.entity?.type),
+  }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
+
+  const certificate = useAPI(signal => Finder.getResultTableTyped({
+    queryName: UserCertificateEntity,
+    filterOptions: [
+      filterUser(UserCertificateEntity.token(a => a.user.entity!)),
+      filterSkill(UserCertificateEntity.token(a => a.entity.certificate.entity?.skillDegrees!).element().append(a => a.skill))
+    ]
+  }, {
+    user: UserCertificateEntity.token(a => a.user),
+    skill: UserCertificateEntity.token(a => a.entity.certificate.entity?.skillDegrees!).element().append(a => a.skill),
+    userCertificate: UserCertificateEntity.token(a => a.entity),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
   const users = useAPI(signal =>
@@ -174,7 +187,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     encryptedUserKey: a.encryptedUserKey,
   })).distinctBy(a => a.user.id as string) : users;
 
-  const learningByUser = learning?.groupToObject(a => a.user.id as string);
+  const learningByUser = trining?.groupToObject(a => a.user.id as string);
+  const certificateByUser = certificate?.groupToObject(a => a.user.id as string);
   const experienceByUser = experience?.groupToObject(a => a.user.id as string);
   const skillByUser = userSkills?.groupToObject(a => a.user.id as string);
 
@@ -258,6 +272,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
             {finalUsers?.map(a => {
               const u = a.user;
               const edu = learningByUser?.[u.id as string]?.groupToObject(a => a.skill.id as string);
+              const cer = certificateByUser?.[u.id as string]?.groupToObject(a => a.skill.id as string);
               const exp = experienceByUser?.[u.id as string]?.groupToObject(a => a.skill.id as string);
               const ski = skillByUser?.[u.id as string]?.toObject(a => a.skill.id as string);
 
@@ -274,6 +289,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
 
                   {finalSkills?.map(skill => {
                     const edu2 = edu?.[skill.id as string];
+                    const cer2 = cer?.[skill.id as string];
                     const exp2 = exp?.[skill.id as string];
                     const ski2 = ski?.[skill.id as string];
 
@@ -307,7 +323,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
                             {EntityControlMessage.Create.niceToString()}
                           </a>
                         }
-                        {edu2?.map(e => <EntityLink key={e.userTraining.id} style={{ fontSize: "11px" }} lite={e.userTraining} onNavigated={refresh} className="dark-transparent">{e.type == "Certificate" ? <FontAwesomeIcon icon="file-certificate" /> : <FontAwesomeIcon icon="book-open-cover" />} {Navigator.renderLite(e.userTraining)}</EntityLink>)}
+                        {cer2?.map(e => <EntityLink key={e.userCertificate.id} style={{ fontSize: "11px" }} lite={e.userCertificate} onNavigated={refresh} className="dark-transparent">{<FontAwesomeIcon icon="file-certificate" />} {Navigator.renderLite(e.userCertificate)}</EntityLink>)}
+                        {edu2?.map(e => <EntityLink key={e.userTraining.id} style={{ fontSize: "11px" }} lite={e.userTraining} onNavigated={refresh} className="dark-transparent">{e.type == "Course" ? <FontAwesomeIcon icon="graduation-cap" /> : <FontAwesomeIcon icon="question-circle" />} {Navigator.renderLite(e.userTraining)}</EntityLink>)}
                         {exp2?.map(e => <EntityLink key={e.experience.id} style={{ fontSize: "11px" }} lite={e.experience} onNavigated={refresh} className="dark-transparent"><FontAwesomeIcon icon="tools" /> {Navigator.renderLite(e.experience)}</EntityLink>)}
                       </td>
                     );

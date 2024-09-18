@@ -40,7 +40,6 @@ public class TrainingEntity : Entity
 public enum TrainingType
 {
     Course,
-    Certificate,
 }
 
 
