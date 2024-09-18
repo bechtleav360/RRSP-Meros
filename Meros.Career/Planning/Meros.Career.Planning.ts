@@ -27,12 +27,9 @@ export module PlanningMessage {
 export const PlanningModel: Type<PlanningModel> = new Type<PlanningModel>("PlanningModel");
 export interface PlanningModel extends Entities.ModelEntity {
   Type: "PlanningModel";
-  user: Entities.Lite<Authorization.UserEntity>;
-  date: string /*DateOnly*/;
-  careerPathLevel: Career.CareerPathLevelEntity;
-  plannedCareerPathLevel: Entities.Lite<Career.CareerPathLevelEntity>;
-  plannedSalaryLevel: Entities.Lite<Career.SalaryLevelEntity>;
-  skillDegrees: Entities.MList<Career.SkillDegreeEmbedded>;
+  careerPath: Entities.Lite<Career.CareerPathEntity>;
+  salaryLevel: Entities.Lite<Career.SalaryLevelEntity>;
+  skills: Entities.MList<Career.SkillEntity>;
 }
 
 export module PlanningOperation {

@@ -64,14 +64,11 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
 
 public class PlanningModel : ModelEntity
 {
-    public Lite<UserEntity> User { get; set; }
-    public DateOnly Date { get; set; }
-    public CareerPathLevelEntity CareerPathLevel { get; set; }
-    public Lite<CareerPathLevelEntity> PlannedCareerPathLevel { get; set; }
-    public Lite<SalaryLevelEntity> PlannedSalaryLevel { get; set; }
+    public Lite<CareerPathEntity> CareerPath { get; set; }
+    public Lite<SalaryLevelEntity> SalaryLevel { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = [];
+    public MList<SkillEntity> Skills { get; set; } = [];
 }
 
 public enum PlanningTargetType

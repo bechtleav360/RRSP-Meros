@@ -20,7 +20,7 @@ import { Color, Gradient } from '@framework/Basics/Color';
 
 export const NotSet = "- description not set -";
 
-export function SkillDegreeLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, onChange?: () => void, strong?: boolean }): React.JSX.Element {
+export function SkillDegreeLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, onChange?: () => void, strong?: boolean}): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
   const editable = !(p.ctx.readOnly || p.ctx.propertyRoute!.member!.isReadOnly || p.ctx.propertyRoute!.member!.propertyAllowed == "Read");
@@ -55,6 +55,7 @@ export function SkillDegreeLine(p: { ctx: TypeContext<number | null>, skill: Ski
           return (
             <button
               type="button"
+              className="degree-step"
               style={{
                 cursor: editable ? "pointer" : "not-allowed",
                 border: "none",
@@ -65,7 +66,7 @@ export function SkillDegreeLine(p: { ctx: TypeContext<number | null>, skill: Ski
               }}
               key={current}
             >
-              {getLevelDiv(hover ?? p.ctx.value ?? 0, current, p.skill.numDegrees,  hover)}
+              {getLevelDiv(hover ?? p.ctx.value ?? 0, current, p.skill.numDegrees, hover)}
             </button>
           );
         })}
@@ -103,8 +104,8 @@ function getLevelDiv(selected: number, current: number, total: number, hover: nu
     <div className="degree-step"
       key={current}
       style={{
-      opacity: hover != null && hover != current ? .6 : undefined,
-      backgroundColor: current <= selected ? gradient.getCachedColor((current) / total).toString() : "#ddd"
+        opacity: hover != null && hover != current ? .6 : undefined,
+        backgroundColor: current <= selected ? gradient.getCachedColor((current) / total).toString() : "#ddd",
     }}>
     </div>
   );
@@ -317,7 +318,7 @@ export function SkillDegreeQuery(p: { degree: number | null, readOnly: boolean, 
   );
 }
 
-export function SkillDegreeTooltip(p: { degree: number, skill: Lite<SkillEntity> | undefined }): React.JSX.Element {
+export function SkillDegreeTooltip(p: { degree: number, skill: Lite<SkillEntity> | undefined, userDegree?: number }): React.JSX.Element {
 
   var skill = useSkill(p.skill);
 
@@ -331,18 +332,23 @@ export function SkillDegreeTooltip(p: { degree: number, skill: Lite<SkillEntity>
           <pre>{getKeywords(skill, p.degree) || NotSet}</pre>}
       </Tooltip>}>
       <div>
-        <SkillDegree degree={p.degree} skill={skill} />
+        <SkillDegree degree={p.degree} skill={skill} userDegree={p.userDegree} />
       </div>
     </OverlayTrigger>
   );
 
 }
 
-export function SkillDegree(p: { degree: number, skill: SkillEntity }): React.JSX.Element {
+export function SkillDegree(p: { degree: number, skill: SkillEntity, userDegree? : number }): React.JSX.Element {
   
   return (
     <span className={classes("degree-rating")}>
-      {Array.range(1, p.skill.numDegrees + 1).map(i => getLevelDiv(p.degree, i, p.skill.numDegrees, null))}
+      {Array.range(1, p.skill.numDegrees + 1).map(i => <>
+        {p.userDegree == 0 && i == 1 && <div className="user-degree" />}
+        {getLevelDiv(p.degree, i, p.skill.numDegrees, null)}
+        {p.userDegree == i && <div className="user-degree" />}
+      </>
+      )}
     </span>
   );
 }
