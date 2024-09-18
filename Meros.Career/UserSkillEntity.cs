@@ -10,37 +10,37 @@ public class UserSkillEntity : Entity
 
     public SkillEntity Skill { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level (from Principal)")]
-    public decimal? SkillLevelFromPrincipal { get; set; }
+    [NumberBetweenValidator(0.5, 7), Description("Skill Degree (from Principal)")]
+    public decimal? SkillDegreeFromPrincipal { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level (from Talent)")]
-    public decimal? SkillLevelFromTalent { get; set; }
+    [NumberBetweenValidator(0.5, 7), Description("Skill Degree (from Talent)")]
+    public decimal? SkillDegreeFromTalent { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level")]
-    public decimal? SkillLevel { get; set; }
+    [NumberBetweenValidator(0.5, 7), Description("Skill Degree")]
+    public decimal? SkillDegree { get; set; }
 
     [AutoExpressionField]
-    public bool IsConflict => As.Expression(() => SkillLevelFromTalent != SkillLevelFromPrincipal);
+    public bool IsConflict => As.Expression(() => SkillDegreeFromTalent != SkillDegreeFromPrincipal);
 
-    [NumberBetweenValidator(0.5, 7), Description("New Skill Level")]
-    public decimal? NewSkillLevel { get; set; }
+    [NumberBetweenValidator(0.5, 7), Description("New Skill Degree")]
+    public decimal? NewSkillDegree { get; set; }
 
     [Description("Intereset (from Talent)")]
     public SkillInterest? InterestFromTalent { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Skill} - {User}: {SkillLevel}");
+    public override string ToString() => As.Expression(() => $"{Skill} - {User}: {SkillDegree}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(SkillLevelFromPrincipal) && SkillLevelFromPrincipal != null)
-            return SkillLevelEmbedded.ValidationLevel(SkillLevelFromPrincipal.Value, Skill, pi);
+        if (pi.Name == nameof(SkillDegreeFromPrincipal) && SkillDegreeFromPrincipal != null)
+            return SkillDegreeEmbedded.ValidationLevel(SkillDegreeFromPrincipal.Value, Skill, pi);
 
-        if (pi.Name == nameof(SkillLevelFromTalent) && SkillLevelFromTalent != null)
-            return SkillLevelEmbedded.ValidationLevel(SkillLevelFromTalent.Value, Skill, pi);
+        if (pi.Name == nameof(SkillDegreeFromTalent) && SkillDegreeFromTalent != null)
+            return SkillDegreeEmbedded.ValidationLevel(SkillDegreeFromTalent.Value, Skill, pi);
 
-        if (pi.Name == nameof(SkillLevel) && SkillLevel != null)
-            return SkillLevelEmbedded.ValidationLevel(SkillLevel.Value, Skill, pi);
+        if (pi.Name == nameof(SkillDegree) && SkillDegree != null)
+            return SkillDegreeEmbedded.ValidationLevel(SkillDegree.Value, Skill, pi);
 
         return base.PropertyValidation(pi);
     }
@@ -67,7 +67,7 @@ public class CourseTypeEntity : Entity
     public decimal? Duration { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
+    public MList<SkillDegreeEmbedded> SkillDegree { get; set; } = new MList<SkillDegreeEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

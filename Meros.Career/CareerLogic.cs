@@ -86,7 +86,7 @@ public static class CareerLogic
                   });
 
             sb.Include<SalaryLevelEntity>()
-                  .WithUniqueIndexMList(a=>a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
+                  .WithUniqueIndexMList(a=>a.SkillDegrees, mle => new { mle.Parent, mle.Element.Skill })
                   .WithSave(SalaryLevelOperation.Save)
                   .WithDelete(SalaryLevelOperation.Delete)
                   .WithQuery(() => e => new
@@ -98,7 +98,7 @@ public static class CareerLogic
                   });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (SalaryLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                (SalaryLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillDegrees.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Degree, "Skill",
                 qt => SkillLogic.SkillCache.Value.Where(a => a.IsGeneral).Select(a => a.ToLite()));
 
             sb.Include<CareerPathEntity>()
@@ -128,7 +128,7 @@ public static class CareerLogic
                 });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (CareerPathLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                (CareerPathLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillDegrees.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Degree, "Skill",
                 qt => SkillLogic.SkillCache.Value.Where(a => !a.IsGeneral).Select(a => a.ToLite()));
 
             new Graph<CareerPathEntity>.Execute(CareerPathOperation.RegenerateLevels)

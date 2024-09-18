@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityLine, EntityTable, TypeContext, AutoLine, EnumLine, FormGroup, NumberLine } from '@framework/Lines'
-import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillLevelEmbedded } from '../Meros.Career';
+import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillDegreeEmbedded } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { Navigator } from '@framework/Navigator';
 import { SkillClient } from '../SkillClient';
@@ -10,7 +10,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import SelectorModal from '@framework/SelectorModal';
 import { classes } from '@framework/Globals';
 import { newMListElement, toLite } from '@framework/Signum.Entities';
-import { StarLevelLine } from './SkillLevel';
+import { SkillDegreeLine } from './SkillDegree';
 import { isPermissionAuthorized } from '@framework/AppContext';
 
 
@@ -38,14 +38,14 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
 
       <div className="row">
         <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(s => s.skillDegreeFromPrincipal)} skill={ctx.value.skill} />}
         </div>
         <div className="col-sm-4 centered-cell ">
-          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skill={ctx.value.skill} />}
-          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.newSkillLevel)} skill={ctx.value.skill} strong />}
+          {ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(s => s.skillDegree)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(s => s.newSkillDegree)} skill={ctx.value.skill} strong />}
         </div>
         <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && <StarLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(s => s.skillDegreeFromTalent)} skill={ctx.value.skill} />}
 
   
         </div>
@@ -61,14 +61,14 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               queryName: UserTrainingEntity,
               filterOptions: [
                 { token: UserTrainingEntity.token(a => a.user), value: ctx.value.user },
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillDegrees).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
               ],
               columnOptionsMode: "Add",
               columnOptions: [
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillDegrees).element().append(a => a.degree) }
               ],
               orderOptions: [
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillDegrees).element().append(a => a.degree), orderType: "Descending" }
               ]
             }} />
         </div>
@@ -84,15 +84,15 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               ],
               columnOptionsMode: "Add",
               columnOptions: [
-                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level) }
+                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.degree) }
               ],
               orderOptions: [
-                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level), orderType: "Descending" }
+                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.degree), orderType: "Descending" }
               ]
             }}
             onCreate={async scl => Navigator.view(ExperienceEntity.New({
               user: ctx.value.user,
-              usedSkills: [newMListElement(SkillLevelEmbedded.New({ skill: ctx.value.skill }))]
+              usedSkills: [newMListElement(SkillDegreeEmbedded.New({ skill: ctx.value.skill }))]
             }))}
           />
         </div>

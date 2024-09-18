@@ -26,7 +26,7 @@ public static class PlanningOperation
     public static readonly DeleteSymbol<PlanningEntity> Delete;
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Part, EntityData.Transactional)]
 public class PlanningTargetEntity : Entity, ICanBeOrdered
 {
     [NotNullValidator(Disabled =true)]
@@ -42,18 +42,24 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     public int Order { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
+    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Planning} - {Type}");
-}
 
-[AutoInit]
-public static class PlanningTargetOperation
-{
-    public static readonly ConstructSymbol<PlanningTargetEntity>.From<PlanningTargetEntity> Clone;
-    public static readonly ExecuteSymbol<PlanningTargetEntity> Save;
-    public static readonly DeleteSymbol<PlanningTargetEntity> Delete;
+    internal PlanningTargetEntity Clone() => new PlanningTargetEntity
+    {
+        Completed = false,
+        Type = Type,
+        Money = Money,
+        EndDate = EndDate,
+        Text = Text,
+        SkillDegrees = SkillDegrees.Select(s => new SkillDegreeEmbedded
+        {
+            Skill = s.Skill,
+            Degree = s.Degree
+        }).ToMList(),
+    };
 }
 
 public class PlanningModel : ModelEntity
@@ -65,7 +71,7 @@ public class PlanningModel : ModelEntity
     public Lite<SalaryLevelEntity> PlannedSalaryLevel { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
+    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = [];
 }
 
 public enum PlanningTargetType

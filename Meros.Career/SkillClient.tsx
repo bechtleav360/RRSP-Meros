@@ -4,7 +4,7 @@ import { CareerPathLevelEntity, ExperienceEntity, SalaryLevelEntity, SkillEntity
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
-import { SkillLevelRating, SkillLevelMaster, SkillLevelUser } from "./Skills/SkillLevel";
+import { SkillDegreeTooltip, SkillDegreeMaster, SkillDegreeUser } from "./Skills/SkillDegree";
 import { Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { EntityOperationSettings, Operations } from "@framework/Operations";
@@ -27,13 +27,13 @@ export namespace SkillClient {
 
       var skill = ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill));
 
-      return val && <SkillLevelRating level={val} skill={skill?.value} />;
+      return val && <SkillDegreeTooltip degree={val} skill={skill?.value} />;
 
     }, false);
 
-    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevel), cellFormatterUserLevel);
-    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal), cellFormatterUserLevel);
-    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromTalent), cellFormatterUserLevel);
+    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillDegree), cellFormatterUserLevel);
+    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillDegreeFromPrincipal), cellFormatterUserLevel);
+    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillDegreeFromTalent), cellFormatterUserLevel);
 
     
     Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a), new Finder.CellFormatter((val, ctx, token) => {
@@ -41,7 +41,7 @@ export namespace SkillClient {
       var skill = token.key.startsWith("UserSkill[") ? token.key.after("UserSkill[").before("]") :
         ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill))?.value
 
-      return <SkillLevelUser
+      return <SkillDegreeUser
         refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
         userSkill={UserSkillEntity.isLite(ctx.row.entity) ? ctx.row.entity : UserSkillEntity.isLite(val) ? val : null}
         skill={skill}
@@ -50,19 +50,19 @@ export namespace SkillClient {
     }, false));
 
 
-    Finder.registerPropertyFormatter(ExperienceEntity.tryPropertyRoute(a => a.usedSkills[0].element.level), new Finder.CellFormatter((val, ctx, token) => {
+    Finder.registerPropertyFormatter(ExperienceEntity.tryPropertyRoute(a => a.usedSkills[0].element.degree), new Finder.CellFormatter((val, ctx, token) => {
 
       var skill = ctx.searchControl?.tryGetRowValue(ctx.row, ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill));
 
-      return val && <SkillLevelRating level={val} skill={skill?.value} />;
+      return val && <SkillDegreeTooltip degree={val} skill={skill?.value} />;
 
     }, false));
 
-    Finder.registerPropertyFormatter(TrainingEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), new Finder.CellFormatter((val, ctx, token) => {
+    Finder.registerPropertyFormatter(TrainingEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), new Finder.CellFormatter((val, ctx, token) => {
 
-      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill));
+      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, TrainingEntity.token(a => a.entity.skillDegrees).element().append(a => a.skill));
 
-      return val && <SkillLevelRating level={val} skill={skill?.value} />;
+      return val && <SkillDegreeTooltip degree={val} skill={skill?.value} />;
 
     }, false));
 
@@ -75,7 +75,7 @@ export namespace SkillClient {
 
 
       return (
-        <SkillLevelMaster
+        <SkillDegreeMaster
           refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
           master={ctx.row.entity as Lite<SalaryLevelEntity> | Lite<CareerPathLevelEntity> | undefined}
           value={val}
@@ -85,8 +85,8 @@ export namespace SkillClient {
     }, false);
 
 
-    Finder.registerPropertyFormatter(SalaryLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
-    Finder.registerPropertyFormatter(CareerPathLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
+    Finder.registerPropertyFormatter(SalaryLevelEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), cellFormatterSalary);
+    Finder.registerPropertyFormatter(CareerPathLevelEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), cellFormatterSalary);
 
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.StartUserEvaluation, {

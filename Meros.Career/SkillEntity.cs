@@ -56,19 +56,19 @@ public class SkillEntity : Entity, ICanBeOrdered
     public bool IsGeneral { get; set; }
 
     public int Order { get; set; }
-    public int NumLevels { get; set; } = 5;
+    public int NumDegrees { get; set; } = 5;
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillLevelDescriptionEmbedded> LevelDescriptions { get; set; } = new MList<SkillLevelDescriptionEmbedded>();
+    public MList<SkillDegreeDescriptionEmbedded> DegreeDescriptions { get; set; } = new MList<SkillDegreeDescriptionEmbedded>();
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if(pi.Name == nameof(LevelDescriptions))
+        if(pi.Name == nameof(DegreeDescriptions))
         {
-            return NoRepeatValidatorAttribute.ByKey(LevelDescriptions, a => new { a.Level, a.Practice });
+            return NoRepeatValidatorAttribute.ByKey(DegreeDescriptions, a => new { a.Degree, a.Practice });
 
         }
         return base.PropertyValidation(pi);
@@ -78,9 +78,9 @@ public class SkillEntity : Entity, ICanBeOrdered
     public override string ToString() => As.Expression(() => SubName.HasText() ? $"{Name} / {SubName}" : Name);
 }
 
-public class SkillLevelDescriptionEmbedded : EmbeddedEntity
+public class SkillDegreeDescriptionEmbedded : EmbeddedEntity
 {
-    public int Level { get; set; }
+    public int Degree { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }

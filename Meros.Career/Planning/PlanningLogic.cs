@@ -21,9 +21,7 @@ public static class PlanningLogic
         {
             sb.Include<PlanningEntity>()
                 .WithExpressionFrom((UserEntity u) => u.Plannings())
-                .WithVirtualMList(e => e.Targets, t => t.Planning, 
-                    onSave: (s, t) => s.Execute(PlanningTargetOperation.Save),
-                    onRemove: (s, t) => s.Delete(PlanningTargetOperation.Delete))
+                .WithVirtualMList(e => e.Targets, t => t.Planning)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -47,8 +45,6 @@ public static class PlanningLogic
                       e.EndDate,
                       e.Completed
                   });
-
-            PlanningTargetGraph.Register();
         }
     }
 }
@@ -82,7 +78,7 @@ public class PlanningGraph : Graph<PlanningEntity>
                 User = e.User,
                 Date = Clock.Today,
                 Previous = e.ToLite(),
-                Targets = e.Targets.Where(t => !t.Completed).Select(t => t.ConstructFrom(PlanningTargetOperation.Clone)).ToMList(),
+                Targets = e.Targets.Where(t => !t.Completed).Select(t => t.Clone()).ToMList(),
             },
         }.Register();
 
@@ -94,37 +90,6 @@ public class PlanningGraph : Graph<PlanningEntity>
         }.Register();
 
         new Delete(PlanningOperation.Delete)
-        {
-            Delete = (e, _) => { e.Delete(); },
-        }.Register();
-    }
-}
-
-
-public class PlanningTargetGraph : Graph<PlanningTargetEntity>
-{
-    public static void Register()
-    {
-        new ConstructFrom<PlanningTargetEntity>(PlanningTargetOperation.Clone)
-        {
-            Construct = (pt, _) => new PlanningTargetEntity
-            {
-                Completed = false,
-                Type = pt.Type,
-                Money = pt.Money,
-                EndDate = pt.EndDate,
-                SkillLevels = pt.SkillLevels.Select(s => new SkillLevelEmbedded { Skill = s.Skill, Level = s.Level }).ToMList(),
-            },
-
-        }.Register();
-        new Execute(PlanningTargetOperation.Save)
-        {
-            CanBeNew = true,
-            CanBeModified = true,
-            Execute = (e, _) => { },
-        }.Register();
-
-        new Delete(PlanningTargetOperation.Delete)
         {
             Delete = (e, _) => { e.Delete(); },
         }.Register();

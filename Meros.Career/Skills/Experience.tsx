@@ -10,7 +10,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
-import { SkillLevelStripLine } from './Training';
+import { SkillDegreeStrip } from './Training';
 
 export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -36,7 +36,7 @@ export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): R
 
         </div>
         <div className="col-sm-4">
-          <SkillLevelStripLine ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} userTickRefreshKey={ctx.frame!.refreshCount} mySkills />
+          <SkillDegreeStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} userTickRefreshKey={ctx.frame!.refreshCount} mySkills />
         </div>
       </div>
 

@@ -1,15 +1,15 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController } from '@framework/Lines'
-import { CareerPathEntity, CareerPathLevelEntity, ExperienceEntity, PracticeEntity, SkillEntity, SkillLevelDescriptionEmbedded, TrainingEntity, UserSkillEntity } from '../Meros.Career';
+import { CareerPathEntity, CareerPathLevelEntity, ExperienceEntity, PracticeEntity, SkillDegreeDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity } from '../Meros.Career';
 import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
 import { SkillClient } from '../SkillClient';
-import { LevelRating } from './SkillLevel';
 import { useForceUpdate } from '@framework/Hooks';
 import { mlistItemContext } from '@framework/TypeContext';
 import { getToString, newMListElement } from '@framework/Signum.Entities';
 import { Tabs, Tab } from 'react-bootstrap';
 import { Finder } from '@framework/Finder';
 import { getQueryKey, getQueryNiceName } from '@framework/Reflection';
+import { SkillDegree } from './SkillDegree';
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
 
@@ -23,32 +23,32 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
       <AutoLine ctx={ctx.subCtx(s => s.isGeneral)} />
       <AutoLine ctx={ctx.subCtx(s => s.subName)} />
       <AutoLine ctx={ctx.subCtx(s => s.description)} />
-      <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2} onChange={() => {
+      <AutoLine ctx={ctx.subCtx(s => s.numDegrees)} valueColumns={2} onChange={() => {
 
-        ctx.value.levelDescriptions.extract(a => a.element.level > ctx.value.numLevels);
-        Array.range(1, ctx.value.numLevels + 1)
-          .map(level => {
-            if (!ctx.value.levelDescriptions.some(a => a.element.level == level && a.element.practice == null))
-              ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: level })));
+        ctx.value.degreeDescriptions.extract(a => a.element.degree > ctx.value.numDegrees);
+        Array.range(1, ctx.value.numDegrees + 1)
+          .map(degree => {
+            if (!ctx.value.degreeDescriptions.some(a => a.element.degree == degree && a.element.practice == null))
+              ctx.value.degreeDescriptions.push(newMListElement(SkillDegreeDescriptionEmbedded.New({ degree: degree })));
           })
 
         forceUpdate();
       }} />
       {
-        mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
+        mlistItemContext(ctx.subCtx(a => a.degreeDescriptions))
           .filter(a => a.value.practice == null)
-          .orderBy(a => a.value.level)
-          .map(c => <TextAreaLine key={c.value.level}
-            label={<div className="d-flex"><LevelRating level={c.value.level} skill={ctx.value} />&nbsp;Level {c.value.level}</div>}
+          .orderBy(a => a.value.degree)
+          .map(c => <TextAreaLine key={c.value.degree}
+            label={<div className="d-flex"><SkillDegree degree={c.value.degree} skill={ctx.value} />&nbsp;degree {c.value.degree}</div>}
             ctx={c.subCtx(a => a.description)}
             helpText={<div>
 
-              {mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
-                .filter(c2 => c2.value.practice != null && c.value.level == c2.value.level)
+              {mlistItemContext(ctx.subCtx(a => a.degreeDescriptions))
+                .filter(c2 => c2.value.practice != null && c.value.degree == c2.value.degree)
                 .map(c2 => <TextAreaLine key={c2.value.practice!.id} labelColumns={1} ctx={c2.subCtx(a => a.description)} label={<span style={{ color: "black" }}>
                   <a href="#" className="sf-line-button sf-remove" onClick={e => {
                     e.preventDefault();
-                    ctx.value.levelDescriptions.extract(a => a.element == c2.value);
+                    ctx.value.degreeDescriptions.extract(a => a.element == c2.value);
                     ctx.value.modified = true;
                     forceUpdate();
 
@@ -61,7 +61,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
                     if (!p)
                       return;
 
-                    ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: c.value.level, practice: p })));
+                    ctx.value.degreeDescriptions.push(newMListElement(SkillDegreeDescriptionEmbedded.New({ degree: c.value.degree, practice: p })));
                     ctx.value.modified = true;
                     forceUpdate();
                   });
@@ -82,7 +82,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
             value: ctx.value,
           }],
           orderOptions: [{
-            token: UserSkillEntity.token(a => a.skillLevel),
+            token: UserSkillEntity.token(a => a.skillDegree),
             orderType: "Descending"
           }],
         })}
@@ -98,16 +98,16 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         {getTab({
           queryName: CareerPathLevelEntity,
           filterOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
+            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.skill),
             value: ctx.value,
             removeElementWarning: true,
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
           }],
           orderOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
             orderType: "Descending"
           }],
         })}
@@ -115,16 +115,16 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         {getTab({
           queryName: TrainingEntity,
           filterOptions: [{
-            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
+            token: TrainingEntity.token(a => a.entity.skillDegrees).element().append(a => a.skill),
             value: ctx.value,
             removeElementWarning: true,
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            token: TrainingEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
           }],
           orderOptions: [{
-            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            token: TrainingEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
             orderType: "Descending"
           }],
         })}
@@ -138,10 +138,10 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level),
+            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.degree),
           }],
           orderOptions: [{
-            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level),
+            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.degree),
             orderType: "Descending"
           }],
         })}
