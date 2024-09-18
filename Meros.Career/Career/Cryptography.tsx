@@ -222,7 +222,6 @@ export namespace Cryptography {
   export function useUserSalaryLevel(userLite: Lite<UserEntity> | null | undefined): SalaryLevelEntity | null | "locked" | undefined {
 
     var finalUserKey: CryptoKey | null | undefined = undefined;
-    var decryptedUserKey: string | undefined = undefined;
     var globalKey: CryptoKey | null | undefined | "not-allowed" = 'not-allowed';
     const globalKeyPermission = isPermissionAuthorized(UserCareerPermission.ShowGlobalKey);
     var user = useAPI(() => userLite === undefined ? Promise.resolve(undefined) : userLite === null ? Promise.resolve(null) : Navigator.API.fetch(userLite), [userLite]);
@@ -248,7 +247,6 @@ export namespace Cryptography {
         return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
       }, [globalKey, user]);
       finalUserKey = decryptedUserKeyObj?.userWebCryptoKey;
-      decryptedUserKey = decryptedUserKeyObj?.userKey;
     }
 
     return useAPI(async () => {
