@@ -234,22 +234,22 @@ export namespace Cryptography {
 
   export function useUserKeyFromGlobalKey(user: UserEntity | null | undefined, globalKey: CryptoKey | null | undefined | "not-allowed"): { userKey: string, userWebCryptoKey: CryptoKey } | undefined | null {
 
-    const decryptedUserKeyObj = useAPI(async (signal) => {
-      if (globalKey == null || globalKey == "not-allowed" || user == null)
-        return null;
+      const decryptedUserKeyObj = useAPI(async (signal) => {
+        if (globalKey == null || globalKey == "not-allowed" || user == null)
+          return null;
 
-      var mixin = getMixin(user, UserCareerMixin);
-      if (mixin.encryptedUserKey == null)
-        return null;
+        var mixin = getMixin(user, UserCareerMixin);
+        if (mixin.encryptedUserKey == null)
+          return null;
 
-      var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
+        var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
 
-      return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
-    }, [globalKey, user]);
+        return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
+      }, [globalKey, user]);
 
     return decryptedUserKeyObj;
 
-  }
+    }
 
   export function useUserSalaryLevel(userLite: Lite<UserEntity> | null | undefined): SalaryLevelEntity | null | "locked" | undefined {
 
