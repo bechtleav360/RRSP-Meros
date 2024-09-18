@@ -18,7 +18,7 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
           <AutoLine ctx={ctx.subCtx(s => s.practiceLead)} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} readOnly />
+          <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} />
         </div>
       </div>
 
