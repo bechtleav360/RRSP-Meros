@@ -251,17 +251,17 @@ export namespace Cryptography {
 
     }
 
-  export function useUserSalaryLevel(userLite: Lite<UserEntity> | null | undefined): SalaryLevelEntity | null | "locked" | undefined {
-
-
-    var user = useAPI(() => userLite === undefined ? Promise.resolve(undefined) : userLite === null ? Promise.resolve(null) : Navigator.API.fetch(userLite), [userLite]);
+  export function useUserSalaryLevel(user: UserEntity | null | undefined): SalaryLevelEntity | null | "locked" | undefined {
 
     var userKey = useUserKeyForUser(user);
 
     return useAPI(async () => {
+      if (userKey == null)
+        return 'locked';
+
       if (user === undefined)
         return undefined;
-      if (user === null || userKey == null)
+      if (user === null)
         return null;
       
       var mixin = getMixin(user, UserCareerMixin);
