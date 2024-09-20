@@ -40,6 +40,7 @@ public class CertificateEntity : Entity
 public static class CertificateOperation
 {
     public static readonly ExecuteSymbol<CertificateEntity> Save;
+    public static readonly ConstructSymbol<TrainingEntity>.From<CertificateEntity> ConvertInTraining;
     public static readonly DeleteSymbol<CertificateEntity> Delete;
 }
 

@@ -31,6 +31,23 @@ public static class SkillLogic
     public static IQueryable<UserSkillEntity> UserSkills(this SkillEntity s) =>
         As.Expression(() => Database.Query<UserSkillEntity>().Where(a => a.Skill.Is(s)));
 
+    [AutoExpressionField]
+    public static IQueryable<UserTrainingEntity> UserTrainings(this TrainingEntity t) =>
+      As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.Training.Is(t)));
+
+    [AutoExpressionField]
+    public static IQueryable<UserTrainingEntity> UserTrainings(this UserEntity u) =>
+  As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u)));
+
+
+    [AutoExpressionField]
+    public static IQueryable<UserCertificateEntity> UserCertificates(this CertificateEntity t) =>
+  As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.Certificate.Is(t)));
+
+    [AutoExpressionField]
+    public static IQueryable<UserCertificateEntity> UserCertificates(this UserEntity u) =>
+  As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u)));
+
 
     public static ResetLazy<HashSet<SkillEntity>> SkillCache;
 
@@ -144,9 +161,74 @@ public static class SkillLogic
                   e.Url,
               });
 
+
+            new Graph<TrainingEntity>.ConstructFrom<CertificateEntity>(CertificateOperation.ConvertInTraining)
+            {
+                Construct = (e, _) => 
+                {
+                    var training = new TrainingEntity
+                    {
+                        Name = e.Name,
+                        Issuer = e.Issuer,
+                        Description = e.Description,
+                        Duration = e.Duration,
+                        Price = e.Price,
+                        Url = e.Url,
+                        SkillDegrees = e.SkillDegrees.Select(a => a.Clone()).ToMList()
+                    }.Execute(TrainingOperation.Save);
+
+                    e.UserCertificates().Select(a => new UserTrainingEntity
+                    {
+                        AssistanceCertificateFile = a.CertificateFile,
+                        Notes = a.Notes,
+                        Training = training.ToLite(),
+                        Date = a.Date,
+                        User = a.User,
+                    }).UnsafeInsert();
+
+                    e.UserCertificates().UnsafeDelete();
+                    e.Delete();
+
+                    return training;
+                },
+            }.Register();
+
+            new Graph<CertificateEntity>.ConstructFrom<TrainingEntity>(TrainingOperation.ConvertInCertificate)
+            {
+                Construct = (e, _) =>
+                {
+                    var certificate = new CertificateEntity
+                    {
+                        Name = e.Name,
+                        Issuer = e.Issuer,
+                        Description = e.Description,
+                        Duration = e.Duration,
+                        Price = e.Price,
+                        Url = e.Url,
+                        SkillDegrees = e.SkillDegrees.Select(a => a.Clone()).ToMList()
+                    }.Execute(CertificateOperation.Save);
+
+                    e.UserTrainings().Select(a => new UserCertificateEntity
+                    {
+                        CertificateFile = a.AssistanceCertificateFile,
+                        Notes = a.Notes,
+                        Certificate = certificate.ToLite(),
+                        Date = a.Date,
+                        User = a.User,
+                    }).UnsafeInsert();
+
+                    e.UserTrainings().UnsafeDelete();
+                    e.Delete();
+
+                    return certificate;
+                },
+            }.Register();
+
             sb.Include<UserCertificateEntity>()
                  .WithSave(UserCertificateOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Certificate.Retrieve().SkillDegrees))
                  .WithDelete(UserCertificateOperation.Delete)
+                 .WithExpressionFrom((UserEntity u) => u.UserCertificates())
+                 .WithExpressionFrom((CertificateEntity c) => c.UserCertificates())
                  .WithQuery(() => e => new
                  {
                      Entity = e,
@@ -171,13 +253,14 @@ public static class SkillLogic
                     e.Issuer,
                     e.Duration,
                     e.Price,
-                    e.Expirable,
                     e.Url,
                 });
 
             sb.Include<UserTrainingEntity>()
                  .WithSave(UserTrainingOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Training.Retrieve().SkillDegrees))
                  .WithDelete(UserTrainingOperation.Delete)
+                 .WithExpressionFrom((UserEntity u) => u.UserTrainings())
+                 .WithExpressionFrom((TrainingEntity c) => c.UserTrainings())
                  .WithQuery(() => e => new
                  {
                      Entity = e,
@@ -185,9 +268,7 @@ public static class SkillLogic
                      e.User,
                      e.Training,
                      e.Date,
-                     e.ExpireDate,
-                     e.CetificationCode,
-                     e.CertificateFile,
+                     e.AssistanceCertificateFile,
                  });
 
             sb.Include<ExperienceEntity>()

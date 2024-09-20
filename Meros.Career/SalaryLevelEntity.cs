@@ -49,6 +49,12 @@ public class SkillDegreeEmbedded : EmbeddedEntity
 
         return null;
     }
+
+    internal SkillDegreeEmbedded Clone() => new SkillDegreeEmbedded
+    {
+        Skill = Skill,
+        Degree = Degree,
+    };
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
