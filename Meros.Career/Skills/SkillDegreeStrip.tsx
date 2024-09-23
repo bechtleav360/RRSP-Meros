@@ -15,6 +15,7 @@ import { SkillClient } from '../SkillClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
+import { UserTicketEntity } from '@extensions/Signum.Authorization/UserTicket/Signum.Authorization.UserTicket';
 
 
 export function SkillDegreeStrip(p: { ctx: TypeContext<MList<SkillDegreeEmbedded>>, user?: Lite<UserEntity>, userTickRefreshKey?: number, mySkills?: boolean }): React.JSX.Element {
@@ -106,29 +107,30 @@ export function SkillDegreeStrip(p: { ctx: TypeContext<MList<SkillDegreeEmbedded
   );
 }
 
-
 function UserSkillTick(p: { skill: SkillEntity, user: Lite<UserEntity>, userTickRefreshKey: number }) {
   const [refresh, setRefresh] = React.useState(0);
 
-  const userSkill = Finder.useResultTableTyped({
+  const userSkill = Finder.useFetchLites({
     queryName: UserSkillEntity,
     filterOptions: [
       { token: UserSkillEntity.token(a => a.skill), value: p.skill },
       { token: UserSkillEntity.token(a => a.user), value: p.user },
     ]
-  },
-    {
-      entity: UserSkillEntity.token(a => a.entity)
-    }, [refresh, p.userTickRefreshKey], { avoidReset: true });
+  }, [refresh, p.userTickRefreshKey], { avoidReset: true });
 
-  return userSkill == undefined ? "…" :
-    userSkill.length == 0 ? <FontAwesomeIcon icon="user-xmark" color="#e74c3c" title={UserSkillEntity.niceName()} className="sf-pointer" onClick={async () => {
+  return <UserSkillTickBasic skill={p.skill} user={p.user} userSkill={userSkill?.[0]} onChange={() => setRefresh(a => a + 1)} />; 
+}
+
+export function UserSkillTickBasic(p: { skill: SkillEntity, user: Lite<UserEntity>, userSkill: Lite<UserSkillEntity> | null | undefined, onChange: () => void }): JSX.Element {
+
+  return p.userSkill == undefined ? <span>…</span> :
+    p.userSkill == null ? <FontAwesomeIcon icon="user-xmark" color="#e74c3c" title={UserSkillEntity.niceName()} className="sf-pointer" onClick={async () => {
       Navigator.view(UserSkillEntity.New({ user: p.user, skill: p.skill }));
-      setRefresh(a => a + 1);
+      p.onChange();
     }} /> :
       <FontAwesomeIcon icon="user-check" color="#2ecc71" className="sf-pointer" title={UserSkillEntity.niceName()} onClick={async () => {
-        await Navigator.view(userSkill.single().entity);
-        setRefresh(a => a + 1);
+        await Navigator.view(p.userSkill!);
+        p.onChange();
       }} />;
 }
 

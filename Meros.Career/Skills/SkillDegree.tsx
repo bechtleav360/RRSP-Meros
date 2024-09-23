@@ -287,6 +287,7 @@ export function SkillDegreeQuery(p: { degree: number | null, readOnly: boolean, 
         <button
           key={current}
           type="button"
+          className="degree-step"
           style={{
             cursor: editable ? "pointer" : "not-allowed",
             border: "none",

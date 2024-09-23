@@ -136,6 +136,20 @@ export namespace SkillClient {
     });
   }
 
+  export function useGeneralSkillEntities(): SkillEntity[] | undefined {
+    return Finder.useFetchEntities({
+      queryName: SkillEntity,
+      filterOptions: [{
+        token: SkillEntity.token(a => a.entity.isGeneral),
+        value: true
+      }],
+      orderOptions: [{
+        token: SkillEntity.token(a => a.entity.order),
+        orderType: "Ascending",
+      }]
+    });
+  }
+
 
   export namespace API {
     //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {

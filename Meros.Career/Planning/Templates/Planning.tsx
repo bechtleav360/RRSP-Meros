@@ -8,7 +8,6 @@ import { CareerPathEntity, CareerPathLevelEntity, SalaryLevelEntity, SkillEntity
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
-import { SkillDegreeStrip } from "../../Skills/Training";
 import { SkillDegree } from "../../Skills/SkillDegree";
 
 export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React.JSX.Element | string {
