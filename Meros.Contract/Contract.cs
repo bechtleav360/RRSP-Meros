@@ -196,8 +196,8 @@ public enum ContractMessage
     Data,
     OptionalData,
     Documents,
-    [Description("{0} can't expire because there is no Payment-Interval")]
-    _0CantExpireBecauseThereIsNoPaymentInterval,
+    [Description("Contract can't expire because there is no Payment-Interval")]
+    ContractCantExpireBecauseThereIsNoPaymentInterval,
     [Description("The contract must be terminated by {0} at the latest")]
     TheContractMustBeTerminatedBy0AtTheLatest,
     ManualRenew,
