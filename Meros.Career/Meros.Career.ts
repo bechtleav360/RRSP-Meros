@@ -41,7 +41,6 @@ export type CareerPathMode =
 
 export module CareerPathOperation {
   export const Save : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Save");
-  export const RegenerateLevels : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.RegenerateLevels");
   export const Delete : Operations.DeleteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Delete");
 }
 
