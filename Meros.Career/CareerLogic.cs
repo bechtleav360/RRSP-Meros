@@ -104,7 +104,14 @@ public static class CareerLogic
 
             sb.Include<CareerPathEntity>()
                   .WithUniqueIndexMList(path => path.SpecificSkills, mle => new { mle.Parent, mle.Element.Skill })
-                  .WithSave(CareerPathOperation.Save)
+                  .WithSave(CareerPathOperation.Save, (e, args) =>
+                  {
+                      e.Save();
+
+                      Database.MListQuery((CareerPathLevelEntity e) => e.SkillDegrees)
+                      .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
+                      .UnsafeDeleteMList();
+                  })
                   .WithDelete(CareerPathOperation.Delete)
                   .WithQuery(() => e => new
                   {
@@ -131,43 +138,6 @@ public static class CareerLogic
             QueryLogic.Expressions.RegisterWithParameter(
                 (CareerPathLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillDegrees.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Degree, "Skill",
                 qt => SkillLogic.SkillCache.Value.Where(a => !a.IsGeneral).Select(a => a.ToLite()));
-
-            new Graph<CareerPathEntity>.Execute(CareerPathOperation.RegenerateLevels)
-            {
-                CanBeNew = true,
-                CanBeModified = true,
-                Execute = (e, args) => 
-                {
-                    var oldPositions = e.Positions().ToList().GroupToDictionary(a => a.SalaryLevel);
-
-                    var newPositions = Database.Query<SalaryLevelEntity>().ToList()
-                    .Select(pattern => new CareerPathLevelEntity
-                    {
-                        SalaryLevel = pattern,
-                        CareerPath = e.ToLite(),
-                    }).GroupToDictionary(a => a.SalaryLevel);
-
-                    var newEntities = new List<CareerPathLevelEntity>();
-                    Synchronizer.Synchronize(
-                          newDictionary: newPositions,
-                          oldDictionary: oldPositions,
-                          createNew: (k, nGr) =>
-                          {
-                              newEntities.AddRange(nGr);
-                          },
-                          removeOld: (k, oGr) =>
-                          {
-
-                          },
-                          merge: (k, nGr, oGr) =>
-                          {
-
-                          });
-
-                    BulkInserter.BulkInsertQueryIds(newEntities, n => n.SalaryLevel);
-                
-                },
-            }.Register();
 
 
             new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)

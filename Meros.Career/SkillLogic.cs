@@ -81,7 +81,13 @@ public static class SkillLogic
                 .WithUniqueIndexMList(sk => sk.DegreeDescriptions, mle => new { mle.Parent, mle.Element.Degree, mle.Element.Practice })
                 .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, SubName = sk.SubName, IsGeneral = sk.IsGeneral })
                 .WithSave(SkillOperation.Save)
-                .WithDelete(SkillOperation.Delete)
+                .WithDelete(SkillOperation.Delete, (s, args) =>
+                {
+                    Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                    Database.MListQuery((CareerPathLevelEntity cp) => cp.SkillDegrees).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                    //UserSkills, Trainings and Certificates should be removed manually
+                    s.Delete();
+                })
                 .WithQuery(() => e => new
                 {
                     Entity = e,

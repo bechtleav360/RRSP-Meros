@@ -115,7 +115,6 @@ public class SkillWithGroupEmbedded : EmbeddedEntity
 public static class CareerPathOperation
 {
     public static readonly ExecuteSymbol<CareerPathEntity> Save;
-    public static readonly ExecuteSymbol<CareerPathEntity> RegenerateLevels;
     public static readonly DeleteSymbol<CareerPathEntity> Delete;
 }
 
