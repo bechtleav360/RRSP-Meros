@@ -66,7 +66,8 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
               <AutoLine ctx={ctx.subCtx(a => a.contractType)} mandatory onChange={forceUpdate} />
               {interval && <AutoLine ctx={ctx.subCtx(a => a.renewType)} mandatory />}
               {interval && <AutoLine ctx={ctx.subCtx(a => a.runTime)} mandatory />}
-              {interval && <AutoLine ctx={ctx.subCtx(a => a.paymentMethod)} mandatory />}
+              {interval && <AutoLine ctx={ctx.subCtx(a => a.paymentMethod)} />}
+              {interval && <AutoLine ctx={ctx.subCtx(a => a.alternativePaymentMethod)} />}
               {interval && <AutoLine ctx={ctx.subCtx(a => a.terminationPeriod)} mandatory onChange={forceUpdate} />}
               {(interval && ctx.value.terminationPeriod != null) && <span style={{ color: "orange", fontSize: "80%" }}>{getTerminationText()}</span>}
               <EntityStrip ctx={ctx.subCtx(a => a.personInCharge)} mandatory vertical />
@@ -81,13 +82,14 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
             </div>
           </div>
         </div>
-
-        <EntityTabRepeater
-          ctx={ctx.subCtx(a => a.products)}
-          getTitle={(pctx: TypeContext<ContractProductEntity>) => pctx.value.isNew ? <></> : <span>{pctx.value.productName} <strong>({pctx.value.quantityOfProducts})</strong></span>}
-          onChange={() => forceUpdate()}
-          getComponent={pctx => <ContractProduct ctx={pctx} onChangeValues={forceUpdate} />}
-        />
+        {isAllowedToSee() &&
+          <EntityTabRepeater
+            ctx={ctx.subCtx(a => a.products)}
+            getTitle={(pctx: TypeContext<ContractProductEntity>) => pctx.value.isNew ? <></> : <span>{pctx.value.productName} <strong>({pctx.value.quantityOfProducts})</strong></span>}
+            onChange={() => forceUpdate()}
+            getComponent={pctx => <ContractProduct ctx={pctx} onChangeValues={forceUpdate} />}
+          />
+        }
       </Tab>
       {isAllowedToSee() &&
         <Tab eventKey="optionalData" title={ContractMessage.OptionalData.niceToString()}>

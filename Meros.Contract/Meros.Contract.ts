@@ -72,6 +72,7 @@ export interface ContractEntity extends Entities.Entity {
   contractType: ContractType;
   renewType: RenewType | null;
   paymentMethod: PaymentMethodEntity | null;
+  alternativePaymentMethod: string | null;
   paymentInterval: number | null;
   terminationPeriod: number | null;
   runTime: number | null;

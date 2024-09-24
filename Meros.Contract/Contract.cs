@@ -30,6 +30,9 @@ public class ContractEntity : Entity
 
     public PaymentMethodEntity? PaymentMethod { get; set; }
 
+    [StringLengthValidator(MultiLine = true)]
+    public string? AlternativePaymentMethod { get; set; }
+
     [Unit("Months"), NumberBetweenValidator(1,100)]
     public int? PaymentInterval { get; set; }
 
@@ -69,14 +72,14 @@ public class ContractEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(PaymentInterval) && PaymentMethod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+        if (pi.Name == nameof(PaymentInterval) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
             return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
 
         if (pi.Name == nameof(RenewType) && RenewType == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
             return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
 
-        if (pi.Name == nameof(PaymentMethod) && PaymentMethod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+        if (pi.Name == nameof(PaymentMethod) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name + "/" + ContractEntity.NicePropertyName((ContractEntity c) => c.AlternativePaymentMethod), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
 
         if (pi.Name == nameof(TerminationPeriod) && TerminationPeriod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
             return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
