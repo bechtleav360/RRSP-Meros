@@ -12,6 +12,7 @@ import { currentUser, isPermissionAuthorized } from '@framework/AppContext';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { IBinding, newLite } from '@framework/Reflection';
 import ErrorModal from '@framework/Modals/ErrorModal';
+import { Operations } from '@framework/Operations';
 
 
 export function EncryptedUserKeyLine(p: { ctx: TypeContext<UserEntity> }): JSX.Element {
@@ -29,10 +30,19 @@ export function EncryptedUserKeyLine(p: { ctx: TypeContext<UserEntity> }): JSX.E
         {!p.ctx.readOnly && globalKey &&
           <a href="#" className={classes("sf-line-button", "sf-view", "btn input-group-text")} onClick={async e => {
             e.preventDefault();
-            await Cryptography.changeUserKey(p.ctx.value);
-            p.ctx.frame!.entityComponent!.forceUpdate();
+            var pack = await Cryptography.changeUserKey(p.ctx.value);
+            Operations.notifySuccess();
+            p.ctx.frame!.onReload(pack);
           }}>
             <FontAwesomeIcon icon="refresh" title={UserCareerMessage.GenerateNewUserKey.niceToString()} />
+          </a>}
+
+        {userKey?.userKey &&
+          <a href="#" className={classes("sf-line-button", "sf-view", "btn input-group-text")} onClick={async e => {
+            e.preventDefault();
+            await Cryptography.sendUserKey(p.ctx.value, userKey?.userKey);
+          }}>
+            <FontAwesomeIcon icon="send" title={UserCareerMessage.SendEmail.niceToString()} />
           </a>}
 
         <a href="#" className={classes("sf-line-button", "sf-view", "btn input-group-text", globalKey && "disabled")} onClick={e => { e.preventDefault(); !globalKey && Cryptography.askGlobalKey(); }}>

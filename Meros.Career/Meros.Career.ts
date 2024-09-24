@@ -359,8 +359,7 @@ export module UserCareerMessage {
   export const Introduce0ToSeeIt: MessageKey = new MessageKey("UserCareerMessage", "Introduce0ToSeeIt");
   export const EncryptedWithUserKey: MessageKey = new MessageKey("UserCareerMessage", "EncryptedWithUserKey");
   export const ChangeGlobalKey: MessageKey = new MessageKey("UserCareerMessage", "ChangeGlobalKey");
-  export const NewUserKey: MessageKey = new MessageKey("UserCareerMessage", "NewUserKey");
-  export const ThisIsTheNewUserKeyFor0: MessageKey = new MessageKey("UserCareerMessage", "ThisIsTheNewUserKeyFor0");
+  export const ThisIsTheCurrentUserKeyFor0: MessageKey = new MessageKey("UserCareerMessage", "ThisIsTheCurrentUserKeyFor0");
   export const SendEmail: MessageKey = new MessageKey("UserCareerMessage", "SendEmail");
 }
 
@@ -377,6 +376,10 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   encryptedSalaryLevel: string | null;
   entryDate: string /*DateOnly*/ | null;
   skillEvaluationStatus: SkillEvaluationStatus;
+}
+
+export module UserCareerOperation {
+  export const ChangeKey : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserCareerOperation.ChangeKey");
 }
 
 export module UserCareerPermission {

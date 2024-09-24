@@ -64,9 +64,8 @@ public enum UserCareerMessage
     Introduce0ToSeeIt,
     EncryptedWithUserKey,
     ChangeGlobalKey,
-    NewUserKey,
-    [Description("This is the new user key for {0}:")]
-    ThisIsTheNewUserKeyFor0,
+    [Description("This is the current user key for {0}:")]
+    ThisIsTheCurrentUserKeyFor0,
     [Description("Send email")]
     SendEmail,
 }
@@ -81,6 +80,11 @@ public enum RoleAssignmentMessage
     PendingConfirmation
 }
 
+[AutoInit]
+public static class UserCareerOperation
+{
+    public static ExecuteSymbol<UserEntity> ChangeKey;
+}
 
 [AutoInit]
 public static class UserCareerPermission

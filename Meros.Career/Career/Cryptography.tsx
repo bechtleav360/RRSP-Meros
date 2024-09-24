@@ -1,20 +1,22 @@
 import * as React from 'react'
-import { JavascriptMessage, Lite, getMixin, getToString, is } from '@framework/Signum.Entities';
+import { EntityPack, JavascriptMessage, Lite, NormalControlMessage, getMixin, getToString, is } from '@framework/Signum.Entities';
 import AutoLineModal from '@framework/AutoLineModal';
 import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { useAPI, useAPIWithReload, useDocumentEvent, useForceUpdate, useWindowEvent } from '@framework/Hooks';
-import { IBinding } from '@framework/Reflection';
+import { GraphExplorer, IBinding } from '@framework/Reflection';
 import { FormGroup, PasswordLine, StyleContext, TypeContext } from '@framework/Lines';
 import { RetryFilter, ajaxGet, ajaxPost } from '@framework/Services';
 import { UserEntity, UserOperation } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { isPermissionAuthorized, toAbsoluteUrl } from '@framework/AppContext';
 import ErrorModal from '@framework/Modals/ErrorModal';
-import { CareerPathLevelEntity, ChangeGlobalKeyModel, SalaryLevelEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
+import { CareerPathLevelEntity, ChangeGlobalKeyModel, SalaryLevelEntity, UserCareerMessage, UserCareerMixin, UserCareerOperation, UserCareerPermission } from '../Meros.Career';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { EntityOperationContext, Operations } from '@framework/Operations';
+import { EntityOperations } from '@framework/Operations/EntityOperations';
+import { ProtocolEntity, ProtocolType } from '../Protocol/Meros.Career.Protocol';
 
 export namespace Cryptography {
   export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {
@@ -191,7 +193,7 @@ export namespace Cryptography {
     const forceUpdate = useForceUpdate();
     useDocumentEvent("userKey", forceUpdate, []);
     React.useEffect(() => { promiseUserKey ??= tryAutoUserKey(); }, []);
-    return userKey;
+    return userKeyCached;
   }
 
   export function useCurrentSalaryLevel(): SalaryLevelEntity | null | "locked" | undefined {
@@ -276,7 +278,7 @@ export namespace Cryptography {
     try {
 
       let password = window.localStorage.getItem(`userKey`);
-      if (password != null && userKey == null) {
+      if (password != null && userKeyCached == null) {
 
         const encryptedApplicationName = getMixin(AuthClient.currentUser(), UserCareerMixin).encryptedApplicationName;
 
@@ -288,7 +290,7 @@ export namespace Cryptography {
         if (data != ApplicationName)
           throw new Error("Invalid Encrypted Position");
 
-        userKey = key;
+        userKeyCached = key;
         document.dispatchEvent(new CustomEvent("userKey"));
       }
     } catch (e) {
@@ -299,11 +301,11 @@ export namespace Cryptography {
   }
 
 
-  export let userKey: CryptoKey | null;
+  export let userKeyCached: CryptoKey | null = null;
 
   export async function askUserKey(): Promise<undefined> {
 
-    if (userKey)
+    if (userKeyCached)
       return;
 
     let password = await AutoLineModal.show({
@@ -328,7 +330,7 @@ export namespace Cryptography {
       throw new Error("Invalid Encrypted position");
 
     window.localStorage.setItem(`userKey`, password);
-    userKey = key;
+    userKeyCached = key;
     document.dispatchEvent(new CustomEvent("userKey"));
   }
 
@@ -424,12 +426,17 @@ export namespace Cryptography {
   }
 
   export function cleanUserKey(): void {
-    userKey = null;
+    userKeyCached = null;
     window.localStorage.removeItem(`userKey`);
     promiseUserKey = undefined;
   }
 
-  export async function changeUserKey(user: UserEntity): Promise<void> {
+  export async function changeUserKey(user: UserEntity): Promise<EntityPack<UserEntity>> {
+
+    GraphExplorer.propagateAll(user);
+
+    if (user)
+      throw new Error(NormalControlMessage.SaveChangesFirst.niceToString());
 
     const mixin = getMixin(user, UserCareerMixin);
     var encryptedUserKey = mixin.encryptedUserKey;
@@ -448,24 +455,40 @@ export namespace Cryptography {
     }
     mixin.modified = true;
 
+
+    const protocols = oldKey == null ? [] : await Finder.fetchEntities({
+      queryName: ProtocolEntity,
+      filterOptions: [
+        { token: ProtocolEntity.token(a => a.user), value: user },
+        { token: ProtocolEntity.token(a => a.type), value: ProtocolType.value("Feedback") },
+      ]
+    });
+
+    await Promise.all(protocols.map(async p => {
+      p.text = await encryptData(newKey, await decryptData(oldKey!, p.text, "oldUserKey"));
+    }));
+
+    return Operations.API.executeEntity(user, UserCareerOperation.ChangeKey, protocols);
+  }
+
+  export async function sendUserKey(user: UserEntity, userKey: string): Promise<void> {
     await MessageModal.show({
-      title: UserCareerMessage.NewUserKey.niceToString(),
+      title:  UserCareerMessage.UserKey.niceToString(),
       message: <div>
         <p>
-          {UserCareerMessage.ThisIsTheNewUserKeyFor0.niceToString().formatHtml(<strong>{getToString(user)}</strong>)}
+          {UserCareerMessage.ThisIsTheCurrentUserKeyFor0.niceToString().formatHtml(<strong>{getToString(user)}</strong>)}
         </p>
         <p>
-          <code>{newUserKey}</code>
+          <code>{userKey}</code>
         </p>
         <p>
-          <a href={`mailto:${user.email}?subject=${encodeURIComponent("ReNew AVS user key")}&body=${encodeURIComponent("This is your private user key: " + newUserKey + "\n\n" + "Plese visit " + location.origin + toAbsoluteUrl("~/") + " to use it. \n\nKind Regards " + getToString(AuthClient.currentUser()))}`} className="btn btn-sm btn-info">
+          <a href={`mailto:${user.email}?subject=${encodeURIComponent("ReNew AVS user key")}&body=${encodeURIComponent("This is your private user key: " + userKey + "\n\n" + "Plese visit " + location.origin + toAbsoluteUrl("~/") + " to use it. \n\nKind Regards " + getToString(AuthClient.currentUser()))}`} className="btn btn-sm btn-info">
             <FontAwesomeIcon icon="paper-plane" /> {UserCareerMessage.SendEmail.niceToString()}
           </a>
         </p>
       </div>,
       buttons: "ok",
     });
-
   }
 
 

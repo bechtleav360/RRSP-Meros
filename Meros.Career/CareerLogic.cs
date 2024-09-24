@@ -1,3 +1,4 @@
+using Meros.Career.Protocol;
 using Signum.Authorization;
 using Signum.Engine.Sync;
 
@@ -168,6 +169,20 @@ public static class CareerLogic
                 },
             }.Register();
 
+
+            new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)
+            {
+                CanBeModified = true,
+                Execute = (e, args) => {
+                    e.Save();
+                    var protocols = args.GetArg<List<ProtocolEntity>>();
+
+                    foreach (var item in protocols)
+                    {
+                        item.Execute(ProtocolOperation.Save);
+                    }
+                },
+            }.Register();
 
             PermissionLogic.RegisterTypes(typeof(UserCareerPermission));
         }
