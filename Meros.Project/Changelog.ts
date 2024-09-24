@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-09-24": ["add Role Permission to AddUserToProjects"],
   "2024-09-11": ["add Project Organization Chart"],
   "2024-02-09": ["add Don't delete on Sync, to project member"],
   "2024-01-19": ["add Project creation permission"],

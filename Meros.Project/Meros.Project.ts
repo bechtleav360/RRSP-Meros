@@ -257,6 +257,7 @@ export module ProjectOperation {
 
 export module ProjectPermission {
   export const CanCreateProject : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.CanCreateProject");
+  export const AddNewUserToProjects : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.AddNewUserToProjects");
 }
 
 export const ProjectPhase: EnumType<ProjectPhase> = new EnumType<ProjectPhase>("ProjectPhase");
