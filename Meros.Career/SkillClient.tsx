@@ -1,6 +1,6 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathLevelEntity, CertificateEntity, ExperienceEntity, SalaryLevelEntity, SkillEntity, TrainingEntity, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
+import { CareerPathLevelEntity, CertificateEntity, CertificateOperation, ExperienceEntity, SalaryLevelEntity, SkillEntity, TrainingEntity, TrainingOperation, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
@@ -90,6 +90,39 @@ export namespace SkillClient {
     Finder.registerPropertyFormatter(SalaryLevelEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), cellFormatterSalary);
     Finder.registerPropertyFormatter(CareerPathLevelEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), cellFormatterSalary);
 
+
+    Operations.addSettings(new EntityOperationSettings(TrainingOperation.ConvertInCertificate, {
+      group: null,
+      icon: "certificate",
+      color: "warning",
+      confirmMessage: eoc => true,
+      onClick: eoc => {
+        eoc.onConstructFromSuccess = async pack => {
+          eoc.frame.onClose(undefined);
+          await Navigator.view(pack!);
+        };
+        return eoc.defaultClick();
+      },
+      contextual: { onClick: coc => coc.defaultClick(), confirmMessage: eoc => true },
+      contextualFromMany: { onClick: coc => coc.defaultClick(), confirmMessage: eoc => true },
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(CertificateOperation.ConvertInTraining, {
+      group: null,
+      icon: "graduation-cap",
+      color: "warning",
+      onClick: eoc => {
+        eoc.onConstructFromSuccess = async pack => {
+          eoc.frame.onClose(undefined);
+          await Navigator.view(pack!);
+        };
+        return eoc.defaultClick();
+      },
+      contextual: { onClick: coc => coc.defaultClick() },
+      contextualFromMany: { onClick: coc => coc.defaultClick() },
+      hideOnCanExecute: true,
+    }));
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.StartUserEvaluation, {
       icon: "flag-checkered",

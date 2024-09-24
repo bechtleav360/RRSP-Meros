@@ -191,38 +191,9 @@ public static class SkillLogic
 
                     return training;
                 },
-            }.Register();
+            }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
-            new Graph<CertificateEntity>.ConstructFrom<TrainingEntity>(TrainingOperation.ConvertInCertificate)
-            {
-                Construct = (e, _) =>
-                {
-                    var certificate = new CertificateEntity
-                    {
-                        Name = e.Name,
-                        Issuer = e.Issuer,
-                        Description = e.Description,
-                        Duration = e.Duration,
-                        Price = e.Price,
-                        Url = e.Url,
-                        SkillDegrees = e.SkillDegrees.Select(a => a.Clone()).ToMList()
-                    }.Execute(CertificateOperation.Save);
-
-                    e.UserTrainings().Select(a => new UserCertificateEntity
-                    {
-                        CertificateFile = a.AssistanceCertificateFile,
-                        Notes = a.Notes,
-                        Certificate = certificate.ToLite(),
-                        Date = a.Date,
-                        User = a.User,
-                    }).UnsafeInsert();
-
-                    e.UserTrainings().UnsafeDelete();
-                    e.Delete();
-
-                    return certificate;
-                },
-            }.Register();
+        
 
             sb.Include<UserCertificateEntity>()
                  .WithSave(UserCertificateOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Certificate.Retrieve().SkillDegrees))
@@ -255,6 +226,37 @@ public static class SkillLogic
                     e.Price,
                     e.Url,
                 });
+
+            new Graph<CertificateEntity>.ConstructFrom<TrainingEntity>(TrainingOperation.ConvertInCertificate)
+            {
+                Construct = (e, _) =>
+                {
+                    var certificate = new CertificateEntity
+                    {
+                        Name = e.Name,
+                        Issuer = e.Issuer,
+                        Description = e.Description,
+                        Duration = e.Duration,
+                        Price = e.Price,
+                        Url = e.Url,
+                        SkillDegrees = e.SkillDegrees.Select(a => a.Clone()).ToMList()
+                    }.Execute(CertificateOperation.Save);
+
+                    e.UserTrainings().Select(a => new UserCertificateEntity
+                    {
+                        CertificateFile = a.AssistanceCertificateFile,
+                        Notes = a.Notes,
+                        Certificate = certificate.ToLite(),
+                        Date = a.Date,
+                        User = a.User,
+                    }).UnsafeInsert();
+
+                    e.UserTrainings().UnsafeDelete();
+                    e.Delete();
+
+                    return certificate;
+                },
+            }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
             sb.Include<UserTrainingEntity>()
                  .WithSave(UserTrainingOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Training.Retrieve().SkillDegrees))
