@@ -98,7 +98,7 @@ export module ContractMessage {
   export const Data: MessageKey = new MessageKey("ContractMessage", "Data");
   export const OptionalData: MessageKey = new MessageKey("ContractMessage", "OptionalData");
   export const Documents: MessageKey = new MessageKey("ContractMessage", "Documents");
-  export const _0CantExpireBecauseThereIsNoPaymentInterval: MessageKey = new MessageKey("ContractMessage", "_0CantExpireBecauseThereIsNoPaymentInterval");
+  export const ContractCantExpireBecauseThereIsNoPaymentInterval: MessageKey = new MessageKey("ContractMessage", "ContractCantExpireBecauseThereIsNoPaymentInterval");
   export const TheContractMustBeTerminatedBy0AtTheLatest: MessageKey = new MessageKey("ContractMessage", "TheContractMustBeTerminatedBy0AtTheLatest");
   export const ManualRenew: MessageKey = new MessageKey("ContractMessage", "ManualRenew");
   export const HaveYouChangedTheOrderDateAfterTheManualRenew: MessageKey = new MessageKey("ContractMessage", "HaveYouChangedTheOrderDateAfterTheManualRenew");

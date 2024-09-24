@@ -373,7 +373,7 @@ public static class ContractLogic
     public static string ExpirationDateString(ContractEntity c)
     {
         if ((c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.PaymentInterval == null)
-            throw new ApplicationException(ContractMessage._0CantExpireBecauseThereIsNoPaymentInterval.NiceToString(c));
+            throw new ApplicationException(ContractMessage.ContractCantExpireBecauseThereIsNoPaymentInterval.NiceToString());
         else if (c.PaymentInterval == null)
             return "N/A";
 
@@ -383,8 +383,8 @@ public static class ContractLogic
 
     public static DateOnly ExpirationDate(ContractEntity c)
     {
-        if (c.PaymentInterval == null)
-            throw new ApplicationException(ContractMessage._0CantExpireBecauseThereIsNoPaymentInterval.NiceToString(c));
+        if ((c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.PaymentInterval == null)
+            throw new ApplicationException(ContractMessage.ContractCantExpireBecauseThereIsNoPaymentInterval.NiceToString());
 
         DateOnly startDate = c.PurchaseDateEqualsStartDate ? c.OrderDate : c.StartDate!.Value;
         return startDate.AddMonths(c.RunTime ?? 0).AddMonths((c.TerminationPeriod ?? 0) * -1);

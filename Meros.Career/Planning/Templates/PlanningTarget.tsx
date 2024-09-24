@@ -1,6 +1,7 @@
 import React from "react";
 import { AutoLine, CheckboxLine, EntityRepeater, EntityTable, TextAreaLine, TextBoxLine, TypeContext } from "@framework/Lines";
 import { PlanningEntity, PlanningTargetEntity } from "../Meros.Career.Planning";
+import { SkillDegreeStrip } from "../../Skills/SkillDegreeStrip";
 
 export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 4 });
@@ -22,7 +23,7 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
       </div>
       <TextAreaLine ctx={ctx.subCtx(pt => pt.text, { formGroupStyle: 'Basic' })} />
 
-      <EntityTable ctx={ctx.subCtx(pt => pt.skillLevels)}/>
+      <SkillDegreeStrip ctx={ctx.subCtx(pt => pt.skillDegrees)} />
     </div>
   );
 }

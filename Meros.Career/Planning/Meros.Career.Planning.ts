@@ -27,12 +27,9 @@ export module PlanningMessage {
 export const PlanningModel: Type<PlanningModel> = new Type<PlanningModel>("PlanningModel");
 export interface PlanningModel extends Entities.ModelEntity {
   Type: "PlanningModel";
-  user: Entities.Lite<Authorization.UserEntity>;
-  date: string /*DateOnly*/;
-  careerPathLevel: Career.CareerPathLevelEntity;
-  plannedCareerPathLevel: Entities.Lite<Career.CareerPathLevelEntity>;
-  plannedSalaryLevel: Entities.Lite<Career.SalaryLevelEntity>;
-  skillLevels: Entities.MList<Career.SkillLevelEmbedded>;
+  careerPath: Entities.Lite<Career.CareerPathEntity>;
+  salaryLevel: Entities.Lite<Career.SalaryLevelEntity>;
+  skills: Entities.MList<Career.SkillEntity>;
 }
 
 export module PlanningOperation {
@@ -58,13 +55,7 @@ export interface PlanningTargetEntity extends Entities.Entity {
   completed: boolean;
   text: string | null;
   order: number;
-  skillLevels: Entities.MList<Career.SkillLevelEmbedded>;
-}
-
-export module PlanningTargetOperation {
-  export const Clone : Operations.ConstructSymbol_From<PlanningTargetEntity, PlanningTargetEntity> = registerSymbol("Operation", "PlanningTargetOperation.Clone");
-  export const Save : Operations.ExecuteSymbol<PlanningTargetEntity> = registerSymbol("Operation", "PlanningTargetOperation.Save");
-  export const Delete : Operations.DeleteSymbol<PlanningTargetEntity> = registerSymbol("Operation", "PlanningTargetOperation.Delete");
+  skillDegrees: Entities.MList<Career.SkillDegreeEmbedded>;
 }
 
 export const PlanningTargetType: EnumType<PlanningTargetType> = new EnumType<PlanningTargetType>("PlanningTargetType");

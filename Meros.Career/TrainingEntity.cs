@@ -25,13 +25,11 @@ public class TrainingEntity : Entity
     [DecimalsValidator, Unit("€")]
     public decimal? Price { get; set; }
 
-    public bool Expirable { get; set; }
-
     [StringLengthValidator(Max = 100), URLValidator]
     public string? Url { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
+    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = new MList<SkillDegreeEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -40,7 +38,6 @@ public class TrainingEntity : Entity
 public enum TrainingType
 {
     Course,
-    Certificate,
 }
 
 
@@ -48,6 +45,7 @@ public enum TrainingType
 public static class TrainingOperation
 {
     public static readonly ExecuteSymbol<TrainingEntity> Save;
+    public static readonly ConstructSymbol<CertificateEntity>.From<TrainingEntity> ConvertInCertificate;
     public static readonly DeleteSymbol<TrainingEntity> Delete;
 }
 
@@ -60,16 +58,11 @@ public class UserTrainingEntity : Entity
 
     public DateOnly? Date { get; set; }
 
-    public DateOnly? ExpireDate { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? CetificationCode { get; set; }
-
     [StringLengthValidator(MultiLine = true)]
     public string? Notes { get; set; }
 
     [DefaultFileType(nameof(SkillCertificateFileType.Certificate), nameof(SkillCertificateFileType))]
-    public FilePathEmbedded? CertificateFile { get; set; }
+    public FilePathEmbedded? AssistanceCertificateFile { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{this.Training}");
