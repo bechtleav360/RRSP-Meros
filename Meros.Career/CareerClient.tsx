@@ -44,11 +44,6 @@ export namespace CareerClient {
 
     Constructor.registerConstructor(SkillEntity, props => SkillEntity.New({ numDegrees: 5, ...props }));
 
-    Operations.addSettings(new EntityOperationSettings(CareerPathOperation.RegenerateLevels, {
-      icon: "cogs",
-      isVisible: a => false,
-    }));
-
     Finder.registerPropertyFormatter(UserEntity.mixinPropertyRouteAssert(UserCareerMixin, a => a.encryptedSalaryLevel), new Finder.CellFormatter((cell, ctx, token) => {
       return (
         <SalaryLevelRenderer user={ctx.row.entity as Lite<UserEntity>}

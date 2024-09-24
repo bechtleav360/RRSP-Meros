@@ -135,13 +135,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
 
       {!ctx.value.isNew && generalSkills && <SearchControl showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate}
-
         onResult={(table, dataChange, sc) => { sc.setState({ selectedRows: table.rows.clone() }); forceUpdate(); }}
-        extraButtons={sc => [{
-          order: -1,
-          button: <OperationButton eoc={EntityOperationContext.fromTypeContext(p.ctx, CareerPathOperation.RegenerateLevels)}
-            onOperationClick={async eoc => { await eoc.click(); sc.doSearchPage1(); }} />
-        }]}
         findOptions={{
           queryName: CareerPathLevelEntity,
           filterOptions: [{
