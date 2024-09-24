@@ -21,7 +21,7 @@ export function EncryptedSalaryLevelLine(p: { ctx: TypeContext<UserEntity>; }): 
   const mixin = getMixin(p.ctx.value, UserCareerMixin);
 
   return (finalUserKey ?
-    <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic", readOnly: globalKey == null ? true : undefined })} userKey={finalUserKey} careerPath={mixin.careerPath} />
+    <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic", readOnly: !globalKeyPermission ? true : undefined })} userKey={finalUserKey} careerPath={mixin.careerPath} />
         :
   <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic" })} >
     {id => <div className={p.ctx.inputGroupClass}>

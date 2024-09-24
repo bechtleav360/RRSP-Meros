@@ -60,6 +60,7 @@ export interface CertificateEntity extends Entities.Entity {
 
 export module CertificateOperation {
   export const Save : Operations.ExecuteSymbol<CertificateEntity> = registerSymbol("Operation", "CertificateOperation.Save");
+  export const ConvertInTraining : Operations.ConstructSymbol_From<TrainingEntity, CertificateEntity> = registerSymbol("Operation", "CertificateOperation.ConvertInTraining");
   export const Delete : Operations.DeleteSymbol<CertificateEntity> = registerSymbol("Operation", "CertificateOperation.Delete");
 }
 
@@ -332,13 +333,13 @@ export interface TrainingEntity extends Entities.Entity {
   description: string | null;
   duration: number | null;
   price: number | null;
-  expirable: boolean;
   url: string | null;
   skillDegrees: Entities.MList<SkillDegreeEmbedded>;
 }
 
 export module TrainingOperation {
   export const Save : Operations.ExecuteSymbol<TrainingEntity> = registerSymbol("Operation", "TrainingOperation.Save");
+  export const ConvertInCertificate : Operations.ConstructSymbol_From<CertificateEntity, TrainingEntity> = registerSymbol("Operation", "TrainingOperation.ConvertInCertificate");
   export const Delete : Operations.DeleteSymbol<TrainingEntity> = registerSymbol("Operation", "TrainingOperation.Delete");
 }
 
@@ -436,10 +437,8 @@ export interface UserTrainingEntity extends Entities.Entity {
   user: Entities.Lite<Authorization.UserEntity>;
   training: Entities.Lite<TrainingEntity>;
   date: string /*DateOnly*/ | null;
-  expireDate: string /*DateOnly*/ | null;
-  cetificationCode: string | null;
   notes: string | null;
-  certificateFile: Files.FilePathEmbedded | null;
+  assistanceCertificateFile: Files.FilePathEmbedded | null;
 }
 
 export module UserTrainingOperation {

@@ -413,6 +413,7 @@ public class StakeholderEmailRecipientsModel : ModelEntity
 public static class ProjectPermission
 {
     public static PermissionSymbol CanCreateProject;
+    public static PermissionSymbol AddNewUserToProjects;
 }
 
 [AutoInit]
