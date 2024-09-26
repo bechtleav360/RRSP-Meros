@@ -241,7 +241,7 @@ export namespace Cryptography {
           return null;
 
         var mixin = getMixin(user, UserCareerMixin);
-        if (mixin.encryptedUserKey == null)
+        if (!mixin.encryptedUserKey)
           return null;
 
         var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
@@ -449,7 +449,7 @@ export namespace Cryptography {
 
     GraphExplorer.propagateAll(user);
 
-    if (user)
+    if (user.modified)
       throw new Error(NormalControlMessage.SaveChangesFirst.niceToString());
 
     const mixin = getMixin(user, UserCareerMixin);

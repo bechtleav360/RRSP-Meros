@@ -65,7 +65,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
 public class PlanningModel : ModelEntity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
-    public Lite<SalaryLevelEntity> SalaryLevel { get; set; }
+    public SalaryLevelEntity SalaryLevel { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillEntity> Skills { get; set; } = [];
@@ -89,5 +89,7 @@ public enum PlanningState
 public enum PlanningMessage
 {
     ThisPlanIsNotTheLastPlan,
-    Next
+    Next, 
+    TargetText,
+    PleaseEnterTargetDescription
 }
