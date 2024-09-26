@@ -39,7 +39,7 @@ public class UserCareerMixin : MixinEntity
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if(pi.Name == nameof(EncryptedApplicationName))
-            return (pi, EncryptedApplicationName).IsSetOnlyWhen(EncryptedUserKey != null);
+            return (pi, EncryptedApplicationName).IsSetOnlyWhen(EncryptedUserKey.HasText());
 
         if (pi.Name == nameof(EncryptedSalaryLevel) && EncryptedSalaryLevel.HasText() && EncryptedUserKey.IsNullOrEmpty())
             return ValidationMessage._0ShouldBeNull.NiceToString(pi.NiceName());

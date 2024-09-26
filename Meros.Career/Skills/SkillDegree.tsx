@@ -344,11 +344,11 @@ export function SkillDegree(p: { degree: number, skill: SkillEntity, userDegree?
   
   return (
     <span className={classes("degree-rating")}>
-      {Array.range(1, p.skill.numDegrees + 1).map(i => <>
+      {Array.range(1, p.skill.numDegrees + 1).map(i => <span key={i} className='degree-rating'>
         {p.userDegree == 0 && i == 1 && <div className="user-degree" />}
         {getLevelDiv(p.degree, i, p.skill.numDegrees, null)}
         {p.userDegree == i && <div className="user-degree" />}
-      </>
+      </span>
       )}
     </span>
   );

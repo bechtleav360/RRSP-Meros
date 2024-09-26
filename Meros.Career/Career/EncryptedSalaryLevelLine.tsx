@@ -57,7 +57,7 @@ export function EncryptedSalaryLevelLine(p: { ctx: TypeContext<UserEntity>; }): 
 function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: CryptoKey, careerPath: Lite<CareerPathEntity> | null }) {
   const forceUpdate = useForceUpdate();
   const salaryLevel = useAPI(async signal => {
-    if (p.ctx.value == null)
+    if (!p.ctx.value)
       return null;
 
     var salaryLevelId = await Cryptography.decryptData(p.userKey, p.ctx.value, "userKey");

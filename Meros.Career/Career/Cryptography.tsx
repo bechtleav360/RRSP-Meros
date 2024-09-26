@@ -241,7 +241,7 @@ export namespace Cryptography {
           return null;
 
         var mixin = getMixin(user, UserCareerMixin);
-        if (mixin.encryptedUserKey == null)
+        if (!mixin.encryptedUserKey)
           return null;
 
         var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
@@ -435,7 +435,7 @@ export namespace Cryptography {
 
     GraphExplorer.propagateAll(user);
 
-    if (user)
+    if (user.modified)
       throw new Error(NormalControlMessage.SaveChangesFirst.niceToString());
 
     const mixin = getMixin(user, UserCareerMixin);
@@ -466,6 +466,7 @@ export namespace Cryptography {
 
     await Promise.all(protocols.map(async p => {
       p.text = await encryptData(newKey, await decryptData(oldKey!, p.text, "oldUserKey"));
+      p.modified = true;
     }));
 
     return Operations.API.executeEntity(user, UserCareerOperation.ChangeKey, protocols);

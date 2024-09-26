@@ -22,13 +22,15 @@ export interface PlanningEntity extends Entities.Entity {
 export module PlanningMessage {
   export const ThisPlanIsNotTheLastPlan: MessageKey = new MessageKey("PlanningMessage", "ThisPlanIsNotTheLastPlan");
   export const Next: MessageKey = new MessageKey("PlanningMessage", "Next");
+  export const TargetText: MessageKey = new MessageKey("PlanningMessage", "TargetText");
+  export const PleaseEnterTargetDescription: MessageKey = new MessageKey("PlanningMessage", "PleaseEnterTargetDescription");
 }
 
 export const PlanningModel: Type<PlanningModel> = new Type<PlanningModel>("PlanningModel");
 export interface PlanningModel extends Entities.ModelEntity {
   Type: "PlanningModel";
   careerPath: Entities.Lite<Career.CareerPathEntity>;
-  salaryLevel: Entities.Lite<Career.SalaryLevelEntity>;
+  salaryLevel: Career.SalaryLevelEntity;
   skills: Entities.MList<Career.SkillEntity>;
 }
 
