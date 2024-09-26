@@ -1,3 +1,4 @@
+using Meros.Career.Protocol;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
 
@@ -34,6 +35,8 @@ public class EncryptedController : ControllerBase
                     throw new InvalidOperationException("No update made for " + item.User);
             }
 
+            changeKey.Protocols.SaveList();
+
             tr.Commit();
         }
 
@@ -46,6 +49,7 @@ public class ChangeKeyRequest
     public string? OldEncryptedApplicationName;
     public string NewEncryptedApplicationName;
     public List<UserChange> UserChanges;
+    public List<ProtocolEntity> Protocols;
 }
 
 public class UserChange

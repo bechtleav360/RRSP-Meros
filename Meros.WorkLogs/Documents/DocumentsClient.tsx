@@ -5,7 +5,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, ContextualOperationSettings, EntityOperationSettings } from '@framework/Operations'
 import { Constructor } from '@framework/Constructor'
 import { Finder } from '@framework/Finder'
-import * as QuickLinks from '@framework/QuickLinks';
+import { QuickLinkClient, QuickLinkAction } from '@framework/QuickLinkClient';
 import {
   BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentMessage, BillingDocumentOperation, BillingDocumentState, DelimitationDocumentEntity, DelimitationDocumentOperation, DelimitationLineEntity,
   OrderDocumentMixin,
@@ -59,7 +59,7 @@ export namespace DocumentsClient {
       return await Operations.API.constructFromLite(billingDocument!, ResourceLedgerOperation.CreateResourceLedgerFromBillingDocument, user);
     });
   
-    QuickLinks.registerQuickLink(BillingDocumentEntity, new QuickLinks.QuickLinkAction("combinePDFs", () => BillingDocumentMessage.GenerateAndCombinePDFs.niceToString(),
+    QuickLinkClient.registerQuickLink(BillingDocumentEntity, new QuickLinkAction("combinePDFs", () => BillingDocumentMessage.GenerateAndCombinePDFs.niceToString(),
       (ctx, e) => {
         API.combinedPDFs(ctx.lites)
           .then(() => ctx.contextualContext?.markRows({}))

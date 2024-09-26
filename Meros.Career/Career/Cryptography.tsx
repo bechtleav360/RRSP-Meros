@@ -388,6 +388,7 @@ export namespace Cryptography {
     });
 
     let userChanges: UserChange[] = [];
+    let protocols: ProtocolEntity[] = [];
 
     const newGlobalKey = await Cryptography.getWebCryptoKey(model.newGlobalKey);
 
@@ -398,7 +399,7 @@ export namespace Cryptography {
       const oldGlobalKey = await Cryptography.getWebCryptoKey(model.oldGlobalKey!);
 
       userChanges = await Promise.all(table.map(async a => {
-        const userKey = await decryptData(oldGlobalKey, a.oldEncryptedUserKey!, "oldGLobalKey");
+        const userKey = await decryptData(oldGlobalKey, a.oldEncryptedUserKey!, "old GlobalKey");
 
         const newEncryptedUserKey = await encryptData(newGlobalKey, userKey);
 
@@ -408,12 +409,25 @@ export namespace Cryptography {
           newEncryptedUserKey: newEncryptedUserKey
         } satisfies UserChange;
       }));
+
+      const protocols =  await Finder.fetchEntities({
+        queryName: ProtocolEntity,
+        filterOptions: [
+          { token: ProtocolEntity.token(a => a.type), value: ProtocolType.value("InternalNotes") },
+        ]
+      });
+
+      await Promise.all(protocols.map(async p => {
+        p.text = await encryptData(newGlobalKey, await decryptData(oldGlobalKey!, p.text, "old GlobalKey"));
+        p.modified = true;
+      }));
     }
 
     await API.setEncryptedApplicationName({
       oldEncryptedApplicationName: encryptedAppName,
       newEncryptedApplicationName: newEncryptedApplicationName,
-      userChanges: userChanges
+      userChanges: userChanges,
+      protocols: protocols
     });
 
     cleanGlobalKey();
@@ -507,6 +521,7 @@ export namespace Cryptography {
     oldEncryptedApplicationName: string | null;
     newEncryptedApplicationName: string;
     userChanges: Array<UserChange>;
+    protocols: Array<ProtocolEntity>;
   }
 
   interface UserChange {
