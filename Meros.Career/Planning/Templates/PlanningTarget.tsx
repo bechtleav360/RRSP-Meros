@@ -1,7 +1,7 @@
 import React from "react";
 import { AutoLine, CheckboxLine, EntityRepeater, EntityTable, TextAreaLine, TextBoxLine, TypeContext } from "@framework/Lines";
 import { PlanningEntity, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
-import { SkillDegreeStrip } from "../../Skills/SkillDegreeStrip";
+import { SkillLevelStrip } from "../../Skills/SkillLevelStrip";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
@@ -71,7 +71,7 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
       </div>
       {ctx.value.text && <TextAreaLine valueHtmlAttributes={{ style: { marginTop: 5, marginBottom: 5 } }} ctx={ctx.subCtx(pt => pt.text, { formGroupStyle: 'None' })} />}
 
-      <SkillDegreeStrip ctx={ctx.subCtx(pt => pt.skillDegrees)} />
+      <SkillLevelStrip ctx={ctx.subCtx(pt => pt.skillLevels)} />
     </div>
   );
 }

@@ -12,7 +12,7 @@ import HtmlEditor, { HtmlEditorController } from '@extensions/Signum.HtmlEditor/
 import { BlockStyleButton, InlineStyleButton, Separator } from '@extensions/Signum.HtmlEditor/HtmlEditorButtons';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
-import { SkillDegreeLine } from '../Skills/SkillDegree';
+import { SkillLevelLine } from '../Skills/SkillLevel';
 
 export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -32,7 +32,7 @@ export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }):
           <AutoLine ctx={ctx.subCtx(s => s.maxSalary)} />
         </div>
       </div>
-      <EntityTable ctx={ctx.subCtx(s => s.skillDegrees)} columns={[
+      <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
         {
           headerHtmlAttributes: { style: { width: "20%" } },
           property: a => a.skill,
@@ -44,8 +44,8 @@ export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }):
         },
         {
           headerHtmlAttributes: { style: { width: "100%" } },
-          property: a => a.degree,
-          template: ctx => ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(a => a.degree)} skill={ctx.value.skill} />
+          property: a => a.level,
+          template: ctx => ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} practice={null} />
         },
       ]} />
     </div>

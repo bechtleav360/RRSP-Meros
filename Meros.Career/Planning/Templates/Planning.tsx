@@ -4,11 +4,11 @@ import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, P
 import { Cryptography } from '../../Career/Cryptography'
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, SearchValue } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, SalaryRangeEntity, SkillDegreeEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity } from "../../Meros.Career";
+import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
-import { SkillDegree } from "../../Skills/SkillDegree";
+import { SkillLevel } from "../../Skills/SkillLevel";
 import { SkillClient } from "../../SkillClient";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { clone } from "@framework/Reflection";
@@ -49,14 +49,14 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     return acc;
   }, {} as { [key: string]: number });
 
-  const sortedGS = model.salaryRange?.skillDegrees.sort((a, b) => {
+  const sortedGS = model.salaryRange?.skillLevels.sort((a, b) => {
     return orderMap[a.element.skill.id!] - orderMap[b.element.skill.id!];
   });
 
   var modelCtx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  var mgs = sortedGS?.filter(gs => !userSkills?.some(us => is(us.skill, gs.element.skill) && us.skillDegree && us.skillDegree >= gs.element.degree)).map(sd => sd.element).toMap(s => s.skill.id!);
-  var mss = carrerPathsRange?.skillDegrees.filter(cps => !userSkills?.some(us => is(us.skill, cps.element.skill) && us.skillDegree && us.skillDegree >= cps.element.degree)).map(sd => sd.element).toMap(s => s.skill.id!);
+  var mgs = sortedGS?.filter(gs => !userSkills?.some(us => is(us.skill, gs.element.skill) && us.skillLevel && us.skillLevel >= gs.element.level)).map(sd => sd.element).toMap(s => s.skill.id!);
+  var mss = carrerPathsRange?.skillLevels.filter(cps => !userSkills?.some(us => is(us.skill, cps.element.skill) && us.skillLevel && us.skillLevel >= cps.element.level)).map(sd => sd.element).toMap(s => s.skill.id!);
   var missedSkills = mss ? new Map([...mgs, ...mss]) : mgs;
   var usMap = userSkills?.toMap(s => s.skill.id);
 
@@ -64,9 +64,9 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     ctx.value.targets.push(newMListElement(PlanningTargetEntity.New({
       type: targetType,
       text: text,
-      skillDegrees: model.skills.map(s => {
+      skillLevels: model.skills.map(s => {
         var sd = missedSkills?.get(s.element.id!)!;
-        return newMListElement(SkillDegreeEmbedded.New({ skill: sd.skill, degree: sd.degree }));
+        return newMListElement(SkillLevelEmbedded.New({ skill: sd.skill, level: sd.level }));
       })
     })));
   }
@@ -89,7 +89,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
             onRenderItem={s => {
               var sd = missedSkills?.get(s.row.entity!.id!);
               return <div className='d-inline-flex'>
-                {sd && <SkillDegree degree={sd.degree} skill={sd.skill} userDegree={usMap?.get(sd.skill.id)?.skillDegree ?? 0} />}
+                {sd && <SkillLevel level={sd.level} skill={sd.skill} userLevel={usMap?.get(sd.skill.id)?.skillLevel ?? 0} />}
                 {sd && <small className='ms-1'>{getToString(sd.skill)}</small>}
               </div>;
             }}
@@ -116,7 +116,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 <SearchValue findOptions={{
                   queryName: CertificateEntity,
                   filterOptions: [
-                    { token: CertificateEntity.token(c => c.entity.skillDegrees).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element) }
+                    { token: CertificateEntity.token(c => c.entity.skillLevels).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element) }
                   ]
                 }}
                   deps={[model.skills.length]}

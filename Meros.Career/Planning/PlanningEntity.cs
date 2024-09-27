@@ -42,7 +42,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     public int Order { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = [];
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Planning} - {Type}");
@@ -54,10 +54,10 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
         Money = Money,
         EndDate = EndDate,
         Text = Text,
-        SkillDegrees = SkillDegrees.Select(s => new SkillDegreeEmbedded
+        SkillLevels = SkillLevels.Select(s => new SkillLevelEmbedded
         {
             Skill = s.Skill,
-            Degree = s.Degree
+            Level = s.Level
         }).ToMList(),
     };
 }

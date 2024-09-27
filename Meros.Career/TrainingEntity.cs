@@ -29,7 +29,7 @@ public class TrainingEntity : Entity
     public string? Url { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = new MList<SkillDegreeEmbedded>();
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

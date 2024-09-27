@@ -57,7 +57,7 @@ export interface PlanningTargetEntity extends Entities.Entity {
   completed: boolean;
   text: string | null;
   order: number;
-  skillDegrees: Entities.MList<Career.SkillDegreeEmbedded>;
+  skillLevels: Entities.MList<Career.SkillLevelEmbedded>;
 }
 
 export const PlanningTargetType: EnumType<PlanningTargetType> = new EnumType<PlanningTargetType>("PlanningTargetType");

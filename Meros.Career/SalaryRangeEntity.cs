@@ -13,7 +13,7 @@ public class CareerPathRangeEntity : Entity
     public SalaryRangeEntity SalaryRange { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = new MList<SkillDegreeEmbedded>();
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {SalaryRange.Id})");
@@ -27,33 +27,33 @@ public static class CareerPathRangeOperation
     public static readonly DeleteSymbol<CareerPathRangeEntity> Delete;
 }
 
-public class SkillDegreeEmbedded : EmbeddedEntity
+public class SkillLevelEmbedded : EmbeddedEntity
 {
     public SkillEntity Skill { get; set; }
 
     [NumberBetweenValidator(1, 7)]
-    public int Degree { get; set; }
+    public int Level { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(Degree) && Skill != null)
-            return ValidationLevel(Degree, Skill, pi);
+        if (pi.Name == nameof(Level) && Skill != null)
+            return ValidationLevel(Level, Skill, pi);
 
         return base.PropertyValidation(pi);
     }
 
     internal static string? ValidationLevel(decimal level, SkillEntity skill, PropertyInfo pi)
     {
-        if (level <= 0 || level > skill.NumDegrees)
+        if (level <= 0 || level > skill.NumLevels)
             return ValidationMessage._0HasToBeBetween1And2.NiceToString(pi.NiceName(), 1, level);
 
         return null;
     }
 
-    internal SkillDegreeEmbedded Clone() => new SkillDegreeEmbedded
+    internal SkillLevelEmbedded Clone() => new SkillLevelEmbedded
     {
         Skill = Skill,
-        Degree = Degree,
+        Level = Level,
     };
 }
 
@@ -131,7 +131,7 @@ public class SalaryRangeEntity : Entity
     //public string PositionNamePattern { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = new MList<SkillDegreeEmbedded>();
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"Level {Id} ({MinSalary}€ - {MaxSalary}€)");

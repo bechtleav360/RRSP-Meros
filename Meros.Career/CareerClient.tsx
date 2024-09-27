@@ -40,7 +40,7 @@ export namespace CareerClient {
     Navigator.addSettings(new EntitySettings(CareerPathRangeEntity, m => import('./Career/CareerPathRange')));
     Navigator.addSettings(new EntitySettings(RoleAssignmentEntity, m => import('./Career/RoleAssignment')));
 
-    Constructor.registerConstructor(SkillEntity, props => SkillEntity.New({ numDegrees: 5, ...props }));
+    Constructor.registerConstructor(SkillEntity, props => SkillEntity.New({ numLevels: 5, ...props }));
 
     Finder.registerPropertyFormatter(UserEntity.mixinPropertyRouteAssert(UserCareerMixin, a => a.encryptedSalaryRange), new Finder.CellFormatter((cell, ctx, token) => {
       return (
@@ -65,7 +65,7 @@ export function SalaryRangeRenderer(p: {
   
   const decryptedUserKey = useAPI(async (signal) => {
 
-    if (p.encryptedUserKey?.value == null)
+    if (!p.encryptedUserKey?.value)
       return "NoEncryptedUserKeyTokenFound";
 
     if (globalKey == null || globalKey == "not-allowed")
@@ -103,7 +103,7 @@ export function SalaryRangeRenderer(p: {
     return lite;
   }, [finalUserKey, p.encryptedSalaryRange], { avoidReset: true });
 
-  if (p.encryptedSalaryRange == null)
+  if (!p.encryptedSalaryRange)
     return null;
 
   if (position == "NoEncryptedUserKeyTokenFound")
