@@ -73,6 +73,7 @@ export function SkillDegreeStrip(p: { ctx: TypeContext<MList<SkillDegreeEmbedded
 
   return (
     <EntityStrip ctx={p.ctx}
+      labelColumns={2}
       vertical
       find
       onFindMany={() => {

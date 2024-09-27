@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityCheckboxList, EntityRepeater, TypeContext } from "@framework/Lines";
-import { PlanningEntity, PlanningModel, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
+import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
 import { Cryptography } from '../../Career/Cryptography'
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, SearchValue } from "../../../../Framework/Signum/React/Search";
@@ -49,13 +49,13 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     return acc;
   }, {} as { [key: string]: number });
 
-  const sortedGS = model.salaryLevel.skillDegrees.sort((a, b) => {
+  const sortedGS = model.salaryLevel?.skillDegrees.sort((a, b) => {
     return orderMap[a.element.skill.id!] - orderMap[b.element.skill.id!];
   });
 
   var modelCtx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  var mgs = sortedGS.filter(gs => !userSkills?.some(us => is(us.skill, gs.element.skill) && us.skillDegree && us.skillDegree >= gs.element.degree)).map(sd => sd.element).toMap(s => s.skill.id!);
+  var mgs = sortedGS?.filter(gs => !userSkills?.some(us => is(us.skill, gs.element.skill) && us.skillDegree && us.skillDegree >= gs.element.degree)).map(sd => sd.element).toMap(s => s.skill.id!);
   var mss = careerPathLevel?.skillDegrees.filter(cps => !userSkills?.some(us => is(us.skill, cps.element.skill) && us.skillDegree && us.skillDegree >= cps.element.degree)).map(sd => sd.element).toMap(s => s.skill.id!);
   var missedSkills = mss ? new Map([...mgs, ...mss]) : mgs;
   var usMap = userSkills?.toMap(s => s.skill.id);
@@ -141,8 +141,10 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 onClick={async e => {
                   e.preventDefault();
                   var text = await AutoLineModal.show({
-                    title: '',
-                    message: '',
+                    title: PlanningMessage.TargetText.niceToString(),
+                    message: PlanningMessage.PleaseEnterTargetDescription.niceToString(),
+                    propertyRoute: PlanningTargetEntity.propertyRouteAssert(t => t.text),
+                    allowEmptyValue: false,
                   });
                   if (!text)
                     return;

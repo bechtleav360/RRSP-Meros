@@ -5,6 +5,7 @@ import { SkillDegreeStrip } from "../../Skills/SkillDegreeStrip";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
+import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 
 export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -12,13 +13,50 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
   return (
     <div>
       <div className="row align-items-center">
-        <div className="col-sm-2">
-          <FontAwesomeIcon icon={getTargetTypeIcon(ctx.value.type)} fontSize={20} style={{ position: 'relative', top: -25, left: -15 }} />
+        <div className="col-sm-1">
+          <FontAwesomeIcon icon={getTargetTypeIcon(ctx.value.type)} fontSize={24} color='navy' style={{ position: 'relative', top: -30, left: -20 }} />
         </div>
-        <div className="col-sm-8 text-end">
-          <FontAwesomeIcon icon='euro-sign' />
-          <FontAwesomeIcon icon='calendar' className='ms-2' />
-          <FontAwesomeIcon icon='text' className='ms-2' />
+        <div className="col-sm-4">
+          <a href='#' onClick={async e => {
+            e.preventDefault();
+            var money = await AutoLineModal.show({
+              propertyRoute: PlanningTargetEntity.propertyRouteAssert(t => t.money),
+              modalSize: 'sm',
+              initialValue: ctx.value.money
+
+            });
+
+            ctx.value.money = money;
+            ctx.value.modified = true;
+            forceUpdate();
+          }} ><FontAwesomeIcon icon='euro-sign' /></a>
+          <small className='ms-2'>{ctx.value.money}</small>
+        </div>
+        <div className="col-sm-4">
+          <a href='#' onClick={async e => {
+            e.preventDefault();
+            var date = await AutoLineModal.show({
+              propertyRoute: PlanningTargetEntity.propertyRouteAssert(t => t.endDate),
+              modalSize: 'sm',
+              initialValue: ctx.value.endDate
+            });
+            ctx.value.endDate = date;
+            ctx.value.modified = true;
+            forceUpdate();
+          }} ><FontAwesomeIcon icon='calendar' /></a>
+          <small className='ms-2'>{ctx.value.endDate}</small>
+        </div>
+        <div className="col-sm-1">
+          {!ctx.value.text && <a href='#' onClick={async e => {
+            e.preventDefault();
+            var text = await AutoLineModal.show({
+              propertyRoute: PlanningTargetEntity.propertyRouteAssert(t => t.text),
+              initialValue: ctx.value.text
+            });
+            ctx.value.text = text;
+            ctx.value.modified = true;
+            forceUpdate();
+          }} ><FontAwesomeIcon icon='text' /></a>}
         </div>
         <div className="col-sm-2">
           <div className='d-flex justify-content-end'>
@@ -31,7 +69,7 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
           </div>
         </div>
       </div>
-      {ctx.value.text && <TextAreaLine ctx={ctx.subCtx(pt => pt.text, { formGroupStyle: 'Basic' })} />}
+      {ctx.value.text && <TextAreaLine valueHtmlAttributes={{ style: { marginTop: 5, marginBottom: 5 } }} ctx={ctx.subCtx(pt => pt.text, { formGroupStyle: 'None' })} />}
 
       <SkillDegreeStrip ctx={ctx.subCtx(pt => pt.skillDegrees)} />
     </div>
