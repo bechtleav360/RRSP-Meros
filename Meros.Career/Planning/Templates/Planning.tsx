@@ -4,7 +4,7 @@ import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, P
 import { Cryptography } from '../../Career/Cryptography'
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, SearchValue } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CareerPathLevelEntity, CertificateEntity, SalaryLevelEntity, SkillDegreeEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity } from "../../Meros.Career";
+import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, SalaryRangeEntity, SkillDegreeEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
@@ -19,7 +19,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 
   var user = useAPI(() => p.ctx.value.user === undefined ? Promise.resolve(undefined) : p.ctx.value.user === null ? Promise.resolve(null) : Navigator.API.fetch(p.ctx.value.user), [p.ctx.value.user], { avoidReset: true });
 
-  var userSalary = Cryptography.useUserSalaryLevel(user);
+  var userSalary = Cryptography.useUserSalaryRamge(user);
 
   var generalSkills = SkillClient.useGeneralSkillEntities();
 
@@ -29,19 +29,19 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
   }), [user], { avoidReset: true });
 
   const model = React.useMemo(() => PlanningModel.New({
-    salaryLevel: !SalaryLevelEntity.isInstance(userSalary) ? undefined : userSalary,
+    salaryRange: !SalaryRangeEntity.isInstance(userSalary) ? undefined : userSalary,
     careerPath: user ? getMixin(user, UserCareerMixin).careerPath ?? undefined : undefined,
   }), [userSalary, user]);
 
-  var careerPathLevel = useAPI(() => user == null || model.salaryLevel == null ? Promise.resolve(null) : Finder.fetchEntities({
-    queryName: CareerPathLevelEntity,
+  var carrerPathsRange = useAPI(() => user == null || model.salaryRange == null ? Promise.resolve(null) : Finder.fetchEntities({
+    queryName: CareerPathRangeEntity,
     filterOptions: [
-      { token: CareerPathLevelEntity.token(cpl => cpl.careerPath), value: getMixin(user!, UserCareerMixin).careerPath },
-      { token: CareerPathLevelEntity.token(cpl => cpl.salaryLevel), value: model.salaryLevel }
+      { token: CareerPathRangeEntity.token(cpl => cpl.careerPath), value: getMixin(user!, UserCareerMixin).careerPath },
+      { token: CareerPathRangeEntity.token(cpl => cpl.salaryRange), value: model.salaryRange }
     ]
-  }).then(list => list.first()), [user, model.salaryLevel], { avoidReset: true });
+  }).then(list => list.first()), [user, model.salaryRange], { avoidReset: true });
 
-  if (userSalary === undefined || careerPathLevel === undefined || userSkills === undefined || generalSkills === undefined)
+  if (userSalary === undefined || carrerPathsRange === undefined || userSkills === undefined || generalSkills === undefined)
     return JavascriptMessage.loading.niceToString();
 
   const orderMap: { [key: string]: number } = generalSkills.reduce((acc, item, index) => {
@@ -49,14 +49,14 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     return acc;
   }, {} as { [key: string]: number });
 
-  const sortedGS = model.salaryLevel?.skillDegrees.sort((a, b) => {
+  const sortedGS = model.salaryRange?.skillDegrees.sort((a, b) => {
     return orderMap[a.element.skill.id!] - orderMap[b.element.skill.id!];
   });
 
   var modelCtx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   var mgs = sortedGS?.filter(gs => !userSkills?.some(us => is(us.skill, gs.element.skill) && us.skillDegree && us.skillDegree >= gs.element.degree)).map(sd => sd.element).toMap(s => s.skill.id!);
-  var mss = careerPathLevel?.skillDegrees.filter(cps => !userSkills?.some(us => is(us.skill, cps.element.skill) && us.skillDegree && us.skillDegree >= cps.element.degree)).map(sd => sd.element).toMap(s => s.skill.id!);
+  var mss = carrerPathsRange?.skillDegrees.filter(cps => !userSkills?.some(us => is(us.skill, cps.element.skill) && us.skillDegree && us.skillDegree >= cps.element.degree)).map(sd => sd.element).toMap(s => s.skill.id!);
   var missedSkills = mss ? new Map([...mgs, ...mss]) : mgs;
   var usMap = userSkills?.toMap(s => s.skill.id);
 
@@ -80,7 +80,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
               <AutoLine ctx={modelCtx.subCtx(m => m.careerPath)} />
             </div>
             <div className="col-sm-6">
-              <AutoLine ctx={modelCtx.subCtx(m => m.salaryLevel)} onChange={forceUpdate} />
+              <AutoLine ctx={modelCtx.subCtx(m => m.salaryRange)} onChange={forceUpdate} />
             </div>
           </div>
           {missedSkills && <EntityCheckboxList ctx={modelCtx.subCtx(m => m.skills)} formGroupHtmlAttributes={{ className: "planning-skills" }} data={Array.from(missedSkills.values()).map(s => toLite(s.skill))} columnCount={1}

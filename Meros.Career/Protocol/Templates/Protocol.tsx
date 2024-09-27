@@ -73,7 +73,10 @@ export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React
               </div>
               :
               <div className={classes("alert", "alert-success")}>
-                <FontAwesomeIcon icon={"lock-open"} /> Sucessfully decrypted with {cryptoKeyName}
+                <span className="fa-layers fa-fw icon">
+                  <FontAwesomeIcon icon={["fas", ctx.value.type == "InternalNotes" ? "earth-america" : "user"]} color="gray" />
+                  <FontAwesomeIcon icon={["fas", "key"]} transform="shrink-3 down-5 right-8" color="gold" />
+                </span> Sucessfully decrypting/encrypting with {cryptoKeyName}
               </div>
         }
 

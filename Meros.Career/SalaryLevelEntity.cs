@@ -6,25 +6,25 @@ using Signum.Utilities;
 namespace Meros.Career;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class CareerPathLevelEntity : Entity
+public class CareerPathRangeEntity : Entity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
 
-    public SalaryLevelEntity SalaryLevel { get; set; }
+    public SalaryRangeEntity SalaryRange { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = new MList<SkillDegreeEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryLevel {SalaryLevel.Id})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {SalaryRange.Id})");
 }
 
 
 [AutoInit]
-public static class CareerPathLevelOperation
+public static class CareerPathRangeOperation
 {
-    public static readonly ExecuteSymbol<CareerPathLevelEntity> Save;
-    public static readonly DeleteSymbol<CareerPathLevelEntity> Delete;
+    public static readonly ExecuteSymbol<CareerPathRangeEntity> Save;
+    public static readonly DeleteSymbol<CareerPathRangeEntity> Delete;
 }
 
 public class SkillDegreeEmbedded : EmbeddedEntity
@@ -119,7 +119,7 @@ public static class CareerPathOperation
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
-public class SalaryLevelEntity : Entity
+public class SalaryRangeEntity : Entity
 {
     [Unit("€/Year")]
     public decimal MinSalary { get; set; }
@@ -138,10 +138,10 @@ public class SalaryLevelEntity : Entity
 }
 
 [AutoInit]
-public static class SalaryLevelOperation
+public static class SalaryRangeOperation
 {
-    public static readonly ExecuteSymbol<SalaryLevelEntity> Save;
-    public static readonly DeleteSymbol<SalaryLevelEntity> Delete;
+    public static readonly ExecuteSymbol<SalaryRangeEntity> Save;
+    public static readonly DeleteSymbol<SalaryRangeEntity> Delete;
 }
 
 public enum PositionMessage

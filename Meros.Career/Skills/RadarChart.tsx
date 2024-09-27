@@ -1,14 +1,14 @@
 
 import React from 'react';
 import * as d3 from 'd3';
-import { CareerPathLevelEntity, SkillEntity, SkillLiteModel, UserSkillEntity } from '../Meros.Career';
+import { CareerPathRangeEntity, SkillEntity, SkillLiteModel, UserSkillEntity } from '../Meros.Career';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getToString, Lite } from '@framework/Signum.Entities';
 import { useAllSkills, gradient, getSkillName } from './SkillDegree';
 
 
 export interface UserSkillPack {
-  label: Lite<UserEntity> | Lite<CareerPathLevelEntity>;
+  label: Lite<UserEntity> | Lite<CareerPathRangeEntity>;
   subLabel?: string | null;
   color?: string;
   skills: SkillValue[];

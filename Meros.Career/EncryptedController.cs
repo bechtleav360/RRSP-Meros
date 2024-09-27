@@ -35,7 +35,7 @@ public class EncryptedController : ControllerBase
                     throw new InvalidOperationException("No update made for " + item.User);
             }
 
-            changeKey.Protocols.SaveList();
+            changeKey.Protocols.ForEach(p => p.Execute(ProtocolOperation.Save));
 
             tr.Commit();
         }

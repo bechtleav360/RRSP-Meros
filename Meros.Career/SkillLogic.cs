@@ -84,7 +84,7 @@ public static class SkillLogic
                 .WithDelete(SkillOperation.Delete, (s, args) =>
                 {
                     Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
-                    Database.MListQuery((CareerPathLevelEntity cp) => cp.SkillDegrees).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                    Database.MListQuery((CareerPathRangeEntity cp) => cp.SkillDegrees).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                     //UserSkills, Trainings and Certificates should be removed manually
                     s.Delete();
                 })

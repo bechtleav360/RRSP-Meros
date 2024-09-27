@@ -30,7 +30,7 @@ public class UserCareerMixin : MixinEntity
     public string? EncryptedApplicationName { get; set; }
 
     [StringLengthValidator(Max = 500)]
-    public string? EncryptedSalaryLevel { get; set; }
+    public string? EncryptedSalaryRange { get; set; }
 
     public DateOnly? EntryDate { get; set; }
 
@@ -41,7 +41,7 @@ public class UserCareerMixin : MixinEntity
         if(pi.Name == nameof(EncryptedApplicationName))
             return (pi, EncryptedApplicationName).IsSetOnlyWhen(EncryptedUserKey.HasText());
 
-        if (pi.Name == nameof(EncryptedSalaryLevel) && EncryptedSalaryLevel.HasText() && EncryptedUserKey.IsNullOrEmpty())
+        if (pi.Name == nameof(EncryptedSalaryRange) && EncryptedSalaryRange.HasText() && EncryptedUserKey.IsNullOrEmpty())
             return ValidationMessage._0ShouldBeNull.NiceToString(pi.NiceName());
 
         return base.PropertyValidation(pi);

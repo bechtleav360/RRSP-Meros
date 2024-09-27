@@ -1,6 +1,6 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathLevelEntity, CertificateEntity, CertificateOperation, ExperienceEntity, SalaryLevelEntity, SkillEntity, TrainingEntity, TrainingOperation, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
+import { CareerPathRangeEntity, CertificateEntity, CertificateOperation, ExperienceEntity, SalaryRangeEntity, SkillEntity, TrainingEntity, TrainingOperation, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
@@ -79,7 +79,7 @@ export namespace SkillClient {
       return (
         <SkillDegreeMaster
           refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
-          master={ctx.row.entity as Lite<SalaryLevelEntity> | Lite<CareerPathLevelEntity> | undefined}
+          master={ctx.row.entity as Lite<SalaryRangeEntity> | Lite<CareerPathRangeEntity> | undefined}
           value={val}
           token={token}
           skill={skill} />
@@ -87,8 +87,8 @@ export namespace SkillClient {
     }, false);
 
 
-    Finder.registerPropertyFormatter(SalaryLevelEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), cellFormatterSalary);
-    Finder.registerPropertyFormatter(CareerPathLevelEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), cellFormatterSalary);
+    Finder.registerPropertyFormatter(SalaryRangeEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), cellFormatterSalary);
+    Finder.registerPropertyFormatter(CareerPathRangeEntity.tryPropertyRoute(a => a.skillDegrees[0].element.degree), cellFormatterSalary);
 
 
     Operations.addSettings(new EntityOperationSettings(TrainingOperation.ConvertInCertificate, {

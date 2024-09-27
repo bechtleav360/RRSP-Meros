@@ -12,7 +12,7 @@ import { RetryFilter, ajaxGet, ajaxPost } from '@framework/Services';
 import { UserEntity, UserOperation } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { isPermissionAuthorized, toAbsoluteUrl } from '@framework/AppContext';
 import ErrorModal from '@framework/Modals/ErrorModal';
-import { CareerPathLevelEntity, ChangeGlobalKeyModel, SalaryLevelEntity, UserCareerMessage, UserCareerMixin, UserCareerOperation, UserCareerPermission } from '../Meros.Career';
+import { CareerPathRangeEntity, ChangeGlobalKeyModel, SalaryRangeEntity, UserCareerMessage, UserCareerMixin, UserCareerOperation, UserCareerPermission } from '../Meros.Career';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 import { EntityOperations } from '@framework/Operations/EntityOperations';
@@ -196,7 +196,7 @@ export namespace Cryptography {
     return userKeyCached;
   }
 
-  export function useCurrentSalaryLevel(): SalaryLevelEntity | null | "locked" | undefined {
+  export function useCurrentSalaryRange(): SalaryRangeEntity | null | "locked" | undefined {
 
     const userKey = useUserKey();
 
@@ -207,7 +207,7 @@ export namespace Cryptography {
       if (cu == null)
         return null;
 
-      const ep = getMixin(cu, UserCareerMixin).encryptedSalaryLevel;
+      const ep = getMixin(cu, UserCareerMixin).encryptedSalaryRange;
       if (ep == null)
         return null;
 
@@ -216,7 +216,7 @@ export namespace Cryptography {
 
       var id = await decryptData(userKey, ep, "userKey");
 
-      return await Navigator.API.fetchEntity(SalaryLevelEntity, id);
+      return await Navigator.API.fetchEntity(SalaryRangeEntity, id);
 
     }, [userKey, cu]);
   }
@@ -253,7 +253,7 @@ export namespace Cryptography {
 
     }
 
-  export function useUserSalaryLevel(user: UserEntity | null | undefined): SalaryLevelEntity | null | "locked" | undefined {
+  export function useUserSalaryRamge(user: UserEntity | null | undefined): SalaryRangeEntity | null | "locked" | undefined {
 
     var userKey = useUserKeyForUser(user);
 
@@ -267,10 +267,10 @@ export namespace Cryptography {
         return null;
       
       var mixin = getMixin(user, UserCareerMixin);
-      if (mixin.encryptedSalaryLevel == null)
+      if (mixin.encryptedSalaryRange == null)
         return null;
-      var id = await decryptData(userKey, mixin.encryptedSalaryLevel , "userKey");
-      return await Navigator.API.fetchEntity(SalaryLevelEntity, id);
+      var id = await decryptData(userKey, mixin.encryptedSalaryRange , "userKey");
+      return await Navigator.API.fetchEntity(SalaryRangeEntity, id);
     }, [userKey, user]);
   }
 
@@ -410,7 +410,7 @@ export namespace Cryptography {
         } satisfies UserChange;
       }));
 
-      const protocols =  await Finder.fetchEntities({
+      protocols =  await Finder.fetchEntities({
         queryName: ProtocolEntity,
         filterOptions: [
           { token: ProtocolEntity.token(a => a.type), value: ProtocolType.value("InternalNotes") },
@@ -464,8 +464,8 @@ export namespace Cryptography {
     mixin.encryptedApplicationName = await encryptData(newKey, ApplicationName);
     mixin.encryptedUserKey = await encryptData(globalKey!, newUserKey);
 
-    if (oldKey && mixin.encryptedSalaryLevel) {
-      mixin.encryptedSalaryLevel = await encryptData(newKey, await decryptData(oldKey, mixin.encryptedSalaryLevel!, "oldUserKey"));
+    if (oldKey && mixin.encryptedSalaryRange) {
+      mixin.encryptedSalaryRange = await encryptData(newKey, await decryptData(oldKey, mixin.encryptedSalaryRange!, "oldUserKey"));
     }
     mixin.modified = true;
 

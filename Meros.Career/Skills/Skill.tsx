@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController } from '@framework/Lines'
-import { CareerPathEntity, CareerPathLevelEntity, ExperienceEntity, PracticeEntity, SkillDegreeDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity } from '../Meros.Career';
+import { CareerPathEntity, CareerPathRangeEntity, ExperienceEntity, PracticeEntity, SkillDegreeDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity } from '../Meros.Career';
 import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
 import { SkillClient } from '../SkillClient';
 import { useForceUpdate } from '@framework/Hooks';
@@ -96,18 +96,18 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         })}
 
         {getTab({
-          queryName: CareerPathLevelEntity,
+          queryName: CareerPathRangeEntity,
           filterOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.skill),
+            token: CareerPathRangeEntity.token(a => a.entity.skillDegrees).element().append(a => a.skill),
             value: ctx.value,
             removeElementWarning: true,
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
+            token: CareerPathRangeEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
           }],
           orderOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
+            token: CareerPathRangeEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
             orderType: "Descending"
           }],
         })}

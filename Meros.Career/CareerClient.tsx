@@ -4,11 +4,9 @@ import { Finder } from "@framework/Finder";
 import { RouteObject } from 'react-router'
 import { ajaxPost } from '@framework/Services'
 import {
-  CareerPathEntity, CareerPathLevelEntity, CareerPathOperation, OrganizationalUnitEntity,
+  CareerPathEntity, CareerPathRangeEntity, CareerPathOperation, OrganizationalUnitEntity,
   PositionMessage, PracticeEntity, RoleAssignmentEntity, RoleDefinitionEntity,
-  SalaryLevelEntity,
-  SkillEntity,
-  UserCareerMixin, UserCareerPermission
+  SalaryRangeEntity, SkillEntity, UserCareerMixin, UserCareerPermission
 } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
@@ -35,19 +33,19 @@ export namespace CareerClient {
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
 
     Navigator.addSettings(new EntitySettings(OrganizationalUnitEntity, m => import('./Career/OrganizationalUnit')));
-    Navigator.addSettings(new EntitySettings(SalaryLevelEntity, m => import('./Career/SalaryLevel')));
+    Navigator.addSettings(new EntitySettings(SalaryRangeEntity, m => import('./Career/SalaryRange')));
     Navigator.addSettings(new EntitySettings(PracticeEntity, m => import('./Career/Practice')));
     Navigator.addSettings(new EntitySettings(RoleDefinitionEntity, m => import('./Career/RoleDefinition')));
     Navigator.addSettings(new EntitySettings(CareerPathEntity, m => import('./Career/CareerPath'), { modalSize: "xl" }));
-    Navigator.addSettings(new EntitySettings(CareerPathLevelEntity, m => import('./Career/CareerPathLevel')));
+    Navigator.addSettings(new EntitySettings(CareerPathRangeEntity, m => import('./Career/CareerPathRange')));
     Navigator.addSettings(new EntitySettings(RoleAssignmentEntity, m => import('./Career/RoleAssignment')));
 
     Constructor.registerConstructor(SkillEntity, props => SkillEntity.New({ numDegrees: 5, ...props }));
 
-    Finder.registerPropertyFormatter(UserEntity.mixinPropertyRouteAssert(UserCareerMixin, a => a.encryptedSalaryLevel), new Finder.CellFormatter((cell, ctx, token) => {
+    Finder.registerPropertyFormatter(UserEntity.mixinPropertyRouteAssert(UserCareerMixin, a => a.encryptedSalaryRange), new Finder.CellFormatter((cell, ctx, token) => {
       return (
-        <SalaryLevelRenderer user={ctx.row.entity as Lite<UserEntity>}
-          encryptedSalaryLevel={cell}
+        <SalaryRangeRenderer user={ctx.row.entity as Lite<UserEntity>}
+          encryptedSalaryRange={cell}
           encryptedUserKey={ctx.searchControl?.tryGetRowValue(ctx.row, UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey))}
         />
       );
@@ -55,9 +53,9 @@ export namespace CareerClient {
   }
 }
 
-export function SalaryLevelRenderer(p: {
+export function SalaryRangeRenderer(p: {
   user: Lite<UserEntity>,
-  encryptedSalaryLevel: string | null | undefined,
+  encryptedSalaryRange: string | null | undefined,
   encryptedUserKey: { value: string | null | undefined } | undefined,
 }): string | React.JSX.Element | null {
 
@@ -85,7 +83,7 @@ export function SalaryLevelRenderer(p: {
 
   const position = useAPI(async signal => {
 
-    if (p.encryptedSalaryLevel == null)
+    if (p.encryptedSalaryRange == null)
       return null;
 
     if (finalUserKey == null)
@@ -94,18 +92,18 @@ export function SalaryLevelRenderer(p: {
     if (finalUserKey == "NoEncryptedUserKeyTokenFound")
       return finalUserKey;
 
-    var positionId = await Cryptography.decryptData(finalUserKey!, p.encryptedSalaryLevel, "userKey");
+    var positionId = await Cryptography.decryptData(finalUserKey!, p.encryptedSalaryRange, "userKey");
 
-    var lite = newLite(SalaryLevelEntity, positionId);
+    var lite = newLite(SalaryRangeEntity, positionId);
     try {
       await Navigator.API.fillLiteModels(lite);
     } catch (e) {
       await ErrorModal.showErrorModal(e);
     }
     return lite;
-  }, [finalUserKey, p.encryptedSalaryLevel], { avoidReset: true });
+  }, [finalUserKey, p.encryptedSalaryRange], { avoidReset: true });
 
-  if (p.encryptedSalaryLevel == null)
+  if (p.encryptedSalaryRange == null)
     return null;
 
   if (position == "NoEncryptedUserKeyTokenFound")

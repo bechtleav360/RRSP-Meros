@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { FormGroup, PropertyRoute, TypeContext } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { SkillClient } from '../SkillClient';
-import { CareerPathLevelEntity, CareerPathLevelOperation, PracticeEntity, SalaryLevelEntity, SalaryLevelOperation, SkillDegreeEmbedded, SkillEntity, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
+import { CareerPathRangeEntity, CareerPathRangeOperation, PracticeEntity, SalaryRangeEntity, SalaryRangeOperation, SkillDegreeEmbedded, SkillEntity, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
 import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
@@ -147,7 +147,7 @@ export function SkillDegreeMaster(p: {
   value: number | null,
   token: QueryToken,
   skill: Lite<SkillEntity> | string | undefined,
-  master: Lite<SalaryLevelEntity> | Lite<CareerPathLevelEntity> | undefined,
+  master: Lite<SalaryRangeEntity> | Lite<CareerPathRangeEntity> | undefined,
   refresh: () => void,
 }): React.JSX.Element | string {
 
@@ -156,8 +156,8 @@ export function SkillDegreeMaster(p: {
   const skill = useSkill(p.skill);
 
   const master = skill && (skill.isGeneral ?
-    (SalaryLevelEntity.isLite(p.master) ? p.master : null) :
-    (CareerPathLevelEntity.isLite(p.master) ? p.master : null));
+    (SalaryRangeEntity.isLite(p.master) ? p.master : null) :
+    (CareerPathRangeEntity.isLite(p.master) ? p.master : null));
 
   const readonly = master == null || p.skill == null || getTypeInfo(master.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
 
@@ -165,7 +165,7 @@ export function SkillDegreeMaster(p: {
   return skill === undefined ? "…" :
     skill === null ? <span>{p.value}</span> :
       <SkillDegreeQuery degree={p.value} readOnly={readonly} skill={skill} onChange={async deg => {
-        const us = await (SalaryLevelEntity.isLite(master) ? Navigator.API.fetch(master) : Navigator.API.fetch(master!));
+        const us = await (SalaryRangeEntity.isLite(master) ? Navigator.API.fetch(master) : Navigator.API.fetch(master!));
         let elem = us.skillDegrees.firstOrNull(a => is(a.element.skill, skill));
         if (deg != null) {
           if (elem) {
@@ -183,10 +183,10 @@ export function SkillDegreeMaster(p: {
           }
         }
 
-        if (SalaryLevelEntity.isInstance(us)) {
-          await Operations.API.executeEntity(us, SalaryLevelOperation.Save);
+        if (SalaryRangeEntity.isInstance(us)) {
+          await Operations.API.executeEntity(us, SalaryRangeOperation.Save);
         } else {
-          await Operations.API.executeEntity(us, CareerPathLevelOperation.Save);
+          await Operations.API.executeEntity(us, CareerPathRangeOperation.Save);
         }
 
         Operations.notifySuccess();
