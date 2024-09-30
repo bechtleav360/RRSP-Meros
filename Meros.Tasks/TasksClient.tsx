@@ -17,7 +17,7 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin } from '@framework/Signum.Entities';
 import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { QuickLinkClient, QuickLinkLink } from '@framework/QuickLinkClient';
+import { QuickLinkClient, QuickLinkGroup, QuickLinkLink } from '@framework/QuickLinkClient';
 import SelectorModal from '@framework/SelectorModal';
 import MessageModal from '@framework/Modals/MessageModal';
 import { symbolNiceName } from '@framework/Reflection';
@@ -152,7 +152,7 @@ export namespace TasksClient {
     }, false));
   
   
-    var boardGroup: QuickLinks.QuickLinkGroup = {
+    var boardGroup: QuickLinkGroup = {
       color: "info",
       name: "Boards",
       icon: "border-all",
@@ -160,7 +160,7 @@ export namespace TasksClient {
       text: links => "View Boards " + links.length,
     };
   
-    QuickLinks.registerDynamicQuickLink(ProjectEntity, ctx => {
+    QuickLinkClient.registerDynamicQuickLink(ProjectEntity, ctx => {
   
       return Finder.fetchLites({
         queryName: BoardEntity,
@@ -170,7 +170,7 @@ export namespace TasksClient {
           { icon: "border-all", group: boards.length == 1 ? null : boardGroup, iconColor: "ProjectClient.violet", color: "info", })));
     });
   
-    QuickLinks.registerDynamicQuickLink(TaskEntity, ctx => {
+    QuickLinkClient.registerDynamicQuickLink(TaskEntity, ctx => {
   
       var columnPromise = ctx.widgetContext ?
         Promise.resolve(ctx.widgetContext.ctx.value.column) :
