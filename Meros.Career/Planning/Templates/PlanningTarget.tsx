@@ -2,7 +2,7 @@ import './PlanningTarget.css';
 import React from "react";
 import { AutoLine, CheckboxLine, EntityRepeater, EntityTable, NumberLine, TextAreaLine, TextBoxLine, TypeContext } from "@framework/Lines";
 import { PlanningEntity, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
-import { SkillDegreeStrip } from "../../Skills/SkillDegreeStrip";
+import { SkillLevelStrip } from "../../Skills/SkillLevelStrip";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { useForceUpdate } from "../../../../Framework/Signum/React/Hooks";

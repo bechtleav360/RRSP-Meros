@@ -2,7 +2,7 @@ import * as React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { EntityCombo, FormControlReadonly, FormGroup, TypeContext } from '@framework/Lines';
-import { CareerPathEntity, SalaryLevelEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
+import { CareerPathEntity, SalaryRangeEntity, UserCareerMessage, UserCareerMixin, UserCareerPermission } from '../Meros.Career';
 import { Lite, getMixin, is } from '@framework/Signum.Entities';
 import { Navigator } from '@framework/Navigator';
 import { classes } from '@framework/Globals';
@@ -53,7 +53,7 @@ export function EncryptedUserKeyLine(p: { ctx: TypeContext<UserEntity> }): JSX.E
   );
 }
 
-export function EncryptedSalaryLevelLine(p: { ctx: TypeContext<UserEntity>; }): JSX.Element {
+export function EncryptedSalaryRangeLine(p: { ctx: TypeContext<UserEntity>; }): JSX.Element {
 
   const globalKey = Cryptography.useGlobalKey(false); 
   const finalUserKey = Cryptography.useUserKeyForUser(p.ctx.value);
@@ -61,16 +61,16 @@ export function EncryptedSalaryLevelLine(p: { ctx: TypeContext<UserEntity>; }): 
   const mixin = getMixin(p.ctx.value, UserCareerMixin);
 
   return (finalUserKey ?
-    <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic", readOnly: globalKey == null ? true : undefined })} userKey={finalUserKey} careerPath={mixin.careerPath} />
+    <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryRange, { formGroupStyle: "Basic", readOnly: globalKey == null ? true : undefined })} userKey={finalUserKey} careerPath={mixin.careerPath} />
         :
-  <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryLevel, { formGroupStyle: "Basic" })} >
+  <FormGroup ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryRange, { formGroupStyle: "Basic" })} >
     {id => <div className={p.ctx.inputGroupClass}>
 
       <FormControlReadonly ctx={p.ctx} id={id}>
-        {Boolean(mixin.encryptedSalaryLevel) ? "••••" : undefined}
+        {Boolean(mixin.encryptedSalaryRange) ? "••••" : undefined}
       </FormControlReadonly>
       <a href="#"
-        className={classes("sf-line-button", "sf-view", "btn input-group-text", !globalKeyPermission && !(currentUser && mixin.encryptedSalaryLevel) && "disabled")}
+        className={classes("sf-line-button", "sf-view", "btn input-group-text", !globalKeyPermission && !(currentUser && mixin.encryptedSalaryRange) && "disabled")}
         onClick={e => {
           e.preventDefault();
           if (globalKeyPermission)
@@ -96,13 +96,13 @@ export function EncryptedSalaryLevelLine(p: { ctx: TypeContext<UserEntity>; }): 
 
 function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: CryptoKey, careerPath: Lite<CareerPathEntity> | null }) {
   const forceUpdate = useForceUpdate();
-  const salaryLevel = useAPI(async signal => {
+  const salaryRange = useAPI(async signal => {
     if (p.ctx.value == null)
       return null;
 
-    var salaryLevelId = await Cryptography.decryptData(p.userKey, p.ctx.value, "userKey");
+    var salaryRangeId = await Cryptography.decryptData(p.userKey, p.ctx.value, "userKey");
 
-    var lite = newLite(SalaryLevelEntity, salaryLevelId);
+    var lite = newLite(SalaryRangeEntity, salaryRangeId);
     try {
       await Navigator.API.fillLiteModels(lite);
     } catch (e) {
@@ -111,8 +111,8 @@ function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: Cry
     return lite;
   }, [p.userKey, p.ctx.value]);
 
-  var ctx2 = new TypeContext<Lite<SalaryLevelEntity> | null>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<Lite<SalaryLevelEntity> | null>(p.ctx.binding,
-    salaryLevel ?? null,
+  var ctx2 = new TypeContext<Lite<SalaryRangeEntity> | null>(p.ctx, undefined, p.ctx.propertyRoute, new EncryptBinding<Lite<SalaryRangeEntity> | null>(p.ctx.binding,
+    salaryRange ?? null,
     async newVal => {
       var encrypted = newVal == null ? null : await Cryptography.encryptData(p.userKey, newVal.id!.toString());
       p.ctx.value = encrypted;
@@ -121,7 +121,7 @@ function EncryptedEntityCombo(p: { ctx: TypeContext<string | null>, userKey: Cry
 
   return (
     <EntityCombo ctx={ctx2} formGroupStyle="Basic"
-      type={{ name: SalaryLevelEntity.typeName, isLite: true }}
+      type={{ name: SalaryRangeEntity.typeName, isLite: true }}
       extraButtons={vl => 
         <a href="#"
           className={classes("sf-line-button", "sf-view", "btn input-group-text", "disabled")}>

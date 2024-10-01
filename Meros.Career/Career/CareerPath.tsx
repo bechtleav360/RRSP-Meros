@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { AutoLine, EntityBaseController, EntityCombo, EntityLine, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
-  CareerPathEntity, CareerPathLevelEntity, CareerPathOperation,
+  CareerPathEntity, CareerPathRangeEntity, CareerPathOperation,
   PracticeEntity, SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, UserCareerMixin
 } from '../Meros.Career';
 import { ColumnOption, EntityLink, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
@@ -12,7 +12,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext } from '@framework/Operations';
 import { RadarChart, UserSkillPack, SkillValue } from '../Skills/RadarChart';
-import { getRatingValue, getSkillName, useAllSkills } from '../Skills/SkillDegree';
+import { getLevelValue, getSkillName, useAllSkills } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
@@ -107,7 +107,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                       showSkillsGroups == "general" ?
                         (generalSkills ?? []).map<SkillValue>(s => ({
                           skill: s,
-                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.SalaryLevel.Skill[" + getSkillName(s) + "]")?.value ?? null
+                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.SalaryRange.Skill[" + getSkillName(s) + "]")?.value ?? null
                         })) :
                         selectedSkills.map<SkillValue>(s => ({
                           skill: s,
@@ -125,7 +125,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   filled: arr.length == 1,
                   skills: selectedSkills.map(s => ({
                     skill: s,
-                    value: getRatingValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s) + "]")?.value as any) ?? null
+                    value: getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s) + "]")?.value as any) ?? null
                   }) as SkillValue)
                 } as UserSkillPack)
               }) ?? [],
@@ -134,25 +134,25 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
       </div>
 
 
-      {!ctx.value.isNew && generalSkills && <SearchControl showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate}
+      {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate}
         onResult={(table, dataChange, sc) => { sc.setState({ selectedRows: table.rows.clone() }); forceUpdate(); }}
         findOptions={{
-          queryName: CareerPathLevelEntity,
+          queryName: CareerPathRangeEntity,
           filterOptions: [{
-            token: CareerPathLevelEntity.token(a => a.careerPath),
+            token: CareerPathRangeEntity.token(a => a.careerPath),
             value: ctx.value,
           }],
           orderOptions: [{
-            token: CareerPathLevelEntity.token(a => a.salaryLevel),
+            token: CareerPathRangeEntity.token(a => a.salaryRange),
             orderType: "Ascending",
           }],
           columnOptionsMode: "ReplaceAll",
           columnOptions: [
-            { token: CareerPathLevelEntity.token(a => a.id) },
-            { token: CareerPathLevelEntity.token(a => a.salaryLevel) },
+            { token: CareerPathRangeEntity.token(a => a.id) },
+            { token: CareerPathRangeEntity.token(a => a.salaryRange) },
             ...(showSkillsGroups == null ? [] :
               showSkillsGroups == "general" ? generalSkills.map(s => ({
-                token: "Entity.SalaryLevel.Skill[" + getSkillName(s) + "]",
+                token: "Entity.SalaryRange.Skill[" + getSkillName(s) + "]",
                 displayName: (s.model as SkillLiteModel).name
               }) as ColumnOption) :
                 selectedSkills.map(s => ({
@@ -162,7 +162,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           ]
         }} />}
 
-      {!ctx.value.isNew && generalSkills && < SearchControl showTitle="display-6" ref={refUsers} onSelectionChanged={forceUpdate} onResult={forceUpdate}
+      {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refUsers} onSelectionChanged={forceUpdate} onResult={forceUpdate}
         findOptions={{
           queryName: UserEntity,
           filterOptions: [{
@@ -174,7 +174,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             { token: UserEntity.token(a => a.id) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.firstName) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.lastName) },
-            { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedSalaryLevel) },
+            { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedSalaryRange) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey), hiddenColumn: true },
             ...selectedSkills.map(skill => ({
               token: "Entity.UserSkill[" + getSkillName(skill) + "]",
@@ -198,7 +198,7 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
     <div>
       {
         groups.map(gr =>
-          <SkillGroup ctx={p.ctx}
+          <SkillGroup ctx={p.ctx} key={gr.id}
             group={gr}
             onChange={p.onChange}
             onRemove={() => {

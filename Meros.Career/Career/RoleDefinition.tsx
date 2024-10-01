@@ -3,7 +3,7 @@ import { EntityCombo, TypeContext, AutoLine, EntityTable, EntityRepeater } from 
 import { RoleAssignmentEntity, RoleDefinitionEntity } from '../Meros.Career';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { SimpleHtmlEditor } from './SalaryLevel';
+import { SimpleHtmlEditor } from './SalaryRange';
 
 export default function RoleDefinition(p: { ctx: TypeContext<RoleDefinitionEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

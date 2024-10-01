@@ -1,6 +1,6 @@
 import * as React from 'react'
-import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController } from '@framework/Lines'
-import { CareerPathEntity, CareerPathLevelEntity, ExperienceEntity, PracticeEntity, SkillDegreeDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity } from '../Meros.Career';
+import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController, FormGroup, TextAreaLineController } from '@framework/Lines'
+import { CareerPathEntity, CareerPathRangeEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity } from '../Meros.Career';
 import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
 import { SkillClient } from '../SkillClient';
 import { useForceUpdate } from '@framework/Hooks';
@@ -9,7 +9,10 @@ import { getToString, newMListElement } from '@framework/Signum.Entities';
 import { Tabs, Tab } from 'react-bootstrap';
 import { Finder } from '@framework/Finder';
 import { getQueryKey, getQueryNiceName } from '@framework/Reflection';
-import { SkillDegree } from './SkillDegree';
+import { SkillLevel } from './SkillLevel';
+import TextArea from '@framework/Components/TextArea';
+import { classes } from '@framework/Globals';
+import Markdown from 'react-markdown';
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
 
@@ -23,55 +26,56 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
       <AutoLine ctx={ctx.subCtx(s => s.isGeneral)} />
       <AutoLine ctx={ctx.subCtx(s => s.subName)} />
       <AutoLine ctx={ctx.subCtx(s => s.description)} />
-      <AutoLine ctx={ctx.subCtx(s => s.numDegrees)} valueColumns={2} onChange={() => {
+      <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2} onChange={() => {
 
-        ctx.value.degreeDescriptions.extract(a => a.element.degree > ctx.value.numDegrees);
-        Array.range(1, ctx.value.numDegrees + 1)
-          .map(degree => {
-            if (!ctx.value.degreeDescriptions.some(a => a.element.degree == degree && a.element.practice == null))
-              ctx.value.degreeDescriptions.push(newMListElement(SkillDegreeDescriptionEmbedded.New({ degree: degree })));
+        ctx.value.levelDescriptions.extract(a => a.element.level > ctx.value.numLevels);
+        Array.range(1, ctx.value.numLevels + 1)
+          .map(level => {
+            if (!ctx.value.levelDescriptions.some(a => a.element.level == level && a.element.practice == null))
+              ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: level })));
           })
 
         forceUpdate();
       }} />
       {
-        mlistItemContext(ctx.subCtx(a => a.degreeDescriptions))
+        mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
           .filter(a => a.value.practice == null)
-          .orderBy(a => a.value.degree)
-          .map(c => <TextAreaLine key={c.value.degree}
-            label={<div className="d-flex"><SkillDegree degree={c.value.degree} skill={ctx.value} />&nbsp;degree {c.value.degree}</div>}
-            ctx={c.subCtx(a => a.description)}
-            helpText={<div>
+          .orderBy(a => a.value.level)
+          .map(c =>
 
-              {mlistItemContext(ctx.subCtx(a => a.degreeDescriptions))
-                .filter(c2 => c2.value.practice != null && c.value.degree == c2.value.degree)
-                .map(c2 => <TextAreaLine key={c2.value.practice!.id} labelColumns={1} ctx={c2.subCtx(a => a.description)} label={<span style={{ color: "black" }}>
-                  <a href="#" className="sf-line-button sf-remove" onClick={e => {
-                    e.preventDefault();
-                    ctx.value.degreeDescriptions.extract(a => a.element == c2.value);
-                    ctx.value.modified = true;
-                    forceUpdate();
+                <MarkDownTextAreaLine key={c.value.level}
+                  label={<div className="d-flex"><SkillLevel level={c.value.level} skill={ctx.value} />&nbsp;Level {c.value.level}</div>}
+                  ctx={c.subCtx(a => a.description)}
+                  helpText={<div>
 
-                  }} >{EntityBaseController.getRemoveIcon()}</a> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
-              }
-              <a href="#" className="sf-line-button sf-create" onClick={e => {
-                e.preventDefault();
-                Finder.find(PracticeEntity)
-                  .then(p => {
-                    if (!p)
-                      return;
+                    {mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
+                      .filter(c2 => c2.value.practice != null && c.value.level == c2.value.level)
+                      .map(c2 => <MarkDownTextAreaLine key={c2.value.practice!.id} ctx={c2.subCtx(a => a.description, { formGroupStyle: "Basic" })} label={<span style={{ color: "black" }}>
+                        <a href="#" className="sf-line-button sf-remove" onClick={e => {
+                          e.preventDefault();
+                          ctx.value.levelDescriptions.extract(a => a.element == c2.value);
+                          ctx.value.modified = true;
+                          forceUpdate();
 
-                    ctx.value.degreeDescriptions.push(newMListElement(SkillDegreeDescriptionEmbedded.New({ degree: c.value.degree, practice: p })));
-                    ctx.value.modified = true;
-                    forceUpdate();
-                  });
+                        }} >{EntityBaseController.getRemoveIcon()}</a> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
+                    }
+                    <a href="#" className="sf-line-button sf-create" onClick={e => {
+                      e.preventDefault();
+                      Finder.find(PracticeEntity)
+                        .then(p => {
+                          if (!p)
+                            return;
 
-              }}
-              >{EntityBaseController.getCreateIcon()} Add Hint for Practice</a>
+                          ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: c.value.level, practice: p })));
+                          ctx.value.modified = true;
+                          forceUpdate();
+                        });
 
-
-            </div>}
-          />)
+                    }}
+                    >{EntityBaseController.getCreateIcon()} Add Hint for Practice</a>
+                  </div>}
+                />
+          )
       }
 
       {ctx.value.isNew || <Tabs>
@@ -82,7 +86,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
             value: ctx.value,
           }],
           orderOptions: [{
-            token: UserSkillEntity.token(a => a.skillDegree),
+            token: UserSkillEntity.token(a => a.skillLevel),
             orderType: "Descending"
           }],
         })}
@@ -96,18 +100,18 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         })}
 
         {getTab({
-          queryName: CareerPathLevelEntity,
+          queryName: CareerPathRangeEntity,
           filterOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.skill),
+            token: CareerPathRangeEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
             value: ctx.value,
             removeElementWarning: true,
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
+            token: CareerPathRangeEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
           }],
           orderOptions: [{
-            token: CareerPathLevelEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
+            token: CareerPathRangeEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
             orderType: "Descending"
           }],
         })}
@@ -115,16 +119,16 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         {getTab({
           queryName: TrainingEntity,
           filterOptions: [{
-            token: TrainingEntity.token(a => a.entity.skillDegrees).element().append(a => a.skill),
+            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
             value: ctx.value,
             removeElementWarning: true,
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: TrainingEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
+            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
           }],
           orderOptions: [{
-            token: TrainingEntity.token(a => a.entity.skillDegrees).element().append(a => a.degree),
+            token: TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
             orderType: "Descending"
           }],
         })}
@@ -138,10 +142,10 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.degree),
+            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level),
           }],
           orderOptions: [{
-            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.degree),
+            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level),
             orderType: "Descending"
           }],
         })}
@@ -159,6 +163,37 @@ function getTab(fo: FindOptions) {
       <SearchControl findOptions={fo} />
     </Tab>
   );
-
 }
 
+
+function MarkDownTextAreaLine(p: { ctx: TypeContext<string | null>, label?: React.ReactElement, helpText?: React.ReactElement }) {
+
+  const forceUpdate = useForceUpdate();
+
+  function handleBlur(e: React.FocusEvent<any>) {
+    const input = e.currentTarget as HTMLInputElement;
+    var fixed = TextAreaLineController.autoFixString(input.value, true, false);
+    if (fixed != (p.ctx.value ?? ""))
+      p.ctx.value = fixed ?? null;
+
+    forceUpdate();
+
+  };
+
+  return <FormGroup ctx={p.ctx} label={p.label} helpText={p.helpText}>
+    {id =>
+      <div className="row">
+        <div className="col-sm-6">
+          <TextArea value={p.ctx.value ?? ""}
+            onChange={e => { p.ctx.value = e.currentTarget.value; forceUpdate(); }}
+            onBlur={handleBlur}
+            className={classes(p.ctx.formControlClass, p.ctx.memberInfo().required && !p.ctx.readOnly && !p.ctx.value && "sf-mandatory")} />
+        </div>
+        <div className="col-sm-6">
+          <Markdown>{p.ctx.value}</Markdown>
+        </div>
+      </div>
+    }
+  </FormGroup>
+
+}

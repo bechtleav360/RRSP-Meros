@@ -7,7 +7,7 @@ import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClien
 import { SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { useForceUpdate } from '@framework/Hooks';
-import { SimpleHtmlEditor } from './SalaryLevel';
+import { SimpleHtmlEditor } from './SalaryRange';
 import { is } from '@framework/Signum.Entities';
 
 

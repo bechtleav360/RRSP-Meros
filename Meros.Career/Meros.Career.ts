@@ -20,19 +20,6 @@ export interface CareerPathEntity extends Entities.Entity {
   specificSkills: Entities.MList<SkillWithGroupEmbedded>;
 }
 
-export const CareerPathLevelEntity: Type<CareerPathLevelEntity> = new Type<CareerPathLevelEntity>("CareerPathLevel");
-export interface CareerPathLevelEntity extends Entities.Entity {
-  Type: "CareerPathLevel";
-  careerPath: Entities.Lite<CareerPathEntity>;
-  salaryLevel: SalaryLevelEntity;
-  skillDegrees: Entities.MList<SkillDegreeEmbedded>;
-}
-
-export module CareerPathLevelOperation {
-  export const Save : Operations.ExecuteSymbol<CareerPathLevelEntity> = registerSymbol("Operation", "CareerPathLevelOperation.Save");
-  export const Delete : Operations.DeleteSymbol<CareerPathLevelEntity> = registerSymbol("Operation", "CareerPathLevelOperation.Delete");
-}
-
 export const CareerPathMode: EnumType<CareerPathMode> = new EnumType<CareerPathMode>("CareerPathMode");
 export type CareerPathMode =
   "UsersAndSkills" |
@@ -42,6 +29,19 @@ export type CareerPathMode =
 export module CareerPathOperation {
   export const Save : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Save");
   export const Delete : Operations.DeleteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Delete");
+}
+
+export const CareerPathRangeEntity: Type<CareerPathRangeEntity> = new Type<CareerPathRangeEntity>("CareerPathRange");
+export interface CareerPathRangeEntity extends Entities.Entity {
+  Type: "CareerPathRange";
+  careerPath: Entities.Lite<CareerPathEntity>;
+  salaryRange: SalaryRangeEntity;
+  skillLevels: Entities.MList<SkillLevelEmbedded>;
+}
+
+export module CareerPathRangeOperation {
+  export const Save : Operations.ExecuteSymbol<CareerPathRangeEntity> = registerSymbol("Operation", "CareerPathRangeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CareerPathRangeEntity> = registerSymbol("Operation", "CareerPathRangeOperation.Delete");
 }
 
 export const CertificateEntity: Type<CertificateEntity> = new Type<CertificateEntity>("Certificate");
@@ -54,7 +54,7 @@ export interface CertificateEntity extends Entities.Entity {
   price: number | null;
   expirable: boolean;
   url: string | null;
-  skillDegrees: Entities.MList<SkillDegreeEmbedded>;
+  skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
 export module CertificateOperation {
@@ -76,7 +76,7 @@ export interface CourseTypeEntity extends Entities.Entity {
   Type: "CourseType";
   name: string;
   duration: number | null;
-  skillDegree: Entities.MList<SkillDegreeEmbedded>;
+  skillLevel: Entities.MList<SkillLevelEmbedded>;
 }
 
 export module CourseTypeOperation {
@@ -93,7 +93,7 @@ export interface ExperienceEntity extends Entities.Entity {
   from: string /*DateOnly*/ | null;
   to: string /*DateOnly*/ | null;
   user: Entities.Lite<Authorization.UserEntity>;
-  usedSkills: Entities.MList<SkillDegreeEmbedded>;
+  usedSkills: Entities.MList<SkillLevelEmbedded>;
 }
 
 export module ExperienceMessage {
@@ -212,17 +212,17 @@ export type RoleDefinitionType =
   "MicroRole" |
   "MacroRole";
 
-export const SalaryLevelEntity: Type<SalaryLevelEntity> = new Type<SalaryLevelEntity>("SalaryLevel");
-export interface SalaryLevelEntity extends Entities.Entity {
-  Type: "SalaryLevel";
+export const SalaryRangeEntity: Type<SalaryRangeEntity> = new Type<SalaryRangeEntity>("SalaryRange");
+export interface SalaryRangeEntity extends Entities.Entity {
+  Type: "SalaryRange";
   minSalary: number;
   maxSalary: number;
-  skillDegrees: Entities.MList<SkillDegreeEmbedded>;
+  skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
-export module SalaryLevelOperation {
-  export const Save : Operations.ExecuteSymbol<SalaryLevelEntity> = registerSymbol("Operation", "SalaryLevelOperation.Save");
-  export const Delete : Operations.DeleteSymbol<SalaryLevelEntity> = registerSymbol("Operation", "SalaryLevelOperation.Delete");
+export module SalaryRangeOperation {
+  export const Save : Operations.ExecuteSymbol<SalaryRangeEntity> = registerSymbol("Operation", "SalaryRangeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SalaryRangeEntity> = registerSymbol("Operation", "SalaryRangeOperation.Delete");
 }
 
 export const SkillAlternativesGroupEntity: Type<SkillAlternativesGroupEntity> = new Type<SkillAlternativesGroupEntity>("SkillAlternativesGroup");
@@ -240,21 +240,6 @@ export module SkillCertificateFileType {
   export const Certificate : Files.FileTypeSymbol = registerSymbol("FileType", "SkillCertificateFileType.Certificate");
 }
 
-export const SkillDegreeDescriptionEmbedded: Type<SkillDegreeDescriptionEmbedded> = new Type<SkillDegreeDescriptionEmbedded>("SkillDegreeDescriptionEmbedded");
-export interface SkillDegreeDescriptionEmbedded extends Entities.EmbeddedEntity {
-  Type: "SkillDegreeDescriptionEmbedded";
-  degree: number;
-  description: string | null;
-  practice: Entities.Lite<PracticeEntity> | null;
-}
-
-export const SkillDegreeEmbedded: Type<SkillDegreeEmbedded> = new Type<SkillDegreeEmbedded>("SkillDegreeEmbedded");
-export interface SkillDegreeEmbedded extends Entities.EmbeddedEntity {
-  Type: "SkillDegreeEmbedded";
-  skill: SkillEntity;
-  degree: number;
-}
-
 export const SkillEntity: Type<SkillEntity> = new Type<SkillEntity>("Skill");
 export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
@@ -262,9 +247,9 @@ export interface SkillEntity extends Entities.Entity {
   subName: string | null;
   isGeneral: boolean;
   order: number;
-  numDegrees: number;
+  numLevels: number;
   description: string | null;
-  degreeDescriptions: Entities.MList<SkillDegreeDescriptionEmbedded>;
+  levelDescriptions: Entities.MList<SkillLevelDescriptionEmbedded>;
 }
 
 export const SkillEvaluationStatus: EnumType<SkillEvaluationStatus> = new EnumType<SkillEvaluationStatus>("SkillEvaluationStatus");
@@ -289,6 +274,21 @@ export const SkillInterest: EnumType<SkillInterest> = new EnumType<SkillInterest
 export type SkillInterest =
   "High" |
   "Low";
+
+export const SkillLevelDescriptionEmbedded: Type<SkillLevelDescriptionEmbedded> = new Type<SkillLevelDescriptionEmbedded>("SkillLevelDescriptionEmbedded");
+export interface SkillLevelDescriptionEmbedded extends Entities.EmbeddedEntity {
+  Type: "SkillLevelDescriptionEmbedded";
+  level: number;
+  description: string | null;
+  practice: Entities.Lite<PracticeEntity> | null;
+}
+
+export const SkillLevelEmbedded: Type<SkillLevelEmbedded> = new Type<SkillLevelEmbedded>("SkillLevelEmbedded");
+export interface SkillLevelEmbedded extends Entities.EmbeddedEntity {
+  Type: "SkillLevelEmbedded";
+  skill: SkillEntity;
+  level: number;
+}
 
 export const SkillLiteModel: Type<SkillLiteModel> = new Type<SkillLiteModel>("SkillLiteModel");
 export interface SkillLiteModel extends Entities.ModelEntity {
@@ -333,7 +333,7 @@ export interface TrainingEntity extends Entities.Entity {
   duration: number | null;
   price: number | null;
   url: string | null;
-  skillDegrees: Entities.MList<SkillDegreeEmbedded>;
+  skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
 export module TrainingOperation {
@@ -372,7 +372,7 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   practice: Entities.Lite<PracticeEntity> | null;
   encryptedUserKey: string | null;
   encryptedApplicationName: string | null;
-  encryptedSalaryLevel: string | null;
+  encryptedSalaryRange: string | null;
   entryDate: string /*DateOnly*/ | null;
   skillEvaluationStatus: SkillEvaluationStatus;
 }
@@ -407,10 +407,10 @@ export interface UserSkillEntity extends Entities.Entity {
   Type: "UserSkill";
   user: Entities.Lite<Authorization.UserEntity>;
   skill: SkillEntity;
-  skillDegreeFromPrincipal: number | null;
-  skillDegreeFromTalent: number | null;
-  skillDegree: number | null;
-  newSkillDegree: number | null;
+  skillLevelFromPrincipal: number | null;
+  skillLevelFromTalent: number | null;
+  skillLevel: number | null;
+  newSkillLevel: number | null;
   interestFromTalent: SkillInterest | null;
 }
 

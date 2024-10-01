@@ -8,7 +8,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 import Skill from './Skill';
-import { SkillDegreeStrip } from './SkillDegreeStrip';
+import { SkillLevelStrip } from './SkillLevelStrip';
 
 export default function UserCertificate(p: { ctx: TypeContext<UserCertificateEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -53,7 +53,7 @@ export default function UserCertificate(p: { ctx: TypeContext<UserCertificateEnt
                   </div>
 
 
-                  <SkillDegreeStrip ctx={tctx2.subCtx(a => a.skillDegrees)} user={ctx.value.user} userTickRefreshKey={ctx.frame!.refreshCount} />
+                  <SkillLevelStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} userTickRefreshKey={ctx.frame!.refreshCount} />
                 </div>
               );
             }} />

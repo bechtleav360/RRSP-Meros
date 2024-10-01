@@ -78,13 +78,13 @@ public static class SkillLogic
             sb.Include<SkillEntity>()
                 .WithUniqueIndex(s => new { s.Name, s.SubName })
                 .WithExpressionTo(s => s.CareerPaths())
-                .WithUniqueIndexMList(sk => sk.DegreeDescriptions, mle => new { mle.Parent, mle.Element.Degree, mle.Element.Practice })
+                .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
                 .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, SubName = sk.SubName, IsGeneral = sk.IsGeneral })
                 .WithSave(SkillOperation.Save)
                 .WithDelete(SkillOperation.Delete, (s, args) =>
                 {
                     Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
-                    Database.MListQuery((CareerPathLevelEntity cp) => cp.SkillDegrees).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                    Database.MListQuery((CareerPathRangeEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                     //UserSkills, Trainings and Certificates should be removed manually
                     s.Delete();
                 })
@@ -96,7 +96,7 @@ public static class SkillLogic
                     e.SubName,
                     e.Description,
                     e.IsGeneral,
-                    e.NumDegrees,
+                    e.NumLevels,
                 });
 
 
@@ -108,7 +108,7 @@ public static class SkillLogic
 
                     foreach (var o in others)
                     {
-                        o.DegreeDescriptions.Clear();
+                        o.LevelDescriptions.Clear();
                         o.Save();
 
                         Administrator.MoveAllForeignKeys(o.ToLite(), s.ToLite());
@@ -132,7 +132,7 @@ public static class SkillLogic
                     e.Id,
                     e.User,
                     e.Skill,
-                    e.SkillDegree
+                    e.SkillLevel
                 });
 
             QueryUtils.OrderAdapters.Add(qt =>
@@ -142,7 +142,7 @@ public static class SkillLogic
                     {
                         var exp = qt.BuildExpression(ctx);
 
-                        return Expression.Property(exp, nameof(UserSkillEntity.SkillDegree));
+                        return Expression.Property(exp, nameof(UserSkillEntity.SkillLevel));
                     };
 
                 return null;
@@ -180,7 +180,7 @@ public static class SkillLogic
                         Duration = e.Duration,
                         Price = e.Price,
                         Url = e.Url,
-                        SkillDegrees = e.SkillDegrees.Select(a => a.Clone()).ToMList()
+                        SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
                     }.Execute(TrainingOperation.Save);
 
                     e.UserCertificates().Select(a => new UserTrainingEntity
@@ -202,7 +202,7 @@ public static class SkillLogic
         
 
             sb.Include<UserCertificateEntity>()
-                 .WithSave(UserCertificateOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Certificate.Retrieve().SkillDegrees))
+                 .WithSave(UserCertificateOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Certificate.Retrieve().SkillLevels))
                  .WithDelete(UserCertificateOperation.Delete)
                  .WithExpressionFrom((UserEntity u) => u.UserCertificates())
                  .WithExpressionFrom((CertificateEntity c) => c.UserCertificates())
@@ -245,7 +245,7 @@ public static class SkillLogic
                         Duration = e.Duration,
                         Price = e.Price,
                         Url = e.Url,
-                        SkillDegrees = e.SkillDegrees.Select(a => a.Clone()).ToMList()
+                        SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
                     }.Execute(CertificateOperation.Save);
 
                     e.UserTrainings().Select(a => new UserCertificateEntity
@@ -265,7 +265,7 @@ public static class SkillLogic
             }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
             sb.Include<UserTrainingEntity>()
-                 .WithSave(UserTrainingOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Training.Retrieve().SkillDegrees))
+                 .WithSave(UserTrainingOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Training.Retrieve().SkillLevels))
                  .WithDelete(UserTrainingOperation.Delete)
                  .WithExpressionFrom((UserEntity u) => u.UserTrainings())
                  .WithExpressionFrom((TrainingEntity c) => c.UserTrainings())
@@ -299,7 +299,7 @@ public static class SkillLogic
         }
     }
 
-    static void CreateMissingUserSkills(Lite<UserEntity> user, IEnumerable<SkillDegreeEmbedded> levels)
+    static void CreateMissingUserSkills(Lite<UserEntity> user, IEnumerable<SkillLevelEmbedded> levels)
     {
         var skills = levels.Select(a => a.Skill).ToList();
 
@@ -310,20 +310,20 @@ public static class SkillLogic
             .Where(a => !result.ContainsKey(a.Skill))
             .ToList();
 
-        if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillDegree), PropertyAllowed.Write) == null)
+        if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel), PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
                 Skill = a.Skill,
-                SkillDegree = a.Degree
+                SkillLevel = a.Level
             }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
 
-        else if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillDegree), PropertyAllowed.Write) == null)
+        else if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel), PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
                 Skill = a.Skill,
-                SkillDegreeFromTalent = a.Degree
+                SkillLevelFromTalent = a.Level
             }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
     }
 }
@@ -359,7 +359,7 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
                 user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills.Select(ss => ss.Skill)).Contains(a.ToLite())
                 );
 
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.SkillDegreeFromTalent != null)).ToList();
+                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.SkillLevelFromTalent != null)).ToList();
                 if (missingSkills.Any())
                     throw new InvalidOperationException("There are many skills not yet evaluated by talent:" + missingSkills.CommaAnd(a => a.Name));
 
@@ -378,14 +378,14 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
                 user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
                 );
 
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.SkillDegreeFromPrincipal != null)).ToList();
+                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.SkillLevelFromPrincipal != null)).ToList();
                 if (missingSkills.Any())
                     throw new InvalidOperationException("There are many skills not yet evaluated by principal:" + missingSkills.CommaAnd(a => a.Name));
 
                 Database.Query<UserSkillEntity>().Where(us => us.User.Is(user) && mandatorySkills.Contains(us.Skill))
                     .Where(a => !a.IsConflict)
                     .UnsafeUpdate()
-                    .Set(a => a.NewSkillDegree, a => a.SkillDegreeFromPrincipal)
+                    .Set(a => a.NewSkillLevel, a => a.SkillLevelFromPrincipal)
                     .Execute();
 
                 user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Agreement;
@@ -403,16 +403,16 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
                 user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
                 );
 
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.NewSkillDegree != null)).ToList();
+                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.NewSkillLevel != null)).ToList();
                 if (missingSkills.Any())
                     throw new InvalidOperationException("There are many skills not yet with a new skill level:" + missingSkills.CommaAnd(a => a.Name));
 
                 Database.Query<UserSkillEntity>().Where(us => us.User.Is(user) && mandatorySkills.Contains(us.Skill))
                 .UnsafeUpdate()
-                .Set(a => a.SkillDegree, a => a.NewSkillDegree)
-                .Set(a => a.SkillDegreeFromPrincipal, a => null)
-                .Set(a => a.SkillDegreeFromTalent, a => null)
-                .Set(a => a.NewSkillDegree, a => null)
+                .Set(a => a.SkillLevel, a => a.NewSkillLevel)
+                .Set(a => a.SkillLevelFromPrincipal, a => null)
+                .Set(a => a.SkillLevelFromTalent, a => null)
+                .Set(a => a.NewSkillLevel, a => null)
                 .Execute();
 
                 user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Idle;

@@ -42,7 +42,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     public Lite<CertificateEntity>? Certificate { get; set; }
     
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = [];
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Planning} - {Type}");
@@ -55,10 +55,10 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
         EndDate = EndDate,
         Text = Text,
         Certificate = Certificate,
-        SkillDegrees = SkillDegrees.Select(s => new SkillDegreeEmbedded
+        SkillLevels = SkillLevels.Select(s => new SkillLevelEmbedded
         {
             Skill = s.Skill,
-            Degree = s.Degree
+            Level = s.Level
         }).ToMList(),
     };
 }
@@ -66,7 +66,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
 public class PlanningModel : ModelEntity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
-    public SalaryLevelEntity SalaryLevel { get; set; }
+    public SalaryRangeEntity SalaryRange { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillEntity> Skills { get; set; } = [];
