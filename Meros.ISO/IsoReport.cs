@@ -2,6 +2,7 @@
 using Meros.Project;
 using Signum.Authorization;
 using Signum.Scheduler;
+using Signum.Utilities.Reflection;
 
 namespace Meros.ISO;
 
@@ -182,10 +183,22 @@ public class ISO9001SettingsEmbedded : EmbeddedEntity
     [Description("Is more than 40k € Service")]
     public bool IsMoreThan40KService { get; set; }
 
+    public bool ProjectInExteranlResponsibility { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? ResponsiblePerson { get; set; }
+
     [Description("ISO 9001 Project type")]
     public ISO9001ProjectType ISO9001ProjectType { get; private set; }
 
     public Lite<UserEntity>? ISOReportCreator { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(ResponsiblePerson) && ProjectInExteranlResponsibility && ResponsiblePerson.IsNullOrEmpty())
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), ReflectionTools.GetPropertyInfo((ISO9001SettingsEmbedded i) => i.ProjectInExteranlResponsibility).NiceName());
+        return base.PropertyValidation(pi);
+    }
 }
 
 
@@ -206,7 +219,7 @@ public class ProjectIsoMixin : MixinEntity
         if(this.ISO9001Settings != null)
         {
             var oldType = this.ISO9001Settings.ISO9001ProjectType;
-            var newType = ((ProjectEntity)this.MainEntity).IsInternalProject ? ISO9001ProjectType.InternalProject :
+            var newType = ((ProjectEntity)this.MainEntity).IsInternalProject ? ISO9001ProjectType.InternalProject : this.ISO9001Settings.ProjectInExteranlResponsibility ? ISO9001ProjectType.NoISO9001Project :
                 this.ISO9001Settings.IsAgile && this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseSEF :
             this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
             ISO9001ProjectType.NoISO9001Project;

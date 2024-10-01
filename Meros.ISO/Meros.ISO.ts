@@ -164,6 +164,8 @@ export interface ISO9001SettingsEmbedded extends Entities.EmbeddedEntity {
   isAgile: boolean;
   hasMoreThanTwoMembers: boolean;
   isMoreThan40KService: boolean;
+  projectInExteranlResponsibility: boolean;
+  responsiblePerson: string | null;
   iSO9001ProjectType: ISO9001ProjectType;
   iSOReportCreator: Entities.Lite<Authorization.UserEntity> | null;
 }
