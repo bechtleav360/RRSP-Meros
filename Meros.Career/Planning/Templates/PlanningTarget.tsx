@@ -32,7 +32,7 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
           </div>
         </div>
         <div className="col-sm-8">
-          {showSkills && <SkillDegreeStrip ctx={ctx.subCtx(pt => pt.skillDegrees, { formGroupStyle: 'Basic' })} />}
+          {showSkills && <SkillLevelStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} />}
           <TextAreaLine valueHtmlAttributes={{ className: 'hide-border mt-2', style: { marginTop: 5, marginBottom: 5, minHeight: (ctx.value.type == 'Text' || ctx.value.type == 'Certificate') ? "50px" : "20px" } }} ctx={ctx.subCtx(pt => pt.text)} />
         </div>

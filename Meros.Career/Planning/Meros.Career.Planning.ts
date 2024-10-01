@@ -33,7 +33,7 @@ export const PlanningModel: Type<PlanningModel> = new Type<PlanningModel>("Plann
 export interface PlanningModel extends Entities.ModelEntity {
   Type: "PlanningModel";
   careerPath: Entities.Lite<Career.CareerPathEntity>;
-  salaryLevel: Career.SalaryLevelEntity;
+  salaryRange: Career.SalaryRangeEntity;
   skills: Entities.MList<Career.SkillEntity>;
 }
 
@@ -61,7 +61,7 @@ export interface PlanningTargetEntity extends Entities.Entity {
   text: string | null;
   order: number;
   certificate: Entities.Lite<Career.CertificateEntity> | null;
-  skillDegrees: Entities.MList<Career.SkillDegreeEmbedded>;
+  skillLevels: Entities.MList<Career.SkillLevelEmbedded>;
 }
 
 export const PlanningTargetType: EnumType<PlanningTargetType> = new EnumType<PlanningTargetType>("PlanningTargetType");

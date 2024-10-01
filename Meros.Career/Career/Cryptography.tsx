@@ -253,7 +253,7 @@ export namespace Cryptography {
 
     }
 
-  export function useUserSalaryRamge(user: UserEntity | null | undefined): SalaryRangeEntity | null | "locked" | undefined {
+  export function useUserSalaryRange(user: UserEntity | null | undefined): SalaryRangeEntity | null | "locked" | undefined {
 
     var userKey = useUserKeyForUser(user);
 
