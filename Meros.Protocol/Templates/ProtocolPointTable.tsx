@@ -203,6 +203,9 @@ export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, 
       var pp = await Navigator.API.fetch(lite);
 
       var newPP = ProtocolPointEntity.New({
+        meetingProtocol: toLite(p.meetingProtocol),
+        project: pp.project,
+        pointType: pp.pointType,
         decision: pp.decision,
         responsible: pp.responsible,
         description: pp.description,
