@@ -37,10 +37,10 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     public DateOnly? EndDate { get; set; }
     public bool Completed { get; set; }
     [StringLengthValidator(Max = int.MaxValue)]
-    public string? Text { get; set; }
-    
+    public string? Text { get; set; }    
     public int Order { get; set; }
-
+    public Lite<CertificateEntity>? Certificate { get; set; }
+    
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = [];
 
@@ -54,6 +54,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
         Money = Money,
         EndDate = EndDate,
         Text = Text,
+        Certificate = Certificate,
         SkillDegrees = SkillDegrees.Select(s => new SkillDegreeEmbedded
         {
             Skill = s.Skill,
@@ -89,7 +90,10 @@ public enum PlanningState
 public enum PlanningMessage
 {
     ThisPlanIsNotTheLastPlan,
+    Current,    
     Next, 
     TargetText,
-    PleaseEnterTargetDescription
+    PleaseEnterTargetDescription,
+    ShowAll,
+    GeneralSkills,
 }

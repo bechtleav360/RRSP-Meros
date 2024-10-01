@@ -1,0 +1,24 @@
+﻿
+.hide-border:not(:hover, :focus) {
+    box-shadow: none;
+    border: none;
+    background: none;
+}
+
+
+div.hide-border:not(:has(input:hover),:has(input:focus)) .rw-widget-picker,
+div.hide-border:not(:has(input:hover),:has(input:focus)) .rw-widget-input,
+div.hide-border:not(:has(input:hover),:has(input:focus)) .rw-input-addon {
+    box-shadow: none;
+    border: none;
+    background: none;
+}
+
+div.hide-border:not(:has(input:hover),:has(input:focus)) .rw-widget-input::placeholder{
+    color: white;
+}
+
+    div.hide-border .rw-widget-input{
+        text-align:right;
+    }
+
