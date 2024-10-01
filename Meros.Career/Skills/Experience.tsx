@@ -10,11 +10,14 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
-import { SkillDegreeStrip } from './SkillDegreeStrip';
+import { SkillLevelStrip } from './SkillLevelStrip';
 
 export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
+
+  const [refreshKey, setRefreshKey] = React.useState<number>(0);
+
 
   return (
     <div>
@@ -36,7 +39,7 @@ export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): R
 
         </div>
         <div className="col-sm-4">
-          <SkillDegreeStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} userTickRefreshKey={ctx.frame!.refreshCount} mySkills />
+          <SkillLevelStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onUserSkillChange={() => setRefreshKey(a => a + 1)} />
         </div>
       </div>
 

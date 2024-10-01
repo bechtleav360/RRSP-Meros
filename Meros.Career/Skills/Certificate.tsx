@@ -3,7 +3,7 @@ import { TypeContext, AutoLine } from '@framework/Lines'
 import { TrainingEntity, UserCertificateEntity, UserTrainingEntity } from '../Meros.Career';
 import { useForceUpdate } from '@framework/Hooks';
 import { SearchControl } from '@framework/Search';
-import { LinkLine, SkillDegreeStrip } from './SkillDegreeStrip';
+import { LinkLine, SkillLevelStrip } from './SkillLevelStrip';
 
 export default function Certificate(p: { ctx: TypeContext<TrainingEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -44,7 +44,7 @@ export default function Certificate(p: { ctx: TypeContext<TrainingEntity> }): Re
 
         </div>
         <div className="col-sm-4">
-          <SkillDegreeStrip ctx={ctx.subCtx(a => a.skillDegrees)} />
+          <SkillLevelStrip ctx={ctx.subCtx(a => a.skillLevels)} />
         </div>
       </div>
 

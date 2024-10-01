@@ -12,7 +12,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext } from '@framework/Operations';
 import { RadarChart, UserSkillPack, SkillValue } from '../Skills/RadarChart';
-import { getRatingValue, getSkillName, useAllSkills } from '../Skills/SkillDegree';
+import { getLevelValue, getSkillName, useAllSkills } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
@@ -125,7 +125,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   filled: arr.length == 1,
                   skills: selectedSkills.map(s => ({
                     skill: s,
-                    value: getRatingValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s) + "]")?.value as any) ?? null
+                    value: getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s) + "]")?.value as any) ?? null
                   }) as SkillValue)
                 } as UserSkillPack)
               }) ?? [],
@@ -134,7 +134,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
       </div>
 
 
-      {!ctx.value.isNew && generalSkills && <SearchControl showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate}
+      {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate}
         onResult={(table, dataChange, sc) => { sc.setState({ selectedRows: table.rows.clone() }); forceUpdate(); }}
         findOptions={{
           queryName: CareerPathRangeEntity,
@@ -162,7 +162,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           ]
         }} />}
 
-      {!ctx.value.isNew && generalSkills && < SearchControl showTitle="display-6" ref={refUsers} onSelectionChanged={forceUpdate} onResult={forceUpdate}
+      {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refUsers} onSelectionChanged={forceUpdate} onResult={forceUpdate}
         findOptions={{
           queryName: UserEntity,
           filterOptions: [{
@@ -198,7 +198,7 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
     <div>
       {
         groups.map(gr =>
-          <SkillGroup ctx={p.ctx}
+          <SkillGroup ctx={p.ctx} key={gr.id}
             group={gr}
             onChange={p.onChange}
             onRemove={() => {

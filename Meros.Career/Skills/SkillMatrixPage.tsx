@@ -23,7 +23,7 @@ import { FilterOption, QueryToken, filterOperations } from '@framework/FindOptio
 import { EntityLink } from '@framework/Search'
 import "./SkillMatrix.css"
 import { SkillClient } from '../SkillClient'
-import { SkillDegreeTooltip, SkillDegreeLine, SkillDegree } from './SkillDegree'
+import { SkillLevelTooltip, SkillLevelLine, SkillLevel } from './SkillLevel'
 import { SalaryRangeRenderer } from '../CareerClient'
 import { QueryTokenString } from '@framework/Reflection'
 
@@ -122,11 +122,11 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: UserTrainingEntity,
     filterOptions: [
       filterUser(UserTrainingEntity.token(a => a.user.entity!)),
-      filterSkill(UserTrainingEntity.token(a => a.entity.training.entity?.skillDegrees!).element().append(a => a.skill))
+      filterSkill(UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill))
     ]
   }, {
     user: UserTrainingEntity.token(a => a.user),
-    skill: UserTrainingEntity.token(a => a.entity.training.entity?.skillDegrees!).element().append(a => a.skill),
+    skill: UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill),
     userTraining: UserTrainingEntity.token(a => a.entity),
     type: UserTrainingEntity.token(a => a.entity.training.entity?.type),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
@@ -135,11 +135,11 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: UserCertificateEntity,
     filterOptions: [
       filterUser(UserCertificateEntity.token(a => a.user.entity!)),
-      filterSkill(UserCertificateEntity.token(a => a.entity.certificate.entity?.skillDegrees!).element().append(a => a.skill))
+      filterSkill(UserCertificateEntity.token(a => a.entity.certificate.entity?.skillLevels!).element().append(a => a.skill))
     ]
   }, {
     user: UserCertificateEntity.token(a => a.user),
-    skill: UserCertificateEntity.token(a => a.entity.certificate.entity?.skillDegrees!).element().append(a => a.skill),
+    skill: UserCertificateEntity.token(a => a.entity.certificate.entity?.skillLevels!).element().append(a => a.skill),
     userCertificate: UserCertificateEntity.token(a => a.entity),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
@@ -170,7 +170,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
 
     skill: UserSkillEntity.token(a => a.skill),
     interest: UserSkillEntity.token(a => a.entity.interestFromTalent),
-    skillDegree: UserSkillEntity.token(a => a.skillDegree),
+    skillLevel: UserSkillEntity.token(a => a.skillLevel),
     userSkill: UserSkillEntity.token(a => a.entity),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
@@ -193,6 +193,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
   const skillByUser = userSkills?.groupToObject(a => a.user.id as string);
 
   const skillGroupsMap = careerPathForSkillsEntity?.specificSkills.toMap(a => a.element.skill.id!, a => a.element.group);
+
+  const practice = Finder.useInDB(model.careerPath, CareerPathEntity.token(a => a.relatedToPractice));
 
   return (
     <div>
@@ -296,7 +298,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
                     return (
                       <td key={skill.id} scope="col" >
                         {ski2 ?
-                          <a href="#" className="degree-link" title={UserSkillEntity.nicePropertyName(a => a.skillDegree) + " " + ski2.skillDegree}
+                          <a href="#" className="level-link" title={UserSkillEntity.nicePropertyName(a => a.skillLevel) + " " + ski2.skillLevel}
                             onClick={async e => {
                               e.preventDefault();
                               await Navigator.view(ski2.userSkill);
@@ -305,11 +307,11 @@ export default function SkillMatrixPage(): React.JSX.Element {
                             <FontAwesomeIcon className="me-1" opacity={ski2.interest == null ? 0 : undefined}
                               icon={ski2.interest == "High" ? "arrow-circle-up" : ski2.interest == "Low" ? "arrow-circle-down" : "circle"}
                             />
-                            {ski2.skillDegree ? <SkillDegreeTooltip degree={ski2.skillDegree} skill={skill} /> :
+                            {ski2.skillLevel ? <SkillLevelTooltip level={ski2.skillLevel} skill={skill} practice={practice ?? null} /> :
                               ski2.userSkill ? <span className="text-danger">Not set</span> : null
                             }
                           </a> :
-                          <a href="#" className={classes("degree-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
+                          <a href="#" className={classes("level-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
                             e.preventDefault();
 
                             await Navigator.view(UserSkillEntity.New({

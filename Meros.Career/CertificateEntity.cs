@@ -29,7 +29,7 @@ public class CertificateEntity : Entity
     public string? Url { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<SkillDegreeEmbedded> SkillDegrees { get; set; } = new MList<SkillDegreeEmbedded>();
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -65,7 +65,7 @@ public class UserCertificateEntity : Entity
     public FilePathEmbedded? CertificateFile { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{this.Certificate}");
+    public override string ToString() => As.Expression(() => $"{this.Certificate} {User}");
 }
 
 [AutoInit]

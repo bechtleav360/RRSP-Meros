@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityLine, EntityTable, TypeContext, AutoLine, EnumLine, FormGroup, NumberLine } from '@framework/Lines'
-import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillDegreeEmbedded, CertificateEntity, UserCertificateEntity } from '../Meros.Career';
+import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillLevelEmbedded, CertificateEntity, UserCertificateEntity, CareerPathEntity, UserCareerMixin } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { Navigator } from '@framework/Navigator';
 import { SkillClient } from '../SkillClient';
@@ -10,14 +10,18 @@ import { useForceUpdate } from '@framework/Hooks';
 import SelectorModal from '@framework/SelectorModal';
 import { classes } from '@framework/Globals';
 import { newMListElement, toLite } from '@framework/Signum.Entities';
-import { SkillDegreeLine } from './SkillDegree';
+import { SkillLevelLine } from './SkillLevel';
 import { isPermissionAuthorized } from '@framework/AppContext';
+import { Finder } from '@framework/Finder';
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 
 
 
 export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): React.JSX.Element {
 
-  var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
+  const practice = Finder.useInDB(p.ctx.value.user, UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(uc => uc.practice));
+
+  const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
   return (
     <div>
@@ -38,14 +42,14 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
 
       <div className="row">
         <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(s => s.skillDegreeFromPrincipal)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} practice={practice?? null} />}
         </div>
         <div className="col-sm-4 centered-cell ">
-          {ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(s => s.skillDegree)} skill={ctx.value.skill} />}
-          {ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(s => s.newSkillDegree)} skill={ctx.value.skill} strong />}
+          {ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skill={ctx.value.skill} practice={practice ?? null} />}
+          {ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(s => s.newSkillLevel)} skill={ctx.value.skill} strong practice={practice ?? null} />}
         </div>
         <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(s => s.skillDegreeFromTalent)} skill={ctx.value.skill} />}
+          {ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} practice={practice ?? null} />}
 
   
         </div>
@@ -53,7 +57,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
 
 
       {ctx.value.isNew || <div className="row">
-        <div className="col-sm-4">
+        <div className="col-sm-6">
           <SearchControl
             title={<><FontAwesomeIcon icon="certificate" /> {CertificateEntity.nicePluralName()}</>}
             showTitle="h4"
@@ -61,18 +65,17 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               queryName: UserCertificateEntity,
               filterOptions: [
                 { token: UserCertificateEntity.token(a => a.user), value: ctx.value.user },
-                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillDegrees).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
+                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
               ],
               columnOptionsMode: "Add",
               columnOptions: [
-                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillDegrees).element().append(a => a.degree) }
+                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level) }
               ],
               orderOptions: [
-                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillDegrees).element().append(a => a.degree), orderType: "Descending" }
+                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
               ]
             }} />
-        </div>
-        <div className="col-sm-4">
+
           <SearchControl
             title={<><FontAwesomeIcon icon="graduation-cap" /> {TrainingEntity.nicePluralName()}</>}
             showTitle="h4"
@@ -80,18 +83,18 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               queryName: UserTrainingEntity,
               filterOptions: [
                 { token: UserTrainingEntity.token(a => a.user), value: ctx.value.user },
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillDegrees).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
               ],
               columnOptionsMode: "Add",
               columnOptions: [
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillDegrees).element().append(a => a.degree) }
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
               ],
               orderOptions: [
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillDegrees).element().append(a => a.degree), orderType: "Descending" }
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
               ]
             }} />
         </div>
-        <div className="col-sm-4">
+        <div className="col-sm-6">
           <SearchControl
             title={<><FontAwesomeIcon icon="tools" /> {ExperienceEntity.nicePluralName()}</>}
             showTitle="h4"
@@ -103,17 +106,19 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               ],
               columnOptionsMode: "Add",
               columnOptions: [
-                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.degree) }
+                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level) }
               ],
               orderOptions: [
-                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.degree), orderType: "Descending" }
+                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level), orderType: "Descending" }
               ]
             }}
             onCreate={async scl => Navigator.view(ExperienceEntity.New({
               user: ctx.value.user,
-              usedSkills: [newMListElement(SkillDegreeEmbedded.New({ skill: ctx.value.skill }))]
+              usedSkills: [newMListElement(SkillLevelEmbedded.New({ skill: ctx.value.skill, level: ctx.value.skillLevel! }))]
             }))}
           />
+
+      
         </div>
       </div>
       }

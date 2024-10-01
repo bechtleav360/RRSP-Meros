@@ -1,30 +1,30 @@
 ﻿
-.degree-rating {
+.level-rating {
     display: inline-flex;
     width: 100px;
     user-select: none;
     align-items: center;
 }
 
-    .degree-rating > .degree-step {
+    .level-rating > .level-step {
         flex-basis: 0;
         flex-grow: 1;
         height: 20px;
     }
 
-    .degree-rating > button.degree-step > div {
+    .level-rating > button.level-step > div {
         height: 100%;
         width: 100%;
     }
 
 
-.user-degree {
+.user-level {
     background-color: black;
     height: 26px;
-    width: 2px;
+    width: 3px;
 }
 
-.has-error .degree-rating {
+.has-error .level-rating {
     border-color: #a94442 !important;
     border: 1px solid;
 }
@@ -50,3 +50,13 @@ td:hover a.skill-shy {
     .planning-skills .sf-checkbox-elements .sf-checkbox-element .form-check-input {
         margin: 0px;
     }
+
+
+    .skill-tooltip .tooltip-inner {
+        max-width: unset;
+        text-align: left;
+    }
+
+.skill-tooltip .form-text {
+    color: #ddd;
+}

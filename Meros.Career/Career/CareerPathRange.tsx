@@ -2,12 +2,15 @@ import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, EntityTable } from '@framework/Lines'
 import { CareerPathRangeEntity, SkillEntity } from '../Meros.Career';
 import { useForceUpdate } from '@framework/Hooks';
-import { SkillDegreeLine } from '../Skills/SkillDegree';
+import { SkillLevelLine } from '../Skills/SkillLevel';
+import { Finder } from '@framework/Finder';
 
 export default function CareerPathRange(p: { ctx: TypeContext<CareerPathRangeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   const forceUpdate = useForceUpdate();
+
+  const practice = Finder.useInDB(p.ctx.value, CareerPathRangeEntity.token(a => a.entity.careerPath.entity?.relatedToPractice));
 
   return (
     <div>
@@ -21,7 +24,7 @@ export default function CareerPathRange(p: { ctx: TypeContext<CareerPathRangeEnt
         </div>
       </div>
 
-      <EntityTable ctx={ctx.subCtx(s => s.skillDegrees)} columns={[
+      <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
         {
           headerHtmlAttributes: { style: { width : "25%" }},
           property: a => a.skill,
@@ -32,9 +35,9 @@ export default function CareerPathRange(p: { ctx: TypeContext<CareerPathRangeEnt
             }} />
         },
         {
-          property: a => a.degree,
+          property: a => a.level,
           headerHtmlAttributes: { style: { width: "75%" } },
-          template: ctx => ctx.value.skill && <SkillDegreeLine ctx={ctx.subCtx(a => a.degree)} skill={ctx.value.skill} />
+          template: ctx => ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} practice={practice ?? null} />
         },
       ]} />
     </div>

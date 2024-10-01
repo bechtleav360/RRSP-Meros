@@ -87,7 +87,7 @@ public static class CareerLogic
                   });
 
             sb.Include<SalaryRangeEntity>()
-                  .WithUniqueIndexMList(a=>a.SkillDegrees, mle => new { mle.Parent, mle.Element.Skill })
+                  .WithUniqueIndexMList(a=>a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
                   .WithSave(SalaryRangeOperation.Save)
                   .WithDelete(SalaryRangeOperation.Delete)
                   .WithQuery(() => e => new
@@ -99,7 +99,7 @@ public static class CareerLogic
                   });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (SalaryRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillDegrees.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Degree, "Skill",
+                (SalaryRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
                 qt => SkillLogic.SkillCache.Value.Where(a => a.IsGeneral).Select(a => a.ToLite()));
 
             sb.Include<CareerPathEntity>()
@@ -108,7 +108,7 @@ public static class CareerLogic
                   {
                       e.Save();
 
-                      Database.MListQuery((CareerPathRangeEntity e) => e.SkillDegrees)
+                      Database.MListQuery((CareerPathRangeEntity e) => e.SkillLevels)
                       .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
                       .UnsafeDeleteMList();
                   })
@@ -136,7 +136,7 @@ public static class CareerLogic
                 });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (CareerPathRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillDegrees.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Degree, "Skill",
+                (CareerPathRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
                 qt => SkillLogic.SkillCache.Value.Where(a => !a.IsGeneral).Select(a => a.ToLite()));
 
 

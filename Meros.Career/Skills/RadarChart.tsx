@@ -4,7 +4,7 @@ import * as d3 from 'd3';
 import { CareerPathRangeEntity, SkillEntity, SkillLiteModel, UserSkillEntity } from '../Meros.Career';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getToString, Lite } from '@framework/Signum.Entities';
-import { useAllSkills, gradient, getSkillName } from './SkillDegree';
+import { useAllSkills, gradient, getSkillName } from './SkillLevel';
 
 
 export interface UserSkillPack {
@@ -71,7 +71,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
   //Scale for the radius
   const rScale = p.skills.map(s => getSkillName(s)).toObject(name => name, name => d3.scaleLinear()
     .range([radius * p.centerMargin, radius])
-    .domain([0, allSkills.get(name)!.numDegrees])
+    .domain([0, allSkills.get(name)!.numLevels])
   );
 
 
@@ -171,7 +171,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
                 cx={getRScaleValue(point) * Math.cos(angleSlice * j - Math.PI / 2)}
                 cy={getRScaleValue(point) * Math.sin(angleSlice * j - Math.PI / 2)}
                 style={{
-                  fill: gradient.getCachedColor(point.value / allSkills.get(getSkillName(point.skill)!)!.numDegrees).toString(),
+                  fill: gradient.getCachedColor(point.value / allSkills.get(getSkillName(point.skill)!)!.numLevels).toString(),
                   fillOpacity: 0.8
                 }}
                 >

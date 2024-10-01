@@ -21,9 +21,13 @@ export interface PlanningEntity extends Entities.Entity {
 
 export module PlanningMessage {
   export const ThisPlanIsNotTheLastPlan: MessageKey = new MessageKey("PlanningMessage", "ThisPlanIsNotTheLastPlan");
+  export const Current: MessageKey = new MessageKey("PlanningMessage", "Current");
   export const Next: MessageKey = new MessageKey("PlanningMessage", "Next");
   export const TargetText: MessageKey = new MessageKey("PlanningMessage", "TargetText");
   export const PleaseEnterTargetDescription: MessageKey = new MessageKey("PlanningMessage", "PleaseEnterTargetDescription");
+  export const ShowAll: MessageKey = new MessageKey("PlanningMessage", "ShowAll");
+  export const GeneralSkills: MessageKey = new MessageKey("PlanningMessage", "GeneralSkills");
+  export const CreateCertificate: MessageKey = new MessageKey("PlanningMessage", "CreateCertificate");
 }
 
 export const PlanningModel: Type<PlanningModel> = new Type<PlanningModel>("PlanningModel");
@@ -57,7 +61,8 @@ export interface PlanningTargetEntity extends Entities.Entity {
   completed: boolean;
   text: string | null;
   order: number;
-  skillDegrees: Entities.MList<Career.SkillDegreeEmbedded>;
+  certificate: Entities.Lite<Career.CertificateEntity> | null;
+  skillLevels: Entities.MList<Career.SkillLevelEmbedded>;
 }
 
 export const PlanningTargetType: EnumType<PlanningTargetType> = new EnumType<PlanningTargetType>("PlanningTargetType");
