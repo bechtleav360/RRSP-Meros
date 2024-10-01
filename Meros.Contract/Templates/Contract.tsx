@@ -37,6 +37,10 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
   var [interval, setInterval] = React.useState(false);
 
   React.useEffect(() => {
+    ctx.value.notificationOnStatusChange = true;
+  }, []);
+
+  React.useEffect(() => {
     setInterval(ctx.value.contractType == "Subscription" || ctx.value.contractType == "VolumeLicensing");
   }, [ctx.value.contractType]);
 
