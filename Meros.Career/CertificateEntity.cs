@@ -65,7 +65,7 @@ public class UserCertificateEntity : Entity
     public FilePathEmbedded? CertificateFile { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{this.Certificate}");
+    public override string ToString() => As.Expression(() => $"{this.Certificate} {User}");
 }
 
 [AutoInit]

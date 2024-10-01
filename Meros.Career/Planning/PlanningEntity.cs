@@ -96,4 +96,5 @@ public enum PlanningMessage
     PleaseEnterTargetDescription,
     ShowAll,
     GeneralSkills,
+    CreateCertificate,
 }

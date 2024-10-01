@@ -18,7 +18,7 @@ import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { UserTicketEntity } from '@extensions/Signum.Authorization/UserTicket/Signum.Authorization.UserTicket';
 
 
-export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user?: Lite<UserEntity>, deps?: React.DependencyList, useCurrentSkillLevel?: boolean, onChange?: () => void }): React.JSX.Element {
+export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user?: Lite<UserEntity>, deps?: React.DependencyList, useCurrentSkillLevel?: boolean, onUserSkillChange?: () => void }): React.JSX.Element {
 
   if (Boolean(p.user) != Boolean(p.deps))
     throw new Error("Either both or none");
@@ -112,7 +112,7 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
             <SkillLevelQueryWithUser skill={e.skill} level={e.level} mandatory practice={practice ?? null} onChange={handleChange} readOnly={p.ctx.readOnly} user={p.user} deps={p.deps!} /> : 
             <SkillLevelQuery skill={e.skill} level={e.level} mandatory practice={practice ?? null} onChange={handleChange} readOnly={p.ctx.readOnly} />
           }
-          {p.user && <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onChange!} />}
+          {p.user && <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />}
           <EntityLink lite={toLite(e.skill)} />
         </div>)
 
@@ -134,19 +134,19 @@ function UserSkillTick(p: { skill: SkillEntity, user: Lite<UserEntity>, deps: Re
     ]
   }, p.deps, { avoidReset: true });
 
-  return <UserSkillTickBasic skill={p.skill} user={p.user} userSkill={userSkill == undefined ? undefined : (userSkill[0] ?? null)} onChange={p.onChange} />; 
+  return <UserSkillTickBasic skill={p.skill} user={p.user} userSkill={userSkill == undefined ? undefined : (userSkill[0] ?? null)} onUserSkillChange={p.onChange} />; 
 }
 
-export function UserSkillTickBasic(p: { skill: SkillEntity, user: Lite<UserEntity>, userSkill: Lite<UserSkillEntity> | null | undefined, onChange: () => void }): JSX.Element {
+export function UserSkillTickBasic(p: { skill: SkillEntity, user: Lite<UserEntity>, userSkill: Lite<UserSkillEntity> | null | undefined, onUserSkillChange: () => void }): JSX.Element {
 
   return p.userSkill === undefined ? <span>…</span> :
     p.userSkill == null ? <FontAwesomeIcon icon="user-xmark" color="#e74c3c" title={UserSkillEntity.niceName()} className="sf-pointer" onClick={async () => {
       await Navigator.view(UserSkillEntity.New({ user: p.user, skill: p.skill }));
-      p.onChange();
+      p.onUserSkillChange();
     }} /> :
       <FontAwesomeIcon icon="user-check" color="#2ecc71" className="sf-pointer" title={UserSkillEntity.niceName()} onClick={async () => {
         await Navigator.view(p.userSkill!);
-        p.onChange();
+        p.onUserSkillChange();
       }} />;
 }
 

@@ -39,7 +39,7 @@ export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): R
 
         </div>
         <div className="col-sm-4">
-          <SkillLevelStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onChange={() => setRefreshKey(a => a + 1)} />
+          <SkillLevelStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onUserSkillChange={() => setRefreshKey(a => a + 1)} />
         </div>
       </div>
 

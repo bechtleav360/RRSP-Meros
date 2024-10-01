@@ -53,7 +53,7 @@ export default function UserTraining(p: { ctx: TypeContext<UserTrainingEntity> }
                   </div>
 
 
-                  <SkillLevelStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onChange={() => setRefreshKey(a => a + 1)} />
+                  <SkillLevelStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onUserSkillChange={() => setRefreshKey(a => a + 1)} />
                 </div>
               );
             }} />

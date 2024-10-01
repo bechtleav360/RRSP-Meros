@@ -3,11 +3,11 @@ import { AutoLine, EntityCheckboxList, EntityCombo, EntityRepeater, TypeContext 
 import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
 import { Cryptography } from '../../Career/Cryptography'
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
-import { EntityLink, FindOptions, SearchValue } from "../../../../Framework/Signum/React/Search";
+import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
-import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
+import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
 import { SkillClient } from "../../SkillClient";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { clone } from "@framework/Reflection";
@@ -15,6 +15,7 @@ import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { classes } from "../../../../Framework/Signum/React/Globals";
 import { SkillLevel } from "../../Skills/SkillLevel";
 import PlanningTarget from "./PlanningTarget";
+import { ProtocolEntity } from "../../Protocol/Meros.Career.Protocol";
 
 export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -24,7 +25,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 
   const userSalary = Cryptography.useUserSalaryRange(user);
 
-  const [refreshKey, setRefreshKey] = React.useState<number>(0);
+  const [userVersion, updateUserVersion] = useVersion();
   const nextSalaryLevel = useAPI(() => !SalaryRangeEntity.isInstance(userSalary) ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: SalaryRangeEntity,
     filterOptions: [{ token: SalaryRangeEntity.token(s => s.id), operation: 'GreaterThan', value: userSalary.id }],
@@ -35,7 +36,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
   var userSkills = useAPI(() => user == null ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: UserSkillEntity,
     filterOptions: [{ token: UserSkillEntity.token(us => us.user), value: user }]
-  }), [user], { avoidReset: true });
+  }), [user, userVersion], { avoidReset: true });
 
   const model = React.useMemo(() => PlanningModel.New({
     salaryRange: !SalaryRangeEntity.isInstance(userSalary) ? undefined : userSalary,
@@ -159,12 +160,18 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
             <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(pl => pl.user)} readOnly helpText={SalaryRangeEntity.isInstance(userSalary) && getToString(userSalary)} />
             </div>
-            <div className="col-sm-6">
+            <div className="col-sm-3">
               <AutoLine ctx={ctx.subCtx(pl => pl.date)} />
+            </div>
+            <div className="col-sm-3">
+              <SearchValueLine ctx={ctx} findOptions={{
+                queryName: ProtocolEntity,
+                filterOptions: [{ token: ProtocolEntity.token(p => p.user), value: user, frozen: true }]
+              }} />
             </div>
           </div>
           {userSkills && <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet
-            getComponent={ectx => <PlanningTarget ctx={ectx} deps={[refreshKey]} onChange={() => setRefreshKey(a => a + 1)} userSkills={userSkills!} />}
+            getComponent={ectx => <PlanningTarget ctx={ectx} deps={[userVersion]} onUserSkillChanged={updateUserVersion} userSkills={userSkills!} />}
           />}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 60 }}>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'

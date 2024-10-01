@@ -27,6 +27,7 @@ export module PlanningMessage {
   export const PleaseEnterTargetDescription: MessageKey = new MessageKey("PlanningMessage", "PleaseEnterTargetDescription");
   export const ShowAll: MessageKey = new MessageKey("PlanningMessage", "ShowAll");
   export const GeneralSkills: MessageKey = new MessageKey("PlanningMessage", "GeneralSkills");
+  export const CreateCertificate: MessageKey = new MessageKey("PlanningMessage", "CreateCertificate");
 }
 
 export const PlanningModel: Type<PlanningModel> = new Type<PlanningModel>("PlanningModel");
