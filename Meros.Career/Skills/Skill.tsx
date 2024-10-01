@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController, FormGroup, TextAreaLineController } from '@framework/Lines'
-import { CareerPathEntity, CareerPathRangeEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity } from '../Meros.Career';
+import { CareerPathEntity, CareerPathRangeEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, CertificateEntity } from '../Meros.Career';
 import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
 import { SkillClient } from '../SkillClient';
 import { useForceUpdate } from '@framework/Hooks';
@@ -112,6 +112,23 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           }],
           orderOptions: [{
             token: CareerPathRangeEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            orderType: "Descending"
+          }],
+        })}
+
+        {getTab({
+          queryName: CertificateEntity,
+          filterOptions: [{
+            token: CertificateEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
+            value: ctx.value,
+            removeElementWarning: true,
+          }],
+          columnOptionsMode: "Add",
+          columnOptions: [{
+            token: CertificateEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+          }],
+          orderOptions: [{
+            token: CertificateEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
             orderType: "Descending"
           }],
         })}

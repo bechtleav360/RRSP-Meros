@@ -14,7 +14,7 @@ export default function UserCertificate(p: { ctx: TypeContext<UserCertificateEnt
   const ctx = p.ctx.subCtx({ labelColumns: 4 });
   const ctxBasic = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
-
+  const [refreshKey, setRefreshKey] = React.useState<number>(0);
   return (
     <div>
 
@@ -53,7 +53,7 @@ export default function UserCertificate(p: { ctx: TypeContext<UserCertificateEnt
                   </div>
 
 
-                  <SkillLevelStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} userTickRefreshKey={ctx.frame!.refreshCount} />
+                  {ctx.value.user && < SkillLevelStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onChange={() => setRefreshKey(a => a + 1)} />}
                 </div>
               );
             }} />

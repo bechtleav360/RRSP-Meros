@@ -14,6 +14,7 @@ import { clone } from "@framework/Reflection";
 import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { classes } from "../../../../Framework/Signum/React/Globals";
 import { SkillLevel } from "../../Skills/SkillLevel";
+import PlanningTarget from "./PlanningTarget";
 
 export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -23,6 +24,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 
   const userSalary = Cryptography.useUserSalaryRange(user);
 
+  const [refreshKey, setRefreshKey] = React.useState<number>(0);
   const nextSalaryLevel = useAPI(() => !SalaryRangeEntity.isInstance(userSalary) ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: SalaryRangeEntity,
     filterOptions: [{ token: SalaryRangeEntity.token(s => s.id), operation: 'GreaterThan', value: userSalary.id }],
@@ -112,7 +114,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
               />
               <div className="row">
                 <div className="col-sm-6">
-                  {SalaryRangeEntity.isInstance(userSalary) && user && <a className={classes('sf-line-button', "btn btn-sm input-group-text", is(userSalary, model.salaryRange) && 'disabled')} href="#"
+                  {SalaryRangeEntity.isInstance(userSalary) && user && <a className={classes('salary-range', is(userSalary, model.salaryRange) && 'disabled')} href="#"
                     onClick={e => {
                       e.preventDefault();
                       model.salaryRange = userSalary;
@@ -121,7 +123,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                     }}>{PlanningMessage.Current.niceToString()}</a>}
                 </div>
                 <div className="col-sm-6 text-end">
-                  {nextSalaryLevel && user && <a className={classes('sf-line-button', "btn btn-sm input-group-text", is(nextSalaryLevel, model.salaryRange) && 'disabled')} href="#"                    
+                  {nextSalaryLevel && user && <a className={classes('salary-range', is(nextSalaryLevel, model.salaryRange) && 'disabled')} href="#"                    
                     onClick={e => {
                       e.preventDefault();
                       model.salaryRange = nextSalaryLevel;
@@ -161,7 +163,9 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
               <AutoLine ctx={ctx.subCtx(pl => pl.date)} />
             </div>
           </div>
-          <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet />
+          {userSkills && <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet
+            getComponent={ectx => <PlanningTarget ctx={ectx} deps={[refreshKey]} onChange={() => setRefreshKey(a => a + 1)} userSkills={userSkills!} />}
+          />}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 60 }}>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
               disabled={model.skills.length == 0}

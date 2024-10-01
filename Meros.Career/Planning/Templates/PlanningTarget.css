@@ -22,3 +22,8 @@ div.hide-border:not(:has(input:hover),:has(input:focus)) .rw-widget-input::place
         text-align:right;
     }
 
+
+a.salary-range.disabled {
+    pointer-events: none;
+    color: #ddd;
+}

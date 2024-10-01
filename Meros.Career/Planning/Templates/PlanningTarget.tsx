@@ -8,12 +8,50 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
 import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { Color } from '../../../../Framework/Signum/React/Basics/Color';
+import { SkillEntity, UserCertificateEntity, UserSkillEntity } from '../../Meros.Career';
+import { is } from '@framework/Signum.Entities';
+import { Finder } from '../../../../Framework/Signum/React/Finder';
 
-export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntity> }): React.JSX.Element {
+export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntity>, deps: React.DependencyList, onChange: () => void, userSkills: UserSkillEntity[] }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx.subCtx({ formGroupStyle: 'SrOnly' });
   const showSkills = ctx.value.type == "Learning" || ctx.value.type == "Experience";
-  var [icon, color] = getTargetTypeIcon(ctx.value.type);
+  const user = ctx.findParent(PlanningEntity).user;
+  const [icon, color] = getTargetTypeIcon(ctx.value.type);
+  const [completed, setCompleted] = React.useState(false);
+
+  React.useEffect(() => {
+    if (ctx.value.completed)
+      return;
+
+    var type = ctx.value.type;
+    if (type == 'Text')
+      return;
+
+    if (type == 'Certificate') {
+
+      if (!ctx.value.certificate)
+        return;
+      Finder.fetchLites({
+        queryName: UserCertificateEntity,
+        filterOptions: [
+          { token: UserCertificateEntity.token(c => c.user), value: user },
+          { token: UserCertificateEntity.token(c => c.certificate), value: ctx.value.certificate }
+        ]
+      }).then(list => {
+        if (list.length > 0)
+          setCompleted(true);
+      });
+
+    } else if (type == 'Learning' || type == 'Experience') {      
+      var skills = ctx.value.skillLevels;
+      if (skills.length == 0)
+        return;
+      if (skills.filter(s => !p.userSkills?.some(us => is(us.skill, s.element.skill) && us.skillLevel && us.skillLevel >= s.element.level)).length == 0)
+        setCompleted(true);
+    }
+  }, [ctx.value.type]);
+
   return (
     <div>
       <div className="row">
@@ -32,19 +70,18 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
           </div>
         </div>
         <div className="col-sm-8">
-          {showSkills && <SkillLevelStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} />}
+          {showSkills && <SkillLevelStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onChange={p.onChange} deps={p.deps} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} />}
           <TextAreaLine valueHtmlAttributes={{ className: 'hide-border mt-2', style: { marginTop: 5, marginBottom: 5, minHeight: (ctx.value.type == 'Text' || ctx.value.type == 'Certificate') ? "50px" : "20px" } }} ctx={ctx.subCtx(pt => pt.text)} />
         </div>
         <div className="col-sm-3">
           <div className='d-flex justify-content-end'>
-            <label className="mb-2"><input type='checkbox' size={30} checked={ctx.value.completed} style={{ width: 30, height: 30 }} title={PlanningTargetEntity.nicePropertyName(pt => pt.completed)}
+            <input type='checkbox' size={30} checked={ctx.value.completed} style={{ width: 30, height: 30, border: completed ? "2px solid green" : undefined, WebkitAppearance: !ctx.value.completed && completed ? 'none': undefined }} title={PlanningTargetEntity.nicePropertyName(pt => pt.completed)}
               onChange={v => {
                 ctx.value.completed = v.target.checked;
                 ctx.value.modified = true;
                 forceUpdate();
-                }}></input>
-            </label>
+              }}/>
           </div>
           <div className='mt-1'><AutoLine ctx={ctx.subCtx(t => t.money)} valueHtmlAttributes={{ className: "hide-border" }} /></div>
           <div className='mt-1 hide-border'><AutoLine ctx={ctx.subCtx(t => t.endDate)} formGroupHtmlAttributes={{ className: "hide-border" }} /></div>

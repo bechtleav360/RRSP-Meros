@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { FormGroup, PropertyRoute, TypeContext } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { SkillClient } from '../SkillClient';
-import { CareerPathRangeEntity, CareerPathRangeOperation, PracticeEntity, SalaryRangeEntity, SalaryRangeOperation, SkillLevelEmbedded, SkillEntity, SkillLiteModel, UserSkillEntity, UserSkillOperation } from '../Meros.Career';
+import { CareerPathRangeEntity, CareerPathRangeOperation, PracticeEntity, SalaryRangeEntity, SalaryRangeOperation, SkillLevelEmbedded, SkillEntity, SkillLiteModel, UserSkillEntity, UserSkillOperation, UserSkillEvaluationOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
 import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
@@ -268,49 +268,75 @@ export function SkillLevelUser(p: {
   }
 }
 
-export function SkillLevelQuery(p: { level: number | null, readOnly: boolean, skill: SkillEntity, practice: Lite<PracticeEntity> | null, mandatory?: boolean, onChange: (newValue: number | null) => void }): React.JSX.Element {
+
+export function SkillLevelQueryWithUser(p: {
+  level: number | null,
+  readOnly: boolean,
+  skill: SkillEntity,
+  practice: Lite<PracticeEntity> | null,
+  mandatory?: boolean,
+  onChange: (newValue: number | null) => void,
+  user: Lite<UserEntity>,
+  deps: React.DependencyList,
+}): React.JSX.Element {
+
+  const userLevel = Finder.useResultTableTyped({
+    queryName: UserSkillEntity,
+    filterOptions: [
+      { token: UserSkillEntity.token(a => a.skill), value: p.skill },
+      { token: UserSkillEntity.token(a => a.user), value: p.user },
+    ]
+  }, {
+    skillLevel: UserSkillEntity.token(a => a.skillLevel)
+  }, p.deps, { avoidReset: true });
+
+  return <SkillLevelQuery level={p.level} readOnly={p.readOnly} skill={p.skill} practice={p.practice} mandatory={p.mandatory}
+    onChange={p.onChange} userLevel={userLevel?.[0]?.skillLevel ?? undefined}/>;
+}
+
+export function SkillLevelQuery(p: {
+  level: number | null,
+  readOnly: boolean,
+  skill: SkillEntity,
+  practice: Lite<PracticeEntity> | null,
+  mandatory?: boolean,
+  onChange: (newValue: number | null) => void
+  userLevel?: number,
+}): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
   const editable = !p.readOnly;
 
   var level = hover ?? p.level ?? 0;
 
-  var stars = <span className={classes("level-rating")}
-    onMouseLeave={e => { if (editable) { setHover(null); } }}
-    onMouseMove={e => { if (editable) { setHover(getLevel(e, p.skill)); } }}
-    onClick={e => {
-      if (editable) {
-        var finalValue = getLevel(e, p.skill);
-        console.log(finalValue);
-
-        p.onChange(finalValue == p.level ? null : finalValue);
-      }
-    }}
-  >
-    {Array.range(1, p.skill.numLevels + 1).map(current => {
-      var isOn = current <= (hover ?? p.level ?? 0);
+  var stars = <span className={classes("level-rating")}>
+    {Array.range(1, p.skill.numLevels + 1).map(i => {
+      var isOn = i <= (hover ?? p.level ?? 0);
       return (
-        <button
-          key={current}
-          type="button"
-          className="level-step"
-          style={{
-            cursor: editable ? "pointer" : "not-allowed",
-            border: "none",
-            outline: "none",
-            padding: "0px",
-            backgroundColor: "transparent",
-            opacity: p.level == null ? .6 : undefined
-          }}
-        >
-          {getLevelDiv(level, current, p.skill.numLevels, hover)}
-        </button>
+        <React.Fragment key={i}>
+          {p.userLevel == 0 && i == 1 && <div className="user-level" />}
+          <button
+            onMouseLeave={e => { if (editable) { setHover(null); } }}
+            onMouseMove={e => { if (editable) { setHover(i); } }}
+            onClick={e => { if (editable) { p.onChange(i == p.level ? null : i); } }}
+            type="button"
+            className="level-step"
+            style={{
+              cursor: editable ? "pointer" : "not-allowed",
+              border: "none",
+              outline: "none",
+              padding: "0px",
+              backgroundColor: "transparent",
+              opacity: p.level == null ? .6 : undefined
+            }}
+          >
+            {getLevelDiv(level, i, p.skill.numLevels, hover)}
+          </button>
+          {p.userLevel == i && <div className="user-level" />}
+        </React.Fragment>
       );
     })}
   </span>;
-
-  if (p.skill === null)
-    return stars;
 
   return (
     <OverlayTrigger

@@ -75,6 +75,24 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
                 { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
               ]
             }} />
+
+          <SearchControl
+            title={<><FontAwesomeIcon icon="graduation-cap" /> {TrainingEntity.nicePluralName()}</>}
+            showTitle="h4"
+            findOptions={{
+              queryName: UserTrainingEntity,
+              filterOptions: [
+                { token: UserTrainingEntity.token(a => a.user), value: ctx.value.user },
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
+              ],
+              columnOptionsMode: "Add",
+              columnOptions: [
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
+              ],
+              orderOptions: [
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
+              ]
+            }} />
         </div>
         <div className="col-sm-6">
           <SearchControl
@@ -96,27 +114,11 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
             }}
             onCreate={async scl => Navigator.view(ExperienceEntity.New({
               user: ctx.value.user,
-              usedSkills: [newMListElement(SkillLevelEmbedded.New({ skill: ctx.value.skill }))]
+              usedSkills: [newMListElement(SkillLevelEmbedded.New({ skill: ctx.value.skill, level: ctx.value.skillLevel! }))]
             }))}
           />
 
-          <SearchControl
-            title={<><FontAwesomeIcon icon="graduation-cap" /> {TrainingEntity.nicePluralName()}</>}
-            showTitle="h4"
-            findOptions={{
-              queryName: UserTrainingEntity,
-              filterOptions: [
-                { token: UserTrainingEntity.token(a => a.user), value: ctx.value.user },
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
-              ],
-              columnOptionsMode: "Add",
-              columnOptions: [
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
-              ],
-              orderOptions: [
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
-              ]
-            }} />
+      
         </div>
       </div>
       }

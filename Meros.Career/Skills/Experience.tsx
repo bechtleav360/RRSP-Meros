@@ -16,6 +16,9 @@ export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): R
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
+  const [refreshKey, setRefreshKey] = React.useState<number>(0);
+
+
   return (
     <div>
 
@@ -36,7 +39,7 @@ export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): R
 
         </div>
         <div className="col-sm-4">
-          <SkillLevelStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} userTickRefreshKey={ctx.frame!.refreshCount} mySkills />
+          <SkillLevelStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onChange={() => setRefreshKey(a => a + 1)} />
         </div>
       </div>
 
