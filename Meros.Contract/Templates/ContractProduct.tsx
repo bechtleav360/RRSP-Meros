@@ -11,16 +11,16 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
 
-  //var initialValue = useAPI(() => Finder.getResultTable({
-  //  queryName: ContractProductEntity,
-  //  filterOptions: [
-  //    { token: ContractProductEntity.token(c => c.entity.contract), value: ctx.value.contract },
-  //    { token: ContractProductEntity.token(c => c.entity.productName), value: ctx.value.productName },
-  //  ],
-  //  groupResults: true,
-  //  columnOptionsMode: 'ReplaceAll',
-  //  columnOptions: [{ token: ContractProductEntity.token(c => c.entity.physicalPlace!.users).count() }]
-  //}).then(result => result.rows.first().columns[0] as number), []);
+  var initialValue = (ctx.value.isNew) ? 0 : useAPI(() => Finder.getResultTable({
+    queryName: ContractProductEntity,
+    filterOptions: [
+      { token: ContractProductEntity.token(c => c.entity.contract), value: ctx.value.contract },
+      { token: ContractProductEntity.token(c => c.entity.productName), value: ctx.value.productName },
+    ],
+    groupResults: true,
+    columnOptionsMode: 'ReplaceAll',
+    columnOptions: [{ token: ContractProductEntity.token(c => c.entity.physicalPlace!.users).count() }]
+  }).then(result => result.rows.first().columns[0] as number), []);
 
   return (
     <div>
@@ -59,22 +59,20 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
           <Tab eventKey="user" title={ContractProductMessage.Users.niceToString()}>
             <div className="row">
                 <div className="col-sm-6">
-                  {/*{(ctx.value.physicalPlace && ctx.value.physicalPlace!.users.length >= 10) &&*/}
-                  {/*  <SearchValueLine ctx={ctx.subCtx({ labelColumns: 8 })}*/}
-                  {/*    initialValue={initialValue}*/}
-                  {/*    findOptions={{*/}
-                  {/*      queryName: UserEntity,*/}
-                  {/*      filterOptions: [*/}
-                  {/*        { token: UserEntity.token(c => c.entity).expression("ContractProducts").any(), value: ctx.value},*/}
-                  {/*      ],*/}
-                  {/*      columnOptions: [*/}
-                  {/*        { token: UserEntity.token(c => c.entity.userName) },*/}
-                  {/*      ],*/}
-                  {/*      columnOptionsMode: "ReplaceAll"*/}
-                        
-                  {/*  }} />*/}
-                  {/*}*/}
-                  {/*{(ctx.value.physicalPlace && ctx.value.physicalPlace!.users.length < 10) &&*/}
+                  {(ctx.value.physicalPlace && ctx.value.physicalPlace!.users.length >= 10) &&
+                    <SearchValueLine ctx={ctx.subCtx({ labelColumns: 8 })}
+                      initialValue={initialValue}
+                      findOptions={{
+                        queryName: UserEntity,
+                        filterOptions: [
+                          {token: UserEntity.token(c => c.entity).expression("ContractProducts").any(), value: ctx.value},
+                        ],
+                        columnOptions: [
+                          {token: UserEntity.token(c => c.entity.userName) },
+                        ],
+                        columnOptionsMode: "ReplaceAll"
+                      }} />
+                    }
                     <EntityStrip ctx={ctxBasic.subCtx(a => a.physicalPlace!.users)} vertical />
               </div>
             </div>

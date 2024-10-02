@@ -30,6 +30,9 @@ public class ContractEntity : Entity
 
     public PaymentMethodEntity? PaymentMethod { get; set; }
 
+    [StringLengthValidator(MultiLine = true)]
+    public string? AlternativePaymentMethod { get; set; }
+
     [Unit("Months"), NumberBetweenValidator(1,100)]
     public int? PaymentInterval { get; set; }
 
@@ -51,6 +54,7 @@ public class ContractEntity : Entity
     public string? InvoiceURL { get; set; }
 
     public bool NotificationOnStatusChange { get; set; }
+    public bool NotificationViaEmail { get; set; }
 
     public ContractStatus Status { get; set; } = ContractStatus.Active;
 
@@ -68,20 +72,20 @@ public class ContractEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(PaymentInterval) && PaymentMethod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+        if (pi.Name == nameof(PaymentInterval) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
 
         if (pi.Name == nameof(RenewType) && RenewType == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
 
-        if (pi.Name == nameof(PaymentMethod) && PaymentMethod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+        if (pi.Name == nameof(PaymentMethod) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName() + "/" + ContractEntity.NicePropertyName((ContractEntity c) => c.AlternativePaymentMethod), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
 
         if (pi.Name == nameof(TerminationPeriod) && TerminationPeriod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
 
         if (pi.Name == nameof(RunTime) && RunTime == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
 
         if (pi.Name == nameof(RunTime) && RunTime != null)
         {
@@ -195,8 +199,8 @@ public enum ContractMessage
     Data,
     OptionalData,
     Documents,
-    [Description("{0} can't expire because there is no Payment-Interval")]
-    _0CantExpireBecauseThereIsNoPaymentInterval,
+    [Description("Contract can't expire because there is no Payment-Interval")]
+    ContractCantExpireBecauseThereIsNoPaymentInterval,
     [Description("The contract must be terminated by {0} at the latest")]
     TheContractMustBeTerminatedBy0AtTheLatest,
     ManualRenew,
@@ -208,6 +212,9 @@ public enum ContractMessage
     PleaseSaveFirstBeforeAccessing0,
     [Description("Expiration date {0} is older than start date {1}")]
     ExpirationDate0IsOlderThanStartDate1,
+    [Description("Expiration date {0} cannot be in the past")]
+    ExpirationDate0CannotBeInThePast,
+    ThereIsCurrentlyNoDocumentToShow,
 }
 
 [AutoInit]

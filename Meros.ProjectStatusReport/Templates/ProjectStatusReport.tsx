@@ -273,7 +273,7 @@ function ConsumedCost(p: { ctx: TypeContext<ConsumedCostStatisticsEmbedded> }) {
 function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded> }) {
   var ctx = p.ctx;
   return (
-    <div>
+    <div data-property-path={ctx.propertyPath}>
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(p => p.progress)} />
@@ -323,15 +323,19 @@ function getStatusColor(status: ProjectProgressType | undefined): string {
       status == "Danger" ? "#E4032E" : "white"
 }
 
-export function ColorCircle(p: { status: ProjectProgressType | undefined }): React.JSX.Element {
+interface ColorCircleProps extends React.HTMLAttributes<HTMLDivElement> {
+  status: ProjectProgressType | undefined;
+}
 
-  return (<div className="rounded-circle"
+export function ColorCircle({status, ...props} : ColorCircleProps ): React.JSX.Element {
+
+  return (<div className="rounded-circle" {...props}
     style={{
       width: "20px",
       height: "20px",
       marginLeft: "auto",
       marginRight: "auto",
-      backgroundColor: getStatusColor(p.status)
+      backgroundColor: getStatusColor(status)
     }}
   />);
 

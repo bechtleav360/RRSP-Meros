@@ -171,7 +171,7 @@ export default function SprintViewerPage(): React.JSX.Element {
   }).then(list => list.filter(t => t.task != null).toObjectDistinct(t => t.task.id?.toString()!, t => softCast<TaskInfo>({
     task: t.task,
     column: t.column,
-    labels: (t.labels as Lite<LabelEntity>[]),
+    labels: (t.labels as unknown as Lite<LabelEntity>[]),
     subTasks: t.subTasks,
     activeSubTasks: t.activeSubTasks,
   }))), [model.sprint], { avoidReset: true });
@@ -416,11 +416,12 @@ export default function SprintViewerPage(): React.JSX.Element {
                 {days.map(wd => {
                   var isWeeklyGoal = days.last() == wd;
                   var sd = sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == wd.toISODate() && sd.isWeeklyGoal == isWeeklyGoal).singleOrNull();
-                  var gd = isWeeklyGoal ? null : sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == days.last().toISODate() && sd.isWeeklyGoal).singleOrNull();
+                  var gd = sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == days.last().toISODate() && sd.isWeeklyGoal).singleOrNull();
                   return <td key={wd.day} style={{ backgroundColor: Boolean(absenceDays && absenceDays[wd.toISODate()!]?.some(u => is(u, userLite))) ? absenceColor : undefined }} >
                     {taskDic && <SprintDay
                       sprintDay={sd}
                       goalsDay={gd}
+                      isWeeklyGoal={isWeeklyGoal}
                       project={sprint!.project}
                       locked={weekIsLocked != null}
                       taskDic={taskDic}
@@ -471,11 +472,12 @@ export default function SprintViewerPage(): React.JSX.Element {
                     {days.map(wd => {
                       var isWeeklyGoal = days.last() == wd;
                       var sd = sprintDays?.filter(sd => is(sd.user, m.user) && sd.date == wd.toISODate() && sd.isWeeklyGoal == isWeeklyGoal).singleOrNull();
-                      var gd = isWeeklyGoal ? null : sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == days.last().toISODate() && sd.isWeeklyGoal).singleOrNull();
+                      var gd = sprintDays?.filter(sd => is(sd.user, userLite) && sd.date == days.last().toISODate() && sd.isWeeklyGoal).singleOrNull();
                       return <td key={wd.day} style={{ backgroundColor: Boolean(absenceDays && absenceDays[wd.toISODate()!]?.some(u => is(u, m.user))) ? absenceColor : undefined }}>
                         {taskDic && <SprintDay
                           sprintDay={sd}
                           goalsDay={gd}
+                          isWeeklyGoal={isWeeklyGoal}
                           project={sprint!.project}
                           locked={weekIsLocked != null}
                           taskDic={taskDic}
@@ -518,6 +520,7 @@ export default function SprintViewerPage(): React.JSX.Element {
 function SprintDay(p: {
   sprintDay: SprintDayEntity | null | undefined,
   goalsDay: SprintDayEntity | null | undefined,
+  isWeeklyGoal: boolean,
   project: Lite<ProjectEntity>,
   locked: boolean,
   taskDic: { [key: string]: TaskInfo },
@@ -529,7 +532,7 @@ function SprintDay(p: {
   onReload: () => void
 }) {
   var sd = p.sprintDay;
-  var id = `${liteKey(p.user)}#${p.date.toISODate()}#${p.goalsDay != sd ? 0 : 1}`;
+  var id = `${liteKey(p.user)}#${p.date.toISODate()}#${p.isWeeklyGoal ? 1 : 0}`;
   return (
     <Droppable droppableId={id}>
       {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (

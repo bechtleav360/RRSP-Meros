@@ -27,6 +27,7 @@ import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { WorkPackagesSummary } from './WorkPackagesSummary'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import Exception from '@framework/Exceptions/Exception'
 
 
 interface PlanDay {
@@ -83,7 +84,7 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
 
   const svgRef = React.useRef<SVGSVGElement>(null);
 
-  const { size, setContainer, element: div } = useSize(100, 200, true);
+  const { size, setContainer, element: div } = useSize({ initialTimeout: 100, resizeTimeout: 200, autoResetOnHide: true});
 
   var project = React.useMemo(() => params.projectId ? newLite(ProjectEntity, params.projectId) : null, [params]);
 
@@ -98,7 +99,7 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
     filterOptions: [{ token: WorkPackageConfigurationEntity.token(wp => wp.project), value: project }]
   }).then(list => list.singleOrNull()), [project]);
 
-  var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate) : DateTime.now(), [configuration]);
+  var startDate = React.useMemo(() => configuration?.startDate ? DateTime.fromISO(configuration?.startDate) : DateTime.now().startOf('day'), [configuration]);
 
   var resources = useAPI(() => project && startDate && Finder.fetchEntities({
     queryName: PlanningRoleEntity,
@@ -114,11 +115,12 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
         if (pr.users.length == 0) {
           var capacity = pr.capacityPerWeek;
           while (capacity > 0) {
-            rwi.push(softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({'day': 6}), allocated: [], role: pr, capacity: Math.min(capacity, 5), remained: Math.min(capacity, 5) }))
+            // assumes we have enough users then pushes one object for each user
+            rwi.push(softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({'day': 7}), allocated: [], role: pr, capacity: Math.min(capacity, 5), remained: Math.min(capacity, 5) }))
             capacity -= 5;
           }
         } else {
-          rwi.push(...pr.users.map(u => softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({'day': 6}), allocated: [], role: pr, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity })));
+          rwi.push(...pr.users.map(u => softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({'day': 7}), allocated: [], role: pr, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity })));
         }
       })
     });
@@ -200,7 +202,7 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
           let week = wpStartDate;
           while (unAllocated > 0) {
 
-            let weekResources = resources.filter(r => week >= r.weekStart && week <= r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0);
+            let weekResources = resources.filter(r => week >= r.weekStart && week < r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0);
             let remainedCapacity = weekResources.sum(r => r.remained);
 
             //if (unAllocated > remainedCapacity && prerequisites.length == 0)
@@ -244,9 +246,10 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
     }
 
     let wpiList = new Map<number | string, WPInfo>();
+
     workPackages.filter(wp => wp.parent == null).forEach(wp => calculateInfo(wp, wpiList));
     return wpiList;
-  }, [resources], { avoidReset: true });
+  }, [resources, startDate], { avoidReset: true });
 
   if (workPackages === undefined || configuration === undefined || resources === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;

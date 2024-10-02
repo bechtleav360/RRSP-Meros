@@ -1,15 +1,32 @@
 ﻿
-.star-rating {
-    white-space: nowrap;
+.level-rating {
+    display: inline-flex;
+    width: 100px;
+    user-select: none;
+    align-items: center;
 }
 
-.has-error .star-rating {
+    .level-rating > .level-step {
+        flex-basis: 0;
+        flex-grow: 1;
+        height: 20px;
+    }
+
+    .level-rating > button.level-step > div {
+        height: 100%;
+        width: 100%;
+    }
+
+
+.user-level {
+    background-color: black;
+    height: 26px;
+    width: 3px;
+}
+
+.has-error .level-rating {
     border-color: #a94442 !important;
     border: 1px solid;
-}
-
-.star-big{
-    font-size: 20px
 }
 
 td a.skill-shy {
@@ -20,4 +37,26 @@ td a.skill-shy {
 
 td:hover a.skill-shy {
     opacity: 1;
+}
+
+
+.planning-skills .sf-checkbox-elements .sf-checkbox-element {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+
+    .planning-skills .sf-checkbox-elements .sf-checkbox-element .form-check-input {
+        margin: 0px;
+    }
+
+
+    .skill-tooltip .tooltip-inner {
+        max-width: unset;
+        text-align: left;
+    }
+
+.skill-tooltip .form-text {
+    color: #ddd;
 }

@@ -8,7 +8,7 @@ import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings, ConstructorOperationSettings, ContextualOperationSettings } from '@framework/Operations'
 import { Constructor } from '@framework/Constructor'
 import { FetchInState } from '@framework/Lines/Retrieve'
-import * as QuickLinks from '@framework/QuickLinks';
+import { QuickLinkClient } from '@framework/QuickLinkClient';
 import { LicenseEntity, LicenseOperation, LicenseInvoiceEntity, OptionalLicenseDataEmbedded, LicenseInvoiceOperation, LicenseMessage, LicenseIssuerEntity, LicenseProductEntity } from './Meros.License'
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, MList } from '@framework/Signum.Entities';

@@ -48,7 +48,7 @@ public class RoleUserEmbedded : EmbeddedEntity
 {
     public Lite<UserEntity> User { get; set; }
 
-    [Unit("PD")]
+    [Unit("PD"), NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public decimal AllocatedCapacity { get; set; }
 }
 

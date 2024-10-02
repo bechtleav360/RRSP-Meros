@@ -25,6 +25,7 @@ import { classes } from '@framework/Globals';
 import { useAPI } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { isPermissionAuthorized }from '@framework/AppContext'
+import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 
 export namespace ProjectClient {
   
@@ -170,8 +171,12 @@ export namespace ProjectClient {
       </div>
     });
   
+    addProjectItem('Configuration', { order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap", 
+      component: ctx => <FileImageLine ctx={ctx.subCtx(prj => prj.projectOrganizationChart)} /> });
+    addProjectItem('Execution', { order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap", 
+      component: ctx => <FileImage file={ctx.value.projectOrganizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} /> });
     addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
-  
+    
     OrdersClient.start();
     CustomersClient.start();
   }
@@ -404,4 +409,5 @@ export function downloadSVG(svg: SVGSVGElement, fileName: string): void {
   a.href = url;
   a.click();
   a.remove();
-};
+}
+

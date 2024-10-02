@@ -1,14 +1,15 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathLevelEntity, ExperienceEntity, LearningEntity, SalaryLevelEntity, SkillEntity, SkillGroupEntity, UserSkillEntity, UserSkillOperation } from './Meros.Career';
+import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, CertificateOperation, ExperienceEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, TrainingEntity, TrainingOperation, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
-import { SkillLevelRating, StarLevelMaster, StarLevelRating, StarLevelUser } from "./Skills/StarLevel";
+import { SkillLevelTooltip, SkillLevelMaster, SkillLevelUser } from "./Skills/SkillLevel";
 import { Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { EntityOperationSettings, Operations } from "@framework/Operations";
-import { Color, Gradient } from "@framework/Basics/Color";
+import Experience from "./Skills/Experience";
+import { TypeContext } from "@framework/Lines";
 
 export namespace SkillClient {
   
@@ -16,18 +17,24 @@ export namespace SkillClient {
 
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
 
-    Navigator.addSettings(new EntitySettings(SkillGroupEntity, m => import('./Skills/SkillGroup')));
     Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill')));
-    Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill')));
+    Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
-    Navigator.addSettings(new EntitySettings(LearningEntity, m => import('./Skills/Learning')));
+    Navigator.addSettings(new EntitySettings(TrainingEntity, m => import('./Skills/Training')));
+    Navigator.addSettings(new EntitySettings(UserTrainingEntity, m => import('./Skills/UserTraining')));
+    Navigator.addSettings(new EntitySettings(CertificateEntity, m => import('./Skills/Certificate')));
+    Navigator.addSettings(new EntitySettings(UserCertificateEntity, m => import('./Skills/UserCertificate')));
 
 
     var cellFormatterUserLevel = new Finder.CellFormatter((val, ctx, token) => {
 
       var skill = ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill));
 
-      return val && <SkillLevelRating level={val} skill={skill?.value} />;
+      var cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
+
+      var practice = CareerPathEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
+
+      return val && <SkillLevelTooltip level={val} skill={skill?.value} practice={practice ?? null} />;
 
     }, false);
 
@@ -41,58 +48,159 @@ export namespace SkillClient {
       var skill = token.key.startsWith("UserSkill[") ? token.key.after("UserSkill[").before("]") :
         ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill))?.value
 
-      return <StarLevelUser
+      var cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
+
+      var practice = CareerPathEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
+
+      return <SkillLevelUser
         refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
         userSkill={UserSkillEntity.isLite(ctx.row.entity) ? ctx.row.entity : UserSkillEntity.isLite(val) ? val : null}
         skill={skill}
-        user={ctx.row.entity as Lite<UserEntity> | undefined} />;
+        user={ctx.row.entity as Lite<UserEntity> | undefined} 
+        practice={practice}
+      />;
+    }, false));
+
+
+    Finder.registerPropertyFormatter(ExperienceEntity.tryPropertyRoute(a => a.usedSkills[0].element.level), new Finder.CellFormatter((val, ctx, token) => {
+
+      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill));
+
+      return val && <SkillLevelTooltip level={val} skill={skill?.value} practice={null} />;
+
+    }, false));
+
+    Finder.registerPropertyFormatter(TrainingEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), new Finder.CellFormatter((val, ctx, token) => {
+
+      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill));
+
+      return val && <SkillLevelTooltip level={val} skill={skill?.value} practice={null} />;
 
     }, false));
 
     var cellFormatterSalary = new Finder.CellFormatter((val, ctx, token) => {
-      return <StarLevelMaster
-        refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
-        master={ctx.row.entity as Lite<SalaryLevelEntity> | Lite<CareerPathLevelEntity> | undefined}
-        value={val}
-        token={token}
-        skill={token.key.after("Skill[").before("]")} />;
+
+      const skill = token.key.tryBetween("Skill[", "]");
+
+      if (skill == null)
+        return val;
+
+      const cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
+
+      const practice = CareerPathEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
+
+      return (
+        <SkillLevelMaster
+          refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
+          master={ctx.row.entity as Lite<SalaryRangeEntity> | Lite<CareerPathRangeEntity> | undefined}
+          value={val}
+          token={token}
+          skill={skill}
+          practice={practice ?? null} />
+      );
     }, false);
 
 
-    Finder.registerPropertyFormatter(SalaryLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
-    Finder.registerPropertyFormatter(CareerPathLevelEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
+    Finder.registerPropertyFormatter(SalaryRangeEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
+    Finder.registerPropertyFormatter(CareerPathRangeEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
 
-    Operations.addSettings(new EntityOperationSettings(UserSkillOperation.FinishSkillEstimations, {
-      icon: "tick",
-      color: "success"
+
+    Operations.addSettings(new EntityOperationSettings(TrainingOperation.ConvertInCertificate, {
+      group: null,
+      icon: "certificate",
+      color: "warning",
+      confirmMessage: eoc => true,
+      onClick: eoc => {
+        eoc.onConstructFromSuccess = async pack => {
+          eoc.frame.onClose(undefined);
+          await Navigator.view(pack!);
+        };
+        return eoc.defaultClick();
+      },
+      contextual: { onClick: coc => coc.defaultClick(), confirmMessage: eoc => true },
+      contextualFromMany: { onClick: coc => coc.defaultClick(), confirmMessage: eoc => true },
+      hideOnCanExecute: true,
     }));
 
-    Operations.addSettings(new EntityOperationSettings(UserSkillOperation.RestartSkillEstimation, {
+    Operations.addSettings(new EntityOperationSettings(CertificateOperation.ConvertInTraining, {
+      group: null,
+      icon: "graduation-cap",
+      color: "warning",
+      onClick: eoc => {
+        eoc.onConstructFromSuccess = async pack => {
+          eoc.frame.onClose(undefined);
+          await Navigator.view(pack!);
+        };
+        return eoc.defaultClick();
+      },
+      contextual: { onClick: coc => coc.defaultClick() },
+      contextualFromMany: { onClick: coc => coc.defaultClick() },
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.StartUserEvaluation, {
+      icon: "flag-checkered",
+      color: "success",
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishUserEvaluation, {
+      icon: "check",
+      color: "success",
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishPrincipalEvaluation, {
+      icon: "check-double",
+      color: "success",
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishAgreement, {
+      icon: "handshake",
+      color: "success",
+      hideOnCanExecute: true,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.RestartEvaluation, {
       icon: "undo",
-      color: "warning"
+      color: "warning",
+      hideOnCanExecute: true,
     }));
   }
+
+  export function useGeneralSkills(): Lite<SkillEntity>[] | undefined {
+    return Finder.useFetchLites({
+      queryName: SkillEntity,
+      filterOptions: [{
+        token: SkillEntity.token(a => a.entity.isGeneral),
+        value: true
+      }],
+      orderOptions: [{
+        token: SkillEntity.token(a => a.entity.order),
+        orderType: "Ascending",
+      }]
+    });
+  }
+
+  export function useGeneralSkillEntities(): SkillEntity[] | undefined {
+    return Finder.useFetchEntities({
+      queryName: SkillEntity,
+      filterOptions: [{
+        token: SkillEntity.token(a => a.entity.isGeneral),
+        value: true
+      }],
+      orderOptions: [{
+        token: SkillEntity.token(a => a.entity.order),
+        orderType: "Ascending",
+      }]
+    });
+  }
+
 
   export namespace API {
     //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
     //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     //}
-  }
-
-
-  const gr = new Gradient([
-    { value: 0.00, color: Color.parse("#9ee75d") },
-    { value: 0.25, color: Color.parse("#ffd600") },
-    { value: 0.50, color: Color.parse("#F0B27A") },
-    { value: 0.75, color: Color.parse("#EC7063") },
-    { value: 1.00, color: Color.parse("#9B59B6") },
-  ])
-
-
-  export function skillLevelColor(level: number, skill: SkillEntity): string | undefined {
-
-    var min = skill.allowsHalfStar ? 0.5 : 1;
-
-    return gr.getCachedColor(skill.numLevels <= min ? 0 : ((level - min) / (skill.numLevels - min))).toString();
   }
 }

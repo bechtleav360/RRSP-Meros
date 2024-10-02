@@ -74,7 +74,7 @@ export default function Roadmap(): React.JSX.Element | null {
 
   const svgRef = React.useRef<SVGSVGElement>(null);
 
-  const { size, setContainer, element: div } = useSize(100, 200, true);
+  const { size, setContainer, element: div } = useSize({initialTimeout: 100, resizeTimeout: 200, autoResetOnHide: true});
 
   const location = useLocation();
   var model = React.useMemo(() => {

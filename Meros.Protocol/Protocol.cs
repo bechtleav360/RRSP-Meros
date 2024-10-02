@@ -7,6 +7,8 @@ namespace Meros.Protocol;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class MeetingProtocolEntity : Entity
 {
+    public Lite<MeetingProtocolEntity>?  Previous { get; set; }
+
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
     public Lite<ProjectEntity> Project { get; set; }
@@ -229,7 +231,12 @@ public enum ProtocolMessage
     ProtocolPointIsOnlyVisibleForCreatorAndResponsible,
     EmailText,
     EditEmailText,
-    AllActiveProtocolPointsHaveFollowing
+    AllActiveProtocolPointsHaveFollowing,
+    [Description("The meeting protocol {0}, is following this meeting protocol.")]
+    TheMeetingProtocol0IsFollowingThisMeetingProtocol,
+    [Description("Do you want to create a follow up meeting protocol?")]
+    DoYouWantToCreateAFollowUpMeetingProtocol,
+    ThereIsAMeetingProtocolWithThisTypeAndCustomer
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]

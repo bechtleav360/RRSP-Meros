@@ -128,7 +128,7 @@ export const ProjectChangeRequestEntity: Type<ProjectChangeRequestEntity> = new 
 export interface ProjectChangeRequestEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectChangeRequest";
   project: Entities.Lite<Project.ProjectEntity>;
-  parent: Entities.Lite<ProjectGoalEntity> | null;
+  parent: Entities.Lite<ProjectChangeRequestEntity> | null;
   routeId: string | null;
   requestDate: string /*DateOnly*/;
   priority: ChangeRequestPriority;
@@ -136,7 +136,7 @@ export interface ProjectChangeRequestEntity extends Entities.Entity, IProjectSco
   summary: string | null;
   attachments: Entities.MList<Files.FilePathEmbedded>;
   status: ChangeRequestStatus;
-  costEstimate: EstimationSizeEntity;
+  costEstimate: EstimationSizeEntity | null;
   exactCost: number | null;
   affectedComponentsOrSystems: string | null;
   affectedThirdPartySystems: string | null;
