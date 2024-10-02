@@ -226,18 +226,18 @@ export function SkillLevelUserSide(p: {
         if (fieldName == "skillLevelFromTalent") {
           us.skillLevelFromTalent = level;
           us.talentAnswered = true;
-          us.modified = true;
         } else if (fieldName == "skillLevelFromPrincipal") {
           us.skillLevelFromPrincipal = level;
           us.principalAnswered = true;
-          us.modified = true;
-        } else {
+        } else if (fieldName == "newSkillLevel") {
           us.newSkillLevel = level;
-          us.modified = true;
+        } else if (fieldName == "skillLevel") {
+          us.skillLevel = level;
         }
+        us.modified = true;
 
         await Operations.API.executeEntity(us, UserSkillOperation.Save);
-      
+
         Operations.notifySuccess();
         p.refresh();
       }} />;
