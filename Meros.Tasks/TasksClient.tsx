@@ -17,7 +17,7 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin } from '@framework/Signum.Entities';
 import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { QuickLinkClient, QuickLinkGroup, QuickLinkLink } from '@framework/QuickLinkClient';
+import { QuickLink, QuickLinkClient, QuickLinkContext, QuickLinkLink, QuickLinkGroup } from '@framework/QuickLinkClient';
 import SelectorModal from '@framework/SelectorModal';
 import MessageModal from '@framework/Modals/MessageModal';
 import { symbolNiceName } from '@framework/Reflection';
@@ -151,7 +151,6 @@ export namespace TasksClient {
       return (<span > <SyncTypeIcon syncType={getToString(a)}/> {getToString(a)} </span>);
     }, false));
   
-  
     var boardGroup: QuickLinkGroup = {
       color: "info",
       name: "Boards",
@@ -169,7 +168,7 @@ export namespace TasksClient {
         .then(boards => boards.map(b => new QuickLinkLink("Viewboard", () => getToString(b), ctx => getBoardUrl(b),
           { icon: "border-all", group: boards.length == 1 ? null : boardGroup, iconColor: "ProjectClient.violet", color: "info", })));
     });
-  
+
     QuickLinkClient.registerDynamicQuickLink(TaskEntity, ctx => {
   
       var columnPromise = ctx.widgetContext ?

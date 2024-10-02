@@ -254,7 +254,8 @@ public static class ContractLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
-                    ValidateExpirationDate(e);
+                    if(e.ContractType == ContractType.Subscription || e.ContractType == ContractType.VolumeLicensing)
+                        ValidateExpirationDate(e);
                     e.Save();
                 },
             }.Register();
