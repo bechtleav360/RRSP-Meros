@@ -10,20 +10,24 @@ public class UserSkillEntity : Entity
 
     public SkillEntity Skill { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level (from Principal)")]
-    public decimal? SkillLevelFromPrincipal { get; set; }
+    [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1), Description("Skill Level (from Talent)")]
+    public int? SkillLevelFromTalent { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level (from Talent)")]
-    public decimal? SkillLevelFromTalent { get; set; }
+    public bool TalentAnswered { get; set; }
 
-    [NumberBetweenValidator(0.5, 7), Description("Skill Level")]
-    public decimal? SkillLevel { get; set; }
+    [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1), Description("Skill Level (from Principal)")]
+    public int? SkillLevelFromPrincipal { get; set; }
+
+    public bool PrincipalAnswered { get; set; }
+
+    [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1), Description("Skill Level")]
+    public int? SkillLevel { get; set; }
 
     [AutoExpressionField]
-    public bool IsConflict => As.Expression(() => SkillLevelFromTalent != SkillLevelFromPrincipal);
+    public bool IsConflict => As.Expression(() => LinqHints.DistinctNull(SkillLevelFromTalent, SkillLevelFromPrincipal));
 
-    [NumberBetweenValidator(0.5, 7), Description("New Skill Level")]
-    public decimal? NewSkillLevel { get; set; }
+    [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1), Description("New Skill Level")]
+    public int? NewSkillLevel { get; set; }
 
     [Description("Intereset (from Talent)")]
     public SkillInterest? InterestFromTalent { get; set; }

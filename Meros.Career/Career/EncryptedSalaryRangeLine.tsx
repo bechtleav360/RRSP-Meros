@@ -8,7 +8,7 @@ import { Navigator } from '@framework/Navigator';
 import { classes } from '@framework/Globals';
 import { Cryptography } from './Cryptography';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
-import { currentUser, isPermissionAuthorized } from '@framework/AppContext';
+import { isPermissionAuthorized } from '@framework/AppContext';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { IBinding, newLite } from '@framework/Reflection';
 import ErrorModal from '@framework/Modals/ErrorModal';
@@ -19,6 +19,7 @@ export function EncryptedSalaryRangeLine(p: { ctx: TypeContext<UserEntity>; }): 
   const finalUserKey = Cryptography.useUserKeyForUser(p.ctx.value);
   const globalKeyPermission = isPermissionAuthorized(UserCareerPermission.ShowGlobalKey);
   const mixin = getMixin(p.ctx.value, UserCareerMixin);
+  const isCurrentUser = is(AuthClient.currentUser(), p.ctx.value)
 
   return (finalUserKey ?
     <EncryptedEntityCombo ctx={p.ctx.subCtx(UserCareerMixin).subCtx(a => a.encryptedSalaryRange, { formGroupStyle: "Basic", readOnly: !globalKeyPermission ? true : undefined })} userKey={finalUserKey} careerPath={mixin.careerPath} />
@@ -30,13 +31,13 @@ export function EncryptedSalaryRangeLine(p: { ctx: TypeContext<UserEntity>; }): 
         {Boolean(mixin.encryptedSalaryRange) ? "••••" : undefined}
       </FormControlReadonly>
       <a href="#"
-        className={classes("sf-line-button", "sf-view", "btn input-group-text", !globalKeyPermission && !(currentUser && mixin.encryptedSalaryRange) && "disabled")}
+          className={classes("sf-line-button", "sf-view", "btn input-group-text", !globalKeyPermission && !(isCurrentUser && mixin.encryptedSalaryRange) && "disabled")}
         onClick={e => {
           e.preventDefault();
           if (globalKeyPermission)
             Cryptography.askGlobalKey();
 
-          else if (currentUser && mixin.encryptedUserKey)
+          else if (isCurrentUser && mixin.encryptedUserKey)
             Cryptography.askUserKey()
 
           return;

@@ -27,7 +27,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
     <div>
       <div className="row">
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly />
+          <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly={!ctx.value.isNew} />
         </div>
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(s => s.skill)} onChange={forceUpdate} />

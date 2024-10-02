@@ -4,7 +4,7 @@ import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, P
 import { Cryptography } from '../../Career/Cryptography'
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity } from "../../Meros.Career";
+import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
@@ -13,9 +13,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { clone } from "@framework/Reflection";
 import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { classes } from "../../../../Framework/Signum/React/Globals";
-import { SkillLevel } from "../../Skills/SkillLevel";
+import { SkillLevel, SkillLevelTooltip } from "../../Skills/SkillLevel";
 import PlanningTarget from "./PlanningTarget";
 import { ProtocolEntity } from "../../Protocol/Meros.Career.Protocol";
+import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
+import { isPermissionAuthorized } from "@framework/AppContext";
 
 export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -23,6 +25,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
   const user = useAPI(() => p.ctx.value.user === undefined ? Promise.resolve(undefined) : p.ctx.value.user === null ? Promise.resolve(null) : Navigator.API.fetch(p.ctx.value.user), [p.ctx.value.user], { avoidReset: true });
   const [showAll, setShowAll] = React.useState(false);
 
+  
   const userSalary = Cryptography.useUserSalaryRange(user);
 
   const [userVersion, updateUserVersion] = useVersion();
@@ -42,6 +45,8 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     salaryRange: !SalaryRangeEntity.isInstance(userSalary) ? undefined : userSalary,
     careerPath: user ? getMixin(user, UserCareerMixin).careerPath ?? undefined : undefined,
   }), [userSalary, user]);
+
+  const practice = Finder.useInDB(model.careerPath, CareerPathEntity.token(a => a.relatedToPractice));
 
   var maxSalaryLevel = useAPI(() => model.careerPath == null ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: CareerPathRangeEntity,
@@ -74,21 +79,27 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     return orderMap[a.element.skill.id!] - orderMap[b.element.skill.id!];
   });
 
-  var modelCtx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
-  var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  var mgs = sortedGS?.filter(gs => showAll ? true : !userSkills?.some(us => is(us.skill, gs.element.skill) && us.skillLevel && us.skillLevel >= gs.element.level)).map(sd => sd.element).toMap(s => s.skill.id!);
-  var mss = careerPathLevel?.skillLevels.filter(cps => showAll ? true : !userSkills?.some(us => is(us.skill, cps.element.skill) && us.skillLevel && us.skillLevel >= cps.element.level)).map(sd => sd.element).toMap(s => s.skill.id!);
-  var missedSkills = mss ? new Map([...mgs, ...mss]) : mgs;
   var usMap = userSkills?.toMap(s => s.skill.id);
+
+  var modelCtx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
+
+  function isDone(sle: SkillLevelEmbedded) {
+    var us = usMap?.get(sle.skill.id);
+    return us != null && us.skillLevel != null && us.skillLevel >= sle.level;
+  }
+
+  var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
+  var mgs = sortedGS?.filter(gs => showAll || !isDone(gs.element)).map(a => a.element).toMap(s => s.skill.id!);
+  var mss = careerPathLevel?.skillLevels.filter(cps => showAll || !isDone(cps.element)).map(sd => sd.element).toMap(s => s.skill.id!);
+  var missedSkills = mss ? new Map([...mgs, ...mss]) : mgs;
   const certificateFO: FindOptions = {
     queryName: CertificateEntity,
     filterOptions: [{ token: CertificateEntity.token(c => c.entity.skillLevels).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element) }]
   };
 
-  function createTarget(targetType: PlanningTargetType, text?: string, certificate?: Lite<CertificateEntity>): void {
+  function createTarget(targetType: PlanningTargetType, certificate?: Lite<CertificateEntity>): void {
     var newTarget = PlanningTargetEntity.New({
       type: targetType,
-      text: text,
     });
     if (targetType == "Learning" || targetType == "Experience")
       newTarget.skillLevels = model.skills.map(s => {
@@ -147,18 +158,34 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
             groupElementsBy={r => missedSkills.get(r.entity!.id!)?.skill.isGeneral ? PlanningMessage.GeneralSkills.niceToString() : skillGroupMap?.get(r.entity!.id?.toString()!) ?? "Not grouped"}
             onChange={forceUpdate}
             onRenderItem={s => {
-              var sd = missedSkills?.get(s.row.entity!.id!);
-              return <div className='d-inline-flex'>
-                {sd && <SkillLevel level={sd.level} skill={sd.skill} userLevel={usMap?.get(sd.skill.id)?.skillLevel ?? 0} />}
-                {sd && <small className='ms-1'>{getToString(sd.skill)}</small>}
-              </div>;
+              var sd = missedSkills.get(s.row.entity!.id!);
+              return (
+                <div className='d-inline-flex'>
+                  {sd && <SkillLevelTooltip level={sd.level} skill={sd.skill} userLevel={usMap?.get(sd.skill.id)?.skillLevel ?? 0} practiceOrUser={practice ?? null} />}
+                  {sd && <small className={classes('ms-1')} style={{ color: isDone(sd) ? "#ddd" : undefined }}>{getToString(sd.skill)}</small>}
+                </div>
+              );
             }}
           />}
         </div>
         <div className="col-sm-7">
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(pl => pl.user)} readOnly helpText={SalaryRangeEntity.isInstance(userSalary) && getToString(userSalary)} />
+              <AutoLine ctx={ctx.subCtx(pl => pl.user)} readOnly
+                helpText={
+                  userSalary === undefined ? "…" :
+                    userSalary === null ? "- salary range not set -" : 
+                      SalaryRangeEntity.isInstance(userSalary) ? getToString(userSalary) :
+                        <span><FontAwesomeIcon icon="lock"/> <a href="#" onClick={e => {
+                          e.preventDefault();
+                          if (isPermissionAuthorized(UserCareerPermission.ShowGlobalKey))
+                            Cryptography.askGlobalKey();
+                          else if (is(AuthClient.currentUser(), ctx.value.user))
+                            Cryptography.askUserKey();
+                          else
+                            throw new Error("Unexpected");
+                        }}>Salary Range Locked</a></span>
+                    } />
             </div>
             <div className="col-sm-3">
               <AutoLine ctx={ctx.subCtx(pl => pl.date)} />
@@ -182,7 +209,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 var cert = await Finder.find<CertificateEntity>(certificateFO);
                 if (!cert)
                   return;
-                createTarget(PlanningTargetType.value('Certificate'), undefined, cert);
+                createTarget('Certificate', cert);
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
@@ -193,7 +220,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
               style={{ flex: 1 }}
               onClick={e => {
                 e.preventDefault();
-                createTarget(PlanningTargetType.value('Learning'));
+                createTarget('Learning');
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
@@ -203,7 +230,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
               style={{ flex: 1 }}
               onClick={e => {
                 e.preventDefault();
-                createTarget(PlanningTargetType.value('Experience'));
+                createTarget('Experience');
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
@@ -213,15 +240,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
               style={{ flex: 1 }}
               onClick={async e => {
                 e.preventDefault();
-                var text = await AutoLineModal.show({
-                  title: PlanningMessage.TargetText.niceToString(),
-                  message: PlanningMessage.PleaseEnterTargetDescription.niceToString(),
-                  propertyRoute: PlanningTargetEntity.propertyRouteAssert(t => t.text),
-                  allowEmptyValue: false,
-                });
-                if (!text)
-                  return;
-                createTarget(PlanningTargetType.value('Text'), text);
+                createTarget('Text');
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />

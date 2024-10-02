@@ -28,12 +28,13 @@ export default function CareerPathRange(p: { ctx: TypeContext<CareerPathRangeEnt
         {
           headerHtmlAttributes: { style: { width : "25%" }},
           property: a => a.skill,
-          template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} onChange={forceUpdate}
+          template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} view onChange={forceUpdate}
             findOptions={{
               queryName: SkillEntity,
               filterOptions: [{ token: SkillEntity.token(a => a.entity.isGeneral), value: false }]
             }} />
         },
+
         {
           property: a => a.level,
           headerHtmlAttributes: { style: { width: "75%" } },
