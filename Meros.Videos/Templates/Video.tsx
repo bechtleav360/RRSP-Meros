@@ -3,9 +3,10 @@ import { EntityLine, TypeContext, AutoLine, TextBoxLine, TimeLine, CheckboxLine,
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { DocumentationImageEntity, VideoEntity } from '../Meros.Videos';
 import { CustomHtmlEditor } from './CustomHtmlEditor';
+import { useForceUpdate } from '../../../Framework/Signum/React/Hooks';
 
 export default function Video(p: { ctx: TypeContext<VideoEntity> }): React.JSX.Element {
-
+  const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   return (
     <div>
@@ -20,12 +21,12 @@ export default function Video(p: { ctx: TypeContext<VideoEntity> }): React.JSX.E
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.shortDescription)} />
           <EntityLine ctx={ctx.subCtx(s => s.category)} />
-          <FileLine ctx={ctx.subCtx(s => s.video)} accept="video/*,application/pdf" />
+          <FileLine ctx={ctx.subCtx(s => s.video)} accept="video/*,application/pdf" onChange={forceUpdate} />
           <TimeLine ctx={ctx.subCtx(s => s.duration)} valueHtmlAttributes={{ placeholder: "hh:mm:ss" }} />
         </div>
       </div>
       <hr />
-      <CustomHtmlEditor ctx={ctx.subCtx(t => t.content)} imagePr={DocumentationImageEntity.propertyRouteAssert(a => a.file)} />
+      {ctx.value.video == null && < CustomHtmlEditor ctx={ctx.subCtx(t => t.content)} imagePr={DocumentationImageEntity.propertyRouteAssert(a => a.file)} />}
     </div>
   );
 }
