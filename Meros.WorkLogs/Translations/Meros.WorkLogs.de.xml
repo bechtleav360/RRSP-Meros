@@ -147,22 +147,22 @@
     <Member Name="Project" Description="Projekt" />
   </Type>
   <Type Name="BillingScriptMessage">
-    <Member Name="_0DoesNotMatch" Description="{0} stimmt nicht überein" />
-    <Member Name="_0Matches" Description="{0} Übereinstimmungen" />
-    <Member Name="_0MatchesBecauseOfAncestor" Description="{0} Übereinstimmungen wegen Vorfahren" />
+    <Member Name="_0DoesNotMatch" Description="{0} passt nicht" />
+    <Member Name="_0Matches" Description="{0} passt" />
+    <Member Name="_0MatchesBecauseOfAncestor" Description="{0} passt wegen Vorfahren" />
     <Member Name="BelongingUserGroups" Description="Zugehörige Benutzergruppen" />
     <Member Name="DoesNotMatch" Description="Passt nicht" />
     <Member Name="FindCandidateWorklogs" Description="Kandidaten-Worklogs finden" />
     <Member Name="InheritedLabels" Description="Vererbte labels" />
-    <Member Name="LabelDoesNotMatch" Description="Label stimmt nicht überein" />
-    <Member Name="Matches" Description="Streichhölzer" />
-    <Member Name="MatchesBecauseOfAncestor" Description="Übereinstimmungen wegen Vorfahren" />
+    <Member Name="LabelDoesNotMatch" Description="Label passt nicht" />
+    <Member Name="Matches" Description="Passt" />
+    <Member Name="MatchesBecauseOfAncestor" Description="Passt wegen Vorfahren" />
     <Member Name="ScriptMode" Description="Skriptmodus" />
     <Member Name="TableMode" Description="Tabellenmodus" />
     <Member Name="TaskAncestors" Description="Aufgabenvorfahren" />
-    <Member Name="TaskDoesNotMatch" Description="Aufgabe stimmt nicht überein" />
+    <Member Name="TaskDoesNotMatch" Description="Aufgabe passt nicht" />
     <Member Name="ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue" Description="Diese Regel ist nicht erreichbar, da eine vorherige Regel immer wahr ist" />
-    <Member Name="UserGroupDoesNotMatch" Description="Benutzergruppe stimmt nicht überein" />
+    <Member Name="UserGroupDoesNotMatch" Description="Benutzergruppe passt nicht" />
   </Type>
   <Type Name="BillingScriptOperation">
     <Member Name="Save" Description="Speichern" />
