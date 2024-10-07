@@ -67,6 +67,7 @@ export module AbsenceTimeMessage {
   export const AbsenceTimeTaskIsNotConfigured: MessageKey = new MessageKey("AbsenceTimeMessage", "AbsenceTimeTaskIsNotConfigured");
   export const WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory: MessageKey = new MessageKey("AbsenceTimeMessage", "WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory");
   export const SelectedTaskIsNotBookableForAbsenceTime: MessageKey = new MessageKey("AbsenceTimeMessage", "SelectedTaskIsNotBookableForAbsenceTime");
+  export const Present: MessageKey = new MessageKey("AbsenceTimeMessage", "Present");
 }
 
 export module AbsenceTimeOperation {

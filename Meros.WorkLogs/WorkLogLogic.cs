@@ -163,6 +163,14 @@ public static class WorkLogLogic
 
             TaskLogic.RegisteredTaskInfoExtensions.Add("workLogs", t => Schema.Current.IsAllowed(typeof(WorkLogEntity), true).HasText() ? null : t.WorkLogs().Sum(a => a.Duration));
 
+            SimpleTaskLogic.Register(SpecialResourceTask.ClearExpiredSpecialResource, stc =>
+            {
+                Database.Query<UserEntity>()
+                .Where(u => u.State == UserState.Active && u.Mixin<UserWorkLogMixin>().SpecialResourceEndDate.HasValue && u.Mixin<UserWorkLogMixin>().SpecialResourceEndDate!.Value < Clock.Today)
+                .UnsafeUpdate(u => u.Mixin<UserWorkLogMixin>().SpecialResource, u => null);
+                return null;
+            });
+
             BoardController.GetFilter = httpContext =>
             {
                 var onlyBillable = httpContext.Request.Query["onlyBillable"].Only()?.ToBool();

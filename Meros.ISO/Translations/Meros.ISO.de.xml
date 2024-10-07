@@ -45,7 +45,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DocumentQMCriteriaEntity" Description="Dokument-QM-Kriterium" PluralDescription="Dokument-QM-Kriterien" Gender="n">
+  <Type Name="DocumentQMCriteriaEntity" Description="Dokument-QM-Kriterium" PluralDescription="Dokument-QM-Kriterien">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Document" Description="Dokument" />
     <Member Name="Link" Description="Link" />
@@ -115,7 +115,7 @@
     <Member Name="IsAgile" Description="Ist Agile" />
     <Member Name="IsMoreThan40KService" Description="Ist mehr als 40k € Service" />
     <Member Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp" />
-    <Member Name="IsoReportCreator" Description="Iso-Bericht-Ersteller" />
+    <Member Name="ISOReportCreator" Description="ISO-Berichtsersteller" />
   </Type>
   <Type Name="ISODocumentEmbedded" Description="ISO-Dokument">
     <Member Name="Comment" Description="Kommentar" />
@@ -142,8 +142,8 @@
     <Member Name="FileLocationLink" Description="Link zum Dateispeicherort" />
     <Member Name="IsLast" Description="Ist zuletzt" />
     <Member Name="ISOCompliant" Description="ISO-konform" />
-    <Member Name="IsoDocuments" Description="ISO-Dokumente" />
-    <Member Name="IsoFolder" Description="ISO-Ordner" />
+    <Member Name="ISODocuments" Description="ISO-Dokumente" />
+    <Member Name="ISOFolder" Description="ISO-Ordner" />
     <Member Name="KickOffOrInitialSprintPlanning" Description="022: Kick-Off oder initiale Sprintplanung" />
     <Member Name="ListOfContactPersons" Description="051: Liste der Ansprechpartner" />
     <Member Name="LogisticGroupFolder" Description="Ordner der Logistikgruppe" />
@@ -184,7 +184,7 @@
   </Type>
   <Type Name="ISOReportOperation">
     <Member Name="Clone" Description="Klonen" />
-    <Member Name="CreateIsoReportFromProject" Description="ISO-Bericht aus Projekt erstellen" />
+    <Member Name="CreateISOReportFromProject" Description="ISO-Bericht aus Projekt erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -195,6 +195,6 @@
     <Member Name="ISO9001Settings" Description="ISO 9001 Einstellungen" />
   </Type>
   <Type Name="ProjectIsoTask">
-    <Member Name="SetIsoSetting" Description="ISO-Einstellung festlegen" />
+    <Member Name="SetISOSetting" Description="ISO-Einstellung einstellen" />
   </Type>
 </Translations>

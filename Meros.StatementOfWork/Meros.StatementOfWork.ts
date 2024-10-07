@@ -22,7 +22,7 @@ export interface StatementOfWorkEntity extends Entities.Entity {
   wordTemplate: Entities.Lite<Word.WordTemplateEntity> | null;
   services: Entities.MList<StatementOfWorkServiceEntity>;
   contractValue: number;
-  perDayPrice: number;
+  perDayPrice: number | null;
   generatedFile: Files.FilePathEmbedded | null;
   editors: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }

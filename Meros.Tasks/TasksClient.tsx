@@ -17,7 +17,7 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin } from '@framework/Signum.Entities';
 import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import * as QuickLinks from '@framework/QuickLinks';
+import { QuickLink, QuickLinkClient, QuickLinkContext, QuickLinkLink, QuickLinkGroup } from '@framework/QuickLinkClient';
 import SelectorModal from '@framework/SelectorModal';
 import MessageModal from '@framework/Modals/MessageModal';
 import { symbolNiceName } from '@framework/Reflection';
@@ -94,8 +94,8 @@ export namespace TasksClient {
       eval: DynamicTaskScriptEval.New(),
     }));
   
-    QuickLinks.registerQuickLink(BoardEntity, new QuickLinks.QuickLinkLink("Viewboard", () => "View Board", ctx => getBoardUrl(ctx.lite), { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
-    QuickLinks.registerQuickLink(TaskEntity, new QuickLinks.QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>
+    QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => "View Board", ctx => getBoardUrl(ctx.lite), { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
+    QuickLinkClient.registerQuickLink(TaskEntity, new QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>
       Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration))
         .then(si => si!.url + "/" + si!.projectName + "/_workitems/edit/" + getToString(ctx.lite)?.between("-", " - ")),
       {
@@ -151,8 +151,7 @@ export namespace TasksClient {
       return (<span > <SyncTypeIcon syncType={getToString(a)}/> {getToString(a)} </span>);
     }, false));
   
-  
-    var boardGroup: QuickLinks.QuickLinkGroup = {
+    var boardGroup: QuickLinkGroup = {
       color: "info",
       name: "Boards",
       icon: "border-all",
@@ -160,17 +159,17 @@ export namespace TasksClient {
       text: links => "View Boards " + links.length,
     };
   
-    QuickLinks.registerDynamicQuickLink(ProjectEntity, ctx => {
+    QuickLinkClient.registerDynamicQuickLink(ProjectEntity, ctx => {
   
       return Finder.fetchLites({
         queryName: BoardEntity,
         filterOptions: [{ token: BoardEntity.token(a => a.project), value: ctx.lite }],
       })
-        .then(boards => boards.map(b => new QuickLinks.QuickLinkLink("Viewboard", () => getToString(b), ctx => getBoardUrl(b),
+        .then(boards => boards.map(b => new QuickLinkLink("Viewboard", () => getToString(b), ctx => getBoardUrl(b),
           { icon: "border-all", group: boards.length == 1 ? null : boardGroup, iconColor: "ProjectClient.violet", color: "info", })));
     });
-  
-    QuickLinks.registerDynamicQuickLink(TaskEntity, ctx => {
+
+    QuickLinkClient.registerDynamicQuickLink(TaskEntity, ctx => {
   
       var columnPromise = ctx.widgetContext ?
         Promise.resolve(ctx.widgetContext.ctx.value.column) :
@@ -180,7 +179,7 @@ export namespace TasksClient {
         queryName: BoardEntity,
         filterOptions: [{ token: BoardEntity.token(a => a.entity.columns).any(), value: c }],
       })
-        .then(boards => boards.map(b => new QuickLinks.QuickLinkLink("Viewboard", () => getToString(b), ()=> getBoardUrl(b),
+        .then(boards => boards.map(b => new QuickLinkLink("Viewboard", () => getToString(b), ()=> getBoardUrl(b),
           { icon: "border-all", group: boards.length == 1 ? null : boardGroup, iconColor: "ProjectClient.violet", color: "info", }))));
     });
   

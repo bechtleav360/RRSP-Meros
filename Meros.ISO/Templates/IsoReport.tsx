@@ -149,7 +149,7 @@ function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string,
   );
 }
 
-function getStatusColor(status: ProjectProgressType | undefined): string {
+function getStatusColor(status: ProjectProgressType | undefined | null): string {
   return status == "Ok" ? "#6BB700" :
     status == "Warning" ? "#FFAA44" :
       status == "Danger" ? "#E4032E" : "white"

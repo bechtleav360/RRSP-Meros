@@ -72,6 +72,7 @@ export interface ContractEntity extends Entities.Entity {
   contractType: ContractType;
   renewType: RenewType | null;
   paymentMethod: PaymentMethodEntity | null;
+  alternativePaymentMethod: string | null;
   paymentInterval: number | null;
   terminationPeriod: number | null;
   runTime: number | null;
@@ -80,6 +81,7 @@ export interface ContractEntity extends Entities.Entity {
   sum: number;
   invoiceURL: string | null;
   notificationOnStatusChange: boolean;
+  notificationViaEmail: boolean;
   status: ContractStatus;
   documents: Entities.MList<ContractDocumentEntity>;
   products: Entities.MList<ContractProductEntity>;
@@ -97,13 +99,15 @@ export module ContractMessage {
   export const Data: MessageKey = new MessageKey("ContractMessage", "Data");
   export const OptionalData: MessageKey = new MessageKey("ContractMessage", "OptionalData");
   export const Documents: MessageKey = new MessageKey("ContractMessage", "Documents");
-  export const _0CantExpireBecauseThereIsNoPaymentInterval: MessageKey = new MessageKey("ContractMessage", "_0CantExpireBecauseThereIsNoPaymentInterval");
+  export const ContractCantExpireBecauseThereIsNoPaymentInterval: MessageKey = new MessageKey("ContractMessage", "ContractCantExpireBecauseThereIsNoPaymentInterval");
   export const TheContractMustBeTerminatedBy0AtTheLatest: MessageKey = new MessageKey("ContractMessage", "TheContractMustBeTerminatedBy0AtTheLatest");
   export const ManualRenew: MessageKey = new MessageKey("ContractMessage", "ManualRenew");
   export const HaveYouChangedTheOrderDateAfterTheManualRenew: MessageKey = new MessageKey("ContractMessage", "HaveYouChangedTheOrderDateAfterTheManualRenew");
   export const UnexpectedExpirationDate0: MessageKey = new MessageKey("ContractMessage", "UnexpectedExpirationDate0");
   export const PleaseSaveFirstBeforeAccessing0: MessageKey = new MessageKey("ContractMessage", "PleaseSaveFirstBeforeAccessing0");
   export const ExpirationDate0IsOlderThanStartDate1: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0IsOlderThanStartDate1");
+  export const ExpirationDate0CannotBeInThePast: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0CannotBeInThePast");
+  export const ThereIsCurrentlyNoDocumentToShow: MessageKey = new MessageKey("ContractMessage", "ThereIsCurrentlyNoDocumentToShow");
 }
 
 export module ContractOperation {

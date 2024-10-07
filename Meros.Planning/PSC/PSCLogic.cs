@@ -84,7 +84,8 @@ public static class PSCLogic
             }
         }
         var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        pd.Add(hubKey, parentIds);
+        if(!pd.ContainsKey(hubKey))
+            pd.Add(hubKey, parentIds);
     }
 
     public static void HandleCreateSibling<T>(this T node, T sibling) where T : Entity, IProjectScope

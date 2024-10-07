@@ -21,7 +21,8 @@ public class MilestoneEntity : Entity, ICanBeOrdered
     [StringLengthValidator(MultiLine =true)]
     public string? Description { get; set; }
 
-    public Lite<UserEntity> Responsible { get; set; }
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    public Lite<IProjectMember> Responsible { get; set; }
 
     public Lite<MilestoneEntity>? PrerequisiteMilestone { get; set; }
 

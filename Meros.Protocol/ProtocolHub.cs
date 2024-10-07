@@ -24,8 +24,7 @@ public class ProtocolHub : Hub<IProtocolClient>
     {
         if (Connections.TryRemove(Context.ConnectionId, out var c))
             ProtocolServer.NotifySignalRClientsUsersChanged(c.Key);
-        else
-            throw new Exception();
+
         return base.OnDisconnectedAsync(exception);
     }
 

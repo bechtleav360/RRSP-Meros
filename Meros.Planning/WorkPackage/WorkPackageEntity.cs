@@ -2,8 +2,10 @@ using Meros.Planning.Base;
 using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Risk;
+using Meros.Tasks;
 using Microsoft.SqlServer.Types;
 using Signum.Files;
+using Signum.Utilities.Reflection;
 using Signum.Word;
 
 namespace Meros.Planning.WorkPackage;
@@ -122,9 +124,9 @@ public static class ProjectWorkPackageOperation
 public enum WorkPackageType
 {
     Epic,
-    Story,
-    Task,
-    SubTask,
+    Feature,
+    UserStory,
+    Task
 }
 
 public enum WorkPackageStatus
@@ -176,14 +178,35 @@ public enum WorkPackageMessage
     [Description("Project {0} was not found in JIRA projects")]
     Project0WasNotFoundInJiraProjects,
     PushToJira,
-    [Description("Heirarchy level can not be more than 3 levels. \n {0} ")]
-    HeirarchyLevelCanNotBeMoreThan3Levels0,
+    [Description("In {0} Heirarchy level can not be more than {1} levels. \n {2} ")]
+    In0HeirarchyLevelCanNotBeMoreThan1Levels2,
     [Description("Type can not set to Epic. \n {0} ")]
     TypeCanNotSetToEpic0,
     [Description("Type must set to Epic. \n {0} ")]
     TypeMustSetToEpic0,
-    [Description("Type must set to Sub Task. \n {0} ")]
-    TypeMustSetToSubTask0,
+    [Description("Type must set to Task. \n {0} ")]
+    TypeMustSetToTask0,
+    [Description("These work packages are updated both in Agile360 and {0}, please select the Sync source:")]
+    TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource,
+    WorkPackagesAreChangedAfterSyncStart,
+    JiraIssuesAreChangedAfterSyncStart,
+    SelectSyncSource,
+    BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet,
+    WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty,
+    WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty,
+    [Description("JIRA Project Settings Error: Custom Field {0} in Issue type {1} not found.")]
+    JiraProjectSettingsErrorCustomField0InIssueType1NotFound,
+    [Description("There is not any mapping for {0}")]
+    ThereIsNotAnyMappingFor0,
+    [Description("Work package type is not defined. \n {0} ")]
+    WorkPackageTypeIsNotDefined0,
+    [Description("Child work package type is not valid according to the Parent type. \n {0} ")]
+    ChildWorkPackageTypeIsNotValidAccordingToTheParentType,
+    TFSWorkItemsAreChangedAfterSyncStart,
+    [Description("TFS Project Settings Error: Custom Field {0} in Work Item type {1} not found.")]
+    TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound,
+    [Description("Work package types {0}, are not mapped in {1}. \n {2}")]
+    WorkPackageTypes0AreNotMappedIn1Settings2,
 }
 
 public class SavePlanModel : ModelEntity
@@ -219,4 +242,137 @@ public static class ProjectWorkPackageTemplateOperation
 {
     public static readonly ExecuteSymbol<ProjectWorkPackageTemplateEntity> Save;
     public static readonly DeleteSymbol<ProjectWorkPackageTemplateEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class WorkPackageSyncEntity : Entity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public DateTime SyncTime { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project} {SyncTime.ToShortDateString()}");
+}
+
+[AutoInit]
+public static class WorkPackageSyncOperation
+{
+    public static readonly ExecuteSymbol<WorkPackageSyncEntity> Save;
+    public static readonly DeleteSymbol<WorkPackageSyncEntity> Delete;
+}
+
+public class WorkPackageSyncModel : ModelEntity
+{
+    public DateTime StartTime { get; set; }
+    public DateTime LastSyncTime { get; set; }
+    public ProjectSynchronizationType SyncType { get; set; }
+    [PreserveOrder, NoRepeatValidator]
+    public MList<WPSyncConflictEmbedded> Conflicts { get; set; } = [];
+}
+
+public class WPSyncConflictEmbedded : EmbeddedEntity
+{
+    public Lite<ProjectWorkPackageEntity> WorkPackage { get; set; }
+    public DateTime WPUpdatedOn { get; set; }
+    public string IssueKey { get; set; }
+    public DateTime IssueUpdatedOn { get; set; }
+    public SyncSource Source { get; set; }
+}
+
+public enum SyncSource
+{
+    Agile360,
+    JIRA,    
+    TFS
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class WPSyncConfigurationEntity : Entity
+{
+    public WPSyncConfigurationEntity()
+    {
+        BindParent();
+    }
+
+    [UniqueIndex]
+    public Lite<ProjectEntity>? Project { get; set; }
+
+    [BindParent]
+    public WPCustomFieldConfigurationEmbedded? JIRA { get; set; }
+    [BindParent]
+    public WPCustomFieldConfigurationEmbedded? TFS { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(JIRA))
+        {
+            if(JIRA == null && TFS == null)
+                return WorkPackageMessage.BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet.NiceToString();
+        }
+
+        return base.PropertyValidation(pi);
+    }
+}
+
+[AutoInit]
+public static class WPSyncConfigurationOperation
+{
+    public static readonly ExecuteSymbol<WPSyncConfigurationEntity> Save;
+    public static readonly DeleteSymbol<WPSyncConfigurationEntity> Delete;
+}
+
+public class WPCustomFieldConfigurationEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Max = 100)]
+    public string WorkPackageIDField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string IsWorkPackageField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string PurposeField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string ProgressField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string StartDateField { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string EndDateField { get; set; }
+
+    [BindParent]
+    [PreserveOrder, NoRepeatValidator]
+    public MList<WPTypeMapEmbedded> WPTypes { get; set; } = [];
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(WPTypes))
+        {
+            var types = Enum.GetValues<WorkPackageType>().Where(type => WPTypes.None(wpt => wpt.WorkPackageType == type)).ToList();
+            if(types.Count > 0)
+                return WorkPackageMessage.ThereIsNotAnyMappingFor0.NiceToString(types.ToString(", "));
+        }
+
+        return base.PropertyValidation(pi);
+    }
+}
+
+public class WPTypeMapEmbedded : EmbeddedEntity
+{
+    public WorkPackageType WorkPackageType { get; set; }
+    
+    public bool IsNotMapped { get; set; }
+
+    [StringLengthValidator(Max = 30)]
+    public string? MappedTo { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(MappedTo) && MappedTo.IsNullOrEmpty() && !IsNotMapped)
+            return ValidationMessage._0IsMandatoryWhen1IsNotSet.NiceToString(pi.NiceName(), ReflectionTools.GetPropertyInfo(() => IsNotMapped).NiceName());
+
+        return base.PropertyValidation(pi);
+    }
 }

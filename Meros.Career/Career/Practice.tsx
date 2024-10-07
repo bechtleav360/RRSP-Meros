@@ -3,7 +3,7 @@ import { EntityCombo, TypeContext, AutoLine, EntityStrip } from '@framework/Line
 import { CareerPathEntity, PracticeEntity, UserCareerMixin } from '../Meros.Career';
 import { SearchControl, SearchValue, SearchValueLine } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { SimpleHtmlEditor } from './SalaryLevel';
+import { SimpleHtmlEditor } from './SalaryRange';
 
 export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -18,7 +18,7 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
           <AutoLine ctx={ctx.subCtx(s => s.practiceLead)} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} readOnly />
+          <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} />
         </div>
       </div>
 
@@ -52,7 +52,7 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
         columnOptions: [
           { token: CareerPathEntity.token(a => a.id), },
           { token: CareerPathEntity.token(a => a.name), },
-          { token: CareerPathEntity.token(a => a.entity.specificSkills).separatedByComma(), },
+          { token: CareerPathEntity.token(a => a.entity.specificSkills).separatedByComma().append(a => a.skill), },
         ]
       }} />
       </div>}

@@ -82,7 +82,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
     });
   }
 
-  const { size, setContainer } = useSize(100, 100);
+  const { size, setContainer } = useSize({ initialTimeout: 100, resizeTimeout: 100});
 
   const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADClient.getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
   const ctxOtherWorkday = TypeContext.root(workDayModel, { formGroupStyle: "Basic" });
@@ -1116,7 +1116,7 @@ export function HourGroup({ h, baseY, y, x1, x2 }: { h: number, x1: number, x2: 
     <g className="y-hour-group" transform={translate(0, baseY)}>
       <line className="y-hour-line" y1={y(h)!} y2={y(h)!} x1={x1} x2={x2} stroke="LightGray" />
       <line className="y-half-hour-line" y1={y(h + 0.5)} y2={y(h + 0.5)} x1={x1} x2={x2} stroke="#e5e5e5" />
-      <text transform={translate(0, y(h)!)} y="5" className="sf-pointer">{hourMinutes(Duration.fromObject({ hour: h }))}</text>
+      <text transform={translate(0, y(h)!)} y="5" className="sf-pointer" style={{fontSize: "14.5px"}}>{hourMinutes(Duration.fromObject({ hour: h }))}</text>
     </g>
   );
 }

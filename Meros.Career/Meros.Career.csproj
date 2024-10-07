@@ -9,6 +9,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <TypeScriptCompile Remove="node_modules\**" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <TypeScriptCompile Remove="Skills\RadarChart.tsx" />
 	</ItemGroup>
 
@@ -17,6 +21,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="DocumentFormat.OpenXml" Version="3.1.0" />
 		<PackageReference Include="Microsoft.SqlServer.Types" Version="160.1000.6" />
 		<PackageReference Include="Microsoft.TeamFoundationServer.Client" Version="16.205.1" />
 		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.5.3">
@@ -32,12 +37,18 @@
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization.ActiveDirectory\Signum.Authorization.ActiveDirectory.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization\Signum.Authorization.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Eval\Signum.Eval.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Excel\Signum.Excel.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Files\Signum.Files.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Mailing\Signum.Mailing.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Processes\Signum.Processes.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Scheduler\Signum.Scheduler.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Certificates\" />
+	  <Folder Include="Planning\Template\" />
 	</ItemGroup>
 
 	<ProjectExtensions><VisualStudio><UserProperties NpmRestoreOnProjectOpen="True" /></VisualStudio></ProjectExtensions>

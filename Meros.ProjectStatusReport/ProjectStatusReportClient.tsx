@@ -36,8 +36,9 @@ export namespace ProjectStatusReportClient {
     });
   
     Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
+      
       var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, ProjectStatusReportOperation.AddProjectStatusReport);
-      if (eocAddProjectStatusReport)
+      if (eocAddProjectStatusReport && !rep.ctx.readOnly)
         rep.insertAfterLine(mp => mp.attachments, ctx => [
           <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
         ]);

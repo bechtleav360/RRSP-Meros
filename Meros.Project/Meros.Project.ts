@@ -7,6 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 export interface IDynamicTaskScript {
@@ -153,6 +154,11 @@ export interface ProjectEntity extends Entities.Entity {
   enableEncryption: boolean;
   encryptedSecret: string | null;
   isInternalProject: boolean;
+  projectOrganizationChart: Files.FilePathEmbedded | null;
+}
+
+export module ProjectFileType {
+  export const ChartFile : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectFileType.ChartFile");
 }
 
 export const ProjectMemberEntity: Type<ProjectMemberEntity> = new Type<ProjectMemberEntity>("ProjectMember");
@@ -238,6 +244,8 @@ export module ProjectMessage {
   export const Planning: MessageKey = new MessageKey("ProjectMessage", "Planning");
   export const Execution: MessageKey = new MessageKey("ProjectMessage", "Execution");
   export const Configuration: MessageKey = new MessageKey("ProjectMessage", "Configuration");
+  export const From: MessageKey = new MessageKey("ProjectMessage", "From");
+  export const To: MessageKey = new MessageKey("ProjectMessage", "To");
 }
 
 export module ProjectOperation {
@@ -249,6 +257,7 @@ export module ProjectOperation {
 
 export module ProjectPermission {
   export const CanCreateProject : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.CanCreateProject");
+  export const AddNewUserToProjects : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.AddNewUserToProjects");
 }
 
 export const ProjectPhase: EnumType<ProjectPhase> = new EnumType<ProjectPhase>("ProjectPhase");

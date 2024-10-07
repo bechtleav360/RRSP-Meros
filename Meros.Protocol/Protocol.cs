@@ -7,6 +7,8 @@ namespace Meros.Protocol;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class MeetingProtocolEntity : Entity
 {
+    public Lite<MeetingProtocolEntity>?  Previous { get; set; }
+
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
     public Lite<ProjectEntity> Project { get; set; }
@@ -104,17 +106,17 @@ public static class MeetingProtocolFileType
 
 public class ParticipantEmbedded : EmbeddedEntity
 {
-    static ParticipantEmbedded ()
-    {
-        Validator.PropertyValidator((ParticipantEmbedded p) => p.Member)
-            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+    //static ParticipantEmbedded ()
+    //{
+    //    Validator.PropertyValidator((ParticipantEmbedded p) => p.Member)
+    //        .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
 
-        Validator.PropertyValidator((ParticipantEmbedded p) => p.Position)
-            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+    //    Validator.PropertyValidator((ParticipantEmbedded p) => p.Position)
+    //        .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
 
-        Validator.PropertyValidator((ParticipantEmbedded p) => p.State)
-            .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
-    }
+    //    Validator.PropertyValidator((ParticipantEmbedded p) => p.State)
+    //        .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
+    //}
 
     [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
     [ForceNullable]
@@ -228,7 +230,13 @@ public enum ProtocolMessage
     MeetingProtocolTemplateNotFound,
     ProtocolPointIsOnlyVisibleForCreatorAndResponsible,
     EmailText,
-    EditEmailText
+    EditEmailText,
+    AllActiveProtocolPointsHaveFollowing,
+    [Description("The meeting protocol {0}, is following this meeting protocol.")]
+    TheMeetingProtocol0IsFollowingThisMeetingProtocol,
+    [Description("Do you want to create a follow up meeting protocol?")]
+    DoYouWantToCreateAFollowUpMeetingProtocol,
+    ThereIsAMeetingProtocolWithThisTypeAndCustomer
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]

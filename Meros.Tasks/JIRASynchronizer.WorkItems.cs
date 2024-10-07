@@ -1,6 +1,7 @@
 using Microsoft.SqlServer.Types;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
 using Signum.Authorization;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -409,124 +410,6 @@ public partial class JIRASynchronizer
         return result;
     }
 
-    public async Task<List<JiraIssue>> GetAllIssues()
-    {
-        List<JiraIssue> result = new List<JiraIssue>();
-
-        int totalIssues = 0;
-        int readIssues = -1;
-
-        JiraIssueList issueList;
-
-        while (totalIssues >= readIssues)
-        {
-            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName
-                + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
-
-            result.AddRange(issueList.Issues);
-
-            readIssues += 100;
-
-            totalIssues = issueList.Total;
-        }
-
-        result = result.Distinct(ji => ji.Key).ToList();
-
-
-        return result;
-    }
-
-    public JiraProject? GetProject(string name)
-    {
-        List<JiraProject> projectList = GetJson<List<JiraProject>>(baseURL + "/rest/api/2/project").Result;
-        var JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName);
-        return JiraProject;
-    }
-
-    public async Task<List<JiraIssueType>> GetIssueTypes(string projectId)
-    {
-        //var response = await client.GetAsync(baseURL + $"/rest/api/2/issuetype/{projectId}");
-
-        //if (response.IsSuccessStatusCode)
-        //{
-        //    var responseContent = await response.Content.ReadAsStringAsync();
-        //    JArray issueTypes = JArray.Parse(responseContent);
-
-        //    foreach (var issueType in issueTypes)
-        //    {
-
-        //        if (issueType)
-        //        {
-
-        //        }
-        //        string id = issueType["id"].ToString();
-        //        string name = issueType["name"].ToString();
-        //        string description = issueType["description"].ToString();
-        //    }
-        //}
-        //else
-        //{
-        //    var responseContent = await response.Content.ReadAsStringAsync();
-        //    throw new Exception($"Error retrieving issue types: {response.StatusCode}, {responseContent}");
-        //}
-
-        List<JiraIssueType> issueTypeList = GetJson<List<JiraIssueType>>(baseURL + $"/rest/api/2/issuetype").Result;
-        return issueTypeList;
-    }
-
-    public async Task<string> CreateIssue(JiraIssueToPush issue)
-    {
-        var url = baseURL + "/rest/api/2/issue";
-        var content = new StringContent(JsonConvert.SerializeObject(issue), Encoding.UTF8, "application/json");
-
-        var response = await client.PostAsync(url, content);
-        if (!response.IsSuccessStatusCode)
-        {
-            var errorResponse = await response.Content.ReadAsStringAsync();
-            var jiraErrorResponse = JsonConvert.DeserializeObject<JiraErrorResponse>(errorResponse);
-            throw new Exception($"Error creating issue: {response.StatusCode}, {jiraErrorResponse}");
-        }
-
-        response.EnsureSuccessStatusCode();
-
-        var json = await response.Content.ReadAsStringAsync();
-        var createdIssue = JsonConvert.DeserializeObject<CreatedJiraIssue>(json);
-        return createdIssue.Key;
-    }
-
-    public async Task UpdateIssue(JiraIssueToPush issue)
-    {
-        var url = baseURL + $"/rest/api/2/issue/{issue.Key}";
-        var content = new StringContent(JsonConvert.SerializeObject(issue), Encoding.UTF8, "application/json");
-
-        var response = await client.PutAsync(url, content);
-        if (!response.IsSuccessStatusCode)
-        {
-            var errorResponse = await response.Content.ReadAsStringAsync();
-            var jiraErrorResponse = JsonConvert.DeserializeObject<JiraErrorResponse>(errorResponse);
-            throw new Exception($"Error updating issue: {response.StatusCode}, {jiraErrorResponse}");
-        }
-    }
-
-    public async Task RankIssues(string issueToRank, string? rankBeforeIssue, string? rankAfterIssue)
-    {
-        var payload = new JObject
-        {
-            ["issues"] = new JArray(issueToRank),
-            ["rankBeforeIssue"] = rankBeforeIssue,
-            ["rankAfterIssue"] = rankAfterIssue
-        };
-
-        var content = new StringContent(payload.ToString(), Encoding.UTF8, "application/json");
-        var response = await client.PutAsync(baseURL + "/rest/agile/1.0/issue/rank", content);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            var responseContent = await response.Content.ReadAsStringAsync();
-            throw new Exception($"Error ranking issue: {response.StatusCode}, {responseContent}");
-        }
-    }
-
     public int SyncComments(JiraIssue issue, TaskEntity task, Dictionary<string, AttachmentEntity> allAttachmentsById, List<CommentEntity> current)
     {
         using (HeavyProfiler.Log("SyncComments"))
@@ -636,60 +519,6 @@ public class JiraIssueList
     public List<JiraIssue> Issues { get; set; } = new List<JiraIssue>();
 }
 
-public class CreatedJiraIssue
-{
-    public string Id { get; set; } = null!;
-
-    public string Key { set; get; } = null!;
-
-    public override string ToString() => $"{Id} {Key}";
-}
-
-public class JiraIssueToPush
-{
-    [JsonProperty("key")]
-    public string? Key { get; set; }
-
-    [JsonProperty("fields")]
-    public JiraIssueFieldsToPush Fields { get; set; }
-}
-
-public class JiraIssueFieldsToPush
-{
-    [JsonProperty("project")]
-    public JiraProjectToPush Project { get; set; }
-
-    [JsonProperty("summary")]
-    public string Summary { get; set; }
-
-    [JsonProperty("description")]
-    public string Description { get; set; }
-
-    [JsonProperty("issuetype")]
-    public JiraIssueTypeToPush IssueType { get; set; }
-
-    [JsonProperty("parent")]
-    public JiraParentToPush? Parent { get; set; }
-
-}
-
-public class JiraProjectToPush
-{
-    [JsonProperty("id")]
-    public string Id { get; set; }
-}
-
-public class JiraIssueTypeToPush
-{
-    [JsonProperty("name")]
-    public string Name { get; set; }
-}
-
-public class JiraParentToPush
-{
-    [JsonProperty("key")]
-    public string Key { get; set; }
-}
 public class JiraIssue
 {
     public string Id { get; set; } = null!;
@@ -700,7 +529,6 @@ public class JiraIssue
 
     public override string ToString() => $"{Id} {Key}";
 }
-
 
 public class JiraIssueFields
 {
@@ -740,9 +568,7 @@ public class JiraIssueFields
 
     public override string ToString() => Summary;
 }
-
-
-   
+  
 
 public class JiraSubtask
 {
@@ -871,11 +697,3 @@ public class JiraProject
     public override string ToString() => $"{Id} {Key} {Name}";
 }
 
-public class JiraErrorResponse
-{
-    [JsonProperty("errorMessages")]
-    public List<string> ErrorMessages { get; set; }
-
-    [JsonProperty("errors")]
-    public Dictionary<string, string> Errors { get; set; }
-}

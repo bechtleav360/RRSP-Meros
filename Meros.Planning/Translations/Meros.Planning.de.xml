@@ -42,6 +42,7 @@
     <Member Name="IllnessIsNotChecked" Description="Krankheit wird nicht kontrolliert" />
     <Member Name="InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription" Description="Im Normalfall ist es nicht erforderlich, hier etwas zu schreiben. Verwenden Sie es nur, wenn Sie eine zusätzliche Beschreibung geben wollen." />
     <Member Name="IsOverlappingWithOtherAbsenceTime" Description="Überschneidet sich mit anderen Abwesenheitszeiten" />
+    <Member Name="Present" Description="Anwesend" />
     <Member Name="SelectedTaskIsNotBookableForAbsenceTime" Description="Ausgewählte Aufgabe ist nicht für Abwesenheitszeit buchbar" />
     <Member Name="ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC" Description="Diese E-Mail wird nicht in der Datenbank gespeichert, aber Sie erhalten eine Kopie als CC." />
     <Member Name="Today" Description="Heute" />
@@ -64,6 +65,9 @@
     <Member Name="Other" Description="Andere" />
     <Member Name="Vacation" Description="Urlaub" />
   </Type>
+  <Type Name="AssumptionMessage">
+    <Member Name="RiskFromAssumption0" Description="Risiko aus der Annahme: {0}" />
+  </Type>
   <Type Name="AssumptionStatus" Description="Status der Annahme">
     <Member Name="Done" Description="Erledigt" />
     <Member Name="InProgress" Description="In Bearbeitung" />
@@ -77,6 +81,7 @@
   <Type Name="ChangeRequestMessage">
     <Member Name="ChangeRequestTemplateNotFound" Description="Vorlage für Change Request nicht gefunden" />
     <Member Name="Generate" Description="Generieren" />
+    <Member Name="PD" Description="PT" />
   </Type>
   <Type Name="ChangeRequestPriority" Description="Priorität des Change Request">
     <Member Name="High" Description="Hoch" />
@@ -173,7 +178,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectChangeRequestEntity">
+  <Type Name="ProjectChangeRequestEntity" Description="Projekt Change Request" PluralDescription="Projekt Change Requests">
     <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
     <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />
@@ -643,6 +648,7 @@
   </Type>
   <Type Name="SprintDayEntity" Description="Sprint-Tag" PluralDescription="Sprint-Tage" Gender="m">
     <Member Name="Date" Description="Datum" />
+    <Member Name="IsWeeklyGoal" Description="Ist wöchentliches Ziel" />
     <Member Name="Mood" Description="Stimmung" />
     <Member Name="Sprint" Description="Sprint" />
     <Member Name="Tasks" Description="Aufgaben" />
@@ -669,10 +675,8 @@
   <Type Name="SprintMessage">
     <Member Name="ActionTracker" Description="Action Tracker" />
     <Member Name="CreateNewTask" Description="Neue Aufgabe erstellen" />
-    <Member Name="EventsShort" Description="E" />
     <Member Name="HowIsYourMotivationToday" Description="Wie ist deine Motivation am heutigen Tag?" />
-    <Member Name="MilestonesShort" Description="M" />
-    <Member Name="OnlyTheFirstDayOfTheWeekCanBeSelected" Description="Nur der erste Tag der Woche kann ausgewählt werden" />
+    <Member Name="OnlyWorkingDaysOfTheWeekCanBeSelected" Description="Es können nur Werktage der Woche ausgewählt werden" />
     <Member Name="Person" Description="Person" />
     <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
     <Member Name="SelectParentTask" Description="Übergeordnete Aufgabe auswählen" />
@@ -697,6 +701,11 @@
   <Type Name="SprintWeekOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="SyncSource" Description="Sync-Quelle">
+    <Member Name="Agile360" Description="Agile360" />
+    <Member Name="JIRA" Description="JIRA" />
+    <Member Name="TFS" Description="TFS" />
   </Type>
   <Type Name="TaskAbsenceMixin">
     <Member Name="IsBookableAsAbsenceTime" Description="Ist als Abwesenheitszeit buchbar" />
@@ -747,6 +756,8 @@
   <Type Name="WorkPackageMessage">
     <Member Name="AllocatedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
     <Member Name="AssignedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
+    <Member Name="BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet" Description="Beide Konfigurationen sind leer, mindestens eine davon sollte gesetzt werden" />
+    <Member Name="ChildWorkPackageTypeIsNotValidAccordingToTheParentType" Description="Der Typ des untergeordneten Arbeitspakets ist gemäß dem Typ des übergeordneten Arbeitspakets nicht gültig. &#xA; {0} " />
     <Member Name="Collapse" Description="Einklappen" />
     <Member Name="CycleDetectedInPredecessors" Description="Zyklus in Vorgängern erkannt" />
     <Member Name="Duration" Description="Dauer (Wochen)" />
@@ -756,6 +767,9 @@
     <Member Name="For0PlannedEffortIsNotSet" Description="Für {0} geplanter Aufwand nicht festgelegt ist" />
     <Member Name="For0RoleIsNotAssigned" Description="Für {0} ist keine Rolle zugewiesen" />
     <Member Name="Generate" Description="Generieren" />
+    <Member Name="In0HeirarchyLevelCanNotBeMoreThan1Levels2" Description="In {0} kann die Hierarchieebene nicht mehr als {1} Ebenen umfassen.&#xA; {2}" />
+    <Member Name="JiraIssuesAreChangedAfterSyncStart" Description="Jira-Issues werden nach dem Sync-Start geändert" />
+    <Member Name="JiraProjectSettingsErrorCustomField0InIssueType1NotFound" Description="JIRA Projekt Einstellungen Fehler: Benutzerdefiniertes Feld {0} in Issue-Typ {1} nicht gefunden." />
     <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
     <Member Name="NumberOfIterations" Description="Anzahl der Iterationen" />
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
@@ -770,21 +784,78 @@
     <Member Name="RoleName" Description="Name der Rolle" />
     <Member Name="SavePlanning" Description="Planung speichern" />
     <Member Name="SecondRenderMode" Description="Zweiter Rendermodus" />
+    <Member Name="SelectSyncSource" Description="Sync-Quelle auswählen" />
     <Member Name="Sprint0From1To2" Description="Sprint {0} von {1} nach {2}" />
     <Member Name="Summary" Description="Zusammenfassung" />
-    <Member Name="TypeOfChildWorkPackageShouldNotSetToEpic0" Description="Typ des untergeordneten Arbeitspakets, sollte nicht auf Epic festgelegt werden. &#xA; {0} " />
+    <Member Name="TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound" Description="TFS Projekteinstellungen Fehler: Benutzerdefiniertes Feld {0} in Arbeitsaufgabe Typ {1} nicht gefunden." />
+    <Member Name="TFSWorkItemsAreChangedAfterSyncStart" Description="TFS-Arbeitsaufgaben werden nach dem Start der Synchronisierung geändert" />
+    <Member Name="ThereIsNotAnyMappingFor0" Description="Es gibt keine Abbildung für {0}" />
+    <Member Name="TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource" Description="Diese Arbeitspakete werden sowohl in Agile360 als auch in {0} aktualisiert, bitte wählen Sie die Sync-Quelle:" />
+    <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
+    <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
+    <Member Name="TypeMustSetToTask0" Description="Der Typ muss auf Task festgelegt sein. &#xA; {0} " />
     <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />
+    <Member Name="WorkPackagesAreChangedAfterSyncStart" Description="Arbeitspakete werden nach dem Sync-Start geändert" />
+    <Member Name="WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty" Description="Die Konfiguration der Arbeitspaketsynchronisierung wurde nicht gefunden oder die Jira-Einstellung ist leer" />
+    <Member Name="WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty" Description="Die Konfiguration der Arbeitspaketsynchronisierung wurde nicht gefunden, oder die TFS-Einstellung ist leer" />
     <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
+    <Member Name="WorkPackageTypeIsNotDefined0" Description="Der Arbeitspakettyp ist nicht definiert. &#xA; {0} " />
+    <Member Name="WorkPackageTypes0AreNotMappedIn1Settings2" Description="Arbeitspaket-Typen {0}, werden nicht in {1} abgebildet.&#xA; {2}" />
   </Type>
   <Type Name="WorkPackageStatus" Description="Status des Arbeitspakets">
     <Member Name="Done" Description="Fertig" />
     <Member Name="InProgress" Description="In Bearbeitung" />
     <Member Name="Open" Description="Offen" />
   </Type>
+  <Type Name="WorkPackageSyncEntity" Description="Arbeitspaket-Synchronisation">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SyncTime" Description="Synchronisationszeit" />
+  </Type>
+  <Type Name="WorkPackageSyncModel" Description="Synchronisierung von Arbeitspaketen">
+    <Member Name="Conflicts" Description="Konflikte" />
+    <Member Name="LastSyncTime" Description="Letzte Synchronisationszeit" />
+    <Member Name="StartTime" Description="Startzeit" />
+    <Member Name="SyncType" Description="Sync-Typ" />
+  </Type>
+  <Type Name="WorkPackageSyncOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
     <Member Name="Epic" Description="Epic" />
-    <Member Name="Story" Description="Story" />
+    <Member Name="Feature" Description="Feature" />
     <Member Name="Task" Description="Aufgabe" />
+    <Member Name="UserStory" Description="User story" />
+  </Type>
+  <Type Name="WPCustomFieldConfigurationEmbedded" Description="WP benutzerdefinierte Feldkonfiguration">
+    <Member Name="EndDateField" Description="Feld Enddatum" />
+    <Member Name="IsWorkPackageField" Description="Ist Arbeitspaketfeld" />
+    <Member Name="ProgressField" Description="Feld Fortschritt" />
+    <Member Name="PurposeField" Description="Feld Zweck" />
+    <Member Name="StartDateField" Description="Feld Startdatum" />
+    <Member Name="WorkPackageIDField" Description="Feld Arbeitspaket-ID" />
+    <Member Name="WPTypes" Description="WP-Typen" />
+  </Type>
+  <Type Name="WPSyncConfigurationEntity" Description="WP-Sync-Konfiguration">
+    <Member Name="JIRA" Description="JIRA" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="TFS" Description="TFS" />
+  </Type>
+  <Type Name="WPSyncConfigurationOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="WPSyncConflictEmbedded" Description="WP-Synchronisationskonflikt">
+    <Member Name="IssueKey" Description="Ausgabeschlüssel" />
+    <Member Name="IssueUpdatedOn" Description="Ausgabe aktualisiert am" />
+    <Member Name="Source" Description="Quelle" />
+    <Member Name="WorkPackage" Description="Arbeitspaket" />
+    <Member Name="WPUpdatedOn" Description="WP aktualisiert am" />
+  </Type>
+  <Type Name="WPTypeMapEmbedded" Description="WP-Typenkarte">
+    <Member Name="IsNotMapped" Description="Wird nicht abgebildet" />
+    <Member Name="MappedTo" Description="Abgebildet auf" />
+    <Member Name="WorkPackageType" Description="Art des Arbeitspakets" />
   </Type>
 </Translations>

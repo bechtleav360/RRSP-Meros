@@ -62,6 +62,7 @@ export interface SprintDayEntity extends Entities.Entity {
   date: string /*DateOnly*/;
   mood: MoodLevel;
   tasks: Entities.MList<Entities.Lite<Tasks.TaskEntity>>;
+  isWeeklyGoal: boolean;
 }
 
 export module SprintDayOperation {
@@ -98,14 +99,12 @@ export module SprintMessage {
   export const SelectParentTask: MessageKey = new MessageKey("SprintMessage", "SelectParentTask");
   export const SprintHUB: MessageKey = new MessageKey("SprintMessage", "SprintHUB");
   export const ProjectSprintConfigurationIsEmpty: MessageKey = new MessageKey("SprintMessage", "ProjectSprintConfigurationIsEmpty");
-  export const OnlyTheFirstDayOfTheWeekCanBeSelected: MessageKey = new MessageKey("SprintMessage", "OnlyTheFirstDayOfTheWeekCanBeSelected");
+  export const OnlyWorkingDaysOfTheWeekCanBeSelected: MessageKey = new MessageKey("SprintMessage", "OnlyWorkingDaysOfTheWeekCanBeSelected");
   export const WhatResultsDidYouAchieveCompleteYesterday: MessageKey = new MessageKey("SprintMessage", "WhatResultsDidYouAchieveCompleteYesterday");
   export const WhatResultsAreYouAchievingToday: MessageKey = new MessageKey("SprintMessage", "WhatResultsAreYouAchievingToday");
   export const WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture: MessageKey = new MessageKey("SprintMessage", "WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture");
   export const HowIsYourMotivationToday: MessageKey = new MessageKey("SprintMessage", "HowIsYourMotivationToday");
   export const ActionTracker: MessageKey = new MessageKey("SprintMessage", "ActionTracker");
-  export const MilestonesShort: MessageKey = new MessageKey("SprintMessage", "MilestonesShort");
-  export const EventsShort: MessageKey = new MessageKey("SprintMessage", "EventsShort");
 }
 
 export module SprintOperation {

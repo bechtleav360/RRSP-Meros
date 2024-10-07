@@ -29,8 +29,8 @@ public static class ISOReportLogic
                     e.ReportDate,
                     e.Project,
                     e.NavisionNumber,
-                    e.IsoDocuments, 
-                    e.IsoFolder,
+                    e.ISODocuments, 
+                    e.ISOFolder,
                     e.FileLocationLink,
                     e.ISOCompliant,
                     e.CreatedBy,
@@ -51,7 +51,7 @@ public static class ISOReportLogic
                 });
             };
 
-            SimpleTaskLogic.Register(ProjectIsoTask.SetIsoSetting, stc =>
+            SimpleTaskLogic.Register(ProjectIsoTask.SetISOSetting, stc =>
             {
 
                 Database.Query<ProjectEntity>().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => 
@@ -83,7 +83,7 @@ public static class ISOReportLogic
     {
         public static void Register()
         {
-            new ConstructFrom<ProjectEntity>(ISOReportOperation.CreateIsoReportFromProject)
+            new ConstructFrom<ProjectEntity>(ISOReportOperation.CreateISOReportFromProject)
             {
                 Construct = (proj, args) =>
                 {                  

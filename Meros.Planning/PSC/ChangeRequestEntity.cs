@@ -10,7 +10,7 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    public Lite<ProjectGoalEntity>? Parent { get; set; }
+    public Lite<ProjectChangeRequestEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
@@ -36,7 +36,8 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
 
     public ChangeRequestStatus Status { get; set; }
 
-    public EstimationSizeEntity CostEstimate { get; set; }
+    [Unit("PD")]
+    public EstimationSizeEntity? CostEstimate { get; set; }
 
     [Unit("PD")]
     public decimal? ExactCost { get; set; }
@@ -62,7 +63,7 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
     public string UniqID => As.Expression(() => $"CR.{RouteId}");
 
     [AutoExpressionField]
-    public string Cost => As.Expression(() =>  ExactCost.HasValue && ExactCost.Value > 0 ? ExactCost.Value.ToString() : CostEstimate.ToString());
+    public string Cost => As.Expression(() =>  ExactCost.HasValue && ExactCost.Value > 0 ? ExactCost.Value.ToString() : CostEstimate != null ? CostEstimate.ToString() : "0");
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{RouteId} {Title}");
@@ -124,5 +125,6 @@ public static class ChangeRequestFileType
 public enum ChangeRequestMessage
 {
     ChangeRequestTemplateNotFound,
-    Generate
+    Generate,
+    PD
 }

@@ -28,6 +28,7 @@
     <Member Name="NewMilestone" Description="Neuer Meilenstein" />
     <Member Name="NewTopic" Description="Neues Thema" />
     <Member Name="RoadmapChart" Description="Roadmap-Diagramm" />
+    <Member Name="SecondRenderMode" Description="Zweiter Rendermodus" />
     <Member Name="StartDate" Description="Startdatum" />
   </Type>
   <Type Name="RoadmapModel" Description="Roadmap">

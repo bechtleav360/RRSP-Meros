@@ -1,6 +1,7 @@
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
+using Signum.Files;
 using System.Collections.Frozen;
 
 namespace Meros.Project;
@@ -65,7 +66,7 @@ public static class ProjectLogic
     public static IQueryable<UserEntity> InvolvedUsers(this ProjectEntity proj) =>
        As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && !pm.Deleted && pm.OnlyForAccess == false).Select(a => a.User.Entity));
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder)
     {
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
@@ -80,7 +81,6 @@ public static class ProjectLogic
                   Entity = p,
                   p.Id,
                   p.Name,
-                  p.Description,
                   p.ProjectManager,
                   p.State,
               });
@@ -93,6 +93,8 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccess(), ProjectMessage.UsersWithProtocolAccess);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccessWrite(), ProjectMessage.UsersWithProtocolAccessWrite);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
+
+            FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 
             sb.Include<ProjectMemberEntity>()
                 .WithUniqueIndex(p => new { p.Project, p.User })

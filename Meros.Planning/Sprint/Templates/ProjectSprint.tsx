@@ -34,11 +34,11 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
               <DateTimeLine ctx={ectx.subCtx(i => i.startDate)} onChange={async e => {
                 if (e.newValue) {
                   var date = DateTime.fromISO(e.newValue);
-                  if (!date.startOf('week').equals(date)) {
+                  if (date.weekday > 5) {
                     await MessageModal.show({
                       style: 'error',
                       title: JavascriptMessage.error.niceToString(),
-                      message: SprintMessage.OnlyTheFirstDayOfTheWeekCanBeSelected.niceToString(),
+                      message: SprintMessage.OnlyWorkingDaysOfTheWeekCanBeSelected.niceToString(),
                       icon: 'error',
                       buttons: 'ok'
                     });

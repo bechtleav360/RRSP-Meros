@@ -164,14 +164,16 @@ export interface ISO9001SettingsEmbedded extends Entities.EmbeddedEntity {
   isAgile: boolean;
   hasMoreThanTwoMembers: boolean;
   isMoreThan40KService: boolean;
+  projectInExteranlResponsibility: boolean;
+  responsiblePerson: string | null;
   iSO9001ProjectType: ISO9001ProjectType;
-  isoReportCreator: Entities.Lite<Authorization.UserEntity> | null;
+  iSOReportCreator: Entities.Lite<Authorization.UserEntity> | null;
 }
 
 export const ISODocumentEmbedded: Type<ISODocumentEmbedded> = new Type<ISODocumentEmbedded>("ISODocumentEmbedded");
 export interface ISODocumentEmbedded extends Entities.EmbeddedEntity {
   Type: "ISODocumentEmbedded";
-  lastStatus: Project.ProjectProgressType;
+  lastStatus: Project.ProjectProgressType | null;
   status: Project.ProjectProgressType;
   comment: string | null;
 }
@@ -214,8 +216,8 @@ export interface ISOReportEntity extends Entities.Entity {
   kickOffOrInitialSprintPlanning: ISODocumentEmbedded;
   backlogReference: ISODocumentEmbedded;
   listOfContactPersons: ISODocumentEmbedded;
-  isoDocuments: Project.ProjectProgressType;
-  isoFolder: Project.ProjectProgressType;
+  iSODocuments: Project.ProjectProgressType;
+  iSOFolder: Project.ProjectProgressType;
   fileLocationLink: string;
   comment: string | null;
 }
@@ -246,7 +248,7 @@ export module ISOReportMessage {
 }
 
 export module ISOReportOperation {
-  export const CreateIsoReportFromProject : Operations.ConstructSymbol_From<ISOReportEntity, Project.ProjectEntity> = registerSymbol("Operation", "ISOReportOperation.CreateIsoReportFromProject");
+  export const CreateISOReportFromProject : Operations.ConstructSymbol_From<ISOReportEntity, Project.ProjectEntity> = registerSymbol("Operation", "ISOReportOperation.CreateISOReportFromProject");
   export const Clone : Operations.ConstructSymbol_From<ISOReportEntity, ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Clone");
   export const Save : Operations.ExecuteSymbol<ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Save");
   export const Delete : Operations.DeleteSymbol<ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Delete");
@@ -265,6 +267,6 @@ export interface ProjectIsoMixin extends Entities.MixinEntity {
 }
 
 export module ProjectIsoTask {
-  export const SetIsoSetting : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ProjectIsoTask.SetIsoSetting");
+  export const SetISOSetting : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ProjectIsoTask.SetISOSetting");
 }
 

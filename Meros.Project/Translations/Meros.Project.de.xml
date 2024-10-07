@@ -60,7 +60,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ExternalProjectMemberEntity" Description="externes Projektmitglied" PluralDescription="Externe Projektmitglieder" Gender="n">
-    <Member Name="Abbreviation" Description="Anrede" />
+    <Member Name="Abbreviation" Description="Abkürzung" />
     <Member Name="Company" Description="Firma" />
     <Member Name="Deleted" Description="Gelöscht" />
     <Member Name="Email" Description="E-Mail" />
@@ -262,7 +262,11 @@
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="ProjectManager" Description="Projektleiter" />
+    <Member Name="ProjectOrganizationChart" Description="Projektorganigramm" />
     <Member Name="State" Description="Zustand" />
+  </Type>
+  <Type Name="ProjectFileType">
+    <Member Name="ChartFile" Description="Diagramm-Datei" />
   </Type>
   <Type Name="ProjectMemberEntity" Description="Projektmitglied" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />
@@ -305,6 +309,7 @@
     <Member Name="DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain" Description="Möchten Sie das gespeicherte Passwort entfernen und den Inhalt wieder sperren?" />
     <Member Name="Execution" Description="Ausführung" />
     <Member Name="ExternalProjectMembersForMeetingProtocols" Description="Externe Projektmitglieder für Besprechungsprotokolle" />
+    <Member Name="From" Description="Von" />
     <Member Name="IncorrectPassword" Description="Falsches Passwort" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
@@ -334,6 +339,7 @@
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer" Description="Es gibt keinen Projektstatusbericht für dieses Projekt und diesen Kunden" />
     <Member Name="ThisPasswordIsNoLongerValid" Description="Dieses Passwort ist nicht mehr gültig" />
+    <Member Name="To" Description="Bis" />
     <Member Name="UnlockEncryptedContent" Description="Verschlüsselte Inhalte entsperren" />
     <Member Name="UnSelectAll" Description="Auswahl aufheben" />
     <Member Name="UsersWithProtocolAccess" Description="Benutzer mit Protokollzugriff" />

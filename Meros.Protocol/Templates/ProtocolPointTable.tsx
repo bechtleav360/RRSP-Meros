@@ -5,7 +5,7 @@ import { EntityLink } from '@framework/Search';
 import { getToString, is, JavascriptMessage, Lite, liteKey, MListElement, ModelState, newMListElement, OperationMessage, toLite } from '@framework/Signum.Entities';
 import { Navigator } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
-import { Operations } from '@framework/Operations';
+import { EntityOperationContext, Operations } from '@framework/Operations';
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { AgendaPointEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolExcelImportModel, MeetingProtocolOperation, ProtocolModel, ProtocolPointOperation, ProtocolPointMoveModel, ProtocolPointTypeEntity, PushConfluenceEmbedded } from '../Meros.Protocol';
 import { EntityTableColumn, EntityTableController, EntityTableRowHandle } from '@framework/Lines/EntityTable';
@@ -28,15 +28,16 @@ import { ValidationError } from '../../../Framework/Signum/React/Services';
 import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
 
-export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }): React.JSX.Element {
+export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
-  var modelCtx = TypeContext.root(p.model).subCtx({ formGroupStyle: 'Basic' });
+  var modelCtx = TypeContext.root(p.model).subCtx({ formGroupStyle: 'Basic', readOnly: p.ctx.readOnly });
   var decision = Finder.useFetchAllLite(ProtocolPointDecisionEntity);
   var types = useAPI(() => Navigator.API.fetchAll(ProtocolPointTypeEntity), []);
   var responsibles = p.meetingProtocol.participants.map(a => a.element.member).notNull().map(m => toLite(m, false, m.abbreviation || undefined)).distinctBy(a => liteKey(a));
 
   var allParticipants = React.useMemo(() => newLite(ExternalProjectMemberEntity, -999, ProtocolMessage.AllParticipants.niceToString()), []);
+  var eocSaveMP = EntityOperationContext.fromTypeContext(p.ctx, MeetingProtocolOperation.Save);
 
   var implicitExternalProjectMembers = useAPI(() => {
     return Finder.fetchEntities({
@@ -143,6 +144,24 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
     }
   }
 
+  function handleSaveAndKeepLock(node: ProtocolPointEntity) {
+    var lite = toLite(node, node.isNew);
+
+    var { saving, ...cloned } = node;
+    if (node.isNew || (GraphExplorer.hasChanges(cloned))) {
+      node.saving = /*delay().then(() =>*/ Operations.API.executeEntity(cloned, ProtocolPointOperation.Save)/*)*/.then(g => {
+        node.saving = "saved"
+        forceUpdate();
+      }, error => {
+        if (error instanceof ValidationError) {
+          GraphExplorer.setModelState(node, error.modelState, "");
+        }
+        node.saving = "error";
+        forceUpdate();
+      });
+    }
+  }
+
   function errorMsg(pp: ProtocolPointEntity, mi: MemberInfo) {
     var ms = pp.error;
     var field = mi.name.toLowerCase();
@@ -184,6 +203,9 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
       var pp = await Navigator.API.fetch(lite);
 
       var newPP = ProtocolPointEntity.New({
+        meetingProtocol: toLite(p.meetingProtocol),
+        project: pp.project,
+        pointType: pp.pointType,
         decision: pp.decision,
         responsible: pp.responsible,
         description: pp.description,
@@ -239,7 +261,7 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
   }
 
   function isReadOnly(entity: ProtocolPointEntity) {
-    return !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
+    return p.ctx.readOnly || !entity.isNew && connections?.some(c => c.locked.some(l => is(l, toLite(entity, entity.isNew))) && !is(c.user, user)) ? true : undefined;
   }
 
   function FocusedUser(entity: ProtocolPointEntity) {
@@ -420,12 +442,19 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
                       return 'not-handled';
                     }}
                     keyBindingFn={e => {
-                      if (e.ctrlKey && e.key == KeyNames.enter) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        return "create-last-row";
-                      }
+                      if (e.ctrlKey) {
+                        if(e.key == 's' || e.key == 'S') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleSaveAndKeepLock(ectx.value);
+                          eocSaveMP?.click();
+                        } else if(e.key == KeyNames.enter) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          return "create-last-row";
+                        }
 
+                      } 
                       return getDefaultKeyBinding(e);
                     }}
 
@@ -483,7 +512,7 @@ export function ProtocolPointTable(p: { model: ProtocolModel, meetingProtocol: M
           },
           {
             property: p => p.print,
-            header: <label style={{ whiteSpace: "nowrap" }} title={ProtocolPointEntity.nicePropertyName(p => p.print)}><input type="checkbox" checked={modelCtx.value.protocolPoints?.filter(l => !l.element.isNew).every(a => a.element.print)} className="form-check-input" onChange={() => {
+            header: <label style={{ whiteSpace: "nowrap" }} title={ProtocolPointEntity.nicePropertyName(p => p.print)}><input disabled={p.ctx.readOnly ? true : undefined} type="checkbox" checked={modelCtx.value.protocolPoints?.filter(l => !l.element.isNew).every(a => a.element.print)} className="form-check-input" onChange={() => {
               var checked = modelCtx.value.protocolPoints?.filter(l => !l.element.isNew).every(a => a.element.print);
               p.model.protocolPoints.filter(pp => !pp.element.isNew && !isReadOnly(pp.element) && pp.element.print == checked).forEach(pp => {
                 conn?.send("AddLock", hubKey, toLite(pp.element));

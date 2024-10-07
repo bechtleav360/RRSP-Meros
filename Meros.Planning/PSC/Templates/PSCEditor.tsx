@@ -105,7 +105,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
     if (focused) {
       var prevNode = p.nodes?.singleOrNull(n => is(n, focused));
-      if (prevNode)
+      if (prevNode && !prevNode.isNew)
         handleSaveAndRemoveLock(prevNode);
     }
     setFocused(node as IProjectScope);
@@ -350,7 +350,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
           <div style={{ minHeight: 200 }}>
-            {renderBorderedText(ctx.subCtx(c => c.routeId))}
+            {renderBorderedText(ctx.subCtx(c => c.id), () => null, node.routeId!)}
             {!node.isNew && isLockedByUser(node, p.connections) && <div className='d-flex flex-column my-1' >
               {p.parentProps.isTree && <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                 e.preventDefault();

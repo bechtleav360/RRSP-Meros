@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, EntityLine, TextAreaLine } from '@framework/Lines'
+import { TypeContext, EntityLine, TextAreaLine, CheckboxLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'

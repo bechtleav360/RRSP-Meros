@@ -6,12 +6,14 @@ import { getMixin } from '@framework/Signum.Entities';
 import { DocumentQMEntity, DocumentQMOperation, ISO9001SettingsEmbedded, ISOReportEntity, ProjectIsoMixin } from '../Meros.ISO';
 import { EntityOperationContext } from '@framework/Operations';
 import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations';
+import { useForceUpdate } from '../../../Framework/Signum/React/Hooks';
 
 export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
-  var ctx = p.ctx;
-  var isoMixin = getMixin(ctx.value, ProjectIsoMixin);
-
-  var eocCreateIsoDocuments = EntityOperationContext.fromTypeContext(ctx, DocumentQMOperation.CreateISODocuments);
+  const forceUpdate = useForceUpdate();
+  const ctx = p.ctx;
+  const isoMixin = getMixin(ctx.value, ProjectIsoMixin);
+  const isoType = isoMixin.iSO9001Settings?.iSO9001ProjectType;
+  const eocCreateIsoDocuments = EntityOperationContext.fromTypeContext(ctx, DocumentQMOperation.CreateISODocuments);
 
   return (
     <div>
@@ -21,21 +23,19 @@ export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }): Reac
             <AutoLine ctx={ectx.subCtx(i => i.isAgile)} />
             <AutoLine ctx={ectx.subCtx(i => i.hasMoreThanTwoMembers)} />
             <AutoLine ctx={ectx.subCtx(i => i.isMoreThan40KService)} />
+            <AutoLine ctx={ectx.subCtx(i => i.projectInExteranlResponsibility)} onChange={forceUpdate} />
+            <AutoLine ctx={ectx.subCtx(i => i.responsiblePerson)} mandatory={ectx.value.projectInExteranlResponsibility} />
           </div>
-          <div className="col-sm-4">
+          <div className="col-sm-6">
             <AutoLine ctx={ectx.subCtx(i => i.iSO9001ProjectType)} readOnly />
-            <EntityLine ctx={ectx.subCtx(i => i.isoReportCreator)} />
-          </div>
-          {!ctx.value.isNew && <div className="col-sm-2">
-            {eocCreateIsoDocuments && (isoMixin.iSO9001Settings?.iSO9001ProjectType == 'ISO9001UseBFP' || isoMixin.iSO9001Settings?.iSO9001ProjectType == 'ISO9001UseSEF') &&
-              <OperationButton eoc={eocCreateIsoDocuments} size={"sm" as any} className=""></OperationButton>}
-            <SearchValueLine ctx={ctx} findOptions={{
+            <EntityLine ctx={ectx.subCtx(i => i.iSOReportCreator)} />
+            {!ctx.value.isNew && <SearchValueLine ctx={ctx} findOptions={{
               includeDefaultFilters: false,
               queryName: DocumentQMEntity,
               filterOptions: [{ token: DocumentQMEntity.token(d => d.project), value: ctx.value }]
-            }} />
-
-          </div>}
+            }} />}
+            {eocCreateIsoDocuments && <OperationButton eoc={eocCreateIsoDocuments} size="sm" disabled={isoType != 'ISO9001UseBFP' && isoType != 'ISO9001UseSEF'} />}
+          </div>
         </div>}
       />
       {!ctx.value.isNew && <SearchControl

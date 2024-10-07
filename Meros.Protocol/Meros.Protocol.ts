@@ -7,10 +7,10 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
-import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 import { FilterOption } from '@framework/Search';
@@ -42,6 +42,7 @@ export type MeetingProtocolEmailTemplateType =
 export const MeetingProtocolEntity: Type<MeetingProtocolEntity> = new Type<MeetingProtocolEntity>("MeetingProtocol");
 export interface MeetingProtocolEntity extends Entities.Entity {
   Type: "MeetingProtocol";
+  previous: Entities.Lite<MeetingProtocolEntity> | null;
   creationDate: string /*DateTime*/;
   project: Entities.Lite<Project.ProjectEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
@@ -87,7 +88,7 @@ export interface MilestoneEntity extends Entities.Entity {
   targetDate: string /*DateOnly*/;
   uncertainity: number | null;
   description: string | null;
-  responsible: Entities.Lite<Authorization.UserEntity>;
+  responsible: Entities.Lite<Project.IProjectMember>;
   prerequisiteMilestone: Entities.Lite<MilestoneEntity> | null;
   color: string | null;
   order: number;
@@ -232,6 +233,10 @@ export module ProtocolMessage {
   export const ProtocolPointIsOnlyVisibleForCreatorAndResponsible: MessageKey = new MessageKey("ProtocolMessage", "ProtocolPointIsOnlyVisibleForCreatorAndResponsible");
   export const EmailText: MessageKey = new MessageKey("ProtocolMessage", "EmailText");
   export const EditEmailText: MessageKey = new MessageKey("ProtocolMessage", "EditEmailText");
+  export const AllActiveProtocolPointsHaveFollowing: MessageKey = new MessageKey("ProtocolMessage", "AllActiveProtocolPointsHaveFollowing");
+  export const TheMeetingProtocol0IsFollowingThisMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "TheMeetingProtocol0IsFollowingThisMeetingProtocol");
+  export const DoYouWantToCreateAFollowUpMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "DoYouWantToCreateAFollowUpMeetingProtocol");
+  export const ThereIsAMeetingProtocolWithThisTypeAndCustomer: MessageKey = new MessageKey("ProtocolMessage", "ThereIsAMeetingProtocolWithThisTypeAndCustomer");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");

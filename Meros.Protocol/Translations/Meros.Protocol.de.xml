@@ -23,6 +23,7 @@
     <Member Name="Index" Description="Index" />
     <Member Name="IsConfidential" Description="Ist vertraulich" />
     <Member Name="Participants" Description="Teilnehmer" />
+    <Member Name="Previous" Description="Vorherige" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="StartTime" Description="Startzeit" />
     <Member Name="Title" Description="Titel" />
@@ -115,6 +116,7 @@
   <Type Name="ProtocolMessage">
     <Member Name="AddMembers" Description="Mitglieder hinzufügen" />
     <Member Name="AgendaDescription" Description="Agenda-Beschreibung" />
+    <Member Name="AllActiveProtocolPointsHaveFollowing" Description="Alle aktiven Protokollpunkte haben folgende" />
     <Member Name="AllParticipants" Description="Alle Teilnehmer" />
     <Member Name="At0" Description="bei {0}" />
     <Member Name="AutosavedSuccessfully0" Description="Automatisches Speichern erfolgreich {0}" />
@@ -158,6 +160,7 @@
     <Member Name="ShowOnlyActive" Description="Nur aktiv anzeigen" />
     <Member Name="Stakeholders" Description="Stakeholders" />
     <Member Name="The0IsNotDefinedAsInternalOrExternalProjectMember" Description="Der {0} ist nicht als internes oder externes Projektmitglied definiert." />
+    <Member Name="TheMeetingProtocol0IsFollowingThisMeetingProtocol" Description="Das Besprechungsprotokoll {0}, folgt diesem Besprechungsprotokoll." />
     <Member Name="TheProtocolPointCanNotBeRemovedBecauseItHasFollowers" Description="Der Protokollpunkt kann nicht entfernt werden, da er Nachfolger hat:" />
     <Member Name="ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject" Description="Es gibt einige fehlende Projektmitglieder, möchten Sie sie zum Zielprojekt hinzufügen?" />
     <Member Name="ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol" Description="Es gibt keine Teilnehmer oder Stakeholders für dieses Protokoll" />

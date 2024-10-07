@@ -63,3 +63,9 @@ public class RiskAssumptionMixin : MixinEntity
 
     public Lite<ProjectAssumptionEntity>? Assumption { get; set; }
 }
+
+public enum AssumptionMessage
+{
+    [Description("Risk from assumption: {0}")]
+    RiskFromAssumption0
+}

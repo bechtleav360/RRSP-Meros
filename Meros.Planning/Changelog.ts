@@ -1,6 +1,17 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-09-26": ["add validation to user allocated capacity"],
+  "2024-09-17": ["fix resource planning access denied exception"],
+  "2024-09-09": ["fix move Task in Sprint Hub"],
+  "2024-09-06": ["update WP progress based on children progresses"],
+  "2024-08-28": ["fix WP diagram"],
+  "2024-08-21": ["add Help Icon to PSC and WP"],
+  "2024-08-20": ["fix WP Diagram when sprint start date is not Monday"],
+  "2024-08-19": ["fix moving tasks in Sprint HUB", "fix Scroll on Deliverables Chart"],
+  "2024-08-13": ["deliverables chart with full title rendering", "add unit for requirement, service and service template estimation"],
+  "2024-08-07": ["remove sprint start date restriction", "show unit of change request cost estimate", "fix locked week on Sprint HUB was modifiable", "fix absence time bug"],
+  "2024-07-29": ["set WP color on diagram"],
   "2024-07-15": ["fix WP diagram for big plans"],
   "2024-07-10": ["export WP to PDF and Excel", "fix WP diagram warning", "add Cost Estimate to Change Request"],
   "2024-07-08": ["remove WBS"],

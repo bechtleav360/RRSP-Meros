@@ -1,3 +1,4 @@
+using Meros.Career.Protocol;
 using Signum.Authorization;
 using Signum.Engine.Sync;
 
@@ -15,8 +16,8 @@ public static class CareerLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<CareerPathLevelEntity> Positions(this CareerPathEntity cp) =>
-        As.Expression(() => Database.Query<CareerPathLevelEntity>().Where(a => a.CareerPath.Is(cp)));
+    public static IQueryable<CareerPathRangeEntity> Positions(this CareerPathEntity cp) =>
+        As.Expression(() => Database.Query<CareerPathRangeEntity>().Where(a => a.CareerPath.Is(cp)));
 
 
     public static Func<string?> GetEncryptedApplicationName;
@@ -85,9 +86,10 @@ public static class CareerLogic
                       e.AssignmentDuration,
                   });
 
-            sb.Include<SalaryLevelEntity>()
-                  .WithSave(SalaryLevelOperation.Save)
-                  .WithDelete(SalaryLevelOperation.Delete)
+            sb.Include<SalaryRangeEntity>()
+                  .WithUniqueIndexMList(a=>a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
+                  .WithSave(SalaryRangeOperation.Save)
+                  .WithDelete(SalaryRangeOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -97,11 +99,19 @@ public static class CareerLogic
                   });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (SalaryLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
-                qt => SkillLogic.SkillCache.Value.Where(a => a.Group.GetModel<SkillGroupLiteModel>().IsGeneral).Select(a => a.ToLite()));
+                (SalaryRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                qt => SkillLogic.SkillCache.Value.Where(a => a.IsGeneral).Select(a => a.ToLite()));
 
             sb.Include<CareerPathEntity>()
-                  .WithSave(CareerPathOperation.Save)
+                  .WithUniqueIndexMList(path => path.SpecificSkills, mle => new { mle.Parent, mle.Element.Skill })
+                  .WithSave(CareerPathOperation.Save, (e, args) =>
+                  {
+                      e.Save();
+
+                      Database.MListQuery((CareerPathRangeEntity e) => e.SkillLevels)
+                      .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
+                      .UnsafeDeleteMList();
+                  })
                   .WithDelete(CareerPathOperation.Delete)
                   .WithQuery(() => e => new
                   {
@@ -112,62 +122,37 @@ public static class CareerLogic
                       e.RelatedToPractice,
                   });
 
-            sb.Include<CareerPathLevelEntity>()
-                .WithUniqueIndex(a => new { a.SalaryLevel, a.CareerPath })
+            sb.Include<CareerPathRangeEntity>()
+                .WithUniqueIndex(a => new { a.SalaryRange, a.CareerPath })
                 .WithExpressionFrom((CareerPathEntity cp) => cp.Positions())
-                .WithSave(CareerPathLevelOperation.Save)
-                .WithDelete(CareerPathLevelOperation.Delete)
+                .WithSave(CareerPathRangeOperation.Save)
+                .WithDelete(CareerPathRangeOperation.Delete)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.CareerPath,
-                    e.SalaryLevel,
+                    e.SalaryRange,
                 });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (CareerPathLevelEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
-                qt => SkillLogic.SkillCache.Value.Where(a => !a.Group.GetModel<SkillGroupLiteModel>().IsGeneral).Select(a => a.ToLite()));
+                (CareerPathRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                qt => SkillLogic.SkillCache.Value.Where(a => !a.IsGeneral).Select(a => a.ToLite()));
 
-            new Graph<CareerPathEntity>.Execute(CareerPathOperation.RegenerateLevels)
+
+            new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)
             {
-                CanBeNew = true,
                 CanBeModified = true,
-                Execute = (e, args) => 
-                {
-                    var name = args.GetArg<string>();
+                Execute = (e, args) => {
+                    e.Save();
+                    var protocols = args.GetArg<List<ProtocolEntity>>();
 
-                    var oldPositions = e.Positions().ToList().GroupToDictionary(a => a.SalaryLevel);
-
-                    var newPositions = Database.Query<SalaryLevelEntity>().ToList()
-                    .Select(pattern => new CareerPathLevelEntity
+                    foreach (var item in protocols)
                     {
-                        SalaryLevel = pattern,
-                        CareerPath = e.ToLite(),
-                    }).GroupToDictionary(a => a.SalaryLevel);
-
-                    var newEntities = new List<CareerPathLevelEntity>();
-                    Synchronizer.Synchronize(
-                          newDictionary: newPositions,
-                          oldDictionary: oldPositions,
-                          createNew: (k, nGr) =>
-                          {
-                              newEntities.AddRange(nGr);
-                          },
-                          removeOld: (k, oGr) =>
-                          {
-
-                          },
-                          merge: (k, nGr, oGr) =>
-                          {
-
-                          });
-
-                    BulkInserter.BulkInsertQueryIds(newEntities, n => n.SalaryLevel);
-                
+                        item.Execute(ProtocolOperation.Save);
+                    }
                 },
             }.Register();
-
 
             PermissionLogic.RegisterTypes(typeof(UserCareerPermission));
         }

@@ -28,8 +28,8 @@ public class StatementOfWorkEntity : Entity
     [Unit("€")]
     public decimal ContractValue { get; set; }
     
-    [NotNullValidator(Disabled =true)]
-    public decimal PerDayPrice { get; set; }
+    //[NotNullValidator(Disabled=true)]
+    public decimal? PerDayPrice { get; set; }
 
     [DefaultFileType(nameof(StatementOfWorkFileType.ReportFile), nameof(StatementOfWorkFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
