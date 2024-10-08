@@ -34,7 +34,10 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
       <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2}
         extraButtons={vl => <a className="sf-line-button mx-1" onClick={async e => {
           e.preventDefault();
-          var pasteResult = await getDescriptions();
+
+          const text = await navigator.clipboard.readText();
+
+          var pasteResult = await getDescriptions(text);
 
           ctx.value.description = pasteResult.description ?? null;
           ctx.value.numLevels = pasteResult.levels.length;
@@ -291,40 +294,32 @@ interface PasteResult {
   levels: string[];
 }
 
-async function getDescriptions(): Promise<PasteResult> {
-  const text = await navigator.clipboard.readText();
+function trimMarkdown(str: string) {
+
+  return str
+    .replace(/^[*\-# ]+/, '')
+    .replace(/[*\- ]+$/, '');
+}
+
+function getDescriptions(text: string): PasteResult {
 
   if (!text)
     throw new Error("No text in the clipboard found");
 
   const lines = text.split(/\r?\n/);
 
-  const result = ["##", "###", "###"]
-    .map(sep => {
-      if (lines.some(a => a.startsWith(sep))) {
-        const groups = lines.groupWhen(a => a.startsWith(sep), false, "defaultGroup");
-        return {
-          description: groups.firstOrNull(a => a.key == null)?.elements.join("\n"),
-          levels: groups.filter(a => a.key != null).map(a => a.elements.join("\n"))
-        };
-      }
-      return null;
-    }).firstOrNull( a => a != null) ??
+  if (lines.some(a => trimMarkdown(a).startsWith("Level"))) {
+    const groups = lines.groupWhen(a => trimMarkdown(a).startsWith("Level"), false, "defaultGroup");
+    return {
+      description: groups.firstOrNull(a => a.key == null)?.elements.filter(a => trimMarkdown(a) == a).join("\n"),
+      levels: groups.filter(a => a.key != null).map(a => a.elements.join("\n"))
+    };
+  }
 
-    ["* ", "- "].map(sep => {
-      if (lines.every(l => l.startsWith(sep))) {
-
-        return {
-          description: null,
-          levels: lines.map(l => l.after(sep))
-        };
-      }
-      return null;
-    }).firstOrNull(a => a != null) ??
-
-    { description: null, levels: lines };
-
-  return result;
+  return {
+    description: null,
+    levels: lines.map(a => trimMarkdown(a))
+  }
 } 
 
 
