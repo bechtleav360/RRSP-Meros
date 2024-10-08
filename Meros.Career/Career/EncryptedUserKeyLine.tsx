@@ -45,9 +45,10 @@ export function EncryptedUserKeyLine(p: { ctx: TypeContext<UserEntity> }): JSX.E
             <FontAwesomeIcon icon="send" title={UserCareerMessage.SendEmail.niceToString()} />
           </a>}
 
-        <a href="#" className={classes("sf-line-button", "sf-view", "btn input-group-text", globalKey && "disabled")} onClick={e => { e.preventDefault(); !globalKey && Cryptography.askGlobalKey(); }}>
+        {globalKeyPermission && <a href="#" className={classes("sf-line-button", "sf-view", "btn input-group-text", globalKey && "disabled")} onClick={e => { e.preventDefault(); !globalKey && Cryptography.askGlobalKey(); }}>
           <FontAwesomeIcon icon={globalKey ? "lock-open" : "lock"} />
         </a>
+        }
       </div>}
     </FormGroup>
   );

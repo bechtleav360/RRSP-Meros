@@ -16,7 +16,7 @@ public class CareerPathRangeEntity : Entity
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {SalaryRange.Id})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {(SalaryRange == null ? null : SalaryRange.Id)})");
 }
 
 
@@ -134,7 +134,7 @@ public class SalaryRangeEntity : Entity
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"Level {Id} ({MinSalary}€ - {MaxSalary}€)");
+    public override string ToString() => As.Expression(() => $"Range {Id} ({MinSalary}€ - {MaxSalary}€)");
 }
 
 [AutoInit]

@@ -72,23 +72,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={() => { ctx.value.modified = true; forceUpdate(); }} />
             </div>
           </div>
-          <div className="d-flex flex-grow-1">
-            <ButtonGroup aria-label="Basic example" className="mt-auto">
-              <Button variant="warning" className="me-3" active={showSkillsGroups == "general"} onClick={() => setShowSkillsGroups("general")}>General Skills</Button>
-
-              {specificSkillGroups.map(g => <Button key={g.id} variant="warning" className="me-1" active={Array.isArray(showSkillsGroups) && showSkillsGroups.some(g2 => is(g2, g))} onClick={e => {
-                if (e.shiftKey || e.ctrlKey) {
-                  setShowSkillsGroups(showSkillsGroups == null || showSkillsGroups == "general" ? [g] :
-                    showSkillsGroups.some(a => is(a, g)) ? showSkillsGroups.filter(ss => !is(ss, g)) : [...showSkillsGroups, g]);
-                } else {
-                  setShowSkillsGroups([g]);
-                }
-
-              }}>{getToString(g)}</Button>)}
-
-
-            </ButtonGroup>
-          </div>
+  
 
 
         </div>
@@ -132,6 +116,22 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             ].orderByDescending(a => a.skills.sum(a => a.value ?? 0))} />
         </div>
       </div>
+
+      <ButtonGroup aria-label="Basic example" className="mt-auto">
+        <Button variant="warning" className="me-3" active={showSkillsGroups == "general"} onClick={() => setShowSkillsGroups("general")}>General Skills</Button>
+
+        {specificSkillGroups.map(g => <Button key={g.id} variant="warning" className="me-1" active={Array.isArray(showSkillsGroups) && showSkillsGroups.some(g2 => is(g2, g))} onClick={e => {
+          if (e.shiftKey || e.ctrlKey) {
+            setShowSkillsGroups(showSkillsGroups == null || showSkillsGroups == "general" ? [g] :
+              showSkillsGroups.some(a => is(a, g)) ? showSkillsGroups.filter(ss => !is(ss, g)) : [...showSkillsGroups, g]);
+          } else {
+            setShowSkillsGroups([g]);
+          }
+
+        }}>{getToString(g)}</Button>)}
+
+
+      </ButtonGroup>
 
 
       {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate}

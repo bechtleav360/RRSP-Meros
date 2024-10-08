@@ -12,8 +12,8 @@ import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMLis
 import { QueryToken } from '@framework/FindOptions';
 import { Operations } from '@framework/Operations';
 import './SkillRating.css'
-import { getTypeInfo } from '@framework/Reflection';
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { getTypeInfo, newLite } from '@framework/Reflection';
+import { UserEntity, UserLiteModel } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { Finder } from '@framework/Finder';
 import UserSkill from './UserSkill';
 import { Color, Gradient } from '@framework/Basics/Color';
@@ -125,15 +125,19 @@ export function useAllSkills(): Map<string, SkillEntity> | undefined {
   return allSkills;
 }
 
-function useSkill(liteOrName: Lite<SkillEntity> | string | undefined): SkillEntity | undefined | null {
+function useSkill(liteOrName: SkillEntity | Lite<SkillEntity> | string | undefined): SkillEntity | undefined | null {
 
   const allSkills = useAllSkills();
 
   if (liteOrName == null)
     return null;
 
+  if (SkillEntity.isInstance(liteOrName))
+    return liteOrName;
+
   if (allSkills == null)
     return undefined;
+
 
   const name = getSkillName(liteOrName);
 
@@ -190,6 +194,49 @@ export function SkillLevelMaster(p: {
         } else {
           await Operations.API.executeEntity(us, CareerPathRangeOperation.Save);
         }
+
+        Operations.notifySuccess();
+        p.refresh();
+      }} />;
+}
+
+export function SkillLevelUserSide(p: {
+  level: number | null,
+  pr: PropertyRoute,
+  skill: Lite<SkillEntity> | undefined,
+  userSkill: Lite<UserSkillEntity> | undefined,
+  user: Lite<UserEntity> | undefined,
+  refresh: () => void,
+}): React.JSX.Element | string {
+  const skill = useSkill(p.skill);
+
+  const practice = getPractice(p.user);
+
+  const readonly = p.pr.member!.propertyAllowed != "Write";
+
+  return skill === undefined ? "…" :
+    skill === null ? <span>{p.level}</span> :
+      <SkillLevelQuery level={p.level} readOnly={readonly} skill={skill} practice={practice} onChange={async level => {
+
+        if (p.userSkill == null)
+          throw new Error("No User Skill found");
+
+        const us = await Navigator.API.fetch(p.userSkill);
+        const fieldName = p.pr.member?.name as keyof UserSkillEntity;
+        if (fieldName == "skillLevelFromTalent") {
+          us.skillLevelFromTalent = level;
+          us.talentAnswered = true;
+        } else if (fieldName == "skillLevelFromPrincipal") {
+          us.skillLevelFromPrincipal = level;
+          us.principalAnswered = true;
+        } else if (fieldName == "newSkillLevel") {
+          us.newSkillLevel = level;
+        } else if (fieldName == "skillLevel") {
+          us.skillLevel = level;
+        }
+        us.modified = true;
+
+        await Operations.API.executeEntity(us, UserSkillOperation.Save);
 
         Operations.notifySuccess();
         p.refresh();
@@ -352,9 +399,23 @@ export function SkillLevelQuery(p: {
   );
 }
 
-export function SkillLevelTooltip(p: { level: number, skill: Lite<SkillEntity> | undefined, practice: Lite<PracticeEntity> | null, userLevel?: number }): React.JSX.Element {
+export function getPractice(practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null | undefined): Lite<PracticeEntity> | null {
+  if (PracticeEntity.isLite(practiceOrUser))
+    return practiceOrUser;
+
+  if (UserEntity.isLite(practiceOrUser)) {
+    if (UserLiteModel.isInstance(practiceOrUser.model) && practiceOrUser.model.photoSuffix)
+      return newLite(PracticeEntity, parseInt(practiceOrUser.model.photoSuffix!), undefined);
+  }
+
+  return null;
+}
+
+
+export function SkillLevelTooltip(p: { level: number, skill: SkillEntity | Lite<SkillEntity> | undefined, practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null, userLevel?: number }): React.JSX.Element {
 
   var skill = useSkill(p.skill);
+  var practice = getPractice(p.practiceOrUser);
 
   if (!skill)
     return <span>{p.level}</span>;
@@ -363,7 +424,7 @@ export function SkillLevelTooltip(p: { level: number, skill: Lite<SkillEntity> |
     <OverlayTrigger overlay={
       <Tooltip className="skill-tooltip">
         {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
-          getKeywordsMarkdown(skill, p.level, p.practice)}
+          getKeywordsMarkdown(skill, p.level, practice)}
       </Tooltip>}>
       <div>
         <SkillLevel level={p.level} skill={skill} userLevel={p.userLevel} />

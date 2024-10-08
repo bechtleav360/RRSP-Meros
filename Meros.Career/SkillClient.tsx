@@ -4,12 +4,12 @@ import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, Certificate
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
-import { SkillLevelTooltip, SkillLevelMaster, SkillLevelUser } from "./Skills/SkillLevel";
+import { SkillLevelTooltip, SkillLevelMaster, SkillLevelUser, SkillLevelUserSide } from "./Skills/SkillLevel";
 import { Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { EntityOperationSettings, Operations } from "@framework/Operations";
 import Experience from "./Skills/Experience";
-import { TypeContext } from "@framework/Lines";
+import { PropertyRoute, TypeContext } from "@framework/Lines";
 
 export namespace SkillClient {
   
@@ -26,21 +26,31 @@ export namespace SkillClient {
     Navigator.addSettings(new EntitySettings(UserCertificateEntity, m => import('./Skills/UserCertificate')));
 
 
-    var cellFormatterUserLevel = new Finder.CellFormatter((val, ctx, token) => {
+    function registerPropertyFormatterUserSkill(pr: PropertyRoute | undefined) {
 
-      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill));
+      Finder.registerPropertyFormatter(pr, new Finder.CellFormatter((val, ctx, token) => {
+        debugger;
+        var parentToken = token.parent?.fullKey ?? "Entity";
 
-      var cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
+        var skill = ctx.searchControl?.tryGetRowValue<SkillEntity>(ctx.row, parentToken + ".Skill");
+        var user = ctx.searchControl?.tryGetRowValue<UserEntity>(ctx.row, parentToken + ".User");
+        var userSkill = ctx.searchControl?.tryGetRowValue<UserSkillEntity>(ctx.row, parentToken);
 
-      var practice = CareerPathEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
+        return <SkillLevelUserSide
+          level={val as number | null}
+          pr={pr!}
+          skill={skill?.value}
+          user={user?.value}
+          userSkill={userSkill?.value}
+          refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
+        />;
+      }, false));
+    }
 
-      return val && <SkillLevelTooltip level={val} skill={skill?.value} practice={practice ?? null} />;
-
-    }, false);
-
-    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevel), cellFormatterUserLevel);
-    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal), cellFormatterUserLevel);
-    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromTalent), cellFormatterUserLevel);
+    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevel));
+    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal));
+    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromTalent));
+    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.newSkillLevel));
 
     
     Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a), new Finder.CellFormatter((val, ctx, token) => {
@@ -66,7 +76,7 @@ export namespace SkillClient {
 
       var skill = ctx.searchControl?.tryGetRowValue(ctx.row, ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill));
 
-      return val && <SkillLevelTooltip level={val} skill={skill?.value} practice={null} />;
+      return val && <SkillLevelTooltip level={val} skill={skill?.value} practiceOrUser={null} />;
 
     }, false));
 
@@ -74,7 +84,7 @@ export namespace SkillClient {
 
       var skill = ctx.searchControl?.tryGetRowValue(ctx.row, TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill));
 
-      return val && <SkillLevelTooltip level={val} skill={skill?.value} practice={null} />;
+      return val && <SkillLevelTooltip level={val} skill={skill?.value} practiceOrUser={null} />;
 
     }, false));
 
