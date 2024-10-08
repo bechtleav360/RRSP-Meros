@@ -124,6 +124,7 @@ public static class CareerLogic
 
             sb.Include<CareerPathRangeEntity>()
                 .WithUniqueIndex(a => new { a.SalaryRange, a.CareerPath })
+                .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
                 .WithExpressionFrom((CareerPathEntity cp) => cp.Positions())
                 .WithSave(CareerPathRangeOperation.Save)
                 .WithDelete(CareerPathRangeOperation.Delete)
