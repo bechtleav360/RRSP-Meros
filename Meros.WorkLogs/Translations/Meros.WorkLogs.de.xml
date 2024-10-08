@@ -335,7 +335,7 @@
   </Type>
   <Type Name="WorkLocation" Description="Arbeitsort">
     <Member Name="Customer" Description="Kunde" />
-    <Member Name="Home" Description="Hause" />
+    <Member Name="Home" Description="Zu Hause" />
     <Member Name="Office" Description="Büro" />
   </Type>
   <Type Name="WorkLocationLogEntity" Description="Arbeitsortprotokoll" PluralDescription="Arbeitsortprotokolle" Gender="n">
