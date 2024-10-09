@@ -273,7 +273,7 @@ export function CopyPromptButton(p: { skill: SkillEntity }): React.JSX.Element |
 
   function handleCopyLiteButton(e: React.MouseEvent<any>) {
     e.preventDefault();
-    const text = `Could you describe in two lines "${p.skill.name}" and enumerate concrete concepts that are required when learning it, split in ${p.skill.numLevels || 5} levels of difficulty? not more than 40 words per level`;
+    const text = `Could you describe in two lines "${p.skill.name}" and enumerate concrete concepts that are required when learning it, from Level 1 to Level ${p.skill.numLevels || 5} of difficulty? not more than 40 words per level`;
 
     navigator.clipboard.writeText(text)
       .then(() => setShowTooltip(true));
@@ -306,12 +306,13 @@ function getDescriptions(text: string): PasteResult {
   if (!text)
     throw new Error("No text in the clipboard found");
 
-  const lines = text.split(/\r?\n/);
+  const lines = text.split(/\r?\n/)
+    .filter(l => Boolean(l.trim()));
 
-  if (lines.some(a => trimMarkdown(a).startsWith("Level"))) {
-    const groups = lines.groupWhen(a => trimMarkdown(a).startsWith("Level"), false, "defaultGroup");
+  if (lines.some(a => trimMarkdown(a).startsWith("Level "))) {
+    const groups = lines.groupWhen(a => trimMarkdown(a).startsWith("Level "), false, "defaultGroup");
     return {
-      description: groups.firstOrNull(a => a.key == null)?.elements.filter(a => trimMarkdown(a) == a).join("\n"),
+      description: groups.firstOrNull(a => a.key == null)?.elements.filter(a => !a.startsWith("#")).join("\n"),
       levels: groups.filter(a => a.key != null).map(a => a.elements.join("\n"))
     };
   }
