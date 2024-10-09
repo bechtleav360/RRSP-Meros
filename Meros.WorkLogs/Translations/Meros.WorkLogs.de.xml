@@ -289,6 +289,9 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="SpecialResourceTask">
+    <Member Name="ClearExpiredSpecialResource" Description="Abgelaufene Spezialressource löschen" />
+  </Type>
   <Type Name="SyncWorkPlanModel" Description="Arbeitsplan synchronisieren">
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="MinDate" Description="Min Datum" />
@@ -322,6 +325,7 @@
     <Member Name="DLNName" Description="DLN-Name" />
     <Member Name="ResourceNumber" Description="Ressourcennummer" />
     <Member Name="SpecialResource" Description="Spezialressource" />
+    <Member Name="SpecialResourceEndDate" Description="Enddatum der Spezialressource" />
     <Member Name="TypicalDay" Description="Typischer Tag" />
   </Type>
   <Type Name="WorkDayModel" Description="Arbeitstag">

@@ -116,6 +116,8 @@
     <Member Name="IsMoreThan40KService" Description="Ist mehr als 40k € Service" />
     <Member Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp" />
     <Member Name="ISOReportCreator" Description="ISO-Berichtsersteller" />
+    <Member Name="ProjectInExteranlResponsibility" Description="Projekt in externer Verantwortung" />
+    <Member Name="ResponsiblePerson" Description="Verantwortliche Person" />
   </Type>
   <Type Name="ISODocumentEmbedded" Description="ISO-Dokument">
     <Member Name="Comment" Description="Kommentar" />
