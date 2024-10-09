@@ -16,7 +16,7 @@ public static class CareerLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<CareerPathRangeEntity> Positions(this CareerPathEntity cp) =>
+    public static IQueryable<CareerPathRangeEntity> CareerPathRanges(this CareerPathEntity cp) =>
         As.Expression(() => Database.Query<CareerPathRangeEntity>().Where(a => a.CareerPath.Is(cp)));
 
 
@@ -112,7 +112,7 @@ public static class CareerLogic
                       .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
                       .UnsafeDeleteMList();
                   })
-                  .WithDelete(CareerPathOperation.Delete)
+                  .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathRanges().UnsafeDelete(); cp.Delete(); })
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -125,7 +125,7 @@ public static class CareerLogic
             sb.Include<CareerPathRangeEntity>()
                 .WithUniqueIndex(a => new { a.SalaryRange, a.CareerPath })
                 .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-                .WithExpressionFrom((CareerPathEntity cp) => cp.Positions())
+                .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathRanges())
                 .WithSave(CareerPathRangeOperation.Save)
                 .WithDelete(CareerPathRangeOperation.Delete)
                 .WithQuery(() => e => new
