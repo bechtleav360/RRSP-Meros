@@ -1,22 +1,23 @@
 import * as React from 'react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, EntityBaseController, EntityCombo, EntityLine, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
   CareerPathEntity, CareerPathRangeEntity, CareerPathOperation,
   PracticeEntity, SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, UserCareerMixin
 } from '../Meros.Career';
 import { ColumnOption, EntityLink, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { UserEntity, UserOperation } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { OperationButton } from '@framework/Operations/EntityOperations';
-import { EntityOperationContext } from '@framework/Operations';
+import { EntityOperationContext, Operations } from '@framework/Operations';
 import { RadarChart, UserSkillPack, SkillValue } from '../Skills/RadarChart';
 import { getLevelValue, getSkillName, useAllSkills } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
-import { getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities';
+import { getMixin, getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities';
 import { SkillClient } from '../SkillClient';
 import { ResultRow } from '@framework/FindOptions';
 
@@ -30,6 +31,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
   const refUsers = React.useRef<SearchControlHandler>(null);
 
   const generalSkills = SkillClient.useGeneralSkills();
+
+  const [asTable, setAsTable] = React.useState(false);
 
   const [showSkillsGroups, setShowSkillsGroups] = React.useState<Lite<SkillGroupEntity>[] | "general" | null>("general");
 
@@ -69,7 +72,17 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
             }} />
             <div className="my-3">
-              <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={() => { ctx.value.modified = true; forceUpdate(); }} />
+              <div className="text-end">
+              <label><input type="checkbox" checked={asTable} onClick={() => setAsTable(!asTable)} /> Show as table</label>
+              </div>
+              {asTable ?
+                <EntityTable ctx={ctx.subCtx(s => s.specificSkills)} avoidFieldSet="display-7" columns={[
+                  { property: a => a.skill },
+                  { property: a => a.group },
+                  { property: a => a.alternativeGroup },
+                ]} /> :
+                <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={() => { ctx.value.modified = true; forceUpdate(); }} />
+              }
             </div>
           </div>
   
@@ -165,6 +178,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
       {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refUsers} onSelectionChanged={forceUpdate} onResult={forceUpdate}
         findOptions={{
           queryName: UserEntity,
+          includeDefaultFilters: true,
           filterOptions: [{
             token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.careerPath),
             value: ctx.value,
@@ -181,7 +195,42 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               displayName: (skill.model as SkillLiteModel).name
             }) as ColumnOption)
           ]
-        }} />}
+        }} create={false} extraButtons={scl => [
+          {
+            order: -1,
+            button: <button className="btn btn-info ms-2"
+              onClick={async e => {
+                e.preventDefault();
+
+                var cpToken = UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.careerPath).toString();
+
+                const users = await Finder.findMany({
+                  queryName: UserEntity,
+                  includeDefaultFilters: false,
+                  filterOptions: Finder.toFilterOptions(scl.props.findOptions.filterOptions)
+                    .filter(a => a.token?.toString() != cpToken)
+                });
+
+                if (users) {
+                  await Promise.all(users.map(async u => {
+                    const user = await Navigator.API.fetch(u);
+
+                    getMixin(user, UserCareerMixin).careerPath = toLite(ctx.value);
+                    getMixin(user, UserCareerMixin).modified = true;
+
+                    await Operations.API.executeEntity(user, UserOperation.Save);
+                  }));
+
+                  scl.doSearchPage1();
+
+
+                }
+              }}>
+              <FontAwesomeIcon icon="user-magnifying-glass" /> Enlist user
+            </button>
+          }]}
+      />
+      }
     </div>
   );
 }
@@ -280,6 +329,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
       }}
       filterRows={rows => rows.filter(r => is(r.value.group, p.group) && is(r.value.alternativeGroup, altGr))}
       autocomplete={ac}
+      onChange={p.onChange}
       onView={gr => Navigator.view(gr.skill).then(s => {
         if (!s)
           return undefined;
@@ -294,7 +344,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
 
   return (
     <div className="mb-3">
-      <h3 className="lead">
+      <h3 className="display-7">
         <a href="#" className="sf-line-button sf-remove" onClick={e => {
           e.preventDefault();
           p.onRemove();

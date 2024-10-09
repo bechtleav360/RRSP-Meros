@@ -103,7 +103,8 @@ public static class SkillLogic
             new Graph<SkillEntity>.Execute(SkillOperation.DeleteSimilarAndKeepThis)
             {
                 CanExecute = s => Database.Query<SkillEntity>().Any(a => !a.Is(s) && a.Name == s.Name) ? null : "Only skill with this name",
-                Execute = (s, _) => {
+                Execute = (s, _) => 
+                {
                     var others = Database.Query<SkillEntity>().Where(a => !a.Is(s) && a.Name == s.Name).ToList();
 
                     foreach (var o in others)
@@ -111,6 +112,10 @@ public static class SkillLogic
                         o.LevelDescriptions.Clear();
                         o.Save();
 
+
+                        Database.MListQuery((CertificateEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
+                        Database.MListQuery((TrainingEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
+                        Database.MListQuery((ExperienceEntity e) => e.UsedSkills).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.UsedSkills.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
                         Administrator.MoveAllForeignKeys(o.ToLite(), s.ToLite());
 
                         o.Delete();
@@ -153,6 +158,7 @@ public static class SkillLogic
                 qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
 
             sb.Include<CertificateEntity>()
+              .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
               .WithSave(CertificateOperation.Save)
               .WithDelete(CertificateOperation.Delete)
               .WithQuery(() => e => new
@@ -163,7 +169,12 @@ public static class SkillLogic
                   e.Issuer,
                   e.Duration,
                   e.Price,
-                  e.Expirable,
+                  e.Level,
+                  e.Role,
+                  e.Product,
+                  e.Subject,
+                  e.RenewalFrequency,
+                  e.LastUpdated,
                   e.Url,
               });
 
@@ -219,6 +230,7 @@ public static class SkillLogic
                  });
 
             sb.Include<TrainingEntity>()
+                .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
                 .WithSave(TrainingOperation.Save)
                 .WithDelete(TrainingOperation.Delete)
                 .WithQuery(() => e => new
@@ -280,6 +292,7 @@ public static class SkillLogic
                  });
 
             sb.Include<ExperienceEntity>()
+                .WithUniqueIndexMList(a => a.UsedSkills, mle => new { mle.Parent, mle.Element.Skill })
                 .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills))
                 .WithDelete(ExperienceOperation.Delete)
                 .WithQuery(() => e => new

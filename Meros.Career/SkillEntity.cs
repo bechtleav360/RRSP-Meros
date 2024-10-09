@@ -56,7 +56,7 @@ public class SkillEntity : Entity, ICanBeOrdered
     public bool IsGeneral { get; set; }
 
     public int Order { get; set; }
-    public int NumLevels { get; set; } = 5;
+    public int NumLevels { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }

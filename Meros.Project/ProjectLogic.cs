@@ -187,6 +187,7 @@ public static class ProjectLogic
             ExternalProjectMemberGraph.Register();
             ProjectGraph.Register();
             AccessTokenLogic.Start(sb);
+            PracticeLogic.Start(sb);
         }
     }
 

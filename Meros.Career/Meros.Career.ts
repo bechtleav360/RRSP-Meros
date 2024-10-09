@@ -49,12 +49,18 @@ export interface CertificateEntity extends Entities.Entity {
   Type: "Certificate";
   name: string;
   issuer: string | null;
-  description: string | null;
+  level: string | null;
+  role: string | null;
+  product: string | null;
+  subject: string | null;
+  renewalFrequency: number | null;
+  lastUpdated: string /*DateOnly*/ | null;
   duration: number | null;
   price: number | null;
-  expirable: boolean;
   url: string | null;
+  description: string | null;
   skillLevels: Entities.MList<SkillLevelEmbedded>;
+  dependencies: Entities.MList<Entities.Lite<CertificateEntity>>;
 }
 
 export module CertificateOperation {
