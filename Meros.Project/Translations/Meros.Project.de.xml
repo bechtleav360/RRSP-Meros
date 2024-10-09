@@ -216,6 +216,11 @@
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Auftrag" />
   </Type>
+  <Type Name="OrganizationalUnit" Description="Organizational unit">
+    <Member Name="Biz" Description="Biz" />
+    <Member Name="Dev" Description="Dev" />
+    <Member Name="Ops" Description="Ops" />
+  </Type>
   <Type Name="OutlookEventSelectorMessage">
     <Member Name="OutlookEvents" Description="Outlook-Ereignisse" />
     <Member Name="PleaseSelectAnEvent" Description="Bitte wählen Sie eine Veranstaltung" />
@@ -226,6 +231,15 @@
     <Member Name="Users" Description="Benutzer" />
   </Type>
   <Type Name="PlanningGroupOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PracticeEntity" Description="Practice" PluralDescription="Practices" Gender="n">
+    <Member Name="LongName" Description="Langer Name" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="OrganizationalUnit" Description="Organizational unit" />
+  </Type>
+  <Type Name="PracticeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -400,8 +414,10 @@
     <Member Name="FirstName" Description="Vorname" />
     <Member Name="LastName" Description="Nachname" />
     <Member Name="LastNameFirstName" Description="Nachname Vorname" />
+    <Member Name="OrganizationlUnit" Description="Organizationl unit" />
     <Member Name="PersonnelNumber" Description="Personalnummer" />
     <Member Name="PhoneNumber" Description="Telefonnummer" />
+    <Member Name="Practice" Description="Practice" />
     <Member Name="PrincipalForNotification" Description="Auftraggeber für die Benachrichtigung" />
   </Type>
 </Translations>
