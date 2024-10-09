@@ -92,6 +92,16 @@ public class ResourcePlanModel : ModelEntity
     public bool ShowForecast { get; set; }
 }
 
+public class AbsenceOverviewModel : ModelEntity
+{
+    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(ProjectEntity))]
+    public Lite<Entity> UserOrGroupOrProject { get; set; }
+
+    public DateOnly StartDate { get; set; }
+
+    public DateOnly EndDate { get; set; }
+}
+
 public class ResourcePlanRequest : ModelEntity
 {
     [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(ProjectEntity))]
@@ -199,7 +209,8 @@ public enum ResourcePlanMessage
     [Description("Public Holidays {0}")]
     PublicHolidays0,
     [Description("These are projects that are currently being planned, such as projects that arise from winning tenders.")]
-    TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders
+    TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders,
+    AbsenceOverview
 }
 
 

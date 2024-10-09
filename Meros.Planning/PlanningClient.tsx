@@ -35,6 +35,7 @@ export namespace PlanningClient {
     ChangeLogClient.registerChangeLogModule("Meros.Planning", () => import("./Changelog"));
   
     options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
+    options.routes.push({ path: "/AbsenceOverview", element: <ImportComponent onImport={() => import("./Templates/AbsenceOverviewPage")} /> });
 
     options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
   
