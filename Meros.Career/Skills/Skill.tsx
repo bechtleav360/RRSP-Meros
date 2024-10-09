@@ -1,18 +1,21 @@
 import * as React from 'react'
+import Markdown from 'react-markdown';
+import { Overlay, Tooltip } from "react-bootstrap";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController, FormGroup, TextAreaLineController } from '@framework/Lines'
 import { CareerPathEntity, CareerPathRangeEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, CertificateEntity } from '../Meros.Career';
 import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
-import { SkillClient } from '../SkillClient';
-import { useForceUpdate } from '@framework/Hooks';
+import { useForceUpdate, useInterval } from '@framework/Hooks';
 import { mlistItemContext } from '@framework/TypeContext';
-import { getToString, newMListElement } from '@framework/Signum.Entities';
+import { FrameMessage, getToString, newMListElement } from '@framework/Signum.Entities';
 import { Tabs, Tab } from 'react-bootstrap';
 import { Finder } from '@framework/Finder';
 import { getQueryKey, getQueryNiceName } from '@framework/Reflection';
-import { SkillLevel } from './SkillLevel';
 import TextArea from '@framework/Components/TextArea';
 import { classes } from '@framework/Globals';
-import Markdown from 'react-markdown';
+import { SkillLevel } from './SkillLevel';
+import { SkillClient } from '../SkillClient';
+
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
 
@@ -22,11 +25,32 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.name)} />
-      <AutoLine ctx={ctx.subCtx(s => s.isGeneral)} />
-      <AutoLine ctx={ctx.subCtx(s => s.subName)} />
-      <AutoLine ctx={ctx.subCtx(s => s.description)} />
-      <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2} onChange={() => {
+      <AutoLine ctx={ctx.subCtx(s => s.name)}
+        helpText={<CheckboxLine ctx={ctx.subCtx(s => s.isGeneral)} inlineCheckbox />}
+        extraButtons={vl => <CopyPromptButton skill={ctx.value} />} />
+
+      <MarkDownTextAreaLine ctx={ctx.subCtx(s => s.description)} />
+
+      <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2}
+        extraButtons={vl => <a className="sf-line-button mx-1" onClick={async e => {
+          e.preventDefault();
+
+          const text = await navigator.clipboard.readText();
+
+          var pasteResult = await getDescriptions(text);
+
+          ctx.value.description = pasteResult.description ?? null;
+          ctx.value.numLevels = pasteResult.levels.length;
+          ctx.value.levelDescriptions = pasteResult.levels.map((d, i) => newMListElement(SkillLevelDescriptionEmbedded.New({
+            level: i + 1,
+            description: d
+          })));
+          ctx.value.modified = true;
+
+          forceUpdate();
+
+        }}><ChatGPTIcon />Paste Answer</a>}
+        onChange={() => {
 
         ctx.value.levelDescriptions.extract(a => a.element.level > ctx.value.numLevels);
         Array.range(1, ctx.value.numLevels + 1)
@@ -36,7 +60,11 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           })
 
         forceUpdate();
-      }} />
+        }} />
+
+    
+
+
       {
         mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
           .filter(a => a.value.practice == null)
@@ -214,3 +242,84 @@ function MarkDownTextAreaLine(p: { ctx: TypeContext<string | null>, label?: Reac
   </FormGroup>
 
 }
+
+
+export function CopyPromptButton(p: { skill: SkillEntity }): React.JSX.Element | null {
+
+  const supportsClipboard = (navigator.clipboard && window.isSecureContext);
+  if (p.skill.isNew)
+    return null;
+
+  const link = React.useRef<HTMLAnchorElement>(null);
+  const [showTooltip, setShowTooltip] = React.useState<boolean>(false);
+  const elapsed = useInterval(showTooltip ? 1000 : null, 0, d => d + 1);
+
+  React.useEffect(() => {
+    setShowTooltip(false);
+  }, [elapsed]);
+
+  return (
+    <span>
+      <a ref={link} className="sf-line-button mx-1" onClick={handleCopyLiteButton} title={"Copy Prompt for ChatGPT"} >
+        <ChatGPTIcon />Copy Prompt
+      </a>
+      <Overlay target={link.current} show={showTooltip} placement="bottom">
+        <Tooltip>
+          {FrameMessage.Copied.niceToString()}
+        </Tooltip>
+      </Overlay>
+    </span>
+  );
+
+  function handleCopyLiteButton(e: React.MouseEvent<any>) {
+    e.preventDefault();
+    const text = `Could you describe in two lines "${p.skill.name}" and enumerate concrete concepts that are required when learning it, split in ${p.skill.numLevels || 5} levels of difficulty? not more than 40 words per level`;
+
+    navigator.clipboard.writeText(text)
+      .then(() => setShowTooltip(true));
+  }
+}
+
+function ChatGPTIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" style={{ width: "25px" }} className="me-1" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 512 512">
+      <rect fill="#10A37F" width="512" height="512" rx="104.187" ry="105.042" />
+      <path fill="#fff" fill-rule="nonzero" d="M378.68 230.011a71.432 71.432 0 003.654-22.541 71.383 71.383 0 00-9.783-36.064c-12.871-22.404-36.747-36.236-62.587-36.236a72.31 72.31 0 00-15.145 1.604 71.362 71.362 0 00-53.37-23.991h-.453l-.17.001c-31.297 0-59.052 20.195-68.673 49.967a71.372 71.372 0 00-47.709 34.618 72.224 72.224 0 00-9.755 36.226 72.204 72.204 0 0018.628 48.395 71.395 71.395 0 00-3.655 22.541 71.388 71.388 0 009.783 36.064 72.187 72.187 0 0077.728 34.631 71.375 71.375 0 0053.374 23.992H271l.184-.001c31.314 0 59.06-20.196 68.681-49.995a71.384 71.384 0 0047.71-34.619 72.107 72.107 0 009.736-36.194 72.201 72.201 0 00-18.628-48.394l-.003-.004zM271.018 380.492h-.074a53.576 53.576 0 01-34.287-12.423 44.928 44.928 0 001.694-.96l57.032-32.943a9.278 9.278 0 004.688-8.06v-80.459l24.106 13.919a.859.859 0 01.469.661v66.586c-.033 29.604-24.022 53.619-53.628 53.679zm-115.329-49.257a53.563 53.563 0 01-7.196-26.798c0-3.069.268-6.146.79-9.17.424.254 1.164.706 1.695 1.011l57.032 32.943a9.289 9.289 0 009.37-.002l69.63-40.205v27.839l.001.048a.864.864 0 01-.345.691l-57.654 33.288a53.791 53.791 0 01-26.817 7.17 53.746 53.746 0 01-46.506-26.818v.003zm-15.004-124.506a53.5 53.5 0 0127.941-23.534c0 .491-.028 1.361-.028 1.965v65.887l-.001.054a9.27 9.27 0 004.681 8.053l69.63 40.199-24.105 13.919a.864.864 0 01-.813.074l-57.66-33.316a53.746 53.746 0 01-26.805-46.5 53.787 53.787 0 017.163-26.798l-.003-.003zm198.055 46.089l-69.63-40.204 24.106-13.914a.863.863 0 01.813-.074l57.659 33.288a53.71 53.71 0 0126.835 46.491c0 22.489-14.033 42.612-35.133 50.379v-67.857c.003-.025.003-.051.003-.076a9.265 9.265 0 00-4.653-8.033zm23.993-36.111a81.919 81.919 0 00-1.694-1.01l-57.032-32.944a9.31 9.31 0 00-4.684-1.266 9.31 9.31 0 00-4.684 1.266l-69.631 40.205v-27.839l-.001-.048c0-.272.129-.528.346-.691l57.654-33.26a53.696 53.696 0 0126.816-7.177c29.644 0 53.684 24.04 53.684 53.684a53.91 53.91 0 01-.774 9.077v.003zm-150.831 49.618l-24.111-13.919a.859.859 0 01-.469-.661v-66.587c.013-29.628 24.053-53.648 53.684-53.648a53.719 53.719 0 0134.349 12.426c-.434.237-1.191.655-1.694.96l-57.032 32.943a9.272 9.272 0 00-4.687 8.057v.053l-.04 80.376zm13.095-28.233l31.012-17.912 31.012 17.9v35.812l-31.012 17.901-31.012-17.901v-35.8z" />
+    </svg>
+  );
+}
+
+interface PasteResult {
+  description?: string | null;
+  levels: string[];
+}
+
+function trimMarkdown(str: string) {
+
+  return str
+    .replace(/^[*\-# ]+/, '')
+    .replace(/[*\- ]+$/, '');
+}
+
+function getDescriptions(text: string): PasteResult {
+
+  if (!text)
+    throw new Error("No text in the clipboard found");
+
+  const lines = text.split(/\r?\n/);
+
+  if (lines.some(a => trimMarkdown(a).startsWith("Level"))) {
+    const groups = lines.groupWhen(a => trimMarkdown(a).startsWith("Level"), false, "defaultGroup");
+    return {
+      description: groups.firstOrNull(a => a.key == null)?.elements.filter(a => trimMarkdown(a) == a).join("\n"),
+      levels: groups.filter(a => a.key != null).map(a => a.elements.join("\n"))
+    };
+  }
+
+  return {
+    description: null,
+    levels: lines.map(a => trimMarkdown(a))
+  }
+} 
+
+

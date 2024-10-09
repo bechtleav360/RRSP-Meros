@@ -31,6 +31,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const generalSkills = SkillClient.useGeneralSkills();
 
+  const [asTable, setAsTable] = React.useState(false);
+
   const [showSkillsGroups, setShowSkillsGroups] = React.useState<Lite<SkillGroupEntity>[] | "general" | null>("general");
 
   const specificSkillGroups = ctx.value.specificSkills.filter(a => a.element.group != null).map(a => a.element.group).distinctBy(a => a.id);
@@ -69,7 +71,17 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
             }} />
             <div className="my-3">
-              <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={() => { ctx.value.modified = true; forceUpdate(); }} />
+              <div className="text-end">
+              <label><input type="checkbox" checked={asTable} onClick={() => setAsTable(!asTable)} /> Show as table</label>
+              </div>
+              {asTable ?
+                <EntityTable ctx={ctx.subCtx(s => s.specificSkills)} avoidFieldSet="display-7" columns={[
+                  { property: a => a.skill },
+                  { property: a => a.group },
+                  { property: a => a.alternativeGroup },
+                ]} /> :
+                <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={() => { ctx.value.modified = true; forceUpdate(); }} />
+              }
             </div>
           </div>
   
@@ -280,6 +292,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
       }}
       filterRows={rows => rows.filter(r => is(r.value.group, p.group) && is(r.value.alternativeGroup, altGr))}
       autocomplete={ac}
+      onChange={p.onChange}
       onView={gr => Navigator.view(gr.skill).then(s => {
         if (!s)
           return undefined;
@@ -294,7 +307,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
 
   return (
     <div className="mb-3">
-      <h3 className="lead">
+      <h3 className="display-7">
         <a href="#" className="sf-line-button sf-remove" onClick={e => {
           e.preventDefault();
           p.onRemove();

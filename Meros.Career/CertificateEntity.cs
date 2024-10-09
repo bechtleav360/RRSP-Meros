@@ -14,8 +14,22 @@ public class CertificateEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string? Issuer { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
-    public string? Description { get; set; }
+    [StringLengthValidator(Max = 100)]
+    public string? Level { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? Role { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? Product { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? Subject { get; set; }
+
+    [Unit("months")]
+    public int? RenewalFrequency { get; set; }
+
+    public DateOnly? LastUpdated { get; set; }
 
     [DecimalsValidator, Unit("Std")]
     public decimal? Duration { get; set; }
@@ -23,13 +37,19 @@ public class CertificateEntity : Entity
     [DecimalsValidator, Unit("€")]
     public decimal? Price { get; set; }
 
-    public bool Expirable { get; set; }
-
     [StringLengthValidator(Max = 100), URLValidator]
     public string? Url { get; set; }
 
+
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<CertificateEntity>> Dependencies { get; set; } = new MList<Lite<CertificateEntity>>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

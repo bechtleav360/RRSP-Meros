@@ -18,10 +18,10 @@ import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { UserTicketEntity } from '@extensions/Signum.Authorization/UserTicket/Signum.Authorization.UserTicket';
 
 
-export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user?: Lite<UserEntity>, deps?: React.DependencyList, useCurrentSkillLevel?: boolean, onUserSkillChange?: () => void }): React.JSX.Element {
+export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user?: Lite<UserEntity> | null, deps?: React.DependencyList, useCurrentSkillLevel?: boolean, onUserSkillChange?: () => void }): React.JSX.Element {
 
-  if (Boolean(p.user) != Boolean(p.deps))
-    throw new Error("Either both or none");
+  if (Boolean(p.user) && p.deps == undefined)
+    throw new Error("Deps is required if user is set");
 
   const forceUpdate = useForceUpdate();
 
