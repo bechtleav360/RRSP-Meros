@@ -8,6 +8,7 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
+import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
@@ -68,6 +69,7 @@ export module ChangeRequestMessage {
   export const ChangeRequestTemplateNotFound: MessageKey = new MessageKey("ChangeRequestMessage", "ChangeRequestTemplateNotFound");
   export const Generate: MessageKey = new MessageKey("ChangeRequestMessage", "Generate");
   export const PD: MessageKey = new MessageKey("ChangeRequestMessage", "PD");
+  export const Comments: MessageKey = new MessageKey("ChangeRequestMessage", "Comments");
 }
 
 export const ChangeRequestPriority: EnumType<ChangeRequestPriority> = new EnumType<ChangeRequestPriority>("ChangeRequestPriority");
@@ -122,6 +124,20 @@ export module ProjectAssumptionOperation {
   export const CreateRiskFromAssumption : Operations.ConstructSymbol_From<Risk.ProjectRiskEntity, ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateRiskFromAssumption");
   export const Save : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Delete");
+}
+
+export const ProjectChangeRequestCommentEntity: Type<ProjectChangeRequestCommentEntity> = new Type<ProjectChangeRequestCommentEntity>("ProjectChangeRequestComment");
+export interface ProjectChangeRequestCommentEntity extends Entities.Entity {
+  Type: "ProjectChangeRequestComment";
+  changeRequest: Entities.Lite<ProjectChangeRequestEntity>;
+  user: Entities.Lite<Authorization.UserEntity>;
+  date: string /*DateTime*/;
+  comment: string;
+}
+
+export module ProjectChangeRequestCommentOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectChangeRequestCommentEntity> = registerSymbol("Operation", "ProjectChangeRequestCommentOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectChangeRequestCommentEntity> = registerSymbol("Operation", "ProjectChangeRequestCommentOperation.Delete");
 }
 
 export const ProjectChangeRequestEntity: Type<ProjectChangeRequestEntity> = new Type<ProjectChangeRequestEntity>("ProjectChangeRequest");

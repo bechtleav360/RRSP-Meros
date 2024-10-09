@@ -1,7 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
-  "2024-10-09": ["add Absence Overview"],
+  "2024-10-09": ["add Absence Overview", "add Change Request Comment"],
   "2024-09-26": ["add validation to user allocated capacity"],
   "2024-09-17": ["fix resource planning access denied exception"],
   "2024-09-09": ["fix move Task in Sprint Hub"],
