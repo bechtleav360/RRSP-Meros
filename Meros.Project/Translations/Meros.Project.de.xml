@@ -357,6 +357,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectPermission">
+    <Member Name="AddNewUserToProjects" Description="Neue Benutzer zu Projekten hinzufügen" />
     <Member Name="CanCreateProject" Description="Kann Projekt erstellen" />
   </Type>
   <Type Name="ProjectPhase">
