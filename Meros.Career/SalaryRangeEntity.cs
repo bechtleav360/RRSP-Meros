@@ -12,11 +12,13 @@ public class CareerPathRangeEntity : Entity
 
     public SalaryRangeEntity SalaryRange { get; set; }
 
+    public int? SubStep { get; set; }
+
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {(SalaryRange == null ? null : SalaryRange.Id)})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {(SalaryRange == null ? null : SalaryRange.Id)}{(SubStep == null ? "" : ("."  + SubStep))})");
 }
 
 

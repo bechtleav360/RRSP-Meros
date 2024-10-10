@@ -158,11 +158,15 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           orderOptions: [{
             token: CareerPathRangeEntity.token(a => a.salaryRange),
             orderType: "Ascending",
+          }, {
+              token: CareerPathRangeEntity.token(a => a.subStep),
+              orderType: "Ascending",
           }],
           columnOptionsMode: "ReplaceAll",
           columnOptions: [
             { token: CareerPathRangeEntity.token(a => a.id) },
             { token: CareerPathRangeEntity.token(a => a.salaryRange) },
+            { token: CareerPathRangeEntity.token(a => a.subStep) },
             ...(showSkillsGroups == null ? [] :
               showSkillsGroups == "general" ? generalSkills.map(s => ({
                 token: "Entity.SalaryRange.Skill[" + getSkillName(s) + "]",

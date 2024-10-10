@@ -36,6 +36,7 @@ export interface CareerPathRangeEntity extends Entities.Entity {
   Type: "CareerPathRange";
   careerPath: Entities.Lite<CareerPathEntity>;
   salaryRange: SalaryRangeEntity;
+  subStep: number | null;
   skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 

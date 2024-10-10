@@ -6,7 +6,7 @@ import { SkillLevelLine } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 
 export default function CareerPathRange(p: { ctx: TypeContext<CareerPathRangeEntity> }): React.JSX.Element {
-  var ctx = p.ctx.subCtx({ labelColumns: 4 });
+  var ctx = p.ctx.subCtx({ labelColumns: 4, formGroupStyle: "Basic" });
 
   const forceUpdate = useForceUpdate();
 
@@ -16,11 +16,14 @@ export default function CareerPathRange(p: { ctx: TypeContext<CareerPathRangeEnt
     <div>
 
       <div className="row">
-        <div className="col-sm-6">
+        <div className="col-sm-5">
           <AutoLine ctx={ctx.subCtx(s => s.careerPath)} readOnly={!p.ctx.value.isNew} />
         </div>
-        <div className="col-sm-6">
+        <div className="col-sm-5">
           <EntityCombo ctx={ctx.subCtx(s => s.salaryRange)} view />
+        </div>
+        <div className="col-sm-2">
+          <AutoLine ctx={ctx.subCtx(s => s.subStep)} />
         </div>
       </div>
 
