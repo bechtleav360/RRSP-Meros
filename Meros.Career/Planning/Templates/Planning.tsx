@@ -143,7 +143,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
         <div className="col-sm-5 bg-light">
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={modelCtx.subCtx(m => m.careerPath)} />
+              <AutoLine ctx={modelCtx.subCtx(m => m.careerPath)} onChange={forceUpdate} />
             </div>
             <div className="col-sm-6">
               <EntityCombo ctx={modelCtx.subCtx(m => m.careerPathRange)} onChange={forceUpdate}
