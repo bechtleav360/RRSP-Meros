@@ -386,6 +386,10 @@ public class UserProjectMixin : MixinEntity
     public string? PersonnelNumber { get; set; }
 
     public Lite<UserEntity>? PrincipalForNotification { get; set; }
+
+    public OrganizationalUnit? OrganizationlUnit { get; set; }
+
+    public PracticeEntity? Practice { get; set; }
 }
 
 public class ProjectEmailRecipientEmbedded : EmbeddedEntity

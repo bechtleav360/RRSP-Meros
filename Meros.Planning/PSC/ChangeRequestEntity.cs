@@ -1,5 +1,6 @@
 using Meros.Project;
 using Microsoft.SqlServer.Types;
+using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;
 
@@ -99,6 +100,29 @@ public static class ProjectChangeRequestTemplateOperation
     public static readonly DeleteSymbol<ProjectChangeRequestTemplateEntity> Delete;
 }
 
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectChangeRequestCommentEntity : Entity
+{
+    public Lite<ProjectChangeRequestEntity> ChangeRequest { get; set; }
+
+    public Lite<UserEntity> User { get; private set; } = UserEntity.Current;
+
+    public DateTime Date { get; private set; } = Clock.Now;
+
+    [StringLengthValidator(MultiLine = true)]
+    public string Comment { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{ChangeRequest} - {User} - {Date.ToShortDateString()}");
+}
+
+[AutoInit]
+public static class ProjectChangeRequestCommentOperation
+{
+    public static readonly ExecuteSymbol<ProjectChangeRequestCommentEntity> Save;
+    public static readonly DeleteSymbol<ProjectChangeRequestCommentEntity> Delete;
+}
+
 
 public enum ChangeRequestStatus
 {
@@ -126,5 +150,6 @@ public enum ChangeRequestMessage
 {
     ChangeRequestTemplateNotFound,
     Generate,
-    PD
+    PD,
+    Comments
 }

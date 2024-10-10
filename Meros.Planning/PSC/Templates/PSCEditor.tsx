@@ -96,6 +96,8 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   if (connections === undefined || typeHelp === undefined)
     return JavascriptMessage.loading.niceToString();
 
+  const maxLevel = p.nodes.max(n => (n.routeId?.split('.').length ?? 1) -1);
+
   function handleFocus(node: Entity) {
     if (!p.hasWriteAccess)
       return;
@@ -139,7 +141,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     <div>
       <div className="row mb-1">
         <div className="col-sm-3 d-flex">
-          <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => {
+          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel == maxLevel} onClick={e => {
             e.preventDefault();
             setExpandedLevel(a => a + 1);
           }}>{PSCMessage.ExpandLevel0.niceToString(expandedLevel)}</button>

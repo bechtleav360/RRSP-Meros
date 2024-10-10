@@ -1,5 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="AbsenceOverviewModel" Description="Abwesenheitsübersicht">
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="UserOrGroupOrProject" Description="Benutzer, Gruppe oder Projekt" />
+  </Type>
   <Type Name="AbsenceTimeAlert">
     <Member Name="AbsenceTimeCreated" Description="Abwesenheitszeit erstellt" />
     <Member Name="AbsenceTimeDeleted" Description="Abwesenheitszeit gelöscht" />
@@ -541,6 +546,7 @@
     <Member Name="OUT" Description="OUT" />
   </Type>
   <Type Name="ResourcePlanMessage">
+    <Member Name="AbsenceOverview" Description="Abwesenheitsübersicht" />
     <Member Name="AddProjects" Description="Projekte hinzufügen" />
     <Member Name="ApplyFilters" Description="Filter anwenden" />
     <Member Name="AreYouSureYouWantToRemove0ProjectFrom1Group" Description="Sind Sie sicher, dass Sie das Projekt {0} aus der Gruppe {1} entfernen möchten?" />

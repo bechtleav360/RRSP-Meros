@@ -94,6 +94,12 @@ export module NotificationConfigOperation {
   export const Delete : Operations.DeleteSymbol<NotificationConfigEntity> = registerSymbol("Operation", "NotificationConfigOperation.Delete");
 }
 
+export const OrganizationalUnit: EnumType<OrganizationalUnit> = new EnumType<OrganizationalUnit>("OrganizationalUnit");
+export type OrganizationalUnit =
+  "Dev" |
+  "Biz" |
+  "Ops";
+
 export module OutlookEventSelectorMessage {
   export const OutlookEvents: MessageKey = new MessageKey("OutlookEventSelectorMessage", "OutlookEvents");
   export const PleaseSelectAnEvent: MessageKey = new MessageKey("OutlookEventSelectorMessage", "PleaseSelectAnEvent");
@@ -110,6 +116,19 @@ export interface PlanningGroupEntity extends Entities.Entity {
 export module PlanningGroupOperation {
   export const Save : Operations.ExecuteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Save");
   export const Delete : Operations.DeleteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Delete");
+}
+
+export const PracticeEntity: Type<PracticeEntity> = new Type<PracticeEntity>("Practice");
+export interface PracticeEntity extends Entities.Entity {
+  Type: "Practice";
+  organizationalUnit: OrganizationalUnit;
+  name: string;
+  longName: string;
+}
+
+export module PracticeOperation {
+  export const Save : Operations.ExecuteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Delete");
 }
 
 export const ProjectAccessType: EnumType<ProjectAccessType> = new EnumType<ProjectAccessType>("ProjectAccessType");
@@ -316,5 +335,7 @@ export interface UserProjectMixin extends Entities.MixinEntity {
   phoneNumber: string | null;
   personnelNumber: string | null;
   principalForNotification: Entities.Lite<Authorization.UserEntity> | null;
+  organizationlUnit: OrganizationalUnit | null;
+  practice: PracticeEntity | null;
 }
 

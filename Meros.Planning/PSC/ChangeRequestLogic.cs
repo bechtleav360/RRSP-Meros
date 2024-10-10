@@ -61,6 +61,19 @@ public static class ChangeRequestLogic
 
             FileTypeLogic.Register(ChangeRequestFileType.ReportFile, changeRequestReportFileFolder);
             FileTypeLogic.Register(ChangeRequestFileType.Attachment, changeRequestAttachmentFileFolder);
+
+            sb.Include<ProjectChangeRequestCommentEntity>()
+                  .WithSave(ProjectChangeRequestCommentOperation.Save)
+                  .WithDelete(ProjectChangeRequestCommentOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.User,
+                      e.Date,
+                      e.Comment,
+                      e.ChangeRequest,
+                  });
         }
     }
 

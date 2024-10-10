@@ -4,7 +4,7 @@ import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { ChangeRequestMessage, ProjectChangeRequestEntity, ProjectChangeRequestOperation, PSCMessage } from '../Meros.Planning.PSC'
+import { ChangeRequestMessage, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation, PSCMessage } from '../Meros.Planning.PSC'
 import { renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
@@ -14,6 +14,7 @@ import { Constructor } from '../../../../Framework/Signum/React/Constructor'
 import { FileLine, MultiFileLine } from '../../../../Framework/Extensions/Signum.Files/Files'
 import { Operations } from '../../../../Framework/Signum/React/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { SearchValueLine } from '../../../../Framework/Signum/React/Search'
 
 export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
@@ -113,6 +114,11 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
               extraButtons={vl => <span className="input-group-text">{ChangeRequestMessage.PD.niceToString()}</span>}
             />, p.connections, p.typeHelp)}
             {renderControlWithHelp(node, ctx.subCtx(cr => cr.exactCost), <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
+            {!node.isNew && <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: 'Basic' })} label={ChangeRequestMessage.Comments.niceToString()}
+              findOptions={{
+                queryName: ProjectChangeRequestCommentEntity,
+                filterOptions: [{ token: ProjectChangeRequestCommentEntity.token(a => a.changeRequest), value: ctx.value, frozen: true }]
+              }} />}
           </td>
           <td style={{ width: '15%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
             {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.affectedComponentsOrSystems), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)} onBlur={p.forceUpdate}

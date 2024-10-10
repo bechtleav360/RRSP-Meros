@@ -13,6 +13,14 @@ import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 
+export const AbsenceOverviewModel: Type<AbsenceOverviewModel> = new Type<AbsenceOverviewModel>("AbsenceOverviewModel");
+export interface AbsenceOverviewModel extends Entities.ModelEntity {
+  Type: "AbsenceOverviewModel";
+  userOrGroupOrProject: Entities.Lite<Entities.Entity>;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
+
 export module AbsenceTimeAlert {
   export const AbsenceTimeCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeCreated");
   export const AbsenceTimeDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeDeleted");
@@ -272,6 +280,7 @@ export module ResourcePlanMessage {
   export const HideFilter: MessageKey = new MessageKey("ResourcePlanMessage", "HideFilter");
   export const PublicHolidays0: MessageKey = new MessageKey("ResourcePlanMessage", "PublicHolidays0");
   export const TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders: MessageKey = new MessageKey("ResourcePlanMessage", "TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders");
+  export const AbsenceOverview: MessageKey = new MessageKey("ResourcePlanMessage", "AbsenceOverview");
 }
 
 export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");
