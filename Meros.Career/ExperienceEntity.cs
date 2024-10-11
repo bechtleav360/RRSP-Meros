@@ -9,7 +9,9 @@ public class ExperienceEntity : Entity
     public string ProjectName { get; set; }
 
     [StringLengthValidator(Max = 100)]
-    public string? Company { get; set; }
+    public string? Customer { get; set; }
+
+    public bool InPreviousEmployer { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }

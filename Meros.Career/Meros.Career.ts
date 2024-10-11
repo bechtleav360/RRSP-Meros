@@ -95,7 +95,8 @@ export const ExperienceEntity: Type<ExperienceEntity> = new Type<ExperienceEntit
 export interface ExperienceEntity extends Entities.Entity {
   Type: "Experience";
   projectName: string;
-  company: string | null;
+  customer: string | null;
+  inPreviousEmployer: boolean;
   description: string | null;
   from: string /*DateOnly*/ | null;
   to: string /*DateOnly*/ | null;
