@@ -10,11 +10,25 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
+export const CandidateFor: EnumType<CandidateFor> = new EnumType<CandidateFor>("CandidateFor");
+export type CandidateFor =
+  "MicroRoles" |
+  "MicroAndMacroRoles";
+
+export const CareerPathEmbedded: Type<CareerPathEmbedded> = new Type<CareerPathEmbedded>("CareerPathEmbedded");
+export interface CareerPathEmbedded extends Entities.EmbeddedEntity {
+  Type: "CareerPathEmbedded";
+  careerPath: Entities.Lite<CareerPathEntity>;
+  step: Entities.Lite<CareerPathStepEntity> | null;
+}
+
 export const CareerPathEntity: Type<CareerPathEntity> = new Type<CareerPathEntity>("CareerPath");
 export interface CareerPathEntity extends Entities.Entity {
   Type: "CareerPath";
   name: string;
   description: string | null;
+  minSalaryForDiagram: number;
+  maxSalaryForDiagram: number;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   relatedToPractice: Entities.Lite<PracticeEntity> | null;
   specificSkills: Entities.MList<SkillWithGroupEmbedded>;
@@ -31,18 +45,17 @@ export module CareerPathOperation {
   export const Delete : Operations.DeleteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Delete");
 }
 
-export const CareerPathRangeEntity: Type<CareerPathRangeEntity> = new Type<CareerPathRangeEntity>("CareerPathRange");
-export interface CareerPathRangeEntity extends Entities.Entity {
-  Type: "CareerPathRange";
+export const CareerPathStepEntity: Type<CareerPathStepEntity> = new Type<CareerPathStepEntity>("CareerPathStep");
+export interface CareerPathStepEntity extends Entities.Entity {
+  Type: "CareerPathStep";
   careerPath: Entities.Lite<CareerPathEntity>;
-  salaryRange: SalaryRangeEntity;
-  subStep: number | null;
+  step: number;
   skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
-export module CareerPathRangeOperation {
-  export const Save : Operations.ExecuteSymbol<CareerPathRangeEntity> = registerSymbol("Operation", "CareerPathRangeOperation.Save");
-  export const Delete : Operations.DeleteSymbol<CareerPathRangeEntity> = registerSymbol("Operation", "CareerPathRangeOperation.Delete");
+export module CareerPathStepOperation {
+  export const Save : Operations.ExecuteSymbol<CareerPathStepEntity> = registerSymbol("Operation", "CareerPathStepOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CareerPathStepEntity> = registerSymbol("Operation", "CareerPathStepOperation.Delete");
 }
 
 export const CertificateEntity: Type<CertificateEntity> = new Type<CertificateEntity>("Certificate");
@@ -225,7 +238,6 @@ export interface SalaryRangeEntity extends Entities.Entity {
   Type: "SalaryRange";
   minSalary: number;
   maxSalary: number;
-  skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
 export module SalaryRangeOperation {
@@ -376,12 +388,10 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   firstName: string;
   lastName: string;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
-  careerPath: Entities.Lite<CareerPathEntity> | null;
   practice: Entities.Lite<PracticeEntity> | null;
-  encryptedUserKey: string | null;
-  encryptedApplicationName: string | null;
-  encryptedSalaryRange: string | null;
+  careerPaths: Entities.MList<CareerPathEmbedded>;
   entryDate: string /*DateOnly*/ | null;
+  candidateFor: CandidateFor | null;
   skillEvaluationStatus: SkillEvaluationStatus;
 }
 

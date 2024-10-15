@@ -41,7 +41,7 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
     ]
   };
 
-  const practice = Finder.useInDB(p.user ?? null, UserEntity.token(u => u.entity).mixin(UserCareerMixin).append(um => um.careerPath?.entity?.relatedToPractice));
+  const practice = Finder.useInDB(p.user ?? null, UserEntity.token(u => u.entity).mixin(UserCareerMixin).append(um => um.practice));
 
   var ac = new FindOptionsAutocompleteConfig(fo);
   ac.getItemFromEntity = (e: SkillLevelEmbedded) => Promise.resolve(({ entity: toLite(e.skill), columns: [] }) as ResultRow);

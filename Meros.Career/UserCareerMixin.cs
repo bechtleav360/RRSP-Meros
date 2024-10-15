@@ -19,35 +19,30 @@ public class UserCareerMixin : MixinEntity
     public string LastName { get; set; }
 
     public Lite<OrganizationalUnitEntity>? OrganizationalUnit { get; set; }
-    public Lite<CareerPathEntity>? CareerPath { get; set; }
     public Lite<PracticeEntity>? Practice { get; set; }
 
-    //Encrypred with 
-    [StringLengthValidator(Max = 500)]
-    public string? EncryptedUserKey { get; set; }
 
-    [StringLengthValidator(Max = 500)]
-    public string? EncryptedApplicationName { get; set; }
-
-    [StringLengthValidator(Max = 500)]
-    public string? EncryptedSalaryRange { get; set; }
+    [PreserveOrder, NoRepeatValidator]
+    public MList<CareerPathEmbedded> CareerPaths { get; set; } = new MList<CareerPathEmbedded>();
 
     public DateOnly? EntryDate { get; set; }
 
+    public CandidateFor? CandidateFor { get; set; }
+
     public SkillEvaluationStatus SkillEvaluationStatus { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if(pi.Name == nameof(EncryptedApplicationName))
-            return (pi, EncryptedApplicationName).IsSetOnlyWhen(EncryptedUserKey.HasText());
-
-        if (pi.Name == nameof(EncryptedSalaryRange) && EncryptedSalaryRange.HasText() && EncryptedUserKey.IsNullOrEmpty())
-            return ValidationMessage._0ShouldBeNull.NiceToString(pi.NiceName());
-
-        return base.PropertyValidation(pi);
-    }
 }
 
+public class CareerPathEmbedded : EmbeddedEntity
+{
+    public Lite<CareerPathEntity> CareerPath { get; set; }
+    public Lite<CareerPathStepEntity>? Step { get; set; }
+}
+
+public enum CandidateFor
+{
+    MicroRoles,
+    MicroAndMacroRoles,
+}
 
 public enum UserCareerMessage
 {

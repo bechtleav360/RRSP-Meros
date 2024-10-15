@@ -66,7 +66,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
 public class PlanningModel : ModelEntity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
-    public Lite<CareerPathRangeEntity> CareerPathRange { get; set; }
+    public Lite<CareerPathStepEntity> Step { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillEntity> Skills { get; set; } = [];

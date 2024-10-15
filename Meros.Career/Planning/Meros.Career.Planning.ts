@@ -34,7 +34,7 @@ export const PlanningModel: Type<PlanningModel> = new Type<PlanningModel>("Plann
 export interface PlanningModel extends Entities.ModelEntity {
   Type: "PlanningModel";
   careerPath: Entities.Lite<Career.CareerPathEntity>;
-  careerPathRange: Entities.Lite<Career.CareerPathRangeEntity>;
+  step: Entities.Lite<Career.CareerPathStepEntity>;
   skills: Entities.MList<Career.SkillEntity>;
 }
 

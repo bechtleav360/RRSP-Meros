@@ -22,19 +22,6 @@ public class EncryptedController : ControllerBase
 
             CareerLogic.SetEncryptedApplicationName(changeKey.NewEncryptedApplicationName);
 
-            foreach (var item in changeKey.UserChanges)
-            {
-                var old = item.User.InDB(a => a.Mixin<UserCareerMixin>().EncryptedUserKey);
-                if (old != item.OldEncryptedUserKey)
-                    throw new InvalidOperationException("Unable to update " + item.User);
-
-                var count = item.User.InDB()
-                    .UnsafeUpdate(a => a.Mixin<UserCareerMixin>().EncryptedUserKey, a => item.NewEncryptedUserKey);
-
-                if (count == 0)
-                    throw new InvalidOperationException("No update made for " + item.User);
-            }
-
             changeKey.Protocols.ForEach(p => p.Execute(ProtocolOperation.Save));
 
             tr.Commit();
@@ -48,13 +35,5 @@ public class ChangeKeyRequest
 {
     public string? OldEncryptedApplicationName;
     public string NewEncryptedApplicationName;
-    public List<UserChange> UserChanges;
     public List<ProtocolEntity> Protocols;
-}
-
-public class UserChange
-{
-    public Lite<UserEntity> User;
-    public string OldEncryptedUserKey;
-    public string NewEncryptedUserKey;
 }

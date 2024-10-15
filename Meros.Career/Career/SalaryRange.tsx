@@ -32,22 +32,6 @@ export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }):
           <AutoLine ctx={ctx.subCtx(s => s.maxSalary)} />
         </div>
       </div>
-      <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
-        {
-          headerHtmlAttributes: { style: { width: "20%" } },
-          property: a => a.skill,
-          template: ctx => <EntityCombo ctx={ctx.subCtx(a => a.skill)} view onChange={forceUpdate}
-            findOptions={{
-              queryName: SkillEntity,
-              filterOptions: [{ token: SkillEntity.token(a => a.entity!.isGeneral), value: true }]
-            }} />
-        },
-        {
-          headerHtmlAttributes: { style: { width: "100%" } },
-          property: a => a.level,
-          template: ctx => ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(a => a.level)} skill={ctx.value.skill} practice={null} />
-        },
-      ]} />
     </div>
   );
 }

@@ -6,27 +6,26 @@ using Signum.Utilities;
 namespace Meros.Career;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class CareerPathRangeEntity : Entity
+public class CareerPathStepEntity : Entity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
 
-    public SalaryRangeEntity SalaryRange { get; set; }
-
-    public int? SubStep { get; set; }
+    [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1)]
+    public int Step { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {(SalaryRange == null ? null : SalaryRange.Id)}{(SubStep == null ? "" : ("."  + SubStep))})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (Step {Step})");
 }
 
 
 [AutoInit]
-public static class CareerPathRangeOperation
+public static class CareerPathStepOperation
 {
-    public static readonly ExecuteSymbol<CareerPathRangeEntity> Save;
-    public static readonly DeleteSymbol<CareerPathRangeEntity> Delete;
+    public static readonly ExecuteSymbol<CareerPathStepEntity> Save;
+    public static readonly DeleteSymbol<CareerPathStepEntity> Delete;
 }
 
 public class SkillLevelEmbedded : EmbeddedEntity, IEquatable<SkillLevelEmbedded>
@@ -83,6 +82,12 @@ public class CareerPathEntity : Entity
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
+
+    [Unit("€/year")]
+    public decimal MinSalaryForDiagram { get; set; }
+    
+    [Unit("€/year")]
+    public decimal MaxSalaryForDiagram { get; set; }
 
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
@@ -143,12 +148,6 @@ public class SalaryRangeEntity : Entity
 
     [Unit("€/Year")]
     public decimal MaxSalary { get; set; }
-
-    //[StringLengthValidator(Max = 100)]
-    //public string PositionNamePattern { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"Range {Id} ({MinSalary}€ - {MaxSalary}€)");
