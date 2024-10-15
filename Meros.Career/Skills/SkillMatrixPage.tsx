@@ -86,7 +86,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
         model.includeGeneralSkills ? { token: skillToken.append(s => s.isGeneral), value: true } : null,
         model.skills.length > 0 ? { token: skillToken, operation: "IsIn", value: model.skills.map(a => a.element) } : 
           careerPathForSkills ? { token: skillToken.expression<CareerPathEntity[]>("CareerPaths").any(), value: model.careerPath } :
-            model.user ? undefined : { token: skillToken, value: null }  //To avoid showing all the skills x all the users
+            model.user ? { token: skillToken, operation: "DistinctTo", value: null } : { token: skillToken, value: null }  //To avoid showing all the skills x all the users
       ]
     };
   }
@@ -109,7 +109,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: ExperienceEntity,
     filterOptions: [
       filterUser(ExperienceEntity.token(a => a.user.entity!)),
-      filterSkill(ExperienceEntity.token(a => a.entity.usedSkills).element().append(a=>a.skill))
+      filterSkill(ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill)),
+      { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill), operation: "DistinctTo", value: null }
     ]
   }, {
     user: ExperienceEntity.token(a => a.user),
@@ -121,7 +122,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: UserTrainingEntity,
     filterOptions: [
       filterUser(UserTrainingEntity.token(a => a.user.entity!)),
-      filterSkill(UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill))
+      filterSkill(UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill)),
+      { token: UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill), operation: "DistinctTo", value: null }
     ]
   }, {
     user: UserTrainingEntity.token(a => a.user),
@@ -134,7 +136,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: UserCertificateEntity,
     filterOptions: [
       filterUser(UserCertificateEntity.token(a => a.user.entity!)),
-      filterSkill(UserCertificateEntity.token(a => a.entity.certificate.entity?.skillLevels!).element().append(a => a.skill))
+      filterSkill(UserCertificateEntity.token(a => a.entity.certificate.entity?.skillLevels!).element().append(a => a.skill)),
+      { token: UserCertificateEntity.token(a => a.entity.certificate.entity?.skillLevels!).element().append(a => a.skill), operation: "DistinctTo", value: null }
     ]
   }, {
     user: UserCertificateEntity.token(a => a.user),

@@ -40,6 +40,7 @@ public class CareerPathEmbedded : EmbeddedEntity
 
 public enum CandidateFor
 {
+    No,
     MicroRoles,
     MicroAndMacroRoles,
 }

@@ -12,6 +12,7 @@ import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 
 export const CandidateFor: EnumType<CandidateFor> = new EnumType<CandidateFor>("CandidateFor");
 export type CandidateFor =
+  "No" |
   "MicroRoles" |
   "MicroAndMacroRoles";
 
