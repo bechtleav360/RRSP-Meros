@@ -106,9 +106,9 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static decimal ThisYearBillableAndProductive(this UserEntity e) =>
-        As.Expression(() => e.WorkLogs().Where(wl => wl.Date.YearStart() == Clock.Now.ToDateOnly().YearStart() && wl.Billable != null
-        && (wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive))
-        .Sum(wl => wl.Duration));
+        As.Expression(() => e.WorkLogs().Where(wl => wl.Date.YearStart() == Clock.Today.YearStart() && wl.Billable != null && 
+            (wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive))
+            .Sum(wl => wl.Duration));
 
     [AutoExpressionField]
     public static decimal CurrentProgress(this UserEntity e) =>

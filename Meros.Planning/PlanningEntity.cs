@@ -31,6 +31,10 @@ public class DayPlanEntity : Entity
     [Unit("Hours")]
     public decimal RemainingTime { get; set; }
 
+    [AutoExpressionField]
+    public decimal CalculateReminingTime => As.Expression(() => 
+        IsHolidayFromCalendar ? 0 : AvailableTime - OutlookAbsenceTime - OtherAbsenceTime - UpcomingProjectsTime - ProjectPlans.Sum(a => a.Time));
+
     protected override void PreSaving(PreSavingContext ctx)
     {
         if(IsHolidayFromCalendar || (OutlookAbsenceTime + OtherAbsenceTime) >= AvailableTime)
@@ -42,12 +46,7 @@ public class DayPlanEntity : Entity
             OtherAbsenceTime = 0;
         }
 
-        RemainingTime = AvailableTime
-                - (IsHolidayFromCalendar ? AvailableTime : 0)
-                - OutlookAbsenceTime
-                - OtherAbsenceTime
-                - UpcomingProjectsTime
-                - ProjectPlans.Sum(a => a.Time);
+        RemainingTime = CalculateReminingTime;
 
         base.PreSaving(ctx);
     }

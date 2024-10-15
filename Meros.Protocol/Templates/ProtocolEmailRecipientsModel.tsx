@@ -8,7 +8,8 @@ import { ProjectMessage } from '../../Meros.Project/Meros.Project';
 import AutoLineModal from '@framework/AutoLineModal';
 import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-
+import { KeyNames } from '../../../Framework/Signum/React/Components';
+import { getDefaultKeyBinding } from 'draft-js';
 
 export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEmailRecipientsModel> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -43,8 +44,12 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
                   ctx.value.text = text;
                   await AutoLineModal.show({
                     type: { name: "string" },
-                    customComponent: props => <HtmlEditorLine ctx={ctx.subCtx(c => c.text)} htmlAttributes={{ style: { width: "100%" } }} />,
-                    modalSize: "md",
+                    doNotCloseByEnter: true,
+                    customComponent: props => <HtmlEditorLine
+                      ctx={ctx.subCtx(c => c.text)}                      
+
+                      htmlAttributes={{ style: { width: "100%" } }} />,
+                    modalSize: "lg",
                     title: ProtocolMessage.EmailText.niceToString(),
                   });                
                 }}}>{ProtocolMessage.EditEmailText.niceToString()}</button>} />            
