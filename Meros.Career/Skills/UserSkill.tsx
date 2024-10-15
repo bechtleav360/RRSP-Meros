@@ -67,8 +67,11 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
                 { token: UserCertificateEntity.token(a => a.user), value: ctx.value.user },
                 { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
               ],
-              columnOptionsMode: "Add",
+              columnOptionsMode: "ReplaceAll",
               columnOptions: [
+                { token: UserCertificateEntity.token(a => a.id) },
+                { token: UserCertificateEntity.token(a => a.date) },
+                { token: UserCertificateEntity.token(a => a.certificate) },
                 { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level) }
               ],
               orderOptions: [
@@ -85,8 +88,11 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
                 { token: UserTrainingEntity.token(a => a.user), value: ctx.value.user },
                 { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
               ],
-              columnOptionsMode: "Add",
+              columnOptionsMode: "ReplaceAll",
               columnOptions: [
+                { token: UserTrainingEntity.token(a => a.id) },
+                { token: UserTrainingEntity.token(a => a.date) },
+                { token: UserTrainingEntity.token(a => a.training) },
                 { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
               ],
               orderOptions: [
@@ -104,8 +110,13 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
                 { token: ExperienceEntity.token(a => a.user), value: ctx.value.user },
                 { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
               ],
-              columnOptionsMode: "Add",
+              columnOptionsMode: "ReplaceAll",
               columnOptions: [
+                { token: ExperienceEntity.token(a => a.id) },
+                { token: ExperienceEntity.token(a => a.projectName) },
+                { token: ExperienceEntity.token(a => a.customer) },
+                { token: ExperienceEntity.token(a => a.from) },
+                { token: ExperienceEntity.token(a => a.to) },
                 { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level) }
               ],
               orderOptions: [

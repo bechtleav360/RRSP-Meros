@@ -123,7 +123,7 @@ public static class CareerLogic
                   });
 
             sb.Include<CareerPathRangeEntity>()
-                .WithUniqueIndex(a => new { a.SalaryRange, a.CareerPath })
+                .WithUniqueIndex(a => new { a.SalaryRange, a.CareerPath, a.SubStep })
                 .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
                 .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathRanges())
                 .WithSave(CareerPathRangeOperation.Save)
@@ -134,6 +134,7 @@ public static class CareerLogic
                     e.Id,
                     e.CareerPath,
                     e.SalaryRange,
+                    e.SubStep,
                 });
 
             QueryLogic.Expressions.RegisterWithParameter(

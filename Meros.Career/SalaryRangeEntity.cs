@@ -12,11 +12,13 @@ public class CareerPathRangeEntity : Entity
 
     public SalaryRangeEntity SalaryRange { get; set; }
 
+    public int? SubStep { get; set; }
+
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {(SalaryRange == null ? null : SalaryRange.Id)})");
+    public override string ToString() => As.Expression(() => $"{CareerPath} (SalaryRange {(SalaryRange == null ? null : SalaryRange.Id)}{(SubStep == null ? "" : ("."  + SubStep))})");
 }
 
 
@@ -27,7 +29,7 @@ public static class CareerPathRangeOperation
     public static readonly DeleteSymbol<CareerPathRangeEntity> Delete;
 }
 
-public class SkillLevelEmbedded : EmbeddedEntity
+public class SkillLevelEmbedded : EmbeddedEntity, IEquatable<SkillLevelEmbedded>
 {
     public SkillEntity Skill { get; set; }
 
@@ -55,6 +57,21 @@ public class SkillLevelEmbedded : EmbeddedEntity
         Skill = Skill,
         Level = Level,
     };
+
+    public override int GetHashCode()
+    {
+        return Skill?.GetHashCode() ?? 0;
+    }
+
+    public override bool Equals(object? other) => other is SkillLevelEmbedded sl && Equals(sl);
+    public bool Equals(SkillLevelEmbedded? other)
+    {
+        return other != null && other.Skill.Is(Skill);
+    }
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Skill}");
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master)]

@@ -301,7 +301,7 @@ public static class SkillLogic
                     e.Id,
                     e.User,
                     e.ProjectName,
-                    e.Company,
+                    e.Customer,
                     e.From,
                     e.To,
                 });
@@ -331,12 +331,13 @@ public static class SkillLogic
                 SkillLevel = a.Level
             }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
 
-        else if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel), PropertyAllowed.Write) == null)
+        else if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevelFromTalent), PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
                 Skill = a.Skill,
-                SkillLevelFromTalent = a.Level
+                SkillLevelFromTalent = a.Level,
+                TalentAnswered = true,
             }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
     }
 }
