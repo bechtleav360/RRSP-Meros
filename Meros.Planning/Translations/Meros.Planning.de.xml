@@ -185,7 +185,6 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectChangeRequestEntity" Description="Projekt Change Request" PluralDescription="Projekt Change Requests">
   <Type Name="ProjectChangeRequestCommentEntity" Description="Kommentar zum Projektänderungsantrag" PluralDescription="Kommentare zum Projektänderungsantrag" Gender="m">
     <Member Name="ChangeRequest" Description="Change request" />
     <Member Name="Comment" Description="Kommentar" />
@@ -196,7 +195,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectChangeRequestEntity">
+  <Type Name="ProjectChangeRequestEntity" Description="Projekt change request" PluralDescription="Projekt change requests" Gender="n">
     <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
     <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />
