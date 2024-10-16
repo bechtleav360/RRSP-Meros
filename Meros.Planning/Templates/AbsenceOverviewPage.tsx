@@ -193,7 +193,7 @@ function AbsenceOverview(p: {
 
   return (
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
-      {days && days.length > 0 &&
+      {users && days && days.length > 0 &&
         <table className="table fix-header-first-column" style={{ width: "initial" }}>
           <thead className="align-middle text-center" >
             <tr className="table-primary"  >
@@ -207,7 +207,7 @@ function AbsenceOverview(p: {
             </tr>
           </thead>
           <tbody>
-            {users && users.orderBy(u => getToString(u)).map(u => {
+            {users.orderBy(u => getToString(u)).map(u => {
               return (<tr key={u.id} className="table-light">
                 <td className="ps-5" >
                   <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
