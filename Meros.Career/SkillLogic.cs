@@ -19,11 +19,6 @@ namespace Meros.Career;
 public static class SkillLogic
 {
     [AutoExpressionField]
-    public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity practice) =>
-        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Any(ss => ss.Skill.Is(practice))));
-
-
-    [AutoExpressionField]
     public static IQueryable<UserSkillEntity> UserSkills(this UserEntity e) =>
         As.Expression(() => Database.Query<UserSkillEntity>().Where(a => a.User.Is(e)));
 
@@ -77,14 +72,13 @@ public static class SkillLogic
 
             sb.Include<SkillEntity>()
                 .WithUniqueIndex(s => new { s.Name, s.SubName })
-                .WithExpressionTo(s => s.CareerPaths())
                 .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
                 .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, SubName = sk.SubName, IsGeneral = sk.IsGeneral })
                 .WithSave(SkillOperation.Save)
                 .WithDelete(SkillOperation.Delete, (s, args) =>
                 {
                     Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
-                    Database.MListQuery((CareerPathRangeEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                    Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                     //UserSkills, Trainings and Certificates should be removed manually
                     s.Delete();
                 })
@@ -349,7 +343,7 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
     {
         GetState = f => f.Mixin<UserCareerMixin>().SkillEvaluationStatus;
         Expression<Func<UserEntity, string?>> canExecuteExpression = e => e.State.InState(UserState.Active) ??
-        (e.Mixin<UserCareerMixin>().CareerPath == null ? ValidationMessage._0IsNotSet.NiceToString(Entity.NicePropertyName(() => e.Mixin<UserCareerMixin>().CareerPath)) : null);
+        (e.Mixin<UserCareerMixin>().CareerPaths.IsEmpty() ? ValidationMessage._0IsNotSet.NiceToString(Entity.NicePropertyName(() => e.Mixin<UserCareerMixin>().CareerPaths)) : null);
 
         new Execute(UserSkillEvaluationOperation.StartUserEvaluation)
         {
@@ -370,7 +364,7 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             Execute = (user, _) =>
             {
                 var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
-                    user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills.Select(ss => ss.Skill)).Contains(a.ToLite())
+                    user.InDB().SelectMany(u=>u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
                 );
 
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
@@ -389,8 +383,8 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             Execute = (user, _) =>
             {
                 var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
-           user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills.Select(ss => ss.Skill)).Contains(a.ToLite()));
-
+                    user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
+                );
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.PrincipalAnswered)).ToList();
                 if (missingSkills.Any())
                     throw new InvalidOperationException("There are many skills not yet evaluated by principal:" + missingSkills.CommaAnd(a => a.Name));

@@ -23,15 +23,7 @@ export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React
   const ctx = p.ctx.subCtx({ labelColumns: 2, formGroupStyle: 'Basic' });
 
   const globalKey = Cryptography.useGlobalKey(false);
-  const user = Navigator.useFetchInState(p.ctx.value.user);
-  const userKey = Cryptography.useUserKeyForUser(user);
   const globalKeyPermission = isPermissionAuthorized(UserCareerPermission.ShowGlobalKey);
-
-  const cryptoKeyName = ctx.value.type == "InternalNotes" ? "globalKey" :
-    !is(user, AuthClient.currentUser()) ? "userKey from " + getToString(user) :
-      "userKey";
-  const finalKey = !globalKeyPermission && !is(user, AuthClient.currentUser()) ? "other-user" :
-    ctx.value.type == "InternalNotes" ? globalKey : userKey;
 
   return (
     <div>
@@ -50,38 +42,32 @@ export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React
 
       {ctx.value.user && ctx.value.type && <div>
 
-        {finalKey === undefined ? null :
-          finalKey == null ? <div className={classes("alert", "alert-warning")}>
+        {globalKey === undefined ? null :
+          globalKey == null ? <div className={classes("alert", "alert-warning")}>
             <a href="#"
               className={classes("btn btn-warning")}
               onClick={e => {
                 e.preventDefault();
-                if (globalKeyPermission)
-                  Cryptography.askGlobalKey();
-
-                else if (is(user, AuthClient.currentUser()))
-                  Cryptography.askUserKey()
-
-                return;
+                Cryptography.askGlobalKey();
               }}>
-              <FontAwesomeIcon icon={"lock"} /> Encrypted with {cryptoKeyName}
+              <FontAwesomeIcon icon={"lock"} /> Encrypted with global key
             </a>
           </div> :
-            finalKey == "not-allowed" || finalKey == "other-user" ?
+            globalKey == "not-allowed" ?
               <div className={classes("alert", "alert-danger")}>
-                <FontAwesomeIcon icon={"lock"} /> Encrypted with {cryptoKeyName}
+                <FontAwesomeIcon icon={"lock"} /> Encrypted with global key
               </div>
               :
               <div className={classes("alert", "alert-success")}>
                 <span className="fa-layers fa-fw icon">
                   <FontAwesomeIcon icon={["fas", ctx.value.type == "InternalNotes" ? "earth-america" : "user"]} color="gray" />
                   <FontAwesomeIcon icon={["fas", "key"]} transform="shrink-3 down-5 right-8" color="gold" />
-                </span> Sucessfully decrypting/encrypting with {cryptoKeyName}
+                </span> Sucessfully decrypting/encrypting with global key
               </div>
         }
 
-        {finalKey instanceof CryptoKey &&
-          <DecryptCtx ctx={ctx.subCtx(a => a.text)} cryptoKey={finalKey} cryptoKeyName={cryptoKeyName}>
+        {globalKey instanceof CryptoKey &&
+          <DecryptCtx ctx={ctx.subCtx(a => a.text)} cryptoKey={globalKey}>
             {(ctx) =>
               <div className="row">
                 {!ctx.readOnly && <div className="col-sm-6">
@@ -110,7 +96,6 @@ export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React
 export function DecryptCtx<T extends string | undefined | null>(p: {
   ctx: TypeContext<T>,
   cryptoKey: CryptoKey,
-  cryptoKeyName: string;
   children: (ctx: TypeContext<T>) => React.ReactElement,
   onlySetOnBlur?: boolean
 }): React.ReactElement {
@@ -123,7 +108,7 @@ export function DecryptCtx<T extends string | undefined | null>(p: {
       setDecrypted(null);
     }
     else {
-      Cryptography.decryptData(p.cryptoKey, p.ctx.value, p.cryptoKeyName).then(v => setDecrypted(v));
+      Cryptography.decryptData(p.cryptoKey, p.ctx.value, "global key").then(v => setDecrypted(v));
     }
   }, [p.ctx.value, p.cryptoKey]);
 

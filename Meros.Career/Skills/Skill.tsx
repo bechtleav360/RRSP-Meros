@@ -3,7 +3,7 @@ import Markdown from 'react-markdown';
 import { Overlay, Tooltip } from "react-bootstrap";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController, FormGroup, TextAreaLineController } from '@framework/Lines'
-import { CareerPathEntity, CareerPathRangeEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, CertificateEntity } from '../Meros.Career';
+import { CareerPathEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, CertificateEntity, CareerPathStepEntity } from '../Meros.Career';
 import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
 import { useForceUpdate, useInterval } from '@framework/Hooks';
 import { mlistItemContext } from '@framework/TypeContext';
@@ -128,18 +128,18 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         })}
 
         {getTab({
-          queryName: CareerPathRangeEntity,
+          queryName: CareerPathStepEntity,
           filterOptions: [{
-            token: CareerPathRangeEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
+            token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
             value: ctx.value,
             removeElementWarning: true,
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: CareerPathRangeEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
           }],
           orderOptions: [{
-            token: CareerPathRangeEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
+            token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
             orderType: "Descending"
           }],
         })}

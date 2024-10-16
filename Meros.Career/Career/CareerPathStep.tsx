@@ -1,29 +1,26 @@
 import * as React from 'react'
 import { EntityCombo, TypeContext, AutoLine, EntityTable } from '@framework/Lines'
-import { CareerPathRangeEntity, SkillEntity } from '../Meros.Career';
+import { CareerPathStepEntity, SkillEntity } from '../Meros.Career';
 import { useForceUpdate } from '@framework/Hooks';
 import { SkillLevelLine } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 
-export default function CareerPathRange(p: { ctx: TypeContext<CareerPathRangeEntity> }): React.JSX.Element {
+export default function CareerPathStep(p: { ctx: TypeContext<CareerPathStepEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, formGroupStyle: "Basic" });
 
   const forceUpdate = useForceUpdate();
 
-  const practice = Finder.useInDB(p.ctx.value, CareerPathRangeEntity.token(a => a.entity.careerPath.entity?.relatedToPractice));
+  const practice = Finder.useInDB(p.ctx.value, CareerPathStepEntity.token(a => a.entity.careerPath.entity?.relatedToPractice));
 
   return (
     <div>
 
       <div className="row">
-        <div className="col-sm-5">
+        <div className="col-sm-8">
           <AutoLine ctx={ctx.subCtx(s => s.careerPath)} readOnly={!p.ctx.value.isNew} />
         </div>
-        <div className="col-sm-5">
-          <EntityCombo ctx={ctx.subCtx(s => s.salaryRange)} view />
-        </div>
-        <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(s => s.subStep)} />
+        <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(s => s.step)} />
         </div>
       </div>
 

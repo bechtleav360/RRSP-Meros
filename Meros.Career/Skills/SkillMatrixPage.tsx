@@ -24,7 +24,6 @@ import { EntityLink } from '@framework/Search'
 import "./SkillMatrix.css"
 import { SkillClient } from '../SkillClient'
 import { SkillLevelTooltip, SkillLevelLine, SkillLevel } from './SkillLevel'
-import { SalaryRangeRenderer } from '../CareerClient'
 import { QueryTokenString } from '@framework/Reflection'
 
 export default function SkillMatrixPage(): React.JSX.Element {
@@ -87,7 +86,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
         model.includeGeneralSkills ? { token: skillToken.append(s => s.isGeneral), value: true } : null,
         model.skills.length > 0 ? { token: skillToken, operation: "IsIn", value: model.skills.map(a => a.element) } : 
           careerPathForSkills ? { token: skillToken.expression<CareerPathEntity[]>("CareerPaths").any(), value: model.careerPath } :
-            model.user ? undefined : { token: skillToken, value: null }  //To avoid showing all the skills x all the users
+            model.user ? { token: skillToken, operation: "DistinctTo", value: null } : { token: skillToken, value: null }  //To avoid showing all the skills x all the users
       ]
     };
   }
@@ -100,7 +99,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
     return {
       groupOperation: "And",
       filters: [
-        careerPathForUsers ? { token: userToken.mixin(UserCareerMixin).append(um => um.careerPath), value: careerPathForUsers } : null,
+        careerPathForUsers ? { token: userToken.mixin(UserCareerMixin).append(um => um.careerPaths).any().append(a => a.careerPath), value: careerPathForUsers } : null,
         ...(model.onlyActiveUsers ? SkillMatrixOptions.filterActiveUsers(userToken) : [])
       ]
     };
@@ -110,7 +109,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: ExperienceEntity,
     filterOptions: [
       filterUser(ExperienceEntity.token(a => a.user.entity!)),
-      filterSkill(ExperienceEntity.token(a => a.entity.usedSkills).element().append(a=>a.skill))
+      filterSkill(ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill)),
+      { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill), operation: "DistinctTo", value: null }
     ]
   }, {
     user: ExperienceEntity.token(a => a.user),
@@ -122,7 +122,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: UserTrainingEntity,
     filterOptions: [
       filterUser(UserTrainingEntity.token(a => a.user.entity!)),
-      filterSkill(UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill))
+      filterSkill(UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill)),
+      { token: UserTrainingEntity.token(a => a.entity.training.entity?.skillLevels!).element().append(a => a.skill), operation: "DistinctTo", value: null }
     ]
   }, {
     user: UserTrainingEntity.token(a => a.user),
@@ -135,7 +136,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: UserCertificateEntity,
     filterOptions: [
       filterUser(UserCertificateEntity.token(a => a.user.entity!)),
-      filterSkill(UserCertificateEntity.token(a => a.entity.certificate.entity?.skillLevels!).element().append(a => a.skill))
+      filterSkill(UserCertificateEntity.token(a => a.entity.certificate.entity?.skillLevels!).element().append(a => a.skill)),
+      { token: UserCertificateEntity.token(a => a.entity.certificate.entity?.skillLevels!).element().append(a => a.skill), operation: "DistinctTo", value: null }
     ]
   }, {
     user: UserCertificateEntity.token(a => a.user),
@@ -151,9 +153,6 @@ export default function SkillMatrixPage(): React.JSX.Element {
       ],
     }, {
       user: UserEntity.token(a => a.entity),
-      encryptedUserKey: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey),
-      encryptedSalaryRange: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedSalaryRange),
-
     }),
     [refreshCount, careerPathForUsers, model.user, model.onlyActiveUsers], { avoidReset: true });
 
@@ -165,9 +164,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
     ]
   }, {
     user: UserSkillEntity.token(a => a.user),
-    encryptedUserKey: UserSkillEntity.token(a => a.user).mixin(UserCareerMixin).append(a => a.encryptedUserKey),
-    encryptedSalaryRange: UserSkillEntity.token(a => a.user).mixin(UserCareerMixin).append(a => a.encryptedSalaryRange),
-
+ 
     skill: UserSkillEntity.token(a => a.skill),
     interest: UserSkillEntity.token(a => a.entity.interestFromTalent),
     skillLevel: UserSkillEntity.token(a => a.skillLevel),
@@ -183,8 +180,6 @@ export default function SkillMatrixPage(): React.JSX.Element {
 
   var finalUsers = model.user == null && careerPathForUsers == null ? userSkills?.map(a => ({
     user: a.user,
-    encryptedSalaryRange: a.encryptedSalaryRange,
-    encryptedUserKey: a.encryptedUserKey,
   })).distinctBy(a => a.user.id as string) : users;
 
   const learningByUser = trining?.groupToObject(a => a.user.id as string);
@@ -284,9 +279,6 @@ export default function SkillMatrixPage(): React.JSX.Element {
                     <div className="d-flex align-items-center">
                       <EntityLink lite={u} />
                     </div>
-                    <small>
-                      <SalaryRangeRenderer user={u} encryptedUserKey={{ value: a.encryptedUserKey }} encryptedSalaryRange={a.encryptedSalaryRange} />
-                    </small>
                   </td>
 
                   {finalSkills?.map(skill => {

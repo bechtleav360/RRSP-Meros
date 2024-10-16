@@ -1,10 +1,9 @@
 import React from "react";
 import { AutoLine, EntityCheckboxList, EntityCombo, EntityRepeater, TypeContext } from "@framework/Lines";
 import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
-import { Cryptography } from '../../Career/Cryptography'
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CareerPathRangeEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission } from "../../Meros.Career";
+import { CareerPathEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
@@ -24,56 +23,30 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
   const forceUpdate = useForceUpdate();
 
   const user = useAPI(() => p.ctx.value.user === undefined ? Promise.resolve(undefined) : p.ctx.value.user === null ? Promise.resolve(null) : Navigator.API.fetch(p.ctx.value.user), [p.ctx.value.user], { avoidReset: true });
+
+  const mixin = user && getMixin(user, UserCareerMixin);
+
   const [showAll, setShowAll] = React.useState(false);
 
-  const userSalary = Cryptography.useUserSalaryRange(user);
-
   const model = React.useMemo(() => PlanningModel.New({
-    careerPath: user ? getMixin(user, UserCareerMixin).careerPath ?? undefined : undefined,
+    careerPath: mixin?.careerPaths.firstOrNull()?.element.careerPath ?? undefined,
+    step: mixin?.careerPaths.firstOrNull()?.element.step ?? undefined,
   }), [user]);
 
   const [userVersion, updateUserVersion] = useVersion();
-  const careerPathRanges = Finder.useResultTableTyped(!model.careerPath ? null : {
-    queryName: CareerPathRangeEntity,
+  const careerPathSteps = Finder.useResultTableTyped(!model.careerPath ? null : {
+    queryName: CareerPathStepEntity,
     filterOptions: [
-      { token: CareerPathRangeEntity.token(a => a.careerPath), value: model.careerPath },
+      { token: CareerPathStepEntity.token(a => a.careerPath), value: model.careerPath },
     ],
     orderOptions: [
-      { token: CareerPathRangeEntity.token(a => a.salaryRange), orderType: "Ascending" },
-      { token: CareerPathRangeEntity.token(a => a.subStep), orderType: "Ascending" },
+      { token: CareerPathStepEntity.token(a => a.step), orderType: "Ascending" },
     ]
   }, {
-    entity: CareerPathRangeEntity.token(a => a.entity),
-    careerPath: CareerPathRangeEntity.token(a => a.careerPath),
-    salaryRange: CareerPathRangeEntity.token(a => a.salaryRange),
-    subStep: CareerPathRangeEntity.token(a => a.subStep),
+    entity: CareerPathStepEntity.token(a => a.entity),
+    careerPath: CareerPathStepEntity.token(a => a.careerPath),
+    step: CareerPathStepEntity.token(a => a.step),
   });
-
-  const userCarrerPathRanges = Finder.useResultTableTyped(!user ? null : {
-    queryName: CareerPathRangeEntity,
-    filterOptions: [
-      { token: CareerPathRangeEntity.token(a => a.careerPath), value: getMixin(user, UserCareerMixin).careerPath },
-    ],
-    orderOptions: [
-      { token: CareerPathRangeEntity.token(a => a.salaryRange), orderType: "Ascending" },
-      { token: CareerPathRangeEntity.token(a => a.subStep), orderType: "Ascending" },
-    ]
-  }, {
-    entity: CareerPathRangeEntity.token(a => a.entity),
-    careerPath: CareerPathRangeEntity.token(a => a.careerPath),
-    salaryRange: CareerPathRangeEntity.token(a => a.salaryRange),
-    subStep: CareerPathRangeEntity.token(a => a.subStep),
-  });
-
-
-  React.useEffect(() => {
-    var cpr = careerPathRanges == null ? null :
-      !SalaryRangeEntity.isInstance(userSalary) ? careerPathRanges?.firstOrNull() :
-        careerPathRanges.filter(a => is(a.salaryRange, userSalary)).onlyOrNull();
-
-    model.careerPathRange = cpr?.entity!;
-
-  }, [user, model.careerPath, Boolean(careerPathRanges), userSalary]);
 
   const generalSkills = SkillClient.useGeneralSkillEntities();
 
@@ -84,8 +57,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 
   const practice = Finder.useInDB(model.careerPath, CareerPathEntity.token(a => a.relatedToPractice));
 
-  const careerPathRange = Navigator.useFetchInState(model.careerPathRange, { avoidReset: true });
-  const salaryRange = careerPathRange?.salaryRange;
+  const careerPathRange = Navigator.useFetchInState(model.step, { avoidReset: true });
   const careerPath = Navigator.useFetchInState(model.careerPath, { avoidReset: true });
 
   const skillGroupMap = new Map([
@@ -107,10 +79,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     ...(careerPath?.specificSkills.map(a => a.element.skill) ?? [])
   ];
 
-  const skillLevelsMap = new Map([
-    ...(salaryRange?.skillLevels.map(a => [a.element.skill.id!, a.element] as const) ?? []),
-    ...(careerPathRange?.skillLevels.map(a => [a.element.skill.id!, a.element] as const) ?? []),
-  ]);
+  const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element) ?? new Map();
 
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 
@@ -133,9 +102,11 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     ctx.value.targets.push(newMListElement(newTarget));
   }
 
-  var compatible = !SalaryRangeEntity.isInstance(userSalary) ? null : userCarrerPathRanges?.filter(a => is(userSalary, a.salaryRange)).map(a => a.entity);
-  var current = compatible?.length == 1 ? compatible.single() : null;
-  var next = compatible?.length == 1 && SalaryRangeEntity.isInstance(userSalary) ? careerPathRanges?.filter(a => userSalary.id as number + 1 == a.salaryRange.id).map(a => a.entity).onlyOrNull() : null;
+  var cpe = model.careerPath && mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, model.careerPath));
+
+
+  var currentStep = cpe && cpe.element.step;
+  var nextStep = cpe && careerPathSteps?.[careerPathSteps.findIndex(e => is(e.entity, currentStep)) + 1]?.entity;
 
   return (
     <div>
@@ -143,30 +114,35 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
         <div className="col-sm-5 bg-light">
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={modelCtx.subCtx(m => m.careerPath)} onChange={forceUpdate} />
+              <EntityCombo ctx={modelCtx.subCtx(m => m.careerPath)}
+                data={mixin?.careerPaths.map(a => a.element.careerPath) ?? []}
+                view
+                find
+                onChange={() => {
+                  modelCtx.value.step = modelCtx.value.careerPath &&
+                    mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, modelCtx.value.careerPath))?.element.step!;
+                }}
+               />
             </div>
             <div className="col-sm-6">
-              <EntityCombo ctx={modelCtx.subCtx(m => m.careerPathRange)} onChange={forceUpdate}
-                data={careerPathRanges?.map(a => a.entity).map(lite => newLite(CareerPathRangeEntity, lite.id!, getToString(lite).between("(", ")"))) ?? []}
+              <EntityCombo ctx={modelCtx.subCtx(m => m.step)} onChange={forceUpdate}
+                data={careerPathSteps?.map(a => a.entity).map(lite => newLite(CareerPathStepEntity, lite.id!, newFunction(lite))) ?? []}
                 toStringFromData
-                optionHtmlAttributes={r => compatible?.some(a => is(r?.entity, a)) ? ({ style: { fontWeight: 'bold' } }) : {  }}
               />
               <div className="row">
                 <div className="col-sm-6">
-                  {current && user && <a className={classes('salary-range', is(careerPathRange, current) && 'disabled')} href="#"
+                  {currentStep && user && <a className={classes('salary-range', is(careerPathRange, currentStep) && 'disabled')} href="#"
                     onClick={e => {
                       e.preventDefault();
-                      model.careerPathRange = current!;
-                      model.careerPath = getMixin(user!, UserCareerMixin).careerPath!;
+                      model.step = currentStep!;
                       forceUpdate();
                     }}>{PlanningMessage.Current.niceToString()}</a>}
                 </div>
                 <div className="col-sm-6 text-end">
-                  {next && user && <a className={classes('salary-range', is(careerPathRange, next) && 'disabled')} href="#"                    
+                  {nextStep && user && <a className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')} href="#"                    
                     onClick={e => {
                       e.preventDefault();
-                      model.careerPathRange = next!;
-                      model.careerPath = getMixin(user, UserCareerMixin).careerPath!;
+                      model.step = nextStep!;
                       forceUpdate();
                     }}>{PlanningMessage.Next.niceToString()}</a>}
                 </div>
@@ -199,21 +175,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
         <div className="col-sm-7">
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(pl => pl.user)} readOnly
-                helpText={
-                  userSalary === undefined ? "…" :
-                    userSalary === null ? "- salary range not set -" : 
-                      SalaryRangeEntity.isInstance(userSalary) ? getToString(userSalary) :
-                        <span><FontAwesomeIcon icon="lock"/> <a href="#" onClick={e => {
-                          e.preventDefault();
-                          if (isPermissionAuthorized(UserCareerPermission.ShowGlobalKey))
-                            Cryptography.askGlobalKey();
-                          else if (is(AuthClient.currentUser(), ctx.value.user))
-                            Cryptography.askUserKey();
-                          else
-                            throw new Error("Unexpected");
-                        }}>Salary Range Locked</a></span>
-                    } />
+              <AutoLine ctx={ctx.subCtx(pl => pl.user)} readOnly />
             </div>
             <div className="col-sm-3">
               <AutoLine ctx={ctx.subCtx(pl => pl.date)} />
@@ -282,3 +244,8 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
   );
 }
 
+
+function newFunction(lite: Lite<CareerPathStepEntity>): unknown {
+  const str = getToString(lite);
+  return str.tryBetween("(", ")") ?? str;
+}
