@@ -102,11 +102,16 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
           </div>
         </div>
         <div className="col-sm-2">
-          <SearchValueLine ctx={ctx} onExplored={updateAbsenceVersion} findOptions={{
-            queryName: AbsenceTimeEntity,
-            filterOptions: [],
-            includeDefaultFilters: true,
-          }}/>
+          <SearchValueLine ctx={ctx}
+            onValueChanged={updateAbsenceVersion}
+            create
+            isLink
+            findOptions={{
+              queryName: AbsenceTimeEntity,
+              filterOptions: [],
+              includeDefaultFilters: true,
+            }}
+          />
         </div>
       </div>}
       {<div className="my-2">
@@ -155,7 +160,7 @@ function AbsenceOverview(p: {
   }, {
     startDate: AbsenceTimeEntity.token(a => a.startDate),
     endDate: AbsenceTimeEntity.token(a => a.startDate),
-  }, [model.startDate, model.endDate, p.absenceVersion]);
+  }, [model.startDate, model.endDate, p.absenceVersion], { avoidReset: true });
 
   const users = useAPI(() => {
     if (!model.userOrGroupOrProject)
@@ -180,7 +185,7 @@ function AbsenceOverview(p: {
 
   const dayPlans = useAPI(() => model.userOrGroupOrProject == null ? Promise.resolve(null) :
     PlanningClient.API.usersPlans(ResourcePlanRequest.New({ userOrGroup: model.userOrGroupOrProject, startDate: model.startDate, endDate: model.endDate })),
-    [model.userOrGroupOrProject, model.startDate, model.endDate], { avoidReset: true });
+    [model.userOrGroupOrProject, model.startDate, model.endDate, p.absenceVersion], { avoidReset: true });
 
   if (absences === undefined || users === undefined || dayPlans === undefined)
     return JavascriptMessage.loading.niceToString();
