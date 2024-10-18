@@ -13,6 +13,9 @@ using System.Collections.Generic;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using System.Text.RegularExpressions;
 using System.Linq;
+using Signum.Mailing;
+using Signum.Mailing.Templates;
+using Signum.UserAssets.Queries;
 
 namespace Meros.Career;
 
@@ -121,8 +124,6 @@ public static class SkillLogic
 
             sb.Include<UserSkillEntity>()
                 .WithUniqueIndex(us => new { us.User, us.Skill })
-                .WithSave(UserSkillOperation.Save)
-                .WithDelete(UserSkillOperation.Delete)
                 .WithExpressionFrom((UserEntity u) => u.UserSkills())
                 .WithExpressionFrom((SkillEntity u) => u.UserSkills())
                 .WithQuery(() => e => new
@@ -133,6 +134,8 @@ public static class SkillLogic
                     e.Skill,
                     e.SkillLevel
                 });
+
+            UserSkillGraph.Register();
 
             QueryUtils.OrderAdapters.Add(qt =>
             {
@@ -302,7 +305,55 @@ public static class SkillLogic
 
             FileTypeLogic.Register(SkillCertificateFileType.Certificate, skillCertificateFolder);
 
-            UserSkillEvaluaitonGraph.Register();
+            EmailModelLogic.RegisterEmailModel<UserEvaluationStartedEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                Recipients =
+                {
+                    new EmailTemplateRecipientEmbedded
+                    {
+                        Kind = EmailRecipientKind.To,
+                        Token = new QueryTokenEmbedded($"Entity.{nameof(UserEntity.EmailOwnerData)}"),
+                    },
+                    new EmailTemplateRecipientEmbedded
+                    {
+                        Kind = EmailRecipientKind.Cc,
+                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead"),
+                    }
+                },
+
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Subject = "Skill evaluation requested",
+                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Carrers.UserEvaluationStartedEmail.html")!.ReadAllBytes()),
+                }).ToMList()
+            });
+
+            EmailModelLogic.RegisterEmailModel<UserEvaluationCompletedEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                Recipients =
+                {
+                    new EmailTemplateRecipientEmbedded
+                    {
+                        Kind = EmailRecipientKind.To,
+                        Token = new QueryTokenEmbedded($"Entity.Practice.{nameof(UserEntity.EmailOwnerData)}"),
+                    },
+                    new EmailTemplateRecipientEmbedded
+                    {
+                        Kind = EmailRecipientKind.Cc,
+                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead"),
+                    }
+                },
+
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Subject = "@[Entity] has completed skill evaluation",
+                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Carrers.UserEvaluationFinishedEmail.html")!.ReadAllBytes()),
+                }).ToMList()
+            });
+
+            UserEvaluatonGraph.Register();
         }
     }
 
@@ -337,7 +388,37 @@ public static class SkillLogic
 }
 
 
-public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
+public class UserSkillGraph : Graph<UserSkillEntity>
+{
+    public static void Register()
+    {
+        new Execute(UserSkillOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => { },
+        }.Register();
+
+        new Execute(UserSkillOperation.CopyTalent)
+        {
+            CanExecuteExpression = (e) => e.TalentAnswered ? null : "Talend did not answer yet",
+            Execute = (e, args) =>
+            {
+                e.PrincipalAnswered = true;
+                e.SkillLevelFromPrincipal = e.SkillLevelFromTalent;
+                e.Save();
+            }
+        }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+
+        new Delete(UserSkillOperation.Delete)
+        {
+            Delete = (e, _) => { e.Delete(); },
+        }.Register();
+    }
+}
+
+
+public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
 {
     public static void Register()
     {
@@ -350,9 +431,13 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.Idle },
             ToStates = { SkillEvaluationStatus.UserEvaluation },
-            Execute = (e, _) =>
+            Execute = (user, _) =>
             {
-                e.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.UserEvaluation;
+                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.UserEvaluation;
+
+                user.Save();
+
+                new UserEvaluationStartedEmailModel(user).SendMailAsync();
             },
         }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
@@ -372,6 +457,10 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
                     throw new InvalidOperationException("There are some skills not self-evaluated:" + missingSkills.CommaAnd(a => a.Name));
 
                 user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
+
+                user.Save();
+
+                new UserEvaluationCompletedEmailModel(user).SendMailAsync();
             },
         }.Register();
 

@@ -19,6 +19,7 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} />
+          <AutoLine ctx={ctx.subCtx(s => s.order)} />
         </div>
       </div>
 
@@ -53,7 +54,7 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
           { token: CareerPathEntity.token(a => a.id), },
           { token: CareerPathEntity.token(a => a.name), },
           { token: CareerPathEntity.token(a => a.entity.specificSkills).separatedByComma().append(a => a.skill), },
-        ]
+          ],
       }} />
       </div>}
 

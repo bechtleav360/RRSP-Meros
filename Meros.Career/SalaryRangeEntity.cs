@@ -89,6 +89,8 @@ public class CareerPathEntity : Entity
     [Unit("€/year")]
     public decimal MaxSalaryForDiagram { get; set; }
 
+    public decimal Order { get; set; }
+
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
     public Lite<PracticeEntity>? RelatedToPractice { get; set; }

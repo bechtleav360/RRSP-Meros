@@ -12,8 +12,14 @@
 	  <TypeScriptCompile Remove="node_modules\**" />
 	</ItemGroup>
 
+
 	<ItemGroup>
 	  <TypeScriptCompile Remove="Skills\RadarChart.tsx" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Include="UserEvaluationFinishedEmail.html" />
+		<EmbeddedResource Include="UserEvaluationStartedEmail.html" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -49,6 +55,10 @@
 	<ItemGroup>
 	  <Folder Include="Certificates\" />
 	  <Folder Include="Planning\Template\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Page Include="UserEvaluationFinishedEmail.html" />
 	</ItemGroup>
 
 	<ProjectExtensions><VisualStudio><UserProperties NpmRestoreOnProjectOpen="True" /></VisualStudio></ProjectExtensions>

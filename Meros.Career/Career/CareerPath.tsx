@@ -83,6 +83,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               <div className="col-sm-4">
                 <AutoLine ctx={ctx.subCtx(s => s.minSalaryForDiagram)} />
                 <AutoLine ctx={ctx.subCtx(s => s.maxSalaryForDiagram)} />
+                <AutoLine ctx={ctx.subCtx(s => s.order)} />
               </div>
             </div>
 

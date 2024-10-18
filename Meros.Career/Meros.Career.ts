@@ -30,6 +30,7 @@ export interface CareerPathEntity extends Entities.Entity {
   description: string | null;
   minSalaryForDiagram: number;
   maxSalaryForDiagram: number;
+  order: number;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   relatedToPractice: Entities.Lite<PracticeEntity> | null;
   specificSkills: Entities.MList<SkillWithGroupEmbedded>;
@@ -133,6 +134,7 @@ export interface OrganizationalUnitEntity extends Entities.Entity {
   Type: "OrganizationalUnit";
   name: string;
   principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+  order: number;
 }
 
 export module OrganizationalUnitOperation {
@@ -151,7 +153,9 @@ export interface PracticeEntity extends Entities.Entity {
   Type: "Practice";
   shortName: string;
   fullName: string;
+  order: number;
   practiceLead: Entities.Lite<Authorization.UserEntity> | null;
+  principalForNotifications: Entities.Lite<Authorization.UserEntity> | null;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   description: string | null;
   goals: string | null;
@@ -451,6 +455,7 @@ export module UserSkillMessage {
 
 export module UserSkillOperation {
   export const Save : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Save");
+  export const CopyTalent : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.CopyTalent");
   export const Delete : Operations.DeleteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Delete");
 }
 

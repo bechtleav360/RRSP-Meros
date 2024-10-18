@@ -42,7 +42,7 @@ public static class CareerLogic
                   {
                       Entity = e,
                       e.Id,
-                      e.Name
+                      e.Name,
                   });
             
             QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.AssignedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Assigned.NiceToString()})");
@@ -110,7 +110,7 @@ public static class CareerLogic
                       e.Save();
 
                       Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
-                      .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
+                      .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Element.Skill.IsGeneral && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
                       .UnsafeDeleteMList();
                   })
                   .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathRanges().UnsafeDelete(); cp.Delete(); })

@@ -40,6 +40,29 @@ export namespace CareerClient {
     Navigator.addSettings(new EntitySettings(CareerPathStepEntity, m => import('./Career/CareerPathStep')));
     Navigator.addSettings(new EntitySettings(RoleAssignmentEntity, m => import('./Career/RoleAssignment')));
 
+    Finder.addSettings({
+      queryName: OrganizationalUnitEntity,
+      defaultOrders: [
+        { token: OrganizationalUnitEntity.token(a => a.entity.order), orderType: "Ascending" },
+        { token: OrganizationalUnitEntity.token(a => a.id), orderType: "Ascending" },
+      ]
+    })
+
+    Finder.addSettings({
+      queryName: PracticeEntity,
+      defaultOrders: [
+        { token: PracticeEntity.token(a => a.entity.order), orderType: "Ascending" },
+        { token: PracticeEntity.token(a => a.id), orderType: "Ascending" },
+      ]
+    })
+
+    Finder.addSettings({
+      queryName: CareerPathEntity,
+      defaultOrders: [
+        { token: CareerPathEntity.token(a => a.entity.order), orderType: "Ascending" },
+        { token: CareerPathEntity.token(a => a.id), orderType: "Ascending" },
+      ]
+    })
    
   }
 }
