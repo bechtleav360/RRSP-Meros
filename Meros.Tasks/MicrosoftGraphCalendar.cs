@@ -59,7 +59,7 @@ public class MicrosoftGraphCalendar
         {
             a.QueryParameters.StartDateTime = ((DateTimeOffset)start).ToString("u").TrimEnd('Z');
             a.QueryParameters.EndDateTime = ((DateTimeOffset)end).ToString("u").TrimEnd('Z');
-            a.QueryParameters.Filter = "subject ne null and startsWith(subject, 'Abwesend ')";
+            a.QueryParameters.Filter = "subject ne null and (startsWith(subject, 'Abwesend ') or startsWith(subject, 'Vacation'))";
             a.QueryParameters.Top = 1000;
         });
 
