@@ -103,7 +103,6 @@ public static class SkillOperation
     public static readonly ExecuteSymbol<SkillEntity> Publish;
     public static readonly ExecuteSymbol<SkillEntity> BackToDraft;
     public static readonly DeleteSymbol<SkillEntity> Delete;
-    public static readonly ExecuteSymbol<SkillEntity> DeleteSimilarAndKeepThis;
 }
 
 public class SkillLiteModel : ModelEntity

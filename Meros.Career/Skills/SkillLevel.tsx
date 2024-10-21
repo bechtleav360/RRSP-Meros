@@ -137,7 +137,7 @@ function useSkill(liteOrName: SkillEntity | Lite<SkillEntity> | string | undefin
       queryName: SkillEntity.typeName,
       filterOptions: [{
         token: SkillEntity.token(a => a.name),
-        value: liteOrName
+        value: name
       }]
     }).then(a => a.single() as SkillEntity);
 

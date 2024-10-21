@@ -125,7 +125,6 @@ export namespace SkillClient {
       color: "success"
     }));
 
-
     Operations.addSettings(new EntityOperationSettings(TrainingOperation.ConvertInCertificate, {
       group: null,
       icon: "certificate",

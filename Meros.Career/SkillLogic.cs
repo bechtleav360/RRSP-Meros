@@ -389,29 +389,6 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
             Execute = (e, _) => { },
         }.Register();
 
-        new Graph<SkillEntity>.Execute(SkillOperation.DeleteSimilarAndKeepThis)
-        {
-            CanExecute = s => Database.Query<SkillEntity>().Any(a => !a.Is(s) && a.Name == s.Name) ? null : "Only skill with this name",
-            Execute = (s, _) =>
-            {
-                var others = Database.Query<SkillEntity>().Where(a => !a.Is(s) && a.Name == s.Name).ToList();
-
-                foreach (var o in others)
-                {
-                    o.LevelDescriptions.Clear();
-                    o.Save();
-
-
-                    Database.MListQuery((CertificateEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                    Database.MListQuery((TrainingEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                    Database.MListQuery((ExperienceEntity e) => e.UsedSkills).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.UsedSkills.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                    Administrator.MoveAllForeignKeys(o.ToLite(), s.ToLite());
-
-                    o.Delete();
-                }
-            },
-        }.Register();
-
         new Graph<SkillEntity>.Delete(SkillOperation.Delete)
         {
             Delete = (s, _) => {

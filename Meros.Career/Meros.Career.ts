@@ -339,7 +339,6 @@ export module SkillOperation {
   export const Publish : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Publish");
   export const BackToDraft : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.BackToDraft");
   export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
-  export const DeleteSimilarAndKeepThis : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.DeleteSimilarAndKeepThis");
 }
 
 export const SkillState: EnumType<SkillState> = new EnumType<SkillState>("SkillState");
