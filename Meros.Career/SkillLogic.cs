@@ -292,14 +292,14 @@ public static class SkillLogic
                     new EmailTemplateRecipientEmbedded
                     {
                         Kind = EmailRecipientKind.Cc,
-                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead"),
+                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead.{nameof(UserEntity.EmailOwnerData)}"),
                     }
                 },
 
                 Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
                 {
                     Subject = "Skill evaluation requested",
-                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Carrers.UserEvaluationStartedEmail.html")!.ReadAllBytes()),
+                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Career.UserEvaluationStartedEmail.html")!.ReadAllBytes()),
                 }).ToMList()
             });
 
@@ -311,19 +311,19 @@ public static class SkillLogic
                     new EmailTemplateRecipientEmbedded
                     {
                         Kind = EmailRecipientKind.To,
-                        Token = new QueryTokenEmbedded($"Entity.Practice.{nameof(UserEntity.EmailOwnerData)}"),
+                        Token = new QueryTokenEmbedded($"Entity.Practice.PrincipalForNotifications.{nameof(UserEntity.EmailOwnerData)}"),
                     },
                     new EmailTemplateRecipientEmbedded
                     {
                         Kind = EmailRecipientKind.Cc,
-                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead"),
+                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead.{nameof(UserEntity.EmailOwnerData)}"),
                     }
                 },
 
                 Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
                 {
                     Subject = "@[Entity] has completed skill evaluation",
-                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Carrers.UserEvaluationFinishedEmail.html")!.ReadAllBytes()),
+                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Career.UserEvaluationFinishedEmail.html")!.ReadAllBytes()),
                 }).ToMList()
             });
 
