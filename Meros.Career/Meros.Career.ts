@@ -71,8 +71,7 @@ export interface CertificateEntity extends Entities.Entity {
   subject: string | null;
   renewalFrequency: number | null;
   lastUpdated: string /*DateOnly*/ | null;
-  duration: number | null;
-  price: number | null;
+  examPrice: number | null;
   url: string | null;
   description: string | null;
   skillLevels: Entities.MList<SkillLevelEmbedded>;
@@ -274,6 +273,7 @@ export interface SkillEntity extends Entities.Entity {
   order: number;
   numLevels: number;
   description: string | null;
+  state: SkillState;
   levelDescriptions: Entities.MList<SkillLevelDescriptionEmbedded>;
 }
 
@@ -319,8 +319,8 @@ export const SkillLiteModel: Type<SkillLiteModel> = new Type<SkillLiteModel>("Sk
 export interface SkillLiteModel extends Entities.ModelEntity {
   Type: "SkillLiteModel";
   name: string;
-  subName: string | null;
   isGeneral: boolean;
+  numLevels: number;
 }
 
 export const SkillMatrixModel: Type<SkillMatrixModel> = new Type<SkillMatrixModel>("SkillMatrixModel");
@@ -336,9 +336,16 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
 
 export module SkillOperation {
   export const Save : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Save");
+  export const Publish : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Publish");
+  export const BackToDraft : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.BackToDraft");
   export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
   export const DeleteSimilarAndKeepThis : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.DeleteSimilarAndKeepThis");
 }
+
+export const SkillState: EnumType<SkillState> = new EnumType<SkillState>("SkillState");
+export type SkillState =
+  "Draft" |
+  "Published";
 
 export const SkillWithGroupEmbedded: Type<SkillWithGroupEmbedded> = new Type<SkillWithGroupEmbedded>("SkillWithGroupEmbedded");
 export interface SkillWithGroupEmbedded extends Entities.EmbeddedEntity {

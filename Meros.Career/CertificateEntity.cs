@@ -31,11 +31,8 @@ public class CertificateEntity : Entity
 
     public DateOnly? LastUpdated { get; set; }
 
-    [DecimalsValidator, Unit("Std")]
-    public decimal? Duration { get; set; }
-
     [DecimalsValidator, Unit("€")]
-    public decimal? Price { get; set; }
+    public decimal? ExamPrice { get; set; }
 
     [StringLengthValidator(Max = 100), URLValidator]
     public string? Url { get; set; }

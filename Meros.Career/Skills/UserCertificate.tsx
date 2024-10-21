@@ -45,10 +45,9 @@ export default function UserCertificate(p: { ctx: TypeContext<UserCertificateEnt
 
                   <div className="row">
                     <div className="col-sm-6">
-                      <AutoLine ctx={tctx2.subCtx(s => s.duration)} labelColumns={6} />
+                      <AutoLine ctx={tctx2.subCtx(s => s.examPrice)} labelColumns={6} />
                     </div>
                     <div className="col-sm-6">
-                      <AutoLine ctx={tctx2.subCtx(s => s.price)} labelColumns={6} />
                     </div>
                   </div>
 

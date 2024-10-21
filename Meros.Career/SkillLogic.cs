@@ -74,51 +74,23 @@ public static class SkillLogic
 
 
             sb.Include<SkillEntity>()
-                .WithUniqueIndex(s => new { s.Name, s.SubName })
+                .WithUniqueIndex(s => new { s.Name })
                 .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
-                .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, SubName = sk.SubName, IsGeneral = sk.IsGeneral })
-                .WithSave(SkillOperation.Save)
-                .WithDelete(SkillOperation.Delete, (s, args) =>
-                {
-                    Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
-                    Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
-                    //UserSkills, Trainings and Certificates should be removed manually
-                    s.Delete();
-                })
+                .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, IsGeneral = sk.IsGeneral, NumLevels = sk.NumLevels })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.Name,
-                    e.SubName,
                     e.Description,
                     e.IsGeneral,
                     e.NumLevels,
+                    e.State,
                 });
 
 
-            new Graph<SkillEntity>.Execute(SkillOperation.DeleteSimilarAndKeepThis)
-            {
-                CanExecute = s => Database.Query<SkillEntity>().Any(a => !a.Is(s) && a.Name == s.Name) ? null : "Only skill with this name",
-                Execute = (s, _) => 
-                {
-                    var others = Database.Query<SkillEntity>().Where(a => !a.Is(s) && a.Name == s.Name).ToList();
 
-                    foreach (var o in others)
-                    {
-                        o.LevelDescriptions.Clear();
-                        o.Save();
-
-
-                        Database.MListQuery((CertificateEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                        Database.MListQuery((TrainingEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                        Database.MListQuery((ExperienceEntity e) => e.UsedSkills).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.UsedSkills.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                        Administrator.MoveAllForeignKeys(o.ToLite(), s.ToLite());
-
-                        o.Delete();
-                    }
-                },
-            }.Register();
+            SkillGraph.Register();
 
             SkillCache = sb.GlobalLazy(() => Database.Query<SkillEntity>().ToHashSet(), new InvalidateWith(typeof(SkillEntity)));
 
@@ -156,7 +128,12 @@ public static class SkillLogic
 
             sb.Include<CertificateEntity>()
               .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-              .WithSave(CertificateOperation.Save)
+              .WithSave(CertificateOperation.Save, (c, args) =>
+              {
+                  c.Save();
+                  var users = c.UserCertificates().Select(uc => uc.User).ToList();
+                  users.ForEach(u => CreateMissingUserSkills(u, c.SkillLevels));
+              })
               .WithDelete(CertificateOperation.Delete)
               .WithQuery(() => e => new
               {
@@ -164,8 +141,7 @@ public static class SkillLogic
                   e.Id,
                   e.Name,
                   e.Issuer,
-                  e.Duration,
-                  e.Price,
+                  e.ExamPrice,
                   e.Level,
                   e.Role,
                   e.Product,
@@ -185,8 +161,7 @@ public static class SkillLogic
                         Name = e.Name,
                         Issuer = e.Issuer,
                         Description = e.Description,
-                        Duration = e.Duration,
-                        Price = e.Price,
+                        Price = e.ExamPrice,
                         Url = e.Url,
                         SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
                     }.Execute(TrainingOperation.Save);
@@ -251,8 +226,7 @@ public static class SkillLogic
                         Name = e.Name,
                         Issuer = e.Issuer,
                         Description = e.Description,
-                        Duration = e.Duration,
-                        Price = e.Price,
+                        ExamPrice = e.Price,
                         Url = e.Url,
                         SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
                     }.Execute(CertificateOperation.Save);
@@ -387,6 +361,69 @@ public static class SkillLogic
     }
 }
 
+
+public class SkillGraph : Graph<SkillEntity, SkillState>
+{
+    public static void Register()
+    {
+        GetState = f => f.State;
+
+        new Graph<SkillEntity>.Execute(SkillOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => { },
+        }.Register();
+
+        new Execute(SkillOperation.Publish)
+        {
+            FromStates = { SkillState.Draft },
+            ToStates = { SkillState.Published },
+            Execute = (e, _) => { },
+        }.Register();
+
+        new Execute(SkillOperation.BackToDraft)
+        {
+            FromStates = { SkillState.Published },
+            ToStates = { SkillState.Draft },
+            Execute = (e, _) => { },
+        }.Register();
+
+        new Graph<SkillEntity>.Execute(SkillOperation.DeleteSimilarAndKeepThis)
+        {
+            CanExecute = s => Database.Query<SkillEntity>().Any(a => !a.Is(s) && a.Name == s.Name) ? null : "Only skill with this name",
+            Execute = (s, _) =>
+            {
+                var others = Database.Query<SkillEntity>().Where(a => !a.Is(s) && a.Name == s.Name).ToList();
+
+                foreach (var o in others)
+                {
+                    o.LevelDescriptions.Clear();
+                    o.Save();
+
+
+                    Database.MListQuery((CertificateEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
+                    Database.MListQuery((TrainingEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
+                    Database.MListQuery((ExperienceEntity e) => e.UsedSkills).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.UsedSkills.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
+                    Administrator.MoveAllForeignKeys(o.ToLite(), s.ToLite());
+
+                    o.Delete();
+                }
+            },
+        }.Register();
+
+        new Graph<SkillEntity>.Delete(SkillOperation.Delete)
+        {
+            Delete = (s, _) => {
+
+                Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                //UserSkills, Trainings and Certificates should be removed manually
+                s.Delete();
+            },
+        }.Register();
+    }
+}
 
 public class UserSkillGraph : Graph<UserSkillEntity>
 {

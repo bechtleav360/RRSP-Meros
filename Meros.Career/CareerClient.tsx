@@ -25,6 +25,7 @@ import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import ErrorModal from "@framework/Modals/ErrorModal";
 import { EntityLink } from "@framework/Search";
 import { Constructor } from "@framework/Constructor";
+import { skillsPromiseCache } from "./Skills/SkillLevel";
 
 export namespace CareerClient {
   
@@ -62,7 +63,9 @@ export namespace CareerClient {
         { token: CareerPathEntity.token(a => a.entity.order), orderType: "Ascending" },
         { token: CareerPathEntity.token(a => a.id), orderType: "Ascending" },
       ]
-    })
+    });
+
+    Navigator.registerEntityChanged(SkillEntity, () => skillsPromiseCache.clear());
    
   }
 }

@@ -23,90 +23,102 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
   const ctxBasic = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
+  function renderMain() {
+    return (
+
+      <div>
+        <AutoLine ctx={ctx.subCtx(s => s.name)}
+          helpText={<CheckboxLine ctx={ctx.subCtx(s => s.isGeneral)} inlineCheckbox />}
+          extraButtons={vl => <CopyPromptButton skill={ctx.value} />} />
+
+        <MarkDownTextAreaLine ctx={ctx.subCtx(s => s.description)} />
+
+        <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2}
+          extraButtons={vl => <a className="sf-line-button mx-1" onClick={async e => {
+            e.preventDefault();
+
+            const text = await navigator.clipboard.readText();
+
+            var pasteResult = await getDescriptions(text);
+
+            ctx.value.description = pasteResult.description ?? null;
+            ctx.value.numLevels = pasteResult.levels.length;
+            ctx.value.levelDescriptions = pasteResult.levels.map((d, i) => newMListElement(SkillLevelDescriptionEmbedded.New({
+              level: i + 1,
+              description: d
+            })));
+            ctx.value.modified = true;
+
+            forceUpdate();
+
+          }}><ChatGPTIcon />Paste Answer</a>}
+          onChange={() => {
+
+            ctx.value.levelDescriptions.extract(a => a.element.level > ctx.value.numLevels);
+            Array.range(1, ctx.value.numLevels + 1)
+              .map(level => {
+                if (!ctx.value.levelDescriptions.some(a => a.element.level == level && a.element.practice == null))
+                  ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: level })));
+              })
+
+            forceUpdate();
+          }} />
+
+
+
+
+        {
+          mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
+            .filter(a => a.value.practice == null)
+            .orderBy(a => a.value.level)
+            .map(c =>
+
+              <MarkDownTextAreaLine key={c.value.level}
+                label={<div className="d-flex"><SkillLevel level={c.value.level} skill={ctx.value} />&nbsp;Level {c.value.level}</div>}
+                ctx={c.subCtx(a => a.description)}
+                helpText={<div>
+
+                  {mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
+                    .filter(c2 => c2.value.practice != null && c.value.level == c2.value.level)
+                    .map(c2 => <MarkDownTextAreaLine key={c2.value.practice!.id} ctx={c2.subCtx(a => a.description, { formGroupStyle: "Basic" })} label={<span style={{ color: "black" }}>
+                      <a href="#" className="sf-line-button sf-remove" onClick={e => {
+                        e.preventDefault();
+                        ctx.value.levelDescriptions.extract(a => a.element == c2.value);
+                        ctx.value.modified = true;
+                        forceUpdate();
+
+                      }} >{EntityBaseController.getRemoveIcon()}</a> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
+                  }
+                  <a href="#" className="sf-line-button sf-create" onClick={e => {
+                    e.preventDefault();
+                    Finder.find(PracticeEntity)
+                      .then(p => {
+                        if (!p)
+                          return;
+
+                        ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: c.value.level, practice: p })));
+                        ctx.value.modified = true;
+                        forceUpdate();
+                      });
+
+                  }}
+                  >{EntityBaseController.getCreateIcon()} Add Hint for Practice</a>
+                </div>}
+              />
+            )
+        }
+      </div>
+    );
+  }
+
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.name)}
-        helpText={<CheckboxLine ctx={ctx.subCtx(s => s.isGeneral)} inlineCheckbox />}
-        extraButtons={vl => <CopyPromptButton skill={ctx.value} />} />
-
-      <MarkDownTextAreaLine ctx={ctx.subCtx(s => s.description)} />
-
-      <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2}
-        extraButtons={vl => <a className="sf-line-button mx-1" onClick={async e => {
-          e.preventDefault();
-
-          const text = await navigator.clipboard.readText();
-
-          var pasteResult = await getDescriptions(text);
-
-          ctx.value.description = pasteResult.description ?? null;
-          ctx.value.numLevels = pasteResult.levels.length;
-          ctx.value.levelDescriptions = pasteResult.levels.map((d, i) => newMListElement(SkillLevelDescriptionEmbedded.New({
-            level: i + 1,
-            description: d
-          })));
-          ctx.value.modified = true;
-
-          forceUpdate();
-
-        }}><ChatGPTIcon />Paste Answer</a>}
-        onChange={() => {
-
-        ctx.value.levelDescriptions.extract(a => a.element.level > ctx.value.numLevels);
-        Array.range(1, ctx.value.numLevels + 1)
-          .map(level => {
-            if (!ctx.value.levelDescriptions.some(a => a.element.level == level && a.element.practice == null))
-              ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: level })));
-          })
-
-        forceUpdate();
-        }} />
-
-    
-
-
-      {
-        mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
-          .filter(a => a.value.practice == null)
-          .orderBy(a => a.value.level)
-          .map(c =>
-
-                <MarkDownTextAreaLine key={c.value.level}
-                  label={<div className="d-flex"><SkillLevel level={c.value.level} skill={ctx.value} />&nbsp;Level {c.value.level}</div>}
-                  ctx={c.subCtx(a => a.description)}
-                  helpText={<div>
-
-                    {mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
-                      .filter(c2 => c2.value.practice != null && c.value.level == c2.value.level)
-                      .map(c2 => <MarkDownTextAreaLine key={c2.value.practice!.id} ctx={c2.subCtx(a => a.description, { formGroupStyle: "Basic" })} label={<span style={{ color: "black" }}>
-                        <a href="#" className="sf-line-button sf-remove" onClick={e => {
-                          e.preventDefault();
-                          ctx.value.levelDescriptions.extract(a => a.element == c2.value);
-                          ctx.value.modified = true;
-                          forceUpdate();
-
-                        }} >{EntityBaseController.getRemoveIcon()}</a> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
-                    }
-                    <a href="#" className="sf-line-button sf-create" onClick={e => {
-                      e.preventDefault();
-                      Finder.find(PracticeEntity)
-                        .then(p => {
-                          if (!p)
-                            return;
-
-                          ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: c.value.level, practice: p })));
-                          ctx.value.modified = true;
-                          forceUpdate();
-                        });
-
-                    }}
-                    >{EntityBaseController.getCreateIcon()} Add Hint for Practice</a>
-                  </div>}
-                />
-          )
-      }
-
-      {ctx.value.isNew || <Tabs>
+ 
+      {ctx.value.isNew && renderMain()}
+      {!ctx.value.isNew && <Tabs>
+        <Tab title="Main" eventKey="main">
+          {renderMain()}
+        </Tab>
         {getTab({
           queryName: UserSkillEntity,
           filterOptions: [{
