@@ -31,7 +31,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         <AutoLine ctx={ctx.subCtx(s => s.name)}
           helpText={<CheckboxLine ctx={ctx.subCtx(s => s.isGeneral)} inlineCheckbox />}
           extraButtons={vl => <CopyPromptButton skill={ctx.value} />} />
-
+        <AutoLine ctx={ctx.subCtx(s => s.state)} readOnly />
         <MarkDownTextAreaLine ctx={ctx.subCtx(s => s.description)} />
 
         <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2}

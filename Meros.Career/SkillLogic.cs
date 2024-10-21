@@ -379,14 +379,20 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
         {
             FromStates = { SkillState.Draft },
             ToStates = { SkillState.Published },
-            Execute = (e, _) => { },
+            Execute = (e, _) =>
+            {
+                e.State = SkillState.Published;
+            },
         }.Register();
 
         new Execute(SkillOperation.BackToDraft)
         {
             FromStates = { SkillState.Published },
             ToStates = { SkillState.Draft },
-            Execute = (e, _) => { },
+            Execute = (e, _) =>
+            {
+                e.State = SkillState.Draft;
+            },
         }.Register();
 
         new Graph<SkillEntity>.Delete(SkillOperation.Delete)
