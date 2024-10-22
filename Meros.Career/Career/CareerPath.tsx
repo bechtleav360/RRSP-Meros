@@ -14,11 +14,11 @@ import { useForceUpdate } from '@framework/Hooks';
 import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 import { RadarChart, UserSkillPack, SkillValue } from '../Skills/RadarChart';
-import { getLevelValue, getSkillName, useAllSkills } from '../Skills/SkillLevel';
+import { getLevelValue, getSkillName } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
-import { getMixin, getToString, is, Lite, MList, newMListElement, toLite } from '@framework/Signum.Entities';
+import { getMixin, getToString, is, Lite, liteKey, MList, newMListElement, toLite } from '@framework/Signum.Entities';
 import { SkillClient } from '../SkillClient';
 import { ResultRow } from '@framework/FindOptions';
 
@@ -58,8 +58,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
     }
   }, [specificSkillGroups.length]);
 
-  const selectedSkills = showSkillsGroups.flatMap(gr => gr == "general" ? (generalSkills ?? []) :
-    ctx.value.specificSkills.filter(mle => mle.element.skill && is(mle.element.group, gr)).map(mle => mle.element.skill));
+  const selectedSkills = showSkillsGroups.flatMap(gr => gr == "general" ? (generalSkills?.map(skill => ({ skill: skill, ag: null })) ?? []) :
+    ctx.value.specificSkills.filter(mle => mle.element.skill && is(mle.element.group, gr)).map(mle => ({ skill: mle.element.skill, ag: mle.element.alternativeGroup })));
 
   return (
     <div>
@@ -67,7 +67,16 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
       <div className="row">
         <div className="col-sm-6 d-flex flex-column">
           <div>
+
+            <div className="row">
+              <div className="col-sm-10">
             <AutoLine ctx={ctx.subCtx(s => s.name)} />
+              </div>
+              <div className="col-sm-2">
+                <AutoLine ctx={ctx.subCtx(s => s.order)} />
+              </div>
+            </div>
+
 
             <div className="row">
               <div className="col-sm-8">
@@ -88,9 +97,9 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
    
 
-            <div className="my-3">
+            <div>
               <div className="text-end">
-              <label><input type="checkbox" checked={asTable} onClick={() => setAsTable(!asTable)} /> Show as table</label>
+                <label><input type="checkbox" checked={asTable} onChange={() => setAsTable(!asTable)} /> Show as table</label>
               </div>
               {asTable ?
                 <EntityTable ctx={ctx.subCtx(s => s.specificSkills)} avoidFieldSet="display-7" columns={[
@@ -117,10 +126,10 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   label: rr.entity,
                   color: "#888",
                   skills:
-                        selectedSkills.map<SkillValue>(s => ({
-                          skill: s,
-                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.Skill[" + getSkillName(s) + "]")?.value ?? null
-                        }))
+                    selectedSkills.map<SkillValue>(s => ({
+                      skill: s.skill,
+                      value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.Skill[" + getSkillName(s.skill) + "]")?.value ?? null
+                    }))
 
 
                 } as UserSkillPack)
@@ -132,8 +141,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   color: UserCircle.Options.getUserColor(rr.entity as Lite<UserEntity>),
                   filled: arr.length == 1,
                   skills: selectedSkills.map(s => ({
-                    skill: s,
-                    value: getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s) + "]")?.value as any) ?? null
+                    skill: s.skill,
+                    value: getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s.skill) + "]")?.value as any) ?? null
                   }) as SkillValue)
                 } as UserSkillPack)
               }) ?? [],
@@ -176,8 +185,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             { token: CareerPathStepEntity.token(a => a.id) },
             { token: CareerPathStepEntity.token(a => a.step) },
             ...selectedSkills.map(s => ({
-                  token: "Entity.Skill[" + getSkillName(s) + "]",
-                  displayName: (s.model as SkillLiteModel).name
+              token: "Entity.Skill[" + getSkillName(s.skill) + "]",
+              displayName: (s.skill.model as SkillLiteModel).name
                 }) as ColumnOption),
           ]
         }} />}
@@ -195,9 +204,9 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             { token: UserEntity.token(a => a.id) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.firstName) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.lastName) },
-            ...selectedSkills.map(skill => ({
-              token: "Entity.UserSkill[" + getSkillName(skill) + "]",
-              displayName: (skill.model as SkillLiteModel).name
+            ...selectedSkills.map(s => ({
+              token: "Entity.UserSkill[" + getSkillName(s.skill) + "]",
+              displayName: (s.skill.model as SkillLiteModel).name
             }) as ColumnOption)
           ]
         }} create={false} extraButtons={scl => [

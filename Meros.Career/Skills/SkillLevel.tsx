@@ -112,36 +112,41 @@ function getLevelDiv(selected: number, current: number, total: number, hover: nu
   );
 }
 
-let allSkillsPromise: Promise<Map<string, SkillEntity>> | undefined;
 
-export function useAllSkills(): Map<string, SkillEntity> | undefined {
-  const [allSkills, reload] = useAPIWithReload(() => allSkillsPromise ??= Navigator.API.fetchAll(SkillEntity).then(list => list.toMap(a => getToString(a))), []);
 
-  Navigator.useEntityChanged(SkillEntity, () => {
-    allSkillsPromise = undefined;
-    reload();
-  }, []);
-
-  return allSkills;
-}
+export const skillsPromiseCache: Map<string, Promise<SkillEntity>> = new Map<string, Promise<SkillEntity>>();
 
 function useSkill(liteOrName: SkillEntity | Lite<SkillEntity> | string | undefined): SkillEntity | undefined | null {
 
-  const allSkills = useAllSkills();
+  return useAPI(() => {
 
-  if (liteOrName == null)
-    return null;
+    if (liteOrName == undefined)
+      return null;
 
-  if (SkillEntity.isInstance(liteOrName))
-    return liteOrName;
+    if (SkillEntity.isInstance(liteOrName))
+      return liteOrName;
 
-  if (allSkills == null)
-    return undefined;
+    const name = SkillEntity.isLite(liteOrName) ? (liteOrName.model as SkillLiteModel).name : liteOrName
+
+    var promise = skillsPromiseCache.get(name);
+
+    if (promise != null)
+      return promise;
+
+    promise = Finder.fetchEntities({
+      queryName: SkillEntity.typeName,
+      filterOptions: [{
+        token: SkillEntity.token(a => a.name),
+        value: name
+      }]
+    }).then(a => a.single() as SkillEntity);
+
+    skillsPromiseCache.set(name, promise);
+
+    return promise;
 
 
-  const name = getSkillName(liteOrName);
-
-  return name == null ? null : allSkills.get(name);
+  }, [liteOrName]);
 }
 
 export function getSkillName(liteOrName: Lite<SkillEntity> | string): string {

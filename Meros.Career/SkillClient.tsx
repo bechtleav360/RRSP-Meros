@@ -1,6 +1,6 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation, ExperienceEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, TrainingEntity, TrainingOperation, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
+import { CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation, ExperienceEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, SkillOperation, TrainingEntity, TrainingOperation, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
@@ -113,6 +113,17 @@ export namespace SkillClient {
 
     Finder.registerPropertyFormatter(CareerPathStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
 
+    Operations.addSettings(new EntityOperationSettings(SkillOperation.BackToDraft, {
+      hideOnCanExecute: true,
+      icon: "undo",
+      color: "warning"
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(SkillOperation.Publish, {
+      hideOnCanExecute: true,
+      icon: "circle-up",
+      color: "success"
+    }));
 
     Operations.addSettings(new EntityOperationSettings(TrainingOperation.ConvertInCertificate, {
       group: null,

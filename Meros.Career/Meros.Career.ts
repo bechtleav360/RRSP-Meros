@@ -30,6 +30,7 @@ export interface CareerPathEntity extends Entities.Entity {
   description: string | null;
   minSalaryForDiagram: number;
   maxSalaryForDiagram: number;
+  order: number;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   relatedToPractice: Entities.Lite<PracticeEntity> | null;
   specificSkills: Entities.MList<SkillWithGroupEmbedded>;
@@ -70,8 +71,7 @@ export interface CertificateEntity extends Entities.Entity {
   subject: string | null;
   renewalFrequency: number | null;
   lastUpdated: string /*DateOnly*/ | null;
-  duration: number | null;
-  price: number | null;
+  examPrice: number | null;
   url: string | null;
   description: string | null;
   skillLevels: Entities.MList<SkillLevelEmbedded>;
@@ -133,6 +133,7 @@ export interface OrganizationalUnitEntity extends Entities.Entity {
   Type: "OrganizationalUnit";
   name: string;
   principals: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+  order: number;
 }
 
 export module OrganizationalUnitOperation {
@@ -151,7 +152,9 @@ export interface PracticeEntity extends Entities.Entity {
   Type: "Practice";
   shortName: string;
   fullName: string;
+  order: number;
   practiceLead: Entities.Lite<Authorization.UserEntity> | null;
+  principalForNotifications: Entities.Lite<Authorization.UserEntity> | null;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   description: string | null;
   goals: string | null;
@@ -270,6 +273,7 @@ export interface SkillEntity extends Entities.Entity {
   order: number;
   numLevels: number;
   description: string | null;
+  state: SkillState;
   levelDescriptions: Entities.MList<SkillLevelDescriptionEmbedded>;
 }
 
@@ -315,8 +319,8 @@ export const SkillLiteModel: Type<SkillLiteModel> = new Type<SkillLiteModel>("Sk
 export interface SkillLiteModel extends Entities.ModelEntity {
   Type: "SkillLiteModel";
   name: string;
-  subName: string | null;
   isGeneral: boolean;
+  numLevels: number;
 }
 
 export const SkillMatrixModel: Type<SkillMatrixModel> = new Type<SkillMatrixModel>("SkillMatrixModel");
@@ -332,9 +336,15 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
 
 export module SkillOperation {
   export const Save : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Save");
+  export const Publish : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Publish");
+  export const BackToDraft : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.BackToDraft");
   export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
-  export const DeleteSimilarAndKeepThis : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.DeleteSimilarAndKeepThis");
 }
+
+export const SkillState: EnumType<SkillState> = new EnumType<SkillState>("SkillState");
+export type SkillState =
+  "Draft" |
+  "Published";
 
 export const SkillWithGroupEmbedded: Type<SkillWithGroupEmbedded> = new Type<SkillWithGroupEmbedded>("SkillWithGroupEmbedded");
 export interface SkillWithGroupEmbedded extends Entities.EmbeddedEntity {
@@ -451,6 +461,7 @@ export module UserSkillMessage {
 
 export module UserSkillOperation {
   export const Save : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Save");
+  export const CopyTalent : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.CopyTalent");
   export const Delete : Operations.DeleteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Delete");
 }
 

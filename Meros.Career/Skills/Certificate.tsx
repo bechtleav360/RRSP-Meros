@@ -40,8 +40,7 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
               <AutoLine ctx={ctx.subCtx(s => s.lastUpdated)} />
             </div>
             <div className="col-sm-4">
-              <AutoLine ctx={ctx.subCtx(s => s.price)} />
-              <AutoLine ctx={ctx.subCtx(s => s.duration)} />
+              <AutoLine ctx={ctx.subCtx(s => s.examPrice)} />
             </div>
           </div>
 

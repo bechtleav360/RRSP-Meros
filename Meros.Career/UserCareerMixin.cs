@@ -1,6 +1,7 @@
 
 using DocumentFormat.OpenXml.Spreadsheet;
 using Signum.Authorization;
+using Signum.Mailing;
 
 namespace Meros.Career;
 
@@ -117,3 +118,22 @@ public static class UserSkillEvaluationOperation
     public static ExecuteSymbol<UserEntity> FinishAgreement;
     public static ExecuteSymbol<UserEntity> RestartEvaluation;
 }
+
+public class UserEvaluationStartedEmailModel : EmailModel<UserEntity>
+{
+    public string? Remarks { get; set; }
+
+    public UserEvaluationStartedEmailModel(UserEntity entity) : base(entity)
+    {
+    }
+}
+
+public class UserEvaluationCompletedEmailModel : EmailModel<UserEntity>
+{
+    public string? Remarks { get; set; }
+
+    public UserEvaluationCompletedEmailModel(UserEntity entity) : base(entity)
+    {
+    }
+}
+

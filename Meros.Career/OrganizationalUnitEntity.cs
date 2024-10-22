@@ -12,6 +12,8 @@ public class OrganizationalUnitEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<UserEntity>> Principals { get; set; } = new MList<Lite<UserEntity>>();
 
+    public int Order { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -33,7 +35,11 @@ public class PracticeEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string FullName { get; set; }
 
+    public int Order { get; set; }
+
     public Lite<UserEntity>? PracticeLead { get; set; }
+
+    public Lite<UserEntity>? PrincipalForNotifications { get; set; }
 
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
