@@ -237,6 +237,7 @@ public enum ProjectStatusReportMessage
     PleaseFirstGenerateTheReportFile,
     ProjectStatusReportEmailTemplateIsNotConfigured,
     TheProjectStatusReportFileIsNotGenerated,
+    ProjectStatusReportTemplateNotFound,
 }
 
 public enum SpecialUserQueryType

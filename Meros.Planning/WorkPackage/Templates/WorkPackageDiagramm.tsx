@@ -116,11 +116,11 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
           var capacity = pr.capacityPerWeek;
           while (capacity > 0) {
             // assumes we have enough users then pushes one object for each user
-            rwi.push(softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({'day': 7}), allocated: [], role: pr, capacity: Math.min(capacity, 5), remained: Math.min(capacity, 5) }))
+            rwi.push(softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({ 'week': 1 }), allocated: [], role: pr, capacity: Math.min(capacity, 5), remained: Math.min(capacity, 5) }))
             capacity -= 5;
           }
         } else {
-          rwi.push(...pr.users.map(u => softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({'day': 7}), allocated: [], role: pr, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity })));
+          rwi.push(...pr.users.map(u => softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({ 'week': 1 }), allocated: [], role: pr, user: u.element.user, capacity: u.element.allocatedCapacity, remained: u.element.allocatedCapacity })));
         }
       })
     });
@@ -218,7 +218,7 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
                 unAllocated -= allocate;
               }
 
-              var wpEndDate = week.plus({ day: Math.ceil(weekResources.flatMap(r => r.allocated).filter(r => is(r.wp, wp)).max(r => r.amount)!) / 5 * 7 });
+              var wpEndDate = week.plus({ day: weekResources.flatMap(r => r.allocated).filter(r => is(r.wp, wp)).max(r => r.amount)! * 7 / 5 });
               infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpEndDate, children: [], errors: errors });
               unAllocated = 0;
             } else if (remainedCapacity > 0) {

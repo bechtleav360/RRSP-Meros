@@ -56,6 +56,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="DocumentQMEntity" Description="Dokument-QM" PluralDescription="Dokumenten-QMs" Gender="n">
+    <Member Name="Attachments" Description="Anhänge" />
     <Member Name="ContentStatus" Description="Inhaltlicher Status" />
     <Member Name="Criterias" Description="Kriterien" />
     <Member Name="Description" Description="Beschreibung" />
@@ -68,6 +69,9 @@
     <Member Name="ResponsibleForDelivering" Description="Verantwortlich für die Lieferung" />
     <Member Name="Type" Description="Typ" />
     <Member Name="VersionNumber" Description="Versionsnummer" />
+  </Type>
+  <Type Name="DocumentQMFileType">
+    <Member Name="Attachment" Description="Anhang" />
   </Type>
   <Type Name="DocumentQMMessage">
     <Member Name="Comments" Description="Kommentare" />
