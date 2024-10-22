@@ -17,7 +17,9 @@ export namespace SkillClient {
 
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
 
-    Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill')));
+    Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill'), {
+      autocompleteConstructor: "name"
+    }));
     Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
     Navigator.addSettings(new EntitySettings(TrainingEntity, m => import('./Skills/Training')));

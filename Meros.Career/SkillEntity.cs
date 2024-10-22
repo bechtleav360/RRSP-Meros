@@ -50,9 +50,6 @@ public class SkillEntity : Entity, ICanBeOrdered
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    [StringLengthValidator(Max = 100)]
-    public string? SubName { get; set; }
-
     public bool IsGeneral { get; set; }
 
     public int Order { get; set; }

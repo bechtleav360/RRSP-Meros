@@ -268,7 +268,6 @@ export const SkillEntity: Type<SkillEntity> = new Type<SkillEntity>("Skill");
 export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
   name: string;
-  subName: string | null;
   isGeneral: boolean;
   order: number;
   numLevels: number;
