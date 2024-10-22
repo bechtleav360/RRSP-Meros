@@ -31,12 +31,12 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }): R
           <AutoLine ctx={ctx.subCtx(n => n.qMStatus)} />
         </div>
       </div>
-      <AutoLine ctx={ctx.subCtx(n => n.link, { labelColumns: 2 })} onChange={forceUpdate}
+      <AutoLine ctx={ctx.subCtx(n => n.link, { formGroupStyle: 'Basic' })} onChange={forceUpdate}
         helpText={ctx.value.link && <a href={toAbsoluteUrl(ctx.value.link)}>{DocumentQMMessage.OpenLink.niceToString()}</a>}
 
       />
-      <AutoLine ctx={ctx.subCtx(n => n.description, { labelColumns: 2 })} />
-      <MultiFileLine ctx={ctx.subCtx(d => d.attachments)} formGroupStyle="Basic" />
+      <AutoLine ctx={ctx.subCtx(n => n.description, { formGroupStyle: 'Basic' })} />
+      <MultiFileLine ctx={ctx.subCtx(d => d.attachments, { formGroupStyle: 'Basic' })}/>
       <EntityCheckboxList ctx={ctx.subCtx(d => d.criterias, { labelColumns: 2 })}        
         create
         columnCount={1}

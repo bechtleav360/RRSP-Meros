@@ -139,6 +139,7 @@ export module ProjectStatusReportMessage {
   export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("ProjectStatusReportMessage", "PleaseFirstGenerateTheReportFile");
   export const ProjectStatusReportEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportEmailTemplateIsNotConfigured");
   export const TheProjectStatusReportFileIsNotGenerated: MessageKey = new MessageKey("ProjectStatusReportMessage", "TheProjectStatusReportFileIsNotGenerated");
+  export const ProjectStatusReportTemplateNotFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportTemplateNotFound");
 }
 
 export module ProjectStatusReportOperation {
