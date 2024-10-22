@@ -103,6 +103,11 @@ export interface DocumentQMEntity extends Entities.Entity {
   link: string | null;
   criterias: Entities.MList<DocumentTypeCriteriaEntity>;
   documentCriterias: Entities.MList<DocumentQMCriteriaEntity>;
+  attachments: Entities.MList<Files.FilePathEmbedded>;
+}
+
+export module DocumentQMFileType {
+  export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "DocumentQMFileType.Attachment");
 }
 
 export module DocumentQMMessage {

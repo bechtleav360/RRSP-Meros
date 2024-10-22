@@ -5,6 +5,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml;
 using Meros.Project;
 using Signum.Excel;
+using Signum.Files;
 
 namespace Meros.ISO;
 
@@ -25,7 +26,7 @@ public static class DocumentQMLogic
     public static IQueryable<DocumentQMCommentEntity> Comments(this DocumentQMEntity e) =>
         As.Expression(() => Database.Query<DocumentQMCommentEntity>().Where(a => a.Document.Is(e)));
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm documentQMAttachmentFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -46,6 +47,8 @@ public static class DocumentQMLogic
                 });
 
             DocumentQMGraph.Register();
+
+            FileTypeLogic.Register(DocumentQMFileType.Attachment, documentQMAttachmentFolder);
 
             sb.Include<DocumentQMCriteriaEntity>()
                   .WithSave(DocumentQMCriteriaOperation.Save)

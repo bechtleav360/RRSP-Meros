@@ -1,5 +1,6 @@
 using Meros.Project;
 using Signum.Authorization;
+using Signum.Files;
 
 namespace Meros.ISO;
 
@@ -38,6 +39,10 @@ public class DocumentQMEntity : Entity
 
     [PreserveOrder, NoRepeatValidator]
     public MList<DocumentQMCriteriaEntity> DocumentCriterias { get; set; } = new MList<DocumentQMCriteriaEntity>();
+
+    [PreserveOrder, NoRepeatValidator]
+    [DefaultFileType(nameof(DocumentQMFileType.Attachment), nameof(DocumentQMFileType))]
+    public MList<FilePathEmbedded> Attachments { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Name} ({Project})");
@@ -187,4 +192,8 @@ public enum DocumentQMMessage
     OpenLink,
 }
 
-
+[AutoInit]
+public static class DocumentQMFileType
+{
+    public static readonly FileTypeSymbol Attachment;
+}
