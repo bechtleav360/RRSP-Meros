@@ -16,6 +16,12 @@ using System.Globalization;
 namespace Meros.ProjectStatusReport;
 public static class ProjectStatusReportLogic
 {
+    static Func<Lite<WordTemplateEntity>?> getDefaultReportTemplate = null!;
+    public static Lite<WordTemplateEntity>? defaultReportTemplate
+    {
+        get { return getDefaultReportTemplate(); }
+    }
+
     [AutoExpressionField]
     public static ProjectStatusReportEntity? LastProjectStatusReport(this ProjectEntity e) => As.Expression(() =>
         Database.Query<ProjectStatusReportEntity>().Where(psr => psr.Project.Is(e) && psr.IsLast).FirstOrDefault());
@@ -40,14 +46,16 @@ public static class ProjectStatusReportLogic
     [AutoExpressionField]
     public static IQueryable<ProjectStatusReportEntity> StatusReports(this ProjectEntity e) =>
         As.Expression(() => Database.Query<ProjectStatusReportEntity>().Where(a => a.Project.Is(e)));
-  
-    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectStatusReportFolder)
+
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectStatusReportFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectProjectStatusReportMixin));
-            
+
             MixinDeclarations.AssertDeclared(typeof(UserQueryEntity), typeof(UserQueryMixin));
+
+            getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
             sb.Include<ProjectStatusReportEntity>()
                 .WithUniqueIndex(a => new { a.Project, a.Customer, a.ReportDate })
@@ -113,17 +121,17 @@ public static class ProjectStatusReportLogic
             new Graph<MeetingProtocolEntity>.Execute(ProjectStatusReportOperation.AddProjectStatusReport)
             {
                 CanBeModified = true,
-                CanExecute = e => 
+                CanExecute = e =>
                 {
                     var psr = e.Project.RetrieveFromCache().LastProjectStatusReport();
                     if (psr == null)
                         return ProjectStatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
-                    if(psr.GeneratedFile == null)
+                    if (psr.GeneratedFile == null)
                         return ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString();
                     return null;
                 },
 
-                Execute = (e, _) => 
+                Execute = (e, _) =>
                 {
                     var psr = e.Project.RetrieveFromCache().LastProjectStatusReport();
                     if (psr == null || psr.GeneratedFile == null)
@@ -135,7 +143,7 @@ public static class ProjectStatusReportLogic
         }
     }
 
-    static void FixIsLast(Lite<ProjectEntity> proj, Lite<CustomerEntity>? customer)
+    internal static void FixIsLast(Lite<ProjectEntity> proj, Lite<CustomerEntity>? customer)
     {
         var query = Database.Query<ProjectStatusReportEntity>()
             .Where(a => a.Project.Is(proj) && a.Customer.Is(customer));
@@ -147,7 +155,7 @@ public static class ProjectStatusReportLogic
             .UnsafeUpdate(a => a.IsLast, a => true);
     }
 
-    static void FixIsLastEntity(ProjectStatusReportEntity e)
+    internal static void FixIsLastEntity(ProjectStatusReportEntity e)
     {
         var query = Database.Query<ProjectStatusReportEntity>()
         .Where(a => a.Project.Is(e.Project) && a.Customer.Is(e.Customer));
@@ -195,172 +203,176 @@ public static class ProjectStatusReportLogic
                     .Take(1)
                     .UnsafeUpdate(a => a.IsLast, a => true);
                 }
-            }         
+            }
         }
     }
 
-    public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
+}
+
+public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
+{
+    public static void Register()
     {
-        public static void Register()
+        new ConstructFrom<ProjectEntity>(ProjectStatusReportOperation.NewStatusReportFromProject)
         {
-            new ConstructFrom<ProjectEntity>(ProjectStatusReportOperation.NewStatusReportFromProject)
+            Construct = (proj, args) =>
             {
-                Construct = (proj, args) =>
+                var customer = args.TryGetArgC<Lite<CustomerEntity>>();
+
+                var last = Database.Query<ProjectStatusReportEntity>()
+                .Where(a => a.Project.Is(proj) && a.Customer.Is(customer))
+                .OrderByDescending(a => a.ReportDate)
+                .FirstOrDefault();
+
+                if (last != null)
+                    return last.ConstructFrom(ProjectStatusReportOperation.Clone);
+
+                return new ProjectStatusReportEntity
                 {
-                    var customer = args.TryGetArgC<Lite<CustomerEntity>>();
-
-                    var last = Database.Query<ProjectStatusReportEntity>()
-                    .Where(a => a.Project.Is(proj) && a.Customer.Is(customer))
-                    .OrderByDescending(a => a.ReportDate)
-                    .FirstOrDefault();
-
-                    if (last != null)
-                        return last.ConstructFrom(ProjectStatusReportOperation.Clone);
-
-                    return new ProjectStatusReportEntity
-                    {
-                        Project = proj.ToLite(),
-                        Customer = customer,
-                        ReportDate = Clock.Today,
-                        LastOverallProgress = new ProjectOverallProgressEmbedded() {Status = ProjectProgressType.Ok, Progress = 0, Comment = "-" },
-                        OverallProgress = new ProjectOverallProgressEmbedded() {Status = ProjectProgressType.Ok, Progress = 0, Comment = "" },
-                        Budget = new ProjectProgressStatusEmbedded(),
-                        Scope = new ProjectProgressStatusEmbedded(),
-                        TimeLine = new ProjectProgressStatusEmbedded(),
-                        Resources = new ProjectProgressStatusEmbedded(),
-                        RisksAndIssues = new ProjectProgressStatusEmbedded(),
-                        Dependencies = new ProjectProgressStatusEmbedded(),
-                    };
-                }
-            }.Register();
-
-            new ConstructFrom<ProjectStatusReportEntity>(ProjectStatusReportOperation.Clone)
-            {
-                Construct = (e, _) => new ProjectStatusReportEntity
-                {
+                    Project = proj.ToLite(),
+                    Customer = customer,
                     ReportDate = Clock.Today,
-                    Project = e.Project,
-                    Customer = e.Customer,
-                    LastOverallProgress = new ProjectOverallProgressEmbedded { Status = e.OverallProgress.Status, Progress = e.OverallProgress.Progress, Comment = e.OverallProgress.Comment },
-                    OverallProgress = new ProjectOverallProgressEmbedded { Status = e.OverallProgress.Status, Progress = e.OverallProgress.Progress, Comment = e.OverallProgress.Comment },
-                    ConsumedTime = new ConsumedTimeStatisticsEmbedded(),
-                    ConsumedCost = new ConsumedCostStatisticsEmbedded(),
-                    Budget = new ProjectProgressStatusEmbedded { LastStatus = e.Budget.Status, Status = e.Budget.Status, Comment = e.Budget.Comment },
-                    Scope = new ProjectProgressStatusEmbedded { LastStatus = e.Scope.Status, Status = e.Scope.Status, Comment = e.Scope.Comment },
-                    TimeLine = new ProjectProgressStatusEmbedded { LastStatus = e.TimeLine.Status, Status = e.TimeLine.Status, Comment = e.TimeLine.Comment },
-                    Resources = new ProjectProgressStatusEmbedded { LastStatus = e.Resources.Status, Status = e.Resources.Status, Comment = e.Resources.Comment },
-                    RisksAndIssues = new ProjectProgressStatusEmbedded { LastStatus = e.RisksAndIssues.Status, Status = e.RisksAndIssues.Status, Comment = e.RisksAndIssues.Comment },
-                    Dependencies = new ProjectProgressStatusEmbedded { LastStatus = e.Dependencies.Status, Status = e.Dependencies.Status, Comment = e.Dependencies.Comment },
+                    LastOverallProgress = new ProjectOverallProgressEmbedded() { Status = ProjectProgressType.Ok, Progress = 0, Comment = "-" },
+                    OverallProgress = new ProjectOverallProgressEmbedded() { Status = ProjectProgressType.Ok, Progress = 0, Comment = "" },
+                    Budget = new ProjectProgressStatusEmbedded(),
+                    Scope = new ProjectProgressStatusEmbedded(),
+                    TimeLine = new ProjectProgressStatusEmbedded(),
+                    Resources = new ProjectProgressStatusEmbedded(),
+                    RisksAndIssues = new ProjectProgressStatusEmbedded(),
+                    Dependencies = new ProjectProgressStatusEmbedded(),
+                };
+            }
+        }.Register();
 
-                    TopRisksAndIssues = e.TopRisksAndIssues.Select(a => new RiskOrIssueEmbedded { Type = a.Type, RiskOrIssue = a.RiskOrIssue, MitigationMeasure = a.MitigationMeasure }).ToMList(),
-                    RecentMilestones = e.RecentMilestones.Select(a => new MilestoneEmbedded { Milestone = a.Milestone, TargetDate = a.TargetDate, ActualDate = a.ActualDate }).ToMList(),
-                    LastImportantActivities = e.NextImportantActivities.Select(a => new CompletedActivityEmbedded { Activity = a.Activity, CompletedOn = a.TargetDate ?? Clock.Today }).ToMList(),
-                    PendingDecisions = e.PendingDecisions.Select(a => new PendingDecisionEmbedded { Description = a.Description, Responsible = a.Responsible, Comment = a.Comment, Date = a.Date }).ToMList(),
-                },
-            }.Register();
-
-            new Execute(ProjectStatusReportOperation.Save)
+        new ConstructFrom<ProjectStatusReportEntity>(ProjectStatusReportOperation.Clone)
+        {
+            Construct = (e, _) => new ProjectStatusReportEntity
             {
-                CanBeNew = true,
-                CanBeModified = true,
-                Execute = (e, _) =>
-                {
-                    if (e.IsNew)
-                    {
-                        CalculateTimeAndCost(e);
-                    }
-       
-                    FixIsLastEntity(e);
-                },
-            }.Register();
+                ReportDate = Clock.Today,
+                Project = e.Project,
+                Customer = e.Customer,
+                LastOverallProgress = new ProjectOverallProgressEmbedded { Status = e.OverallProgress.Status, Progress = e.OverallProgress.Progress, Comment = e.OverallProgress.Comment },
+                OverallProgress = new ProjectOverallProgressEmbedded { Status = e.OverallProgress.Status, Progress = e.OverallProgress.Progress, Comment = e.OverallProgress.Comment },
+                ConsumedTime = new ConsumedTimeStatisticsEmbedded(),
+                ConsumedCost = new ConsumedCostStatisticsEmbedded(),
+                Budget = new ProjectProgressStatusEmbedded { LastStatus = e.Budget.Status, Status = e.Budget.Status, Comment = e.Budget.Comment },
+                Scope = new ProjectProgressStatusEmbedded { LastStatus = e.Scope.Status, Status = e.Scope.Status, Comment = e.Scope.Comment },
+                TimeLine = new ProjectProgressStatusEmbedded { LastStatus = e.TimeLine.Status, Status = e.TimeLine.Status, Comment = e.TimeLine.Comment },
+                Resources = new ProjectProgressStatusEmbedded { LastStatus = e.Resources.Status, Status = e.Resources.Status, Comment = e.Resources.Comment },
+                RisksAndIssues = new ProjectProgressStatusEmbedded { LastStatus = e.RisksAndIssues.Status, Status = e.RisksAndIssues.Status, Comment = e.RisksAndIssues.Comment },
+                Dependencies = new ProjectProgressStatusEmbedded { LastStatus = e.Dependencies.Status, Status = e.Dependencies.Status, Comment = e.Dependencies.Comment },
 
-            new Execute(ProjectStatusReportOperation.RecalculateTimeAndCost)
+                TopRisksAndIssues = e.TopRisksAndIssues.Select(a => new RiskOrIssueEmbedded { Type = a.Type, RiskOrIssue = a.RiskOrIssue, MitigationMeasure = a.MitigationMeasure }).ToMList(),
+                RecentMilestones = e.RecentMilestones.Select(a => new MilestoneEmbedded { Milestone = a.Milestone, TargetDate = a.TargetDate, ActualDate = a.ActualDate }).ToMList(),
+                LastImportantActivities = e.NextImportantActivities.Select(a => new CompletedActivityEmbedded { Activity = a.Activity, CompletedOn = a.TargetDate ?? Clock.Today }).ToMList(),
+                PendingDecisions = e.PendingDecisions.Select(a => new PendingDecisionEmbedded { Description = a.Description, Responsible = a.Responsible, Comment = a.Comment, Date = a.Date }).ToMList(),
+            },
+        }.Register();
+
+        new Execute(ProjectStatusReportOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) =>
             {
-                Execute = (e, _) =>
+                if (e.IsNew)
                 {
                     CalculateTimeAndCost(e);
-                },
-            }.Register();
+                }
 
-            new Execute(ProjectStatusReportOperation.Generate)
-            {
-                CanExecute = (psr) => psr.ReportTemplate() == null ? ProjectStatusReportMessage.FirstAssignATemplateToThisProject.NiceToString() : null,
-                Execute = (psr, _) =>
-                {
-                    var file = psr.ReportTemplate()!.Template!.CreateReportFileContent(psr);
-                    psr.GeneratedFile = new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, file.FileName, file.Bytes);
-                    psr.Save();
-                },
-            }.Register();
+                ProjectStatusReportLogic.FixIsLastEntity(e);
+            },
+        }.Register();
 
-            new Execute(ProjectStatusReportOperation.SendEmail)
-            {
-                CanExecute = (sr) => sr.GeneratedFile == null ? ProjectStatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                     sr.Project.InDB(pr => pr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.ProjectStatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
-
-                Execute = (sr, args) =>
-                {
-                    var user = UserEntity.Current.Retrieve();
-                    if (user.Email == null)
-                        throw new ApplicationException(ProjectMessage.CurrentUserEmailIsEmpty.NiceToString());
-
-                    var model = args.GetArg<StakeholderEmailRecipientsModel>();
-
-                    using (AuthLogic.Disable())
-                    using (SignumTokenCredentials.OverrideAuthenticationProvider(model.AccessToken))
-                    {
-                        var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
-                        var emailModel = new ProjectStatusReportEmailModel(sr, recipients);
-                        var template = sr.Project.InDB(sr => sr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate);
-                        var emails = EmailTemplateLogic.CreateEmailMessage(template!, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
-                        emails.ForEach(email => {
-                            email.Attachments.AddRange(new EmailAttachmentEmbedded
-                            {
-                                File = new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, sr.GeneratedFile!)
-                            });
-
-                            emailModel.SendMail();
-                        });
-                    }
-                },
-            }.Register();
-
-            new Delete(ProjectStatusReportOperation.Delete)
-            {
-                Delete = (e, _) => {
-                    e.Delete();
-                },
-            }.Register();
-        }
-
-        private static void CalculateTimeAndCost(ProjectStatusReportEntity e)
+        new Execute(ProjectStatusReportOperation.RecalculateTimeAndCost)
         {
-            var result = Database.Query<OrderPositionEntity>()
-            .Where(ope => ope.Projects.Any(p => p.Is(e.Project)) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active && 
-                (e.IncludeNonBillableOrderPositions || ope.Type == OrderPositionType.Billable))
-            .Select(ope => new
+            Execute = (e, _) =>
             {
-                Lite = ope.ToLite(),
-                ope.TotalMaxTime,
-                ConsumedTime = ope.ConsumedTime(),
-                BilledTime = ope.BilledTime(),
-                ope.PricePerHour,
-            });
+                CalculateTimeAndCost(e);
+            },
+        }.Register();
 
-            e.ConsumedTime = new ConsumedTimeStatisticsEmbedded
+        new Execute(ProjectStatusReportOperation.Generate)
+        {
+            Execute = (psr, _) =>
             {
-                MaxTime = result.Sum(a => a.TotalMaxTime ?? a.ConsumedTime),
-                ConsumedTime = result.Sum(a => a.ConsumedTime),
-                BilledTime = result.Sum(a => a.BilledTime),
-            };
+                var tempate = psr.ReportTemplate()?.Template ?? ProjectStatusReportLogic.defaultReportTemplate ?? throw new InvalidOperationException(ProjectStatusReportMessage.ProjectStatusReportTemplateNotFound.NiceToString());
 
-            e.ConsumedCost = result.Any(a => a.PricePerHour == null) ? null : new ConsumedCostStatisticsEmbedded
+                var file = tempate.CreateReportFileContent(psr);
+                psr.GeneratedFile = new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, file.FileName, file.Bytes);
+                psr.Save();
+            },
+        }.Register();
+
+        new Execute(ProjectStatusReportOperation.SendEmail)
+        {
+            CanExecute = (sr) => sr.GeneratedFile == null ? ProjectStatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
+                 sr.Project.InDB(pr => pr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.ProjectStatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
+
+            Execute = (sr, args) =>
             {
-                MaxCost = result.Sum(a => (a.TotalMaxTime ?? a.ConsumedTime) * a.PricePerHour!.Value),
-                ConsumedCost = result.Sum(a => a.ConsumedTime * a.PricePerHour!.Value),
-                BilledCost = result.Sum(a => a.BilledTime * a.PricePerHour!.Value),
-            };
-        }
+                var user = UserEntity.Current.Retrieve();
+                if (user.Email == null)
+                    throw new ApplicationException(ProjectMessage.CurrentUserEmailIsEmpty.NiceToString());
+
+                var model = args.GetArg<StakeholderEmailRecipientsModel>();
+
+                using (AuthLogic.Disable())
+                using (SignumTokenCredentials.OverrideAuthenticationProvider(model.AccessToken))
+                {
+                    var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
+                    var emailModel = new ProjectStatusReportEmailModel(sr, recipients);
+                    var template = sr.Project.InDB(sr => sr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate);
+                    var emails = EmailTemplateLogic.CreateEmailMessage(template!, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
+                    emails.ForEach(email =>
+                    {
+                        email.Attachments.AddRange(new EmailAttachmentEmbedded
+                        {
+                            File = new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, sr.GeneratedFile!)
+                        });
+
+                        emailModel.SendMail();
+                    });
+                }
+            },
+        }.Register();
+
+        new Delete(ProjectStatusReportOperation.Delete)
+        {
+            Delete = (e, _) =>
+            {
+                e.Delete();
+            },
+        }.Register();
+    }
+
+    private static void CalculateTimeAndCost(ProjectStatusReportEntity e)
+    {
+        var result = Database.Query<OrderPositionEntity>()
+        .Where(ope => ope.Projects.Any(p => p.Is(e.Project)) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
+            (e.IncludeNonBillableOrderPositions || ope.Type == OrderPositionType.Billable))
+        .Select(ope => new
+        {
+            Lite = ope.ToLite(),
+            ope.TotalMaxTime,
+            ConsumedTime = ope.ConsumedTime(),
+            BilledTime = ope.BilledTime(),
+            ope.PricePerHour,
+        });
+
+        e.ConsumedTime = new ConsumedTimeStatisticsEmbedded
+        {
+            MaxTime = result.Sum(a => a.TotalMaxTime ?? a.ConsumedTime),
+            ConsumedTime = result.Sum(a => a.ConsumedTime),
+            BilledTime = result.Sum(a => a.BilledTime),
+        };
+
+        e.ConsumedCost = result.Any(a => a.PricePerHour == null) ? null : new ConsumedCostStatisticsEmbedded
+        {
+            MaxCost = result.Sum(a => (a.TotalMaxTime ?? a.ConsumedTime) * a.PricePerHour!.Value),
+            ConsumedCost = result.Sum(a => a.ConsumedTime * a.PricePerHour!.Value),
+            BilledCost = result.Sum(a => a.BilledTime * a.PricePerHour!.Value),
+        };
     }
 }
 
