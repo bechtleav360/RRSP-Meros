@@ -3,11 +3,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { EntityLine, EntityTable, TypeContext, AutoLine, FormGroup, FormControlReadonly, TextBoxLine, FindOptionsAutocompleteConfig, EntityStrip, CheckboxLine } from '@framework/Lines'
 import { ExperienceMessage, SkillLevelEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, UserTrainingEntity, UserCareerMixin } from '../Meros.Career';
 import { Finder } from '@framework/Finder';
-import { Navigator } from '@framework/Navigator';
+import { AutocompleteConstructor, Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
-import { getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities';
+import { Entity, getToString, is, Lite, MList, ModifiableEntity, toLite } from '@framework/Signum.Entities';
 import { EntityLink, FindOptions, SearchControl } from '@framework/Search';
 import { ResultRow } from '@framework/FindOptions';
 import { SkillLevelMaster, SkillLevelQuery, SkillLevelQueryWithUser, SkillLevelTooltip, SkillLevelUser } from './SkillLevel';
@@ -16,6 +16,8 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { UserTicketEntity } from '@extensions/Signum.Authorization/UserTicket/Signum.Authorization.UserTicket';
+import { Constructor } from '@framework/Constructor';
+import { isAutocompleteConstructor } from '@framework/Lines/AutoCompleteConfig';
 
 
 export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user?: Lite<UserEntity> | null, deps?: React.DependencyList, useCurrentSkillLevel?: boolean, onUserSkillChange?: () => void }): React.JSX.Element {
@@ -43,11 +45,29 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
 
   const practice = Finder.useInDB(p.user ?? null, UserEntity.token(u => u.entity).mixin(UserCareerMixin).append(um => um.practice));
 
-  var ac = new FindOptionsAutocompleteConfig(fo);
-  ac.getItemFromEntity = (e: SkillLevelEmbedded) => Promise.resolve(({ entity: toLite(e.skill), columns: [] }) as ResultRow);
-  ac.getEntityFromItem = async (e: ResultRow) => SkillLevelEmbedded.New({
-    skill: await Navigator.API.fetch(e.entity as Lite<SkillEntity>)
+  var ac = new FindOptionsAutocompleteConfig(fo, {
+    getAutocompleteConstructor: (str, foundRows) => Navigator.getAutocompleteConstructors({ name: SkillEntity.typeName }, str, {
+      ctx: p.ctx,
+      findOptions: fo,
+      create: true,
+      foundLites: foundRows.map(a => a.entity!),
+    }) as AutocompleteConstructor<Entity>[]
   });
+  ac.getItemFromEntity = (e: SkillLevelEmbedded) => Promise.resolve(({ entity: toLite(e.skill), columns: [] }) as ResultRow);
+  ac.getEntityFromItem = async (item: ResultRow | AutocompleteConstructor<ModifiableEntity>) => {
+    if (isAutocompleteConstructor(item))
+      return item.onClick().then(a => {
+        if (SkillEntity.isInstance(a))
+          return getSkillLevel(toLite(a));
+
+        if (SkillEntity.isLite(a))
+          return getSkillLevel(a);
+
+        return undefined;
+      });
+    else
+      return await getSkillLevel(item.entity as Lite<SkillEntity>);
+  };
 
   async function getSkillLevel(skill: Lite<SkillEntity>): Promise<SkillLevelEmbedded> {
 
@@ -119,6 +139,7 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
 
         }
       }
+      onChange={forceUpdate}
       create={false}
     />
   );
