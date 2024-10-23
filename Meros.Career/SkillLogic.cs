@@ -459,28 +459,31 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
 
                 new UserEvaluationStartedEmailModel(user).SendMailAsync();
             },
-        }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+        }.Register();
 
         new Execute(UserSkillEvaluationOperation.FinishUserEvaluation)
         {
+            ForReadonlyEntity = true,
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.UserEvaluation },
             ToStates = { SkillEvaluationStatus.PrincipalEvaluation },
             Execute = (user, _) =>
             {
-                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
-                    user.InDB().SelectMany(u=>u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
-                );
+                using (AuthLogic.Disable())
+                {
+                    var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
+                    user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite()));
 
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
-                if (missingSkills.Any())
-                    throw new InvalidOperationException("There are some skills not self-evaluated:" + missingSkills.CommaAnd(a => a.Name));
+                    var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
+                    if (missingSkills.Any())
+                        throw new InvalidOperationException("There are some skills not self-evaluated:" + missingSkills.CommaAnd(a => a.Name));
 
-                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
+                    user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
 
-                user.Save();
+                    user.Save();
 
-                new UserEvaluationCompletedEmailModel(user).SendMailAsync();
+                    new UserEvaluationCompletedEmailModel(user).SendMailAsync();
+                }
             },
         }.Register();
 

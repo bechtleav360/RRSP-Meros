@@ -31,7 +31,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         <AutoLine ctx={ctx.subCtx(s => s.name)}
           helpText={<CheckboxLine ctx={ctx.subCtx(s => s.isGeneral)} inlineCheckbox />}
           extraButtons={vl => <CopyPromptButton skill={ctx.value} />} />
-        <AutoLine ctx={ctx.subCtx(s => s.state)} readOnly />
+        {p.ctx.value.isNew || < AutoLine ctx={ctx.subCtx(s => s.state)} readOnly />}
         <MarkDownTextAreaLine ctx={ctx.subCtx(s => s.description)} />
 
         <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2}
@@ -259,8 +259,6 @@ function MarkDownTextAreaLine(p: { ctx: TypeContext<string | null>, label?: Reac
 export function CopyPromptButton(p: { skill: SkillEntity }): React.JSX.Element | null {
 
   const supportsClipboard = (navigator.clipboard && window.isSecureContext);
-  if (p.skill.isNew)
-    return null;
 
   const link = React.useRef<HTMLAnchorElement>(null);
   const [showTooltip, setShowTooltip] = React.useState<boolean>(false);
