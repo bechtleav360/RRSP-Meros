@@ -1,3 +1,207 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="AccessType" Description="Art des Zugangs">
+    <Member Name="ActivationKey" Description="Zugang über einen eindeutigen Aktivierungsschlüssel oder Lizenzcode" />
+    <Member Name="API" Description="Zugang über einen API-Schlüssel oder ein Token für Entwickler" />
+    <Member Name="CertificateOrToken" Description="Zugang über ein digitales Zertifikat oder ein Token, das vom Dienstanbieter bereitgestellt wird" />
+    <Member Name="EmailOrToken" Description="Zugang über E-Mail-Verifizierung oder Token-Authentifizierung" />
+    <Member Name="LoginInformation" Description="Verwendung von Login-Informationen (Benutzername und/oder Passwort)" />
+    <Member Name="PhysicalDevice" Description="Zugang über ein physisches Gerät (z. B. USB-Dongle)" />
+    <Member Name="SSO" Description="Einmaliges Anmelden (SSO)" />
+  </Type>
+  <Type Name="ContractAlert">
+    <Member Name="ContractAboutToExpire" Description="Vertrag läuft bald ab" />
+    <Member Name="ContractAboutToExpireSecondWarning" Description="Vertrag kurz vor Ablauf. Zweiten Warnung" />
+    <Member Name="ContractAutomaticallyRenewed" Description="Vertrag wurde automatisch verlängert" />
+    <Member Name="ContractComingTermination" Description="Kommende Vertragsbeendigung" />
+    <Member Name="ContractDeactivated" Description="Vertrag deaktiviert" />
+    <Member Name="ContractExpired" Description="Vertrag abgelaufen" />
+    <Member Name="ContractManuallyRenewed" Description="Vertrag manuell verlängert" />
+    <Member Name="ContractReactivated" Description="Vertrag reaktiviert" />
+    <Member Name="ContractRemoved" Description="Vertrag gelöscht" />
+  </Type>
+  <Type Name="ContractAlertMessage">
+    <Member Name="ContractTargetHasBeenAutomaticallyRenewed" Description="Vertrag [Target] wurde automatisch verlängert" />
+    <Member Name="ContractTargetHasBeenDeletet" Description="Vertrag [Ziel] wurde gelöscht" />
+    <Member Name="ContractTargetHasBeenManuallyRenewed" Description="Vertrag [Target] wurde manuell verlängert." />
+    <Member Name="ContractTargetHasExpiredOn0" Description="Vertrag [Target] ist am {0} ausgelaufen" />
+    <Member Name="ContractTargetWasDeactivated" Description="Vertrag [Target] wurde deaktiviert" />
+    <Member Name="ContractTargetWasReactivated" Description="Vertrag [Target] wurde reaktiviert" />
+    <Member Name="ContractTargetWillBeTerminated" Description="Vertrag [Target] wird gekündigt" />
+    <Member Name="ContractTargetWillExpireOn0" Description="Vertrag [Target] wird am {0} auslaufen" />
+  </Type>
+  <Type Name="ContractDocumentEntity" Description="Vertragsdokument">
+    <Member Name="Contract" Description="Vertrag" />
+    <Member Name="Document" Description="Dokument" />
+    <Member Name="UploadDate" Description="Datum des Uploads" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="ContractDocumentOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ContractEntity" Description="Vertrag" PluralDescription="Verträge" Gender="m">
+    <Member Name="AlternativePaymentMethod" Description="Alternative Zahlungsmethode" />
+    <Member Name="Contractname" Description="Vertragsname" />
+    <Member Name="ContractPartner" Description="Vertragspartner" />
+    <Member Name="ContractType" Description="Vertragsart" />
+    <Member Name="Documents" Description="Dokumente" />
+    <Member Name="InvoiceURL" Description="URL der Rechnung" />
+    <Member Name="Issuer" Description="Aussteller" />
+    <Member Name="NotificationOnStatusChange" Description="Benachrichtigung bei Statusänderung" />
+    <Member Name="NotificationViaEmail" Description="Benachrichtigung per E-Mail" />
+    <Member Name="OptionalData" Description="Optionale Daten" />
+    <Member Name="OrderDate" Description="Bestelldatum" />
+    <Member Name="PaymentInterval" Description="Zahlungsintervall" />
+    <Member Name="PaymentMethod" Description="Zahlungsmethode" />
+    <Member Name="PersonInCharge" Description="Verantwortlicher" />
+    <Member Name="Products" Description="Produkte" />
+    <Member Name="Projects" Description="Projekte" />
+    <Member Name="PurchaseDateEqualsStartDate" Description="Kaufdatum entspricht Startdatum" />
+    <Member Name="RenewType" Description="Typ erneuern" />
+    <Member Name="RunTime" Description="Laufzeit" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="Status" Description="Status" />
+    <Member Name="Sum" Description="Summe" />
+    <Member Name="TerminationPeriod" Description="Kündigungsfrist" />
+  </Type>
+  <Type Name="ContractFileType">
+    <Member Name="ContractAttachmentFileType" Description="Vertragsanhang Dateityp" />
+  </Type>
+  <Type Name="ContractMessage">
+    <Member Name="ContractCantExpireBecauseThereIsNoPaymentInterval" Description="Der Vertrag kann nicht ablaufen, da es kein Zahlungsintervall gibt" />
+    <Member Name="Data" Description="Daten" />
+    <Member Name="Documents" Description="Dokumente" />
+    <Member Name="ExpirationDate" Description="Verfallsdatum" />
+    <Member Name="ExpirationDate0CannotBeInThePast" Description="Ablaufdatum {0} darf nicht in der Vergangenheit liegen" />
+    <Member Name="ExpirationDate0IsOlderThanStartDate1" Description="Ablaufdatum {0} ist älter als das Startdatum {1}" />
+    <Member Name="HaveYouChangedTheOrderDateAfterTheManualRenew" Description="Haben Sie das Bestelldatum nach der manuellen Verlängerung geändert?" />
+    <Member Name="ManualRenew" Description="Manuelle Verlängerung" />
+    <Member Name="OptionalData" Description="Optionale Daten" />
+    <Member Name="PersonInCharge" Description="Verantwortlicher" />
+    <Member Name="PleaseSaveFirstBeforeAccessing0" Description="Bitte speichern Sie, bevor Sie auf {0} zugreifen" />
+    <Member Name="TheContractMustBeTerminatedBy0AtTheLatest" Description="Der Vertrag muss bis spätestens {0} gekündigt werden" />
+    <Member Name="ThereIsCurrentlyNoDocumentToShow" Description="Es gibt derzeit kein Dokument zum Anzeigen" />
+    <Member Name="UnexpectedExpirationDate0" Description="Unerwartetes Ablaufdatum : {0}" />
+    <Member Name="Users" Description="Benutzer" />
+  </Type>
+  <Type Name="ContractOperation">
+    <Member Name="AutomaticRenew" Description="Automatische Verlängerung" />
+    <Member Name="Deactivate" Description="Deaktivieren" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="ManualRenew" Description="Manuelle Verlängerung" />
+    <Member Name="MarkAsAboutToExpire" Description="Als demnächst ablaufend markieren" />
+    <Member Name="MarkAsExpired" Description="Als abgelaufen markieren" />
+    <Member Name="Reactivate" Description="Reaktivieren" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ContractProcessAlgorithm">
+    <Member Name="ContractAutomaticRenew" Description="Automatische Vertragsverlängerung" />
+    <Member Name="ContractStatusReminder" Description="Erinnerung an den Vertragsstatus" />
+  </Type>
+  <Type Name="ContractProductEntity" Description="Vertragsprodukt" PluralDescription="Vertragsprodukte" Gender="n">
+    <Member Name="AccessType" Description="Zugangstyp" />
+    <Member Name="Contract" Description="Vertrag" />
+    <Member Name="PhysicalPlace" Description="Physischer Ort" />
+    <Member Name="ProductActivations" Description="Produktaktivierungen" />
+    <Member Name="ProductName" Description="Produktname" />
+    <Member Name="ProductType" Description="Produkttyp" />
+    <Member Name="ProductVersion" Description="Produktversion" />
+    <Member Name="QuantityOfProducts" Description="Menge der Produkte" />
+    <Member Name="TotalAmount" Description="Gesamtbetrag" />
+  </Type>
+  <Type Name="ContractProductMessage">
+    <Member Name="Data" Description="Daten" />
+    <Member Name="ProductActivation" Description="Produktaktivierung" />
+    <Member Name="Users" Description="Benutzer" />
+  </Type>
+  <Type Name="ContractProductOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ContractStatus" Description="Vertragsstatus">
+    <Member Name="AboutToExpire" Description="Demnächst ablaufend" />
+    <Member Name="Active" Description="Aktiv" />
+    <Member Name="Deactivated" Description="Deaktiviert" />
+    <Member Name="Expired" Description="Abgelaufen" />
+  </Type>
+  <Type Name="ContractTask">
+    <Member Name="ContractAutomaticRenew" Description="Automatische Vertragsverlängerung" />
+    <Member Name="ContractStatusReminder" Description="Erinnerung an den Vertragsstatus" />
+  </Type>
+  <Type Name="ContractType" Description="Vertragsart">
+    <Member Name="OneTimePurchase" Description="Einmaliger Kauf" />
+    <Member Name="PayPerUse" Description="Bezahlung pro Nutzung" />
+    <Member Name="PerpetualLicense" Description="Unbefristete Lizenz" />
+    <Member Name="PerpetualLicenseWithMaintenance" Description="Unbefristete Lizenz mit Wartung" />
+    <Member Name="Subscription" Description="Abonnement" />
+    <Member Name="VolumeLicensing" Description="Volumenlizenzierung" />
+  </Type>
+  <Type Name="ContractUseCaseEntity" Description="Vertrags Anwendungsfall" Gender="m">
+    <Member Name="Designation" Description="Bezeichnung" />
+  </Type>
+  <Type Name="ContractUseCaseOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="OptionalProductDataEmbedded" Description="Optionale Produktdaten">
+    <Member Name="AccountAdmin" Description="Konto-Administrator" />
+    <Member Name="AccountPassword" Description="Konto-Passwort" />
+    <Member Name="CancellationProcessDescription" Description="Beschreibung des Stornierungsprozesses" />
+    <Member Name="Comment" Description="Kommentar" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="InformationOnOrderingProcess" Description="Informationen zum Bestellvorgang" />
+    <Member Name="Justification" Description="Rechtfertigung" />
+    <Member Name="Link" Description="Link" />
+    <Member Name="Requirement" Description="Anforderung" />
+    <Member Name="UseCase" Description="Anwendungsfall" />
+  </Type>
+  <Type Name="PaymentMethodEntity" Description="Zahlungsmethode">
+    <Member Name="Designation" Description="Bezeichnung" />
+  </Type>
+  <Type Name="PaymentMethodOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProductActivationEntity" Description="Produktaktivierung">
+    <Member Name="Key" Description="Schlüssel" />
+    <Member Name="Product" Description="Produkt" />
+    <Member Name="Users" Description="Benutzer" />
+  </Type>
+  <Type Name="ProductActivationOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProductIssuerEntity" Description="Produktaussteller" PluralDescription="Aussteller von Produkten" Gender="m">
+    <Member Name="Address" Description="Adresse" />
+    <Member Name="Email" Description="E-Mail" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Telefonnumber" Description="Telefonnummer" />
+    <Member Name="Website" Description="Website" />
+  </Type>
+  <Type Name="ProductIssuerOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProductPhysicalPlaceEmbedded" Description="Physischer Ort des Produkts">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="HouseNumber" Description="Hausnummer" />
+    <Member Name="Place" Description="Ort" />
+    <Member Name="PostalCode" Description="Postleitzahl" />
+    <Member Name="Street" Description="Straße" />
+    <Member Name="Users" Description="Benutzer" />
+  </Type>
+  <Type Name="ProductType" Description="Produkttyp">
+    <Member Name="Publication" Description="Veröffentlichung" />
+    <Member Name="SoftwareDigitalProduct" Description="Software / Digitales Produkt" />
+  </Type>
+  <Type Name="ProductVersion" Description="Produktversion">
+    <Member Name="Digital" Description="Digital" />
+    <Member Name="Physical" Description="Physisch" />
+    <Member Name="PhysicalAndDigital" Description="Physisch und digital" />
+  </Type>
+  <Type Name="RenewType" Description="Typ erneuern">
+    <Member Name="AutomaticRenew" Description="Automatische Verlängerung" />
+    <Member Name="ManualRenew" Description="Manuelle Verlängerung" />
+  </Type>
 </Translations>
