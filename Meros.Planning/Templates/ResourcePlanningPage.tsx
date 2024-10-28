@@ -1797,7 +1797,7 @@ function ResourcePlanner(p: {
               {ranges.map(range => {
                 var caption =
                   viewType == ResourcePlanViewType.value('Daily') ? DateTime.fromISO(range.start).toFormat("EEE dd") :
-                    viewType == ResourcePlanViewType.value('Weekly') ? `${DateTime.fromISO(range.start).toFormat("EEE dd")} - ${DateTime.fromISO(range.end).toFormat("EEE dd")}` :
+                    viewType == ResourcePlanViewType.value('Weekly') ? `${DateTime.fromISO(range.start).toFormat("EEE dd.MM")} - ${DateTime.fromISO(range.end).toFormat("EEE dd.MM")}` :
                       viewType == ResourcePlanViewType.value('Monthly') ? `${DateTime.fromISO(range.start).toFormat("EEE dd")} - ${DateTime.fromISO(range.end).toFormat("EEE dd MMMM")}` :
                         `${DateTime.fromISO(range.start).toFormat("EEE dd MMMM")}\n${DateTime.fromISO(range.end).toFormat("EEE dd MMMM")}`;
 

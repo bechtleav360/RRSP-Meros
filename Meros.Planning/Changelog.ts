@@ -1,7 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
-  "2024-10-28": ["fix Change Request list number", "add Create new Absence time button"],
+  "2024-10-28": ["fix Change Request list number", "add Create new Absence time button", "fix date format in weekly view of resource planning"],
   "2024-10-22": ["fix WP diagram, end date calculation"],
   "2024-10-16": ["move Absence Time to Absence Overview"],
   "2024-10-15": ["remove Project Resource Planning when Archiving the Project"],
