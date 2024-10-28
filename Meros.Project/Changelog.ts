@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-10-25": ["rename Basic to Business Case"],
   "2024-10-09": ["add Organizational Unit and Practice"],
   "2024-09-24": ["add Role Permission to AddUserToProjects"],
   "2024-09-11": ["add Project Organization Chart"],

@@ -164,7 +164,7 @@ export namespace ProjectClient {
     });
   
     addProjectItem('Planning', {
-      order: 1, title: 'Basic', icon: "circle-info",
+      order: 1, title: 'Business Case', icon: "circle-info",
       component: ctx => <div>
         <label>{ProjectEntity.nicePropertyName(t => t.description)}</label>
         <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.description)} />
