@@ -1,6 +1,9 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-10-22": ["fix WP diagram, end date calculation"],
+  "2024-10-16": ["move Absence Time to Absence Overview"],
+  "2024-10-15": ["remove Project Resource Planning when Archiving the Project"],
   "2024-10-10": ["disable expand level button when reaches to last level"],
   "2024-10-09": ["add Absence Overview", "add Change Request Comment"],
   "2024-09-26": ["add validation to user allocated capacity"],

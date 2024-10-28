@@ -2,8 +2,9 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, EntityBaseController, EntityCombo, EntityLine, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
-  CareerPathEntity, CareerPathRangeEntity, CareerPathOperation,
-  PracticeEntity, SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, UserCareerMixin
+  CareerPathEntity, CareerPathStepEntity, CareerPathOperation,
+  PracticeEntity, SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, UserCareerMixin,
+  CareerPathEmbedded
 } from '../Meros.Career';
 import { ColumnOption, EntityLink, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
 import { UserEntity, UserOperation } from '@extensions/Signum.Authorization/Signum.Authorization';
@@ -13,15 +14,26 @@ import { useForceUpdate } from '@framework/Hooks';
 import { OperationButton } from '@framework/Operations/EntityOperations';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 import { RadarChart, UserSkillPack, SkillValue } from '../Skills/RadarChart';
-import { getLevelValue, getSkillName, useAllSkills } from '../Skills/SkillLevel';
+import { getLevelValue, getSkillName } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
-import { getMixin, getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities';
+import { getMixin, getToString, is, Lite, liteKey, MList, newMListElement, toLite } from '@framework/Signum.Entities';
 import { SkillClient } from '../SkillClient';
 import { ResultRow } from '@framework/FindOptions';
 
+function isGroupEqual(a: Lite<SkillGroupEntity> | "general", b: Lite<SkillGroupEntity> | "general"): boolean {
 
+  if (a == b)
+    return true;
+
+  if (SkillGroupEntity.isLite(a) &&
+    SkillGroupEntity.isLite(b) &&
+    is(a, b))
+    return true;
+
+  return false;
+}
 
 export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -34,27 +46,20 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const [asTable, setAsTable] = React.useState(false);
 
-  const [showSkillsGroups, setShowSkillsGroups] = React.useState<Lite<SkillGroupEntity>[] | "general" | null>("general");
+  const [showSkillsGroups, setShowSkillsGroups] = React.useState<(Lite<SkillGroupEntity> | "general")[]>(["general"]);
 
   const specificSkillGroups = ctx.value.specificSkills.filter(a => a.element.group != null).map(a => a.element.group).distinctBy(a => a.id);
 
   React.useEffect(() => {
 
-    if (showSkillsGroups != "general" && showSkillsGroups != null) {
-
-      var filtered = showSkillsGroups.filter(a => !specificSkillGroups.some(b => is(b, a)));
-      if (filtered.length == 0) {
-        setShowSkillsGroups("general");
-      }
-      else if (filtered.length != showSkillsGroups.length) {
-        setShowSkillsGroups(filtered);
-      }
+    var filtered = showSkillsGroups.filter(a => SkillGroupEntity.isInstance(a) && !specificSkillGroups.some(b => is(b, a)));
+    if (filtered.length != showSkillsGroups.length) {
+      setShowSkillsGroups(filtered.length == 0 ? ["general"] : filtered);
     }
   }, [specificSkillGroups.length]);
 
-  const selectedSkills = showSkillsGroups == null ? [] :
-    showSkillsGroups == "general" ? (generalSkills ?? []) :
-      ctx.value.specificSkills.filter(mle => mle.element.skill && showSkillsGroups.some(gr => is(mle.element.group, gr))).map(mle => mle.element.skill);
+  const selectedSkills = showSkillsGroups.flatMap(gr => gr == "general" ? (generalSkills?.map(skill => ({ skill: skill, ag: null })) ?? []) :
+    ctx.value.specificSkills.filter(mle => mle.element.skill && is(mle.element.group, gr)).map(mle => ({ skill: mle.element.skill, ag: mle.element.alternativeGroup })));
 
   return (
     <div>
@@ -62,18 +67,39 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
       <div className="row">
         <div className="col-sm-6 d-flex flex-column">
           <div>
+
+            <div className="row">
+              <div className="col-sm-10">
             <AutoLine ctx={ctx.subCtx(s => s.name)} />
-            <EntityCombo ctx={ctx.subCtx(s => s.organizationalUnit)} onChange={() => {
-              ctx.value.relatedToPractice = null;
-              forceUpdate();
-            }} />
-            <EntityCombo ctx={ctx.subCtx(s => s.relatedToPractice)} findOptions={{
-              queryName: PracticeEntity,
-              filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
-            }} />
-            <div className="my-3">
+              </div>
+              <div className="col-sm-2">
+                <AutoLine ctx={ctx.subCtx(s => s.order)} />
+              </div>
+            </div>
+
+
+            <div className="row">
+              <div className="col-sm-8">
+                <EntityCombo ctx={ctx.subCtx(s => s.organizationalUnit)} onChange={() => {
+                  ctx.value.relatedToPractice = null;
+                  forceUpdate();
+                }} />
+                <EntityCombo ctx={ctx.subCtx(s => s.relatedToPractice)} findOptions={{
+                  queryName: PracticeEntity,
+                  filterOptions: [{ token: PracticeEntity.token(a => a.organizationalUnit), value: ctx.value.organizationalUnit }]
+                }} />
+              </div>
+              <div className="col-sm-4">
+                <AutoLine ctx={ctx.subCtx(s => s.minSalaryForDiagram)} />
+                <AutoLine ctx={ctx.subCtx(s => s.maxSalaryForDiagram)} />
+              </div>
+            </div>
+
+   
+
+            <div>
               <div className="text-end">
-              <label><input type="checkbox" checked={asTable} onClick={() => setAsTable(!asTable)} /> Show as table</label>
+                <label><input type="checkbox" checked={asTable} onChange={() => setAsTable(!asTable)} /> Show as table</label>
               </div>
               {asTable ?
                 <EntityTable ctx={ctx.subCtx(s => s.specificSkills)} avoidFieldSet="display-7" columns={[
@@ -100,16 +126,10 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   label: rr.entity,
                   color: "#888",
                   skills:
-                    showSkillsGroups == null ? [] :
-                      showSkillsGroups == "general" ?
-                        (generalSkills ?? []).map<SkillValue>(s => ({
-                          skill: s,
-                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.SalaryRange.Skill[" + getSkillName(s) + "]")?.value ?? null
-                        })) :
-                        selectedSkills.map<SkillValue>(s => ({
-                          skill: s,
-                          value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.Skill[" + getSkillName(s) + "]")?.value ?? null
-                        }))
+                    selectedSkills.map<SkillValue>(s => ({
+                      skill: s.skill,
+                      value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.Skill[" + getSkillName(s.skill) + "]")?.value ?? null
+                    }))
 
 
                 } as UserSkillPack)
@@ -121,8 +141,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   color: UserCircle.Options.getUserColor(rr.entity as Lite<UserEntity>),
                   filled: arr.length == 1,
                   skills: selectedSkills.map(s => ({
-                    skill: s,
-                    value: getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s) + "]")?.value as any) ?? null
+                    skill: s.skill,
+                    value: getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s.skill) + "]")?.value as any) ?? null
                   }) as SkillValue)
                 } as UserSkillPack)
               }) ?? [],
@@ -131,51 +151,43 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
       </div>
 
       <ButtonGroup aria-label="Basic example" className="mt-auto">
-        <Button variant="warning" className="me-3" active={showSkillsGroups == "general"} onClick={() => setShowSkillsGroups("general")}>General Skills</Button>
-
-        {specificSkillGroups.map(g => <Button key={g.id} variant="warning" className="me-1" active={Array.isArray(showSkillsGroups) && showSkillsGroups.some(g2 => is(g2, g))} onClick={e => {
-          if (e.shiftKey || e.ctrlKey) {
-            setShowSkillsGroups(showSkillsGroups == null || showSkillsGroups == "general" ? [g] :
-              showSkillsGroups.some(a => is(a, g)) ? showSkillsGroups.filter(ss => !is(ss, g)) : [...showSkillsGroups, g]);
-          } else {
-            setShowSkillsGroups([g]);
-          }
-
-        }}>{getToString(g)}</Button>)}
-
-
+        {["general" as const, ...specificSkillGroups].map(g =>
+          <Button key={g == "general" ? g : g.id} variant="warning" className={g == "general" ? "me-2" : "me-1"}
+            active={showSkillsGroups.some(g2 => g2 == g || SkillGroupEntity.isLite(g2) && SkillGroupEntity.isLite(g) && is(g2, g))}
+            onClick={e => {
+              if (e.shiftKey || e.ctrlKey) {
+                setShowSkillsGroups(showSkillsGroups.some(a => isGroupEqual(a, g)) ?
+                  showSkillsGroups.filter(ss => !isGroupEqual(ss, g)) :
+                  [...showSkillsGroups, g]);
+              } else {
+                setShowSkillsGroups([g]);
+              }
+            }}>
+            { g == "general" ? "Generak Skills" : getToString(g)}
+          </Button>)
+        }
       </ButtonGroup>
-
 
       {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate}
         onResult={(table, dataChange, sc) => { sc.setState({ selectedRows: table.rows.clone() }); forceUpdate(); }}
         findOptions={{
-          queryName: CareerPathRangeEntity,
+          queryName: CareerPathStepEntity,
           filterOptions: [{
-            token: CareerPathRangeEntity.token(a => a.careerPath),
+            token: CareerPathStepEntity.token(a => a.careerPath),
             value: ctx.value,
           }],
           orderOptions: [{
-            token: CareerPathRangeEntity.token(a => a.salaryRange),
+            token: CareerPathStepEntity.token(a => a.step),
             orderType: "Ascending",
-          }, {
-              token: CareerPathRangeEntity.token(a => a.subStep),
-              orderType: "Ascending",
           }],
           columnOptionsMode: "ReplaceAll",
           columnOptions: [
-            { token: CareerPathRangeEntity.token(a => a.id) },
-            { token: CareerPathRangeEntity.token(a => a.salaryRange) },
-            { token: CareerPathRangeEntity.token(a => a.subStep) },
-            ...(showSkillsGroups == null ? [] :
-              showSkillsGroups == "general" ? generalSkills.map(s => ({
-                token: "Entity.SalaryRange.Skill[" + getSkillName(s) + "]",
-                displayName: (s.model as SkillLiteModel).name
-              }) as ColumnOption) :
-                selectedSkills.map(s => ({
-                  token: "Entity.Skill[" + getSkillName(s) + "]",
-                  displayName: (s.model as SkillLiteModel).name
-                }) as ColumnOption)),
+            { token: CareerPathStepEntity.token(a => a.id) },
+            { token: CareerPathStepEntity.token(a => a.step) },
+            ...selectedSkills.map(s => ({
+              token: "Entity.Skill[" + getSkillName(s.skill) + "]",
+              displayName: (s.skill.model as SkillLiteModel).name
+                }) as ColumnOption),
           ]
         }} />}
 
@@ -184,7 +196,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           queryName: UserEntity,
           includeDefaultFilters: true,
           filterOptions: [{
-            token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.careerPath),
+            token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.careerPaths).any().append(cp => cp.careerPath),
             value: ctx.value,
           }],
           columnOptionsMode: "ReplaceAll",
@@ -192,11 +204,9 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             { token: UserEntity.token(a => a.id) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.firstName) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.lastName) },
-            { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedSalaryRange) },
-            { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey), hiddenColumn: true },
-            ...selectedSkills.map(skill => ({
-              token: "Entity.UserSkill[" + getSkillName(skill) + "]",
-              displayName: (skill.model as SkillLiteModel).name
+            ...selectedSkills.map(s => ({
+              token: "Entity.UserSkill[" + getSkillName(s.skill) + "]",
+              displayName: (s.skill.model as SkillLiteModel).name
             }) as ColumnOption)
           ]
         }} create={false} extraButtons={scl => [
@@ -206,7 +216,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               onClick={async e => {
                 e.preventDefault();
 
-                var cpToken = UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.careerPath).toString();
+                var cpToken = UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.careerPaths).any().append(cp => cp.careerPath).toString();
 
                 const users = await Finder.findMany({
                   queryName: UserEntity,
@@ -219,10 +229,13 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                   await Promise.all(users.map(async u => {
                     const user = await Navigator.API.fetch(u);
 
-                    getMixin(user, UserCareerMixin).careerPath = toLite(ctx.value);
+                    getMixin(user, UserCareerMixin).careerPaths.push(newMListElement(CareerPathEmbedded.New({
+                      careerPath: toLite(ctx.value),
+                    })));
+
                     getMixin(user, UserCareerMixin).modified = true;
 
-                    await Operations.API.executeEntity(user, UserOperation.Save);
+                    await Navigator.view(user);
                   }));
 
                   scl.doSearchPage1();

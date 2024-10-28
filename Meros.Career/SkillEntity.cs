@@ -50,9 +50,6 @@ public class SkillEntity : Entity, ICanBeOrdered
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    [StringLengthValidator(Max = 100)]
-    public string? SubName { get; set; }
-
     public bool IsGeneral { get; set; }
 
     public int Order { get; set; }
@@ -60,6 +57,8 @@ public class SkillEntity : Entity, ICanBeOrdered
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
+
+    public SkillState State { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelDescriptionEmbedded> LevelDescriptions { get; set; } = new MList<SkillLevelDescriptionEmbedded>();
@@ -75,7 +74,13 @@ public class SkillEntity : Entity, ICanBeOrdered
     }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => SubName.HasText() ? $"{Name} / {SubName}" : Name);
+    public override string ToString() => As.Expression(() => Name);
+}
+
+public enum SkillState
+{
+    Draft,
+    Published,
 }
 
 public class SkillLevelDescriptionEmbedded : EmbeddedEntity
@@ -92,21 +97,21 @@ public class SkillLevelDescriptionEmbedded : EmbeddedEntity
 public static class SkillOperation
 {
     public static readonly ExecuteSymbol<SkillEntity> Save;
+    public static readonly ExecuteSymbol<SkillEntity> Publish;
+    public static readonly ExecuteSymbol<SkillEntity> BackToDraft;
     public static readonly DeleteSymbol<SkillEntity> Delete;
-    public static readonly ExecuteSymbol<SkillEntity> DeleteSimilarAndKeepThis;
 }
 
 public class SkillLiteModel : ModelEntity
 {
     public string Name { get; set; }
 
-    [StringLengthValidator(Max = 100)]
-    public string? SubName { get; set; }
-
     public bool IsGeneral { get; set; }
 
+    public int NumLevels { get; set; }
+
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => SubName.HasText() ? $"{Name} / {SubName}" : Name);
+    public override string ToString() => As.Expression(() => Name);
 }
 
 

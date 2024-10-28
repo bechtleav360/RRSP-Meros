@@ -1,4 +1,5 @@
 using Signum.Authorization;
+using Signum.UserAssets;
 
 namespace Meros.Project;
 
@@ -28,6 +29,8 @@ public static class PlanningGroupLogic
                     e.Id,
                     e.Name
                 });
+
+            FilterValueConverter.SpecificConverters.Insert(0, new FirstPlanningGroupValueConverter());
         }
     }
 }

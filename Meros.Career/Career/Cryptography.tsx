@@ -12,7 +12,7 @@ import { RetryFilter, ajaxGet, ajaxPost } from '@framework/Services';
 import { UserEntity, UserOperation } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { isPermissionAuthorized, toAbsoluteUrl } from '@framework/AppContext';
 import ErrorModal from '@framework/Modals/ErrorModal';
-import { CareerPathRangeEntity, ChangeGlobalKeyModel, SalaryRangeEntity, UserCareerMessage, UserCareerMixin, UserCareerOperation, UserCareerPermission } from '../Meros.Career';
+import { ChangeGlobalKeyModel, SalaryRangeEntity, UserCareerMessage, UserCareerMixin, UserCareerOperation, UserCareerPermission } from '../Meros.Career';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 import { EntityOperations } from '@framework/Operations/EntityOperations';
@@ -188,151 +188,6 @@ export namespace Cryptography {
 
   const ApplicationName = "ReNew for Everyone!";
 
-  let promiseUserKey: Promise<void> | undefined;
-  export function useUserKey(): CryptoKey | null {
-    const forceUpdate = useForceUpdate();
-    useDocumentEvent("userKey", forceUpdate, []);
-    React.useEffect(() => { promiseUserKey ??= tryAutoUserKey(); }, []);
-    return userKeyCached;
-  }
-
-  export function useCurrentSalaryRange(): SalaryRangeEntity | null | "locked" | undefined {
-
-    const userKey = useUserKey();
-
-    const cu = AuthClient.currentUser();
-
-    return useAPI(async () => {
-
-      if (cu == null)
-        return null;
-
-      const ep = getMixin(cu, UserCareerMixin).encryptedSalaryRange;
-      if (ep == null)
-        return null;
-
-      if (userKey == null)
-        return "locked";
-
-      var id = await decryptData(userKey, ep, "userKey");
-
-      return await Navigator.API.fetchEntity(SalaryRangeEntity, id);
-
-    }, [userKey, cu]);
-  }
-
-  export function useUserKeyForUser(user: UserEntity | null | undefined):  CryptoKey | undefined | null {
-
-    const userKey = Cryptography.useUserKey();
-    const globalKey = Cryptography.useGlobalKey(false);
-    const userKeyfromGlobal = useUserKeyFromGlobalKey(user, globalKey);
-
-    if (!isPermissionAuthorized(UserCareerPermission.ShowGlobalKey)) {
-      return is(AuthClient.currentUser(), user) ? userKey : null;
-    } else {
-      return userKeyfromGlobal?.userWebCryptoKey;
-    }
-  }
-
-  export function useUserKeyFromGlobalKey(user: UserEntity | null | undefined, globalKey: CryptoKey | null | undefined | "not-allowed"): { userKey: string, userWebCryptoKey: CryptoKey } | undefined | null {
-
-      const decryptedUserKeyObj = useAPI(async (signal) => {
-        if (globalKey == null || globalKey == "not-allowed" || user == null)
-          return null;
-
-        var mixin = getMixin(user, UserCareerMixin);
-        if (!mixin.encryptedUserKey)
-          return null;
-
-        var userKey = await Cryptography.decryptData(globalKey, mixin.encryptedUserKey, "globalKey");
-
-        return await { userKey, userWebCryptoKey: await Cryptography.getWebCryptoKey(userKey) };
-      }, [globalKey, user]);
-
-    return decryptedUserKeyObj;
-
-    }
-
-  export function useUserSalaryRange(user: UserEntity | null | undefined): SalaryRangeEntity | null | "locked" | undefined {
-
-    var userKey = useUserKeyForUser(user);
-
-    return useAPI(async () => {
-      if (userKey == null)
-        return 'locked';
-
-      if (user === undefined)
-        return undefined;
-      if (user === null)
-        return null;
-      
-      var mixin = getMixin(user, UserCareerMixin);
-      if (mixin.encryptedSalaryRange == null)
-        return null;
-      var id = await decryptData(userKey, mixin.encryptedSalaryRange , "userKey");
-      return await Navigator.API.fetchEntity(SalaryRangeEntity, id);
-    }, [userKey, user]);
-  }
-
-  async function tryAutoUserKey(): Promise<void> {
-    try {
-
-      let password = window.localStorage.getItem(`userKey`);
-      if (password != null && userKeyCached == null) {
-
-        const encryptedApplicationName = getMixin(AuthClient.currentUser(), UserCareerMixin).encryptedApplicationName;
-
-        if (encryptedApplicationName == null)
-          throw new Error("Encrypted Position is not set");
-
-        var key = await getWebCryptoKey(password);
-        var data = await decryptData(key, encryptedApplicationName, "userKey");
-        if (data != ApplicationName)
-          throw new Error("Invalid Encrypted Position");
-
-        userKeyCached = key;
-        document.dispatchEvent(new CustomEvent("userKey"));
-      }
-    } catch (e) {
-      console.error(e);
-      window.localStorage.removeItem(`userKey`);
-      document.dispatchEvent(new CustomEvent("userKey"));
-    }
-  }
-
-
-  export let userKeyCached: CryptoKey | null = null;
-
-  export async function askUserKey(): Promise<undefined> {
-
-    if (userKeyCached)
-      return;
-
-    let password = await AutoLineModal.show({
-      label: UserCareerMessage.UserKey.niceToString(),
-      title: <span>
-        <span className="fa-layers fa-fw icon">
-          <FontAwesomeIcon icon={["fas", "user"]} color="gray" />
-          <FontAwesomeIcon icon={["fas", "key"]} transform="shrink-3 down-5 right-8" color="gold" />
-        </span> {UserCareerMessage.UserKey.niceToString()}
-      </span>,
-      message: UserCareerMessage.PleaseIntroduceYourUserKey.niceToString(),
-      type: { name: "string" },
-      modalSize: "xs",
-    });
-
-    if (password == null)
-      return;
-
-    var key = await getWebCryptoKey(password);
-    var data = await decryptData(key, getMixin(AuthClient.currentUser(), UserCareerMixin).encryptedApplicationName!, "userKey");
-    if (data != ApplicationName)
-      throw new Error("Invalid Encrypted position");
-
-    window.localStorage.setItem(`userKey`, password);
-    userKeyCached = key;
-    document.dispatchEvent(new CustomEvent("userKey"));
-  }
 
   async function getChangeModel(encryptedAppName: string | null): Promise<ChangeGlobalKeyModel | null> {
     let model: ChangeGlobalKeyModel | undefined = ChangeGlobalKeyModel.New();
@@ -377,16 +232,6 @@ export namespace Cryptography {
     if (model == null)
       return undefined;
 
-    var table = await Finder.getResultTableTyped({
-      queryName: UserEntity,
-      filterOptions: [
-        { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey), operation: "DistinctTo" },
-      ]
-    }, {
-      user: UserEntity.token(a => a.entity),
-      oldEncryptedUserKey: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey)
-    });
-
     let userChanges: UserChange[] = [];
     let protocols: ProtocolEntity[] = [];
 
@@ -397,18 +242,6 @@ export namespace Cryptography {
     if (model.oldGlobalKey) {
 
       const oldGlobalKey = await Cryptography.getWebCryptoKey(model.oldGlobalKey!);
-
-      userChanges = await Promise.all(table.map(async a => {
-        const userKey = await decryptData(oldGlobalKey, a.oldEncryptedUserKey!, "old GlobalKey");
-
-        const newEncryptedUserKey = await encryptData(newGlobalKey, userKey);
-
-        return {
-          user: a.user,
-          oldEncryptedUserKey: a.oldEncryptedUserKey!,
-          newEncryptedUserKey: newEncryptedUserKey
-        } satisfies UserChange;
-      }));
 
       protocols =  await Finder.fetchEntities({
         queryName: ProtocolEntity,
@@ -426,7 +259,6 @@ export namespace Cryptography {
     await API.setEncryptedApplicationName({
       oldEncryptedApplicationName: encryptedAppName,
       newEncryptedApplicationName: newEncryptedApplicationName,
-      userChanges: userChanges,
       protocols: protocols
     });
 
@@ -438,74 +270,6 @@ export namespace Cryptography {
     window.localStorage.removeItem(`globalKey`);
     promiseGlobalKey = undefined;
   }
-
-  export function cleanUserKey(): void {
-    userKeyCached = null;
-    window.localStorage.removeItem(`userKey`);
-    promiseUserKey = undefined;
-  }
-
-  export async function changeUserKey(user: UserEntity): Promise<EntityPack<UserEntity>> {
-
-    GraphExplorer.propagateAll(user);
-
-    if (user.modified)
-      throw new Error(NormalControlMessage.SaveChangesFirst.niceToString());
-
-    const mixin = getMixin(user, UserCareerMixin);
-    var encryptedUserKey = mixin.encryptedUserKey;
-
-    var oldKey = encryptedUserKey ? await getWebCryptoKey(await decryptData(globalKey!, encryptedUserKey, "globalKey")) : null;
-
-    var newUserKey = window.crypto.randomUUID();
-
-    var newKey = await getWebCryptoKey(newUserKey);
-
-    mixin.encryptedApplicationName = await encryptData(newKey, ApplicationName);
-    mixin.encryptedUserKey = await encryptData(globalKey!, newUserKey);
-
-    if (oldKey && mixin.encryptedSalaryRange) {
-      mixin.encryptedSalaryRange = await encryptData(newKey, await decryptData(oldKey, mixin.encryptedSalaryRange!, "oldUserKey"));
-    }
-    mixin.modified = true;
-
-
-    const protocols = oldKey == null ? [] : await Finder.fetchEntities({
-      queryName: ProtocolEntity,
-      filterOptions: [
-        { token: ProtocolEntity.token(a => a.user), value: user },
-        { token: ProtocolEntity.token(a => a.type), value: ProtocolType.value("Feedback") },
-      ]
-    });
-
-    await Promise.all(protocols.map(async p => {
-      p.text = await encryptData(newKey, await decryptData(oldKey!, p.text, "oldUserKey"));
-      p.modified = true;
-    }));
-
-    return Operations.API.executeEntity(user, UserCareerOperation.ChangeKey, protocols);
-  }
-
-  export async function sendUserKey(user: UserEntity, userKey: string): Promise<void> {
-    await MessageModal.show({
-      title:  UserCareerMessage.UserKey.niceToString(),
-      message: <div>
-        <p>
-          {UserCareerMessage.ThisIsTheCurrentUserKeyFor0.niceToString().formatHtml(<strong>{getToString(user)}</strong>)}
-        </p>
-        <p>
-          <code>{userKey}</code>
-        </p>
-        <p>
-          <a href={`mailto:${user.email}?subject=${encodeURIComponent("ReNew AVS user key")}&body=${encodeURIComponent("This is your private user key: " + userKey + "\n\n" + "Plese visit " + location.origin + toAbsoluteUrl("~/") + " to use it. \n\nKind Regards " + getToString(AuthClient.currentUser()))}`} className="btn btn-sm btn-info">
-            <FontAwesomeIcon icon="paper-plane" /> {UserCareerMessage.SendEmail.niceToString()}
-          </a>
-        </p>
-      </div>,
-      buttons: "ok",
-    });
-  }
-
 
   export namespace API {
     export function getEncryptedApplicationName(): Promise<string | null> {
@@ -520,7 +284,6 @@ export namespace Cryptography {
   interface ChangeKeyRequest {
     oldEncryptedApplicationName: string | null;
     newEncryptedApplicationName: string;
-    userChanges: Array<UserChange>;
     protocols: Array<ProtocolEntity>;
   }
 

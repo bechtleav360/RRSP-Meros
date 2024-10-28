@@ -57,6 +57,7 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
           </div>
         </div>
         <div className="col-sm-8">
+          <h5 className="lead" style={{ color: color }}>{PlanningTargetType.niceToString(type)}</h5>
           {showSkills && <SkillLevelStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} onChange={forceUpdate}
             helpText={ctx.value.certificate && (userCertificate ? <EntityLink lite={userCertificate} onNavigated={updateCertVersion} /> : <a href="#" className="sf-line-button sf-create" onClick={async e => {
@@ -66,7 +67,7 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
             }}>{EntityBaseController.getCreateIcon()} {PlanningMessage.CreateCertificate.niceToString()}</a>)}
 
           />}
-          <TextAreaLine valueHtmlAttributes={{ className: 'hide-border mt-2', style: { marginTop: 5, marginBottom: 5, minHeight: (ctx.value.type == 'Text' || ctx.value.type == 'Certificate') ? "50px" : "20px" } }} ctx={ctx.subCtx(pt => pt.text)} />
+          <TextAreaLine valueHtmlAttributes={{ placeholder: "Write some text here...", className: 'hide-border mt-2', style: { marginTop: 5, marginBottom: 5, minHeight: (ctx.value.type == 'Text' || ctx.value.type == 'Certificate') ? "50px" : "20px" } }} ctx={ctx.subCtx(pt => pt.text)} />
         </div>
         <div className="col-sm-3">
           <div className='d-flex justify-content-end'>

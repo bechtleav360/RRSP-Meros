@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { FormGroup, PropertyRoute, TypeContext } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { SkillClient } from '../SkillClient';
-import { CareerPathRangeEntity, CareerPathRangeOperation, PracticeEntity, SalaryRangeEntity, SalaryRangeOperation, SkillLevelEmbedded, SkillEntity, SkillLiteModel, UserSkillEntity, UserSkillOperation, UserSkillEvaluationOperation } from '../Meros.Career';
+import { CareerPathStepEntity, CareerPathStepOperation, PracticeEntity, SalaryRangeEntity, SalaryRangeOperation, SkillLevelEmbedded, SkillEntity, SkillLiteModel, UserSkillEntity, UserSkillOperation, UserSkillEvaluationOperation } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
 import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
@@ -112,36 +112,41 @@ function getLevelDiv(selected: number, current: number, total: number, hover: nu
   );
 }
 
-let allSkillsPromise: Promise<Map<string, SkillEntity>> | undefined;
 
-export function useAllSkills(): Map<string, SkillEntity> | undefined {
-  const [allSkills, reload] = useAPIWithReload(() => allSkillsPromise ??= Navigator.API.fetchAll(SkillEntity).then(list => list.toMap(a => getToString(a))), []);
 
-  Navigator.useEntityChanged(SkillEntity, () => {
-    allSkillsPromise = undefined;
-    reload();
-  }, []);
-
-  return allSkills;
-}
+export const skillsPromiseCache: Map<string, Promise<SkillEntity>> = new Map<string, Promise<SkillEntity>>();
 
 function useSkill(liteOrName: SkillEntity | Lite<SkillEntity> | string | undefined): SkillEntity | undefined | null {
 
-  const allSkills = useAllSkills();
+  return useAPI(() => {
 
-  if (liteOrName == null)
-    return null;
+    if (liteOrName == undefined)
+      return null;
 
-  if (SkillEntity.isInstance(liteOrName))
-    return liteOrName;
+    if (SkillEntity.isInstance(liteOrName))
+      return liteOrName;
 
-  if (allSkills == null)
-    return undefined;
+    const name = SkillEntity.isLite(liteOrName) ? (liteOrName.model as SkillLiteModel).name : liteOrName
+
+    var promise = skillsPromiseCache.get(name);
+
+    if (promise != null)
+      return promise;
+
+    promise = Finder.fetchEntities({
+      queryName: SkillEntity.typeName,
+      filterOptions: [{
+        token: SkillEntity.token(a => a.name),
+        value: name
+      }]
+    }).then(a => a.single() as SkillEntity);
+
+    skillsPromiseCache.set(name, promise);
+
+    return promise;
 
 
-  const name = getSkillName(liteOrName);
-
-  return name == null ? null : allSkills.get(name);
+  }, [liteOrName]);
 }
 
 export function getSkillName(liteOrName: Lite<SkillEntity> | string): string {
@@ -152,7 +157,7 @@ export function SkillLevelMaster(p: {
   value: number | null,
   token: QueryToken,
   skill: Lite<SkillEntity> | string | undefined,
-  master: Lite<SalaryRangeEntity> | Lite<CareerPathRangeEntity> | undefined,
+  step: Lite<CareerPathStepEntity> | undefined,
   practice: Lite<PracticeEntity> | null,
   refresh: () => void,
 }): React.JSX.Element | string {
@@ -161,39 +166,31 @@ export function SkillLevelMaster(p: {
 
   const skill = useSkill(p.skill);
 
-  const master = skill && (skill.isGeneral ?
-    (SalaryRangeEntity.isLite(p.master) ? p.master : null) :
-    (CareerPathRangeEntity.isLite(p.master) ? p.master : null));
-
-  const readonly = master == null || p.skill == null || getTypeInfo(master.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
+  const readonly = p.step == null || p.skill == null || getTypeInfo(p.step.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
 
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.value}</span> :
       <SkillLevelQuery level={p.value} readOnly={readonly} skill={skill} practice={p.practice} onChange={async deg => {
-        const us = await (SalaryRangeEntity.isLite(master) ? Navigator.API.fetch(master) : Navigator.API.fetch(master!));
-        let elem = us.skillLevels.firstOrNull(a => is(a.element.skill, skill));
+        const step = await Navigator.API.fetch(p.step!);
+        let elem = step.skillLevels.firstOrNull(a => is(a.element.skill, skill));
         if (deg != null) {
           if (elem) {
             elem.element.level = deg;
             elem.element.modified = true;
           } else {
             elem = newMListElement(SkillLevelEmbedded.New({ skill: skill!, level: deg! }));
-            us.skillLevels.push(elem);
-            us.modified = true;
+            step.skillLevels.push(elem);
+            step.modified = true;
           }
         } else {
           if (elem != null) {
-            us.skillLevels.remove(elem);
-            us.modified = true;
+            step.skillLevels.remove(elem);
+            step.modified = true;
           }
         }
 
-        if (SalaryRangeEntity.isInstance(us)) {
-          await Operations.API.executeEntity(us, SalaryRangeOperation.Save);
-        } else {
-          await Operations.API.executeEntity(us, CareerPathRangeOperation.Save);
-        }
+        await Operations.API.executeEntity(step, CareerPathStepOperation.Save);
 
         Operations.notifySuccess();
         p.refresh();

@@ -4,7 +4,7 @@ import { Finder } from "@framework/Finder";
 import { RouteObject } from 'react-router'
 import { ajaxPost } from '@framework/Services'
 import {
-  CareerPathEntity, CareerPathRangeEntity, CareerPathOperation, OrganizationalUnitEntity,
+  CareerPathEntity, CareerPathOperation, CareerPathStepEntity, OrganizationalUnitEntity,
   PositionMessage, PracticeEntity, RoleAssignmentEntity, RoleDefinitionEntity,
   SalaryRangeEntity, SkillEntity, UserCareerMixin, UserCareerPermission
 } from './Meros.Career';
@@ -25,6 +25,7 @@ import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import ErrorModal from "@framework/Modals/ErrorModal";
 import { EntityLink } from "@framework/Search";
 import { Constructor } from "@framework/Constructor";
+import { skillsPromiseCache } from "./Skills/SkillLevel";
 
 export namespace CareerClient {
   
@@ -37,84 +38,34 @@ export namespace CareerClient {
     Navigator.addSettings(new EntitySettings(PracticeEntity, m => import('./Career/Practice')));
     Navigator.addSettings(new EntitySettings(RoleDefinitionEntity, m => import('./Career/RoleDefinition')));
     Navigator.addSettings(new EntitySettings(CareerPathEntity, m => import('./Career/CareerPath'), { modalSize: "xl" }));
-    Navigator.addSettings(new EntitySettings(CareerPathRangeEntity, m => import('./Career/CareerPathRange')));
+    Navigator.addSettings(new EntitySettings(CareerPathStepEntity, m => import('./Career/CareerPathStep')));
     Navigator.addSettings(new EntitySettings(RoleAssignmentEntity, m => import('./Career/RoleAssignment')));
 
-    Finder.registerPropertyFormatter(UserEntity.mixinPropertyRouteAssert(UserCareerMixin, a => a.encryptedSalaryRange), new Finder.CellFormatter((cell, ctx, token) => {
-      return (
-        <SalaryRangeRenderer user={ctx.row.entity as Lite<UserEntity>}
-          encryptedSalaryRange={cell}
-          encryptedUserKey={ctx.searchControl?.tryGetRowValue(ctx.row, UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.encryptedUserKey))}
-        />
-      );
-    }, false));
+    Finder.addSettings({
+      queryName: OrganizationalUnitEntity,
+      defaultOrders: [
+        { token: OrganizationalUnitEntity.token(a => a.entity.order), orderType: "Ascending" },
+        { token: OrganizationalUnitEntity.token(a => a.id), orderType: "Ascending" },
+      ]
+    })
+
+    Finder.addSettings({
+      queryName: PracticeEntity,
+      defaultOrders: [
+        { token: PracticeEntity.token(a => a.entity.order), orderType: "Ascending" },
+        { token: PracticeEntity.token(a => a.id), orderType: "Ascending" },
+      ]
+    })
+
+    Finder.addSettings({
+      queryName: CareerPathEntity,
+      defaultOrders: [
+        { token: CareerPathEntity.token(a => a.entity.order), orderType: "Ascending" },
+        { token: CareerPathEntity.token(a => a.id), orderType: "Ascending" },
+      ]
+    });
+
+    Navigator.registerEntityChanged(SkillEntity, () => skillsPromiseCache.clear());
+   
   }
-}
-
-export function SalaryRangeRenderer(p: {
-  user: Lite<UserEntity>,
-  encryptedSalaryRange: string | null | undefined,
-  encryptedUserKey: { value: string | null | undefined } | undefined,
-}): string | React.JSX.Element | null {
-
-  const globalKey = Cryptography.useGlobalKey(false);
-  const userKey = Cryptography.useUserKey();
-  const isCurrentUser = is(AuthClient.currentUser(), p.user);
-  
-  const decryptedUserKey = useAPI(async (signal) => {
-
-    if (!p.encryptedUserKey?.value)
-      return "NoEncryptedUserKeyTokenFound";
-
-    if (globalKey == null || globalKey == "not-allowed")
-      return null;
-
-    var userKey = await Cryptography.decryptData(globalKey, p.encryptedUserKey!.value, "globalKey");
-
-    return await Cryptography.getWebCryptoKey(userKey);
-  }, [globalKey, p.encryptedUserKey], { avoidReset : true });
-
-
-  const globalKeyPermission = isPermissionAuthorized(UserCareerPermission.ShowGlobalKey);
-  const finalUserKey = globalKeyPermission ? decryptedUserKey :
-    isCurrentUser ? userKey : null;
-
-  const position = useAPI(async signal => {
-
-    if (p.encryptedSalaryRange == null)
-      return null;
-
-    if (finalUserKey == null)
-      return "••••";
-
-    if (finalUserKey == "NoEncryptedUserKeyTokenFound")
-      return finalUserKey;
-
-    var positionId = await Cryptography.decryptData(finalUserKey!, p.encryptedSalaryRange, "userKey");
-
-    var lite = newLite(SalaryRangeEntity, positionId);
-    try {
-      await Navigator.API.fillLiteModels(lite);
-    } catch (e) {
-      await ErrorModal.showErrorModal(e);
-    }
-    return lite;
-  }, [finalUserKey, p.encryptedSalaryRange], { avoidReset: true });
-
-  if (!p.encryptedSalaryRange)
-    return null;
-
-  if (position == "NoEncryptedUserKeyTokenFound")
-    return position;
-
-  return (
-    <div>
-      <span>{position == null ? null : typeof position == "string" ? position : <EntityLink lite={position} />}</span>
-      {isPermissionAuthorized(UserCareerPermission.ShowGlobalKey) && !globalKey && <a href="#" className={classes("ms-1", globalKey && "disabled")}
-        onClick={e => { e.preventDefault(); !globalKey && Cryptography.askGlobalKey(); }}>
-        <FontAwesomeIcon icon={"lock-open"} />
-      </a>
-      }
-    </div>
-  );
 }

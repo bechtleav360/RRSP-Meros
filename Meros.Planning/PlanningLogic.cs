@@ -25,6 +25,10 @@ public static class PlanningLogic
     [AutoExpressionField]
     public static bool IsAbsence(this DayPlanEntity e) => As.Expression(() => e.IsHolidayFromCalendar || e.OutlookAbsenceTime > 0 || e.OtherAbsenceTime > 0);
 
+    [AutoExpressionField]
+    public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
+        e.ProjectPlans.Any(pp => pp.Project.Entity.State == ProjectState.Archived && pp.Project.Entity.LastOperationLog()!.Start.ToDateOnly() < e.Date));
+
     public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -47,6 +51,24 @@ public static class PlanningLogic
                 });
 
             QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.IsAbsence());
+            QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.HasArchivedProject());
+
+            OperationLogic.FindExecute(ProjectOperation.Archive).OverrideExecute(baseCall => (e, args) =>
+            {
+                baseCall(e, args);
+
+                Database.MListQuery((DayPlanEntity dp) => dp.ProjectPlans).Where(mle => mle.Element.Project.Is(e) && mle.Parent.Date > Clock.Today)
+                    .UnsafeUpdateMList(mle => mle.Element.Time, mle => 0);
+
+                Database.Query<DayPlanEntity>().Where(dp => dp.Date > Clock.Today && dp.ProjectPlans.Any(p => p.Project.Is(e)))
+                    .UnsafeUpdate(dp => dp.RemainingTime, dp => dp.CalculateReminingTime);
+
+                Database.MListQuery((DayPlanEntity dp) => dp.ProjectPlans).Where(mle => mle.Element.Project.Is(e) && mle.Parent.Date > Clock.Today)
+                    .UnsafeDeleteMList();
+
+                Database.Query<DefaultWeeklyProjectPlanEntity>().Where(wp => wp.Project.Is(e)).UnsafeDelete();
+                
+            });
 
             new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.SyncPlans)
             {

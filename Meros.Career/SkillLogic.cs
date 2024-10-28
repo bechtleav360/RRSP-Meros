@@ -13,16 +13,14 @@ using System.Collections.Generic;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using System.Text.RegularExpressions;
 using System.Linq;
+using Signum.Mailing;
+using Signum.Mailing.Templates;
+using Signum.UserAssets.Queries;
 
 namespace Meros.Career;
 
 public static class SkillLogic
 {
-    [AutoExpressionField]
-    public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity practice) =>
-        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Any(ss => ss.Skill.Is(practice))));
-
-
     [AutoExpressionField]
     public static IQueryable<UserSkillEntity> UserSkills(this UserEntity e) =>
         As.Expression(() => Database.Query<UserSkillEntity>().Where(a => a.User.Is(e)));
@@ -76,59 +74,28 @@ public static class SkillLogic
 
 
             sb.Include<SkillEntity>()
-                .WithUniqueIndex(s => new { s.Name, s.SubName })
-                .WithExpressionTo(s => s.CareerPaths())
+                .WithUniqueIndex(s => new { s.Name })
                 .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
-                .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, SubName = sk.SubName, IsGeneral = sk.IsGeneral })
-                .WithSave(SkillOperation.Save)
-                .WithDelete(SkillOperation.Delete, (s, args) =>
-                {
-                    Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
-                    Database.MListQuery((CareerPathRangeEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
-                    //UserSkills, Trainings and Certificates should be removed manually
-                    s.Delete();
-                })
+                .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, IsGeneral = sk.IsGeneral, NumLevels = sk.NumLevels })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.Name,
-                    e.SubName,
                     e.Description,
                     e.IsGeneral,
                     e.NumLevels,
+                    e.State,
                 });
 
 
-            new Graph<SkillEntity>.Execute(SkillOperation.DeleteSimilarAndKeepThis)
-            {
-                CanExecute = s => Database.Query<SkillEntity>().Any(a => !a.Is(s) && a.Name == s.Name) ? null : "Only skill with this name",
-                Execute = (s, _) => 
-                {
-                    var others = Database.Query<SkillEntity>().Where(a => !a.Is(s) && a.Name == s.Name).ToList();
 
-                    foreach (var o in others)
-                    {
-                        o.LevelDescriptions.Clear();
-                        o.Save();
-
-
-                        Database.MListQuery((CertificateEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                        Database.MListQuery((TrainingEntity e) => e.SkillLevels).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.SkillLevels.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                        Database.MListQuery((ExperienceEntity e) => e.UsedSkills).Where(mle => mle.Element.Skill.Is(o) && mle.Parent.UsedSkills.Any(sl => sl.Skill.Is(s))).UnsafeDeleteMList();
-                        Administrator.MoveAllForeignKeys(o.ToLite(), s.ToLite());
-
-                        o.Delete();
-                    }
-                },
-            }.Register();
+            SkillGraph.Register();
 
             SkillCache = sb.GlobalLazy(() => Database.Query<SkillEntity>().ToHashSet(), new InvalidateWith(typeof(SkillEntity)));
 
             sb.Include<UserSkillEntity>()
                 .WithUniqueIndex(us => new { us.User, us.Skill })
-                .WithSave(UserSkillOperation.Save)
-                .WithDelete(UserSkillOperation.Delete)
                 .WithExpressionFrom((UserEntity u) => u.UserSkills())
                 .WithExpressionFrom((SkillEntity u) => u.UserSkills())
                 .WithQuery(() => e => new
@@ -139,6 +106,8 @@ public static class SkillLogic
                     e.Skill,
                     e.SkillLevel
                 });
+
+            UserSkillGraph.Register();
 
             QueryUtils.OrderAdapters.Add(qt =>
             {
@@ -159,7 +128,12 @@ public static class SkillLogic
 
             sb.Include<CertificateEntity>()
               .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-              .WithSave(CertificateOperation.Save)
+              .WithSave(CertificateOperation.Save, (c, args) =>
+              {
+                  c.Save();
+                  var users = c.UserCertificates().Select(uc => uc.User).ToList();
+                  users.ForEach(u => CreateMissingUserSkills(u, c.SkillLevels));
+              })
               .WithDelete(CertificateOperation.Delete)
               .WithQuery(() => e => new
               {
@@ -167,8 +141,7 @@ public static class SkillLogic
                   e.Id,
                   e.Name,
                   e.Issuer,
-                  e.Duration,
-                  e.Price,
+                  e.ExamPrice,
                   e.Level,
                   e.Role,
                   e.Product,
@@ -188,8 +161,7 @@ public static class SkillLogic
                         Name = e.Name,
                         Issuer = e.Issuer,
                         Description = e.Description,
-                        Duration = e.Duration,
-                        Price = e.Price,
+                        Price = e.ExamPrice,
                         Url = e.Url,
                         SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
                     }.Execute(TrainingOperation.Save);
@@ -254,8 +226,7 @@ public static class SkillLogic
                         Name = e.Name,
                         Issuer = e.Issuer,
                         Description = e.Description,
-                        Duration = e.Duration,
-                        Price = e.Price,
+                        ExamPrice = e.Price,
                         Url = e.Url,
                         SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
                     }.Execute(CertificateOperation.Save);
@@ -308,7 +279,55 @@ public static class SkillLogic
 
             FileTypeLogic.Register(SkillCertificateFileType.Certificate, skillCertificateFolder);
 
-            UserSkillEvaluaitonGraph.Register();
+            EmailModelLogic.RegisterEmailModel<UserEvaluationStartedEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                Recipients =
+                {
+                    new EmailTemplateRecipientEmbedded
+                    {
+                        Kind = EmailRecipientKind.To,
+                        Token = new QueryTokenEmbedded($"Entity.{nameof(UserEntity.EmailOwnerData)}"),
+                    },
+                    new EmailTemplateRecipientEmbedded
+                    {
+                        Kind = EmailRecipientKind.Cc,
+                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead.{nameof(UserEntity.EmailOwnerData)}"),
+                    }
+                },
+
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Subject = "Skill evaluation requested",
+                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Career.UserEvaluationStartedEmail.html")!.ReadAllBytes()),
+                }).ToMList()
+            });
+
+            EmailModelLogic.RegisterEmailModel<UserEvaluationCompletedEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                Recipients =
+                {
+                    new EmailTemplateRecipientEmbedded
+                    {
+                        Kind = EmailRecipientKind.To,
+                        Token = new QueryTokenEmbedded($"Entity.Practice.PrincipalForNotifications.{nameof(UserEntity.EmailOwnerData)}"),
+                    },
+                    new EmailTemplateRecipientEmbedded
+                    {
+                        Kind = EmailRecipientKind.Cc,
+                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead.{nameof(UserEntity.EmailOwnerData)}"),
+                    }
+                },
+
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Subject = "@[Entity] has completed skill evaluation",
+                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Career.UserEvaluationFinishedEmail.html")!.ReadAllBytes()),
+                }).ToMList()
+            });
+
+            UserEvaluatonGraph.Register();
         }
     }
 
@@ -343,41 +362,128 @@ public static class SkillLogic
 }
 
 
-public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
+public class SkillGraph : Graph<SkillEntity, SkillState>
+{
+    public static void Register()
+    {
+        GetState = f => f.State;
+
+        new Graph<SkillEntity>.Execute(SkillOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => { },
+        }.Register();
+
+        new Execute(SkillOperation.Publish)
+        {
+            FromStates = { SkillState.Draft },
+            ToStates = { SkillState.Published },
+            Execute = (e, _) =>
+            {
+                e.State = SkillState.Published;
+            },
+        }.Register();
+
+        new Execute(SkillOperation.BackToDraft)
+        {
+            FromStates = { SkillState.Published },
+            ToStates = { SkillState.Draft },
+            Execute = (e, _) =>
+            {
+                e.State = SkillState.Draft;
+            },
+        }.Register();
+
+        new Graph<SkillEntity>.Delete(SkillOperation.Delete)
+        {
+            Delete = (s, _) => {
+
+                Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                //UserSkills, Trainings and Certificates should be removed manually
+                s.Delete();
+            },
+        }.Register();
+    }
+}
+
+public class UserSkillGraph : Graph<UserSkillEntity>
+{
+    public static void Register()
+    {
+        new Execute(UserSkillOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => { },
+        }.Register();
+
+        new Execute(UserSkillOperation.CopyTalent)
+        {
+            CanExecuteExpression = (e) => e.TalentAnswered ? null : "Talend did not answer yet",
+            Execute = (e, args) =>
+            {
+                e.PrincipalAnswered = true;
+                e.SkillLevelFromPrincipal = e.SkillLevelFromTalent;
+                e.Save();
+            }
+        }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+
+        new Delete(UserSkillOperation.Delete)
+        {
+            Delete = (e, _) => { e.Delete(); },
+        }.Register();
+    }
+}
+
+
+public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
 {
     public static void Register()
     {
         GetState = f => f.Mixin<UserCareerMixin>().SkillEvaluationStatus;
         Expression<Func<UserEntity, string?>> canExecuteExpression = e => e.State.InState(UserState.Active) ??
-        (e.Mixin<UserCareerMixin>().CareerPath == null ? ValidationMessage._0IsNotSet.NiceToString(Entity.NicePropertyName(() => e.Mixin<UserCareerMixin>().CareerPath)) : null);
+        (e.Mixin<UserCareerMixin>().CareerPaths.IsEmpty() ? ValidationMessage._0IsNotSet.NiceToString(Entity.NicePropertyName(() => e.Mixin<UserCareerMixin>().CareerPaths)) : null);
 
         new Execute(UserSkillEvaluationOperation.StartUserEvaluation)
         {
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.Idle },
             ToStates = { SkillEvaluationStatus.UserEvaluation },
-            Execute = (e, _) =>
+            Execute = (user, _) =>
             {
-                e.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.UserEvaluation;
+                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.UserEvaluation;
+
+                user.Save();
+
+                new UserEvaluationStartedEmailModel(user).SendMailAsync();
             },
-        }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+        }.Register();
 
         new Execute(UserSkillEvaluationOperation.FinishUserEvaluation)
         {
+            ForReadonlyEntity = true,
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.UserEvaluation },
             ToStates = { SkillEvaluationStatus.PrincipalEvaluation },
             Execute = (user, _) =>
             {
-                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
-                    user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills.Select(ss => ss.Skill)).Contains(a.ToLite())
-                );
+                using (AuthLogic.Disable())
+                {
+                    var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
+                    user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite()));
 
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
-                if (missingSkills.Any())
-                    throw new InvalidOperationException("There are some skills not self-evaluated:" + missingSkills.CommaAnd(a => a.Name));
+                    var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
+                    if (missingSkills.Any())
+                        throw new InvalidOperationException("There are some skills not self-evaluated:" + missingSkills.CommaAnd(a => a.Name));
 
-                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
+                    user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
+
+                    user.Save();
+
+                    new UserEvaluationCompletedEmailModel(user).SendMailAsync();
+                }
             },
         }.Register();
 
@@ -389,8 +495,8 @@ public class UserSkillEvaluaitonGraph : Graph<UserEntity, SkillEvaluationStatus>
             Execute = (user, _) =>
             {
                 var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
-           user.Mixin<UserCareerMixin>().CareerPath!.InDB().SelectMany(a => a.SpecificSkills.Select(ss => ss.Skill)).Contains(a.ToLite()));
-
+                    user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
+                );
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.PrincipalAnswered)).ToList();
                 if (missingSkills.Any())
                     throw new InvalidOperationException("There are many skills not yet evaluated by principal:" + missingSkills.CommaAnd(a => a.Name));

@@ -1,4 +1,5 @@
 using Meros.Career.Protocol;
+using Microsoft.VisualStudio.Services.Common;
 using Signum.Authorization;
 using Signum.Engine.Sync;
 
@@ -16,8 +17,12 @@ public static class CareerLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<CareerPathRangeEntity> CareerPathRanges(this CareerPathEntity cp) =>
-        As.Expression(() => Database.Query<CareerPathRangeEntity>().Where(a => a.CareerPath.Is(cp)));
+    public static IQueryable<CareerPathStepEntity> CareerPathRanges(this CareerPathEntity cp) =>
+        As.Expression(() => Database.Query<CareerPathStepEntity>().Where(a => a.CareerPath.Is(cp)));
+
+    [AutoExpressionField]
+    public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity skill) =>
+        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Any(ss => ss.Skill.Is(skill))));
 
 
     public static Func<string?> GetEncryptedApplicationName;
@@ -37,7 +42,7 @@ public static class CareerLogic
                   {
                       Entity = e,
                       e.Id,
-                      e.Name
+                      e.Name,
                   });
             
             QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.AssignedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Assigned.NiceToString()})");
@@ -87,7 +92,6 @@ public static class CareerLogic
                   });
 
             sb.Include<SalaryRangeEntity>()
-                  .WithUniqueIndexMList(a=>a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
                   .WithSave(SalaryRangeOperation.Save)
                   .WithDelete(SalaryRangeOperation.Delete)
                   .WithQuery(() => e => new
@@ -98,18 +102,15 @@ public static class CareerLogic
                       e.MaxSalary,
                   });
 
-            QueryLogic.Expressions.RegisterWithParameter(
-                (SalaryRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
-                qt => SkillLogic.SkillCache.Value.Where(a => a.IsGeneral).Select(a => a.ToLite()));
-
             sb.Include<CareerPathEntity>()
+                  .WithExpressionFrom((SkillEntity s) => s.CareerPaths())
                   .WithUniqueIndexMList(path => path.SpecificSkills, mle => new { mle.Parent, mle.Element.Skill })
                   .WithSave(CareerPathOperation.Save, (e, args) =>
                   {
                       e.Save();
 
-                      Database.MListQuery((CareerPathRangeEntity e) => e.SkillLevels)
-                      .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
+                      Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
+                      .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Element.Skill.IsGeneral && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
                       .UnsafeDeleteMList();
                   })
                   .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathRanges().UnsafeDelete(); cp.Delete(); })
@@ -122,24 +123,23 @@ public static class CareerLogic
                       e.RelatedToPractice,
                   });
 
-            sb.Include<CareerPathRangeEntity>()
-                .WithUniqueIndex(a => new { a.SalaryRange, a.CareerPath, a.SubStep })
+            sb.Include<CareerPathStepEntity>()
+                .WithUniqueIndex(a => new { a.Step, a.CareerPath })
                 .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
                 .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathRanges())
-                .WithSave(CareerPathRangeOperation.Save)
-                .WithDelete(CareerPathRangeOperation.Delete)
+                .WithSave(CareerPathStepOperation.Save)
+                .WithDelete(CareerPathStepOperation.Delete)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.CareerPath,
-                    e.SalaryRange,
-                    e.SubStep,
+                    e.Step,
                 });
 
             QueryLogic.Expressions.RegisterWithParameter(
-                (CareerPathRangeEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
-                qt => SkillLogic.SkillCache.Value.Where(a => !a.IsGeneral).Select(a => a.ToLite()));
+                (CareerPathStepEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
+                qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
 
 
             new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)

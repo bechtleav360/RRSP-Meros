@@ -55,6 +55,7 @@ public class UserSkillEntity : Entity
 public static class UserSkillOperation
 {
     public static readonly ExecuteSymbol<UserSkillEntity> Save;
+    public static readonly ExecuteSymbol<UserSkillEntity> CopyTalent;
     public static readonly DeleteSymbol<UserSkillEntity> Delete;
 }
 

@@ -40,14 +40,15 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
               <AutoLine ctx={ctx.subCtx(s => s.lastUpdated)} />
             </div>
             <div className="col-sm-4">
-              <AutoLine ctx={ctx.subCtx(s => s.price)} />
-              <AutoLine ctx={ctx.subCtx(s => s.duration)} />
+              <AutoLine ctx={ctx.subCtx(s => s.examPrice)} />
             </div>
           </div>
 
           <LinkLine ctx={ctx.subCtx(s => s.url)} />
 
-          <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}><FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}</a>
+          <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
+            <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
+          </a>
 
           {isPreview ?
             <Markdown>{ctx.value.description}</Markdown> :

@@ -44,17 +44,12 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
                   ctx.value.text = text;
                   await AutoLineModal.show({
                     type: { name: "string" },
+                    doNotCloseByEnter: true,
                     customComponent: props => <HtmlEditorLine
-                      ctx={ctx.subCtx(c => c.text)}
-                      keyBindingFn={e => {
-                        if (e.key == KeyNames.enter) {
-                            e.stopPropagation();
-                        }
-                        return getDefaultKeyBinding(e);
-                      }}
+                      ctx={ctx.subCtx(c => c.text)}                      
 
                       htmlAttributes={{ style: { width: "100%" } }} />,
-                    modalSize: "md",
+                    modalSize: "lg",
                     title: ProtocolMessage.EmailText.niceToString(),
                   });                
                 }}}>{ProtocolMessage.EditEmailText.niceToString()}</button>} />            

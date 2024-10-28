@@ -18,6 +18,10 @@ div.hide-border:not(:has(input:hover),:has(input:focus)) .rw-widget-input::place
     color: white;
 }
 
+    textarea.hide-border:not(:hover,:focus)::placeholder {
+        color: #ddd;
+    }
+
     div.hide-border .rw-widget-input{
         text-align:right;
     }
