@@ -11,9 +11,10 @@ import {
   AbsenceTimeState
 } from '../Meros.Planning'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { getToString, is, JavascriptMessage, Lite } from '@framework/Signum.Entities'
+import { getToString, is, JavascriptMessage, Lite, SearchMessage } from '@framework/Signum.Entities'
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
 import { classes } from '@framework/Globals'
 import { SearchValueLine } from '@framework/Search'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
@@ -112,6 +113,19 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
               includeDefaultFilters: true,
             }}
           />
+        </div>
+        <div className="col-sm-4 text-end">
+          <button className='btn btn-sm btn-primary'
+            onClick={async e => {
+              e.preventDefault();
+              var nat = await Constructor.construct<AbsenceTimeEntity>(AbsenceTimeEntity);
+              if(nat)
+                Navigator.view(nat);
+            }}
+          >
+            <FontAwesomeIcon icon='plus' className='me-1' />
+            {SearchMessage.CreateNew0_G.niceToString(AbsenceTimeEntity.niceName())}
+          </button>
         </div>
       </div>}
       {<div className="my-2">

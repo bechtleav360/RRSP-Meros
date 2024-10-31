@@ -6,7 +6,8 @@ import BasicCommandsPlugin from '@extensions/Signum.HtmlEditor/Plugins/BasicComm
 import { ErrorBoundary } from '@framework/Components';
 import { TypeContext, ReadonlyBinding } from '@framework/Lines';
 import LinksPlugin from '@extensions/Signum.HtmlEditor/Plugins/LinksPlugin';
-
+import ListCommandsPlugin from '../../../Framework/Extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin';
+import './HtmlViewer.css'
 
 export default function HtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }): React.JSX.Element {
 
@@ -18,10 +19,11 @@ export default function HtmlViewer(p: { text: string; htmlAttributes?: React.HTM
         <HtmlEditor readOnly
           binding={binding}
           htmlAttributes={p.htmlAttributes}
-          toolbarButtons={c => null} plugins={[
-          new LinksPlugin(),
-          new BasicCommandsPlugin()
-        ]} />
+          toolbarButtons={c => null}
+          plugins={[
+            new BasicCommandsPlugin(),
+            new LinksPlugin(),
+          ]} />
       </ErrorBoundary>
     </div>
   );
