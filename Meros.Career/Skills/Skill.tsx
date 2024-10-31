@@ -16,6 +16,7 @@ import { classes } from '@framework/Globals';
 import { SkillLevel } from './SkillLevel';
 import { SkillClient } from '../SkillClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { Entity } from '@framework/Signum.Entities';
 
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
@@ -23,6 +24,8 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
   const ctx = p.ctx.subCtx({ labelColumns: 2 });
   const ctxBasic = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
+
+  const [isPreview, setIsPreview] = useIsPreview(p.ctx.value);
 
   function renderMain() {
     return (
@@ -32,9 +35,20 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           helpText={<CheckboxLine ctx={ctx.subCtx(s => s.isGeneral)} inlineCheckbox />}
           extraButtons={vl => <CopyPromptButton skill={ctx.value} />} />
         {p.ctx.value.isNew || < AutoLine ctx={ctx.subCtx(s => s.state)} readOnly />}
-        <MarkDownTextAreaLine ctx={ctx.subCtx(s => s.description)} />
+        {/*<MarkDownTextAreaLine ctx={ctx.subCtx(s => s.description)} />*/}
 
-        <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={2}
+        <div className="mt-4 mb-4">
+          <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
+            <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
+          </a>
+
+          {isPreview ?
+            <Markdown>{ctx.value.description}</Markdown> :
+            <AutoLine ctx={ctx.subCtx(s => s.description)} />
+          }
+        </div>
+
+        <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={3}
           extraButtons={vl => <a className="sf-line-button mx-1" onClick={async e => {
             e.preventDefault();
 
@@ -331,6 +345,18 @@ function getDescriptions(text: string): PasteResult {
     description: null,
     levels: lines.map(a => trimMarkdown(a))
   }
+}
+
+export function useIsPreview(entity: Entity): [boolean, (val: boolean) => void] {
+
+  const [isPreview, setIsPreview] = React.useState(!entity.isNew);
+
+  React.useEffect(() => {
+    if (isPreview != !entity.isNew)
+      setIsPreview(!entity.isNew);
+  }, [entity]);
+
+  return [isPreview, setIsPreview]
 } 
 
 

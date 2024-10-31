@@ -46,7 +46,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     entity: CareerPathStepEntity.token(a => a.entity),
     careerPath: CareerPathStepEntity.token(a => a.careerPath),
     step: CareerPathStepEntity.token(a => a.step),
-  });
+  }, [model.careerPath]);
 
   const generalSkills = SkillClient.useGeneralSkillEntities();
 
@@ -81,7 +81,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 
   const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element) ?? new Map();
 
-  const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
+  const ctx = p.ctx?.subCtx({ formGroupStyle: 'Basic' });
 
   const certificateFO: FindOptions = {
     queryName: CertificateEntity,
@@ -118,9 +118,13 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 data={mixin?.careerPaths.map(a => a.element.careerPath) ?? []}
                 view
                 find
+                remove
                 onChange={() => {
-                  modelCtx.value.step = modelCtx.value.careerPath &&
-                    mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, modelCtx.value.careerPath))?.element.step!;
+                  const selectedCarrerPath = modelCtx.value.careerPath;
+                  const userCarrerPath = selectedCarrerPath && mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, selectedCarrerPath));
+
+                  modelCtx.value.step = userCarrerPath?.element.step ?? null!;
+                  forceUpdate();
                 }}
                />
             </div>

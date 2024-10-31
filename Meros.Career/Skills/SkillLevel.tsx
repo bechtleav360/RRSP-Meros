@@ -89,16 +89,7 @@ function getLevel(e: React.MouseEvent<HTMLSpanElement>, skill: SkillEntity): num
   return result;
 }
 
-export const gradient: Gradient = new Gradient([
-  { value: 0 / 7, color: Color.parse("#3286C4") },
-  { value: 1 / 7, color: Color.parse("#03A9E5") },
-  { value: 2 / 7, color: Color.parse("#0AAB8C") },
-  { value: 3 / 7, color: Color.parse("#6CC060") },
-  { value: 4 / 7, color: Color.parse("#C6CA51") },
-  { value: 5 / 7, color: Color.parse("#F3A540") },
-  { value: 6 / 7, color: Color.parse("#EE5A36") },
-  { value: 7 / 7, color: Color.parse("#E83348") },
-]);
+
 
 function getLevelDiv(selected: number, current: number, total: number, hover: number | null) {
   return (
@@ -106,12 +97,16 @@ function getLevelDiv(selected: number, current: number, total: number, hover: nu
       key={current}
       style={{
         opacity: hover != null && hover != current ? .6 : undefined,
-        backgroundColor: current <= selected ? gradient.getCachedColor((current) / total).toString() : "#ddd",
-    }}>
+        backgroundColor: current <= selected ? "#235fe0" : "#ddd",
+        width: "16px",
+        height: "16px",
+        display: "inline-block",
+        margin: "2px",
+        borderRadius: "50px"
+      }}>
     </div>
   );
 }
-
 
 
 export const skillsPromiseCache: Map<string, Promise<SkillEntity>> = new Map<string, Promise<SkillEntity>>();
@@ -358,7 +353,6 @@ export function SkillLevelQuery(p: {
       var isOn = i <= (hover ?? p.level ?? 0);
       return (
         <React.Fragment key={i}>
-          {p.userLevel == 0 && i == 1 && <div className="user-level" />}
           <button
             onMouseLeave={e => { if (editable) { setHover(null); } }}
             onMouseMove={e => { if (editable) { setHover(i); } }}
@@ -376,7 +370,6 @@ export function SkillLevelQuery(p: {
           >
             {getLevelDiv(level, i, p.skill.numLevels, hover)}
           </button>
-          {p.userLevel == i && <div className="user-level" />}
         </React.Fragment>
       );
     })}
@@ -436,9 +429,7 @@ export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel? : 
   return (
     <span className={classes("level-rating")}>
       {Array.range(1, p.skill.numLevels + 1).map(i => <span key={i} className='level-rating'>
-        {p.userLevel == 0 && i == 1 && <div className="user-level" />}
         {getLevelDiv(p.level, i, p.skill.numLevels, null)}
-        {p.userLevel == i && <div className="user-level" />}
       </span>
       )}
     </span>
