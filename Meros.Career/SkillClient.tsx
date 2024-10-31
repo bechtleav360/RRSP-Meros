@@ -73,15 +73,6 @@ export namespace SkillClient {
       />;
     }, false));
 
-
-    Finder.registerPropertyFormatter(ExperienceEntity.tryPropertyRoute(a => a.usedSkills[0].element.level), new Finder.CellFormatter((val, ctx, token) => {
-
-      var skill = ctx.searchControl?.tryGetRowValue(ctx.row, ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill));
-
-      return val && <SkillLevelTooltip level={val} skill={skill?.value} practiceOrUser={null} />;
-
-    }, false));
-
     Finder.registerPropertyFormatter(TrainingEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), new Finder.CellFormatter((val, ctx, token) => {
 
       var skill = ctx.searchControl?.tryGetRowValue(ctx.row, TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill));

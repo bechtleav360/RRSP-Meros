@@ -41,7 +41,6 @@ public static class PlanningLogic
                       Entity = e,
                       e.Id,
                       e.Type,
-                      e.Money,
                       e.EndDate,
                       e.Completed
                   });

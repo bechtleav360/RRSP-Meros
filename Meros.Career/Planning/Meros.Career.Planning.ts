@@ -56,7 +56,6 @@ export interface PlanningTargetEntity extends Entities.Entity {
   Type: "PlanningTarget";
   planning: Entities.Lite<PlanningEntity>;
   type: PlanningTargetType;
-  money: number | null;
   endDate: string /*DateOnly*/ | null;
   completed: boolean;
   text: string | null;

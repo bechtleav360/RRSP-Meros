@@ -26,7 +26,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 
   const mixin = user && getMixin(user, UserCareerMixin);
 
-  const [showAll, setShowAll] = React.useState(false);
+  const [onlyBacklog, setOnlyBacklog] = React.useState(true);
 
   const model = React.useMemo(() => PlanningModel.New({
     careerPath: mixin?.careerPaths.firstOrNull()?.element.careerPath ?? undefined,
@@ -79,13 +79,15 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     ...(careerPath?.specificSkills.map(a => a.element.skill) ?? [])
   ];
 
-  const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element) ?? new Map();
+  const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element);
 
   const ctx = p.ctx?.subCtx({ formGroupStyle: 'Basic' });
 
   const certificateFO: FindOptions = {
     queryName: CertificateEntity,
-    filterOptions: [{ token: CertificateEntity.token(c => c.entity.skillLevels).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element) }]
+    filterOptions: [
+      model.skills.length > 0 ? { token: CertificateEntity.token(c => c.entity.skillLevels).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element), pinned: { column: 1, label: "For Selected skills", active: "Checkbox_Checked" } }: null
+    ]
   };
 
   function createTarget(targetType: PlanningTargetType, certificate?: Lite<CertificateEntity>): void {
@@ -95,7 +97,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     if (targetType == "Learning" || targetType == "Experience")
       newTarget.skillLevels = model.skills.map(s => {
         var sd = skillLevelsMap?.get(s.element.id!)!;
-        return newMListElement(SkillLevelEmbedded.New({ skill: sd.skill, level: sd.level }));
+        return newMListElement(SkillLevelEmbedded.New({ skill: s.element, level: sd?.level }));
       });
     if (targetType == 'Certificate')
       newTarget.certificate = certificate!;
@@ -157,11 +159,11 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
             ctx={modelCtx.subCtx(m => m.skills)}
             label={<span>
               <strong>{PlanningModel.nicePropertyName(p => p.skills)}</strong>
-              <label style={{ fontWeight: 'normal' }} ><input className='ms-3 me-1' type='checkbox' checked={showAll} onChange={v => setShowAll(a => !a)} />{PlanningMessage.ShowAll.niceToString()}</label>
+              <label style={{ fontWeight: 'normal' }} ><input className='ms-3 me-1' type='checkbox' checked={onlyBacklog} onChange={v => setOnlyBacklog(a => !a)} />Only Backlog</label>
             </span>}
             formGroupHtmlAttributes={{ className: "planning-skills" }}
             columnCount={1}
-            data={skillsInOrder.filter(a => showAll || skillLevelsMap.get(a.id!) == null || !isDone(skillLevelsMap.get(a.id!)!))}
+            data={skillsInOrder.filter(a => !onlyBacklog || skillLevelsMap == null || skillLevelsMap.get(a.id!) != null && !isDone(skillLevelsMap.get(a.id!)!))}
             groupElementsBy={r => skillGroupMap.get(r.entity!.id!) ?? "Not grouped"}
             onChange={forceUpdate}
             onRenderItem={s => {
@@ -196,7 +198,6 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
           />}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 60 }}>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
-              disabled={model.skills.length == 0}
               style={{ flex: 1 }}
               onClick={async e => {
                 e.preventDefault();

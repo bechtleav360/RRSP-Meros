@@ -32,8 +32,6 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     [NotNullValidator(Disabled =true)]
     public Lite<PlanningEntity> Planning { get; set; }
     public PlanningTargetType Type { get; set; }
-    [Unit("€")]
-    public decimal? Money { get; set; }
     public DateOnly? EndDate { get; set; }
     public bool Completed { get; set; }
     [StringLengthValidator(Max = int.MaxValue)]
@@ -51,7 +49,6 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     {
         Completed = false,
         Type = Type,
-        Money = Money,
         EndDate = EndDate,
         Text = Text,
         Certificate = Certificate,

@@ -2,7 +2,7 @@ import './PlanningTarget.css';
 import React from "react";
 import { AutoLine, CheckboxLine, EntityBaseController, EntityRepeater, EntityTable, NumberLine, TextAreaLine, TextBoxLine, TypeContext } from "@framework/Lines";
 import { PlanningEntity, PlanningMessage, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
-import { SkillLevelStrip } from "../../Skills/SkillLevelStrip";
+import { SkillLevelPlanningStrip, SkillLevelStrip } from "../../Skills/SkillLevelStrip";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
@@ -58,7 +58,7 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
         </div>
         <div className="col-sm-8">
           <h5 className="lead" style={{ color: color }}>{PlanningTargetType.niceToString(type)}</h5>
-          {showSkills && <SkillLevelStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
+          {showSkills && <SkillLevelPlanningStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} onChange={forceUpdate}
             helpText={ctx.value.certificate && (userCertificate ? <EntityLink lite={userCertificate} onNavigated={updateCertVersion} /> : <a href="#" className="sf-line-button sf-create" onClick={async e => {
               e.preventDefault();
@@ -82,7 +82,6 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
                 forceUpdate();
               }}/>
           </div>
-          <div className='mt-1'><AutoLine ctx={ctx.subCtx(t => t.money)} valueHtmlAttributes={{ className: "hide-border" }} /></div>
           <div className='mt-1 hide-border'><AutoLine ctx={ctx.subCtx(t => t.endDate)} formGroupHtmlAttributes={{ className: "hide-border" }} /></div>
         </div>
       </div>

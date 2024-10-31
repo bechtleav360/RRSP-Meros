@@ -1,29 +1,22 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { EntityLine, EntityTable, TypeContext, AutoLine, FormGroup, FormControlReadonly, TextBoxLine, FindOptionsAutocompleteConfig, EntityStrip, CheckboxLine } from '@framework/Lines'
-import { ExperienceMessage, SkillLevelEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, UserTrainingEntity, UserCareerMixin } from '../Meros.Career';
+import { TypeContext, FormGroup, FormControlReadonly, TextBoxLine, FindOptionsAutocompleteConfig, EntityStrip } from '@framework/Lines'
+import { ExperienceMessage, SkillLevelEmbedded, SkillEntity, UserSkillEntity, UserCareerMixin } from '../Meros.Career';
 import { Finder } from '@framework/Finder';
 import { AutocompleteConstructor, Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 import { Entity, getToString, is, Lite, MList, ModifiableEntity, toLite } from '@framework/Signum.Entities';
-import { EntityLink, FindOptions, SearchControl } from '@framework/Search';
+import { EntityLink, FindOptions } from '@framework/Search';
 import { ResultRow } from '@framework/FindOptions';
-import { SkillLevelMaster, SkillLevelQuery, SkillLevelQueryWithUser, SkillLevelTooltip, SkillLevelUser } from './SkillLevel';
-import { SkillClient } from '../SkillClient';
+import { SkillLevelEdit, SkillLevelPlanning, SkillLevelTooltip } from './SkillLevel';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
-import { UserTicketEntity } from '@extensions/Signum.Authorization/UserTicket/Signum.Authorization.UserTicket';
-import { Constructor } from '@framework/Constructor';
 import { isAutocompleteConstructor } from '@framework/Lines/AutoCompleteConfig';
 
 
-export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user?: Lite<UserEntity> | null, deps?: React.DependencyList, useCurrentSkillLevel?: boolean, onUserSkillChange?: () => void }): React.JSX.Element {
-
-  if (Boolean(p.user) && p.deps == undefined)
-    throw new Error("Deps is required if user is set");
+export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>> }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
 
@@ -42,6 +35,100 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
     
     ]
   };
+  
+  var ac = new FindOptionsAutocompleteConfig(fo, {
+    getAutocompleteConstructor: (str, foundRows) => Navigator.getAutocompleteConstructors({ name: SkillEntity.typeName }, str, {
+      ctx: p.ctx,
+      findOptions: fo,
+      create: true,
+      foundLites: foundRows.map(a => a.entity!),
+    }) as AutocompleteConstructor<Entity>[]
+  });
+  ac.getItemFromEntity = (e: SkillLevelEmbedded) => Promise.resolve(({ entity: toLite(e.skill), columns: [] }) as ResultRow);
+  ac.getEntityFromItem = async (item: ResultRow | AutocompleteConstructor<ModifiableEntity>) => {
+    if (isAutocompleteConstructor(item))
+      return item.onClick().then(a => {
+        if (SkillEntity.isInstance(a))
+          return getSkillLevel(toLite(a));
+
+        if (SkillEntity.isLite(a))
+          return getSkillLevel(a);
+
+        return undefined;
+      });
+    else
+      return await getSkillLevel(item.entity as Lite<SkillEntity>);
+  };
+
+  async function getSkillLevel(skill: Lite<SkillEntity>): Promise<SkillLevelEmbedded> {
+
+    const sk = await Navigator.API.fetch(skill);
+    return SkillLevelEmbedded.New({ skill: sk });
+    
+  }
+
+
+  return (
+    <EntityStrip ctx={p.ctx}
+      labelColumns={2}
+      vertical
+      find
+      onFindMany={() => {
+        return Finder.findMany<SkillEntity>(fo)
+          .then(skills => skills && Promise.all(skills.map(s => getSkillLevel(s))))
+      }}
+      autocomplete={ac}
+      view={false}
+      onRenderItem={e => {
+
+        function handleChange(level: number | null) {
+          e.level = level!;
+          e.modified = true;
+          forceUpdate();
+        }
+
+        return (<div className="d-flex gap-1 align-items-center">
+          <SkillLevelEdit skill={e.skill} level={e.level} mandatory practice={null} onChange={handleChange} readOnly={p.ctx.readOnly} />
+          <EntityLink lite={toLite(e.skill)} />
+        </div>);
+      }}
+      onChange={forceUpdate}
+      create={false}
+    />
+  );
+}
+
+
+export function SkillLevelPlanningStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user: Lite<UserEntity>, deps: React.DependencyList, onUserSkillChange?: () => void }): React.JSX.Element {
+
+  const forceUpdate = useForceUpdate();
+
+  var fo: FindOptions = {
+    queryName: SkillEntity,
+    filterOptions: [
+      {
+        token: SkillEntity.token(a => a.isGeneral),
+        value: false
+      },
+      {
+        token: SkillEntity.token(a => a.entity),
+        operation: "IsNotIn",
+        value: [...p.ctx.value.map(a => a.element.skill)]
+      },
+
+    ]
+  };
+
+  const levels = Finder.useResultTableTyped({
+    queryName: UserSkillEntity,
+    filterOptions: [
+      { token: UserSkillEntity.token(a => a.user), value: p.user },
+      { token: UserSkillEntity.token(a => a.skill), operation: "IsIn", value: p.ctx.value.map(mle => mle.element.skill) },
+    ]
+  }, {
+    skill: UserSkillEntity.token(a => a.skill),
+    level: UserSkillEntity.token(a => a.skillLevel),
+  }, p.deps)?.toMap(a => a.skill.id, a => a.level);
 
   const practice = Finder.useInDB(p.user ?? null, UserEntity.token(u => u.entity).mixin(UserCareerMixin).append(um => um.practice));
 
@@ -71,31 +158,27 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
 
   async function getSkillLevel(skill: Lite<SkillEntity>): Promise<SkillLevelEmbedded> {
 
-    if (p.useCurrentSkillLevel) {
+    const us = (await Finder.fetchEntities({
+      queryName: UserSkillEntity,
+      filterOptions: [
+        { token: UserSkillEntity.token(a => a.user), value: p.user },
+        { token: UserSkillEntity.token(a => a.skill), value: skill },
+      ]
+    }))[0];
 
-      const us = (await Finder.fetchEntities({
-        queryName: UserSkillEntity,
-        filterOptions: [
-          { token: UserSkillEntity.token(a => a.user), value: p.user },
-          { token: UserSkillEntity.token(a => a.skill), value: skill },
-        ]
-      }))[0];
+    if (us != null)
+      return SkillLevelEmbedded.New({
+        skill: us.skill,
+        level: us.skillLevel ??
+          (is(AuthClient.currentUser(), p.user) ? us.skillLevelFromTalent : us.skillLevelFromPrincipal) ??
+          undefined!
+      });
 
-      if (us != null)
-        return SkillLevelEmbedded.New({
-          skill: us.skill,
-          level: us.skillLevel ??
-            (is(AuthClient.currentUser(), p.user) ? us.skillLevelFromTalent : us.skillLevelFromPrincipal) ??
-            undefined!
-        }); 
 
-    } 
 
     const sk = await Navigator.API.fetch(skill);
     return SkillLevelEmbedded.New({ skill: sk });
-    
   }
-
 
   return (
     <EntityStrip ctx={p.ctx}
@@ -103,18 +186,7 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
       vertical
       find
       onFindMany={() => {
-        return Finder.findMany<SkillEntity>(!p.useCurrentSkillLevel ? fo :
-          {
-            ...fo,
-            filterOptions: [...fo.filterOptions!, {
-              token: SkillEntity.token(a => a.entity).expression<UserSkillEntity[]>("UserSkills").any().append(a => a.user),
-              value: p.user,
-              pinned: {
-                active: "Checkbox_Checked",
-                column: 1,
-                label: is(AuthClient.currentUser(), p.user) ? "My Skills" : "Skills from " + getToString(p.user)
-              }
-            }] })
+        return Finder.findMany<SkillEntity>(fo)
           .then(skills => skills && Promise.all(skills.map(s => getSkillLevel(s))))
       }}
       autocomplete={ac}
@@ -122,23 +194,116 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
       onRenderItem={e => {
 
         function handleChange(level: number | null) {
-            e.level = level!;
-            e.modified = true;
-            forceUpdate();
+          e.level = level!;
+          e.modified = true;
+          forceUpdate();
         }
 
+        return (
+          <div className="d-flex gap-1 align-items-center">
+            <SkillLevelPlanning skill={e.skill} planningLevel={e.level} mandatory practice={practice ?? null} onChange={handleChange} readOnly={p.ctx.readOnly} userLevel={levels?.get(e.skill.id) ?? null} /> :
+            <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />
+            <EntityLink lite={toLite(e.skill)} />
+          </div>
+        );
+      }}
+      onChange={forceUpdate}
+      create={false}
+    />
+  );
+}
+
+
+
+export function SkillLevelUserStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user: Lite<UserEntity>, deps: React.DependencyList, onUserSkillChange?: () => void }): React.JSX.Element {
+
+  const forceUpdate = useForceUpdate();
+  const practice = Finder.useInDB(p.user ?? null, UserEntity.token(u => u.entity).mixin(UserCareerMixin).append(um => um.practice));
+
+  const levels = Finder.useResultTableTyped({
+    queryName: UserSkillEntity,
+    filterOptions: [
+      { token: UserSkillEntity.token(a => a.user), value: p.user },
+      { token: UserSkillEntity.token(a => a.skill), operation: "IsIn", value: p.ctx.value.map(mle => mle.element.skill) },
+    ]
+  }, {
+    skill: UserSkillEntity.token(a => a.skill),
+    level: UserSkillEntity.token(a => a.skillLevel),
+  }, p.deps)?.toMap(a => a.skill.id, a => a.level);
+
+  return (
+    <EntityStrip ctx={p.ctx}
+      labelColumns={2}
+      vertical
+      readOnly
+      view={false}
+      onRenderItem={e => {
         return (<div className="d-flex gap-1 align-items-center">
-          {p.user ?
-            <SkillLevelQueryWithUser skill={e.skill} level={e.level} mandatory practice={practice ?? null} onChange={handleChange} readOnly={p.ctx.readOnly} user={p.user} deps={p.deps!} /> : 
-            <SkillLevelQuery skill={e.skill} level={e.level} mandatory practice={practice ?? null} onChange={handleChange} readOnly={p.ctx.readOnly} />
-          }
-          {p.user && <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />}
+          <SkillLevelTooltip skill={e.skill} level={e.level} practiceOrUser={practice ?? null} userLevel={levels?.get(e.skill.id) ?? undefined} /> :
+          <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />
           <EntityLink lite={toLite(e.skill)} />
         </div>)
+      }}
+      onChange={forceUpdate}
+      create={false}
+    />
+  );
+}
 
 
-        }
-      }
+export function SkillStrip(p: { ctx: TypeContext<MList<SkillEntity>>, user: Lite<UserEntity>, deps?: React.DependencyList, onUserSkillChange?: () => void }): React.JSX.Element {
+
+  if (Boolean(p.user) && p.deps == undefined)
+    throw new Error("Deps is required if user is set");
+
+  const forceUpdate = useForceUpdate();
+
+  var fo: FindOptions = {
+    queryName: SkillEntity,
+    filterOptions: [
+      {
+        token: SkillEntity.token(a => a.isGeneral),
+        value: false
+      },
+      {
+        token: SkillEntity.token(a => a.entity),
+        operation: "IsNotIn",
+        value: [...p.ctx.value.map(a => a.element)]
+      },
+
+    ]
+  };
+
+  const practice = Finder.useInDB(p.user ?? null, UserEntity.token(u => u.entity).mixin(UserCareerMixin).append(um => um.practice));
+
+  return (
+    <EntityStrip ctx={p.ctx}
+      labelColumns={2}
+      vertical
+      find
+      onFindMany={() => {
+        return Finder.findMany<SkillEntity>({
+          ...fo,
+          filterOptions: [...fo.filterOptions!, {
+            token: SkillEntity.token(a => a.entity).expression<UserSkillEntity[]>("UserSkills").any().append(a => a.user),
+            value: p.user,
+            pinned: {
+              active: "Checkbox_Checked",
+              column: 1,
+              label: is(AuthClient.currentUser(), p.user) ? "My Skills" : "Skills from " + getToString(p.user)
+            }
+          }]
+        });
+      }}
+      view={false}
+      onRenderItem={e => {
+
+        return (<div className="d-flex gap-1 align-items-center">
+          {p.user && <UserSkillTick skill={e} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />}
+          <EntityLink lite={toLite(e)} />
+        </div>)
+
+      }}
       onChange={forceUpdate}
       create={false}
     />

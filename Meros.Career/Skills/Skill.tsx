@@ -207,17 +207,9 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         {getTab({
           queryName: ExperienceEntity,
           filterOptions: [{
-            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill),
+            token: ExperienceEntity.token(a => a.entity.usedSkills).any(),
             value: ctx.value,
             removeElementWarning: true,
-          }],
-          columnOptionsMode: "Add",
-          columnOptions: [{
-            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level),
-          }],
-          orderOptions: [{
-            token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level),
-            orderType: "Descending"
           }],
         })}
       </Tabs>

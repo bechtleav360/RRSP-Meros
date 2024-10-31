@@ -108,24 +108,15 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               queryName: ExperienceEntity,
               filterOptions: [
                 { token: ExperienceEntity.token(a => a.user), value: ctx.value.user },
-                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill), value: ctx.value.skill, removeElementWarning: true },
-              ],
-              columnOptionsMode: "ReplaceAll",
-              columnOptions: [
-                { token: ExperienceEntity.token(a => a.id) },
-                { token: ExperienceEntity.token(a => a.projectName) },
-                { token: ExperienceEntity.token(a => a.customer) },
-                { token: ExperienceEntity.token(a => a.from) },
-                { token: ExperienceEntity.token(a => a.to) },
-                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level) }
+                { token: ExperienceEntity.token(a => a.entity.usedSkills).any(), value: ctx.value.skill },
               ],
               orderOptions: [
-                { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.level), orderType: "Descending" }
+                { token: ExperienceEntity.token(a => a.from), orderType: "Descending" }
               ]
             }}
             onCreate={async scl => Navigator.view(ExperienceEntity.New({
               user: ctx.value.user,
-              usedSkills: [newMListElement(SkillLevelEmbedded.New({ skill: ctx.value.skill, level: ctx.value.skillLevel! }))]
+              usedSkills: [newMListElement(ctx.value.skill)]
             }))}
           />
 

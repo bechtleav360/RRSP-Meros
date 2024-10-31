@@ -51,23 +51,17 @@ export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: Skil
         }}
         onMouseOver={e => editable && setHover(getLevel(e, p.skill))}
         onMouseLeave={() => editable && setHover(null)}>
-        {Array.range(1, p.skill.numLevels + 1).map(current => {
+        {Array.range(1, p.skill.numLevels + 1).map(i => {
 
           return (
             <button
-              type="button"
-              className="level-step"
               style={{
                 cursor: editable ? "pointer" : "not-allowed",
-                border: "none",
-                outline: "none",
-                padding: "0px",
-                backgroundColor: "transparent",
                 opacity: p.ctx.value == null ? .6 : undefined
               }}
-              key={current}
+              key={i}
             >
-              {getLevelDiv(hover ?? p.ctx.value ?? 0, current, p.skill.numLevels, hover)}
+              {getLevelDiv(hover ?? p.ctx.value ?? 0, i, { hover: hover == i })}
             </button>
           );
         })}
@@ -89,21 +83,34 @@ function getLevel(e: React.MouseEvent<HTMLSpanElement>, skill: SkillEntity): num
   return result;
 }
 
+const c = {
+  Blue: "#235fe0",
+  DarkBlue: "#0336a3",
+  Gray: "#ddd",
+  LightBlue: "#c7dcf6",
+  Purple: "#a361df",
+  Green: "#10ae7a"
+};
 
+function getLevelDiv(selected: number, i: number, opts: { hover?: boolean; checked?: boolean, userValue?: number, isOther?: boolean }) {
 
-function getLevelDiv(selected: number, current: number, total: number, hover: number | null) {
+  const color = opts.userValue == undefined ?
+    (i <= selected ? (opts.hover ? c.DarkBlue : c.Blue) : c.Gray) :
+    i <= selected ? (i <= opts.userValue ? c.Blue : c.LightBlue) :
+      i <= opts.userValue ? c.Purple : c.Gray;
+
   return (
     <div className="level-step"
-      key={current}
+      key={i}
       style={{
-        opacity: hover != null && hover != current ? .6 : undefined,
-        backgroundColor: current <= selected ? "#235fe0" : "#ddd",
-        width: "16px",
-        height: "16px",
-        display: "inline-block",
-        margin: "2px",
-        borderRadius: "50px"
+        backgroundColor: color,
       }}>
+      {opts.checked != null && <div className="level-step-check"
+        key={i}
+        style={{
+          backgroundColor: opts.checked ? "black" : "white",
+        }}>
+      </div>}
     </div>
   );
 }
@@ -166,7 +173,7 @@ export function SkillLevelMaster(p: {
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.value}</span> :
-      <SkillLevelQuery level={p.value} readOnly={readonly} skill={skill} practice={p.practice} onChange={async deg => {
+      <SkillLevelEdit level={p.value} readOnly={readonly} skill={skill} practice={p.practice} onChange={async deg => {
         const step = await Navigator.API.fetch(p.step!);
         let elem = step.skillLevels.firstOrNull(a => is(a.element.skill, skill));
         if (deg != null) {
@@ -208,7 +215,7 @@ export function SkillLevelUserSide(p: {
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.level}</span> :
-      <SkillLevelQuery level={p.level} readOnly={readonly} skill={skill} practice={practice} onChange={async level => {
+      <SkillLevelEdit level={p.level} readOnly={readonly} skill={skill} practice={practice} onChange={async level => {
 
         if (p.userSkill == null)
           throw new Error("No User Skill found");
@@ -307,40 +314,13 @@ export function SkillLevelUser(p: {
   }
 }
 
-
-export function SkillLevelQueryWithUser(p: {
-  level: number | null,
-  readOnly: boolean,
-  skill: SkillEntity,
-  practice: Lite<PracticeEntity> | null,
-  mandatory?: boolean,
-  onChange: (newValue: number | null) => void,
-  user: Lite<UserEntity>,
-  deps: React.DependencyList,
-}): React.JSX.Element {
-
-  const userLevel = Finder.useResultTableTyped({
-    queryName: UserSkillEntity,
-    filterOptions: [
-      { token: UserSkillEntity.token(a => a.skill), value: p.skill },
-      { token: UserSkillEntity.token(a => a.user), value: p.user },
-    ]
-  }, {
-    skillLevel: UserSkillEntity.token(a => a.skillLevel)
-  }, p.deps, { avoidReset: true });
-
-  return <SkillLevelQuery level={p.level} readOnly={p.readOnly} skill={p.skill} practice={p.practice} mandatory={p.mandatory}
-    onChange={p.onChange} userLevel={userLevel?.[0]?.skillLevel ?? undefined}/>;
-}
-
-export function SkillLevelQuery(p: {
+export function SkillLevelEdit(p: {
   level: number | null,
   readOnly: boolean,
   skill: SkillEntity,
   practice: Lite<PracticeEntity> | null,
   mandatory?: boolean,
   onChange: (newValue: number | null) => void
-  userLevel?: number,
 }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
@@ -350,25 +330,18 @@ export function SkillLevelQuery(p: {
 
   var stars = <span className={classes("level-rating")}>
     {Array.range(1, p.skill.numLevels + 1).map(i => {
-      var isOn = i <= (hover ?? p.level ?? 0);
       return (
         <React.Fragment key={i}>
           <button
             onMouseLeave={e => { if (editable) { setHover(null); } }}
             onMouseMove={e => { if (editable) { setHover(i); } }}
             onClick={e => { if (editable) { p.onChange(i == p.level ? null : i); } }}
-            type="button"
-            className="level-step"
             style={{
               cursor: editable ? "pointer" : "not-allowed",
-              border: "none",
-              outline: "none",
-              padding: "0px",
-              backgroundColor: "transparent",
               opacity: p.level == null ? .6 : undefined
             }}
           >
-            {getLevelDiv(level, i, p.skill.numLevels, hover)}
+            {getLevelDiv(level, i, { hover: hover == i })}
           </button>
         </React.Fragment>
       );
@@ -383,6 +356,54 @@ export function SkillLevelQuery(p: {
             getKeywordsMarkdown(p.skill, hover ?? p.level ?? 0, p.practice)}
       </Tooltip>}>
       <span style={{ display: "inline-flex" }} className={p.mandatory && !p.level ? "sf-mandatory" : undefined}>
+        {stars}
+      </span>
+    </OverlayTrigger>
+  );
+}
+
+
+export function SkillLevelPlanning(p: {
+  userLevel: number  | null
+  planningLevel: number | null,
+  readOnly: boolean,
+  skill: SkillEntity,
+  practice: Lite<PracticeEntity> | null,
+  mandatory?: boolean,
+  onChange: (newPlanningLevel: number | null) => void
+}): React.JSX.Element {
+  const [hover, setHover] = React.useState<null | number>(null);
+  const forceUpdate = useForceUpdate();
+  const editable = !p.readOnly;
+  
+  var stars = <span className={classes("level-rating")}>
+    {Array.range(1, p.skill.numLevels + 1).map(i => {
+      return (
+        <React.Fragment key={i}>
+          <button
+            onMouseLeave={e => { if (editable) { setHover(null); } }}
+            onMouseMove={e => { if (editable) { setHover(i); } }}
+            onClick={e => { if (editable) { p.onChange(i); } }}
+            style={{
+              cursor: editable ? "pointer" : "not-allowed",
+              backgroundColor: "transparent",
+            }}
+          >
+            {getLevelDiv(p.userLevel ?? 0, i, { hover: hover == i, checked: p.planningLevel == i })}
+          </button>
+        </React.Fragment>
+      );
+    })}
+  </span>;
+
+  return (
+    <OverlayTrigger
+      overlay={
+        <Tooltip className="skill-tooltip">
+          {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
+            getKeywordsMarkdown(p.skill, hover ?? 0, p.practice)}
+        </Tooltip>}>
+      <span style={{ display: "inline-flex" }} className={p.mandatory && !p.planningLevel ? "sf-mandatory" : undefined}>
         {stars}
       </span>
     </OverlayTrigger>
@@ -429,7 +450,7 @@ export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel? : 
   return (
     <span className={classes("level-rating")}>
       {Array.range(1, p.skill.numLevels + 1).map(i => <span key={i} className='level-rating'>
-        {getLevelDiv(p.level, i, p.skill.numLevels, null)}
+        {getLevelDiv(p.level, i, { userValue: p.userLevel })}
       </span>
       )}
     </span>

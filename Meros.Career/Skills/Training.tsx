@@ -10,7 +10,7 @@ import { classes } from '@framework/Globals';
 import { getToString, is, Lite, MList, toLite } from '@framework/Signum.Entities';
 import { EntityLink, FindOptions, SearchControl } from '@framework/Search';
 import { ResultRow } from '@framework/FindOptions';
-import { SkillLevelMaster, SkillLevelQuery, SkillLevelTooltip } from './SkillLevel';
+import { SkillLevelMaster, SkillLevelEdit, SkillLevelTooltip } from './SkillLevel';
 import { SkillClient } from '../SkillClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries';
