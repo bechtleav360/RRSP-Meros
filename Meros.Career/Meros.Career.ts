@@ -55,6 +55,13 @@ export interface CareerPathStepEntity extends Entities.Entity {
   skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
+export const CareerPathStepLiteModel: Type<CareerPathStepLiteModel> = new Type<CareerPathStepLiteModel>("CareerPathStepLiteModel");
+export interface CareerPathStepLiteModel extends Entities.ModelEntity {
+  Type: "CareerPathStepLiteModel";
+  careerPath: Entities.Lite<CareerPathEntity>;
+  step: number;
+}
+
 export module CareerPathStepOperation {
   export const Save : Operations.ExecuteSymbol<CareerPathStepEntity> = registerSymbol("Operation", "CareerPathStepOperation.Save");
   export const Delete : Operations.DeleteSymbol<CareerPathStepEntity> = registerSymbol("Operation", "CareerPathStepOperation.Delete");
