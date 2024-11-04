@@ -4,7 +4,8 @@ import * as d3 from 'd3';
 import { CareerPathStepEntity, SkillAlternativesGroupEntity, SkillEntity, SkillLiteModel, UserSkillEntity } from '../Meros.Career';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getToString, Lite } from '@framework/Signum.Entities';
-import { gradient, getSkillName } from './SkillLevel';
+import { getSkillName } from './SkillLevel';
+import { Color, Gradient } from '../../../Framework/Signum/React/Basics/Color';
 
 
 export interface UserSkillPack {
@@ -103,9 +104,10 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
           </filter>
           <defs>
             <radialGradient id="myGradient" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={radius}>
-              <stop offset="0%" stopColor="rgb(94 50 196)" />
+              <stop offset="0%" stopColor="white" />
+              <stop offset="100%" stopColor="#235fe0" />
               {/*<stop offset={((p.centerMargin / 2) * 100).toFixed(2) + "%"} stopColor="white" />*/}
-              {gradient.list.map(a => <stop key={a.value} offset={(100 * (p.centerMargin + (a.value * (1 - p.centerMargin)))).toFixed(2) + "%"} stopColor={a.color.toString()} />)}
+              {/*{gradient.list.map(a => <stop key={a.value} offset={(100 * (p.centerMargin + (a.value * (1 - p.centerMargin)))).toFixed(2) + "%"} stopColor={a.color.toString()} />)}*/}
      
             </radialGradient>
           </defs>
@@ -214,3 +216,8 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
   );
 
 }//RadarChart
+
+export const gradient: Gradient = new Gradient([
+  { value: 0, color: Color.parse("#75a1ff") },
+  { value: 1, color: Color.parse("#1c4191") },
+]);

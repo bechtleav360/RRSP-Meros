@@ -23,7 +23,7 @@ public class ExperienceEntity : Entity
     public Lite<UserEntity> User { get; set; }
 
     [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
-    public MList<SkillLevelEmbedded> UsedSkills { get; set; } = new MList<SkillLevelEmbedded>();
+    public MList<SkillEntity> UsedSkills { get; set; } = new MList<SkillEntity>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => ProjectName);

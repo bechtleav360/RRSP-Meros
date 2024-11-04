@@ -11,7 +11,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
-import { SkillLevelStrip } from './SkillLevelStrip';
+import { SkillLevelStrip, SkillStrip } from './SkillLevelStrip';
 import { OverlayTrigger, Popover } from 'react-bootstrap';
 
 export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): React.JSX.Element {
@@ -113,7 +113,7 @@ export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): R
             </OverlayTrigger>
           </div>
 
-          <SkillLevelStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onUserSkillChange={() => setRefreshKey(a => a + 1)} />
+          <SkillStrip ctx={ctx.subCtx(a => a.usedSkills)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} onUserSkillChange={() => setRefreshKey(a => a + 1)} />
         </div>
       </div>
 

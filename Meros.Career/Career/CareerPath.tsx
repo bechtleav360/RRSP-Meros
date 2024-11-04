@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AutoLine, EntityBaseController, EntityCombo, EntityLine, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityBaseController, EntityCombo, EntityLine, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext, FormGroup, TextAreaLineController } from '@framework/Lines'
 import {
   CareerPathEntity, CareerPathStepEntity, CareerPathOperation,
   PracticeEntity, SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, UserCareerMixin,
@@ -21,6 +21,11 @@ import ButtonGroup from 'react-bootstrap/ButtonGroup';
 import { getMixin, getToString, is, Lite, liteKey, MList, newMListElement, toLite } from '@framework/Signum.Entities';
 import { SkillClient } from '../SkillClient';
 import { ResultRow } from '@framework/FindOptions';
+import TextArea from '@framework/Components/TextArea';
+import Markdown from 'react-markdown';
+import { classes } from '@framework/Globals';
+import { Entity } from '@framework/Signum.Entities';
+import { useIsPreview } from '../Skills/Skill';
 
 function isGroupEqual(a: Lite<SkillGroupEntity> | "general", b: Lite<SkillGroupEntity> | "general"): boolean {
 
@@ -48,6 +53,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
   const [showSkillsGroups, setShowSkillsGroups] = React.useState<(Lite<SkillGroupEntity> | "general")[]>(["general"]);
 
+  const [isPreview, setIsPreview] = useIsPreview(p.ctx.value);
+
   const specificSkillGroups = ctx.value.specificSkills.filter(a => a.element.group != null).map(a => a.element.group).distinctBy(a => a.id);
 
   React.useEffect(() => {
@@ -70,7 +77,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
 
             <div className="row">
               <div className="col-sm-10">
-            <AutoLine ctx={ctx.subCtx(s => s.name)} />
+                <AutoLine ctx={ctx.subCtx(s => s.name)} />
               </div>
               <div className="col-sm-2">
                 <AutoLine ctx={ctx.subCtx(s => s.order)} />
@@ -101,6 +108,18 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
               <div className="text-end">
                 <label><input type="checkbox" checked={asTable} onChange={() => setAsTable(!asTable)} /> Show as table</label>
               </div>
+
+              <div className="mt-3">
+                <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
+                  <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
+                </a>
+
+                {isPreview ? (
+                  <Markdown>{ctx.value.description}</Markdown> ):(
+                  <AutoLine ctx={ctx.subCtx(s => s.description)} />
+                )}
+              </div>
+
               {asTable ?
                 <EntityTable ctx={ctx.subCtx(s => s.specificSkills)} avoidFieldSet="display-7" columns={[
                   { property: a => a.skill },
@@ -110,6 +129,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                 <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={() => { ctx.value.modified = true; forceUpdate(); }} />
               }
             </div>
+           
           </div>
   
 
@@ -150,7 +170,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
         </div>
       </div>
 
-      <ButtonGroup aria-label="Basic example" className="mt-auto">
+      <ButtonGroup aria-label="Basic example" className="mt-3">
         {["general" as const, ...specificSkillGroups].map(g =>
           <Button key={g == "general" ? g : g.id} variant="warning" className={g == "general" ? "me-2" : "me-1"}
             active={showSkillsGroups.some(g2 => g2 == g || SkillGroupEntity.isLite(g2) && SkillGroupEntity.isLite(g) && is(g2, g))}
@@ -163,7 +183,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                 setShowSkillsGroups([g]);
               }
             }}>
-            { g == "general" ? "Generak Skills" : getToString(g)}
+            { g == "general" ? "General Skills" : getToString(g)}
           </Button>)
         }
       </ButtonGroup>
@@ -274,7 +294,7 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
             }} />
         )
       }
-      <a href="#" className="lead sf-line-button sf-create" onClick={e => {
+      <a href="#" className="sf-line-button sf-create" onClick={e => {
         e.preventDefault();
         Finder.find<SkillGroupEntity>({
           queryName: SkillGroupEntity,
@@ -360,15 +380,15 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
 
 
   return (
-    <div className="mb-3">
-      <h3 className="display-7">
+    <div className="mb-3 mt-5">
+      <h5 className="display-10">
         <a href="#" className="sf-line-button sf-remove" onClick={e => {
           e.preventDefault();
           p.onRemove();
       }}>
         {EntityBaseController.getRemoveIcon()}
         </a> {getToString(p.group)}
-      </h3>
+      </h5>
 
       {getEntityStrip(null)}
 

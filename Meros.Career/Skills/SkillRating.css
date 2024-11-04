@@ -1,21 +1,36 @@
 ﻿
 .level-rating {
     display: inline-flex;
-    width: 100px;
     user-select: none;
     align-items: center;
 }
 
-    .level-rating > .level-step {
-        flex-basis: 0;
-        flex-grow: 1;
-        height: 20px;
+    .level-rating button{
+        border: none;
+        outline: none;
+        padding: 0px;
+        background-color: transparent;
     }
 
-    .level-rating > button.level-step > div {
-        height: 100%;
-        width: 100%;
+    .level-rating .level-step {
+        flex-basis: 0;
+        flex-grow: 1;
+        width: 16px;
+        height: 16px;
+        display: inline-flex;
+        margin: 2px;
+        border-radius: 50%;
+        justify-content: center;
+        align-items: center;
     }
+
+        .level-rating .level-step .level-step-check {
+            width: 8px;
+            height: 8px;
+            border: 1px solid white;
+            border-radius: 50%;
+        }
+
 
 
 .user-level {
@@ -60,3 +75,5 @@ td:hover a.skill-shy {
 .skill-tooltip .form-text {
     color: #ddd;
 }
+
+

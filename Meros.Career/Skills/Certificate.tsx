@@ -7,6 +7,7 @@ import { SearchControl } from '@framework/Search';
 import { LinkLine, SkillLevelStrip } from './SkillLevelStrip';
 import { Entity } from '@framework/Signum.Entities';
 import Markdown from 'react-markdown';
+import { useIsPreview } from './Skill';
 
 export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -73,14 +74,4 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
 
 }
 
-function useIsPreview(entity: Entity): [boolean, (val: boolean) => void] {
-
-  const [isPreview, setIsPreview] = React.useState(!entity.isNew);
-
-  React.useEffect(() => {
-    if (isPreview != !entity.isNew)
-      setIsPreview(!entity.isNew);
-  }, [entity]);
-
-  return [isPreview, setIsPreview]  
-} 
+ 

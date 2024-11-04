@@ -109,12 +109,12 @@ export default function SkillMatrixPage(): React.JSX.Element {
     queryName: ExperienceEntity,
     filterOptions: [
       filterUser(ExperienceEntity.token(a => a.user.entity!)),
-      filterSkill(ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill)),
-      { token: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a => a.skill), operation: "DistinctTo", value: null }
+      filterSkill(ExperienceEntity.token(a => a.entity.usedSkills).element()),
+      { token: ExperienceEntity.token(a => a.entity.usedSkills).element(), operation: "DistinctTo", value: null }
     ]
   }, {
     user: ExperienceEntity.token(a => a.user),
-    skill: ExperienceEntity.token(a => a.entity.usedSkills).element().append(a=>a.skill),
+    skill: ExperienceEntity.token(a => a.entity.usedSkills).element(),
     experience: ExperienceEntity.token(a => a.entity),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 

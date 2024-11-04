@@ -263,8 +263,8 @@ public static class SkillLogic
                  });
 
             sb.Include<ExperienceEntity>()
-                .WithUniqueIndexMList(a => a.UsedSkills, mle => new { mle.Parent, mle.Element.Skill })
-                .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills))
+                .WithUniqueIndexMList(a => a.UsedSkills, mle => new { mle.Parent, mle.Element })
+                .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills.Select(skill=>(skill, (int?)null)).ToList()))
                 .WithDelete(ExperienceOperation.Delete)
                 .WithQuery(() => e => new
                 {
@@ -331,31 +331,34 @@ public static class SkillLogic
         }
     }
 
-    static void CreateMissingUserSkills(Lite<UserEntity> user, IEnumerable<SkillLevelEmbedded> levels)
+    static void CreateMissingUserSkills(Lite<UserEntity> user, MList<SkillLevelEmbedded> levels) =>
+        CreateMissingUserSkills(user, levels.Select(sl => (sl.Skill, (int?)sl.Level)).ToList());
+
+    static void CreateMissingUserSkills(Lite<UserEntity> user, List<(SkillEntity skill, int? level)> levels)
     {
-        var skills = levels.Select(a => a.Skill).ToList();
+        var skills = levels.Select(a=>a.skill).ToList();
 
         var result = Database.Query<UserSkillEntity>().Where(a => a.User.Is(user) && skills.Contains(a.Skill))
             .ToDictionary(a => a.Skill);
 
         var remaining = levels
-            .Where(a => !result.ContainsKey(a.Skill))
+            .Where(a => !result.ContainsKey(a.skill))
             .ToList();
 
         if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel), PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
-                Skill = a.Skill,
-                SkillLevel = a.Level
+                Skill = a.skill,
+                SkillLevel = a.level
             }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
 
         else if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevelFromTalent), PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
-                Skill = a.Skill,
-                SkillLevelFromTalent = a.Level,
+                Skill = a.skill,
+                SkillLevelFromTalent = a.level,
                 TalentAnswered = true,
             }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
     }

@@ -115,7 +115,7 @@ export interface ExperienceEntity extends Entities.Entity {
   from: string /*DateOnly*/ | null;
   to: string /*DateOnly*/ | null;
   user: Entities.Lite<Authorization.UserEntity>;
-  usedSkills: Entities.MList<SkillLevelEmbedded>;
+  usedSkills: Entities.MList<SkillEntity>;
 }
 
 export module ExperienceMessage {

@@ -4,17 +4,17 @@ import { EntityLine, EntityTable, TypeContext, AutoLine, FormGroup, FormControlR
 import { ExperienceMessage, TrainingEntity, UserSkillEntity, UserTrainingEntity } from '../Meros.Career';
 import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
-import { useForceUpdate } from '@framework/Hooks';
+import { useForceUpdate, useVersion } from '@framework/Hooks';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { classes } from '@framework/Globals';
 import Skill from './Skill';
-import { SkillLevelStrip } from './SkillLevelStrip';
+import { SkillLevelStrip, SkillLevelUserStrip } from './SkillLevelStrip';
 
 export default function UserTraining(p: { ctx: TypeContext<UserTrainingEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 4 });
   const ctxBasic = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
-  const [refreshKey, setRefreshKey] = React.useState<number>(0);
+  const [userSkillVersion, updateUserSkills] = useVersion();
 
   return (
     <div>
@@ -53,7 +53,7 @@ export default function UserTraining(p: { ctx: TypeContext<UserTrainingEntity> }
                   </div>
 
 
-                  <SkillLevelStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, refreshKey]} useCurrentSkillLevel onUserSkillChange={() => setRefreshKey(a => a + 1)} />
+                  <SkillLevelUserStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, userSkillVersion]} onUserSkillChange={updateUserSkills} />
                 </div>
               );
             }} />
