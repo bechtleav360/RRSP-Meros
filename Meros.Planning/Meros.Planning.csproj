@@ -34,6 +34,7 @@
 		<ProjectReference Include="..\Meros.Protocol\Meros.Protocol.csproj" />
 		<ProjectReference Include="..\Meros.Risk\Meros.Risk.csproj" />
 		<ProjectReference Include="..\Meros.Roadmap\Meros.Roadmap.csproj" />
+		<ProjectReference Include="..\Meros.Stakeholder\Meros.Stakeholder.csproj" />
 		<ProjectReference Include="..\Meros.Tasks\Meros.Tasks.csproj" />
 		<ProjectReference Include="..\Meros.WorkLogs\Meros.WorkLogs.csproj" />
 	</ItemGroup>

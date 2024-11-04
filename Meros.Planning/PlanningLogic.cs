@@ -12,6 +12,8 @@ using Meros.Tasks;
 using Meros.Project;
 using System.Globalization;
 using Meros.Planning.Base;
+using Meros.Planning.BusinessCase;
+using Signum.Files;
 
 namespace Meros.Planning;
 public static class PlanningLogic
@@ -29,7 +31,7 @@ public static class PlanningLogic
     public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
         e.ProjectPlans.Any(pp => pp.Project.Entity.State == ProjectState.Archived && pp.Project.Entity.LastOperationLog()!.Start.ToDateOnly() < e.Date));
 
-    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
+    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig, IFileTypeAlgorithm businessCaseBaseLineFileFolder)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -128,6 +130,7 @@ public static class PlanningLogic
                   });
 
             BaseLogic.Start(sb);
+            BusinessCaseLogic.Start(sb, businessCaseBaseLineFileFolder);
         }
     }
 

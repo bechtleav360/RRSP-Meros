@@ -27,6 +27,7 @@ import { TaskEntity } from '../Meros.Tasks/Meros.Tasks'
 import { PSCClient } from './PSC/PSCClient'
 import { BaseClient } from './Base/BaseClient'
 import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
+import { BusinessCaseClient } from './BusinessCase/BusinessCaseClient'
 
 export namespace PlanningClient {
   
@@ -155,6 +156,7 @@ export namespace PlanningClient {
     PSCClient.start(options);
     BaseClient.start(options);
     WorkPackageClient.start(options);
+    BusinessCaseClient.start(options);
   }
   
   export function syncOutlookEvents() {

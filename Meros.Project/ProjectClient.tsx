@@ -162,15 +162,7 @@ export namespace ProjectClient {
         }
       ]
     });
-  
-    addProjectItem('Planning', {
-      order: 1, title: 'Business Case', icon: "circle-info",
-      component: ctx => <div>
-        <label>{ProjectEntity.nicePropertyName(t => t.description)}</label>
-        <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(p => p.description)} />
-      </div>
-    });
-  
+   
     addProjectItem('Configuration', { order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap", 
       component: ctx => <FileImageLine ctx={ctx.subCtx(prj => prj.projectOrganizationChart)} /> });
     addProjectItem('Execution', { order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap", 
