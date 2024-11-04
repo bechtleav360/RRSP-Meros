@@ -161,13 +161,12 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
             removeElementWarning: true,
           }],
           columnOptionsMode: "Add",
-          columnOptions: [{
-            token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
-          }],
-          orderOptions: [{
-            token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level),
-            orderType: "Descending"
-          }],
+          columnOptions: [
+            { token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level) }
+          ],
+          orderOptions: [
+            { token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level), orderType: "Descending" },
+          ],
         })}
 
         {getTab({
