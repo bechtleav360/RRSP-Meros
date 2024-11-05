@@ -124,6 +124,7 @@ public static class CareerLogic
                   });
 
             sb.Include<CareerPathStepEntity>()
+                .WithLiteModel(cs => new  CareerPathStepLiteModel{ CareerPath = cs.CareerPath, Step = cs.Step })
                 .WithUniqueIndex(a => new { a.Step, a.CareerPath })
                 .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
                 .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathRanges())

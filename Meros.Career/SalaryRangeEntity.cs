@@ -21,7 +21,17 @@ public class CareerPathStepEntity : Entity
 }
 
 
-[AutoInit]
+public class CareerPathStepLiteModel : ModelEntity
+{
+    public Lite<CareerPathEntity> CareerPath { get; set; }
+
+    public int Step { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{CareerPath} (Step {Step})");
+}
+
+    [AutoInit]
 public static class CareerPathStepOperation
 {
     public static readonly ExecuteSymbol<CareerPathStepEntity> Save;
