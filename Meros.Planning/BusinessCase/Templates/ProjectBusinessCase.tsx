@@ -34,10 +34,10 @@ export default function ProjectBusinessCase(p: { ctx: TypeContext<ProjectEntity>
       <button className='btn btn-sm btn-secondary' onClick={async e => {
         e.preventDefault();
         Navigator.view(businessCase).then(() => updateVersion());
-      }}>{BusinessCaseEntity.niceName()}</button>
+      }}><FontAwesomeIcon icon='edit' className='me-1'></FontAwesomeIcon>{BusinessCaseEntity.niceName()}</button>
       <div className='mt-2'>
-      <label>{BusinessCaseMessage.Summary.niceToString()}</label>
-      <Markdown>{businessCase.projectDescription}</Markdown>
+        <label>{BusinessCaseMessage.Summary.niceToString()}</label>
+        <Markdown>{businessCase.projectSummary}</Markdown>
       </div>
     </div>
   );

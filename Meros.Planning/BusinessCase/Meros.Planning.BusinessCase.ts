@@ -12,6 +12,7 @@ import * as Protocol from '../../Meros.Protocol/Meros.Protocol'
 import * as Stakeholder from '../../Meros.Stakeholder/Meros.Stakeholder'
 import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
 export const BusinessCaseBaseLineEmbedded: Type<BusinessCaseBaseLineEmbedded> = new Type<BusinessCaseBaseLineEmbedded>("BusinessCaseBaseLineEmbedded");
@@ -26,7 +27,7 @@ export const BusinessCaseEntity: Type<BusinessCaseEntity> = new Type<BusinessCas
 export interface BusinessCaseEntity extends Entities.Entity {
   Type: "BusinessCase";
   project: Entities.Lite<Project.ProjectEntity>;
-  projectDescription: string | null;
+  projectSummary: string | null;
   projectGoals: Entities.MList<Entities.Lite<PSC.ProjectGoalEntity>>;
   businessBackground: string | null;
   strategicOrientation: string | null;
@@ -45,6 +46,7 @@ export interface BusinessCaseEntity extends Entities.Entity {
   reviewDates: Entities.MList<Entities.Lite<Roadmap.EventEntity>>;
   returnOnInvestment: string | null;
   breakEvenAnalyse: string | null;
+  baseLines: Entities.MList<BusinessCaseBaseLineEmbedded>;
 }
 
 export module BusinessCaseFileType {
@@ -70,11 +72,26 @@ export module BusinessCaseMessage {
   export const HideAdvancedFields: MessageKey = new MessageKey("BusinessCaseMessage", "HideAdvancedFields");
   export const Select0: MessageKey = new MessageKey("BusinessCaseMessage", "Select0");
   export const Summary: MessageKey = new MessageKey("BusinessCaseMessage", "Summary");
+  export const BusinessCaseTemplateNotFound: MessageKey = new MessageKey("BusinessCaseMessage", "BusinessCaseTemplateNotFound");
+  export const BaseLineTitle: MessageKey = new MessageKey("BusinessCaseMessage", "BaseLineTitle");
+  export const PleaseTypeInTheTitleOfBaseLine: MessageKey = new MessageKey("BusinessCaseMessage", "PleaseTypeInTheTitleOfBaseLine");
 }
 
 export module BusinessCaseOperation {
   export const Save : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.Save");
   export const CreateBaseLine : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.CreateBaseLine");
   export const Delete : Operations.DeleteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.Delete");
+}
+
+export const ProjectBusinessCaseTemplateEntity: Type<ProjectBusinessCaseTemplateEntity> = new Type<ProjectBusinessCaseTemplateEntity>("ProjectBusinessCaseTemplate");
+export interface ProjectBusinessCaseTemplateEntity extends Entities.Entity {
+  Type: "ProjectBusinessCaseTemplate";
+  project: Entities.Lite<Project.ProjectEntity>;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export module ProjectBusinessCaseTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectBusinessCaseTemplateEntity> = registerSymbol("Operation", "ProjectBusinessCaseTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectBusinessCaseTemplateEntity> = registerSymbol("Operation", "ProjectBusinessCaseTemplateOperation.Delete");
 }
 

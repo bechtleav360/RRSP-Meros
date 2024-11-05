@@ -81,6 +81,7 @@ public static class WorkPackageLogic
             WorkPackageConfigurationGraph.Register();
 
             sb.Include<ProjectWorkPackageTemplateEntity>()
+                .WithUniqueIndex(e => new { e.Project, e.Template })
                 .WithSave(ProjectWorkPackageTemplateOperation.Save)
                 .WithDelete(ProjectWorkPackageTemplateOperation.Delete)
                 .WithQuery(() => e => new

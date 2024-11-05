@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityStrip, EntityLine, DateTimeLine, ReadonlyBinding } from '@framework/Lines'
-import { SearchControl } from '../../../../Framework/Signum/React/Search';
+import { SearchControl, SearchValueLine } from '../../../../Framework/Signum/React/Search';
 import { BusinessCaseEntity, BusinessCaseMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
@@ -17,6 +17,8 @@ import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
 import { FileImage } from '../../../../Framework/Extensions/Signum.Files/Components/FileImage';
 import { StakeholderEntity } from '../../../Meros.Stakeholder/Meros.Stakeholder';
 import { EventEntity } from '../../../Meros.Roadmap/Meros.Roadmap';
+import { FileDownloader } from '../../../../Framework/Extensions/Signum.Files/Files';
+import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
 
 export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }): React.JSX.Element | string {
@@ -81,7 +83,23 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
               />
             </div>
           </div>
-          <MarkdownLine ctx={ctx.subCtx(b => b.projectDescription)} />
+          <MarkdownLine ctx={ctx.subCtx(b => b.projectSummary)} />
+
+
+          <fieldset>
+            <legend>{BusinessCaseMessage.ChangeHistory.niceToString()}</legend>
+            <div className='d-flex me-2' style={{ overflowX: 'auto' }}>
+              {ctx.value.baseLines.map(bl => <div key={bl.element.version} className='me-5 text-center'>
+                <small>Version {bl.element.version}</small>
+                <div style={{ minHeight: 30 }}><small>{bl.element.title}</small></div>
+
+                <div className='d-flex align-items-center justify-content-center'>
+                  <FontAwesomeIcon icon='file-pdf' size='3x' color='red' />
+                  <FileDownloader showFileIcon={false} entityOrLite={bl.element.baseLine} hideFileName />
+                </div>
+              </div>)}
+            </div>
+          </fieldset>
         </Tab>
         <Tab eventKey="reasons" title={BusinessCaseMessage.ReasonsForTheProject.niceToString()} >
           <div className="row">
@@ -227,6 +245,19 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
           </div>
         </Tab>
         <Tab eventKey="costs" title={BusinessCaseMessage.Costs.niceToString()} >
+
+          <div className="col-sm-2">
+            <SearchValueLine ctx={ctx}
+              label={BusinessCaseMessage.ExpectedTotalCosts.niceToString()}
+              findOptions={{
+                queryName: OrderPositionEntity,
+                filterOptions: [{ token: OrderPositionEntity.token(op => op.entity.projects).any(), value: ctx.value.project }],
+                groupResults: true
+              }}
+              valueToken={OrderPositionEntity.token(op => op.entity.totalPrice).sum()}
+            />
+          </div>
+
           <MarkdownLine ctx={ctx.subCtx(b => b.sourceOfFunding)} />
         </Tab>
         <Tab eventKey="risks" title={BusinessCaseMessage.RiskAssessment.niceToString()} >

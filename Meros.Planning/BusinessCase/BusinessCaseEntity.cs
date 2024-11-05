@@ -1,10 +1,12 @@
 using Meros.Planning.PSC;
+using Meros.Planning.WorkPackage;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Risk;
 using Meros.Roadmap;
 using Meros.Stakeholder;
 using Signum.Files;
+using Signum.Word;
 
 namespace Meros.Planning.BusinessCase;
 
@@ -14,7 +16,7 @@ public class BusinessCaseEntity : Entity
     public Lite<ProjectEntity> Project { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? ProjectDescription { get; set; }
+    public string? ProjectSummary { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectGoalEntity>> ProjectGoals { get; set; } = [];
@@ -70,6 +72,9 @@ public class BusinessCaseEntity : Entity
     [Description("Break-Even Analyse")]
     public string? BreakEvenAnalyse{ get; set; }
 
+    [PreserveOrder, NoRepeatValidator]
+    public MList<BusinessCaseBaseLineEmbedded> BaseLines { get; set; } = [];
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Project}");
 }
@@ -102,7 +107,10 @@ public enum BusinessCaseMessage
     HideAdvancedFields,
     [Description("Select {0}")]
     Select0,
-    Summary
+    Summary,
+    BusinessCaseTemplateNotFound,
+    BaseLineTitle,
+    PleaseTypeInTheTitleOfBaseLine
 }
 
 public class BusinessCaseBaseLineEmbedded : EmbeddedEntity
@@ -122,3 +130,21 @@ public static class BusinessCaseFileType
     public static readonly FileTypeSymbol BaseLine;
 }
 
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectBusinessCaseTemplateEntity : Entity
+{
+    [UniqueIndex]
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public Lite<WordTemplateEntity> Template { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project}");
+}
+
+[AutoInit]
+public static class ProjectBusinessCaseTemplateOperation
+{
+    public static readonly ExecuteSymbol<ProjectBusinessCaseTemplateEntity> Save;
+    public static readonly DeleteSymbol<ProjectBusinessCaseTemplateEntity> Delete;
+}
