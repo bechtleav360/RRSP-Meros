@@ -75,7 +75,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
                 { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level) }
               ],
               orderOptions: [
-                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
+                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" },
               ]
             }} />
 
@@ -97,7 +97,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
                 { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
               ],
               orderOptions: [
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" },
               ]
             }} />
         </div>

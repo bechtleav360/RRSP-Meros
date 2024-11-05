@@ -10,6 +10,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="HtmlAgilityPack" Version="1.11.64" />
+		<PackageReference Include="Markdig" Version="0.38.0" />
 		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.5.3">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -34,6 +35,7 @@
 		<ProjectReference Include="..\Meros.Protocol\Meros.Protocol.csproj" />
 		<ProjectReference Include="..\Meros.Risk\Meros.Risk.csproj" />
 		<ProjectReference Include="..\Meros.Roadmap\Meros.Roadmap.csproj" />
+		<ProjectReference Include="..\Meros.Stakeholder\Meros.Stakeholder.csproj" />
 		<ProjectReference Include="..\Meros.Tasks\Meros.Tasks.csproj" />
 		<ProjectReference Include="..\Meros.WorkLogs\Meros.WorkLogs.csproj" />
 	</ItemGroup>

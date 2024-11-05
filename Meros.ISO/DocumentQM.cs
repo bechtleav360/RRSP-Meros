@@ -31,7 +31,7 @@ public class DocumentQMEntity : Entity
     [Description("QM Status")]
     public DocumentQMStatus? QMStatus { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator()]
     public string? Link { get; set; }
 
     [PreserveOrder, NoRepeatValidator]

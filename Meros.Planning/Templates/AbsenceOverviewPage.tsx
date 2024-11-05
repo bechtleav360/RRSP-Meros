@@ -102,30 +102,27 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
             </a>
           </div>
         </div>
-        <div className="col-sm-2">
+        <div className="col-sm-4">
           <SearchValueLine ctx={ctx}
-            onValueChanged={updateAbsenceVersion}
-            create
+            onValueChanged={updateAbsenceVersion}            
             isLink
+            extraButtons={e => <button className='btn btn-sm btn-primary'
+              onClick={async e => {
+                e.preventDefault();
+                var nat = await Constructor.construct<AbsenceTimeEntity>(AbsenceTimeEntity);
+                if (nat)
+                  Navigator.view(nat);
+              }}
+            >
+              <FontAwesomeIcon icon='plus' className='me-1' />
+              {SearchMessage.CreateNew0_G.niceToString(AbsenceTimeEntity.niceName())}
+            </button>}
             findOptions={{
               queryName: AbsenceTimeEntity,
               filterOptions: [],
               includeDefaultFilters: true,
             }}
           />
-        </div>
-        <div className="col-sm-4 text-end">
-          <button className='btn btn-sm btn-primary'
-            onClick={async e => {
-              e.preventDefault();
-              var nat = await Constructor.construct<AbsenceTimeEntity>(AbsenceTimeEntity);
-              if(nat)
-                Navigator.view(nat);
-            }}
-          >
-            <FontAwesomeIcon icon='plus' className='me-1' />
-            {SearchMessage.CreateNew0_G.niceToString(AbsenceTimeEntity.niceName())}
-          </button>
         </div>
       </div>}
       {<div className="my-2">

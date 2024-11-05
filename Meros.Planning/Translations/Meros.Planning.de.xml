@@ -79,6 +79,61 @@
     <Member Name="OnHold" Description="Zurückgestellt" />
     <Member Name="Open" Description="Offen" />
   </Type>
+  <Type Name="BusinessCaseBaseLineEmbedded" Description="Business Case Baseline">
+    <Member Name="BaseLine" Description="Grundlinie" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Version" Description="Version" />
+  </Type>
+  <Type Name="BusinessCaseEntity" Description="Business Case">
+    <Member Name="BenefitEndDate" Description="Enddatum der Leistung" />
+    <Member Name="BenefitStartDate" Description="Startdatum der Leistung" />
+    <Member Name="BreakEvenAnalyse" Description="Break-Even-Analyse" />
+    <Member Name="BusinessBackground" Description="Geschäftlicher Hintergrund" />
+    <Member Name="CostBenefitComparison" Description="Kosten-Nutzen-Vergleich" />
+    <Member Name="ExpectedBenefits" Description="Erwarteter Nutzen" />
+    <Member Name="MeasurableCriteria" Description="Messbare Kriterien" />
+    <Member Name="Milestons" Description="Milestons" />
+    <Member Name="NonFinancialBenefits" Description="Nicht-finanzielle Vorteile" />
+    <Member Name="PossibleAlternatives" Description="Mögliche Alternativen" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="ProjectDescription" Description="Projektbeschreibung" />
+    <Member Name="ProjectGoals" Description="Projektziele" />
+    <Member Name="ProjectSponsors" Description="Projekt-Sponsoren" />
+    <Member Name="ReturnOnInvestment" Description="Return on investment" />
+    <Member Name="ReviewDates" Description="Überprüfungstermine" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="SourceOfFunding" Description="Quelle der Finanzierung" />
+    <Member Name="Stakeholders" Description="Stakeholders" />
+    <Member Name="StrategicOrientation" Description="Strategische Ausrichtung" />
+  </Type>
+  <Type Name="BusinessCaseFileType">
+    <Member Name="BaseLine" Description="Grundlinie" />
+  </Type>
+  <Type Name="BusinessCaseMessage">
+    <Member Name="BenefitsAndResults" Description="Nutzen und Ergebnisse" />
+    <Member Name="ChangeHistory" Description="Änderungshistorie" />
+    <Member Name="CommitteesAndSteeringCommittee" Description="Ausschüsse und Lenkungsausschuss" />
+    <Member Name="Costs" Description="Kosten" />
+    <Member Name="ExpectedTotalCosts" Description="Erwartete Gesamtkosten" />
+    <Member Name="HideAdvancedFields" Description="Erweiterte Felder ausblenden" />
+    <Member Name="InvestmentAssessment" Description="Bewertung der Investition" />
+    <Member Name="OptionsAndAlternatives" Description="Optionen und Alternativen" />
+    <Member Name="ProjectName" Description="Projektname" />
+    <Member Name="ProjectOverview" Description="Projektübersicht" />
+    <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
+    <Member Name="ReasonsForTheProject" Description="Gründe für das Projekt" />
+    <Member Name="RiskAssessment" Description="Risikobewertung" />
+    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="Select0" Description="Wählen Sie {0}" />
+    <Member Name="ShowAdvancedFields" Description="Erweiterte Felder anzeigen" />
+    <Member Name="StakeholdersAndGovernance" Description="Stakeholder und Governance" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+  </Type>
+  <Type Name="BusinessCaseOperation">
+    <Member Name="CreateBaseLine" Description="Basislinie erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ChangeRequestFileType">
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="ReportFile" Description="Berichtsdatei" />
