@@ -223,7 +223,7 @@ export function SkillLevelUserSide(p: {
           throw new Error("No User Skill found");
 
         const us = await Navigator.API.fetch(p.userSkill);
-        const fieldName = p.pr.member?.name as keyof UserSkillEntity;
+        const fieldName = p.pr.member?.name.firstLower() as keyof UserSkillEntity;
         if (fieldName == "skillLevelFromTalent") {
           us.skillLevelFromTalent = level;
           us.talentAnswered = true;
