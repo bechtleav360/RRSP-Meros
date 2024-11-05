@@ -38,12 +38,15 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     public string? Text { get; set; }    
     public int Order { get; set; }
     public Lite<CertificateEntity>? Certificate { get; set; }
+    public Lite<TrainingEntity>? Training { get; set; }
     
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Planning} - {Type}");
+
+    
 
     internal PlanningTargetEntity Clone() => new PlanningTargetEntity
     {
@@ -58,6 +61,8 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
             Level = s.Level
         }).ToMList(),
     };
+
+       
 }
 
 public class PlanningModel : ModelEntity
@@ -72,9 +77,10 @@ public class PlanningModel : ModelEntity
 public enum PlanningTargetType
 {
     Certificate,
+    Training,
     Learning,
     Experience,
-    Text
+    Text,
 }
 
 public enum PlanningState
@@ -94,4 +100,5 @@ public enum PlanningMessage
     ShowAll,
     GeneralSkills,
     CreateCertificate,
+    CreateTraining
 }

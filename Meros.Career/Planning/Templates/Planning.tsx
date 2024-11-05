@@ -3,7 +3,7 @@ import { AutoLine, EntityCheckboxList, EntityCombo, EntityRepeater, TypeContext 
 import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity } from "../../Meros.Career";
+import { CareerPathEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, UserTrainingEntity, TrainingEntity } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
@@ -18,6 +18,7 @@ import { ProtocolEntity } from "../../Protocol/Meros.Career.Protocol";
 import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
+import CareerPathStep from "../../Career/CareerPathStep";
 
 export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -74,10 +75,15 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     return us != null && us.skillLevel != null && us.skillLevel >= sle.level;
   }
 
-  const skillsInOrder = [
+  const carrerPathSkills = [
     ...(generalSkills?.map(s => toLite(s)) ?? []),
-    ...(careerPath?.specificSkills.map(a => a.element.skill) ?? [])
+    ...(careerPath?.specificSkills.map(a => a.element.skill) ?? []),
   ];
+
+  const skillsInOrder = [
+    ...carrerPathSkills,
+    ...(userSkills?.map(a => toLite(a.skill)) ?? [])
+  ].distinctBy(a => a.id);
 
   const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element);
 
@@ -90,7 +96,14 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     ]
   };
 
-  function createTarget(targetType: PlanningTargetType, certificate?: Lite<CertificateEntity>): void {
+  const trainingFO: FindOptions = {
+    queryName: TrainingEntity,
+    filterOptions: [
+      model.skills.length > 0 ? { token: CertificateEntity.token(c => c.entity.skillLevels).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element), pinned: { column: 1, label: "For Selected skills", active: "Checkbox_Checked" } } : null
+    ]
+  };
+
+  function createTarget(targetType: PlanningTargetType, certificate?: Lite<CertificateEntity>, training?: Lite<TrainingEntity>): void {
     var newTarget = PlanningTargetEntity.New({
       type: targetType,
     });
@@ -99,8 +112,11 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
         var sd = skillLevelsMap?.get(s.element.id!)!;
         return newMListElement(SkillLevelEmbedded.New({ skill: s.element, level: sd?.level }));
       });
+    if (targetType == "Training")
+      newTarget.training = training!;
     if (targetType == 'Certificate')
       newTarget.certificate = certificate!;
+
     ctx.value.targets.push(newMListElement(newTarget));
   }
 
@@ -132,7 +148,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
             </div>
             <div className="col-sm-6">
               <EntityCombo ctx={modelCtx.subCtx(m => m.step)} onChange={forceUpdate}
-                data={careerPathSteps?.map(a => a.entity).map(lite => newLite(CareerPathStepEntity, lite.id!, newFunction(lite))) ?? []}
+                data={careerPathSteps?.map(a => a.entity).map(lite => stepLite(lite)) ?? []}
                 toStringFromData
               />
               <div className="row">
@@ -164,14 +180,20 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
             formGroupHtmlAttributes={{ className: "planning-skills" }}
             columnCount={1}
             data={skillsInOrder.filter(a => !onlyBacklog || skillLevelsMap == null || skillLevelsMap.get(a.id!) != null && !isDone(skillLevelsMap.get(a.id!)!))}
-            groupElementsBy={r => skillGroupMap.get(r.entity!.id!) ?? "Not grouped"}
+            groupElementsBy={r => skillGroupMap.get(r.entity!.id!) ?? "Other Skills"}
             onChange={forceUpdate}
             onRenderItem={s => {
               const skill = s.row.entity as Lite<SkillEntity>;
+
               var sd = skillLevelsMap?.get(s.row.entity!.id!);
+              const isOther = !carrerPathSkills.some(a => is(a, skill));
+              const userSkill = userSkillMap?.get(skill.id!)?.skillLevel ?? 0;
               return (
                 <div className='d-inline-flex'>
-                  <SkillLevelTooltip level={sd?.level ?? 0} skill={skill} userLevel={userSkillMap?.get(skill.id!)?.skillLevel ?? 0} practiceOrUser={practice ?? null} />
+                  <SkillLevelTooltip level={isOther ? userSkill:  sd?.level ?? 0} skill={skill}
+                    userLevel={isOther ? undefined : userSkill}
+                    isOther={isOther}
+                    practiceOrUser={practice ?? null} />
                   <small className={classes('ms-1')} style={{ color: sd != null && isDone(sd) ? "#ddd" : undefined }}>{getToString(skill)}</small>
                 </div>
               );
@@ -208,8 +230,26 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='certificate' color="gold" className='me-1' /> {PlanningTargetType.niceToString('Certificate')}
-              <SearchValue findOptions={certificateFO} deps={[model.skills.length]} onRender={v => <small className='ms-2'>{v}</small>} />
+              <FontAwesomeIcon icon='certificate' color="goldenrod" className='me-1' /> {PlanningTargetType.niceToString('Certificate')}
+              <SearchValue findOptions={certificateFO} deps={[model.skills.length]} 
+                onRender={v => <small className={classes('ms-2', model.skills.length > 0 && v > 0 && "badge badge-pill bg-secondary")}>{v}</small>}
+              />
+            </button>
+            <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              style={{ flex: 1 }}
+              onClick={async e => {
+                e.preventDefault();
+                var training = await Finder.find<TrainingEntity>(trainingFO);
+                if (!training)
+                  return;
+                createTarget('Training', undefined, training);
+                forceUpdate();
+              }}>
+              <FontAwesomeIcon icon='plus' className='me-1' />
+              <FontAwesomeIcon icon='graduation-cap' color='#0793da' className='me-1' /> {PlanningTargetType.niceToString('Training')}
+              <SearchValue findOptions={trainingFO} deps={[model.skills.length]}
+                onRender={v => <small className={classes('ms-2', model.skills.length > 0 && v > 0 && "badge badge-pill bg-secondary")}>{v}</small>}
+              />
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
               style={{ flex: 1 }}
@@ -241,7 +281,6 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
               <FontAwesomeIcon icon='plus' className='me-1' />
               <FontAwesomeIcon icon='text' color='green' className='me-1' /> {PlanningTargetType.niceToString('Text')}
             </button>
-
           </div>
         </div>
       </div>
@@ -250,7 +289,9 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 }
 
 
-function newFunction(lite: Lite<CareerPathStepEntity>): unknown {
-  const str = getToString(lite);
-  return str.tryBetween("(", ")") ?? str;
+function stepLite(lite: Lite<CareerPathStepEntity>): Lite<CareerPathStepEntity> {
+  if (CareerPathStepLiteModel.isInstance(lite.model))
+    return newLite(CareerPathStepEntity, lite.id!, "Step " + lite.model.step);
+
+  return lite;
 }

@@ -11,7 +11,7 @@ export namespace PlanningClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
-    Navigator.addSettings(new EntitySettings(PlanningEntity, m => import('./Templates/Planning')));
+    Navigator.addSettings(new EntitySettings(PlanningEntity, m => import('./Templates/Planning'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(PlanningTargetEntity, undefined, { isViewable: "Never" }));
     
     Constructor.registerConstructor(PlanningEntity, async props => {

@@ -91,7 +91,8 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               columnOptionsMode: "ReplaceAll",
               columnOptions: [
                 { token: UserTrainingEntity.token(a => a.id) },
-                { token: UserTrainingEntity.token(a => a.date) },
+                { token: UserTrainingEntity.token(a => a.startDate) },
+                { token: UserTrainingEntity.token(a => a.endDate) },
                 { token: UserTrainingEntity.token(a => a.training) },
                 { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
               ],

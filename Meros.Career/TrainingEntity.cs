@@ -49,14 +49,16 @@ public static class TrainingOperation
     public static readonly DeleteSymbol<TrainingEntity> Delete;
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Transactional), Mixin(typeof(CorruptMixin))]
 public class UserTrainingEntity : Entity
 {
     public Lite<UserEntity> User { get; set; }
 
     public Lite<TrainingEntity> Training { get; set; }
 
-    public DateOnly? Date { get; set; }
+    public DateOnly? StartDate { get; set; }
+
+    public DateOnly? EndDate { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? Notes { get; set; }
@@ -66,6 +68,14 @@ public class UserTrainingEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{this.Training}");
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(StartDate) && !Corruption.Strict && !StartDate.HasValue)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 [AutoInit]

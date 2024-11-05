@@ -8,11 +8,12 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
 import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { Color } from '../../../../Framework/Signum/React/Basics/Color';
-import { SkillEntity, UserCertificateEntity, UserSkillEntity } from '../../Meros.Career';
-import { is, JavascriptMessage, toLite } from '@framework/Signum.Entities';
+import { SkillEntity, UserCertificateEntity, UserSkillEntity, UserTrainingEntity } from '../../Meros.Career';
+import { FrameMessage, is, JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { EntityLink } from '../../../../Framework/Signum/React/Search';
 import { Navigator } from '@framework/Navigator';
+import { getTypeInfo, PseudoType } from '@framework/Reflection';
 
 export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntity>, deps: React.DependencyList, onUserSkillChanged: () => void, userSkills: UserSkillEntity[] }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -23,6 +24,8 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
 
   const [certVersion, updateCertVersion] = useVersion();
 
+  const [trainVersion, updateTrainVersion] = useVersion();
+
   const userCertificate = useAPI(() => Finder.fetchLites({
     queryName: UserCertificateEntity,
     filterOptions: [
@@ -31,7 +34,18 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
     ]
   }).then(list => list.firstOrNull()), [user, ctx.value.certificate, certVersion], { avoidReset: true });
 
+  const userTraining = useAPI(() => Finder.fetchLites({
+    queryName: UserTrainingEntity,
+    filterOptions: [
+      { token: UserTrainingEntity.token(t => t.user), value: user },
+      { token: UserTrainingEntity.token(t => t.training), value: ctx.value.training }
+    ]
+  }).then(list => list.firstOrNull()), [user, ctx.value.training, trainVersion], { avoidReset: true });
+
   if (userCertificate === undefined)
+    return JavascriptMessage.loading.niceToString();
+
+  if (userTraining === undefined)
     return JavascriptMessage.loading.niceToString();
 
   var type = ctx.value.type;
@@ -41,8 +55,8 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
 
   return (
     <div>
-      <div className="row">
-        <div className="col-sm-1">
+      <div className="d-flex">
+        <div className="me-2">
           <div style={{
             background: Color.parse(color).withAlpha(.2).toString(),
             padding: "4px",
@@ -50,26 +64,32 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            width: "50px",
-            height: "50px",
+            width: "35px",
+            height: "35px",
           }}>
-            <FontAwesomeIcon icon={icon} fontSize={30} color={color}  />
+            <FontAwesomeIcon icon={icon} fontSize={20} color={color}  />
           </div>
         </div>
-        <div className="col-sm-8">
-          <h5 className="lead" style={{ color: color }}>{PlanningTargetType.niceToString(type)}</h5>
+        <div className="flex-grow-1">
+          <h5 className="mt-2" style={{ color: color }}>{PlanningTargetType.niceToString(type)}</h5>
           {showSkills && <SkillLevelPlanningStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} onChange={forceUpdate}
             helpText={ctx.value.certificate && (userCertificate ? <EntityLink lite={userCertificate} onNavigated={updateCertVersion} /> : <a href="#" className="sf-line-button sf-create" onClick={async e => {
               e.preventDefault();
               await Navigator.view(UserCertificateEntity.New({ certificate: ctx.value.certificate!, user: user }));
               updateCertVersion();
-            }}>{EntityBaseController.getCreateIcon()} {PlanningMessage.CreateCertificate.niceToString()}</a>)}
-
+            }}>{EntityBaseController.getCreateIcon()} {newMessage(UserCertificateEntity)}</a>)}
           />}
+          {ctx.value.type == 'Training' && <AutoLine ctx={ctx.subCtx(pt => pt.training, { formGroupStyle: "Basic" })} onChange={forceUpdate}
+            helpText={ctx.value.training && (userTraining ? <EntityLink lite={userTraining} onNavigated={updateTrainVersion} /> : <a href="#" className="sf-line-button sf-create" onClick={async e => {
+              e.preventDefault();
+              await Navigator.view(UserTrainingEntity.New({ training: ctx.value.training!, user: user }));
+              updateTrainVersion();
+            }}>{EntityBaseController.getCreateIcon()} {newMessage(UserTrainingEntity)}</a>)}
+        />}
           <TextAreaLine valueHtmlAttributes={{ placeholder: "Write some text here...", className: 'hide-border mt-2', style: { marginTop: 5, marginBottom: 5, minHeight: (ctx.value.type == 'Text' || ctx.value.type == 'Certificate') ? "50px" : "20px" } }} ctx={ctx.subCtx(pt => pt.text)} />
         </div>
-        <div className="col-sm-3">
+        <div className="">
           <div className='d-flex justify-content-end'>
             <input type='checkbox' size={30} checked={ctx.value.completed} style={{
               width: 30, height: 30,
@@ -91,10 +111,16 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
 
 function getTargetTypeIcon(type: PlanningTargetType): [IconProp,  string] {
   switch (type) {
-    case 'Certificate': return ['certificate', "gold"];
+    case 'Certificate': return ['certificate', "goldenrod"];
     case 'Learning': return ['book', "blue" ];
-    case 'Experience': return ['hammer', "brown" ];
+    case 'Experience': return ['hammer', "brown"];
+    case 'Training': return ['graduation-cap', "#0793da"];
     case 'Text': return ['text', "green"];
     default: throw new Error("Planning target type is unknown :" + type);
   }
+}
+
+function newMessage(type: PseudoType) {
+  const typeInfo = getTypeInfo(type)
+  return FrameMessage.New0_G.niceToString().forGenderAndNumber(typeInfo.gender).formatWith(typeInfo.niceName)
 }
