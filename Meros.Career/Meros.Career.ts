@@ -476,7 +476,8 @@ export interface UserTrainingEntity extends Entities.Entity {
   Type: "UserTraining";
   user: Entities.Lite<Authorization.UserEntity>;
   training: Entities.Lite<TrainingEntity>;
-  date: string /*DateOnly*/ | null;
+  startDate: string /*DateOnly*/ | null;
+  endDate: string /*DateOnly*/ | null;
   notes: string | null;
   assistanceCertificateFile: Files.FilePathEmbedded | null;
 }

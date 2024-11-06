@@ -28,6 +28,7 @@ export module PlanningMessage {
   export const ShowAll: MessageKey = new MessageKey("PlanningMessage", "ShowAll");
   export const GeneralSkills: MessageKey = new MessageKey("PlanningMessage", "GeneralSkills");
   export const CreateCertificate: MessageKey = new MessageKey("PlanningMessage", "CreateCertificate");
+  export const CreateTraining: MessageKey = new MessageKey("PlanningMessage", "CreateTraining");
 }
 
 export const PlanningModel: Type<PlanningModel> = new Type<PlanningModel>("PlanningModel");
@@ -61,12 +62,14 @@ export interface PlanningTargetEntity extends Entities.Entity {
   text: string | null;
   order: number;
   certificate: Entities.Lite<Career.CertificateEntity> | null;
+  training: Entities.Lite<Career.TrainingEntity> | null;
   skillLevels: Entities.MList<Career.SkillLevelEmbedded>;
 }
 
 export const PlanningTargetType: EnumType<PlanningTargetType> = new EnumType<PlanningTargetType>("PlanningTargetType");
 export type PlanningTargetType =
   "Certificate" |
+  "Training" |
   "Learning" |
   "Experience" |
   "Text";

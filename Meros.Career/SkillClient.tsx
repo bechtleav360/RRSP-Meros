@@ -31,7 +31,6 @@ export namespace SkillClient {
     function registerPropertyFormatterUserSkill(pr: PropertyRoute | undefined) {
 
       Finder.registerPropertyFormatter(pr, new Finder.CellFormatter((val, ctx, token) => {
-        debugger;
         var parentToken = token.parent?.fullKey ?? "Entity";
 
         var skill = ctx.searchControl?.tryGetRowValue<SkillEntity>(ctx.row, parentToken + ".Skill");

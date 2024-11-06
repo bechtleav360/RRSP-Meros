@@ -171,7 +171,8 @@ public static class SkillLogic
                         AssistanceCertificateFile = a.CertificateFile,
                         Notes = a.Notes,
                         Training = training.ToLite(),
-                        Date = a.Date,
+                        StartDate = a.Date,
+                        EndDate = null,
                         User = a.User,
                     }).UnsafeInsert();
 
@@ -236,7 +237,7 @@ public static class SkillLogic
                         CertificateFile = a.AssistanceCertificateFile,
                         Notes = a.Notes,
                         Certificate = certificate.ToLite(),
-                        Date = a.Date,
+                        Date = a.StartDate,
                         User = a.User,
                     }).UnsafeInsert();
 
@@ -258,7 +259,8 @@ public static class SkillLogic
                      e.Id,
                      e.User,
                      e.Training,
-                     e.Date,
+                     e.StartDate,
+                     e.EndDate,
                      e.AssistanceCertificateFile,
                  });
 

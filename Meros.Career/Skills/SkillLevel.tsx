@@ -92,10 +92,12 @@ const c = {
   Green: "#10ae7a"
 };
 
+
+
 function getLevelDiv(selected: number, i: number, opts: { hover?: boolean; checked?: boolean, userValue?: number, isOther?: boolean }) {
 
   const color = opts.userValue == undefined ?
-    (i <= selected ? (opts.hover ? c.DarkBlue : c.Blue) : c.Gray) :
+    (i <= selected ? (opts.hover ? c.DarkBlue : opts.isOther ? c.Green : c.Blue) : c.Gray) :
     i <= selected ? (i <= opts.userValue ? c.Blue : c.LightBlue) :
       i <= opts.userValue ? c.Purple : c.Gray;
 
@@ -221,7 +223,7 @@ export function SkillLevelUserSide(p: {
           throw new Error("No User Skill found");
 
         const us = await Navigator.API.fetch(p.userSkill);
-        const fieldName = p.pr.member?.name as keyof UserSkillEntity;
+        const fieldName = p.pr.member?.name.firstLower() as keyof UserSkillEntity;
         if (fieldName == "skillLevelFromTalent") {
           us.skillLevelFromTalent = level;
           us.talentAnswered = true;
@@ -423,7 +425,13 @@ export function getPractice(practiceOrUser: Lite<PracticeEntity> | Lite<UserEnti
 }
 
 
-export function SkillLevelTooltip(p: { level: number, skill: SkillEntity | Lite<SkillEntity> | undefined, practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null, userLevel?: number }): React.JSX.Element {
+export function SkillLevelTooltip(p: {
+  level: number,
+  skill: SkillEntity | Lite<SkillEntity> | undefined,
+  practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null,
+  userLevel?: number,
+  isOther?: boolean,
+}): React.JSX.Element {
 
   var skill = useSkill(p.skill);
   var practice = getPractice(p.practiceOrUser);
@@ -438,19 +446,19 @@ export function SkillLevelTooltip(p: { level: number, skill: SkillEntity | Lite<
           getKeywordsMarkdown(skill, p.level, practice)}
       </Tooltip>}>
       <div>
-        <SkillLevel level={p.level} skill={skill} userLevel={p.userLevel} />
+        <SkillLevel level={p.level} skill={skill} userLevel={p.userLevel} isOther={p.isOther} />
       </div>
     </OverlayTrigger>
   );
 
 }
 
-export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel? : number }): React.JSX.Element {
+export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel?: number, isOther?: boolean }): React.JSX.Element {
   
   return (
     <span className={classes("level-rating")}>
       {Array.range(1, p.skill.numLevels + 1).map(i => <span key={i} className='level-rating'>
-        {getLevelDiv(p.level, i, { userValue: p.userLevel })}
+        {getLevelDiv(p.level, i, { userValue: p.userLevel, isOther: p.isOther })}
       </span>
       )}
     </span>

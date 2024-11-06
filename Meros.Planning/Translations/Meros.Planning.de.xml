@@ -85,6 +85,7 @@
     <Member Name="Version" Description="Version" />
   </Type>
   <Type Name="BusinessCaseEntity" Description="Business Case">
+    <Member Name="BaseLines" Description="Grundlinien" />
     <Member Name="BenefitEndDate" Description="Enddatum der Leistung" />
     <Member Name="BenefitStartDate" Description="Startdatum der Leistung" />
     <Member Name="BreakEvenAnalyse" Description="Break-Even-Analyse" />
@@ -96,9 +97,9 @@
     <Member Name="NonFinancialBenefits" Description="Nicht-finanzielle Vorteile" />
     <Member Name="PossibleAlternatives" Description="Mögliche Alternativen" />
     <Member Name="Project" Description="Projekt" />
-    <Member Name="ProjectDescription" Description="Projektbeschreibung" />
     <Member Name="ProjectGoals" Description="Projektziele" />
     <Member Name="ProjectSponsors" Description="Projekt-Sponsoren" />
+    <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="ReturnOnInvestment" Description="Return on investment" />
     <Member Name="ReviewDates" Description="Überprüfungstermine" />
     <Member Name="Risks" Description="Risiken" />
@@ -110,7 +111,9 @@
     <Member Name="BaseLine" Description="Grundlinie" />
   </Type>
   <Type Name="BusinessCaseMessage">
+    <Member Name="BaseLineTitle" Description="Titel der Basiszeile" />
     <Member Name="BenefitsAndResults" Description="Nutzen und Ergebnisse" />
+    <Member Name="BusinessCaseTemplateNotFound" Description="Business Case Vorlage nicht gefunden" />
     <Member Name="ChangeHistory" Description="Änderungshistorie" />
     <Member Name="CommitteesAndSteeringCommittee" Description="Ausschüsse und Lenkungsausschuss" />
     <Member Name="Costs" Description="Kosten" />
@@ -118,6 +121,7 @@
     <Member Name="HideAdvancedFields" Description="Erweiterte Felder ausblenden" />
     <Member Name="InvestmentAssessment" Description="Bewertung der Investition" />
     <Member Name="OptionsAndAlternatives" Description="Optionen und Alternativen" />
+    <Member Name="PleaseTypeInTheTitleOfBaseLine" Description="Bitte geben Sie den Titel der Basiszeile ein" />
     <Member Name="ProjectName" Description="Projektname" />
     <Member Name="ProjectOverview" Description="Projektübersicht" />
     <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
@@ -237,6 +241,14 @@
   </Type>
   <Type Name="ProjectAssumptionOperation">
     <Member Name="CreateRiskFromAssumption" Description="Risiko aus Annahme schaffen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectBusinessCaseTemplateEntity" Description="Business Case-Vorlage für Projekte" PluralDescription="Business Case-Vorlagen für Projekte">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectBusinessCaseTemplateOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
