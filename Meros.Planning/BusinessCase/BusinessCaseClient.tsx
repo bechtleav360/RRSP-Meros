@@ -16,7 +16,7 @@ export namespace BusinessCaseClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
-    Navigator.addSettings(new EntitySettings(BusinessCaseEntity, m => import('./Templates/BusinessCase'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(BusinessCaseEntity, m => import('./Templates/BusinessCase'), { modalDialogClass: 'modal-max-width' }));
 
     Operations.addSettings(new EntityOperationSettings(BusinessCaseOperation.CreateBaseLine, {
       hideOnCanExecute: true,
