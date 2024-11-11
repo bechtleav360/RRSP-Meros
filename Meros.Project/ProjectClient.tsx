@@ -26,7 +26,6 @@ import { useAPI } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { isPermissionAuthorized }from '@framework/AppContext'
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
-import './modal.css';
 
 export namespace ProjectClient {
   
@@ -44,7 +43,7 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
   
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'),
-      { isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalDialogClass: 'modal-max-width' }));
+      { isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalMaxWidth: true }));
     Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
     Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
     Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));

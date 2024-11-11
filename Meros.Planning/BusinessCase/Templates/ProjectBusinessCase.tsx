@@ -36,7 +36,7 @@ export default function ProjectBusinessCase(p: { ctx: TypeContext<ProjectEntity>
         Navigator.view(businessCase).then(() => updateVersion());
       }}><FontAwesomeIcon icon='edit' className='me-1'></FontAwesomeIcon>{BusinessCaseEntity.niceName()}</button>
       <div className='mt-2'>
-        <label>{BusinessCaseMessage.Summary.niceToString()}</label>
+        <label><strong>{BusinessCaseMessage.Summary.niceToString()}</strong></label>
         <Markdown>{businessCase.projectSummary}</Markdown>
       </div>
     </div>

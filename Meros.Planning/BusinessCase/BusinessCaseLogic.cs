@@ -91,11 +91,6 @@ public class BusinessCaseGraph : Graph<BusinessCaseEntity>
                 e.Save();
             },
         }.Register();
-
-        new Delete(BusinessCaseOperation.Delete)
-        {
-            Delete = (e, _) => { e.Delete(); },
-        }.Register();
     }
 }
 

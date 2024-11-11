@@ -3,11 +3,13 @@ import { TypeContext, AutoLine, EntityStrip, EntityLine, DateTimeLine, ReadonlyB
 import { SearchControl, SearchValueLine } from '../../../../Framework/Signum/React/Search';
 import { BusinessCaseEntity, BusinessCaseMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
+import { Navigator } from '../../../../Framework/Signum/React/Navigator';
+import * as Services from '@framework/Services'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import Markdown from 'react-markdown';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { ProjectGoalEntity } from '../../PSC/Meros.Planning.PSC';
-import { JavascriptMessage, Lite, newMListElement } from '@framework/Signum.Entities';
+import { JavascriptMessage, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ProjectRiskEntity } from '../../../Meros.Risk/Meros.Risk';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';
@@ -19,6 +21,11 @@ import { StakeholderEntity } from '../../../Meros.Stakeholder/Meros.Stakeholder'
 import { EventEntity } from '../../../Meros.Roadmap/Meros.Roadmap';
 import { FileDownloader } from '../../../../Framework/Extensions/Signum.Files/Files';
 import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
+import PSCModal from '../../PSC/Templates/PSCModal';
+import ProjectGoals from '../../PSC/Templates/ProjectGoals';
+import { NavDropdown } from 'react-bootstrap';
+import './BusinessCase.css'
+import { downloadFile } from '../../../../Framework/Extensions/Signum.Files/Components/FileDownloader';
 
 
 export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }): React.JSX.Element | string {
@@ -35,232 +42,112 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
 
   return (
     <div>
+      <NavDropdown style={{ marginTop: -25, float: 'right' }} id="baseline" title={BusinessCaseMessage.ChangeHistory.niceToString()} >
+        <div style={{ maxHeight: 'calc(100vh - 100)', overflowY: 'auto' }}>
+          {ctx.value.baseLines.orderByDescending(bl => bl.element.version).map(bl => <NavDropdown.Item key={bl.rowId} title={bl.element.title ?? ''}
+            onClick={e => {
+              e.preventDefault();
+              downloadFile(bl.element.baseLine).then(resp => Services.saveFile(resp));;
+            }}>
+            <div className='d-flex'>
+              <FontAwesomeIcon icon='file-pdf' color='red' className='me-1' />
+              <small>{`Version ${bl.element.version} ${bl.element.title ? bl.element.title.etc(20) : ''}`}</small>
+            </div>
+          </NavDropdown.Item>)}
+        </div>
+      </NavDropdown >
       <Tabs id="appTabs" defaultActiveKey="project" >
-        <Tab eventKey="project" title={BusinessCaseMessage.ProjectOverview.niceToString()} >
-          <div className="row">
-            <div className="col-sm-3">
-              <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly view={false} />
-            </div>
-            <div className="col-sm-9">
-              <span>{BusinessCaseEntity.nicePropertyName(bs => bs.projectGoals)}</span>
-              <a className="ms-2" href="#"
-                title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.projectGoals))}
-                onClick={async e => {
-                  e.preventDefault();
-                  var goals = await Finder.findMany<ProjectGoalEntity>({
-                    queryName: ProjectGoalEntity,
-                    filterOptions: [
-                      { token: ProjectGoalEntity.token(pg => pg.project), value: ctx.value.project, frozen: true },
-                      { token: ProjectGoalEntity.token(pr => pr.entity), operation: 'IsNotIn', value: ctx.value.projectGoals.map(pg => pg.element), frozen: true },
-                    ]
-                  });
-                  if (goals == null)
-                    return;
-
-                  goals.forEach(g => ctx.value.projectGoals.push(newMListElement(g)));
-                  ctx.value.modified = true;
-
-                  forceUpdate();
-                }}
-                style={{ color: "gray" }}>
-                <FontAwesomeIcon icon="magnifying-glass" />
-              </a>
-              <SearchControl
-                showHeader={false}
-                showFooter={false}
-                allowSelection={false}
-                findOptions={{
-                  queryName: ProjectGoalEntity,
-                  filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsIn', value: ctx.value.projectGoals.map(pg => pg.element), frozen: true }],
-                  columnOptionsMode: 'ReplaceAll',
-                  columnOptions: [
-                    { token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID") },
-                    { token: ProjectGoalEntity.token(pg => pg.title) },
-                    //{ token: ProjectGoalEntity.token(pg => pg.entity.description) },
-                  ],
-                  orderOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID"), orderType: 'Ascending' }]
-                }}
-              />
-            </div>
-          </div>
-          <MarkdownLine ctx={ctx.subCtx(b => b.projectSummary)} />
-
-
+        <Tab eventKey="project" className="bc-tab-vertical-scroll" title={BusinessCaseMessage.ProjectOverview.niceToString()} >
           <fieldset>
-            <legend>{BusinessCaseMessage.ChangeHistory.niceToString()}</legend>
-            <div className='d-flex me-2' style={{ overflowX: 'auto' }}>
-              {ctx.value.baseLines.map(bl => <div key={bl.element.version} className='me-5 text-center'>
-                <small>Version {bl.element.version}</small>
-                <div style={{ minHeight: 30 }}><small>{bl.element.title}</small></div>
+            <div className="row">
+              <div className="col-sm-3">
+                <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly view={false} />
+              </div>
+              <div className="col-sm-9">
+                <GoalsGrid ctx={ctx.subCtx(bc => bc.projectGoals)} businessCase={ctx.value} />
+              </div>
+            </div>
+            <MarkdownLine ctx={ctx.subCtx(b => b.projectSummary)} />
+          </fieldset>
+          <fieldset>
+            <legend>{BusinessCaseMessage.ReasonsForTheProject.niceToString()}</legend>
+            <div className="row">
+              <div className="col-sm-6">
+                <MarkdownLine ctx={ctx.subCtx(b => b.businessBackground)} />
+              </div>
+              <div className="col-sm-6">
+                <MarkdownLine ctx={ctx.subCtx(b => b.strategicOrientation)} />
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{BusinessCaseMessage.BenefitsAndResults.niceToString()}</legend>
+            <div className="row">
+              <div className="col-sm-2">
+                <AutoLine ctx={ctx.subCtx(bc => bc.benefitStartDate)} />
+              </div>
+              <div className="col-sm-2">
+                <AutoLine ctx={ctx.subCtx(bc => bc.benefitEndDate)} />
+              </div>
+            </div>
 
-                <div className='d-flex align-items-center justify-content-center'>
-                  <FontAwesomeIcon icon='file-pdf' size='3x' color='red' />
-                  <FileDownloader showFileIcon={false} entityOrLite={bl.element.baseLine} hideFileName />
-                </div>
-              </div>)}
+            <div className="row mt-2">
+              <div className="col-sm-4">
+                <GoalsGrid ctx={ctx.subCtx(bc => bc.expectedBenefits)} businessCase={ctx.value} />
+              </div>
+              <div className="col-sm-4">
+                <GoalsGrid ctx={ctx.subCtx(bc => bc.nonFinancialBenefits)} businessCase={ctx.value} />
+              </div>
+              <div className="col-sm-4">
+                <GoalsGrid ctx={ctx.subCtx(bc => bc.measurableCriteria)} businessCase={ctx.value} />
+              </div>
             </div>
           </fieldset>
         </Tab>
-        <Tab eventKey="reasons" title={BusinessCaseMessage.ReasonsForTheProject.niceToString()} >
-          <div className="row">
-            <div className="col-sm-6">
-              <MarkdownLine ctx={ctx.subCtx(b => b.businessBackground)} />
-            </div>
-            <div className="col-sm-6">
-              <MarkdownLine ctx={ctx.subCtx(b => b.strategicOrientation)} />
-            </div>
-          </div>
-        </Tab>
-        <Tab eventKey="benefits" title={BusinessCaseMessage.BenefitsAndResults.niceToString()} >
-          <div className="row">
+
+        <Tab eventKey="costs" className="bc-tab-vertical-scroll" title={BusinessCaseMessage.CostsOptionsAndInvestment.niceToString()} >
+          <fieldset>
+            <legend>{BusinessCaseMessage.Costs.niceToString()}</legend>
             <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(bc => bc.benefitStartDate)} />
-            </div>
-            <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(bc => bc.benefitEndDate)} />
-            </div>
-          </div>
-
-          <div className="row mt-2">
-            <div className="col-sm-4">
-              <span>{BusinessCaseEntity.nicePropertyName(bs => bs.expectedBenefits)}</span>
-              <a className="ms-2" href="#"
-                title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.expectedBenefits))}
-                onClick={async e => {
-                  e.preventDefault();
-                  var goals = await Finder.findMany<ProjectGoalEntity>({
-                    queryName: ProjectGoalEntity,
-                    filterOptions: [
-                      { token: ProjectGoalEntity.token(pg => pg.project), value: ctx.value.project, frozen: true },
-                      { token: ProjectGoalEntity.token(pr => pr.entity), operation: 'IsNotIn', value: ctx.value.expectedBenefits.map(pg => pg.element), frozen: true },
-                    ]
-                  });
-                  if (goals == null)
-                    return;
-
-                  goals.forEach(g => ctx.value.expectedBenefits.push(newMListElement(g)));
-                  ctx.value.modified = true;
-
-                  forceUpdate();
-                }}
-                style={{ color: "gray" }}>
-                <FontAwesomeIcon icon="magnifying-glass" />
-              </a>
-              <SearchControl
-                showHeader={false}
-                showFooter={false}
-                allowSelection={false}
+              <SearchValueLine ctx={ctx}
+                label={BusinessCaseMessage.ExpectedTotalCosts.niceToString()}
                 findOptions={{
-                  queryName: ProjectGoalEntity,
-                  filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsIn', value: ctx.value.expectedBenefits.map(pg => pg.element), frozen: true }],
-                  columnOptionsMode: 'ReplaceAll',
-                  columnOptions: [
-                    { token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID") },
-                    { token: ProjectGoalEntity.token(pg => pg.title) },
-                  ],
-                  orderOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID"), orderType: 'Ascending' }]
+                  queryName: OrderPositionEntity,
+                  filterOptions: [{ token: OrderPositionEntity.token(op => op.entity.projects).any(), value: ctx.value.project }],
+                  groupResults: true
                 }}
+                valueToken={OrderPositionEntity.token(op => op.entity.totalPrice).sum()}
               />
             </div>
-            <div className="col-sm-4">
-              <span>{BusinessCaseEntity.nicePropertyName(bs => bs.nonFinancialBenefits)}</span>
-              <a className="ms-2" href="#"
-                title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.nonFinancialBenefits))}
-                onClick={async e => {
-                  e.preventDefault();
-                  var goals = await Finder.findMany<ProjectGoalEntity>({
-                    queryName: ProjectGoalEntity,
-                    filterOptions: [
-                      { token: ProjectGoalEntity.token(pg => pg.project), value: ctx.value.project, frozen: true },
-                      { token: ProjectGoalEntity.token(pr => pr.entity), operation: 'IsNotIn', value: ctx.value.nonFinancialBenefits.map(pg => pg.element), frozen: true },
-                    ]
-                  });
-                  if (goals == null)
-                    return;
+            <MarkdownLine ctx={ctx.subCtx(b => b.sourceOfFunding)} />
+          </fieldset>
 
-                  goals.forEach(g => ctx.value.nonFinancialBenefits.push(newMListElement(g)));
-                  ctx.value.modified = true;
-
-                  forceUpdate();
-                }}
-                style={{ color: "gray" }}>
-                <FontAwesomeIcon icon="magnifying-glass" />
-              </a>
-              <SearchControl
-                showHeader={false}
-                showFooter={false}
-                allowSelection={false}
-                findOptions={{
-                  queryName: ProjectGoalEntity,
-                  filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsIn', value: ctx.value.nonFinancialBenefits.map(pg => pg.element), frozen: true }],
-                  columnOptionsMode: 'ReplaceAll',
-                  columnOptions: [
-                    { token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID") },
-                    { token: ProjectGoalEntity.token(pg => pg.title) },
-                  ],
-                  orderOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID"), orderType: 'Ascending' }]
-                }}
-              />
+          <fieldset>
+            <legend>{BusinessCaseMessage.OptionsAndAlternatives.niceToString()}</legend>
+            <div className="row">
+              <div className="col-sm-6">
+                <MarkdownLine ctx={ctx.subCtx(b => b.possibleAlternatives)} />
+              </div>
+              <div className="col-sm-6">
+                <MarkdownLine ctx={ctx.subCtx(b => b.costBenefitComparison)} />
+              </div>
             </div>
-            <div className="col-sm-4">
-              <span>{BusinessCaseEntity.nicePropertyName(bs => bs.measurableCriteria)}</span>
-              <a className="ms-2" href="#"
-                title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.measurableCriteria))}
-                onClick={async e => {
-                  e.preventDefault();
-                  var goals = await Finder.findMany<ProjectGoalEntity>({
-                    queryName: ProjectGoalEntity,
-                    filterOptions: [
-                      { token: ProjectGoalEntity.token(pg => pg.project), value: ctx.value.project, frozen: true },
-                      { token: ProjectGoalEntity.token(pr => pr.entity), operation: 'IsNotIn', value: ctx.value.measurableCriteria.map(pg => pg.element), frozen: true },
-                    ]
-                  });
-                  if (goals == null)
-                    return;
+          </fieldset>
 
-                  goals.forEach(g => ctx.value.measurableCriteria.push(newMListElement(g)));
-                  ctx.value.modified = true;
-
-                  forceUpdate();
-                }}
-                style={{ color: "gray" }}>
-                <FontAwesomeIcon icon="magnifying-glass" />
-              </a>
-              <SearchControl
-                showHeader={false}
-                showFooter={false}
-                allowSelection={false}
-                findOptions={{
-                  queryName: ProjectGoalEntity,
-                  filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsIn', value: ctx.value.measurableCriteria.map(pg => pg.element), frozen: true }],
-                  columnOptionsMode: 'ReplaceAll',
-                  columnOptions: [
-                    { token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID") },
-                    { token: ProjectGoalEntity.token(pg => pg.title) },
-                  ],
-                  orderOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID"), orderType: 'Ascending' }]
-                }}
-              />
+          <fieldset>
+            <legend>{BusinessCaseMessage.InvestmentAssessment.niceToString()}</legend>
+            <div className="row">
+              <div className="col-sm-6">
+                <MarkdownLine ctx={ctx.subCtx(b => b.returnOnInvestment)} />
+              </div>
+              <div className="col-sm-6">
+                <MarkdownLine ctx={ctx.subCtx(b => b.breakEvenAnalyse)} />
+              </div>
             </div>
-          </div>
+          </fieldset>
         </Tab>
-        <Tab eventKey="costs" title={BusinessCaseMessage.Costs.niceToString()} >
 
-          <div className="col-sm-2">
-            <SearchValueLine ctx={ctx}
-              label={BusinessCaseMessage.ExpectedTotalCosts.niceToString()}
-              findOptions={{
-                queryName: OrderPositionEntity,
-                filterOptions: [{ token: OrderPositionEntity.token(op => op.entity.projects).any(), value: ctx.value.project }],
-                groupResults: true
-              }}
-              valueToken={OrderPositionEntity.token(op => op.entity.totalPrice).sum()}
-            />
-          </div>
-
-          <MarkdownLine ctx={ctx.subCtx(b => b.sourceOfFunding)} />
-        </Tab>
-        <Tab eventKey="risks" title={BusinessCaseMessage.RiskAssessment.niceToString()} >
+        <Tab eventKey="risks" className="bc-tab-vertical-scroll" title={BusinessCaseMessage.RiskAssessment.niceToString()} >
           <span>{BusinessCaseMessage.RiskAssessment.niceToString()}</span>
           <a className="ms-2" href="#"
             title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.risks))}
@@ -303,33 +190,77 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
             }}
           />
         </Tab>
-        <Tab eventKey="schedule" title={BusinessCaseMessage.ScheduleAndMilestones.niceToString()} >
 
-          <div className="row">
-            <label>{BusinessCaseMessage.ProjectTimeFrame.niceToString()}</label>
-            <div className="col-sm-2">
-              <AutoLine ctx={new TypeContext(ctx.subCtx({ formGroupStyle: 'None' }), undefined, ProjectEntity.propertyRouteAssert(p => p.plannedStartDate), new ReadonlyBinding(projectInfo?.projectStart, ''))} />
+        <Tab eventKey="schedule" className="bc-tab-vertical-scroll" title={BusinessCaseMessage.Schedules.niceToString()} >
+          <fieldset>
+            <legend>{BusinessCaseMessage.ScheduleAndMilestones.niceToString()}</legend>
+            <div className="row">
+              <label>{BusinessCaseMessage.ProjectTimeFrame.niceToString()}</label>
+              <div className="col-sm-2">
+                <AutoLine ctx={new TypeContext(ctx.subCtx({ formGroupStyle: 'None' }), undefined, ProjectEntity.propertyRouteAssert(p => p.plannedStartDate), new ReadonlyBinding(projectInfo?.projectStart, ''))} />
+              </div>
+              <div className="col-sm-2">
+                <AutoLine ctx={new TypeContext(ctx.subCtx({ formGroupStyle: 'None' }), undefined, ProjectEntity.propertyRouteAssert(p => p.plannedEndDate), new ReadonlyBinding(projectInfo?.projectEnd, ''))} />
+              </div>
             </div>
-            <div className="col-sm-2">
-              <AutoLine ctx={new TypeContext(ctx.subCtx({ formGroupStyle: 'None' }), undefined, ProjectEntity.propertyRouteAssert(p => p.plannedEndDate), new ReadonlyBinding(projectInfo?.projectEnd, ''))} />
+            <div className='mt-2'>{MilestoneEntity.nicePluralName()}
+              <a className="ms-2" href="#"
+                title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.milestons))}
+                onClick={async e => {
+                  e.preventDefault();
+                  var milestones = await Finder.findMany<MilestoneEntity>({
+                    queryName: MilestoneEntity,
+                    filterOptions: [
+                      { token: MilestoneEntity.token(m => m.project), value: ctx.value.project, frozen: true },
+                      { token: MilestoneEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.milestons.map(m => m.element), frozen: true },
+                    ]
+                  });
+                  if (milestones == null)
+                    return;
+
+                  milestones.forEach(r => ctx.value.milestons.push(newMListElement(r)));
+                  ctx.value.modified = true;
+
+                  forceUpdate();
+                }}
+                style={{ color: "gray" }}>
+                <FontAwesomeIcon icon="magnifying-glass" />
+              </a>
             </div>
-          </div>
-          <div className='mt-2'>{MilestoneEntity.nicePluralName()}
+            <SearchControl
+              showHeader={false}
+              showFooter={false}
+              allowSelection={false}
+              findOptions={{
+                queryName: MilestoneEntity,
+                filterOptions: [{ token: MilestoneEntity.token(r => r.entity), operation: 'IsIn', value: ctx.value.milestons.map(r => r.element), frozen: true }],
+                columnOptionsMode: 'ReplaceAll',
+                columnOptions: [
+                  { token: MilestoneEntity.token(r => r.name) },
+                ],
+                orderOptions: [{ token: MilestoneEntity.token(r => r.id), orderType: 'Ascending' }]
+              }}
+            />
+          </fieldset>
+
+          <fieldset>
+            <legend>{BusinessCaseEntity.nicePropertyName(bc => bc.reviewDates)}</legend>
+            <span>{BusinessCaseEntity.nicePropertyName(bc => bc.reviewDates)}</span>
             <a className="ms-2" href="#"
-              title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.milestons))}
+              title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.reviewDates))}
               onClick={async e => {
                 e.preventDefault();
-                var milestones = await Finder.findMany<MilestoneEntity>({
-                  queryName: MilestoneEntity,
+                var events = await Finder.findMany<EventEntity>({
+                  queryName: EventEntity,
                   filterOptions: [
-                    { token: MilestoneEntity.token(m => m.project), value: ctx.value.project, frozen: true },
-                    { token: MilestoneEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.milestons.map(m => m.element), frozen: true },
+                    { token: EventEntity.token(m => m.project), value: ctx.value.project, frozen: true },
+                    { token: EventEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.reviewDates.map(m => m.element), frozen: true },
                   ]
                 });
-                if (milestones == null)
+                if (events == null)
                   return;
 
-                milestones.forEach(r => ctx.value.milestons.push(newMListElement(r)));
+                events.forEach(r => ctx.value.reviewDates.push(newMListElement(r)));
                 ctx.value.modified = true;
 
                 forceUpdate();
@@ -337,29 +268,32 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
               style={{ color: "gray" }}>
               <FontAwesomeIcon icon="magnifying-glass" />
             </a>
-          </div>
-          <SearchControl
-            showHeader={false}
-            showFooter={false}
-            allowSelection={false}
-            findOptions={{
-              queryName: MilestoneEntity,
-              filterOptions: [{ token: MilestoneEntity.token(r => r.entity), operation: 'IsIn', value: ctx.value.milestons.map(r => r.element), frozen: true }],
-              columnOptionsMode: 'ReplaceAll',
-              columnOptions: [
-                { token: MilestoneEntity.token(r => r.name) },
-              ],
-              orderOptions: [{ token: MilestoneEntity.token(r => r.id), orderType: 'Ascending' }]
-            }}
-          />
+            <SearchControl
+              showHeader={false}
+              showFooter={false}
+              allowSelection={false}
+              findOptions={{
+                queryName: EventEntity,
+                filterOptions: [{ token: EventEntity.token(r => r.entity), operation: 'IsIn', value: ctx.value.reviewDates.map(r => r.element), frozen: true }],
+                columnOptionsMode: 'ReplaceAll',
+                columnOptions: [
+                  { token: EventEntity.token(r => r.date) },
+                  { token: EventEntity.token(r => r.name) },
+                ],
+                orderOptions: [{ token: EventEntity.token(r => r.date), orderType: 'Ascending' }]
+              }}
+            />
+          </fieldset>
         </Tab>
-        <Tab eventKey="stakeholders" title={BusinessCaseMessage.StakeholdersAndGovernance.niceToString()} >
+
+        <Tab eventKey="stakeholders" className="bc-tab-vertical-scroll" title={BusinessCaseMessage.StakeholdersAndGovernance.niceToString()} >
 
           <div className="row">
             <div className="col-sm-6">
               <MarkdownLine ctx={ctx.subCtx(b => b.projectSponsors)} />
               <label className='my-1'>{BusinessCaseMessage.CommitteesAndSteeringCommittee.niceToString()}</label>
               {projectInfo?.orgChart && <FileImage file={projectInfo.orgChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} width="100%" />}
+              {!projectInfo?.orgChart && <div style={{ minHeight: 40, border: "1px solid #dee2e6" }}></div>}
             </div>
             <div className="col-sm-6">
               <span>{BusinessCaseEntity.nicePropertyName(bc => bc.stakeholders)}</span>
@@ -402,68 +336,63 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
             </div>
           </div>
         </Tab>
-        <Tab eventKey="options" title={BusinessCaseMessage.OptionsAndAlternatives.niceToString()} >
-          <div className="row">
-            <div className="col-sm-6">
-              <MarkdownLine ctx={ctx.subCtx(b => b.possibleAlternatives)} />
-            </div>
-            <div className="col-sm-6">
-              <MarkdownLine ctx={ctx.subCtx(b => b.costBenefitComparison)} />
-            </div>
-          </div>
-        </Tab>
-        <Tab eventKey="review" title={BusinessCaseEntity.nicePropertyName(bc => bc.reviewDates)} >
-          <span>{BusinessCaseEntity.nicePropertyName(bc => bc.reviewDates)}</span>
-          <a className="ms-2" href="#"
-            title={BusinessCaseMessage.Select0.niceToString(BusinessCaseEntity.nicePropertyName(bc => bc.reviewDates))}
-            onClick={async e => {
-              e.preventDefault();
-              var events = await Finder.findMany<EventEntity>({
-                queryName: EventEntity,
-                filterOptions: [
-                  { token: EventEntity.token(m => m.project), value: ctx.value.project, frozen: true },
-                  { token: EventEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.reviewDates.map(m => m.element), frozen: true },
-                ]
-              });
-              if (events == null)
-                return;
-
-              events.forEach(r => ctx.value.reviewDates.push(newMListElement(r)));
-              ctx.value.modified = true;
-
-              forceUpdate();
-            }}
-            style={{ color: "gray" }}>
-            <FontAwesomeIcon icon="magnifying-glass" />
-          </a>
-          <SearchControl
-            showHeader={false}
-            showFooter={false}
-            allowSelection={false}
-            findOptions={{
-              queryName: EventEntity,
-              filterOptions: [{ token: EventEntity.token(r => r.entity), operation: 'IsIn', value: ctx.value.reviewDates.map(r => r.element), frozen: true }],
-              columnOptionsMode: 'ReplaceAll',
-              columnOptions: [
-                { token: EventEntity.token(r => r.date) },
-                { token: EventEntity.token(r => r.name) },
-              ],
-              orderOptions: [{ token: EventEntity.token(r => r.date), orderType: 'Ascending' }]
-            }}
-          />
-        </Tab>
-        <Tab eventKey="investment" title={BusinessCaseMessage.InvestmentAssessment.niceToString()} >
-          <div className="row">
-            <div className="col-sm-6">
-              <MarkdownLine ctx={ctx.subCtx(b => b.returnOnInvestment)} />
-            </div>
-            <div className="col-sm-6">
-              <MarkdownLine ctx={ctx.subCtx(b => b.breakEvenAnalyse)} />
-            </div>
-          </div>
-        </Tab>
       </Tabs>
     </div>
   );
 }
 
+function GoalsGrid(p: { ctx: TypeContext<MList<Lite<ProjectGoalEntity>>>, businessCase: BusinessCaseEntity }) {
+  const forceUpdate = useForceUpdate();
+  const ctx = p.ctx;
+  return (
+    <div>
+      <span>{ctx.niceName()}</span>
+      <a className="ms-2" href="#"
+        title={BusinessCaseMessage.Select0.niceToString(ctx.niceName())}
+        onClick={async e => {
+          e.preventDefault();
+          var goals = await Finder.findMany<ProjectGoalEntity>({
+            queryName: ProjectGoalEntity,
+            filterOptions: [
+              { token: ProjectGoalEntity.token(pg => pg.project), value: p.businessCase.project, frozen: true },
+              { token: ProjectGoalEntity.token(pr => pr.entity), operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true },
+            ]
+          }, { searchControlProps: { create: false } });
+          if (goals == null)
+            return;
+
+          goals.forEach(g => ctx.value.push(newMListElement(g)));
+          p.businessCase.modified = true;
+
+          forceUpdate();
+        }}
+        style={{ color: "gray" }}>
+        <FontAwesomeIcon icon="magnifying-glass" />
+      </a>
+      <a className="ms-2" href="#"
+        title={SearchMessage.CreateNew0_G.niceToString(ProjectGoalEntity.niceName())}
+        onClick={async e => {
+          e.preventDefault();
+          PSCModal.show(ProjectGoalEntity.nicePluralName(), ref => <ProjectGoals project={p.businessCase.project} innerRef={ref} />);
+        }}
+        style={{ color: "gray" }}>
+        <FontAwesomeIcon icon="arrow-right" />
+      </a>
+      <SearchControl
+        showHeader={false}
+        showFooter={false}
+        allowSelection={false}
+        findOptions={{
+          queryName: ProjectGoalEntity,
+          filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsIn', value: ctx.value.map(pg => pg.element), frozen: true }],
+          columnOptionsMode: 'ReplaceAll',
+          columnOptions: [
+            { token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID") },
+            { token: ProjectGoalEntity.token(pg => pg.title) },
+          ],
+          orderOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID"), orderType: 'Ascending' }]
+        }}
+      />
+    </div>
+  );
+}

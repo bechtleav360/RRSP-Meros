@@ -13,6 +13,7 @@ namespace Meros.Planning.BusinessCase;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class BusinessCaseEntity : Entity
 {
+    [UniqueIndex]
     public Lite<ProjectEntity> Project { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -84,7 +85,6 @@ public static class BusinessCaseOperation
 {
     public static readonly ExecuteSymbol<BusinessCaseEntity> Save;
     public static readonly ExecuteSymbol<BusinessCaseEntity> CreateBaseLine;
-    public static readonly DeleteSymbol<BusinessCaseEntity> Delete;
 }
 
 public enum BusinessCaseMessage
@@ -94,9 +94,12 @@ public enum BusinessCaseMessage
     ReasonsForTheProject,
     BenefitsAndResults,
     Costs,
+    [Description("Costs, Options and Investments")]
+    CostsOptionsAndInvestment,
     ExpectedTotalCosts,
     RiskAssessment,
     ScheduleAndMilestones,
+    Schedules,
     StakeholdersAndGovernance,
     ProjectTimeFrame,
     CommitteesAndSteeringCommittee,

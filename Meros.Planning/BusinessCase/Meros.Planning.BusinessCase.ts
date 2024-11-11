@@ -59,9 +59,11 @@ export module BusinessCaseMessage {
   export const ReasonsForTheProject: MessageKey = new MessageKey("BusinessCaseMessage", "ReasonsForTheProject");
   export const BenefitsAndResults: MessageKey = new MessageKey("BusinessCaseMessage", "BenefitsAndResults");
   export const Costs: MessageKey = new MessageKey("BusinessCaseMessage", "Costs");
+  export const CostsOptionsAndInvestment: MessageKey = new MessageKey("BusinessCaseMessage", "CostsOptionsAndInvestment");
   export const ExpectedTotalCosts: MessageKey = new MessageKey("BusinessCaseMessage", "ExpectedTotalCosts");
   export const RiskAssessment: MessageKey = new MessageKey("BusinessCaseMessage", "RiskAssessment");
   export const ScheduleAndMilestones: MessageKey = new MessageKey("BusinessCaseMessage", "ScheduleAndMilestones");
+  export const Schedules: MessageKey = new MessageKey("BusinessCaseMessage", "Schedules");
   export const StakeholdersAndGovernance: MessageKey = new MessageKey("BusinessCaseMessage", "StakeholdersAndGovernance");
   export const ProjectTimeFrame: MessageKey = new MessageKey("BusinessCaseMessage", "ProjectTimeFrame");
   export const CommitteesAndSteeringCommittee: MessageKey = new MessageKey("BusinessCaseMessage", "CommitteesAndSteeringCommittee");
@@ -80,7 +82,6 @@ export module BusinessCaseMessage {
 export module BusinessCaseOperation {
   export const Save : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.Save");
   export const CreateBaseLine : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.CreateBaseLine");
-  export const Delete : Operations.DeleteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.Delete");
 }
 
 export const ProjectBusinessCaseTemplateEntity: Type<ProjectBusinessCaseTemplateEntity> = new Type<ProjectBusinessCaseTemplateEntity>("ProjectBusinessCaseTemplate");
