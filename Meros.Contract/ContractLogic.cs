@@ -1,15 +1,10 @@
-using DocumentFormat.OpenXml.Spreadsheet;
-using Meros.Project.Orders;
 using Signum.Alerts;
 using Signum.Authorization;
-using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Processes;
 using Signum.Scheduler;
-using Signum.Utilities.Reflection;
-using static Meros.Contract.ContractLogic.ContractStatusReminderAlgorithm;
 
 namespace Meros.Contract;
 
@@ -144,7 +139,7 @@ public static class ContractLogic
             {
                 var pkg = new PackageEntity();
 
-                var oneWeek = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.AboutToExpire).ToList();
+                var oneWeek = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.AboutToExpire && c.CanExpire()).ToList();
                 var oneWeekInFuture = Clock.Today.AddDays(7);
                 List<ContractEntity> oneWeekLines = new();
                 oneWeek.ForEach(c => {
@@ -153,7 +148,7 @@ public static class ContractLogic
                 });
                 pkg.CreateLines(oneWeekLines);
 
-                var twoWeeks = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.Active).ToList();
+                var twoWeeks = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.Active && c.CanExpire()).ToList();
                 var twoWeeksInFuture = Clock.Today.AddDays(14);
                 List<ContractEntity> twoWeeksLines = new();
                 twoWeeks.ForEach(c => {
@@ -400,6 +395,8 @@ public static class ContractLogic
         if (ed < sd)
             throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
     }
+
+    public static bool CanExpire(this ContractEntity c) => (c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.Status != ContractStatus.Expired && c.Status != ContractStatus.Deactivated;
 
     public static void NotifyAll(this ContractEntity contract, Lite<UserEntity> user, Func<bool, AlertEntity?> createAlert)
     {
