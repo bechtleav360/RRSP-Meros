@@ -292,8 +292,9 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
             <div className="col-sm-6">
               <MarkdownLine ctx={ctx.subCtx(b => b.projectSponsors)} />
               <label className='my-1'>{BusinessCaseMessage.CommitteesAndSteeringCommittee.niceToString()}</label>
-              {projectInfo?.orgChart && <FileImage file={projectInfo.orgChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} width="100%" />}
-              {!projectInfo?.orgChart && <div style={{ minHeight: 40, border: "1px solid #dee2e6" }}></div>}
+              <div style={{ padding: 5, minHeight: 40, border: "1px solid #dee2e6" }}>
+                {projectInfo?.orgChart && <FileImage file={projectInfo.orgChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} width="100%" />}
+              </div>
             </div>
             <div className="col-sm-6">
               <span>{BusinessCaseEntity.nicePropertyName(bc => bc.stakeholders)}</span>
