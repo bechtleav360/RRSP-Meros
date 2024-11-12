@@ -107,7 +107,7 @@ public static class BillingDocumentLogic
     {
         Aspose.Pdf.Document result = new Aspose.Pdf.Document();
 
-        var list = Database.RetrieveFromListOfLite(documents);
+        var list = Database.RetrieveLites(documents);
 
         var fileName = (list.Only()?.ToString() ?? list.Select(a => a.Order).Distinct().Only()?.ToString() ?? $"Combined Billable Documents").RemoveChars(Path.GetInvalidFileNameChars()) + ".pdf";
 

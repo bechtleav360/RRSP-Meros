@@ -237,7 +237,7 @@ public static class WorkLogLogic
             {
                 Construct = (wls, args) =>
                 {
-                    var worklogs = wls.RetrieveFromListOfLite();
+                    var worklogs = wls.RetrieveLites();
 
                     var tasks = worklogs.Select(a => a.Task).Distinct().ToList();
 
