@@ -159,7 +159,8 @@ export const OrderPositionType: EnumType<OrderPositionType> = new EnumType<Order
 export type OrderPositionType =
   "Billable" |
   "Productive" |
-  "NotBillable";
+  "NotBillable" |
+  "Presale";
 
 export const OrderState: EnumType<OrderState> = new EnumType<OrderState>("OrderState");
 export type OrderState =
