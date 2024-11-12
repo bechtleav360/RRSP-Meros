@@ -9,7 +9,7 @@ import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import Markdown from 'react-markdown';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { ProjectGoalEntity } from '../../PSC/Meros.Planning.PSC';
-import { JavascriptMessage, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
+import { Entity, is, JavascriptMessage, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ProjectRiskEntity } from '../../../Meros.Risk/Meros.Risk';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';
@@ -185,9 +185,11 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
                 { token: ProjectRiskEntity.token(r => r.title) },
                 { token: ProjectRiskEntity.token(r => r.probability) },
                 { token: ProjectRiskEntity.token(r => r.impact) },
+                { token: 'Entity.Id', displayName: '' },
               ],
               orderOptions: [{ token: ProjectRiskEntity.token(r => r.riskNumber), orderType: 'Ascending' }]
             }}
+            formatters={removeLinkFormatter(ctx.subCtx(c => c.risks), forceUpdate)}
           />
         </Tab>
 
@@ -237,9 +239,11 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
                 columnOptionsMode: 'ReplaceAll',
                 columnOptions: [
                   { token: MilestoneEntity.token(r => r.name) },
+                  { token: 'Entity.Id', displayName: '' },
                 ],
                 orderOptions: [{ token: MilestoneEntity.token(r => r.id), orderType: 'Ascending' }]
               }}
+              formatters={removeLinkFormatter(ctx.subCtx(c => c.milestons), forceUpdate)}
             />
           </fieldset>
 
@@ -279,9 +283,11 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
                 columnOptions: [
                   { token: EventEntity.token(r => r.date) },
                   { token: EventEntity.token(r => r.name) },
+                  { token: 'Entity.Id', displayName: '' },
                 ],
                 orderOptions: [{ token: EventEntity.token(r => r.date), orderType: 'Ascending' }]
               }}
+              formatters={removeLinkFormatter(ctx.subCtx(c => c.reviewDates), forceUpdate)}
             />
           </fieldset>
         </Tab>
@@ -329,10 +335,12 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
                   filterOptions: [{ token: StakeholderEntity.token(r => r.entity), operation: 'IsIn', value: ctx.value.stakeholders.map(r => r.element), frozen: true }],
                   columnOptionsMode: 'ReplaceAll',
                   columnOptions: [
-                    { token: StakeholderEntity.token(r => r.name), },
+                    { token: StakeholderEntity.token(r => r.name) },
+                    { token: 'Entity.Id', displayName: '' },
                   ],
                   orderOptions: [{ token: StakeholderEntity.token(r => r.name), orderType: 'Ascending' }]
                 }}
+                formatters={removeLinkFormatter(ctx.subCtx(c => c.stakeholders), forceUpdate)}
               />
             </div>
           </div>
@@ -390,10 +398,23 @@ function GoalsGrid(p: { ctx: TypeContext<MList<Lite<ProjectGoalEntity>>>, busine
           columnOptions: [
             { token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID") },
             { token: ProjectGoalEntity.token(pg => pg.title) },
+            { token: 'Entity.Id', displayName: '' },
           ],
           orderOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID"), orderType: 'Ascending' }]
         }}
+        formatters={removeLinkFormatter(ctx, forceUpdate)}
       />
     </div>
   );
+}
+
+function removeLinkFormatter(ctx : TypeContext<MList<Lite<Entity>>>, onRefresh: () => void) {
+  return ({
+    'Entity.Id': new Finder.CellFormatter((cell, cfc) => <a className='' href='#' onClick={e => {
+      e.preventDefault();
+      var item = ctx.value.single(i => is(cfc.row.entity, i.element));
+      ctx.value.remove(item);
+      onRefresh();
+    }} ><FontAwesomeIcon icon="x" fontSize="12" color="red" /></a>, false)
+  });
 }
