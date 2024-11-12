@@ -80,12 +80,12 @@
     <Member Name="Open" Description="Offen" />
   </Type>
   <Type Name="BusinessCaseBaseLineEmbedded" Description="Business Case Baseline">
-    <Member Name="BaseLine" Description="Grundlinie" />
+    <Member Name="BaseLine" Description="BaseLine" />
     <Member Name="Title" Description="Titel" />
     <Member Name="Version" Description="Version" />
   </Type>
   <Type Name="BusinessCaseEntity" Description="Business Case">
-    <Member Name="BaseLines" Description="Grundlinien" />
+    <Member Name="BaseLines" Description="BaseLines" />
     <Member Name="BenefitEndDate" Description="Enddatum der Leistung" />
     <Member Name="BenefitStartDate" Description="Startdatum der Leistung" />
     <Member Name="BreakEvenAnalyse" Description="Break-Even-Analyse" />
@@ -108,34 +108,35 @@
     <Member Name="StrategicOrientation" Description="Strategische Ausrichtung" />
   </Type>
   <Type Name="BusinessCaseFileType">
-    <Member Name="BaseLine" Description="Grundlinie" />
+    <Member Name="BaseLine" Description="BaseLine" />
   </Type>
   <Type Name="BusinessCaseMessage">
-    <Member Name="BaseLineTitle" Description="Titel der Basiszeile" />
+    <Member Name="BaseLineTitle" Description="Titel der BaseLine" />
     <Member Name="BenefitsAndResults" Description="Nutzen und Ergebnisse" />
     <Member Name="BusinessCaseTemplateNotFound" Description="Business Case Vorlage nicht gefunden" />
     <Member Name="ChangeHistory" Description="Änderungshistorie" />
     <Member Name="CommitteesAndSteeringCommittee" Description="Ausschüsse und Lenkungsausschuss" />
     <Member Name="Costs" Description="Kosten" />
+    <Member Name="CostsOptionsAndInvestment" Description="Kosten, Optionen und Investitionen" />
     <Member Name="ExpectedTotalCosts" Description="Erwartete Gesamtkosten" />
     <Member Name="HideAdvancedFields" Description="Erweiterte Felder ausblenden" />
     <Member Name="InvestmentAssessment" Description="Bewertung der Investition" />
     <Member Name="OptionsAndAlternatives" Description="Optionen und Alternativen" />
-    <Member Name="PleaseTypeInTheTitleOfBaseLine" Description="Bitte geben Sie den Titel der Basiszeile ein" />
+    <Member Name="PleaseTypeInTheTitleOfBaseLine" Description="Bitte geben Sie den Titel der BaseLine ein" />
     <Member Name="ProjectName" Description="Projektname" />
     <Member Name="ProjectOverview" Description="Projektübersicht" />
     <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
     <Member Name="ReasonsForTheProject" Description="Gründe für das Projekt" />
     <Member Name="RiskAssessment" Description="Risikobewertung" />
     <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="Schedules" Description="Zeitpläne" />
     <Member Name="Select0" Description="Wählen Sie {0}" />
     <Member Name="ShowAdvancedFields" Description="Erweiterte Felder anzeigen" />
     <Member Name="StakeholdersAndGovernance" Description="Stakeholder und Governance" />
     <Member Name="Summary" Description="Zusammenfassung" />
   </Type>
   <Type Name="BusinessCaseOperation">
-    <Member Name="CreateBaseLine" Description="Basislinie erstellen" />
-    <Member Name="Delete" Description="Löschen" />
+    <Member Name="CreateBaseLine" Description="BaseLine erstellen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ChangeRequestFileType">
