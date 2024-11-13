@@ -414,6 +414,7 @@ function removeLinkFormatter(ctx : TypeContext<MList<Lite<Entity>>>, onRefresh: 
       e.preventDefault();
       var item = ctx.value.single(i => is(cfc.row.entity, i.element));
       ctx.value.remove(item);
+      ctx.findParentCtx(BusinessCaseEntity.typeName).value.modified = true;
       onRefresh();
     }} ><FontAwesomeIcon icon="x" fontSize="12" color="red" /></a>, false)
   });
