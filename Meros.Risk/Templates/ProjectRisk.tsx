@@ -134,9 +134,8 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
                   <div >
                     <EntityLink lite={ctx.value.protocolPoint!} style={{ whiteSpace: 'break-spaces' }} />
                     <br/>
-                    <label className="label-sm">{ProtocolPointEntity.nicePropertyName(pp => pp.description)}</label>
                     <HtmlEditorLine
-                      ctx={ppctx.subCtx(pp => pp.description)}
+                      ctx={ppctx.subCtx(pp => pp.description, { formGroupStyle: 'Basic' })}
                       small
                       htmlAttributes={{ style: { backgroundColor: "#e9ecef" } }}
                       readOnly

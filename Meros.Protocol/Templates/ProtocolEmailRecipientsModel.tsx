@@ -44,9 +44,10 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
                   ctx.value.text = text;
                   await AutoLineModal.show({
                     type: { name: "string" },
+                    message:'',
                     doNotCloseByEnter: true,
                     customComponent: props => <HtmlEditorLine
-                      ctx={ctx.subCtx(c => c.text)}                      
+                      ctx={ctx.subCtx(c => c.text, { formGroupStyle: 'None' })}                      
 
                       htmlAttributes={{ style: { width: "100%" } }} />,
                     modalSize: "lg",
