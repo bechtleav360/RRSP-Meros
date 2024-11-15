@@ -778,17 +778,15 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
   if (topic === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  var ctx = TypeContext.root(topic).subCtx({ formGroupStyle: 'Basic' });
-  var name = p.field == 'Topic' ? ProjectTopicEntity.nicePropertyName(pt => pt.topicStorage) : ProjectTopicEntity.nicePropertyName(pt => pt.fines);
+  var ctx = p.field == 'Topic' ? TypeContext.root(topic).subCtx(pt => pt.topicStorage, { formGroupStyle: 'Basic' }) : TypeContext.root(topic).subCtx(pt => pt.fines, { formGroupStyle: 'Basic' });
   return (
     <button className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
       e.preventDefault();
-      var oldValue = p.field == 'Topic' ? ctx.value.topicStorage : ctx.value.fines;
+      var oldValue = ctx.value;
       MessageModal.show({
-        title: name,
+        title: ctx.niceName(),
         message: <div>
-          <label>{name}</label>
-          <HtmlEditorLine readOnly={ctx.readOnly} ctx={p.field == 'Topic' ? ctx.subCtx(pt => pt.topicStorage) : ctx.subCtx(pt => pt.fines)} plugins={[
+          <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx} plugins={[
             new ListCommandsPlugin(),
             new BasicCommandsPlugin(),
             new LinksPlugin(),
@@ -802,15 +800,12 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
           Operations.API.executeEntity(topic, ProjectTopicOperation.Save).then(p => reloadTopic());
         }
         else {
-          if (p.field == 'Topic')
-            ctx.value.topicStorage = oldValue;
-          else
-            ctx.value.fines = oldValue;
+          ctx.value = oldValue;
         }
       });
     }
     }>
-      {name}
+      {ctx.niceName()}
     </button >
   );
 }

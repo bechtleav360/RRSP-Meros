@@ -99,7 +99,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
           <AutoLine ctx={ctx4.subCtx(t => t.title)} formGroupStyle="Basic" />
           {TaskEntity.tryPropertyRoute(t => t.description) && <>
             <label className={ctx4.labelClass}>{TaskEntity.nicePropertyName(t => t.description)}</label>
-            <TaskHtmlEditor ctx={ctx.subCtx(t => t.description)} readonly={ctx.readOnly}  />
+            <TaskHtmlEditor ctx={ctx.subCtx(t => t.description, { formGroupStyle: 'None' })} readonly={ctx.readOnly} />
           </>}
         </div>
         <div className="col-sm-4 card-left">

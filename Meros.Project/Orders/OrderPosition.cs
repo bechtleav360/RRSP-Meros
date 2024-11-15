@@ -95,7 +95,8 @@ public enum OrderPositionType
 {
     Billable,
     Productive,
-    NotBillable
+    NotBillable,
+    Presale
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

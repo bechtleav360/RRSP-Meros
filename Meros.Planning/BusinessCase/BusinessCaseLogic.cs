@@ -5,6 +5,11 @@ using Signum.Files;
 using Signum.Word;
 using Markdig;
 using Meros.Project.Orders;
+using Meros.Planning.PSC;
+using Meros.Protocol;
+using Meros.Risk;
+using Meros.Stakeholder;
+using Meros.Roadmap;
 
 namespace Meros.Planning.BusinessCase;
 
@@ -91,18 +96,30 @@ public class BusinessCaseGraph : Graph<BusinessCaseEntity>
                 e.Save();
             },
         }.Register();
-
-        new Delete(BusinessCaseOperation.Delete)
-        {
-            Delete = (e, _) => { e.Delete(); },
-        }.Register();
     }
 }
 
 public class BusinessCaseWordModel : WordModel<BusinessCaseEntity>
 {
+    List<ProjectGoalEntity> ProjectGoals;
+    List<ProjectGoalEntity> ExpectedBenefits;
+    List<ProjectGoalEntity> NonFinancialBenefits;
+    List<ProjectGoalEntity> MeasurableCriteria;
+    List<MilestoneEntity> Milestons;
+    List<ProjectRiskEntity> Risks;
+    List<StakeholderEntity> Stakeholders;
+    List<EventEntity> ReviewDates;
+ 
     public BusinessCaseWordModel(BusinessCaseEntity e) : base(e)
     {
+        ProjectGoals = Database.RetrieveLites(e.ProjectGoals);
+        ExpectedBenefits = Database.RetrieveLites(e.ExpectedBenefits);
+        NonFinancialBenefits = Database.RetrieveLites(e.NonFinancialBenefits);
+        MeasurableCriteria = Database.RetrieveLites(e.MeasurableCriteria);
+        Milestons = Database.RetrieveLites(e.Milestons);
+        Risks = Database.RetrieveLites(e.Risks);
+        ReviewDates = Database.RetrieveLites(e.ReviewDates);
+        Stakeholders = Database.RetrieveLites(e.Stakeholders);
     }
 
     public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
