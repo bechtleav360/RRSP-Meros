@@ -128,9 +128,8 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
     );
   }
 
-  const isMe = is(p.ctx.value, AuthClient.currentUser());
 
-  const hideLevel = !isMe && UserSkillEntity.memberInfo(a => a.skillLevel).minPropertyAllowed == "None";
+  const hideLevel = UserSkillEntity.memberInfo(a => a.skillLevel).minPropertyAllowed == "None";
 
   return (
     <div>

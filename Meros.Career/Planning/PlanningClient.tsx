@@ -28,6 +28,29 @@ export namespace PlanningClient {
     });
 
     Operations.addSettings(new EntityOperationSettings(PlanningOperation.CreatePlanFromUser, { isVisible: a => false }));
+    Operations.addSettings(new EntityOperationSettings(PlanningOperation.Activate, {
+      hideOnCanExecute: true,
+      color: "success",
+      icon: "arrow-up"
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(PlanningOperation.BackToDraft, {
+      hideOnCanExecute: true,
+      color: "warning",
+      icon: "undo"
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(PlanningOperation.Close, {
+      hideOnCanExecute: true,
+      color: "info",
+      icon: "box-archive"
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(PlanningOperation.Reopen, {
+      hideOnCanExecute: true,
+      color: "warning",
+      icon: "undo"
+    }));
   }
 
   export namespace API {

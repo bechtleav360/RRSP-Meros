@@ -35,7 +35,7 @@ export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React
           <EnumLine ctx={ctx.subCtx(pr => pr.type)} readOnly={Boolean(ctx.value.text)} onChange={forceUpdate} optionItems={globalKeyPermission ? ["Feedback", "InternalNotes"] : ["Feedback"]} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(pr => pr.date)} />
+          <AutoLine ctx={ctx.subCtx(pr => pr.agreedOn)} />
         </div>
       </div>
       <AutoLine ctx={ctx.subCtx(pr => pr.title)} />

@@ -13,7 +13,7 @@ export const ProtocolEntity: Type<ProtocolEntity> = new Type<ProtocolEntity>("Pr
 export interface ProtocolEntity extends Entities.Entity {
   Type: "Protocol";
   user: Entities.Lite<Authorization.UserEntity>;
-  date: string /*DateOnly*/;
+  agreedOn: string /*DateOnly*/;
   type: ProtocolType;
   title: string;
   text: string;
