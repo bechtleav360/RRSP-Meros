@@ -1,4 +1,5 @@
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 using Signum.Files;
 
 namespace Meros.Career;
@@ -33,7 +34,11 @@ public class UserSkillEntity : Entity
     public SkillInterest? InterestFromTalent { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Skill} - {User}: {SkillLevel}");
+    public override string ToString() => As.Expression(() =>
+    !PropertyAuthLogic.IsAllowedFor(this, a => a.SkillLevel, PropertyAllowed.Read, FilterQueryArgs.FromFilter<UserSkillEntity>(null!)) ? $"{Skill} - {User}" :
+    $"{Skill} - {User}: {SkillLevel}");
+
+    static readonly PropertyRoute PrSkillLevel = PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel);
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {

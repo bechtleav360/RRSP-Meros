@@ -148,6 +148,9 @@ export class EncryptBinding<T extends string | undefined | null> implements IBin
   getIsReadonly(): boolean {
     return this.binding.getIsReadonly();
   }
+  getIsHidden(): boolean {
+    return this.binding.getIsHidden();
+  }
   getError(): string | undefined {
     return this.binding.getError();
   }

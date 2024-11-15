@@ -19,10 +19,14 @@ import UserSkill from './UserSkill';
 import { Color, Gradient } from '@framework/Basics/Color';
 import Markdown from 'react-markdown';
 
-export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, practice: Lite<PracticeEntity> | null, onChange?: () => void, strong?: boolean }): React.JSX.Element {
+export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, practice: Lite<PracticeEntity> | null, onChange?: () => void, strong?: boolean }): React.JSX.Element | null {
+
+  if (p.ctx.propertyRoute == null || p.ctx.binding.getIsHidden())
+    return null;
+
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
-  const editable = !(p.ctx.readOnly || p.ctx.propertyRoute!.member!.isReadOnly || p.ctx.propertyRoute!.member!.propertyAllowed == "Read");
+  const editable = !(p.ctx.readOnly || p.ctx.isMemberReadOnly());
 
   const level = hover ?? p.ctx.value;
 
@@ -57,7 +61,7 @@ export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: Skil
             <button
               style={{
                 cursor: editable ? "pointer" : "not-allowed",
-                opacity: p.ctx.value == null ? .6 : undefined
+                opacity: !editable ? .6 : undefined
               }}
               key={i}
             >
@@ -170,8 +174,7 @@ export function SkillLevelMaster(p: {
 
   const skill = useSkill(p.skill);
 
-  const readonly = p.step == null || p.skill == null || getTypeInfo(p.step.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
-
+  const readonly = p.step == null || p.skill == null || getTypeInfo(p.step.EntityType).maxTypeAllowed != "Write" && pr.member?.maxPropertyAllowed != "Write";
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.value}</span> :
@@ -213,7 +216,7 @@ export function SkillLevelUserSide(p: {
 
   const practice = getPractice(p.user);
 
-  const readonly = p.pr.member!.propertyAllowed != "Write";
+  const readonly = p.pr.member!.maxPropertyAllowed != "Write";
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.level}</span> :
@@ -244,9 +247,17 @@ export function SkillLevelUserSide(p: {
       }} />;
 }
 
-export function getLevelValue(userSkill: Lite<UserSkillEntity> | undefined): number | null {
-  var valueStr = (userSkill?.model as string | undefined)?.afterLast(":");
-  return valueStr?.trim() ? parseInt(valueStr) : null;
+export function getLevelValue(userSkill: Lite<UserSkillEntity> | undefined): number | "not-allowed" | null {
+  var model = userSkill?.model as string | undefined;
+
+  if (model == null)
+    return null;
+
+  var valueStr = model.tryAfterLast(":");
+  if (valueStr == null)
+    return "not-allowed";
+
+  return parseInt(valueStr);
 }
 
 
@@ -285,10 +296,25 @@ export function SkillLevelUser(p: {
       return null;
   } else {
 
-    var level = getLevelValue(p.userSkill);
-
     if (skill == null)
       return "…";
+
+    var level = getLevelValue(p.userSkill);
+
+    if (level == "not-allowed")
+      return (
+        <a href="#" className={classes("level-link")} onClick={async e => {
+          e.preventDefault();
+
+          await Navigator.view(p.user);
+
+          p.refresh();
+        }}>
+          <FontAwesomeIcon className="me-1" icon="arrow-right" />
+          {EntityControlMessage.View.niceToString()}
+        </a>
+      );
+
 
     var starts = level == null ? <SkillLevel level={level ?? 0} skill={skill} /> :
       <OverlayTrigger

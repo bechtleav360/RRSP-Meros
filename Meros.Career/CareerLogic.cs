@@ -1,5 +1,4 @@
 using Meros.Career.Protocol;
-using Microsoft.VisualStudio.Services.Common;
 using Signum.Authorization;
 using Signum.Engine.Sync;
 
