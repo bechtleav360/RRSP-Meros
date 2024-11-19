@@ -31,14 +31,14 @@ export default function ProjectBusinessCase(p: { ctx: TypeContext<ProjectEntity>
 
   return (
     <div>
-      <button className='btn btn-sm btn-secondary' onClick={async e => {
+      <div>
+        <label><strong>{BusinessCaseMessage.Summary.niceToString()}</strong></label>
+        <div className='form-control form-control-sm'><Markdown>{businessCase.projectSummary?.etc(300)}</Markdown></div>
+      </div>
+      <button className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
         e.preventDefault();
         Navigator.view(businessCase).then(() => updateVersion());
       }}><FontAwesomeIcon icon='edit' className='me-1'></FontAwesomeIcon>{BusinessCaseEntity.niceName()}</button>
-      <div className='mt-2'>
-        <label><strong>{BusinessCaseMessage.Summary.niceToString()}</strong></label>
-        <Markdown>{businessCase.projectSummary}</Markdown>
-      </div>
     </div>
   );
 }

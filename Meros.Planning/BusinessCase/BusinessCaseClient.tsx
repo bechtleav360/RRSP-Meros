@@ -18,7 +18,7 @@ export namespace BusinessCaseClient {
 
     Navigator.addSettings(new EntitySettings(BusinessCaseEntity, m => import('./Templates/BusinessCase'), { modalMaxWidth: true }));
 
-    Operations.addSettings(new EntityOperationSettings(BusinessCaseOperation.CreateBaseLine, {
+    Operations.addSettings(new EntityOperationSettings(BusinessCaseOperation.CreateBaseline, {
       hideOnCanExecute: true,
       color: "warning",
       icon: "gear",
@@ -27,8 +27,8 @@ export namespace BusinessCaseClient {
           type: { name: "string" },
           initialValue: "",
           modalSize: "md",
-          message: BusinessCaseMessage.PleaseTypeInTheTitleOfBaseLine.niceToString(),
-          title: BusinessCaseMessage.BaseLineTitle.niceToString()
+          message: BusinessCaseMessage.PleaseTypeInTheTitleOfBaseline.niceToString(),
+          title: BusinessCaseMessage.BaselineTitle.niceToString()
         });
         if (title === undefined)
           return;

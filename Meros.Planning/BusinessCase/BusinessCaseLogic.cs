@@ -79,7 +79,7 @@ public class BusinessCaseGraph : Graph<BusinessCaseEntity>
             Execute = (e, _) => { },
         }.Register();
 
-        new Execute(BusinessCaseOperation.CreateBaseLine)
+        new Execute(BusinessCaseOperation.CreateBaseline)
         {
             Execute = (e, args) => 
             {
@@ -87,10 +87,10 @@ public class BusinessCaseGraph : Graph<BusinessCaseEntity>
                 var tempate = e.ReportTemplate()?.Template ?? BusinessCaseLogic.DefaultReportTemplate ?? throw new InvalidOperationException(BusinessCaseMessage.BusinessCaseTemplateNotFound.NiceToString());
 
                 var file = tempate.CreateReportFileContent(e, model: new BusinessCaseWordModel(e));
-                e.BaseLines.Add(new BusinessCaseBaseLineEmbedded 
+                e.Baselines.Add(new BusinessCaseBaselineEmbedded 
                 { 
                     BaseLine = new FilePathEmbedded(BusinessCaseFileType.BaseLine, file.FileName, file.Bytes), 
-                    Version = e.BaseLines.Count, 
+                    Version = e.Baselines.Count, 
                     Title = title 
                 });
                 e.Save();

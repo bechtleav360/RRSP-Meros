@@ -43,8 +43,9 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
   return (
     <div>
       <NavDropdown style={{ marginTop: -25, float: 'right' }} id="baseline" title={BusinessCaseMessage.ChangeHistory.niceToString()} >
+        {ctx.value.baselines.length == 0 && <span className='px-1 text-muted'><small>{BusinessCaseMessage.NoBaselineCreated.niceToString()}</small></span>}
         <div style={{ maxHeight: 'calc(100vh - 100)', overflowY: 'auto' }}>
-          {ctx.value.baseLines.orderByDescending(bl => bl.element.version).map(bl => <NavDropdown.Item key={bl.rowId} title={bl.element.title ?? ''}
+          {ctx.value.baselines.orderByDescending(bl => bl.element.version).map(bl => <NavDropdown.Item key={bl.rowId} title={bl.element.title ?? ''}
             onClick={e => {
               e.preventDefault();
               downloadFile(bl.element.baseLine).then(resp => Services.saveFile(resp));;
@@ -59,9 +60,10 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
       <Tabs id="appTabs" defaultActiveKey="project" >
         <Tab eventKey="project" className="bc-tab-vertical-scroll" title={BusinessCaseMessage.ProjectOverview.niceToString()} >
           <fieldset>
+            <legend>{BusinessCaseMessage.ProjectOverview.niceToString()}</legend>
             <div className="row">
               <div className="col-sm-3">
-                <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly view={false} />
+                <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly view={false} label={BusinessCaseMessage.ProjectName.niceToString()} />
               </div>
               <div className="col-sm-9">
                 <GoalsGrid ctx={ctx.subCtx(bc => bc.projectGoals)} businessCase={ctx.value} />
@@ -83,10 +85,9 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
           <fieldset>
             <legend>{BusinessCaseMessage.BenefitsAndResults.niceToString()}</legend>
             <div className="row">
-              <div className="col-sm-2">
+              <div className="col-sm-4 d-flex">
                 <AutoLine ctx={ctx.subCtx(bc => bc.benefitStartDate)} />
-              </div>
-              <div className="col-sm-2">
+                <div style={{ minWidth:20, textAlign: 'center', alignContent: 'end' }} > - </div>
                 <AutoLine ctx={ctx.subCtx(bc => bc.benefitEndDate)} />
               </div>
             </div>
@@ -198,10 +199,9 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
             <legend>{BusinessCaseMessage.ScheduleAndMilestones.niceToString()}</legend>
             <div className="row">
               <label>{BusinessCaseMessage.ProjectTimeFrame.niceToString()}</label>
-              <div className="col-sm-2">
+              <div className="col-sm-4 d-flex">
                 <AutoLine ctx={new TypeContext(ctx.subCtx({ formGroupStyle: 'None' }), undefined, ProjectEntity.propertyRouteAssert(p => p.plannedStartDate), new ReadonlyBinding(projectInfo?.projectStart, ''))} />
-              </div>
-              <div className="col-sm-2">
+                <div style={{ minWidth:20, textAlign: 'center', alignContent: 'end' }} > - </div>
                 <AutoLine ctx={new TypeContext(ctx.subCtx({ formGroupStyle: 'None' }), undefined, ProjectEntity.propertyRouteAssert(p => p.plannedEndDate), new ReadonlyBinding(projectInfo?.projectEnd, ''))} />
               </div>
             </div>
@@ -385,7 +385,7 @@ function GoalsGrid(p: { ctx: TypeContext<MList<Lite<ProjectGoalEntity>>>, busine
           PSCModal.show(ProjectGoalEntity.nicePluralName(), ref => <ProjectGoals project={p.businessCase.project} innerRef={ref} />);
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="arrow-right" />
+        <FontAwesomeIcon icon="external-link-square" />
       </a>
       <SearchControl
         showHeader={false}
