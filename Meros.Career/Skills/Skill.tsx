@@ -129,8 +129,6 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
   }
 
 
-  const hideLevel = UserSkillEntity.memberInfo(a => a.skillLevel).minPropertyAllowed == "None";
-
   return (
     <div>
  
@@ -139,17 +137,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         <Tab eventKey="main" title={<span>Main</span>} >
           {renderMain()}
         </Tab>
-        {getTab(hideLevel?  {
-          queryName: UserSkillEntity,
-          filterOptions: [{
-            token: UserSkillEntity.token(a => a.skill),
-            value: ctx.value,
-          }],
-          columnOptionsMode: "Remove",
-          columnOptions: [{
-            token: UserSkillEntity.token(a => a.skillLevel),
-          }],
-        } : {
+        {getTab({
           queryName: UserSkillEntity,
           filterOptions: [{
             token: UserSkillEntity.token(a => a.skill),
