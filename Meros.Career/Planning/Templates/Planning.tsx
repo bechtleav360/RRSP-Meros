@@ -206,7 +206,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
               <AutoLine ctx={ctx.subCtx(pl => pl.user)} readOnly />
             </div>
             <div className="col-sm-3">
-              <AutoLine ctx={ctx.subCtx(pl => pl.date)} />
+              <AutoLine ctx={ctx.subCtx(pl => pl.agreedOn)} />
             </div>
             <div className="col-sm-3">
               <SearchValueLine ctx={ctx} findOptions={{

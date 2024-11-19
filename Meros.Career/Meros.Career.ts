@@ -225,7 +225,6 @@ export module RoleDefinitionMessage {
   export const Level0: MessageKey = new MessageKey("RoleDefinitionMessage", "Level0");
   export const LevelGTOE0: MessageKey = new MessageKey("RoleDefinitionMessage", "LevelGTOE0");
   export const NotSet: MessageKey = new MessageKey("RoleDefinitionMessage", "NotSet");
-  export const PleaseIntroduceYourUserKey: MessageKey = new MessageKey("RoleDefinitionMessage", "PleaseIntroduceYourUserKey");
 }
 
 export module RoleDefinitionOperation {
@@ -386,16 +385,12 @@ export type TrainingType =
 export module UserCareerMessage {
   export const ThisKeyIsNotValid: MessageKey = new MessageKey("UserCareerMessage", "ThisKeyIsNotValid");
   export const PleaseIntroduceGlobalKey: MessageKey = new MessageKey("UserCareerMessage", "PleaseIntroduceGlobalKey");
-  export const GenerateNewUserKey: MessageKey = new MessageKey("UserCareerMessage", "GenerateNewUserKey");
   export const GlobalKey: MessageKey = new MessageKey("UserCareerMessage", "GlobalKey");
-  export const PleaseIntroduceYourUserKey: MessageKey = new MessageKey("UserCareerMessage", "PleaseIntroduceYourUserKey");
   export const UserKey: MessageKey = new MessageKey("UserCareerMessage", "UserKey");
   export const EncryptedWithGlobalKey: MessageKey = new MessageKey("UserCareerMessage", "EncryptedWithGlobalKey");
   export const Introduce0ToChangeIt: MessageKey = new MessageKey("UserCareerMessage", "Introduce0ToChangeIt");
   export const Introduce0ToSeeIt: MessageKey = new MessageKey("UserCareerMessage", "Introduce0ToSeeIt");
-  export const EncryptedWithUserKey: MessageKey = new MessageKey("UserCareerMessage", "EncryptedWithUserKey");
   export const ChangeGlobalKey: MessageKey = new MessageKey("UserCareerMessage", "ChangeGlobalKey");
-  export const ThisIsTheCurrentUserKeyFor0: MessageKey = new MessageKey("UserCareerMessage", "ThisIsTheCurrentUserKeyFor0");
   export const SendEmail: MessageKey = new MessageKey("UserCareerMessage", "SendEmail");
 }
 

@@ -13,7 +13,7 @@ export namespace ProtocolClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     Navigator.addSettings(new EntitySettings(ProtocolEntity, m => import('./Templates/Protocol')));
-    Constructor.registerConstructor(ProtocolEntity, props => ProtocolEntity.New({ date: DateTime.now().toISODate()!, ...props }));
+    Constructor.registerConstructor(ProtocolEntity, props => ProtocolEntity.New({ agreedOn: DateTime.now().toISODate()!, ...props }));
     Operations.addSettings(new EntityOperationSettings(UserCareerOperation.ChangeKey, { isVisible: eoc => false }));
   }
 

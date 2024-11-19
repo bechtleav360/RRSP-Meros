@@ -13,7 +13,7 @@ export const PlanningEntity: Type<PlanningEntity> = new Type<PlanningEntity>("Pl
 export interface PlanningEntity extends Entities.Entity {
   Type: "Planning";
   user: Entities.Lite<Authorization.UserEntity>;
-  date: string /*DateOnly*/;
+  agreedOn: string /*DateOnly*/;
   state: PlanningState;
   previous: Entities.Lite<PlanningEntity> | null;
   targets: Entities.MList<PlanningTargetEntity>;
@@ -42,13 +42,17 @@ export interface PlanningModel extends Entities.ModelEntity {
 export module PlanningOperation {
   export const CreatePlanFromUser : Operations.ConstructSymbol_From<PlanningEntity, Authorization.UserEntity> = registerSymbol("Operation", "PlanningOperation.CreatePlanFromUser");
   export const CreateNext : Operations.ConstructSymbol_From<PlanningEntity, PlanningEntity> = registerSymbol("Operation", "PlanningOperation.CreateNext");
+  export const Activate : Operations.ExecuteSymbol<PlanningEntity> = registerSymbol("Operation", "PlanningOperation.Activate");
+  export const BackToDraft : Operations.ExecuteSymbol<PlanningEntity> = registerSymbol("Operation", "PlanningOperation.BackToDraft");
+  export const Close : Operations.ExecuteSymbol<PlanningEntity> = registerSymbol("Operation", "PlanningOperation.Close");
+  export const Reopen : Operations.ExecuteSymbol<PlanningEntity> = registerSymbol("Operation", "PlanningOperation.Reopen");
   export const Save : Operations.ExecuteSymbol<PlanningEntity> = registerSymbol("Operation", "PlanningOperation.Save");
   export const Delete : Operations.DeleteSymbol<PlanningEntity> = registerSymbol("Operation", "PlanningOperation.Delete");
 }
 
 export const PlanningState: EnumType<PlanningState> = new EnumType<PlanningState>("PlanningState");
 export type PlanningState =
-  "New" |
+  "Draft" |
   "Active" |
   "Closed";
 
@@ -57,7 +61,7 @@ export interface PlanningTargetEntity extends Entities.Entity {
   Type: "PlanningTarget";
   planning: Entities.Lite<PlanningEntity>;
   type: PlanningTargetType;
-  endDate: string /*DateOnly*/ | null;
+  deadline: string /*DateOnly*/;
   completed: boolean;
   text: string | null;
   order: number;
