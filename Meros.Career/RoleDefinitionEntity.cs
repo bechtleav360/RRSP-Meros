@@ -53,7 +53,6 @@ public enum RoleDefinitionMessage
     [Description("Level ≥ {0}")]
     LevelGTOE0,
     NotSet,
-    PleaseIntroduceYourUserKey,
 }
 
 public enum RoleDefinitionScope

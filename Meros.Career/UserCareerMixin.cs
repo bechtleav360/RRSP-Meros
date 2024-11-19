@@ -50,19 +50,14 @@ public enum UserCareerMessage
 {
     ThisKeyIsNotValid,
     PleaseIntroduceGlobalKey,
-    GenerateNewUserKey,
     GlobalKey,
-    PleaseIntroduceYourUserKey,
     UserKey,
     EncryptedWithGlobalKey,
     [Description("Introduce {0} to change it")]
     Introduce0ToChangeIt,
     [Description("Introduce {0} to see it")]
     Introduce0ToSeeIt,
-    EncryptedWithUserKey,
     ChangeGlobalKey,
-    [Description("This is the current user key for {0}:")]
-    ThisIsTheCurrentUserKeyFor0,
     [Description("Send email")]
     SendEmail,
 }
