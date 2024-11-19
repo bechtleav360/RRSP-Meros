@@ -306,7 +306,7 @@ export function SkillLevelUser(p: {
         <a href="#" className={classes("level-link")} onClick={async e => {
           e.preventDefault();
 
-          await Navigator.view(p.user);
+          await Navigator.view(p.userSkill!);
 
           p.refresh();
         }}>
