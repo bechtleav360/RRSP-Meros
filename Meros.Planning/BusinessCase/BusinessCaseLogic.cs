@@ -112,14 +112,14 @@ public class BusinessCaseWordModel : WordModel<BusinessCaseEntity>
  
     public BusinessCaseWordModel(BusinessCaseEntity e) : base(e)
     {
-        ProjectGoals = Database.RetrieveLites(e.ProjectGoals);
-        ExpectedBenefits = Database.RetrieveLites(e.ExpectedBenefits);
-        NonFinancialBenefits = Database.RetrieveLites(e.NonFinancialBenefits);
-        MeasurableCriteria = Database.RetrieveLites(e.MeasurableCriteria);
-        Milestons = Database.RetrieveLites(e.Milestons);
-        Risks = Database.RetrieveLites(e.Risks);
-        ReviewDates = Database.RetrieveLites(e.ReviewDates);
-        Stakeholders = Database.RetrieveLites(e.Stakeholders);
+        ProjectGoals = Database.RetrieveList(e.ProjectGoals);
+        ExpectedBenefits = Database.RetrieveList(e.ExpectedBenefits);
+        NonFinancialBenefits = Database.RetrieveList(e.NonFinancialBenefits);
+        MeasurableCriteria = Database.RetrieveList(e.MeasurableCriteria);
+        Milestons = Database.RetrieveList(e.Milestons);
+        Risks = Database.RetrieveList(e.Risks);
+        ReviewDates = Database.RetrieveList(e.ReviewDates);
+        Stakeholders = Database.RetrieveList(e.Stakeholders);
     }
 
     public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
