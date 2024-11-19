@@ -35,7 +35,7 @@ public class UserSkillEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() =>
-    !PropertyAuthLogic.IsAllowedFor(this, a => a.SkillLevel, PropertyAllowed.Read, FilterQueryArgs.FromFilter<UserSkillEntity>(null!)) ? $"{Skill} - {User}" :
+    UserEntity.Current == null || !PropertyAuthLogic.IsAllowedFor(this, a => a.SkillLevel, PropertyAllowed.Read, FilterQueryArgs.FromFilter<UserSkillEntity>(null!)) ? $"{Skill} - {User}" :
     $"{Skill} - {User}: {SkillLevel}");
 
     static readonly PropertyRoute PrSkillLevel = PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel);
