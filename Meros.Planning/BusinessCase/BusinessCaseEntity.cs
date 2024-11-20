@@ -74,7 +74,7 @@ public class BusinessCaseEntity : Entity
     public string? BreakEvenAnalyse{ get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<BusinessCaseBaseLineEmbedded> BaseLines { get; set; } = [];
+    public MList<BusinessCaseBaselineEmbedded> Baselines { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Project}");
@@ -84,7 +84,7 @@ public class BusinessCaseEntity : Entity
 public static class BusinessCaseOperation
 {
     public static readonly ExecuteSymbol<BusinessCaseEntity> Save;
-    public static readonly ExecuteSymbol<BusinessCaseEntity> CreateBaseLine;
+    public static readonly ExecuteSymbol<BusinessCaseEntity> CreateBaseline;
 }
 
 public enum BusinessCaseMessage
@@ -112,11 +112,12 @@ public enum BusinessCaseMessage
     Select0,
     Summary,
     BusinessCaseTemplateNotFound,
-    BaseLineTitle,
-    PleaseTypeInTheTitleOfBaseLine
+    BaselineTitle,
+    PleaseTypeInTheTitleOfBaseline,
+    NoBaselineCreated
 }
 
-public class BusinessCaseBaseLineEmbedded : EmbeddedEntity
+public class BusinessCaseBaselineEmbedded : EmbeddedEntity
 {
     [DefaultFileType(nameof(BusinessCaseFileType.BaseLine), nameof(BusinessCaseFileType))]
     public FilePathEmbedded BaseLine { get; set; }

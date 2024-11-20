@@ -6,7 +6,7 @@ namespace Meros.Career.Planning;
 public class PlanningEntity : Entity
 {
     public Lite<UserEntity> User { get; set; }
-    public DateOnly Date { get; set; } = Clock.Today;
+    public DateOnly AgreedOn { get; set; } = Clock.Today;
     public PlanningState State { get; set; }
     public Lite<PlanningEntity>? Previous { get; set; }
 
@@ -14,7 +14,7 @@ public class PlanningEntity : Entity
     public MList<PlanningTargetEntity> Targets { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} - {Date}");
+    public override string ToString() => As.Expression(() => $"{User} - {AgreedOn}");
 }
 
 [AutoInit]
@@ -22,6 +22,10 @@ public static class PlanningOperation
 {    
     public static readonly ConstructSymbol<PlanningEntity>.From<UserEntity> CreatePlanFromUser;
     public static readonly ConstructSymbol<PlanningEntity>.From<PlanningEntity> CreateNext;
+    public static readonly ExecuteSymbol<PlanningEntity> Activate;
+    public static readonly ExecuteSymbol<PlanningEntity> BackToDraft;
+    public static readonly ExecuteSymbol<PlanningEntity> Close;
+    public static readonly ExecuteSymbol<PlanningEntity> Reopen;
     public static readonly ExecuteSymbol<PlanningEntity> Save;
     public static readonly DeleteSymbol<PlanningEntity> Delete;
 }
@@ -32,7 +36,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     [NotNullValidator(Disabled =true)]
     public Lite<PlanningEntity> Planning { get; set; }
     public PlanningTargetType Type { get; set; }
-    public DateOnly? EndDate { get; set; }
+    public DateOnly Deadline { get; set; }
     public bool Completed { get; set; }
     [StringLengthValidator(Max = int.MaxValue)]
     public string? Text { get; set; }    
@@ -52,7 +56,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     {
         Completed = false,
         Type = Type,
-        EndDate = EndDate,
+        Deadline = Deadline,
         Text = Text,
         Certificate = Certificate,
         SkillLevels = SkillLevels.Select(s => new SkillLevelEmbedded
@@ -85,7 +89,7 @@ public enum PlanningTargetType
 
 public enum PlanningState
 {
-    New,
+    Draft,
     Active,
     Closed
 }

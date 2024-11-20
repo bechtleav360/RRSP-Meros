@@ -102,7 +102,9 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
                 forceUpdate();
               }}/>
           </div>
-          <div className='mt-1 hide-border'><AutoLine ctx={ctx.subCtx(t => t.endDate)} formGroupHtmlAttributes={{ className: "hide-border" }} /></div>
+          <div className='mt-1 text-end ps-3'>
+            <AutoLine ctx={ctx.subCtx(t => t.deadline)} formGroupStyle="Basic" />
+          </div>
         </div>
       </div>
     </div>

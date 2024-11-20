@@ -15,9 +15,9 @@ import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
-export const BusinessCaseBaseLineEmbedded: Type<BusinessCaseBaseLineEmbedded> = new Type<BusinessCaseBaseLineEmbedded>("BusinessCaseBaseLineEmbedded");
-export interface BusinessCaseBaseLineEmbedded extends Entities.EmbeddedEntity {
-  Type: "BusinessCaseBaseLineEmbedded";
+export const BusinessCaseBaselineEmbedded: Type<BusinessCaseBaselineEmbedded> = new Type<BusinessCaseBaselineEmbedded>("BusinessCaseBaselineEmbedded");
+export interface BusinessCaseBaselineEmbedded extends Entities.EmbeddedEntity {
+  Type: "BusinessCaseBaselineEmbedded";
   baseLine: Files.FilePathEmbedded;
   version: number;
   title: string | null;
@@ -46,7 +46,7 @@ export interface BusinessCaseEntity extends Entities.Entity {
   reviewDates: Entities.MList<Entities.Lite<Roadmap.EventEntity>>;
   returnOnInvestment: string | null;
   breakEvenAnalyse: string | null;
-  baseLines: Entities.MList<BusinessCaseBaseLineEmbedded>;
+  baselines: Entities.MList<BusinessCaseBaselineEmbedded>;
 }
 
 export module BusinessCaseFileType {
@@ -75,13 +75,14 @@ export module BusinessCaseMessage {
   export const Select0: MessageKey = new MessageKey("BusinessCaseMessage", "Select0");
   export const Summary: MessageKey = new MessageKey("BusinessCaseMessage", "Summary");
   export const BusinessCaseTemplateNotFound: MessageKey = new MessageKey("BusinessCaseMessage", "BusinessCaseTemplateNotFound");
-  export const BaseLineTitle: MessageKey = new MessageKey("BusinessCaseMessage", "BaseLineTitle");
-  export const PleaseTypeInTheTitleOfBaseLine: MessageKey = new MessageKey("BusinessCaseMessage", "PleaseTypeInTheTitleOfBaseLine");
+  export const BaselineTitle: MessageKey = new MessageKey("BusinessCaseMessage", "BaselineTitle");
+  export const PleaseTypeInTheTitleOfBaseline: MessageKey = new MessageKey("BusinessCaseMessage", "PleaseTypeInTheTitleOfBaseline");
+  export const NoBaselineCreated: MessageKey = new MessageKey("BusinessCaseMessage", "NoBaselineCreated");
 }
 
 export module BusinessCaseOperation {
   export const Save : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.Save");
-  export const CreateBaseLine : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.CreateBaseLine");
+  export const CreateBaseline : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.CreateBaseline");
 }
 
 export const ProjectBusinessCaseTemplateEntity: Type<ProjectBusinessCaseTemplateEntity> = new Type<ProjectBusinessCaseTemplateEntity>("ProjectBusinessCaseTemplate");

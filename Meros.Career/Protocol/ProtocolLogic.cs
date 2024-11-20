@@ -16,7 +16,7 @@ public static class ProtocolLogic
                     Entity = e,
                     e.Id,
                     e.User,
-                    e.Date,
+                    e.AgreedOn,
                     e.Type,
                     e.Title
                 });

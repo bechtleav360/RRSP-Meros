@@ -8,7 +8,7 @@ public class ProtocolEntity : Entity
 {
     public Lite<UserEntity> User { get; set; }
 
-    public DateOnly Date { get; set; } = Clock.Today;
+    public DateOnly AgreedOn { get; set; } = Clock.Today;
 
     public ProtocolType Type { get; set; }
 
@@ -22,7 +22,7 @@ public class ProtocolEntity : Entity
     public MList<FilePathEmbedded> Attachments { get; set; } = new MList<FilePathEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} - {Date} - {Title}");
+    public override string ToString() => As.Expression(() => $"{User} - {AgreedOn} - {Title}");
 }
 
 [AutoInit]

@@ -71,7 +71,7 @@ public class UserTrainingEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(StartDate) && !Corruption.Strict && !StartDate.HasValue)
+        if (pi.Name == nameof(StartDate) && Corruption.Strict && !StartDate.HasValue)
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
 
         return base.PropertyValidation(pi);

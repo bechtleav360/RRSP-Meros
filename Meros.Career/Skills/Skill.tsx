@@ -7,7 +7,7 @@ import { CareerPathEntity, ExperienceEntity, PracticeEntity, SkillLevelDescripti
 import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
 import { useForceUpdate, useInterval } from '@framework/Hooks';
 import { mlistItemContext } from '@framework/TypeContext';
-import { FrameMessage, getToString, newMListElement } from '@framework/Signum.Entities';
+import { FrameMessage, getToString, newMListElement, is } from '@framework/Signum.Entities';
 import { Tabs, Tab } from 'react-bootstrap';
 import { Finder } from '@framework/Finder';
 import { getQueryKey, getQueryNiceName } from '@framework/Reflection';
@@ -17,6 +17,8 @@ import { SkillLevel } from './SkillLevel';
 import { SkillClient } from '../SkillClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { Entity } from '@framework/Signum.Entities';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
+import { IconTypeaheadLine } from '@framework/Components/IconTypeahead';
 
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
@@ -126,6 +128,9 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
     );
   }
 
+
+  const hideLevel = UserSkillEntity.memberInfo(a => a.skillLevel).minPropertyAllowed == "None";
+
   return (
     <div>
  
@@ -134,7 +139,17 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         <Tab eventKey="main" title={<span>Main</span>} >
           {renderMain()}
         </Tab>
-        {getTab({
+        {getTab(hideLevel?  {
+          queryName: UserSkillEntity,
+          filterOptions: [{
+            token: UserSkillEntity.token(a => a.skill),
+            value: ctx.value,
+          }],
+          columnOptionsMode: "Remove",
+          columnOptions: [{
+            token: UserSkillEntity.token(a => a.skillLevel),
+          }],
+        } : {
           queryName: UserSkillEntity,
           filterOptions: [{
             token: UserSkillEntity.token(a => a.skill),
@@ -153,21 +168,21 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           }],
         })}
 
-        {getTab({
-          queryName: CareerPathStepEntity,
-          filterOptions: [{
-            token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),
-            value: ctx.value,
-            removeElementWarning: true,
-          }],
-          columnOptionsMode: "Add",
-          columnOptions: [
-            { token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level) }
-          ],
-          orderOptions: [
-            { token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level), orderType: "Descending" },
-          ],
-        })}
+        {/*{getTab({*/}
+        {/*  queryName: CareerPathStepEntity,*/}
+        {/*  filterOptions: [{*/}
+        {/*    token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),*/}
+        {/*    value: ctx.value,*/}
+        {/*    removeElementWarning: true,*/}
+        {/*  }],*/}
+        {/*  columnOptionsMode: "Add",*/}
+        {/*  columnOptions: [*/}
+        {/*    { token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level) }*/}
+        {/*  ],*/}
+        {/*  orderOptions: [*/}
+        {/*    { token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level), orderType: "Descending" },*/}
+        {/*  ],*/}
+        {/*})}*/}
 
         {getTab({
           queryName: CertificateEntity,

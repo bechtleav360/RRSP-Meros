@@ -50,21 +50,20 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): Rea
       <span >
         <label className="label-sm">{MilestoneEntity.nicePropertyName(m => m.description)}</label>
         {ctx.value.project && <DecryptCtx
-          ctx={ctx.subCtx(t => t.description)}
+          ctx={ctx.subCtx(t => t.description, { formGroupStyle: 'None' })}
           project={ctx.value.project}
           children={opt => {
             if (opt.isLoading)
               return <>{JavascriptMessage.loading.niceToString()}</>;
             return (<div className="d-flex align-items-baseline">
               {opt.isEncryped && <LockedContent project={ctx.value.project} unlocked={opt.ctx !== undefined} />}
-              {opt.ctx !== undefined && <HtmlEditorLine
+              {opt.ctx !== undefined && <div style={{ flexGrow: 1 }}> <HtmlEditorLine                
                 ctx={opt.ctx}
                 small
-                htmlAttributes={{ style: { width: "100%", backgroundColor: opt.ctx.readOnly ? "#e9ecef" : "" } }}
                 readOnly={opt.ctx.readOnly}
-                toolbarButtons={() => <div />}
+                toolbarButtons={() => null}
                 spellCheck
-              />}
+              /></div>}
             </div>);
           }} />}
 

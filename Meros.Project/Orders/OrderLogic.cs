@@ -33,6 +33,14 @@ public static class OrderLogic
         As.Expression(() => Database.Query<OrderPositionEntity>().Where(a => a.Projects.Contains(p.ToLite())));
 
     [AutoExpressionField]
+    public static IQueryable<OrderEntity> Orders(this ProjectEntity p) =>
+        As.Expression(() => p.OrdersPositions().Select(op => op.Order.Entity).Distinct());
+
+    [AutoExpressionField]
+    public static IQueryable<OrderPositionEntity> OrdersPositionsFromOrders(this ProjectEntity p) =>
+        As.Expression(() => p.Orders().SelectMany(o => o.OrderPositions()));
+
+    [AutoExpressionField]
     public static IQueryable<ExternalBillableConceptEntity> ExternalBillableConcepts(this OrderPositionEntity e) =>
         As.Expression(() => Database.Query<ExternalBillableConceptEntity>().Where(a => a.OrderPosition.Is(e)));
 
@@ -176,6 +184,8 @@ public static class OrderLogic
             OrderGraph.Register();
 
             QueryLogic.Expressions.Register((OrderProjectEntity e) => e.AccountingEmailOwnerData());
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.Orders());
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.OrdersPositionsFromOrders());
 
             sb.Include<OrderPositionEntity>()
                 .WithUniqueIndex(a => new { a.Order, a.Role, a.OrderReference })

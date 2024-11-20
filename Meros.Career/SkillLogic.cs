@@ -1,18 +1,7 @@
-using DocumentFormat.OpenXml.Packaging;
-using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
-using Signum.DynamicQuery.Tokens;
 using Signum.Files;
-using System.IO;
-using Signum.Excel;
-using Microsoft.VisualStudio.Services.Common;
-using DocumentFormat.OpenXml.Wordprocessing;
-using System.Collections.Generic;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
-using System.Text.RegularExpressions;
-using System.Linq;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
 using Signum.UserAssets.Queries;
@@ -122,9 +111,10 @@ public static class SkillLogic
                 return null;
             });
 
-            QueryLogic.Expressions.RegisterWithParameter(
+            var info = QueryLogic.Expressions.RegisterWithParameter(
                 (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "UserSkill",
                 qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
+
 
             sb.Include<CertificateEntity>()
               .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
@@ -347,7 +337,7 @@ public static class SkillLogic
             .Where(a => !result.ContainsKey(a.skill))
             .ToList();
 
-        if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel), PropertyAllowed.Write) == null)
+        if (PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel).CanBeAllowedFor(PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
@@ -355,7 +345,7 @@ public static class SkillLogic
                 SkillLevel = a.level
             }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
 
-        else if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevelFromTalent), PropertyAllowed.Write) == null)
+        else if (PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevelFromTalent).CanBeAllowedFor(PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
