@@ -6,6 +6,7 @@ using DocumentFormat.OpenXml;
 using Meros.Project;
 using Signum.Excel;
 using Signum.Files;
+using Meros.Project.Orders;
 
 namespace Meros.ISO;
 
@@ -13,8 +14,8 @@ public static class DocumentQMLogic
 {
 
     [AutoExpressionField]
-    public static IQueryable<DocumentQMEntity> Documents(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<DocumentQMEntity>().Where(a => a.Project.Is(e)));
+    public static IQueryable<DocumentQMEntity> Documents(this OrderProjectEntity e) =>
+        As.Expression(() => Database.Query<DocumentQMEntity>().Where(a => a.OrderProject.Is(e)));
 
 
     [AutoExpressionField]
@@ -31,7 +32,7 @@ public static class DocumentQMLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<DocumentQMEntity>()
-                .WithExpressionFrom((ProjectEntity p) => p.Documents())
+                .WithExpressionFrom((OrderProjectEntity p) => p.Documents())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -106,24 +107,22 @@ public static class DocumentQMLogic
                       e.Type
                   });
 
-            new Graph<ProjectEntity, ProjectState>.Execute(DocumentQMOperation.CreateISODocuments)
+            new Graph<OrderProjectEntity>.Execute(DocumentQMOperation.CreateISODocuments)
             {
-                FromStates = { ProjectState.Active },
-                ToStates = { ProjectState.Active },
-                Execute = (proj, args) =>
+                Execute = (order, args) =>
                 {
-                    if (proj.Mixin<ProjectIsoMixin>().ISO9001Settings == null)
-                        throw new InvalidOperationException(ValidationMessage._0IsEmpty.NiceToString(ModifiableEntity.NicePropertyName(() => proj.Mixin<ProjectIsoMixin>().ISO9001Settings)));
+                    if (order.Mixin<OrderProjectIsoMixin>().ISO9001Settings == null)
+                        throw new InvalidOperationException(ValidationMessage._0IsEmpty.NiceToString(ModifiableEntity.NicePropertyName(() => order.Mixin<OrderProjectIsoMixin>().ISO9001Settings)));
 
-                    var projDocTypes = proj.Documents().Select(d => d.Type).Distinct().ToList();
+                    var projDocTypes = order.Documents().Select(d => d.Type).Distinct().ToList();
 
                     Database.Query<ISODocumentSettingEntity>()
-                        .Where(i => i.Type == proj.Mixin<ProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType)
+                        .Where(i => i.Type == order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType)
                         .SelectMany(i => i.Documents)
                         .Where(dt => !projDocTypes.Contains(dt.Type))
                         .Select(dt => new DocumentQMEntity
                         {
-                            Project = proj.ToLite(),
+                            OrderProject = order.ToLite(),
                             Type = dt.Type,
                             Name = dt.Name,
                         }).BulkInsertQueryIds(a => new { a.Project, a.Type });
@@ -137,13 +136,13 @@ public static class DocumentQMLogic
     {
         public static void Register()
         {
-            new ConstructFrom<ProjectEntity>(DocumentQMOperation.CreateDocumentQMFromProject)
+            new ConstructFrom<OrderProjectEntity>(DocumentQMOperation.CreateDocumentQMFromOrderProject)
             {
-                Construct = (proj, args) =>
+                Construct = (order, args) =>
                 {
                     return new DocumentQMEntity
                     {
-                        Project = proj.ToLite(),
+                        OrderProject = order.ToLite(),
                     };
                 }
             }.Register();

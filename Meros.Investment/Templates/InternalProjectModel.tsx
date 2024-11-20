@@ -3,7 +3,7 @@ import { TypeContext, AutoLine, TextAreaLine } from '@framework/Lines';
 import { InternalProjectModel, InvestmentEntity, InvestmentMessage, OrderPositionInvestmentMixin } from '../Meros.Investment';
 import { EntityLink, SearchValue, SearchValueLine } from '@framework/Search';
 import { Finder } from '@framework/Finder';
-import { OrderEntity, OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { OrderPositionEntity, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs';
 
 export default function InternalProject(p: { ctx: TypeContext<InternalProjectModel> }): React.JSX.Element {
@@ -16,7 +16,7 @@ export default function InternalProject(p: { ctx: TypeContext<InternalProjectMod
         <AutoLine ctx={ctx.subCtx(b => b.orderReference)} />
       </fieldset>
       <fieldset>
-        <legend>{OrderEntity.niceName()}</legend>
+        <legend>{OrderProjectEntity.niceName()}</legend>
         <AutoLine ctx={ctx.subCtx(b => b.dLNTemplate)} />
         <AutoLine ctx={ctx.subCtx(b => b.signatureEmailReceiver)} />
       </fieldset>

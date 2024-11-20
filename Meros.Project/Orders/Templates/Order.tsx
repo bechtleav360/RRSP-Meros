@@ -9,10 +9,10 @@ import StackedProgressBar from '../../../Meros.Project/Templates/StackedProgress
 import { Finder } from '@framework/Finder';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
-import { OrderEntity, OrderMessage, OrderPositionEntity, OrderTimeCategoryEntity } from '../Meros.Project.Orders';
+import { OrderProjectEntity, OrderMessage, OrderPositionEntity, OrderTimeCategoryEntity } from '../Meros.Project.Orders';
 
 
-export default function Order(p: { ctx: TypeContext<OrderEntity> }): React.JSX.Element {
+export default function Order(p: { ctx: TypeContext<OrderProjectEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Closed" });
   const ctx4 = ctx.subCtx({ labelColumns: 4 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
@@ -20,11 +20,11 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }): React.JSX.E
   const [refreshKey, setRefreshKey] = React.useState<number>(0);
 
   var budget = Finder.useInDBMany(ctx.value, {
-    consumedCost: OrderEntity.token(op => op.entity).expression<number>("ConsumedCost"),
-    billedCost: OrderEntity.token(op => op.entity).expression<number>("BilledCost"),
-    remainingCost: OrderEntity.token(op => op.entity).expression<number>("RemainingCost"),
-    maxCost: OrderEntity.token(op => op.entity).expression<number>("CalculatedMaxCost"),
-    hasExternal: OrderEntity.token(op => op.entity).expression<boolean>("HasExternal"),
+    consumedCost: OrderProjectEntity.token(op => op.entity).expression<number>("ConsumedCost"),
+    billedCost: OrderProjectEntity.token(op => op.entity).expression<number>("BilledCost"),
+    remainingCost: OrderProjectEntity.token(op => op.entity).expression<number>("RemainingCost"),
+    maxCost: OrderProjectEntity.token(op => op.entity).expression<number>("CalculatedMaxCost"),
+    hasExternal: OrderProjectEntity.token(op => op.entity).expression<boolean>("HasExternal"),
   }, [refreshKey]);
 
   React.useEffect(() => {
@@ -37,7 +37,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }): React.JSX.E
   return (
     <div>
       <Tabs id="appTabs">
-        <Tab eventKey="order" title={OrderEntity.niceName()}>
+        <Tab eventKey="order" title={OrderProjectEntity.niceName()}>
 
           <div className="row">
             <div className="col-sm-6">
@@ -68,7 +68,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }): React.JSX.E
 
               <StackedProgressBar className="my-3"
                 maxValue={ctx.value.maxCost}
-                maxTitle={!budget ? JavascriptMessage.loading.niceToString() : `${OrderEntity.nicePropertyName(o => o.maxCost)} : ${ctx.value.maxCost} €`}
+                maxTitle={!budget ? JavascriptMessage.loading.niceToString() : `${OrderProjectEntity.nicePropertyName(o => o.maxCost)} : ${ctx.value.maxCost} €`}
                 values={[
                   {
                     color: "#6BB700",
@@ -89,7 +89,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }): React.JSX.E
                   <SearchValueLine
                     ctx={ctxBasic}
                     deps={[ctx.value.ticks, refreshKey]}
-                    valueToken={OrderEntity.token(a => a.entity).expression<number>("ConsumedCost")}
+                    valueToken={OrderProjectEntity.token(a => a.entity).expression<number>("ConsumedCost")}
                     extraButtons={sc => budget != undefined && <ShowBillableItems
                       ctx={ctxBasic}
                       isTime={false}
@@ -101,7 +101,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }): React.JSX.E
                   <SearchValueLine
                     ctx={ctxBasic}
                     deps={[ctx.value.ticks, refreshKey]}
-                    valueToken={OrderEntity.token(a => a.entity).expression<number>("BilledCost")}
+                    valueToken={OrderProjectEntity.token(a => a.entity).expression<number>("BilledCost")}
                     extraButtons={sc => budget != undefined && <ShowBillableItems
                       ctx={ctxBasic}
                       isTime={false}
@@ -116,7 +116,7 @@ export default function Order(p: { ctx: TypeContext<OrderEntity> }): React.JSX.E
                 <SearchValueLine
                   ctx={ctxBasic}
                     deps={[ctx.value.ticks, refreshKey]}
-                    valueToken={OrderEntity.token(a => a.entity).expression<number>("RemainingCost")}
+                    valueToken={OrderProjectEntity.token(a => a.entity).expression<number>("RemainingCost")}
                   customStyle={{ fontWeight: "bold" }}
                 />
                 </div>

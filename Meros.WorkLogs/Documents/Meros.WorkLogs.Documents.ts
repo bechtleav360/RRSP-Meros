@@ -23,7 +23,7 @@ export const BillingDocumentEntity: Type<BillingDocumentEntity> = new Type<Billi
 export interface BillingDocumentEntity extends Entities.Entity {
   Type: "BillingDocument";
   creationDate: string /*DateTime*/;
-  order: Entities.Lite<Orders.OrderEntity>;
+  order: Entities.Lite<Orders.OrderProjectEntity>;
   legacyId: string /*Guid*/ | null;
   startTime: string /*DateOnly*/;
   endTime: string /*DateOnly*/;

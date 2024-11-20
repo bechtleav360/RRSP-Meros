@@ -9,7 +9,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { is, toLite } from '@framework/Signum.Entities';
 import { BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentState, OrderDocumentMixin, ResourceLedgerEntity } from '../Meros.WorkLogs.Documents';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
-import { OrderEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
+import { OrderProjectEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
 export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEntity> }): React.JSX.Element {
 
@@ -34,10 +34,10 @@ export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEnt
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.customer)} />
+          <SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderProjectEntity.token(a => a.customer)} />
           <EntityLine ctx={ctx.subCtx(w => w.order)} readOnly />
-          {WordTemplateEntity.tryTypeInfo() != null && < SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.entity).mixin(OrderDocumentMixin).append(o => o.wordTemplate)} />}
-          <SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderEntity.token(a => a.entity.signatureEmailReceiver)} />
+          {WordTemplateEntity.tryTypeInfo() != null && < SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderProjectEntity.token(a => a.entity).mixin(OrderDocumentMixin).append(o => o.wordTemplate)} />}
+          <SearchValueLine ctx={ctx.subCtx(w => w.order)} valueToken={OrderProjectEntity.token(a => a.entity.signatureEmailReceiver)} />
           <AutoLine ctx={ctx.subCtx(w => w.startTime)} readOnly={true}/>
           <AutoLine ctx={ctx.subCtx(w => w.endTime)} readOnly={true}/>
           <AutoLine ctx={ctx.subCtx(w => w.signatureDate)} readOnly={ctx.value.state != "Draft"} />

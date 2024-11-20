@@ -1,3 +1,4 @@
+using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
@@ -10,6 +11,14 @@ public class ProjectEntity : Entity
     [UniqueIndex]
     [StringLengthValidator(Min = 3, Max = 100)]
     public string Name { get; set; }
+
+    public Lite<ProjectEntity>? Parent { get; set; }
+
+    [InTypeScript(false)]
+    public SqlHierarchyId Route { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? FullPath { get; set; }
 
     public Lite<UserEntity>? ProjectManager { get; set; }
 

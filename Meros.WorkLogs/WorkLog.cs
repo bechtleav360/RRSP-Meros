@@ -128,7 +128,7 @@ public class WorkLogEntity : Entity
 
 public class BillableEmbedded : EmbeddedEntity
 {
-    public Lite<OrderEntity> Order { get; set; }
+    public Lite<OrderProjectEntity> Order { get; set; }
 
     public Lite<OrderPositionEntity> OrderPosition { get; set; }
 

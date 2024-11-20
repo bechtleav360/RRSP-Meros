@@ -22,6 +22,8 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
           <EntityLine ctx={ctx.subCtx(p => p.createdBy)} readOnly />
           <EntityLine ctx={ctx.subCtx(p => p.project)} readOnly />
+          <EntityLine ctx={ctx.subCtx(p => p.orderProject)} readOnly />
+
           <AutoLine ctx={ctx.subCtx(p => p.navisionNumber)} />
           <SearchValueLine ctx={ctx.subCtx(p => p.project)} valueToken={ProjectEntity.token(p => p.state)} />
           <div>

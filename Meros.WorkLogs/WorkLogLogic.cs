@@ -79,7 +79,7 @@ public static class WorkLogLogic
         As.Expression(() => Database.Query<WorkLogEntity>().Where(bl => bl.Billable!.OrderPosition.Is(op)));
 
     [AutoExpressionField]
-    public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderEntity op) =>
+    public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderProjectEntity op) =>
         As.Expression(() => Database.Query<WorkLogEntity>().Where(bl => bl.Billable!.OrderPosition.Entity.Order.Is(op)));
 
     [AutoExpressionField]
@@ -128,7 +128,7 @@ public static class WorkLogLogic
                 .WithExpressionFrom((TaskEntity t) => t.WorkLogs())
                 .WithExpressionFrom((UserEntity t) => t.WorkLogs())
                 .WithExpressionFrom((OrderPositionEntity op) => op.BillableWorkLogs())
-                .WithExpressionFrom((OrderEntity op) => op.BillableWorkLogs())
+                .WithExpressionFrom((OrderProjectEntity op) => op.BillableWorkLogs())
                 .WithExpressionFrom((UserDayStateEntity uds) => uds.WorkLogs())
                 .WithExpressionTo(wl => wl.DayState())
                 .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
@@ -1016,7 +1016,7 @@ Comment After: {wl.Comment}" : null,
 
 public class WarningProxy
 {
-    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isFicticious, DayLogWarning? originalWarning, Lite<OrderEntity>? order)
+    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isFicticious, DayLogWarning? originalWarning, Lite<OrderProjectEntity>? order)
     {
         Lite = lite;
         StartTime = startTime;
@@ -1048,7 +1048,7 @@ public class WarningProxy
     public bool AvoidConsecutiveTimeLimit { get; }
     public DayLogWarning? OriginalWarning { get; }
     public DayLogWarning? NewWarning { get; set; }
-    public Lite<OrderEntity>? Order { get; set; }
+    public Lite<OrderProjectEntity>? Order { get; set; }
 
     public Interval<TimeOnly> Interval() => new Interval<TimeOnly>(StartTime, EndTime);
 

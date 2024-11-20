@@ -60,7 +60,7 @@ public static class BillingDocumentLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(WordTemplateEntity), typeof(OrderTemplateMixin));
-            MixinDeclarations.AssertDeclared(typeof(OrderEntity), typeof(OrderDocumentMixin));
+            MixinDeclarations.AssertDeclared(typeof(OrderProjectEntity), typeof(OrderDocumentMixin));
 
             sb.Include<BillingDocumentEntity>()
                 .WithExpressionTo(bd => bd.BillableWorkLogs())

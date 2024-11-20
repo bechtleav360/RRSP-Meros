@@ -909,7 +909,7 @@ public static class ProtocolLogic
             Orders = orders,
         });
 
-        var columnTokens = table.Columns.ToDictionary(a => a.Column.Token);
+        var columnTokens = table.Columns.ToDictionary(a => a.Token);
 
         string html = ProtocolTemplate.Value.Print(new TextTemplateParameters(pr, CultureInfo.GetCultureInfo("de-DE"), new QueryContext(qd, table))
         {

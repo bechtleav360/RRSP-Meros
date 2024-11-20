@@ -22,7 +22,7 @@ import { getOrderPositionTypeToColor, renderWorkLocationIcon } from '../Template
 import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation } from '../Meros.WorkLogs'
 import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
-import { OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized }from '@framework/AppContext'
 
 
@@ -503,7 +503,7 @@ function CalendarTable(p: {
                             { token: WorkLogEntity.token(a => a.duration) },
                             { token: WorkLogEntity.token(a => a.entity).expression<number>("BillableTime") },
                             { token: WorkLogEntity.token(a => a.entity).expression<number>("ProductiveTime") },
-                            { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderEntity.niceName() },
+                            { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderProjectEntity.niceName() },
                             { token: WorkLogEntity.token(a => a.task) },
                             { token: WorkLogEntity.token(a => a.task.entity!.project) },
                             { token: WorkLogEntity.token(a => a.comment) },

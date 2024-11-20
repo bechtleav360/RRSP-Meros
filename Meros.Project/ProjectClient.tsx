@@ -26,6 +26,7 @@ import { useAPI } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { isPermissionAuthorized }from '@framework/AppContext'
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
+import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
 
 export namespace ProjectClient {
   
@@ -204,6 +205,16 @@ export namespace ProjectClient {
     });
   }
   
+  export function getOrderProject(): Promise<Lite<OrderProjectEntity> | undefined> {
+    return Finder.find<OrderProjectEntity>({
+      queryName: OrderProjectEntity,
+      filterOptions: [{
+        token: OrderProjectEntity.token(a => a.state), value: OrderState.value("Active"),
+        pinned: { column: 3, row: 0, label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked" }
+      }]
+    });
+  }
+
   export function getProjectCustomers(proj: Lite<ProjectEntity>): Promise<Lite<CustomerEntity>[]> {
     return Finder.fetchLites({
       queryName: CustomerEntity,

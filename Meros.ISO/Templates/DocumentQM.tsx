@@ -17,6 +17,7 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }): R
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(n => n.project)} readOnly />
+          <EntityLine ctx={ctx.subCtx(n => n.orderProject)} readOnly />
           <EntityLine ctx={ctx.subCtx(n => n.type)} onChange={() => {
             ctx.value.criterias.clear();
             forceUpdate();
@@ -26,8 +27,8 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }): R
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(n => n.contentStatus)} />
-          <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForDelivering)} project={ctx.value.project} />
-          <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForAcceptance)} project={ctx.value.project} />
+          <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForDelivering)} project={ctx.value.project!} />
+          <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForAcceptance)} project={ctx.value.project!} />
           <AutoLine ctx={ctx.subCtx(n => n.qMStatus)} />
         </div>
       </div>

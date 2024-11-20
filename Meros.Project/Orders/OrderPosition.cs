@@ -20,7 +20,7 @@ public class OrderPositionEntity : Entity
     [UniqueIndex(AllowMultipleNulls = true)]
     public Guid? LegacyId { get; set; }
 
-    public Lite<OrderEntity> Order { get; set; }
+    public Lite<OrderProjectEntity> Order { get; set; }
 
     [Unit("hrs"), NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public decimal? TotalMaxTime { get; set; }

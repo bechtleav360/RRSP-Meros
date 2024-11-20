@@ -9,19 +9,19 @@ namespace Meros.ISO;
 public static class ISOReportLogic
 {
     [AutoExpressionField]
-    public static bool HasNotUpdatedIsoReport(this ProjectEntity e) => As.Expression(() => e.Mixin<ProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType != ISO9001ProjectType.NoISO9001Project &&       
-        !Database.Query<ISOReportEntity>().Any(i => i.Project.Is(e) && Clock.Today.AddMonths(-6) < i.ReportDate));
+    public static bool HasNotUpdatedIsoReport(this OrderProjectEntity e) => As.Expression(() => e.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType != ISO9001ProjectType.NoISO9001Project &&       
+        !Database.Query<ISOReportEntity>().Any(i => i.OrderProject.Is(e) && Clock.Today.AddMonths(-6) < i.ReportDate));
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectIsoMixin));
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(OrderProjectIsoMixin));
 
             sb.Include<ISOReportEntity>()
                 .WithDelete(ISOReportOperation.Delete)
-                .WithUniqueIndex(e => new {e.Project, e.ReportDate })
-                .WithUniqueIndex(a => a.Project, a => a.IsLast == true)
+                .WithUniqueIndex(e => new {e.OrderProject, e.ReportDate })
+                .WithUniqueIndex(a => a.OrderProject, a => a.IsLast == true)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -36,17 +36,17 @@ public static class ISOReportLogic
                     e.CreatedBy,
                 });
 
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.HasNotUpdatedIsoReport(), ProjectMessage.OldISOReportOlderThan6Month);
+            QueryLogic.Expressions.Register((OrderProjectEntity p) => p.HasNotUpdatedIsoReport(), ProjectMessage.OldISOReportOlderThan6Month);
 
             sb.Schema.EntityEvents<ISOReportEntity>().PreUnsafeDelete += query =>
             {
-                var projects = query.Select(isr => isr.Project).Distinct().ToList();
+                var orders = query.Select(isr => isr.OrderProject).Distinct().ToList();
 
                 return new Disposable(() =>
                 {
-                    foreach (var item in projects)
+                    foreach (var item in orders)
                     {
-                        FixIsLast(item);
+                        FixIsLast(item!);
                     }
                 });
             };
@@ -56,16 +56,16 @@ public static class ISOReportLogic
 
                 Database.Query<ProjectEntity>().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => 
                 { 
-                    if(project.Mixin<ProjectIsoMixin>().ISO9001Settings == null)
+                    if(project.Mixin<OrderProjectIsoMixin>().ISO9001Settings == null)
                     {
-                        project.Mixin<ProjectIsoMixin>().ISO9001Settings = new ISO9001SettingsEmbedded();
-                        project.Mixin<ProjectIsoMixin>().ISO9001Settings!.IsAgile = true;
+                        project.Mixin<OrderProjectIsoMixin>().ISO9001Settings = new ISO9001SettingsEmbedded();
+                        project.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.IsAgile = true;
                     }
                     
-                    project.Mixin<ProjectIsoMixin>().ISO9001Settings!.HasMoreThanTwoMembers = project.ProjectMembers()
+                    project.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.HasMoreThanTwoMembers = project.ProjectMembers()
                         .Where(pm => !pm.Deleted && pm.User.Entity.WorkLogs().Any(wl => wl.Billable!.OrderPosition.Entity.Type == Project.Orders.OrderPositionType.Billable)).Count() > 2;
                     
-                    project.Mixin<ProjectIsoMixin>().ISO9001Settings!.IsMoreThan40KService = project.OrdersPositions()
+                    project.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.IsMoreThan40KService = project.OrdersPositions()
                         .Where(op => op.Type == OrderPositionType.Billable).Sum(op => op.TotalPrice) > 40000;
 
                     using (OperationLogic.AllowSave<ProjectEntity>())
@@ -83,12 +83,12 @@ public static class ISOReportLogic
     {
         public static void Register()
         {
-            new ConstructFrom<ProjectEntity>(ISOReportOperation.CreateISOReportFromProject)
+            new ConstructFrom<OrderProjectEntity>(ISOReportOperation.CreateISOReportFromOrderProject)
             {
-                Construct = (proj, args) =>
+                Construct = (order, args) =>
                 {                  
                     var last = Database.Query<ISOReportEntity>()
-                    .Where(a => a.Project.Is(proj))
+                    .Where(a => a.OrderProject.Is(order))
                     .OrderByDescending(a => a.ReportDate)
                     .FirstOrDefault();
 
@@ -99,8 +99,7 @@ public static class ISOReportLogic
                     {
                         ReportDate = Clock.Today,
                         CreatedBy = UserEntity.Current,
-
-                        Project = proj.ToLite(),
+                        OrderProject = order.ToLite(),                        
 
                         OfferingGroupFolder = new ISODocumentEmbedded(),
                         ReportingGroupFolder = new ISODocumentEmbedded(),
@@ -164,10 +163,10 @@ public static class ISOReportLogic
         return new ISODocumentEmbedded { LastStatus = e.Status, Status = e.Status, Comment = e.Comment };
     }
 
-    static void FixIsLast(Lite<ProjectEntity> proj)
+    static void FixIsLast(Lite<OrderProjectEntity> order)
     {
         var query = Database.Query<ISOReportEntity>()
-            .Where(a => a.Project.Is(proj));
+            .Where(a => a.OrderProject.Is(order));
 
         query.Where(a => query.Any(b => a.ReportDate < b.ReportDate))
             .UnsafeUpdate(a => a.IsLast, a => false);

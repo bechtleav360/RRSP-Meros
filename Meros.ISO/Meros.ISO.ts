@@ -6,6 +6,7 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
@@ -15,7 +16,8 @@ import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.S
 export const CommunicationLetterEntity: Type<CommunicationLetterEntity> = new Type<CommunicationLetterEntity>("CommunicationLetter");
 export interface CommunicationLetterEntity extends Entities.Entity {
   Type: "CommunicationLetter";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   date: string /*DateOnly*/;
   letterType: CommunicationLetterTypeEntity;
   title: string;
@@ -42,7 +44,7 @@ export module CommunicationLetterMessage {
 }
 
 export module CommunicationLetterOperation {
-  export const CreateCommunicationLetterFromProject : Operations.ConstructSymbol_From<CommunicationLetterEntity, Project.ProjectEntity> = registerSymbol("Operation", "CommunicationLetterOperation.CreateCommunicationLetterFromProject");
+  export const CreateCommunicationLetterFromOrderProject : Operations.ConstructSymbol_From<CommunicationLetterEntity, Orders.OrderProjectEntity> = registerSymbol("Operation", "CommunicationLetterOperation.CreateCommunicationLetterFromOrderProject");
   export const Save : Operations.ExecuteSymbol<CommunicationLetterEntity> = registerSymbol("Operation", "CommunicationLetterOperation.Save");
   export const SendEmail : Operations.ExecuteSymbol<CommunicationLetterEntity> = registerSymbol("Operation", "CommunicationLetterOperation.SendEmail");
   export const Delete : Operations.DeleteSymbol<CommunicationLetterEntity> = registerSymbol("Operation", "CommunicationLetterOperation.Delete");
@@ -91,7 +93,8 @@ export module DocumentQMCriteriaOperation {
 export const DocumentQMEntity: Type<DocumentQMEntity> = new Type<DocumentQMEntity>("DocumentQM");
 export interface DocumentQMEntity extends Entities.Entity {
   Type: "DocumentQM";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   type: Entities.Lite<DocumentTypeEntity>;
   name: string | null;
   description: string | null;
@@ -116,10 +119,10 @@ export module DocumentQMMessage {
 }
 
 export module DocumentQMOperation {
-  export const CreateDocumentQMFromProject : Operations.ConstructSymbol_From<DocumentQMEntity, Project.ProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateDocumentQMFromProject");
+  export const CreateDocumentQMFromOrderProject : Operations.ConstructSymbol_From<DocumentQMEntity, Orders.OrderProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateDocumentQMFromOrderProject");
   export const Save : Operations.ExecuteSymbol<DocumentQMEntity> = registerSymbol("Operation", "DocumentQMOperation.Save");
   export const Delete : Operations.DeleteSymbol<DocumentQMEntity> = registerSymbol("Operation", "DocumentQMOperation.Delete");
-  export const CreateISODocuments : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateISODocuments");
+  export const CreateISODocuments : Operations.ExecuteSymbol<Orders.OrderProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateISODocuments");
 }
 
 export const DocumentQMStatus: EnumType<DocumentQMStatus> = new EnumType<DocumentQMStatus>("DocumentQMStatus");
@@ -207,7 +210,8 @@ export interface ISOReportEntity extends Entities.Entity {
   Type: "ISOReport";
   reportDate: string /*DateOnly*/;
   createdBy: Entities.Lite<Authorization.UserEntity>;
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   navisionNumber: string | null;
   offeringGroupFolder: ISODocumentEmbedded;
   reportingGroupFolder: ISODocumentEmbedded;
@@ -253,7 +257,7 @@ export module ISOReportMessage {
 }
 
 export module ISOReportOperation {
-  export const CreateISOReportFromProject : Operations.ConstructSymbol_From<ISOReportEntity, Project.ProjectEntity> = registerSymbol("Operation", "ISOReportOperation.CreateISOReportFromProject");
+  export const CreateISOReportFromOrderProject : Operations.ConstructSymbol_From<ISOReportEntity, Orders.OrderProjectEntity> = registerSymbol("Operation", "ISOReportOperation.CreateISOReportFromOrderProject");
   export const Clone : Operations.ConstructSymbol_From<ISOReportEntity, ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Clone");
   export const Save : Operations.ExecuteSymbol<ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Save");
   export const Delete : Operations.DeleteSymbol<ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Delete");

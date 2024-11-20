@@ -1,5 +1,6 @@
 
 using Meros.Project;
+using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Scheduler;
 using Signum.Utilities.Reflection;
@@ -13,7 +14,9 @@ public class ISOReportEntity : Entity
     
     public Lite<UserEntity> CreatedBy { get; set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity>? Project { get; set; }
+    
+    public Lite<OrderProjectEntity>? OrderProject { get; set; }
 
     [StringLengthValidator(Max = 30)]
     public string? NavisionNumber { get; set; }
@@ -91,13 +94,13 @@ public class ISOReportEntity : Entity
     }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project} {ReportDate.ToShortDateString()}");
+    public override string ToString() => As.Expression(() => $"{OrderProject} {ReportDate.ToShortDateString()}");
 }
 
 [AutoInit]
 public static class ISOReportOperation
 {
-    public static readonly ConstructSymbol<ISOReportEntity>.From<ProjectEntity> CreateISOReportFromProject;
+    public static readonly ConstructSymbol<ISOReportEntity>.From<OrderProjectEntity> CreateISOReportFromOrderProject;
     public static readonly ConstructSymbol<ISOReportEntity>.From<ISOReportEntity> Clone;
     public static readonly ExecuteSymbol<ISOReportEntity> Save;
     public static readonly DeleteSymbol<ISOReportEntity> Delete;
@@ -202,9 +205,9 @@ public class ISO9001SettingsEmbedded : EmbeddedEntity
 }
 
 
-public class ProjectIsoMixin : MixinEntity
+public class OrderProjectIsoMixin : MixinEntity
 {
-    ProjectIsoMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    OrderProjectIsoMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

@@ -7,8 +7,9 @@ import { DocumentQMEntity, DocumentQMOperation, ISO9001SettingsEmbedded, ISORepo
 import { EntityOperationContext } from '@framework/Operations';
 import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations';
 import { useForceUpdate } from '../../../Framework/Signum/React/Hooks';
+import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 
-export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
+export default function OrderProjectIso(p: { ctx: TypeContext<OrderProjectEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx;
   const isoMixin = getMixin(ctx.value, ProjectIsoMixin);
@@ -48,6 +49,5 @@ export default function ProjectIso(p: { ctx: TypeContext<ProjectEntity> }): Reac
         }}
       />}
     </div>
-
   );
 }

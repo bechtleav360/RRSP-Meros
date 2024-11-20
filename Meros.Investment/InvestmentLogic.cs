@@ -547,7 +547,7 @@ public static class InvestmentLogic
                         Columns = new List<Lite<ColumnEntity>> { column.ToLite() }.ToMList(),
                     }.Execute(BoardOperation.Save);
 
-                    var order = new OrderEntity
+                    var order = new OrderProjectEntity
                     {
                         Customer = InternalProjectCustomer,
                         NavisionOrderNumber = e.InvestId(),

@@ -3,7 +3,7 @@ import { TypeContext } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { OrderEntity, OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { OrderPositionEntity, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts';
 import { WorkLogEntity } from '../Meros.WorkLogs';
 
@@ -17,7 +17,7 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): 
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-      findOptions={{ queryName: OrderEntity, filterOptions: [{ token: OrderEntity.token(e => e.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value }] }}
+      findOptions={{ queryName: OrderProjectEntity, filterOptions: [{ token: OrderProjectEntity.token(e => e.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create

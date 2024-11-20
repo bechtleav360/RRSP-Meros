@@ -7,9 +7,9 @@ namespace Meros.Project.Orders;
 
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class OrderEntity : Entity
+public class OrderProjectEntity : Entity
 {
-    public OrderEntity()
+    public OrderProjectEntity()
     {
         this.BindParent();
     }
@@ -63,7 +63,7 @@ public class OrderEntity : Entity
         return validator.Validate(this, pi) ??  base.PropertyValidation(pi);
     }
 
-    static StateValidator<OrderEntity, OrderState> validator = new StateValidator<OrderEntity, OrderState>(
+    static StateValidator<OrderProjectEntity, OrderState> validator = new StateValidator<OrderProjectEntity, OrderState>(
 m => m.State, m => m.NavisionOrderNumber, m => m.SignatureEmailReceiver)
         {
 {OrderState.Draft,      null,                    null        },
@@ -126,14 +126,14 @@ public enum OrderMessage
 [AutoInit]
 public static class OrderOperation
 {
-    public static readonly ConstructSymbol<OrderEntity>.Simple Create;
-    public static readonly ExecuteSymbol<OrderEntity> Save;
-    public static readonly ExecuteSymbol<OrderEntity> Activate;
-    public static readonly ExecuteSymbol<OrderEntity> Reactivate;
-    public static readonly ExecuteSymbol<OrderEntity> BackToDraft;
-    public static readonly ExecuteSymbol<OrderEntity> Close;
-    public static readonly ExecuteSymbol<OrderEntity> SetOrderPositionResponsible;
-    public static readonly DeleteSymbol<OrderEntity> Delete;
+    public static readonly ConstructSymbol<OrderProjectEntity>.Simple Create;
+    public static readonly ExecuteSymbol<OrderProjectEntity> Save;
+    public static readonly ExecuteSymbol<OrderProjectEntity> Activate;
+    public static readonly ExecuteSymbol<OrderProjectEntity> Reactivate;
+    public static readonly ExecuteSymbol<OrderProjectEntity> BackToDraft;
+    public static readonly ExecuteSymbol<OrderProjectEntity> Close;
+    public static readonly ExecuteSymbol<OrderProjectEntity> SetOrderPositionResponsible;
+    public static readonly DeleteSymbol<OrderProjectEntity> Delete;
 }
 
 [EntityKind(EntityKind.SharedPart, EntityData.Master)]
@@ -145,7 +145,7 @@ public class OrderTimeCategoryEntity : Entity
     public bool IsDefault { get; set; }
 
     [NotNullValidator(Disabled = true)]
-    public Lite<OrderEntity> Order { get; set; }
+    public Lite<OrderProjectEntity> Order { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
