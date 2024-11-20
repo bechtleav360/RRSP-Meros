@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityCheckboxList, EntityCombo, EntityRepeater, TypeContext } from "@framework/Lines";
-import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
+import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntity, AgreementTargetType } from "../Meros.Career.Agreement";
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import { CareerPathEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, UserTrainingEntity, TrainingEntity } from "../../Meros.Career";
@@ -13,14 +13,14 @@ import { clone, newLite } from "@framework/Reflection";
 import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { classes } from "../../../../Framework/Signum/React/Globals";
 import { SkillLevel, SkillLevelTooltip } from "../../Skills/SkillLevel";
-import PlanningTarget from "./PlanningTarget";
+import AgreementTarget from "./AgreementTarget";
 import { ProtocolEntity } from "../../Protocol/Meros.Career.Protocol";
 import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
 import CareerPathStep from "../../Career/CareerPathStep";
 
-export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React.JSX.Element | string {
+export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
 
   const user = useAPI(() => p.ctx.value.user === undefined ? Promise.resolve(undefined) : p.ctx.value.user === null ? Promise.resolve(null) : Navigator.API.fetch(p.ctx.value.user), [p.ctx.value.user], { avoidReset: true });
@@ -29,7 +29,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 
   const [onlyBacklog, setOnlyBacklog] = React.useState(true);
 
-  const model = React.useMemo(() => PlanningModel.New({
+  const model = React.useMemo(() => AgreementModel.New({
     careerPath: mixin?.careerPaths.firstOrNull()?.element.careerPath ?? undefined,
     step: mixin?.careerPaths.firstOrNull()?.element.step ?? undefined,
   }), [user]);
@@ -62,7 +62,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
   const careerPath = Navigator.useFetchInState(model.careerPath, { avoidReset: true });
 
   const skillGroupMap = new Map([
-    ...(generalSkills?.map(a => [a.id!, PlanningMessage.GeneralSkills.niceToString()] as const) ?? []),
+    ...(generalSkills?.map(a => [a.id!, AgreementMessage.GeneralSkills.niceToString()] as const) ?? []),
     ...(careerPath?.specificSkills.map(a => [a.element.skill.id!, getToString(a.element.group)] as const) ?? []),
   ]);
 
@@ -103,8 +103,8 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     ]
   };
 
-  function createTarget(targetType: PlanningTargetType, certificate?: Lite<CertificateEntity>, training?: Lite<TrainingEntity>): void {
-    var newTarget = PlanningTargetEntity.New({
+  function createTarget(targetType: AgreementTargetType, certificate?: Lite<CertificateEntity>, training?: Lite<TrainingEntity>): void {
+    var newTarget = AgreementTargetEntity.New({
       type: targetType,
     });
     if (targetType == "Learning" || targetType == "Experience")
@@ -158,7 +158,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                       e.preventDefault();
                       model.step = currentStep!;
                       forceUpdate();
-                    }}>{PlanningMessage.Current.niceToString()}</a>}
+                    }}>{AgreementMessage.Current.niceToString()}</a>}
                 </div>
                 <div className="col-sm-6 text-end">
                   {nextStep && user && <a className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')} href="#"                    
@@ -166,7 +166,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                       e.preventDefault();
                       model.step = nextStep!;
                       forceUpdate();
-                    }}>{PlanningMessage.Next.niceToString()}</a>}
+                    }}>{AgreementMessage.Next.niceToString()}</a>}
                 </div>
               </div>
             </div>
@@ -174,7 +174,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
           <EntityCheckboxList
             ctx={modelCtx.subCtx(m => m.skills)}
             label={<span>
-              <strong>{PlanningModel.nicePropertyName(p => p.skills)}</strong>
+              <strong>{AgreementModel.nicePropertyName(p => p.skills)}</strong>
               <label style={{ fontWeight: 'normal' }} ><input className='ms-3 me-1' type='checkbox' checked={onlyBacklog} onChange={v => setOnlyBacklog(a => !a)} />Only Backlog</label>
             </span>}
             formGroupHtmlAttributes={{ className: "planning-skills" }}
@@ -216,7 +216,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
             </div>
           </div>
           {userSkills && <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet
-            getComponent={ectx => <PlanningTarget ctx={ectx} deps={[userVersion]} onUserSkillChanged={updateUserVersion} userSkills={userSkills!} />}
+            getComponent={ectx => <AgreementTarget ctx={ectx} deps={[userVersion]} onUserSkillChanged={updateUserVersion} userSkills={userSkills!} />}
           />}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 60 }}>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
@@ -230,7 +230,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='certificate' color="goldenrod" className='me-1' /> {PlanningTargetType.niceToString('Certificate')}
+              <FontAwesomeIcon icon='certificate' color="goldenrod" className='me-1' /> {AgreementTargetType.niceToString('Certificate')}
               <SearchValue findOptions={certificateFO} deps={[model.skills.length]} 
                 onRender={v => <small className={classes('ms-2', model.skills.length > 0 && v > 0 && "badge badge-pill bg-secondary")}>{v}</small>}
               />
@@ -246,7 +246,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }}>
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='graduation-cap' color='#0793da' className='me-1' /> {PlanningTargetType.niceToString('Training')}
+              <FontAwesomeIcon icon='graduation-cap' color='#0793da' className='me-1' /> {AgreementTargetType.niceToString('Training')}
               <SearchValue findOptions={trainingFO} deps={[model.skills.length]}
                 onRender={v => <small className={classes('ms-2', model.skills.length > 0 && v > 0 && "badge badge-pill bg-secondary")}>{v}</small>}
               />
@@ -259,7 +259,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='book' color='blue' className='me-1' /> {PlanningTargetType.niceToString('Learning')}
+              <FontAwesomeIcon icon='book' color='blue' className='me-1' /> {AgreementTargetType.niceToString('Learning')}
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
               style={{ flex: 1 }}
@@ -269,7 +269,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='hammer' color='brown' className='me-1' /> {PlanningTargetType.niceToString('Experience')}
+              <FontAwesomeIcon icon='hammer' color='brown' className='me-1' /> {AgreementTargetType.niceToString('Experience')}
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
               style={{ flex: 1 }}
@@ -279,7 +279,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='text' color='green' className='me-1' /> {PlanningTargetType.niceToString('Text')}
+              <FontAwesomeIcon icon='text' color='green' className='me-1' /> {AgreementTargetType.niceToString('Text')}
             </button>
           </div>
         </div>

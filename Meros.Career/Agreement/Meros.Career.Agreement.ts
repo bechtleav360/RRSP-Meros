@@ -1,0 +1,80 @@
+//////////////////////////////////
+//Auto-generated. Do NOT modify!//
+//////////////////////////////////
+
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
+import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
+import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
+import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Career from '../Meros.Career'
+
+
+export const AgreementEntity: Type<AgreementEntity> = new Type<AgreementEntity>("Agreement");
+export interface AgreementEntity extends Entities.Entity {
+  Type: "Agreement";
+  user: Entities.Lite<Authorization.UserEntity>;
+  agreedOn: string /*DateOnly*/;
+  state: AgreementState;
+  previous: Entities.Lite<AgreementEntity> | null;
+  targets: Entities.MList<AgreementTargetEntity>;
+}
+
+export module AgreementMessage {
+  export const ThisPlanIsNotTheLastPlan: MessageKey = new MessageKey("AgreementMessage", "ThisPlanIsNotTheLastPlan");
+  export const Current: MessageKey = new MessageKey("AgreementMessage", "Current");
+  export const Next: MessageKey = new MessageKey("AgreementMessage", "Next");
+  export const TargetText: MessageKey = new MessageKey("AgreementMessage", "TargetText");
+  export const PleaseEnterTargetDescription: MessageKey = new MessageKey("AgreementMessage", "PleaseEnterTargetDescription");
+  export const ShowAll: MessageKey = new MessageKey("AgreementMessage", "ShowAll");
+  export const GeneralSkills: MessageKey = new MessageKey("AgreementMessage", "GeneralSkills");
+  export const CreateCertificate: MessageKey = new MessageKey("AgreementMessage", "CreateCertificate");
+  export const CreateTraining: MessageKey = new MessageKey("AgreementMessage", "CreateTraining");
+}
+
+export const AgreementModel: Type<AgreementModel> = new Type<AgreementModel>("AgreementModel");
+export interface AgreementModel extends Entities.ModelEntity {
+  Type: "AgreementModel";
+  careerPath: Entities.Lite<Career.CareerPathEntity>;
+  step: Entities.Lite<Career.CareerPathStepEntity>;
+  skills: Entities.MList<Career.SkillEntity>;
+}
+
+export module AgreementOperation {
+  export const CreatePlanFromUser : Operations.ConstructSymbol_From<AgreementEntity, Authorization.UserEntity> = registerSymbol("Operation", "AgreementOperation.CreatePlanFromUser");
+  export const CreateNext : Operations.ConstructSymbol_From<AgreementEntity, AgreementEntity> = registerSymbol("Operation", "AgreementOperation.CreateNext");
+  export const Activate : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Activate");
+  export const BackToDraft : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.BackToDraft");
+  export const Close : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Close");
+  export const Reopen : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Reopen");
+  export const Save : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Save");
+  export const Delete : Operations.DeleteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Delete");
+}
+
+export const AgreementState: EnumType<AgreementState> = new EnumType<AgreementState>("AgreementState");
+export type AgreementState =
+  "Draft" |
+  "Active" |
+  "Closed";
+
+export const AgreementTargetEntity: Type<AgreementTargetEntity> = new Type<AgreementTargetEntity>("AgreementTarget");
+export interface AgreementTargetEntity extends Entities.Entity {
+  Type: "AgreementTarget";
+  agreement: Entities.Lite<AgreementEntity>;
+  type: AgreementTargetType;
+  deadline: string /*DateOnly*/;
+  completed: boolean;
+  text: string | null;
+  order: number;
+  certificate: Entities.Lite<Career.CertificateEntity> | null;
+  training: Entities.Lite<Career.TrainingEntity> | null;
+  skillLevels: Entities.MList<Career.SkillLevelEmbedded>;
+}
+
+export const AgreementTargetType: EnumType<AgreementTargetType> = new EnumType<AgreementTargetType>("AgreementTargetType");
+export type AgreementTargetType =
+  "Certificate" |
+  "Training" |
+  "Learning" |
+  "Experience" |
+  "Text";
+

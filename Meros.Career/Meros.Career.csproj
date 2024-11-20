@@ -9,7 +9,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="Planning\Template\**" />
+	  <Content Remove="Planning\Template\**" />
+	  <EmbeddedResource Remove="Planning\Template\**" />
+	  <None Remove="Planning\Template\**" />
 	  <TypeScriptCompile Remove="node_modules\**" />
+	  <TypeScriptCompile Remove="Planning\Template\**" />
 	</ItemGroup>
 
 
@@ -53,7 +58,6 @@
 
 	<ItemGroup>
 	  <Folder Include="Certificates\" />
-	  <Folder Include="Planning\Template\" />
 	</ItemGroup>
 
 	<ItemGroup>

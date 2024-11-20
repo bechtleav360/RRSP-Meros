@@ -1,41 +1,41 @@
 using Signum.Authorization;
 
-namespace Meros.Career.Planning;
+namespace Meros.Career.Agreement;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PlanningEntity : Entity
+public class AgreementEntity : Entity
 {
     public Lite<UserEntity> User { get; set; }
     public DateOnly AgreedOn { get; set; } = Clock.Today;
-    public PlanningState State { get; set; }
-    public Lite<PlanningEntity>? Previous { get; set; }
+    public AgreementState State { get; set; }
+    public Lite<AgreementEntity>? Previous { get; set; }
 
     [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
-    public MList<PlanningTargetEntity> Targets { get; set; } = [];
+    public MList<AgreementTargetEntity> Targets { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{User} - {AgreedOn}");
 }
 
 [AutoInit]
-public static class PlanningOperation
+public static class AgreementOperation
 {    
-    public static readonly ConstructSymbol<PlanningEntity>.From<UserEntity> CreatePlanFromUser;
-    public static readonly ConstructSymbol<PlanningEntity>.From<PlanningEntity> CreateNext;
-    public static readonly ExecuteSymbol<PlanningEntity> Activate;
-    public static readonly ExecuteSymbol<PlanningEntity> BackToDraft;
-    public static readonly ExecuteSymbol<PlanningEntity> Close;
-    public static readonly ExecuteSymbol<PlanningEntity> Reopen;
-    public static readonly ExecuteSymbol<PlanningEntity> Save;
-    public static readonly DeleteSymbol<PlanningEntity> Delete;
+    public static readonly ConstructSymbol<AgreementEntity>.From<UserEntity> CreatePlanFromUser;
+    public static readonly ConstructSymbol<AgreementEntity>.From<AgreementEntity> CreateNext;
+    public static readonly ExecuteSymbol<AgreementEntity> Activate;
+    public static readonly ExecuteSymbol<AgreementEntity> BackToDraft;
+    public static readonly ExecuteSymbol<AgreementEntity> Close;
+    public static readonly ExecuteSymbol<AgreementEntity> Reopen;
+    public static readonly ExecuteSymbol<AgreementEntity> Save;
+    public static readonly DeleteSymbol<AgreementEntity> Delete;
 }
 
 [EntityKind(EntityKind.Part, EntityData.Transactional)]
-public class PlanningTargetEntity : Entity, ICanBeOrdered
+public class AgreementTargetEntity : Entity, ICanBeOrdered
 {
     [NotNullValidator(Disabled =true)]
-    public Lite<PlanningEntity> Planning { get; set; }
-    public PlanningTargetType Type { get; set; }
+    public Lite<AgreementEntity> Agreement { get; set; }
+    public AgreementTargetType Type { get; set; }
     public DateOnly Deadline { get; set; }
     public bool Completed { get; set; }
     [StringLengthValidator(Max = int.MaxValue)]
@@ -48,11 +48,11 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Planning} - {Type}");
+    public override string ToString() => As.Expression(() => $"{Agreement} - {Type}");
 
     
 
-    internal PlanningTargetEntity Clone() => new PlanningTargetEntity
+    internal AgreementTargetEntity Clone() => new AgreementTargetEntity
     {
         Completed = false,
         Type = Type,
@@ -69,7 +69,7 @@ public class PlanningTargetEntity : Entity, ICanBeOrdered
        
 }
 
-public class PlanningModel : ModelEntity
+public class AgreementModel : ModelEntity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
     public Lite<CareerPathStepEntity> Step { get; set; }
@@ -78,7 +78,7 @@ public class PlanningModel : ModelEntity
     public MList<SkillEntity> Skills { get; set; } = [];
 }
 
-public enum PlanningTargetType
+public enum AgreementTargetType
 {
     Certificate,
     Training,
@@ -87,14 +87,14 @@ public enum PlanningTargetType
     Text,
 }
 
-public enum PlanningState
+public enum AgreementState
 {
     Draft,
     Active,
     Closed
 }
 
-public enum PlanningMessage
+public enum AgreementMessage
 {
     ThisPlanIsNotTheLastPlan,
     Current,    
