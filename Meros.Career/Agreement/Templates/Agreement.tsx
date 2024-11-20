@@ -14,7 +14,7 @@ import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { classes } from "../../../../Framework/Signum/React/Globals";
 import { SkillLevel, SkillLevelTooltip } from "../../Skills/SkillLevel";
 import AgreementTarget from "./AgreementTarget";
-import { CheckInEntity } from "../../CheckIn/Meros.Career.CheckIn";
+import { CheckInEntity } from "../../CheckIns/Meros.Career.CheckIn";
 import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";

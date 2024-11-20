@@ -16,7 +16,7 @@ import { ChangeGlobalKeyModel, SalaryRangeEntity, UserCareerMessage, UserCareerM
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 import { EntityOperations } from '@framework/Operations/EntityOperations';
-import { CheckInEntity, CheckInType } from '../CheckIn/Meros.Career.CheckIn';
+import { CheckInEntity, CheckInType } from '../CheckIns/Meros.Career.CheckIn';
 
 export namespace Cryptography {
   export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {

@@ -3,7 +3,7 @@ using Signum.Files;
 
 namespace Meros.Career.CheckIn;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Transactional), Description("Check-in"), PluralDescription("Check-ins")]
 public class CheckInEntity : Entity
 {
     public Lite<UserEntity> User { get; set; }
