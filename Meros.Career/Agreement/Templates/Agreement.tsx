@@ -14,7 +14,7 @@ import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { classes } from "../../../../Framework/Signum/React/Globals";
 import { SkillLevel, SkillLevelTooltip } from "../../Skills/SkillLevel";
 import AgreementTarget from "./AgreementTarget";
-import { ProtocolEntity } from "../../Protocol/Meros.Career.Protocol";
+import { CheckInEntity } from "../../CheckIn/Meros.Career.CheckIn";
 import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
@@ -210,8 +210,8 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
             </div>
             <div className="col-sm-3">
               <SearchValueLine ctx={ctx} findOptions={{
-                queryName: ProtocolEntity,
-                filterOptions: [{ token: ProtocolEntity.token(p => p.user), value: user, frozen: true }]
+                queryName: CheckInEntity,
+                filterOptions: [{ token: CheckInEntity.token(p => p.user), value: user, frozen: true }]
               }} />
             </div>
           </div>

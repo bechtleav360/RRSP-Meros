@@ -16,7 +16,7 @@ import { ChangeGlobalKeyModel, SalaryRangeEntity, UserCareerMessage, UserCareerM
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 import { EntityOperations } from '@framework/Operations/EntityOperations';
-import { ProtocolEntity, ProtocolType } from '../Protocol/Meros.Career.Protocol';
+import { CheckInEntity, CheckInType } from '../CheckIn/Meros.Career.CheckIn';
 
 export namespace Cryptography {
   export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {
@@ -233,7 +233,7 @@ export namespace Cryptography {
       return undefined;
 
     let userChanges: UserChange[] = [];
-    let protocols: ProtocolEntity[] = [];
+    let protocols: CheckInEntity[] = [];
 
     const newGlobalKey = await Cryptography.getWebCryptoKey(model.newGlobalKey);
 
@@ -244,9 +244,9 @@ export namespace Cryptography {
       const oldGlobalKey = await Cryptography.getWebCryptoKey(model.oldGlobalKey!);
 
       protocols =  await Finder.fetchEntities({
-        queryName: ProtocolEntity,
+        queryName: CheckInEntity,
         filterOptions: [
-          { token: ProtocolEntity.token(a => a.type), value: ProtocolType.value("InternalNotes") },
+          { token: CheckInEntity.token(a => a.type), value: CheckInType.value("InternalNotes") },
         ]
       });
 
@@ -284,7 +284,7 @@ export namespace Cryptography {
   interface ChangeKeyRequest {
     oldEncryptedApplicationName: string | null;
     newEncryptedApplicationName: string;
-    protocols: Array<ProtocolEntity>;
+    protocols: Array<CheckInEntity>;
   }
 
   interface UserChange {

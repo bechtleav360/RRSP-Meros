@@ -1,4 +1,4 @@
-using Meros.Career.Protocol;
+using Meros.Career.CheckIn;
 using Signum.Authorization;
 using Signum.Engine.Sync;
 
@@ -147,11 +147,11 @@ public static class CareerLogic
                 CanBeModified = true,
                 Execute = (e, args) => {
                     e.Save();
-                    var protocols = args.GetArg<List<ProtocolEntity>>();
+                    var protocols = args.GetArg<List<CheckInEntity>>();
 
                     foreach (var item in protocols)
                     {
-                        item.Execute(ProtocolOperation.Save);
+                        item.Execute(CheckInOperation.Save);
                     }
                 },
             }.Register();

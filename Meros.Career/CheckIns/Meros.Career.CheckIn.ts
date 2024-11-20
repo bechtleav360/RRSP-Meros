@@ -9,28 +9,28 @@ import * as Authorization from '../../../Framework/Extensions/Signum.Authorizati
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
-export const ProtocolEntity: Type<ProtocolEntity> = new Type<ProtocolEntity>("Protocol");
-export interface ProtocolEntity extends Entities.Entity {
-  Type: "Protocol";
+export const CheckInEntity: Type<CheckInEntity> = new Type<CheckInEntity>("CheckIn");
+export interface CheckInEntity extends Entities.Entity {
+  Type: "CheckIn";
   user: Entities.Lite<Authorization.UserEntity>;
   agreedOn: string /*DateOnly*/;
-  type: ProtocolType;
+  type: CheckInType;
   title: string;
   text: string;
   attachments: Entities.MList<Files.FilePathEmbedded>;
 }
 
-export module ProtocolFileType {
-  export const ProtocolAttachment : Files.FileTypeSymbol = registerSymbol("FileType", "ProtocolFileType.ProtocolAttachment");
+export module CheckInFileType {
+  export const CheckInAttachment : Files.FileTypeSymbol = registerSymbol("FileType", "CheckInFileType.CheckInAttachment");
 }
 
-export module ProtocolOperation {
-  export const Save : Operations.ExecuteSymbol<ProtocolEntity> = registerSymbol("Operation", "ProtocolOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProtocolEntity> = registerSymbol("Operation", "ProtocolOperation.Delete");
+export module CheckInOperation {
+  export const Save : Operations.ExecuteSymbol<CheckInEntity> = registerSymbol("Operation", "CheckInOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CheckInEntity> = registerSymbol("Operation", "CheckInOperation.Delete");
 }
 
-export const ProtocolType: EnumType<ProtocolType> = new EnumType<ProtocolType>("ProtocolType");
-export type ProtocolType =
+export const CheckInType: EnumType<CheckInType> = new EnumType<CheckInType>("CheckInType");
+export type CheckInType =
   "Feedback" |
   "InternalNotes";
 
