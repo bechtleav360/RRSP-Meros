@@ -15,7 +15,7 @@ import { UserCareerPermission } from '../../Meros.Career';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { classes } from '@framework/Globals';
+import { classes, softCast } from '@framework/Globals';
 import { IBinding } from '@framework/Reflection';
 
 export default function CheckIn(p: { ctx: TypeContext<CheckInEntity> }): React.JSX.Element {
@@ -32,7 +32,7 @@ export default function CheckIn(p: { ctx: TypeContext<CheckInEntity> }): React.J
           <AutoLine ctx={ctx.subCtx(pr => pr.user)} readOnly={Boolean(ctx.value.text)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-4">
-          <EnumLine ctx={ctx.subCtx(pr => pr.type)} readOnly={Boolean(ctx.value.text)} onChange={forceUpdate} optionItems={globalKeyPermission ? ["Feedback", "InternalNotes"] : ["Feedback"]} />
+          <EnumLine ctx={ctx.subCtx(pr => pr.type)} readOnly={Boolean(ctx.value.text)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(pr => pr.agreedOn)} />

@@ -174,7 +174,7 @@ export namespace SkillClient {
       hideOnCanExecute: true,
     }));
 
-    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishAgreement, {
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishEvaluationAlignment, {
       icon: "handshake",
       color: "success",
       hideOnCanExecute: true,

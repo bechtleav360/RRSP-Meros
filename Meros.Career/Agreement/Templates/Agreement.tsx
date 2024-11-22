@@ -1,5 +1,5 @@
 import React from "react";
-import { AutoLine, EntityCheckboxList, EntityCombo, EntityRepeater, FormGroup, TypeContext } from "@framework/Lines";
+import { AutoLine, EntityBaseController, EntityCheckboxList, EntityCombo, EntityRepeater, FormGroup, TypeContext } from "@framework/Lines";
 import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntity, AgreementTargetType } from "../Meros.Career.Agreement";
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
@@ -194,7 +194,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                     userLevel={isOther ? undefined : userSkill}
                     isOther={isOther}
                     practiceOrUser={practice ?? null} />
-                  <small className={classes('ms-1')} style={{ color: sd != null && isDone(sd) ? "#ddd" : undefined }}>{getToString(skill)}</small>
+                  <small className={classes('ms-1')} style={{ color: sd != null && isDone(sd) ? "#ddd" : undefined }}>{getToString(skill)} <EntityLink lite={skill}>{EntityBaseController.getViewIcon()}</EntityLink></small>
                 </div>
               );
             }}
