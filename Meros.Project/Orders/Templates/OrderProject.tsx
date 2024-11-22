@@ -5,14 +5,14 @@ import { SearchControl, SearchValueLine } from '@framework/Search';
 import { useForceUpdate } from '@framework/Hooks';
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { ShowBillableItems } from './OrderPosition';
-import StackedProgressBar from '../../../Meros.Project/Templates/StackedProgressBar';
+import StackedProgressBar from '../../Templates/StackedProgressBar';
 import { Finder } from '@framework/Finder';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderMessage, OrderPositionEntity, OrderTimeCategoryEntity } from '../Meros.Project.Orders';
 
 
-export default function Order(p: { ctx: TypeContext<OrderProjectEntity> }): React.JSX.Element {
+export default function OrderProject(p: { ctx: TypeContext<OrderProjectEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Closed" });
   const ctx4 = ctx.subCtx({ labelColumns: 4 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });

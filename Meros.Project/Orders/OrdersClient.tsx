@@ -13,7 +13,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 export namespace OrdersClient {
   
   export function start(): void {
-    Navigator.addSettings(new EntitySettings(OrderProjectEntity, a => import('./Templates/Order')));
+    Navigator.addSettings(new EntitySettings(OrderProjectEntity, a => import('./Templates/OrderProject')));
     Navigator.addSettings(new EntitySettings(OrderPositionEntity, a => import('./Templates/OrderPosition')));
     Navigator.addSettings(new EntitySettings(ExternalBillableConceptEntity, a => import('./Templates/ExternalBillableConcept')));
   
