@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon'
+import { DateTime, WeekdayNumbers } from 'luxon'
 import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { TypeContext, AutoLine, EntityLine, DateTimeLine } from '@framework/Lines'
@@ -213,7 +213,7 @@ function CalendarTable(p: {
   function weekDays(monday: DateTime): string[] {
     const result: string[] = [];
     for (let wd = 1; wd <= 7; wd++) {
-      const day = monday.set({ weekday: wd });
+      const day = monday.set({ weekday: wd as WeekdayNumbers });
       result.push(day.toISODate()!)
     }
 
@@ -223,7 +223,7 @@ function CalendarTable(p: {
   function weekWorkingDays(monday: DateTime): string[] {
     const result: string[] = [];
     for (let wd = 1; wd <= 5; wd++) {
-      const day = monday.set({ weekday: wd });
+      const day = monday.set({ weekday: wd as WeekdayNumbers });
       result.push(day.toISODate()!)
     }
 
@@ -361,7 +361,7 @@ function CalendarTable(p: {
             <th className="calendar-table-cell-small">KW</th>
             {Array.range(1, 8).map(wd =>
               <th key={wd} className={wd < 6 ? classes("calendar-table-cell-header") : classes("calendar-table-cell-header weekend")}>
-                {start.set({ weekday: wd }).toFormat("ccc")}
+                {start.set({ weekday: wd as WeekdayNumbers }).toFormat("ccc")}
               </th>)}
             <th className="calendar-table-cell-small">Total</th>
           </tr>
@@ -373,7 +373,7 @@ function CalendarTable(p: {
                 <td className="calendar-table-cell-small">{monday.weekNumber}</td>
                 {Array.range(1, 8).map(wd => {
 
-                  var day = monday.set({ weekday: wd });
+                  var day = monday.set({ weekday: wd as WeekdayNumbers });
                   var dayFormatted = day.toISODate()!;
                   var workLocation = p.workLocationLogs?.[dayFormatted]?.workLocation;
                   var canNotSetOlderThanTwoWeek = WorkLocationLogEntity.typeInfo().minTypeAllowed == "None" && day < DateTime.now().startOf('day').plus({ day: -13 });
