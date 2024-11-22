@@ -1,5 +1,5 @@
 import React from "react";
-import { AutoLine, EntityCheckboxList, EntityCombo, EntityRepeater, TypeContext } from "@framework/Lines";
+import { AutoLine, EntityCheckboxList, EntityCombo, EntityRepeater, FormGroup, TypeContext } from "@framework/Lines";
 import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntity, AgreementTargetType } from "../Meros.Career.Agreement";
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
@@ -212,7 +212,9 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               <SearchValueLine ctx={ctx} findOptions={{
                 queryName: CheckInEntity,
                 filterOptions: [{ token: CheckInEntity.token(p => p.user), value: user, frozen: true }]
-              }} />
+              }} findButton={false} onRender={(a, c) => <button onClick={c.handleClick} className="btn btn-sm btn-info" style={{ marginTop: "-6px" }}>
+                  {a == null ? "…" : CheckInEntity.niceCount(a)}
+                </button>} />
             </div>
           </div>
           {userSkills && <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet
