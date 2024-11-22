@@ -1,3 +1,4 @@
+using Meros.Project.Orders;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
@@ -12,13 +13,13 @@ public class ProjectEntity : Entity
     [StringLengthValidator(Min = 3, Max = 100)]
     public string Name { get; set; }
 
-    public Lite<ProjectEntity>? Parent { get; set; }
+    //public Lite<ProjectEntity>? Parent { get; set; }
 
-    [InTypeScript(false)]
-    public SqlHierarchyId Route { get; set; }
+    //[InTypeScript(false)]
+    //public SqlHierarchyId Route { get; set; }
 
-    [StringLengthValidator(Max = 200)]
-    public string? FullPath { get; set; }
+    //[StringLengthValidator(Max = 200)]
+    //public string? FullPath { get; set; }
 
     public Lite<UserEntity>? ProjectManager { get; set; }
 
@@ -63,6 +64,7 @@ public static class ProjectOperation
     public static readonly ExecuteSymbol<ProjectEntity> Reactivate;
     public static readonly ExecuteSymbol<ProjectEntity> Save;
     public static readonly DeleteSymbol<ProjectEntity> Delete;
+    public static readonly DeleteSymbol<ProjectEntity> DeleteWithAlternative;
 }
 
 
@@ -346,6 +348,9 @@ public enum ProjectMessage
     Configuration,
     From,
     To,
+    ThereIsNotAnyStakeholdersForThisProject,
+    PleaseSelectTheEmailRecipientsFromStakeholdersList,
+    Delete,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
@@ -416,6 +421,8 @@ public class ProjectEmailRecipientEmbedded : EmbeddedEntity
 public class StakeholderEmailRecipientsModel : ModelEntity
 {
     public Lite<ProjectEntity> Project { get; set; }
+    
+    public Lite<OrderProjectEntity>? OrderProject { get; set; }
 
     public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
 

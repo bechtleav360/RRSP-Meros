@@ -2,6 +2,7 @@
 using Meros.Project;
 using Meros.Project.Orders;
 using Signum.Authorization;
+using Signum.Mailing.Templates;
 using Signum.Scheduler;
 using Signum.Utilities.Reflection;
 
@@ -14,7 +15,7 @@ public class ISOReportEntity : Entity
     
     public Lite<UserEntity> CreatedBy { get; set; }
 
-    public Lite<ProjectEntity>? Project { get; set; }
+    public Lite<ProjectEntity>? Project { get; private set; }
     
     public Lite<OrderProjectEntity>? OrderProject { get; set; }
 
@@ -215,6 +216,8 @@ public class OrderProjectIsoMixin : MixinEntity
     [Description("ISO 9001 Settings")]
     public ISO9001SettingsEmbedded? ISO9001Settings { get; set; }
 
+    public Lite<EmailTemplateEntity>? CommunicationLetterEmailTemplate { get; set; }
+
     protected override void PreSaving(PreSavingContext ctx)
     {
         base.PreSaving(ctx);
@@ -222,10 +225,11 @@ public class OrderProjectIsoMixin : MixinEntity
         if(this.ISO9001Settings != null)
         {
             var oldType = this.ISO9001Settings.ISO9001ProjectType;
-            var newType = ((ProjectEntity)this.MainEntity).IsInternalProject ? ISO9001ProjectType.InternalProject : this.ISO9001Settings.ProjectInExteranlResponsibility ? ISO9001ProjectType.NoISO9001Project :
+            var newType = ((OrderProjectEntity)this.MainEntity).IsInternal ? ISO9001ProjectType.InternalProject : 
+                this.ISO9001Settings.ProjectInExteranlResponsibility ? ISO9001ProjectType.NoISO9001Project :
                 this.ISO9001Settings.IsAgile && this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseSEF :
-            this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
-            ISO9001ProjectType.NoISO9001Project;
+                this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
+                    ISO9001ProjectType.NoISO9001Project;
             if(oldType != newType)
                 this.ISO9001Settings.SetReadonly(a => a.ISO9001ProjectType, newType);
         }
@@ -248,7 +252,7 @@ public enum ISO9001ProjectType
 }
 
 [AutoInit]
-public static class ProjectIsoTask
+public static class OrderProjectIsoTask
 {
     public static SimpleTaskSymbol SetISOSetting;
 }

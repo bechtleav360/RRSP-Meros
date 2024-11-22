@@ -118,21 +118,22 @@ export namespace InvestmentClient {
       }
     }));
   
-    Navigator.getSettings(OrderPositionEntity)?.overrideView(vr => {
-      vr.insertAfterLine(op => op.type, ctx => [
-        <EntityLine ctx={ctx.subCtx(OrderPositionInvestmentMixin).subCtx(m => m.investment)}
-          view
-          mandatory={ctx.value.type == 'Productive'}
-          readOnly={ctx.value.projects.length != 1}
-          findOptions={{
-            queryName: InvestmentEntity,
-            filterOptions: [
-              { token: InvestmentEntity.token(i => i.project), value: ctx.value.projects.firstOrNull() },
-              { token: InvestmentEntity.token(i => i.entity.state), value: InvestmentState.value('Approved') }
-            ]
-          }}
-        />]);
-    });
+    //Navigator.getSettings(OrderPositionEntity)?.overrideView(vr => {
+    //  vr.insertAfterLine(op => op.type, ctx => [
+    //    <EntityLine ctx={ctx.subCtx(OrderPositionInvestmentMixin).subCtx(m => m.investment)}
+    //      view
+    //      mandatory={ctx.value.type == 'Productive'}
+    //      readOnly //={ctx.value.projects.length != 1}
+    //      findOptions={{
+    //        queryName: InvestmentEntity,
+    //        filterOptions: [
+    //          { token: InvestmentEntity.token(i => i.project), value: ctx.value.projects.firstOrNull() },
+    //          { token: InvestmentEntity.token(i => i.entity.state), value: InvestmentState.value('Approved') }
+    //        ]
+    //      }}
+    //    />
+    //  ]);
+    //});
   
     Finder.registerPropertyFormatter(InvestmentEntity.tryPropertyRoute(a => a.description),
       new Finder.CellFormatter((val, ctx) => <HtmlViewer text={val} />, true));

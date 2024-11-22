@@ -30,15 +30,11 @@ public static class OrderLogic
 
     [AutoExpressionField]
     public static IQueryable<OrderPositionEntity> OrdersPositions(this ProjectEntity p) =>
-        As.Expression(() => Database.Query<OrderPositionEntity>().Where(a => a.Projects.Contains(p.ToLite())));
+        As.Expression(() => Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(p.ToLite())));
 
     [AutoExpressionField]
-    public static IQueryable<OrderEntity> Orders(this ProjectEntity p) =>
-        As.Expression(() => p.OrdersPositions().Select(op => op.Order.Entity).Distinct());
-
-    [AutoExpressionField]
-    public static IQueryable<OrderPositionEntity> OrdersPositionsFromOrders(this ProjectEntity p) =>
-        As.Expression(() => p.Orders().SelectMany(o => o.OrderPositions()));
+    public static IQueryable<OrderProjectEntity> Orders(this ProjectEntity p) =>
+        As.Expression(() => Database.Query<OrderProjectEntity>().Where(o => o.Projects.Contains(p.ToLite())));
 
     [AutoExpressionField]
     public static IQueryable<ExternalBillableConceptEntity> ExternalBillableConcepts(this OrderPositionEntity e) =>
@@ -185,7 +181,6 @@ public static class OrderLogic
 
             QueryLogic.Expressions.Register((OrderProjectEntity e) => e.AccountingEmailOwnerData());
             QueryLogic.Expressions.Register((ProjectEntity e) => e.Orders());
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.OrdersPositionsFromOrders());
 
             sb.Include<OrderPositionEntity>()
                 .WithUniqueIndex(a => new { a.Order, a.Role, a.OrderReference })
@@ -372,7 +367,7 @@ public static class OrderLogic
         {
             GetState = o => o.State;
 
-            new Construct(OrderOperation.Create)
+            new Construct(OrderProjectOperation.Create)
             {
                 ToStates = { OrderState.Draft },
                 Construct = _ => new OrderProjectEntity
@@ -381,7 +376,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.Save)
+            new Execute(OrderProjectOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -390,7 +385,7 @@ public static class OrderLogic
                 Execute = (e, _) => { },
             }.Register();
 
-            new Execute(OrderOperation.Activate)
+            new Execute(OrderProjectOperation.Activate)
             {
                 CanBeModified = true,
                 FromStates = { OrderState.Draft },
@@ -404,7 +399,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.Reactivate)
+            new Execute(OrderProjectOperation.Reactivate)
             {
                 FromStates = { OrderState.Closed },
                 ToStates = { OrderState.Active },
@@ -421,7 +416,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.BackToDraft)
+            new Execute(OrderProjectOperation.BackToDraft)
             {
                 CanExecute = e => e.OrderPositions().Any() ? ValidationMessage._0ShouldBeEmpty.NiceToString(typeof(OrderPositionEntity).NiceName()) : null,
                 FromStates = { OrderState.Active },
@@ -437,7 +432,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.Close)
+            new Execute(OrderProjectOperation.Close)
             {
                 FromStates = { OrderState.Active },
                 ToStates = { OrderState.Closed },
@@ -452,7 +447,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.SetOrderPositionResponsible)
+            new Execute(OrderProjectOperation.SetOrderPositionResponsible)
             {
                 FromStates = { OrderState.Active },
                 ToStates = { OrderState.Active },
@@ -464,7 +459,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Delete(OrderOperation.Delete)
+            new Delete(OrderProjectOperation.Delete)
             {
                 FromStates = { OrderState.Draft, OrderState.Active, OrderState.Closed },
                 Delete = (e, _) =>

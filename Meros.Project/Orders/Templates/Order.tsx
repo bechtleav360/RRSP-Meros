@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, CheckboxLine, NumberLine } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, CheckboxLine, NumberLine, EntityStrip } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { useForceUpdate } from '@framework/Hooks';
@@ -38,11 +38,11 @@ export default function Order(p: { ctx: TypeContext<OrderProjectEntity> }): Reac
     <div>
       <Tabs id="appTabs">
         <Tab eventKey="order" title={OrderProjectEntity.niceName()}>
-
           <div className="row">
             <div className="col-sm-6">
               <EntityLine ctx={ctx4.subCtx(b => b.customer)} />
               <AutoLine ctx={ctx4.subCtx(b => b.navisionOrderNumber)} />
+              <EntityStrip ctx={ctx4.subCtx(o => o.projects)} vertical />
               <AutoLine ctx={ctx4.subCtx(b => b.orderDesignation)} />              
               <MultiFileLine ctx={ctx4.subCtx(o => o.attachments)} />
             </div>
@@ -132,6 +132,7 @@ export default function Order(p: { ctx: TypeContext<OrderProjectEntity> }): Reac
             { property: a => a.name },
           ]} />
         </Tab>
+
       </Tabs>
     </div>
   );

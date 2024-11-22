@@ -14,7 +14,7 @@ export default function CommunicationLetter(p: { ctx: TypeContext<CommunicationL
 
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(n => n.orderProject)} readOnly />
+          <EntityLine ctx={ctx.subCtx(n => n.orderProject)} />
           <EntityCombo ctx={ctx.subCtx(n => n.letterType)} />
         </div>
         <div className="col-sm-6">
@@ -24,7 +24,7 @@ export default function CommunicationLetter(p: { ctx: TypeContext<CommunicationL
 
       <AutoLine ctx={ctx.subCtx(n => n.title, { labelColumns:2 })} />
 
-      <HtmlEditorLine ctx={ctx.subCtx(cl => cl.description, { formGroupStyle: 'Basic' })} readOnly={ctx.readOnly} mandatory />
+      <HtmlEditorLine ctx={ctx.subCtx(cl => cl.description, { formGroupStyle: 'Basic' })} readOnly={ctx.readOnly} />
 
       <EntityTable ctx={ctx.subCtx(n => n.items)} columns={[
         {

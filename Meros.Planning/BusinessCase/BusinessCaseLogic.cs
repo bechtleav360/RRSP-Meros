@@ -29,7 +29,7 @@ public static class BusinessCaseLogic
 
     [AutoExpressionField]
     public static decimal ExpectedTotalCost(this BusinessCaseEntity entity) => As.Expression(() => 
-        Database.Query<OrderPositionEntity>().Where(op => op.Projects.Any(p => p.Is(entity.Project)) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
+        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Project) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
     );
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm businessCaseBaseLineFileFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)

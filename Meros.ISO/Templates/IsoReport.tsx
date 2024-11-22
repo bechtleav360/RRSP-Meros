@@ -8,6 +8,7 @@ import { toAbsoluteUrl } from '@framework/AppContext';
 import { SearchValueLine } from '@framework/Search';
 import { ISODocumentEmbedded, ISOReportEntity, ISOReportMessage } from '../Meros.ISO';
 import { ProjectEntity, ProjectProgressType } from '../../Meros.Project/Meros.Project';
+import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 
 
 export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): React.JSX.Element {
@@ -21,11 +22,8 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
         <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
           <EntityLine ctx={ctx.subCtx(p => p.createdBy)} readOnly />
-          <EntityLine ctx={ctx.subCtx(p => p.project)} readOnly />
-          <EntityLine ctx={ctx.subCtx(p => p.orderProject)} readOnly />
-
-          <AutoLine ctx={ctx.subCtx(p => p.navisionNumber)} />
-          <SearchValueLine ctx={ctx.subCtx(p => p.project)} valueToken={ProjectEntity.token(p => p.state)} />
+          <EntityLine ctx={ctx.subCtx(p => p.orderProject)} />
+          <SearchValueLine ctx={ctx.subCtx(p => p.orderProject)} valueToken={OrderProjectEntity.token(p => p.state)} />
           <div>
             <div className="form-group form-group-sm">
               <label className="col-form-label col-form-label-sm">{ISOReportEntity.nicePropertyName(a => a.fileLocationLink)}</label>
@@ -192,7 +190,7 @@ export function NextIsoReport(p: { isr: ISOReportEntity }): React.JSX.Element | 
   const nextISR = Finder.useQuery(p.isr.isNew ? null : {
     queryName: ISOReportEntity,
     filterOptions: [
-      { token: ISOReportEntity.token(a => a.project), value: p.isr.project },
+      { token: ISOReportEntity.token(a => a.orderProject), value: p.isr.orderProject },
       { token: ISOReportEntity.token(a => a.reportDate), operation: 'GreaterThan', value: p.isr.reportDate }
     ],
     orderOptions: [{ token: ISOReportEntity.token(a => a.reportDate), orderType: "Ascending" }],
@@ -212,7 +210,7 @@ export function PreviousIsoReport(p: { isr: ISOReportEntity }): React.JSX.Elemen
   const previousISR = Finder.useQuery(p.isr.isNew ? null : {
     queryName: ISOReportEntity,
     filterOptions: [
-      { token: ISOReportEntity.token(a => a.project), value: p.isr.project },
+      { token: ISOReportEntity.token(a => a.orderProject), value: p.isr.orderProject },
       { token: ISOReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.isr.reportDate }
     ],
     orderOptions: [{ token: ISOReportEntity.token(a => a.reportDate), orderType: "Descending" }],

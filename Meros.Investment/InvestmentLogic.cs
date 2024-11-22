@@ -131,20 +131,6 @@ public static class InvestmentLogic
 
             WordModelLogic.RegisterWordModel<InvestmentWordModel>(null);
 
-            Validator.PropertyValidator((OrderPositionEntity op) => op.Projects).StaticPropertyValidation += (op, pi) =>
-            {
-                if (op.Type == OrderPositionType.Productive && op.State != OrderPositionState.Closed)
-                {
-                    if (op.Projects.Count == 0)
-                        return InvestmentMessage.ProjectIsNotSelected.NiceToString();
-
-                    if (op.Projects.Count > 1)
-                        return InvestmentMessage.MoreThanOneProjectIsSelected.NiceToString();
-                }
-                
-                return null;
-            };
-
             Validator.PropertyValidator((OrderPositionEntity op) => op.AvoidBookingOverLimit).StaticPropertyValidation += (op, pi) =>
             {
                 if (op.Type == OrderPositionType.Productive && op.State != OrderPositionState.Closed)
@@ -555,13 +541,13 @@ public static class InvestmentLogic
                         SignatureEmailReceiver = model.SignatureEmailReceiver,                        
                         TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
                     };
-                    order.Mixin<OrderDocumentMixin>().WordTemplate = model.DLNTemplate;                    
-                    order.Execute(OrderOperation.Save);
-                    order.Execute(OrderOperation.Activate);
+                    order.Mixin<OrderDocumentMixin>().WordTemplate = model.DLNTemplate;
+                    order.Projects.Add(project.ToLite());
+                    order.Execute(OrderProjectOperation.Save);
+                    order.Execute(OrderProjectOperation.Activate);
 
                     var op = new OrderPositionEntity
                     {
-                        Projects = { project.ToLite() },
                         Order = order.ToLite(),
                         Role = model.Role,
                         OrderReference = model.OrderReference,

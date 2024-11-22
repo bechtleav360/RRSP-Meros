@@ -9,7 +9,7 @@ public class OrderPositionEntity : Entity
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
     [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
-    public MList<Lite<ProjectEntity>> Projects { get; set; } = new MList<Lite<ProjectEntity>>();
+    public MList<Lite<ProjectEntity>> Projects { get; private set; } = new MList<Lite<ProjectEntity>>();
 
     [StringLengthValidator(Max = 100)]
     public string Role { get; set; }

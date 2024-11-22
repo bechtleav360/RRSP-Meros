@@ -28,7 +28,7 @@ public static class CommunicationLetterLogic
                     e.Title,
                     e.Date,
                     e.Description,
-                    e.Project
+                    e.OrderProject
                 });
 
             CommunicationLetterGraph.Register();
@@ -76,7 +76,7 @@ public static class CommunicationLetterLogic
 
             new Execute(CommunicationLetterOperation.SendEmail)
             {
-                CanExecute = (cl) => cl.OrderProject?.InDB(pr => pr.Mixin<OrderProjectCommunicationLetterMixin>().CommunicationLetterEmailTemplate) == null ? CommunicationLetterMessage.OrderProjectCommunicationLetterEmailTemplateIsNotConfigured.NiceToString() : null,
+                CanExecute = (cl) => cl.OrderProject?.InDB(pr => pr.Mixin<OrderProjectIsoMixin>().CommunicationLetterEmailTemplate) == null ? CommunicationLetterMessage.OrderProjectCommunicationLetterEmailTemplateIsNotConfigured.NiceToString() : null,
 
                 Execute = (cl, args) =>
                 {
@@ -93,7 +93,7 @@ public static class CommunicationLetterLogic
                         recipients.ForEach(r =>
                         {
                             var emailModel = new CommunicationLetterEmailModel(cl, r);
-                            var template = cl.OrderProject!.InDB(sr => sr.Mixin<OrderProjectCommunicationLetterMixin>().CommunicationLetterEmailTemplate!);
+                            var template = cl.OrderProject!.InDB(sr => sr.Mixin<OrderProjectIsoMixin>().CommunicationLetterEmailTemplate!);
                             var email = EmailTemplateLogic.CreateEmailMessage(template, cl, emailModel, CultureInfo.GetCultureInfo("de-DE")).SingleEx();
                             email.Attachments.AddRange(cl.Items.Select(cli => new EmailAttachmentEmbedded
                             {

@@ -25,6 +25,8 @@ public static class ProjectLogic
 
     public static event Action<ProjectEntity> OnSave = null!;
 
+    public static event Action<ProjectEntity, Lite<ProjectEntity>> OnDeleteWithAlternative = null!;
+
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this UserEntity u) =>
         As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(u.ToLite()) && !pm.Deleted).Select(a => a.Project.Entity));
@@ -121,7 +123,21 @@ public static class ProjectLogic
                         Email = pm.User.Entity.Email!,
                         Source = pm.ToLite(),
                     }).ToList();
-            
+
+            OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
+            {
+                var membersQuery = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(toDelete) &&
+                    Database.Query<ProjectMemberEntity>().Any(pma => pma.Project.Is(alternative) && pma.User.Is(pm.User)));
+                var existingMembers = membersQuery.ToList();
+                var users = existingMembers.Select(pm => pm.User);
+
+                var alternativeMembers = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(alternative) && users.Contains(pm.User)).ToDictionary(pm => pm.User, pm => pm.ToLite());
+
+                foreach (var member in existingMembers)
+                    Administrator.MoveAllForeignKeys(member.ToLite(), alternativeMembers.GetOrThrow(member.User));
+                
+                membersQuery.UnsafeDelete();
+            };
 
             sb.Include<ExternalProjectMemberEntity>()
                 .WithQuery(() => e => new
@@ -144,7 +160,7 @@ public static class ProjectLogic
                         Name = epm.ToString()!,
                         Email = epm.Email!,
                         Source = epm.ToLite(),
-                    }).ToList();           
+                    }).ToList();
 
             sb.Include<ProjectPositionEntity>()
                   .WithSave(ProjectPositionOperation.Save)
@@ -348,6 +364,23 @@ public static class ProjectLogic
                 {
                     NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
                     e.Delete();
+                },
+            }.Register();
+
+            new Delete(ProjectOperation.DeleteWithAlternative)
+            {
+                FromStates = { ProjectState.Archived },
+                Delete = (toDelete, args) =>
+                {
+                    NotificationConfigLogic.DeleteAllConfigs(toDelete.ToLite());
+
+                    var alternative = args.GetArg<Lite<ProjectEntity>>();
+
+                    OnDeleteWithAlternative?.Invoke(toDelete, alternative);
+
+                    Administrator.MoveAllForeignKeys(toDelete.ToLite(), alternative);
+
+                    toDelete.Delete();
                 },
             }.Register();
         }

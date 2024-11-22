@@ -22,6 +22,9 @@ public class OrderProjectEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string? NavisionOrderNumber { get; set; }
 
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<ProjectEntity>> Projects { get; set; } = [];
+
     [StringLengthValidator(Max = 200)]
     public string? OrderDesignation { get; set; }
 
@@ -36,6 +39,8 @@ public class OrderProjectEntity : Entity
     public MList<OrderTimeCategoryEntity> TimeCategories { get; set; } = new MList<OrderTimeCategoryEntity>();
 
     public bool AvoidBookingOverLimit { get; set; }
+    
+    public bool IsInternal { get; set; }
     
     [DecimalsValidator, Unit("€")]
     public decimal? MaxCost { get; set; }
@@ -124,7 +129,7 @@ public enum OrderMessage
 }
 
 [AutoInit]
-public static class OrderOperation
+public static class OrderProjectOperation
 {
     public static readonly ConstructSymbol<OrderProjectEntity>.Simple Create;
     public static readonly ExecuteSymbol<OrderProjectEntity> Save;

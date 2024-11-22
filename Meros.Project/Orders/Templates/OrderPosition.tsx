@@ -39,7 +39,6 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx4.subCtx(b => b.order)} readOnly={!ctx.value.isNew} onChange={() => forceUpdate()} />
-          <EntityStrip ctx={ctx4.subCtx(b => b.projects)} vertical onChange={() => forceUpdate()} />
           <AutoLine ctx={ctx4.subCtx(b => b.role)} />
           <AutoLine ctx={ctx4.subCtx(b => b.orderReference)} />
           <AutoLine ctx={ctx4.subCtx(b => b.bookableFrom)} />

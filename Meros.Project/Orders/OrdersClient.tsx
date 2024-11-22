@@ -2,7 +2,7 @@ import React from 'react'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Finder } from '@framework/Finder'
-import { ExternalBillableConceptEntity, OrderBudgetModel, OrderProjectEntity, OrderMessage, OrderOperation, OrderPositionBudgetModel, OrderPositionEntity, OrderPositionOperation, OrderPositionState, OrderState } from './Meros.Project.Orders';
+import { ExternalBillableConceptEntity, OrderBudgetModel, OrderProjectEntity, OrderMessage, OrderProjectOperation, OrderPositionBudgetModel, OrderPositionEntity, OrderPositionOperation, OrderPositionState, OrderState } from './Meros.Project.Orders';
 import { ifError } from '@framework/Globals'
 import { ValidationError } from '@framework/Services'
 import { Lite, SearchMessage } from '@framework/Signum.Entities'
@@ -27,7 +27,7 @@ export namespace OrdersClient {
       color: "warning",
     }));
   
-    Operations.addSettings(new EntityOperationSettings(OrderOperation.Save, {
+    Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.Save, {
       onClick: eoc =>
         Operations.API.executeEntity(eoc.entity.avoidBookingOverLimit ? eoc.entity : { ...eoc.entity, maxCost: undefined! }, eoc.operationInfo.key)
           .then(eoc.onExecuteSuccess ?? (pack => {
@@ -42,30 +42,30 @@ export namespace OrdersClient {
         onClick: coc => coc.defaultClick()
       }
     }));
-  
-    Operations.addSettings(new EntityOperationSettings(OrderOperation.Close, {
+
+    Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.Close, {
       hideOnCanExecute: true,
       color: "warning",
       confirmMessage: eoc => OrderMessage.ThisWill0AllTheOrderPositionsFromThisOrderContinue.niceToString(OrderPositionEntity.operationInfo(OrderPositionOperation.Close).niceName),
     }));
-  
-    Operations.addSettings(new EntityOperationSettings(OrderOperation.Activate, {
+
+    Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.Activate, {
       hideOnCanExecute: true,
       color: "warning",
     }));
   
-    Operations.addSettings(new EntityOperationSettings(OrderOperation.Reactivate, {
+    Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.Reactivate, {
       hideOnCanExecute: true,
       color: "warning",
       confirmMessage: eoc => OrderMessage.ThisWill0AllTheOrderPositionsFromThisOrderContinue.niceToString(OrderPositionEntity.operationInfo(OrderPositionOperation.Reactivate).niceName),
     }));
-  
-    Operations.addSettings(new EntityOperationSettings(OrderOperation.BackToDraft, {
+
+    Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.BackToDraft, {
       hideOnCanExecute: true,
       color: "warning",
     }));
-  
-    Operations.addSettings(new EntityOperationSettings(OrderOperation.SetOrderPositionResponsible, {
+
+    Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.SetOrderPositionResponsible, {
       commonOnClick: async oc => {
         var user = await Finder.find({
           queryName: UserEntity,
@@ -170,10 +170,8 @@ export namespace OrdersClient {
     return Finder.find<OrderPositionEntity>({
       queryName: OrderPositionEntity,
       filterOptions: [
-        { token: OrderPositionEntity.token(o => o.entity.projects).any(), value: project, pinned: { active: "WhenHasValue" } },
-        {
-          token: OrderPositionEntity.token(o => o.state), value: OrderPositionState.value("Active"),
-        },
+        {token: OrderPositionEntity.token(o => o.order.entity!.projects).any(), value: project, pinned: { active: "WhenHasValue" }},
+        {token: OrderPositionEntity.token(o => o.state), value: OrderPositionState.value("Active"),},
       ]
     });
   }

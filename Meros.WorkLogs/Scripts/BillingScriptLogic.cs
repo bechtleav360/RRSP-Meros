@@ -159,6 +159,16 @@ public static class BillingScriptLogic
                 return null;
             };
 
+            ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) => 
+            {
+                var alternativeBS = Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(alternative)).Single();
+                Database.Query<BillingRuleEntity>().Where(br => br.BillingScript.Entity.Project.Is(toDelete))
+                    .UnsafeUpdate()
+                    .Set(br => br.BillingScript, br => alternativeBS.ToLite())
+                    .Set(br => br.Order, br => alternativeBS.BillingRules.Count + br.Order)
+                    .Execute();
+                Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(toDelete)).UnsafeDelete();
+            };
 
             BillingRulesCache = sb.GlobalLazy(() => Database.Query<BillingRuleEntity>().Select(br => new { Rule = br, Route = (SqlHierarchyId?)br.IfTask!.Entity.Route, Project = br.BillingScript.Entity.Project })
             .AgGroupToFrozenDictionary(a => a.Project, br => br.OrderBy(a => a.Rule.Order).Select(a =>

@@ -8,6 +8,7 @@ import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Orders from './Orders/Meros.Project.Orders'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 export interface IDynamicTaskScript {
@@ -164,8 +165,6 @@ export const ProjectEntity: Type<ProjectEntity> = new Type<ProjectEntity>("Proje
 export interface ProjectEntity extends Entities.Entity {
   Type: "Project";
   name: string;
-  parent: Entities.Lite<ProjectEntity> | null;
-  fullPath: string | null;
   projectManager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
   state: ProjectState;
@@ -267,6 +266,9 @@ export module ProjectMessage {
   export const Configuration: MessageKey = new MessageKey("ProjectMessage", "Configuration");
   export const From: MessageKey = new MessageKey("ProjectMessage", "From");
   export const To: MessageKey = new MessageKey("ProjectMessage", "To");
+  export const ThereIsNotAnyStakeholdersForThisProject: MessageKey = new MessageKey("ProjectMessage", "ThereIsNotAnyStakeholdersForThisProject");
+  export const PleaseSelectTheEmailRecipientsFromStakeholdersList: MessageKey = new MessageKey("ProjectMessage", "PleaseSelectTheEmailRecipientsFromStakeholdersList");
+  export const Delete: MessageKey = new MessageKey("ProjectMessage", "Delete");
 }
 
 export module ProjectOperation {
@@ -274,6 +276,7 @@ export module ProjectOperation {
   export const Reactivate : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Delete");
+  export const DeleteWithAlternative : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.DeleteWithAlternative");
 }
 
 export module ProjectPermission {
@@ -325,6 +328,7 @@ export const StakeholderEmailRecipientsModel: Type<StakeholderEmailRecipientsMod
 export interface StakeholderEmailRecipientsModel extends Entities.ModelEntity {
   Type: "StakeholderEmailRecipientsModel";
   project: Entities.Lite<ProjectEntity>;
+  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   stakeholders: Entities.MList<ProjectEmailRecipientEmbedded>;
   accessToken: string;
 }

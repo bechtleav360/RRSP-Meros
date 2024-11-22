@@ -8,7 +8,7 @@ namespace Meros.ISO;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class DocumentQMEntity : Entity
 {
-    public Lite<ProjectEntity>? Project { get; set; }
+    public Lite<ProjectEntity>? Project { get; private set; }
     
     public Lite<OrderProjectEntity>? OrderProject { get; set; }
 

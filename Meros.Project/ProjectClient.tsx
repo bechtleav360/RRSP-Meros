@@ -1,16 +1,16 @@
 import * as React from 'react'
-import { ajaxPost } from '@framework/Services';
+import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, OperationMessage } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
-import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPhase, ProjectPositionEntity, ProjectState, ProtocolAccess } from './Meros.Project';
+import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPhase, ProjectPositionEntity, ProjectState, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
@@ -27,6 +27,7 @@ import * as AppContext from "@framework/AppContext"
 import { isPermissionAuthorized }from '@framework/AppContext'
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
+
 
 export namespace ProjectClient {
   
@@ -50,7 +51,7 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(CompanyEntity, undefined, { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
-  
+    Navigator.addSettings(new EntitySettings(StakeholderEmailRecipientsModel, t => import('./Templates/StakeholderEmailRecipientsModel'), { modalSize: "md" }));
   
     AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
     AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
@@ -76,7 +77,19 @@ export namespace ProjectClient {
   
     Operations.addSettings(new EntityOperationSettings(ProjectOperation.Delete, {
       hideOnCanExecute: true,
+      group: { key: "Delete", text: () => ProjectMessage.Delete.niceToString(), color: 'danger' }
     }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectOperation.DeleteWithAlternative, {
+      hideOnCanExecute: true,
+      group: { key: "Delete", text: () => ProjectOperation.Delete.key },
+      icon: "code-branch",
+      onClick: eoc => Finder.find({
+        queryName: ProjectEntity,
+        filterOptions: [{ token: ProjectEntity.token(a => a.entity), operation: "DistinctTo", value: eoc.entity }],
+      }).then(alt => alt && eoc.defaultClick(alt))
+    }));
+
   
     Operations.addSettings(new EntityOperationSettings(ProjectMemberOperation.CopyToAnotherProject, {
       isVisible: () => false,
@@ -244,6 +257,13 @@ export namespace ProjectClient {
       return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
     }
   
+    export function getStakeholderEmailRecipients(lite: Lite<ProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
+      return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${lite.id}` });
+    }
+
+    export function getOrderProjectStakeholderEmailRecipients(lite: Lite<OrderProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
+      return ajaxGet({ url: `/api/promt/getOrderProjectStakeholderEmailRecipients/${lite.id}` });
+    }
   }
   
   export interface NotificationResult {

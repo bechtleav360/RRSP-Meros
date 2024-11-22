@@ -8,7 +8,7 @@ namespace Meros.ISO;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class CommunicationLetterEntity : Entity
 {
-    public Lite<ProjectEntity>? Project{ get; set; }
+    public Lite<ProjectEntity>? Project{ get; private set; }
     
     public Lite<OrderProjectEntity>? OrderProject{ get; set; }
 
@@ -77,16 +77,6 @@ public static class CommunicationLetterTypeOperation
 public static class CommunicationLetterFileType
 {
     public static readonly FileTypeSymbol Attachment;
-}
-
-public class OrderProjectCommunicationLetterMixin : MixinEntity
-{
-    OrderProjectCommunicationLetterMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public Lite<EmailTemplateEntity>? CommunicationLetterEmailTemplate { get; set; }
 }
 
 public enum CommunicationLetterMessage

@@ -40,7 +40,7 @@ public static class ProjectStatusReportLogic
     [AutoExpressionField]
     public static IQueryable<OrderPositionEntity> OrderPositions(this ProjectStatusReportEntity e) =>
         As.Expression(() => Database.Query<OrderPositionEntity>()
-        .Where(a => a.Projects.Any(p => p.Is(e.Project)) && a.Order.Entity.Customer.Is(e.Customer) && a.State == OrderPositionState.Active));
+        .Where(a => a.Order.Entity.Projects.Contains(e.Project) && a.Order.Entity.Customer.Is(e.Customer) && a.State == OrderPositionState.Active));
 
 
     [AutoExpressionField]
@@ -349,7 +349,7 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
     private static void CalculateTimeAndCost(ProjectStatusReportEntity e)
     {
         var result = Database.Query<OrderPositionEntity>()
-        .Where(ope => ope.Projects.Any(p => p.Is(e.Project)) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
+        .Where(ope => ope.Order.Entity.Projects.Contains(e.Project) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
             (e.IncludeNonBillableOrderPositions || ope.Type == OrderPositionType.Billable))
         .Select(ope => new
         {

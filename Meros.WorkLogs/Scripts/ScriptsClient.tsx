@@ -3,12 +3,12 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings, ViewPromise } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { BillableUserGroupEntity, BillingRuleEntity, BillingScriptEntity } from './Meros.WorkLogs.Scripts'
-import { SearchMessage, isEntity, isEntityPack, newMListElement, toLite } from '@framework/Signum.Entities'
+import { Lite, SearchMessage, isEntity, isEntityPack, newMListElement, toLite } from '@framework/Signum.Entities'
 import { LabelEntity } from '../../Meros.Tasks/Meros.Tasks'
 import { ViewReplacer } from '@framework/Frames/ReactVisitor'
 import { useAPI } from '@framework/Hooks'
 import { SearchValueLine } from '@framework/Search'
-import { OrderPositionEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { OrderPositionEntity, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import SelectorModal from '@framework/SelectorModal'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 
@@ -52,21 +52,28 @@ export namespace ScriptsClient {
               { token: BillingRuleEntity.token(a => a.ifUserGroup) },
               { token: BillingRuleEntity.token(a => a.billingScript!.entity?.project) },
             ]
-          }} create onCreate={() =>
-            SelectorModal.chooseLite(ProjectEntity, ctx.value.projects.map(p => p.element))
-              .then(proj => Finder.fetchEntities({
-                queryName: BillingScriptEntity,
-                filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: proj }],
-              })).then(billingScript => {
-                if (billingScript.length == 0)
-                  return Promise.resolve(null);
-                billingScript[0].billingRules.insertAt(0, newMListElement(BillingRuleEntity.New({
-                  billingScript: toLite(billingScript[0]),
-                  thenBehaviour: 'Workable',
-                  thenOrderPosition: toLite(ctx.value)
-                })));
-                return Navigator.view(billingScript[0]);
-              })} />]); 
+          }}
+          create
+          onCreate={async () => {
+
+            var projects = await Finder.useInDBList(ctx.value.order, OrderProjectEntity.token(o => o.entity.projects).element());
+            if (!projects)
+              return;
+            var proj = await SelectorModal.chooseLite(ProjectEntity, projects);
+            var billingScript = await Finder.fetchEntities({
+              queryName: BillingScriptEntity,
+              filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: proj }],
+            });
+            if (billingScript.length == 0)
+              return Promise.resolve(null);
+            billingScript[0].billingRules.insertAt(0, newMListElement(BillingRuleEntity.New({
+              billingScript: toLite(billingScript[0]),
+              thenBehaviour: 'Workable',
+              thenOrderPosition: toLite(ctx.value)
+            })));
+            return Navigator.view(billingScript[0]);
+          }}
+        />]); 
   
     });
   

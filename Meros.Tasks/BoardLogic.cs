@@ -52,6 +52,18 @@ public static class BoardLogic
                     b.Project,
                 });
 
+            ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
+            {
+                var alternativeBoards = Database.Query<BoardEntity>().Where(pm => pm.Project.Is(alternative)).ToDictionary(b => b.Name, b => b.ToLite());               
+                
+                var boardsQuery = Database.Query<BoardEntity>().Where(b => b.Project.Is(toDelete) && alternativeBoards.Keys.Contains(b.Name));
+
+                foreach (var board in boardsQuery.ToList())
+                    Administrator.MoveAllForeignKeys(board.ToLite(), alternativeBoards.GetOrThrow(board.Name));
+
+                boardsQuery.UnsafeDelete();
+            };
+
             sb.Include<ColumnEntity>()
                 .WithExpressionFrom((ProjectEntity pe) => pe.Columns())
                 .WithQuery(() => c => new
@@ -62,9 +74,6 @@ public static class BoardLogic
                     c.Project,
                     c.ArchiveTasksOlderThan,
                 });
-
-
-
 
             new Graph<ColumnEntity>.Execute(ColumnOperation.Save)
             {

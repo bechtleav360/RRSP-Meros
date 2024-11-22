@@ -8,8 +8,8 @@ import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
-import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 
@@ -40,7 +40,7 @@ export interface CommunicationLetterItemEmbedded extends Entities.EmbeddedEntity
 }
 
 export module CommunicationLetterMessage {
-  export const ProjectCommunicationLetterEmailTemplateIsNotConfigured: MessageKey = new MessageKey("CommunicationLetterMessage", "ProjectCommunicationLetterEmailTemplateIsNotConfigured");
+  export const OrderProjectCommunicationLetterEmailTemplateIsNotConfigured: MessageKey = new MessageKey("CommunicationLetterMessage", "OrderProjectCommunicationLetterEmailTemplateIsNotConfigured");
 }
 
 export module CommunicationLetterOperation {
@@ -263,19 +263,14 @@ export module ISOReportOperation {
   export const Delete : Operations.DeleteSymbol<ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Delete");
 }
 
-export const ProjectCommunicationLetterMixin: Type<ProjectCommunicationLetterMixin> = new Type<ProjectCommunicationLetterMixin>("ProjectCommunicationLetterMixin");
-export interface ProjectCommunicationLetterMixin extends Entities.MixinEntity {
-  Type: "ProjectCommunicationLetterMixin";
+export const OrderProjectIsoMixin: Type<OrderProjectIsoMixin> = new Type<OrderProjectIsoMixin>("OrderProjectIsoMixin");
+export interface OrderProjectIsoMixin extends Entities.MixinEntity {
+  Type: "OrderProjectIsoMixin";
+  iSO9001Settings: ISO9001SettingsEmbedded | null;
   communicationLetterEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
 }
 
-export const ProjectIsoMixin: Type<ProjectIsoMixin> = new Type<ProjectIsoMixin>("ProjectIsoMixin");
-export interface ProjectIsoMixin extends Entities.MixinEntity {
-  Type: "ProjectIsoMixin";
-  iSO9001Settings: ISO9001SettingsEmbedded | null;
-}
-
-export module ProjectIsoTask {
-  export const SetISOSetting : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ProjectIsoTask.SetISOSetting");
+export module OrderProjectIsoTask {
+  export const SetISOSetting : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "OrderProjectIsoTask.SetISOSetting");
 }
 

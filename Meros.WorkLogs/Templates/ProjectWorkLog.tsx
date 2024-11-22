@@ -21,7 +21,7 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): 
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create
-      findOptions={{ queryName: OrderPositionEntity, filterOptions: [{ token: OrderPositionEntity.token(a => a.entity.projects).any(), value: ctx.value }] }}
+      findOptions={{ queryName: OrderPositionEntity, filterOptions: [{ token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
     {BillingScriptEntity.tryTypeInfo() &&

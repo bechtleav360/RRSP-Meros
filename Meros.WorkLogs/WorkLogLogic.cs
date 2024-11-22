@@ -449,7 +449,7 @@ public static class WorkLogLogic
 
         if (rule == null)
         {
-            if (!Database.Query<OrderPositionEntity>().Any(op => op.Projects.Contains(task.Project)))
+            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Project)))
                 return (BillableBehaviour.Workable, null);
 
             throw new InvalidOperationException("No applicable Billable Rule found");

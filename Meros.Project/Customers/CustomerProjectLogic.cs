@@ -108,9 +108,8 @@ public static class CustomerProjectLogic
     {
         var current = Database.Query<CustomerProjectEntity>().Where(cp => cp.Customer.Is(c)).ToList();
 
-        var should = Database.Query<OrderPositionEntity>()
-            .Where(cp => cp.Order.Entity.Customer.Is(c))
-            .Where(cp => cp.State == OrderPositionState.Active && cp.Order.Entity.State == OrderState.Active)
+        var should = Database.Query<OrderProjectEntity>()
+            .Where(op => op.Customer.Is(c) && op.State == OrderState.Active)
             .SelectMany(a => a.Projects)
             .Distinct()
             .ToList();

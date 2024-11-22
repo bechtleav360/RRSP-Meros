@@ -44,7 +44,7 @@ public static class DocumentQMLogic
                     e.ContentStatus,
                     e.ResponsibleForDelivering,
                     e.ResponsibleForAcceptance,
-                    e.Project,
+                    e.OrderProject,
                 });
 
             DocumentQMGraph.Register();
@@ -125,12 +125,11 @@ public static class DocumentQMLogic
                             OrderProject = order.ToLite(),
                             Type = dt.Type,
                             Name = dt.Name,
-                        }).BulkInsertQueryIds(a => new { a.Project, a.Type });
+                        }).BulkInsertQueryIds(a => new { a.OrderProject, a.Type });
                 },
             }.Register();
         }
     }
-
 
     public class DocumentQMGraph : Graph<DocumentQMEntity>
     {
@@ -193,9 +192,9 @@ public static class DocumentQMLogic
         }
     }
 
-    public static byte[] CreateExcel(Lite<ProjectEntity> project)
+    public static byte[] CreateExcel(Lite<OrderProjectEntity> order)
     {
-        var docs = Database.Query<DocumentQMEntity>().Where(d => d.Project.Is(project)).ToList();
+        var docs = Database.Query<DocumentQMEntity>().Where(d => d.OrderProject.Is(order)).ToList();
 
         if (docs == null || docs.Count == 0)
             throw new ApplicationException(ExcelMessage.ThereAreNoResultsToWrite.NiceToString());
@@ -271,12 +270,12 @@ public static class DocumentQMLogic
 
                 SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
 
-                // project
+                // order project
                 Row row = new Row();
 
                 row.Append(
-                    ConstructCell("Projekt", CellValues.String, 2),
-                    ConstructCell($"{docs.First().Project}", CellValues.String, 1)
+                    ConstructCell("Order Projekt", CellValues.String, 2),
+                    ConstructCell($"{order}", CellValues.String, 1)
                     );
 
                 sheetData.AppendChild(row);
