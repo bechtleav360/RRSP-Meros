@@ -32,7 +32,7 @@ function startDateCalendar(month: DateTime) {
 }
 
 function endDateCalendar(month: DateTime) {
-  return month.endOf('month').set({ weekday: 8 /*next monday*/ });
+  return month.endOf('month').plus({ 'week': 1}).set({ weekday: 1 /*next monday*/ });
 }
 
 
