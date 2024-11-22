@@ -1,16 +1,16 @@
 using Signum.Files;
 
-namespace Meros.Career.Protocol;
+namespace Meros.Career.CheckIn;
 
-public static class ProtocolLogic
+public static class CheckInLogic
 {
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm attachment)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            sb.Include<ProtocolEntity>()
-                .WithSave(ProtocolOperation.Save)
-                .WithDelete(ProtocolOperation.Delete)
+            sb.Include<CheckInEntity>()
+                .WithSave(CheckInOperation.Save)
+                .WithDelete(CheckInOperation.Delete)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -21,7 +21,7 @@ public static class ProtocolLogic
                     e.Title
                 });
 
-            FileTypeLogic.Register(ProtocolFileType.ProtocolAttachment, attachment);
+            FileTypeLogic.Register(CheckInFileType.CheckInAttachment, attachment);
         }
     }
 }

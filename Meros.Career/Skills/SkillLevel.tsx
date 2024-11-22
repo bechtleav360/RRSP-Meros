@@ -391,14 +391,14 @@ export function SkillLevelEdit(p: {
 }
 
 
-export function SkillLevelPlanning(p: {
+export function SkillLevelAgreement(p: {
   userLevel: number  | null
   planningLevel: number | null,
   readOnly: boolean,
   skill: SkillEntity,
   practice: Lite<PracticeEntity> | null,
   mandatory?: boolean,
-  onChange: (newPlanningLevel: number | null) => void
+  onChange: (newAgreementLevel: number | null) => void
 }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();

@@ -1,16 +1,16 @@
 using Signum.Authorization;
 using Signum.Files;
 
-namespace Meros.Career.Protocol;
+namespace Meros.Career.CheckIn;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProtocolEntity : Entity
+[EntityKind(EntityKind.Main, EntityData.Transactional), Description("Check-in"), PluralDescription("Check-ins")]
+public class CheckInEntity : Entity
 {
     public Lite<UserEntity> User { get; set; }
 
     public DateOnly AgreedOn { get; set; } = Clock.Today;
 
-    public ProtocolType Type { get; set; }
+    public CheckInType Type { get; set; }
 
     public string Title { get; set; }
 
@@ -18,7 +18,7 @@ public class ProtocolEntity : Entity
     public string Text { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    [DefaultFileType(nameof(ProtocolFileType.ProtocolAttachment), nameof(ProtocolFileType))]
+    [DefaultFileType(nameof(CheckInFileType.CheckInAttachment), nameof(CheckInFileType))]
     public MList<FilePathEmbedded> Attachments { get; set; } = new MList<FilePathEmbedded>();
 
     [AutoExpressionField]
@@ -26,20 +26,20 @@ public class ProtocolEntity : Entity
 }
 
 [AutoInit]
-public static class ProtocolOperation
+public static class CheckInOperation
 {
-    public static readonly ExecuteSymbol<ProtocolEntity> Save;
-    public static readonly DeleteSymbol<ProtocolEntity> Delete;
+    public static readonly ExecuteSymbol<CheckInEntity> Save;
+    public static readonly DeleteSymbol<CheckInEntity> Delete;
 }
 
-public enum ProtocolType
+public enum CheckInType
 {
     Feedback,
     InternalNotes
 }
 
 [AutoInit]
-public static class ProtocolFileType
+public static class CheckInFileType
 {
-    public static readonly FileTypeSymbol ProtocolAttachment;
+    public static readonly FileTypeSymbol CheckInAttachment;
 }

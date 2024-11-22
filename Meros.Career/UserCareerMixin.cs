@@ -101,7 +101,7 @@ public enum SkillEvaluationStatus
     Idle,
     UserEvaluation,
     PrincipalEvaluation,
-    Agreement,
+    Alignment,
 }
 
 [AutoInit]
@@ -110,7 +110,7 @@ public static class UserSkillEvaluationOperation
     public static ExecuteSymbol<UserEntity> StartUserEvaluation;
     public static ExecuteSymbol<UserEntity> FinishUserEvaluation;
     public static ExecuteSymbol<UserEntity> FinishPrincipalEvaluation;
-    public static ExecuteSymbol<UserEntity> FinishAgreement;
+    public static ExecuteSymbol<UserEntity> FinishEvaluationAlignment;
     public static ExecuteSymbol<UserEntity> RestartEvaluation;
 }
 

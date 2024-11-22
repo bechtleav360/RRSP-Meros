@@ -287,7 +287,7 @@ export type SkillEvaluationStatus =
   "Idle" |
   "UserEvaluation" |
   "PrincipalEvaluation" |
-  "Agreement";
+  "Alignment";
 
 export const SkillGroupEntity: Type<SkillGroupEntity> = new Type<SkillGroupEntity>("SkillGroup");
 export interface SkillGroupEntity extends Entities.Entity {
@@ -450,7 +450,7 @@ export module UserSkillEvaluationOperation {
   export const StartUserEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.StartUserEvaluation");
   export const FinishUserEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishUserEvaluation");
   export const FinishPrincipalEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishPrincipalEvaluation");
-  export const FinishAgreement : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishAgreement");
+  export const FinishEvaluationAlignment : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishEvaluationAlignment");
   export const RestartEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.RestartEvaluation");
 }
 

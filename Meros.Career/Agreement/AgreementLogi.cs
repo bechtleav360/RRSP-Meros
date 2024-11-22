@@ -1,0 +1,151 @@
+using Signum.Authorization;
+
+namespace Meros.Career.Agreement;
+
+public static class AgreementLogic
+{
+
+    [AutoExpressionField]
+    public static AgreementEntity? Next(this AgreementEntity e) => As.Expression(() => Database.Query<AgreementEntity>().Where(p => p.Previous.Is(e)).SingleOrDefault());
+
+
+    [AutoExpressionField]
+    public static IQueryable<AgreementEntity> Agreements(this UserEntity e) =>
+        As.Expression(() => Database.Query<AgreementEntity>().Where(a => a.User.Is(e)));
+
+
+    public static void Start(SchemaBuilder sb)
+    {
+        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        {
+            sb.Include<AgreementEntity>()
+                .WithUniqueIndex(p => new {  p.User }, p => p.State == AgreementState.Active || p.State == AgreementState.Draft)
+                .WithExpressionFrom((UserEntity u) => u.Agreements())
+                .WithVirtualMList(e => e.Targets, t => t.Agreement)
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.User,
+                    e.AgreedOn,
+                    e.State
+                });
+
+            QueryLogic.Expressions.Register((AgreementEntity p) => p.Next(), AgreementMessage.Next);
+
+            AgreementGraph.Register();
+
+            sb.Include<AgreementTargetEntity>()
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Type,
+                      e.Deadline,
+                      e.Completed
+                  });
+        }
+    }
+}
+
+
+public class AgreementGraph : Graph<AgreementEntity, AgreementState>
+{
+    public static void Register()
+    {
+        GetState = p => p.State;
+
+        new ConstructFrom<UserEntity>(AgreementOperation.CreatePlanFromUser)
+        {
+            ToStates = { AgreementState.Draft },
+            Construct = (u, _) =>
+            {
+                var last = u.Agreements().MaxBy(p => p.AgreedOn);
+                if (last != null)
+                    return last.ConstructFrom(AgreementOperation.CreateNext);
+
+                return new AgreementEntity
+                {
+                    User = u.ToLite(),
+                    AgreedOn = Clock.Today,
+                    State = AgreementState.Draft,
+                };
+            },
+        }.Register();
+
+        new ConstructFrom<AgreementEntity>(AgreementOperation.CreateNext)
+        {
+
+            ToStates = { AgreementState.Draft },
+            CanConstruct = e => e.Next() != null ? AgreementMessage.ThisPlanIsNotTheLastPlan.NiceToString() :
+            e.State != AgreementState.Closed ? "This plann should be closed first": 
+            null,
+            Construct = (e, _) => new AgreementEntity
+            {
+                User = e.User,
+                AgreedOn = Clock.Today,
+                Previous = e.ToLite(),
+                Targets = e.Targets.Where(t => !t.Completed).Select(t => t.Clone()).ToMList(),
+                State = AgreementState.Draft,
+            },
+        }.Register();
+
+        new Execute(AgreementOperation.Save)
+        {
+            FromStates = { AgreementState.Draft },
+            ToStates = { AgreementState.Draft },
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => { },
+        }.Register();
+
+        new Execute(AgreementOperation.Activate)
+        {
+            FromStates = { AgreementState.Draft },
+            ToStates = { AgreementState.Active },
+            Execute = (e, _) =>
+            {
+                e.State = AgreementState.Active;
+            },
+        }.Register();
+
+        new Execute(AgreementOperation.BackToDraft)
+        {
+            FromStates = { AgreementState.Active },
+            ToStates = { AgreementState.Draft },
+            Execute = (e, _) =>
+            {
+                e.State = AgreementState.Draft;
+            },
+        }.Register();
+
+
+        new Execute(AgreementOperation.Close)
+        {
+            FromStates = { AgreementState.Active },
+            ToStates = { AgreementState.Closed },
+            Execute = (e, _) =>
+            {
+                e.State = AgreementState.Closed;
+            },
+        }.Register();
+
+        new Execute(AgreementOperation.Reopen)
+        {
+            CanExecute = a => Database.Query<AgreementEntity>().Any(p => p.User.Is(p.User) && p.State != AgreementState.Closed) ? "There is already another non-closed planning" : null,
+            FromStates = { AgreementState.Closed },
+            ToStates = { AgreementState.Active },
+            Execute = (e, _) =>
+            {
+                e.State = AgreementState.Active;
+            },
+        }.Register();
+
+
+        new Delete(AgreementOperation.Delete)
+        {
+            FromStates = {  AgreementState.Draft, AgreementState.Closed },
+            Delete = (e, _) => { e.Delete(); },
+        }.Register();
+    }
+}

@@ -31,6 +31,12 @@ export namespace SkillClient {
     function registerPropertyFormatterUserSkill(pr: PropertyRoute | undefined) {
 
       Finder.registerPropertyFormatter(pr, new Finder.CellFormatter((val, ctx, token) => {
+
+        if (val == null) {
+          if (pr && pr.member?.minPropertyAllowed == "None")
+            return null;
+        }
+
         var parentToken = token.parent?.fullKey ?? "Entity";
 
         var skill = ctx.searchControl?.tryGetRowValue<SkillEntity>(ctx.row, parentToken + ".Skill");
@@ -168,7 +174,7 @@ export namespace SkillClient {
       hideOnCanExecute: true,
     }));
 
-    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishAgreement, {
+    Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishEvaluationAlignment, {
       icon: "handshake",
       color: "success",
       hideOnCanExecute: true,

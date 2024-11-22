@@ -23,34 +23,36 @@ import { IconTypeaheadLine } from '@framework/Components/IconTypeahead';
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
 
-  const ctx = p.ctx.subCtx({ labelColumns: 2 });
-  const ctxBasic = p.ctx.subCtx({ formGroupStyle: "Basic" });
+  const [isPreview, setIsPreview] = useIsPreview(p.ctx.value);
+  const ctx = p.ctx.subCtx({ labelColumns: 2, readOnly: isPreview });
   const forceUpdate = useForceUpdate();
 
-  const [isPreview, setIsPreview] = useIsPreview(p.ctx.value);
 
   function renderMain() {
     return (
 
       <div>
+        {!p.ctx.readOnly && <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
+          <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
+        </a>
+        }
         <AutoLine ctx={ctx.subCtx(s => s.name)}
           helpText={<CheckboxLine ctx={ctx.subCtx(s => s.isGeneral)} inlineCheckbox />}
-          extraButtons={vl => <CopyPromptButton skill={ctx.value} />} />
+          extraButtons={vl => !isPreview && < CopyPromptButton skill={ctx.value} />} />
         {p.ctx.value.isNew || < AutoLine ctx={ctx.subCtx(s => s.state)} readOnly />}
-        {/*<MarkDownTextAreaLine ctx={ctx.subCtx(s => s.description)} />*/}
 
         <div className="mt-4 mb-4">
-          <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
-            <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
-          </a>
 
           {isPreview ?
-            <Markdown>{ctx.value.description}</Markdown> :
+            <FormGroup ctx={ctx.subCtx(a => a.description)}>
+              {id => <Markdown>{ctx.value.description}</Markdown>}
+            </FormGroup>
+            :
             <AutoLine ctx={ctx.subCtx(s => s.description)} />
           }
         </div>
 
-        <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={3}
+        {!isPreview && <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={3}
           extraButtons={vl => <a className="sf-line-button mx-1" onClick={async e => {
             e.preventDefault();
 
@@ -80,6 +82,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
 
             forceUpdate();
           }} />
+        }
 
 
 
@@ -89,39 +92,45 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
             .filter(a => a.value.practice == null)
             .orderBy(a => a.value.level)
             .map(c =>
+              <div className="mb-2">
+                <MarkDownTextAreaLine key={c.value.level} isPreview={isPreview}
+                  label={<div><strong>Level {c.value.level}</strong> <br /><SkillLevel level={c.value.level} skill={ctx.value} /></div>}
+                  ctx={c.subCtx(a => a.description)}
+                  helpText={<div>
 
-              <MarkDownTextAreaLine key={c.value.level}
-                label={<div className="d-flex"><SkillLevel level={c.value.level} skill={ctx.value} />&nbsp;Level {c.value.level}</div>}
-                ctx={c.subCtx(a => a.description)}
-                helpText={<div>
+                    {mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
+                      .filter(c2 => c2.value.practice != null && c.value.level == c2.value.level)
+                      .map(c2 => <MarkDownTextAreaLine key={c2.value.practice!.id}
+                        isPreview={isPreview}
+                        ctx={c2.subCtx(a => a.description, { formGroupStyle: "Basic" })} label={<span style={{ color: "black" }}>
+                          <a href="#" className="sf-line-button sf-remove" onClick={e => {
+                            e.preventDefault();
+                            ctx.value.levelDescriptions.extract(a => a.element == c2.value);
+                            ctx.value.modified = true;
+                            forceUpdate();
 
-                  {mlistItemContext(ctx.subCtx(a => a.levelDescriptions))
-                    .filter(c2 => c2.value.practice != null && c.value.level == c2.value.level)
-                    .map(c2 => <MarkDownTextAreaLine key={c2.value.practice!.id} ctx={c2.subCtx(a => a.description, { formGroupStyle: "Basic" })} label={<span style={{ color: "black" }}>
-                      <a href="#" className="sf-line-button sf-remove" onClick={e => {
+                          }} >{EntityBaseController.getRemoveIcon()}</a> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
+                    }
+                    {!isPreview &&
+                      <a href="#" className="sf-line-button sf-create" onClick={e => {
                         e.preventDefault();
-                        ctx.value.levelDescriptions.extract(a => a.element == c2.value);
-                        ctx.value.modified = true;
-                        forceUpdate();
+                        Finder.find(PracticeEntity)
+                          .then(p => {
+                            if (!p)
+                              return;
 
-                      }} >{EntityBaseController.getRemoveIcon()}</a> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
-                  }
-                  <a href="#" className="sf-line-button sf-create" onClick={e => {
-                    e.preventDefault();
-                    Finder.find(PracticeEntity)
-                      .then(p => {
-                        if (!p)
-                          return;
+                            ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: c.value.level, practice: p })));
+                            ctx.value.modified = true;
+                            forceUpdate();
+                          });
 
-                        ctx.value.levelDescriptions.push(newMListElement(SkillLevelDescriptionEmbedded.New({ level: c.value.level, practice: p })));
-                        ctx.value.modified = true;
-                        forceUpdate();
-                      });
+                      }}
+                      >{EntityBaseController.getCreateIcon()} Add Hint for Practice</a>
+                    }
+                  </div>}
 
-                  }}
-                  >{EntityBaseController.getCreateIcon()} Add Hint for Practice</a>
-                </div>}
-              />
+                />
+              </div>
             )
         }
       </div>
@@ -129,27 +138,16 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
   }
 
 
-  const hideLevel = UserSkillEntity.memberInfo(a => a.skillLevel).minPropertyAllowed == "None";
-
   return (
     <div>
- 
+
       {ctx.value.isNew && renderMain()}
       {!ctx.value.isNew && <Tabs defaultActiveKey="main">
         <Tab eventKey="main" title={<span>Main</span>} >
           {renderMain()}
         </Tab>
-        {getTab(hideLevel?  {
-          queryName: UserSkillEntity,
-          filterOptions: [{
-            token: UserSkillEntity.token(a => a.skill),
-            value: ctx.value,
-          }],
-          columnOptionsMode: "Remove",
-          columnOptions: [{
-            token: UserSkillEntity.token(a => a.skillLevel),
-          }],
-        } : {
+
+        {getTab({
           queryName: UserSkillEntity,
           filterOptions: [{
             token: UserSkillEntity.token(a => a.skill),
@@ -160,6 +158,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
             orderType: "Descending"
           }],
         })}
+
         {getTab({
           queryName: CareerPathEntity,
           filterOptions: [{
@@ -167,22 +166,6 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
             value: ctx.value,
           }],
         })}
-
-        {/*{getTab({*/}
-        {/*  queryName: CareerPathStepEntity,*/}
-        {/*  filterOptions: [{*/}
-        {/*    token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.skill),*/}
-        {/*    value: ctx.value,*/}
-        {/*    removeElementWarning: true,*/}
-        {/*  }],*/}
-        {/*  columnOptionsMode: "Add",*/}
-        {/*  columnOptions: [*/}
-        {/*    { token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level) }*/}
-        {/*  ],*/}
-        {/*  orderOptions: [*/}
-        {/*    { token: CareerPathStepEntity.token(a => a.entity.skillLevels).element().append(a => a.level), orderType: "Descending" },*/}
-        {/*  ],*/}
-        {/*})}*/}
 
         {getTab({
           queryName: CertificateEntity,
@@ -243,7 +226,7 @@ function getTab(fo: FindOptions) {
 }
 
 
-function MarkDownTextAreaLine(p: { ctx: TypeContext<string | null>, label?: React.ReactElement, helpText?: React.ReactElement }) {
+function MarkDownTextAreaLine(p: { ctx: TypeContext<string | null>, label?: React.ReactElement, helpText?: React.ReactElement, isPreview: boolean }) {
 
   const forceUpdate = useForceUpdate();
 
@@ -258,18 +241,11 @@ function MarkDownTextAreaLine(p: { ctx: TypeContext<string | null>, label?: Reac
   };
 
   return <FormGroup ctx={p.ctx} label={p.label} helpText={p.helpText}>
-    {id =>
-      <div className="row">
-        <div className="col-sm-6">
-          <TextArea value={p.ctx.value ?? ""}
-            onChange={e => { p.ctx.value = e.currentTarget.value; forceUpdate(); }}
-            onBlur={handleBlur}
-            className={classes(p.ctx.formControlClass, p.ctx.memberInfo().required && !p.ctx.readOnly && !p.ctx.value && "sf-mandatory")} />
-        </div>
-        <div className="col-sm-6">
-          <Markdown>{p.ctx.value}</Markdown>
-        </div>
-      </div>
+    {id => p.isPreview ? <Markdown>{p.ctx.value}</Markdown> :
+      <TextArea value={p.ctx.value ?? ""}
+        onChange={e => { p.ctx.value = e.currentTarget.value; forceUpdate(); }}
+        onBlur={handleBlur}
+        className={classes(p.ctx.formControlClass, p.ctx.memberInfo().required && !p.ctx.readOnly && !p.ctx.value && "sf-mandatory")} />
     }
   </FormGroup>
 
@@ -363,6 +339,6 @@ export function useIsPreview(entity: Entity): [boolean, (val: boolean) => void] 
   }, [entity]);
 
   return [isPreview, setIsPreview]
-} 
+}
 
 
