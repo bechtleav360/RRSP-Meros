@@ -55,35 +55,37 @@ export default function OrderProjectIso(p: { ctx: TypeContext<OrderProjectEntity
           ],
         }}
       />}
+      <div className='mt-3 col-6'>
+        <EntityLine
+          ctx={ctx.subCtx(OrderProjectIsoMixin).subCtx(a => a.communicationLetterEmailTemplate, { formGroupStyle: 'Basic' })}
+          findOptions={{
+            queryName: EmailTemplateEntity,
+            filterOptions: [{ token: EmailTemplateEntity.token(et => et.entity.query!.key), value: "CommunicationLetter" }]
+          }}
+          create={true}
+          onCreate={async () => {
+            var models = await Finder.fetchEntities({
+              queryName: EmailModelEntity,
+              filterOptions: [{ token: EmailModelEntity.token(em => em.fullClassName), value: "Meros.ISO.CommunicationLetterEmailModel" }]
+            });
 
-      <EntityLine ctx={ctx.subCtx(OrderProjectIsoMixin).subCtx(a => a.communicationLetterEmailTemplate)}
-        findOptions={{
-          queryName: EmailTemplateEntity,
-          filterOptions: [{ token: EmailTemplateEntity.token(et => et.entity.query!.key), value: "CommunicationLetter" }]
-        }}
-        create={true}
-        onCreate={async () => {
-          var models = await Finder.fetchEntities({
-            queryName: EmailModelEntity,
-            filterOptions: [{ token: EmailModelEntity.token(em => em.fullClassName), value: "Meros.ISO.CommunicationLetterEmailModel" }]
-          });
+            var queries = await Finder.fetchEntities({
+              queryName: QueryEntity,
+              filterOptions: [{ token: QueryEntity.token(q => q.key), value: "CommunicationLetter" }]
+            });
 
-          var queries = await Finder.fetchEntities({
-            queryName: QueryEntity,
-            filterOptions: [{ token: QueryEntity.token(q => q.key), value: "CommunicationLetter" }]
-          });
-
-          return Promise.resolve(EmailTemplateEntity.New({
-            name: `Communication Letter Template for ${getToString(ctx.value)}`,
-            model: models.first(),
-            query: queries.first(),
-            disableAuthorization: true,
-            messageFormat: 'HtmlSimple',
-            editableMessage: true,
-            messages: [newMListElement(EmailTemplateMessageEmbedded.New({ cultureInfo: defaultCulture }))]
-          }))
-        }}
-        getComponent={(etctx: TypeContext<EmailTemplateEntity>) => <CommunicationLetterSimpleEmailTemplate ctx={etctx} />} />
+            return Promise.resolve(EmailTemplateEntity.New({
+              name: `Communication Letter Template for ${getToString(ctx.value)}`,
+              model: models.first(),
+              query: queries.first(),
+              disableAuthorization: true,
+              messageFormat: 'HtmlSimple',
+              editableMessage: true,
+              messages: [newMListElement(EmailTemplateMessageEmbedded.New({ cultureInfo: defaultCulture }))]
+            }))
+          }}
+          getComponent={(etctx: TypeContext<EmailTemplateEntity>) => <CommunicationLetterSimpleEmailTemplate ctx={etctx} />} />
+      </div>
     </div>
   );
 }
