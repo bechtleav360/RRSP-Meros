@@ -68,7 +68,11 @@ export namespace ProjectClient {
   
       return undefined;
     });
-  
+
+    Operations.addSettings(new EntityOperationSettings(ProjectOperation.Reactivate, {
+      hideOnCanExecute: true,
+    }));
+
     Operations.addSettings(new EntityOperationSettings(ProjectOperation.Archive, {
       hideOnCanExecute: true,
       confirmMessage: eoc => ProjectMessage.AreYouSureYouWantToArchiveTheProject0.niceToString(getToString(eoc.entity)),

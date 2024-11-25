@@ -348,6 +348,10 @@ public enum ProjectMessage
     ThereIsNotAnyStakeholdersForThisProject,
     PleaseSelectTheEmailRecipientsFromStakeholdersList,
     Delete,
+    ProjectStateShouldBeActive,
+    Parents,
+    Children,
+    ShowChildren
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

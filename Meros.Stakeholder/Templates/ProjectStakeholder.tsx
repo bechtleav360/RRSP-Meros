@@ -9,8 +9,8 @@ import { Finder } from '@framework/Finder'
 export default function ProjectStakeholder(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | null {
   var ctx = p.ctx;
   var hasStakeholderAccess = Finder.useInDB<boolean>(ctx.value, ProjectEntity.token(p => p.entity).expression("HasStakeholderAccess"));
-      
-  if(!hasStakeholderAccess)
+
+  if (!hasStakeholderAccess)
     return null;
 
   return (
@@ -26,9 +26,21 @@ export default function ProjectStakeholder(p: { ctx: TypeContext<ProjectEntity> 
             create={false}
             findOptions={{
               queryName: StakeholderEntity,
-              filterOptions: [
-                { token: StakeholderEntity.token(a => a.project), value: ctx.value },
-              ],
+              filterOptions:
+                [
+                  {
+                    groupOperation: 'Or',
+                    filters: [
+                      {
+                        token: StakeholderEntity.token(a => a.project.entity).expression("Parents").any(),
+                        value: ctx.value,
+                        pinned: { label: ProjectMessage.ShowChildren.niceToString(), active: 'Checkbox_Unchecked', row: 0, column: 0 }
+                      },
+                      { token: StakeholderEntity.token(a => a.project), value: ctx.value },
+                    ]
+
+                  },
+                ],
             }}
           />}
         </div>

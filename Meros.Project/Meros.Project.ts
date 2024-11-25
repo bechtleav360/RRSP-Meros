@@ -270,6 +270,10 @@ export module ProjectMessage {
   export const ThereIsNotAnyStakeholdersForThisProject: MessageKey = new MessageKey("ProjectMessage", "ThereIsNotAnyStakeholdersForThisProject");
   export const PleaseSelectTheEmailRecipientsFromStakeholdersList: MessageKey = new MessageKey("ProjectMessage", "PleaseSelectTheEmailRecipientsFromStakeholdersList");
   export const Delete: MessageKey = new MessageKey("ProjectMessage", "Delete");
+  export const ProjectStateShouldBeActive: MessageKey = new MessageKey("ProjectMessage", "ProjectStateShouldBeActive");
+  export const Parents: MessageKey = new MessageKey("ProjectMessage", "Parents");
+  export const Children: MessageKey = new MessageKey("ProjectMessage", "Children");
+  export const ShowChildren: MessageKey = new MessageKey("ProjectMessage", "ShowChildren");
 }
 
 export module ProjectOperation {

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Routing;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
@@ -28,6 +29,14 @@ public static class ProjectLogic
     public static event Action<ProjectEntity> OnSave = null!;
 
     public static event Action<ProjectEntity, Lite<ProjectEntity>> OnDeleteWithAlternative = null!;
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectEntity> Children(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a => (bool)a.Route.IsDescendantOf(e.Route)));
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectEntity> Parents(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a =>  (bool)e.Route.IsDescendantOf(a.Route)));
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this UserEntity u) =>
@@ -97,6 +106,8 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccess(), ProjectMessage.UsersWithProtocolAccess);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccessWrite(), ProjectMessage.UsersWithProtocolAccessWrite);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.Parents(), ProjectMessage.Parents);
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.Children(), ProjectMessage.Children);
 
             FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 

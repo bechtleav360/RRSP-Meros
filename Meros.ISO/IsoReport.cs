@@ -222,7 +222,7 @@ public class OrderProjectIsoMixin : MixinEntity
     {
         base.PreSaving(ctx);
 
-        if(this.ISO9001Settings != null)
+        if(this.ISO9001Settings != null && this.MainEntity is OrderProjectEntity)
         {
             var oldType = this.ISO9001Settings.ISO9001ProjectType;
             var newType = ((OrderProjectEntity)this.MainEntity).IsInternal ? ISO9001ProjectType.InternalProject : 
