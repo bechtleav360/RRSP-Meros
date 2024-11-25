@@ -165,6 +165,7 @@ export const ProjectEntity: Type<ProjectEntity> = new Type<ProjectEntity>("Proje
 export interface ProjectEntity extends Entities.Entity {
   Type: "Project";
   name: string;
+  parent: Entities.Lite<ProjectEntity> | null;
   projectManager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
   state: ProjectState;

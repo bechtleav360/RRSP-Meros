@@ -1,7 +1,9 @@
+using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Files;
+using Signum.Security;
 using System.Collections.Frozen;
 
 namespace Meros.Project;
@@ -332,8 +334,21 @@ public static class ProjectLogic
                 CanBeModified = true,
                 Execute = (proj, _) => 
                 { 
-                    if(!proj.IsNew)
+                    if(proj.IsNew)
+                    {
+                        proj.SetRoute();
+                    }
+                    else
+                    {
+                        var oldParent = proj.InDB(n => n.Parent);
+
+                        if (!oldParent.Is(proj.Parent))
+                        {
+                            proj.SetRoute();
+                            proj.Save();
+                        }
                         OnSave?.Invoke(proj);
+                    }
                 },
             }.Register();
 
@@ -385,4 +400,21 @@ public static class ProjectLogic
             }.Register();
         }
     }
+    
+    static SqlHierarchyId LastChild(SqlHierarchyId parentRoute) 
+    {
+        using (ExecutionMode.Global())
+            return Database.Query<ProjectEntity>()
+                .Where(t => (bool)(t.Route.GetAncestor(1) == parentRoute))
+                .Select(c => (SqlHierarchyId?)c.Route)
+                .OrderByDescending(n => n).FirstOrDefault() ?? SqlHierarchyId.Null;
+    }
+
+    static void SetRoute(this ProjectEntity node) 
+    {
+        var parentRoute = node.Parent != null ? node.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+        var lastChild = LastChild(parentRoute);
+        node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
+    }
+
 }
