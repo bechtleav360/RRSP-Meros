@@ -10,7 +10,7 @@ import { classes } from '@framework/Globals';
 import { Entity, getToString, is, Lite, MList, ModifiableEntity, toLite } from '@framework/Signum.Entities';
 import { EntityLink, FindOptions } from '@framework/Search';
 import { ResultRow } from '@framework/FindOptions';
-import { SkillLevelEdit, SkillLevelPlanning, SkillLevelTooltip } from './SkillLevel';
+import { SkillLevelEdit, SkillLevelAgreement, SkillLevelTooltip } from './SkillLevel';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { isAutocompleteConstructor } from '@framework/Lines/AutoCompleteConfig';
@@ -99,7 +99,7 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
 }
 
 
-export function SkillLevelPlanningStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user: Lite<UserEntity>, deps: React.DependencyList, onUserSkillChange?: () => void }): React.JSX.Element {
+export function SkillLevelAgreementStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user: Lite<UserEntity>, deps: React.DependencyList, onUserSkillChange?: () => void }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
 
@@ -201,7 +201,7 @@ export function SkillLevelPlanningStrip(p: { ctx: TypeContext<MList<SkillLevelEm
 
         return (
           <div className="d-flex gap-1 align-items-center">
-            <SkillLevelPlanning skill={e.skill} planningLevel={e.level} mandatory practice={practice ?? null} onChange={handleChange} readOnly={p.ctx.readOnly} userLevel={levels?.get(e.skill.id) ?? null} /> :
+            <SkillLevelAgreement skill={e.skill} planningLevel={e.level} mandatory practice={practice ?? null} onChange={handleChange} readOnly={p.ctx.readOnly} userLevel={levels?.get(e.skill.id) ?? null} /> :
             <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />
             <EntityLink lite={toLite(e.skill)} />
           </div>

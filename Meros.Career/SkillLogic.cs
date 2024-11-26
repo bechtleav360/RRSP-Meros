@@ -486,7 +486,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
         {
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.PrincipalEvaluation },
-            ToStates = { SkillEvaluationStatus.Agreement },
+            ToStates = { SkillEvaluationStatus.Alignment },
             Execute = (user, _) =>
             {
                 var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
@@ -502,14 +502,14 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
                     .Set(a => a.NewSkillLevel, a => a.SkillLevelFromPrincipal)
                     .Execute();
 
-                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Agreement;
+                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Alignment;
             },
         }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
-        new Execute(UserSkillEvaluationOperation.FinishAgreement)
+        new Execute(UserSkillEvaluationOperation.FinishEvaluationAlignment)
         {
             CanExecuteExpression = canExecuteExpression,
-            FromStates = { SkillEvaluationStatus.Agreement },
+            FromStates = { SkillEvaluationStatus.Alignment },
             ToStates = { SkillEvaluationStatus.Idle },
             Execute = (user, _) =>
             {
@@ -533,7 +533,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
         new Execute(UserSkillEvaluationOperation.RestartEvaluation)
         {
             CanExecuteExpression = canExecuteExpression,
-            FromStates = { SkillEvaluationStatus.UserEvaluation, SkillEvaluationStatus.PrincipalEvaluation, SkillEvaluationStatus.Agreement },
+            FromStates = { SkillEvaluationStatus.UserEvaluation, SkillEvaluationStatus.PrincipalEvaluation, SkillEvaluationStatus.Alignment },
             ToStates = { SkillEvaluationStatus.Idle },
             Execute = (user, _) =>
             {

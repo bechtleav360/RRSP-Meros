@@ -1,20 +1,20 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import { Navigator, EntitySettings } from '@framework/Navigator';
-import { PlanningEntity, PlanningOperation, PlanningTargetEntity } from "./Meros.Career.Planning";
+import { AgreementEntity, AgreementOperation, AgreementTargetEntity } from "./Meros.Career.Agreement";
 import { Constructor } from "@framework/Constructor";
 import { Finder } from "@framework/Finder";
 import { UserEntity, UserState } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { EntityOperationSettings, Operations } from "@framework/Operations";
 
-export namespace PlanningClient {
+export namespace AgreementClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
-    Navigator.addSettings(new EntitySettings(PlanningEntity, m => import('./Templates/Planning'), { modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(PlanningTargetEntity, undefined, { isViewable: "Never" }));
+    Navigator.addSettings(new EntitySettings(AgreementEntity, m => import('./Templates/Agreement'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(AgreementTargetEntity, undefined, { isViewable: "Never" }));
     
-    Constructor.registerConstructor(PlanningEntity, async props => {
+    Constructor.registerConstructor(AgreementEntity, async props => {
       var user = props?.user ?? await Finder.find({
         queryName: UserEntity,
         filterOptions:[
@@ -24,29 +24,29 @@ export namespace PlanningClient {
   
       if (user == null)
         return undefined; 
-      return await Operations.API.constructFromLite(user, PlanningOperation.CreatePlanFromUser);
+      return await Operations.API.constructFromLite(user, AgreementOperation.CreatePlanFromUser);
     });
 
-    Operations.addSettings(new EntityOperationSettings(PlanningOperation.CreatePlanFromUser, { isVisible: a => false }));
-    Operations.addSettings(new EntityOperationSettings(PlanningOperation.Activate, {
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.CreatePlanFromUser, { isVisible: a => false }));
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.Activate, {
       hideOnCanExecute: true,
       color: "success",
       icon: "arrow-up"
     }));
 
-    Operations.addSettings(new EntityOperationSettings(PlanningOperation.BackToDraft, {
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.BackToDraft, {
       hideOnCanExecute: true,
       color: "warning",
       icon: "undo"
     }));
 
-    Operations.addSettings(new EntityOperationSettings(PlanningOperation.Close, {
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.Close, {
       hideOnCanExecute: true,
       color: "info",
       icon: "box-archive"
     }));
 
-    Operations.addSettings(new EntityOperationSettings(PlanningOperation.Reopen, {
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.Reopen, {
       hideOnCanExecute: true,
       color: "warning",
       icon: "undo"

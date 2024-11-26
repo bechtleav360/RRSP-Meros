@@ -1,8 +1,8 @@
-import './PlanningTarget.css';
+import './AgreementTarget.css';
 import React from "react";
 import { AutoLine, CheckboxLine, EntityBaseController, EntityRepeater, EntityTable, NumberLine, TextAreaLine, TextBoxLine, TypeContext } from "@framework/Lines";
-import { PlanningEntity, PlanningMessage, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
-import { SkillLevelPlanningStrip, SkillLevelStrip } from "../../Skills/SkillLevelStrip";
+import { AgreementEntity, AgreementMessage, AgreementTargetEntity, AgreementTargetType } from "../Meros.Career.Agreement";
+import { SkillLevelAgreementStrip, SkillLevelStrip } from "../../Skills/SkillLevelStrip";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
@@ -15,11 +15,11 @@ import { EntityLink } from '../../../../Framework/Signum/React/Search';
 import { Navigator } from '@framework/Navigator';
 import { getTypeInfo, PseudoType } from '@framework/Reflection';
 
-export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntity>, deps: React.DependencyList, onUserSkillChanged: () => void, userSkills: UserSkillEntity[] }): React.JSX.Element | string {
+export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEntity>, deps: React.DependencyList, onUserSkillChanged: () => void, userSkills: UserSkillEntity[] }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx.subCtx({ formGroupStyle: 'SrOnly' });
   const showSkills = ctx.value.type == "Learning" || ctx.value.type == "Experience";
-  const user = ctx.findParent(PlanningEntity).user;
+  const user = ctx.findParent(AgreementEntity).user;
   const [icon, color] = getTargetTypeIcon(ctx.value.type);
 
   const [certVersion, updateCertVersion] = useVersion();
@@ -71,8 +71,8 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
           </div>
         </div>
         <div className="flex-grow-1">
-          <h5 className="mt-2" style={{ color: color }}>{PlanningTargetType.niceToString(type)}</h5>
-          {showSkills && <SkillLevelPlanningStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
+          <h5 className="mt-2" style={{ color: color }}>{AgreementTargetType.niceToString(type)}</h5>
+          {showSkills && <SkillLevelAgreementStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} onChange={forceUpdate}
             helpText={ctx.value.certificate && (userCertificate ? <EntityLink lite={userCertificate} onNavigated={updateCertVersion} /> : <a href="#" className="sf-line-button sf-create" onClick={async e => {
               e.preventDefault();
@@ -95,7 +95,7 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
               width: 30, height: 30,
               border: completed ? "2px solid green" : undefined,
               WebkitAppearance: !ctx.value.completed && completed ? 'none' : undefined
-            }} title={PlanningTargetEntity.nicePropertyName(pt => pt.completed)}
+            }} title={AgreementTargetEntity.nicePropertyName(pt => pt.completed)}
               onChange={v => {
                 ctx.value.completed = v.target.checked;
                 ctx.value.modified = true;
@@ -111,14 +111,14 @@ export default function PlanningTarget(p: { ctx: TypeContext<PlanningTargetEntit
   );
 }
 
-function getTargetTypeIcon(type: PlanningTargetType): [IconProp,  string] {
+function getTargetTypeIcon(type: AgreementTargetType): [IconProp,  string] {
   switch (type) {
     case 'Certificate': return ['certificate', "goldenrod"];
     case 'Learning': return ['book', "blue" ];
     case 'Experience': return ['hammer', "brown"];
     case 'Training': return ['graduation-cap', "#0793da"];
     case 'Text': return ['text', "green"];
-    default: throw new Error("Planning target type is unknown :" + type);
+    default: throw new Error("Agreement target type is unknown :" + type);
   }
 }
 
