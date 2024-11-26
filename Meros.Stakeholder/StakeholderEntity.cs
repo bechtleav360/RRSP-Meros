@@ -121,8 +121,6 @@ public enum StakeholderMessage
     SupplierContacts,
     ExportContactList,
     HasStakeHolderAccess,
-    ThereIsNotAnyStakeholdersForThisProject,
-    PleaseSelectTheEmailRecipientsFromStakeholdersList,
 }
 
 public enum StakeholderDegreeOfAffectedness

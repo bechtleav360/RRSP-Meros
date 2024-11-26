@@ -127,7 +127,6 @@ export namespace RiskClient {
         }
       }
     }));
-  
   }
   
   export namespace API {

@@ -114,8 +114,6 @@ export module StakeholderMessage {
   export const SupplierContacts: MessageKey = new MessageKey("StakeholderMessage", "SupplierContacts");
   export const ExportContactList: MessageKey = new MessageKey("StakeholderMessage", "ExportContactList");
   export const HasStakeHolderAccess: MessageKey = new MessageKey("StakeholderMessage", "HasStakeHolderAccess");
-  export const ThereIsNotAnyStakeholdersForThisProject: MessageKey = new MessageKey("StakeholderMessage", "ThereIsNotAnyStakeholdersForThisProject");
-  export const PleaseSelectTheEmailRecipientsFromStakeholdersList: MessageKey = new MessageKey("StakeholderMessage", "PleaseSelectTheEmailRecipientsFromStakeholdersList");
 }
 
 export const StakeholderModel: Type<StakeholderModel> = new Type<StakeholderModel>("StakeholderModel");

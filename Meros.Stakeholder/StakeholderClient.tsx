@@ -19,15 +19,10 @@ export namespace StakeholderClient {
   
     Navigator.addSettings(new EntitySettings(StakeholderEntity, a => import('./Templates/Stakeholder')));
     Navigator.addSettings(new EntitySettings(StakeholderLogEntity, a => import('./Templates/StakeholderLog')));
-    Navigator.addSettings(new EntitySettings(StakeholderEmailRecipientsModel, t => import('./Templates/StakeholderEmailRecipientsModel'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(ProjectStakeholderTemplateEntity, a => import('./Templates/ProjectStakeholderTemplate')));
   }
   
-  export namespace API {
-    export function getStakeholderEmailRecipients(lite: Lite<ProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
-      return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${lite.id}` });
-    }
-  
+  export namespace API { 
     export function getContactListTemplate(projectId: string): Promise<Lite<WordTemplateEntity> | null> {
       return ajaxGet({ url: `/api/promt/getContactListTemplate/${projectId}` });
     }

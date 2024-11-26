@@ -36,7 +36,7 @@ import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../S
 import { UserWorkLogMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
 import { FilterGroupOption } from '@framework/FindOptions'
 import { OrderPositionInfo } from './OrderPositionInfo'
-import { OrderEntity, OrderPositionEntity, OrderPositionType, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { OrderPositionEntity, OrderPositionType, OrderProjectEntity, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
@@ -298,7 +298,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
               <div className="row">
                 <div className="col-sm-9">
                   <EntityLine ctx={ectx.subCtx(b => b.orderPosition)} readOnly
-                    helpText={<small>{OrderEntity.niceName()}: <EntityLink lite={ectx.value.order} /></small>} />
+                    helpText={<small>{OrderProjectEntity.niceName()}: <EntityLink lite={ectx.value.order} /></small>} />
                 </div>
                 <div className="col-sm-3">
                   <EntityCombo ctx={ectx.subCtx(b => b.timeCategory)}

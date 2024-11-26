@@ -32,7 +32,7 @@ public static class CustomerProjectLogic
             QueryLogic.Expressions.Register((ProjectEntity p) => p.Customers(), () => typeof(CustomerEntity).NicePluralName());
             QueryLogic.Expressions.Register((CustomerEntity p) => p.Projects(), () => typeof(ProjectEntity).NicePluralName());
 
-            sb.Schema.EntityEvents<OrderEntity>().Saving += e =>
+            sb.Schema.EntityEvents<OrderProjectEntity>().Saving += e =>
             {
                 if (!e.IsNew)
                 {
@@ -57,7 +57,7 @@ public static class CustomerProjectLogic
                 SyncCustomerOnCommit(newCustomer);
             };
 
-            sb.Schema.EntityEvents<OrderEntity>().PreUnsafeDelete += (query) =>
+            sb.Schema.EntityEvents<OrderProjectEntity>().PreUnsafeDelete += (query) =>
             {
                 var customers = query.Select(a=>a.Customer).ToList();
                 return new Disposable(() =>
@@ -108,9 +108,8 @@ public static class CustomerProjectLogic
     {
         var current = Database.Query<CustomerProjectEntity>().Where(cp => cp.Customer.Is(c)).ToList();
 
-        var should = Database.Query<OrderPositionEntity>()
-            .Where(cp => cp.Order.Entity.Customer.Is(c))
-            .Where(cp => cp.State == OrderPositionState.Active && cp.Order.Entity.State == OrderState.Active)
+        var should = Database.Query<OrderProjectEntity>()
+            .Where(op => op.Customer.Is(c) && op.State == OrderState.Active)
             .SelectMany(a => a.Projects)
             .Distinct()
             .ToList();

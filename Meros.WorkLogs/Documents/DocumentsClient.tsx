@@ -17,7 +17,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { BillingQuery, CustomerMixin, WorkLogEntity } from '../Meros.WorkLogs';
 import { ajaxPostRaw, saveFile } from '@framework/Services';
 import AutoLineModal from '@framework/AutoLineModal';
-import { ExternalBillableConceptEntity, OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { ExternalBillableConceptEntity, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers'
 import { EntityCombo, EntityLine, TextAreaLine } from '@framework/Lines'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
@@ -35,7 +35,7 @@ export namespace DocumentsClient {
       rep.insertAfterLine(c => c.fromSystemHouse, ctx => [<EntityLine ctx={ctx.subCtx(CustomerMixin).subCtx(w => w.bannedWordsInComments)} />]);
     });
   
-    Navigator.getSettings(OrderEntity)?.overrideView(rep => {
+    Navigator.getSettings(OrderProjectEntity)?.overrideView(rep => {
       var ctx = rep.ctx;
       if (WordTemplateEntity.tryTypeInfo() != null)
         rep.replaceElement(a => a.props.id == "WordTemplateReplacer", d => [<EntityCombo ctx={ctx.subCtx(OrderDocumentMixin).subCtx(b => b.wordTemplate)} view labelColumns={4}

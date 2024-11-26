@@ -89,10 +89,19 @@ export default function RiskManagementPage(): React.JSX.Element {
               filterOptions: [
                 { token: ProjectRiskEntity.token(a => a.project), value: ctx.value.project, frozen: true },
                 {
-                  pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked" },
+                  pinned:
+                  {
+                    label: ProjectMessage.OnlyActive.niceToString(),
+                    column: 0,
+                    active: "Checkbox_Checked"
+                  },
                   token: ProjectRiskEntity.token(a => a.status),
                   operation: 'DistinctTo',
                   value: RiskStatusType.value("Inactive"),
+                },
+                {
+                  token: ProjectRiskEntity.token(r => r.type),
+                  pinned: { column: 1, active: "WhenHasValue" }
                 }
               ],
               columnOptionsMode: 'ReplaceAll',

@@ -131,20 +131,6 @@ public static class InvestmentLogic
 
             WordModelLogic.RegisterWordModel<InvestmentWordModel>(null);
 
-            Validator.PropertyValidator((OrderPositionEntity op) => op.Projects).StaticPropertyValidation += (op, pi) =>
-            {
-                if (op.Type == OrderPositionType.Productive && op.State != OrderPositionState.Closed)
-                {
-                    if (op.Projects.Count == 0)
-                        return InvestmentMessage.ProjectIsNotSelected.NiceToString();
-
-                    if (op.Projects.Count > 1)
-                        return InvestmentMessage.MoreThanOneProjectIsSelected.NiceToString();
-                }
-                
-                return null;
-            };
-
             Validator.PropertyValidator((OrderPositionEntity op) => op.AvoidBookingOverLimit).StaticPropertyValidation += (op, pi) =>
             {
                 if (op.Type == OrderPositionType.Productive && op.State != OrderPositionState.Closed)
@@ -474,7 +460,7 @@ public static class InvestmentLogic
                 },
             }.Register();
 
-            new Execute(InvestmentOperation.CreateNewProject)
+            new Execute(InvestmentOperation.CreateNewProjectAndOrderProject)
             {
                 FromStates = { InvestmentState.Approved },
                 ToStates = { InvestmentState.Approved },
@@ -547,7 +533,7 @@ public static class InvestmentLogic
                         Columns = new List<Lite<ColumnEntity>> { column.ToLite() }.ToMList(),
                     }.Execute(BoardOperation.Save);
 
-                    var order = new OrderEntity
+                    var order = new OrderProjectEntity
                     {
                         Customer = InternalProjectCustomer,
                         NavisionOrderNumber = e.InvestId(),
@@ -555,13 +541,13 @@ public static class InvestmentLogic
                         SignatureEmailReceiver = model.SignatureEmailReceiver,                        
                         TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
                     };
-                    order.Mixin<OrderDocumentMixin>().WordTemplate = model.DLNTemplate;                    
-                    order.Execute(OrderOperation.Save);
-                    order.Execute(OrderOperation.Activate);
+                    order.Mixin<OrderDocumentMixin>().WordTemplate = model.DLNTemplate;
+                    order.Projects.Add(project.ToLite());
+                    order.Execute(OrderProjectOperation.Save);
+                    order.Execute(OrderProjectOperation.Activate);
 
                     var op = new OrderPositionEntity
                     {
-                        Projects = { project.ToLite() },
                         Order = order.ToLite(),
                         Role = model.Role,
                         OrderReference = model.OrderReference,
@@ -589,6 +575,57 @@ public static class InvestmentLogic
 
                     billingScript.Execute(BillingScriptOperation.Save);
                     e.Project = project.ToLite();
+                    e.OrderProject = order.ToLite();
+                    e.Save();
+                },
+            }.Register();
+
+            new Execute(InvestmentOperation.CreateNewOrderProject)
+            {
+                FromStates = { InvestmentState.Approved },
+                ToStates = { InvestmentState.Approved },
+                CanExecute = e => e.Project == null ? InvestmentMessage.ProjectIsNotSelected.NiceToString() : 
+                    e.OrderProject != null ? InvestmentMessage.AlreadyAssigned.NiceToString() : null,
+                Execute = (e, args) =>
+                {
+                    if (InternalProjectCustomer == null)
+                        throw new InvalidOperationException(InvestmentMessage.InternalProjectCustomerIsNotDefinedInConfiguration.NiceToString());
+
+                    if (PricePerHour == null)
+                        throw new InvalidOperationException(InvestmentMessage.PricePerHourIsNotDefinedInConfiguration.NiceToString());
+
+                    var model = args.GetArg<InternalProjectModel>();
+
+                    var order = new OrderProjectEntity
+                    {
+                        Customer = InternalProjectCustomer,
+                        NavisionOrderNumber = e.InvestId(),
+                        OrderDesignation = e.Title,
+                        SignatureEmailReceiver = model.SignatureEmailReceiver,
+                        TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
+                    };
+                    order.Mixin<OrderDocumentMixin>().WordTemplate = model.DLNTemplate;
+                    order.Projects.Add(e.Project!);
+                    order.Execute(OrderProjectOperation.Save);
+                    order.Execute(OrderProjectOperation.Activate);
+
+                    var op = new OrderPositionEntity
+                    {
+                        Order = order.ToLite(),
+                        Role = model.Role,
+                        OrderReference = model.OrderReference,
+                        TotalMaxTime = e.TotalHours,
+                        PricePerHour = PricePerHour,
+                        Type = OrderPositionType.Productive,
+                        AvoidBookingOverLimit = true,
+                        Responsible = e.ProjectManager,
+                        BookableFrom = e.PlannedStartDate,
+                        BookableTo = e.PlannedEndDate,
+                    };
+                    op.Mixin<OrderPositionInvestmentMixin>().Investment = e.ToLite();
+                    op.Execute(OrderPositionOperation.Save);
+
+                    e.OrderProject = order.ToLite();
                     e.Save();
                 },
             }.Register();

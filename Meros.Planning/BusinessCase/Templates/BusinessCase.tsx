@@ -114,7 +114,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
                 label={BusinessCaseMessage.ExpectedTotalCosts.niceToString()}
                 findOptions={{
                   queryName: OrderPositionEntity,
-                  filterOptions: [{ token: OrderPositionEntity.token(op => op.entity.projects).any(), value: ctx.value.project }],
+                  filterOptions: [{ token: OrderPositionEntity.token(op => op.order.entity!.projects).any(), value: ctx.value.project }],
                   groupResults: true
                 }}
                 valueToken={OrderPositionEntity.token(op => op.entity.totalPrice).sum()}

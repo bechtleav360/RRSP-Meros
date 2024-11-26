@@ -29,7 +29,6 @@ import { WorkPackagesSummary } from './WorkPackagesSummary'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import Exception from '@framework/Exceptions/Exception'
 
-
 interface PlanDay {
   day: string;
   isSaturday: boolean;

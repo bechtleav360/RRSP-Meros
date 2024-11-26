@@ -7,6 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
@@ -49,6 +50,7 @@ export interface InvestmentEntity extends Entities.Entity {
   totalHours: number;
   previous: Entities.Lite<InvestmentEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
+  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   rejectComment: string | null;
   approver: Entities.Lite<Authorization.UserEntity> | null;
   initialSituation: string | null;
@@ -105,7 +107,8 @@ export module InvestmentOperation {
   export const Reject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Reject");
   export const Archive : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Archive");
   export const AssignToProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.AssignToProject");
-  export const CreateNewProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewProject");
+  export const CreateNewProjectAndOrderProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewProjectAndOrderProject");
+  export const CreateNewOrderProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewOrderProject");
   export const Delete : Operations.DeleteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Delete");
 }
 

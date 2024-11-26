@@ -31,7 +31,7 @@ import { Color } from '@framework/Basics/Color';
 import { TasksClient } from '../Meros.Tasks/TasksClient';
 import { BillableBehaviour, BillingRuleEntity } from './Scripts/Meros.WorkLogs.Scripts';
 import { CurrentBillableRulePickUser, billableLeftColor, productiveLeftColor } from './Templates/WorkLog';
-import { OrderEntity, OrderPositionEntity, OrderPositionState, OrderPositionType } from '../Meros.Project/Orders/Meros.Project.Orders';
+import { OrderProjectEntity, OrderPositionEntity, OrderPositionState, OrderPositionType } from '../Meros.Project/Orders/Meros.Project.Orders';
 import { OrdersClient } from '../Meros.Project/Orders/OrdersClient';
 import { BillingDocumentEntity } from './Documents/Meros.WorkLogs.Documents';
 import { DocumentsClient } from './Documents/DocumentsClient';
@@ -63,7 +63,7 @@ export namespace WorkLogsClient {
 
     Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
 
-    Navigator.getSettings(OrderEntity)!.overrideView((rep) => {
+    Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
       if (rep.ctx.value.state != "Draft")
         rep.addTab("appTabs", <Tab eventKey="docs" title={BillingDocumentEntity.niceName()}>
           <h3>{BillingDocumentEntity.nicePluralName()}</h3>
@@ -142,7 +142,7 @@ export namespace WorkLogsClient {
         queryName: WorkLogEntity,
         includeDefaultFilters: false,
         filterOptions: [
-          p.ctx.value.Type == "Order" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } :
+          p.ctx.value.Type == "OrderProject" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } :
             { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
           p.billed ? { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null } : undefined
         ]
@@ -154,7 +154,7 @@ export namespace WorkLogsClient {
       queryName: WorkLogEntity,
       includeDefaultFilters: false,
       filterOptions: [
-        p.ctx.value.Type == "Order" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } : { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
+        p.ctx.value.Type == "OrderProject" ? { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition.entity!.order), value: p.ctx.value } : { token: WorkLogEntity.token(a => a.entity.billable?.orderPosition), value: p.ctx.value },
         p.billed ? { token: WorkLogEntity.token(a => a.entity.billable?.document), operation: 'DistinctTo', value: null } : undefined
       ],
       columnOptionsMode: "ReplaceOrAdd",
@@ -959,7 +959,7 @@ export namespace WorkLogsClient {
     orderPosition: Lite<OrderPositionEntity>;
     maxTime: number | null;
     consumedTime: number | null;
-    order: Lite<OrderEntity>;
+    order: Lite<OrderProjectEntity>;
     orderConsumedPercentage: number | null;
     state: OrderPositionState;
   }
@@ -983,7 +983,7 @@ export namespace WorkLogsClient {
   export interface BillableWorkLogDTO {
     workLog: WorkLogEntity;
     task?: Lite<TaskEntity>;
-    order: Lite<OrderEntity>;
+    order: Lite<OrderProjectEntity>;
     customer: CustomerEntity;
     orderPositionType?: OrderPositionType;
   }

@@ -11,6 +11,7 @@ public class WorkPackageConfigurationEntity : Entity
     public int WorkingDaysPerWeek { get; set; } = 5;
     public int WeeksPerSprint { get; set; } = 3; 
     public DateOnly? StartDate { get; set; }
+    public DateOnly? EndDate { get; set; }
     
     [NumberBetweenValidator(0, 1), Format("p0")]
     public decimal PlanTolerance { get; set; } = 0.2M;

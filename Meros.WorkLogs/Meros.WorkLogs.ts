@@ -47,7 +47,7 @@ export interface BillableDayModel extends Entities.ModelEntity {
   Type: "BillableDayModel";
   date: string /*DateOnly*/;
   user: Entities.Lite<Authorization.UserEntity>;
-  orders: Entities.MList<Entities.Lite<Orders.OrderEntity>>;
+  orders: Entities.MList<Entities.Lite<Orders.OrderProjectEntity>>;
 }
 
 export const BillableDayRequestModel: Type<BillableDayRequestModel> = new Type<BillableDayRequestModel>("BillableDayRequestModel");
@@ -55,13 +55,13 @@ export interface BillableDayRequestModel extends Entities.ModelEntity {
   Type: "BillableDayRequestModel";
   date: string /*DateOnly*/;
   user: Entities.Lite<Authorization.UserEntity>;
-  order: Entities.Lite<Orders.OrderEntity> | null;
+  order: Entities.Lite<Orders.OrderProjectEntity> | null;
 }
 
 export const BillableEmbedded: Type<BillableEmbedded> = new Type<BillableEmbedded>("BillableEmbedded");
 export interface BillableEmbedded extends Entities.EmbeddedEntity {
   Type: "BillableEmbedded";
-  order: Entities.Lite<Orders.OrderEntity>;
+  order: Entities.Lite<Orders.OrderProjectEntity>;
   orderPosition: Entities.Lite<Orders.OrderPositionEntity>;
   timeCategory: Entities.Lite<Orders.OrderTimeCategoryEntity>;
   document: Entities.Lite<Documents.BillingDocumentEntity> | null;

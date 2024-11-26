@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, EntityDetail, EntityLine, AutoLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { ProjectRiskEntity, ProjectRiskMixin, RiskManagementEmbedded } from '../Meros.Risk';
 
 export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
@@ -10,7 +10,6 @@ export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity>
   return (
     <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
       getComponent={rctx => {
-
         return (
           <div>
             <div className="row">
@@ -22,20 +21,9 @@ export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity>
                 <AutoLine ctx={rctx.subCtx(a => a.riskCategoryTable)} mandatory />
                 <AutoLine ctx={rctx.subCtx(a => a.chanceCategoryTable)} mandatory />
               </div>
-            </div>
-            {!ctx.value.isNew && <SearchControl
-              ctx={ctx}
-              create={false}
-              findOptions={{
-                queryName: ProjectRiskEntity,
-                filterOptions: [
-                  { token: ProjectRiskEntity.token(a => a.project), value: ctx.value },
-                ],
-              }}
-            />}
+            </div>            
           </div>
         );
-
       }}
     />
   );

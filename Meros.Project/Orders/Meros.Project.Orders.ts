@@ -5,9 +5,9 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
-import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as Customers from '../Customers/Meros.Project.Customers'
 import * as Project from '../Meros.Project'
+import * as Customers from '../Customers/Meros.Project.Customers'
+import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
@@ -43,22 +43,6 @@ export interface OrderBudgetModel extends Entities.ModelEntity {
   consumedCost: number | null;
   billedCost: number | null;
   maxCost: number | null;
-}
-
-export const OrderEntity: Type<OrderEntity> = new Type<OrderEntity>("Order");
-export interface OrderEntity extends Entities.Entity {
-  Type: "Order";
-  creationDate: string /*DateTime*/;
-  state: OrderState;
-  navisionOrderNumber: string | null;
-  orderDesignation: string | null;
-  signatureEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
-  overrideAccountingEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
-  customer: Entities.Lite<Customers.CustomerEntity>;
-  timeCategories: Entities.MList<OrderTimeCategoryEntity>;
-  avoidBookingOverLimit: boolean;
-  maxCost: number | null;
-  attachments: Entities.MList<Files.FilePathEmbedded>;
 }
 
 export module OrderFileType {
@@ -99,17 +83,6 @@ export module OrderMessage {
   export const Date0IsNotInValidBookableDuration1: MessageKey = new MessageKey("OrderMessage", "Date0IsNotInValidBookableDuration1");
 }
 
-export module OrderOperation {
-  export const Create : Operations.ConstructSymbol_Simple<OrderEntity> = registerSymbol("Operation", "OrderOperation.Create");
-  export const Save : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Save");
-  export const Activate : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Activate");
-  export const Reactivate : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Reactivate");
-  export const BackToDraft : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.BackToDraft");
-  export const Close : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Close");
-  export const SetOrderPositionResponsible : Operations.ExecuteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.SetOrderPositionResponsible");
-  export const Delete : Operations.DeleteSymbol<OrderEntity> = registerSymbol("Operation", "OrderOperation.Delete");
-}
-
 export const OrderPositionBudgetModel: Type<OrderPositionBudgetModel> = new Type<OrderPositionBudgetModel>("OrderPositionBudgetModel");
 export interface OrderPositionBudgetModel extends Entities.ModelEntity {
   Type: "OrderPositionBudgetModel";
@@ -128,7 +101,7 @@ export interface OrderPositionEntity extends Entities.Entity {
   role: string;
   orderReference: string;
   legacyId: string /*Guid*/ | null;
-  order: Entities.Lite<OrderEntity>;
+  order: Entities.Lite<OrderProjectEntity>;
   totalMaxTime: number | null;
   avoidBookingOverLimit: boolean;
   successor: Entities.Lite<OrderPositionEntity> | null;
@@ -162,6 +135,35 @@ export type OrderPositionType =
   "NotBillable" |
   "Presale";
 
+export const OrderProjectEntity: Type<OrderProjectEntity> = new Type<OrderProjectEntity>("OrderProject");
+export interface OrderProjectEntity extends Entities.Entity {
+  Type: "OrderProject";
+  creationDate: string /*DateTime*/;
+  state: OrderState;
+  navisionOrderNumber: string | null;
+  projects: Entities.MList<Entities.Lite<Project.ProjectEntity>>;
+  orderDesignation: string | null;
+  signatureEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
+  overrideAccountingEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
+  customer: Entities.Lite<Customers.CustomerEntity>;
+  timeCategories: Entities.MList<OrderTimeCategoryEntity>;
+  avoidBookingOverLimit: boolean;
+  isInternal: boolean;
+  maxCost: number | null;
+  attachments: Entities.MList<Files.FilePathEmbedded>;
+}
+
+export module OrderProjectOperation {
+  export const Create : Operations.ConstructSymbol_Simple<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Create");
+  export const Save : Operations.ExecuteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Save");
+  export const Activate : Operations.ExecuteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Activate");
+  export const Reactivate : Operations.ExecuteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Reactivate");
+  export const BackToDraft : Operations.ExecuteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.BackToDraft");
+  export const Close : Operations.ExecuteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Close");
+  export const SetOrderPositionResponsible : Operations.ExecuteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.SetOrderPositionResponsible");
+  export const Delete : Operations.DeleteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Delete");
+}
+
 export const OrderState: EnumType<OrderState> = new EnumType<OrderState>("OrderState");
 export type OrderState =
   "Draft" |
@@ -173,6 +175,6 @@ export interface OrderTimeCategoryEntity extends Entities.Entity {
   Type: "OrderTimeCategory";
   name: string;
   isDefault: boolean;
-  order: Entities.Lite<OrderEntity>;
+  order: Entities.Lite<OrderProjectEntity>;
 }
 

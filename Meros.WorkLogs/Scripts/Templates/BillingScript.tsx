@@ -233,7 +233,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     findOptions={{
                       queryName: OrderPositionEntity,
                       filterOptions: [
-                        { token: OrderPositionEntity.token(a => a.entity.projects).any(), value: project },
+                        { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: project },
                       ]
                     }}
                 />}

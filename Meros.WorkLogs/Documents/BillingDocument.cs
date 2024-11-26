@@ -10,7 +10,7 @@ public class BillingDocumentEntity : Entity
 {
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
-    public Lite<OrderEntity> Order { get; set; }
+    public Lite<OrderProjectEntity> Order { get; set; }
 
 
     [UniqueIndex(AllowMultipleNulls = true)]
@@ -171,7 +171,7 @@ public class OrderDocumentMixin : MixinEntity
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(WordTemplate) && WordTemplate == null &&
-            (this.MainEntity as OrderEntity)?.State == OrderState.Active)
+            (this.MainEntity as OrderProjectEntity)?.State == OrderState.Active)
         {
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
         }

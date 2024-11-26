@@ -20,7 +20,7 @@ public static class BillingDocumentEmailLogic
                     new EmailTemplateRecipientEmbedded
                     {
                         Kind = EmailRecipientKind.To,
-                        Token = new QueryTokenEmbedded($"Entity.{nameof(BillingDocumentEntity.Order)}.{nameof(OrderEntity.SignatureEmailReceiver)}.{nameof(UserEntity.EmailOwnerData)}")
+                        Token = new QueryTokenEmbedded($"Entity.{nameof(BillingDocumentEntity.Order)}.{nameof(OrderProjectEntity.SignatureEmailReceiver)}.{nameof(UserEntity.EmailOwnerData)}")
                     }
                 },
                 Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)

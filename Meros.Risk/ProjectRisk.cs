@@ -180,6 +180,7 @@ public enum RiskType
 {
     Risk,
     Chance,
+    Issue
 }
 
 public enum ProjectRiskMessage

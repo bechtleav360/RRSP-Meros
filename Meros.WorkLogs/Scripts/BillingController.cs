@@ -27,7 +27,7 @@ public class BillingController : ControllerBase
         public decimal? ConsumedTime { get; set; }
         public decimal? MaxTime { get; set; }
 
-        public Lite<OrderEntity> Order { get; set; }
+        public Lite<OrderProjectEntity> Order { get; set; }
         public decimal? OrderConsumedPercentage { get; set; }
     }
 
@@ -74,7 +74,7 @@ public class BillingController : ControllerBase
                     return new OrderPositionInfoResponse
                     {
                         Behaviour = rule?.ThenBehaviour ??
-                        (Database.Query<OrderPositionEntity>().Any(op => op.Projects.Contains(task.Project)) ? BillableBehaviour.NotWorkable : BillableBehaviour.Workable),
+                        (Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Project)) ? BillableBehaviour.NotWorkable : BillableBehaviour.Workable),
                     };
                 }
   
@@ -146,7 +146,7 @@ public class BillableWorkLogDTO
 {
     public WorkLogEntity WorkLog;
     public Lite<TaskEntity>? Task;
-    public Lite<OrderEntity> Order;
+    public Lite<OrderProjectEntity> Order;
     public CustomerEntity Customer;
     public OrderPositionType? OrderPositionType;
 }

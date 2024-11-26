@@ -9,7 +9,7 @@ import { roundTwoDecimals } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
 import { Modal } from 'react-bootstrap';
 import { IModalProps, openModal } from '@framework/Modals';
-import { ExternalBillableConceptEntity, OrderEntity, OrderMessage, OrderPositionEntity } from '../Meros.Project.Orders';
+import { ExternalBillableConceptEntity, OrderProjectEntity, OrderMessage, OrderPositionEntity } from '../Meros.Project.Orders';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import StackedProgressBar from '../../../Meros.Project/Templates/StackedProgressBar';
 
@@ -28,7 +28,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
     forceUpdate();
   }
 
-  var customer = Finder.useInDB(ctx.value.order, OrderEntity.token(o => o.entity.customer));
+  var customer = Finder.useInDB(ctx.value.order, OrderProjectEntity.token(o => o.entity.customer));
   var externalConsumed = Finder.useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("ExternalConsumedTime"), [refreshKey], { avoidReset: true });
   var externalBilled = Finder.useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("ExternalBilledTime"), [refreshKey], { avoidReset: true });
   var internalConsumed = Finder.useInDB(ctx.value, OrderPositionEntity.token(op => op.entity).expression<number>("InternalConsumedTime"), [refreshKey], { avoidReset: true });
@@ -39,7 +39,6 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx4.subCtx(b => b.order)} readOnly={!ctx.value.isNew} onChange={() => forceUpdate()} />
-          <EntityStrip ctx={ctx4.subCtx(b => b.projects)} vertical onChange={() => forceUpdate()} />
           <AutoLine ctx={ctx4.subCtx(b => b.role)} />
           <AutoLine ctx={ctx4.subCtx(b => b.orderReference)} />
           <AutoLine ctx={ctx4.subCtx(b => b.bookableFrom)} />
@@ -256,7 +255,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
 }
 
 interface ShowBillableItemsProps{
-  ctx: TypeContext<OrderPositionEntity> | TypeContext<OrderEntity>;
+  ctx: TypeContext<OrderPositionEntity> | TypeContext<OrderProjectEntity>;
   isTime: boolean;
   billed: boolean,
   caption: string,
@@ -282,7 +281,7 @@ export function ShowBillableItems(p: ShowBillableItemsProps): React.JSX.Element 
 }
 
 interface BillableModalProps extends IModalProps<undefined> {
-  ctx: TypeContext<OrderPositionEntity> | TypeContext<OrderEntity>;
+  ctx: TypeContext<OrderPositionEntity> | TypeContext<OrderProjectEntity>;
   isTime: boolean;
   billed: boolean,
   caption: string,
@@ -292,7 +291,7 @@ function BillableModal(p: BillableModalProps) {
   const [refreshKey, setRefreshKey] = React.useState<number>(0);
   const [show, setShow] = React.useState(true);
   var ctx = p.ctx;
-  var isOrder = p.ctx.value.Type == "Order";
+  var isOrder = p.ctx.value.Type == "OrderProject";
 
   function handleOnExited() {
     p.onExited!(undefined);

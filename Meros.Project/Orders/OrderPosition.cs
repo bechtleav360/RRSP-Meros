@@ -8,8 +8,8 @@ public class OrderPositionEntity : Entity
 {
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
-    [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
-    public MList<Lite<ProjectEntity>> Projects { get; set; } = new MList<Lite<ProjectEntity>>();
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<ProjectEntity>> Projects { get; private set; } = new MList<Lite<ProjectEntity>>();
 
     [StringLengthValidator(Max = 100)]
     public string Role { get; set; }
@@ -20,7 +20,7 @@ public class OrderPositionEntity : Entity
     [UniqueIndex(AllowMultipleNulls = true)]
     public Guid? LegacyId { get; set; }
 
-    public Lite<OrderEntity> Order { get; set; }
+    public Lite<OrderProjectEntity> Order { get; set; }
 
     [Unit("hrs"), NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public decimal? TotalMaxTime { get; set; }

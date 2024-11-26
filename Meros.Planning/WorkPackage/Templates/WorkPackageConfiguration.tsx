@@ -18,6 +18,7 @@ export default function WorkPackageConfiguration(p: { ctx: TypeContext<WorkPacka
           <AutoLine ctx={ctx.subCtx(s => s.riskDrivenEffortWeight)} />
           <AutoLine ctx={ctx.subCtx(s => s.planTolerance)} />
           <AutoLine ctx={ctx.subCtx(s => s.startDate)} />
+          <AutoLine ctx={ctx.subCtx(s => s.endDate)} />
           <AutoLine ctx={ctx.subCtx(s => s.hidePastSprints)} />
         </div>
       </div>
