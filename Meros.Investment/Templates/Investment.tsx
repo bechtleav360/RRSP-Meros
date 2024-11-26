@@ -24,6 +24,7 @@ export default function Investment(p: { ctx: TypeContext<InvestmentEntity> }): R
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.project)} readOnly />
+          <AutoLine ctx={ctx.subCtx(b => b.orderProject)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.title)} />
           <AutoLine ctx={ctx.subCtx(b => b.projectName)} />
           <AutoLine ctx={ctx.subCtx(b => b.projectManager)} />
