@@ -157,7 +157,7 @@ public partial class WorkPackageJIRASynchronizer
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
-        var createdIssue = JsonConvert.DeserializeObject<CreatedJiraIssue>(json);
+        var createdIssue = JsonConvert.DeserializeObject<CreatedJiraIssue>(json)!;
         return createdIssue.Key;
     }
 
