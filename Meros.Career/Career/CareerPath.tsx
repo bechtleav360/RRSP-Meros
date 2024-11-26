@@ -144,7 +144,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             data={[
               ...refPositions.current?.searchControlLoaded?.state.selectedRows?.map < UserSkillPack>(rr => {
                 return ({
-                  label: rr.entity,
+                  label: rr.entity as Lite<CareerPathStepEntity>,
                   color: "#888",
                   skills:
                     selectedSkills.map<SkillValue>(s => ({
@@ -158,7 +158,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
 
               ...refUsers.current?.searchControlLoaded?.state.selectedRows?.map<UserSkillPack>((rr, i, arr) => {
                 return ({
-                  label: rr.entity,
+                  label: rr.entity as Lite<UserEntity>,
                   color: UserCircle.Options.getUserColor(rr.entity as Lite<UserEntity>),
                   filled: arr.length == 1,
                   skills: selectedSkills.map<SkillValue>(s => {
@@ -221,7 +221,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
       {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refUsers}
         onSelectionChanged={(rows, reason) => {
           if (reason != "newResult")
-            selectedUsers.clear(); selectedUsers.push(...rows.map(a => a.entity).notNull());
+            selectedUsers.clear(); selectedUsers.push(...rows.map(a => a.entity as Lite<UserEntity>).notNull());
 
           forceUpdate();
         }}

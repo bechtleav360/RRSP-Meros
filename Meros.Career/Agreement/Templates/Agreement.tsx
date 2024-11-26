@@ -19,8 +19,6 @@ import { RoleAssignmentEntity } from "../../Meros.Career";
 import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
-import CareerPathStep from "../../Career/CareerPathStep";
-import CareerPathStep from "../../";
 
 export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
