@@ -75,6 +75,63 @@ export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: Skil
   );
 }
 
+
+export function SkillLevelLineChecked(p: { ctx: TypeContext<number | null>, oldValue: number | null, skill: SkillEntity, practice: Lite<PracticeEntity> | null, onChange?: () => void, strong?: boolean }): React.JSX.Element | null {
+
+  if (p.ctx.propertyRoute == null || p.ctx.binding.getIsHidden())
+    return null;
+
+  const [hover, setHover] = React.useState<null | number>(null);
+  const forceUpdate = useForceUpdate();
+  const editable = !(p.ctx.readOnly || p.ctx.isMemberReadOnly());
+
+  const level = hover ?? p.ctx.value;
+
+  return (
+    <FormGroup ctx={p.ctx} labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }}
+
+      helpText={level != null && <div style={{
+        marginTop: hover ? "20px" : undefined,
+        display: "inline-block",
+        transition: "all 0.2s ease",
+        textAlign: "left"
+      }}>{getKeywordsMarkdown(p.skill, level, p.practice)}</div>}>
+      {id => <div id={id}><div
+        className={classes("level-rating",
+          "mx-auto",
+          p.ctx.value == null && p.ctx.propertyRoute?.member?.required && "sf-mandatory",
+          p.ctx.error ? "sf-error" : undefined
+        )}
+        onClick={e => {
+          if (editable) {
+            var finalValue = getLevel(e, p.skill);
+            p.ctx.value = p.ctx.value == finalValue ? null : finalValue;
+            forceUpdate();
+            p.onChange?.();
+          }
+        }}
+        onMouseOver={e => editable && setHover(getLevel(e, p.skill))}
+        onMouseLeave={() => editable && setHover(null)}>
+        {Array.range(1, p.skill.numLevels + 1).map(i => {
+
+          return (
+            <button
+              style={{
+                cursor: editable ? "pointer" : "not-allowed",
+                opacity: !editable ? .6 : undefined
+              }}
+              key={i}
+            >
+              {getLevelDiv(p.oldValue ?? 0, i, { hover: undefined, checked: i == (hover ?? p.ctx.value ?? 0) })}
+            </button>
+          );
+        })}
+      </div>
+      </div>}
+    </FormGroup>
+  );
+}
+
 function getLevel(e: React.MouseEvent<HTMLSpanElement>, skill: SkillEntity): number {
   const rect = e.currentTarget.getBoundingClientRect();
 
@@ -207,6 +264,7 @@ export function SkillLevelMaster(p: {
 export function SkillLevelUserSide(p: {
   level: number | null,
   pr: PropertyRoute,
+  forceReadOnly?: boolean,
   skill: Lite<SkillEntity> | undefined,
   userSkill: Lite<UserSkillEntity> | undefined,
   user: Lite<UserEntity> | undefined,
@@ -216,7 +274,7 @@ export function SkillLevelUserSide(p: {
 
   const practice = getPractice(p.user);
 
-  const readonly = p.pr.member!.maxPropertyAllowed != "Write";
+  const readonly = p.forceReadOnly || p.pr.member!.maxPropertyAllowed != "Write";
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.level}</span> :
@@ -253,8 +311,8 @@ export function getLevelValue(userSkill: Lite<UserSkillEntity> | undefined): num
   if (model == null)
     return null;
 
-  var valueStr = model.tryAfterLast(":");
-  if (valueStr == null)
+  var valueStr = model.tryAfterLast(": ");
+  if (!valueStr)
     return "not-allowed";
 
   return parseInt(valueStr);

@@ -10,7 +10,6 @@ import { Color, Gradient } from '../../../Framework/Signum/React/Basics/Color';
 
 export interface UserSkillPack {
   label: Lite<UserEntity> | Lite<CareerPathStepEntity>;
-  subLabel?: string | null;
   color?: string;
   skills: SkillValue[];
   filled?: boolean;
@@ -63,7 +62,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
     colorScheme: d3.schemeCategory10	//Color function
   }, props);
   
-  const total = p.skills.length;
+  const total = Math.max(3, p.skills.length);
   const radius = Math.min(p.w / 2, p.h / 2); 	//Radius of the outermost circle
   const angleSlice = Math.PI * 2 / total;		//The width in radians of each "slice"
 
@@ -207,7 +206,9 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
                 >
                 </circle>
             ))}
-            <title>{getToString(d.label)} {d.subLabel}</title>
+            <title>
+              {getToString(d.label)}
+            </title>
           </g>
         ))}
 

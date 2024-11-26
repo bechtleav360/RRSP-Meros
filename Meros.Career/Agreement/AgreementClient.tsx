@@ -24,10 +24,10 @@ export namespace AgreementClient {
   
       if (user == null)
         return undefined; 
-      return await Operations.API.constructFromLite(user, AgreementOperation.CreatePlanFromUser);
+      return await Operations.API.constructFromLite(user, AgreementOperation.CreateAgreementFromUser);
     });
 
-    Operations.addSettings(new EntityOperationSettings(AgreementOperation.CreatePlanFromUser, { isVisible: a => false }));
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.CreateAgreementFromUser, { isVisible: a => false }));
     Operations.addSettings(new EntityOperationSettings(AgreementOperation.Activate, {
       hideOnCanExecute: true,
       color: "success",

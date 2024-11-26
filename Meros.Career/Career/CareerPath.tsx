@@ -23,7 +23,7 @@ import { SkillClient } from '../SkillClient';
 import { ResultRow } from '@framework/FindOptions';
 import TextArea from '@framework/Components/TextArea';
 import Markdown from 'react-markdown';
-import { classes } from '@framework/Globals';
+import { classes, softCast } from '@framework/Globals';
 import { Entity } from '@framework/Signum.Entities';
 import { useIsPreview } from '../Skills/Skill';
 
@@ -40,10 +40,11 @@ function isGroupEqual(a: Lite<SkillGroupEntity> | "general", b: Lite<SkillGroupE
   return false;
 }
 
-export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): React.JSX.Element {
+export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; selectedUser?: Lite<UserEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
+  const selectedUsers = React.useMemo(() => p.selectedUser ? [p.selectedUser] : [], []);
   const refPositions = React.useRef<SearchControlHandler>(null);
   const refUsers = React.useRef<SearchControlHandler>(null);
 
@@ -141,7 +142,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
             w={400}
             h={400}
             data={[
-              ...refPositions.current?.searchControlLoaded?.state.selectedRows?.map(rr => {
+              ...refPositions.current?.searchControlLoaded?.state.selectedRows?.map < UserSkillPack>(rr => {
                 return ({
                   label: rr.entity,
                   color: "#888",
@@ -152,19 +153,23 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
                     }))
 
 
-                } as UserSkillPack)
+                });
               }) ?? [],
 
-              ...refUsers.current?.searchControlLoaded?.state.selectedRows?.map((rr, i, arr) => {
+              ...refUsers.current?.searchControlLoaded?.state.selectedRows?.map<UserSkillPack>((rr, i, arr) => {
                 return ({
                   label: rr.entity,
                   color: UserCircle.Options.getUserColor(rr.entity as Lite<UserEntity>),
                   filled: arr.length == 1,
-                  skills: selectedSkills.map(s => ({
-                    skill: s.skill,
-                    value: getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s.skill) + "]")?.value as any) ?? null
-                  }) as SkillValue)
-                } as UserSkillPack)
+                  skills: selectedSkills.map<SkillValue>(s => {
+
+                    const value = getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s.skill) + "]")?.value as any);
+                    return ({
+                      skill: s.skill,
+                      value: value == "not-allowed" ? null : value
+                    });
+                  })
+                });
               }) ?? [],
             ].orderByDescending(a => a.skills.sum(a => a.value ?? 0))} />
         </div>
@@ -188,7 +193,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
         }
       </ButtonGroup>
 
-      {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions} onSelectionChanged={forceUpdate}
+      {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions}
+        onSelectionChanged={forceUpdate}
         onResult={(table, dataChange, sc) => { sc.setState({ selectedRows: table.rows.clone() }); forceUpdate(); }}
         findOptions={{
           queryName: CareerPathStepEntity,
@@ -211,7 +217,22 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; }): 
           ]
         }} />}
 
-      {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refUsers} onSelectionChanged={forceUpdate} onResult={forceUpdate}
+      {selectedUsers.length}
+      {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refUsers}
+        onSelectionChanged={(rows, reason) => {
+          if (reason != "newResult")
+            selectedUsers.clear(); selectedUsers.push(...rows.map(a => a.entity).notNull());
+
+          forceUpdate();
+        }}
+        onResult={(table, dataChange, sc) => {
+          if (!sc.props.findOptions.groupResults)
+            sc.setState({
+              selectedRows: table.rows.filter(a => selectedUsers.some(u => is(u, a.entity)))
+            }, () => forceUpdate());
+          else
+            forceUpdate();
+        }}
         findOptions={{
           queryName: UserEntity,
           includeDefaultFilters: true,

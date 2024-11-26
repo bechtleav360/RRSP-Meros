@@ -471,7 +471,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
 
                     var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
                     if (missingSkills.Any())
-                        throw new InvalidOperationException("There are some skills not self-evaluated:" + missingSkills.CommaAnd(a => a.Name));
+                        throw new InvalidOperationException("There are some skills not self-evaluated: " + missingSkills.CommaAnd(a => a.Name));
 
                     user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
 
@@ -494,7 +494,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
                 );
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.PrincipalAnswered)).ToList();
                 if (missingSkills.Any())
-                    throw new InvalidOperationException("There are many skills not yet evaluated by principal:" + missingSkills.CommaAnd(a => a.Name));
+                    throw new InvalidOperationException("There are some skills not yet evaluated by principal: " + missingSkills.CommaAnd(a => a.Name));
 
                 Database.Query<UserSkillEntity>().Where(us => us.User.Is(user))
                     .Where(a => !a.IsConflict)
@@ -513,18 +513,32 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
             ToStates = { SkillEvaluationStatus.Idle },
             Execute = (user, _) =>
             {
-                Database.Query<UserSkillEntity>().Where(us => us.User.Is(user))
-                    .Where(a => a.NewSkillLevel != null)
-                    .UnsafeUpdate(a => a.SkillLevel, a => a.NewSkillLevel);
 
-                Database.Query<UserSkillEntity>().Where(us => us.User.Is(user))
-                .UnsafeUpdate()
-                .Set(a => a.SkillLevelFromTalent, a => null)
-                .Set(a => a.TalentAnswered, a => false)
-                .Set(a => a.SkillLevelFromPrincipal, a => null)
-                .Set(a => a.PrincipalAnswered, a => false)
-                .Set(a => a.NewSkillLevel, a => null)
-                .Execute();
+
+                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
+                       user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
+                   );
+                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && !(a.IsConflict && a.NewSkillLevel == null))).ToList();
+                if (missingSkills.Any())
+                    throw new InvalidOperationException("There are some skills with conflicts that have not been aligned: " + missingSkills.CommaAnd(a => a.Name));
+
+
+                var userSkills = Database.Query<UserSkillEntity>().Where(us => us.User.Is(user));
+
+                userSkills
+                    .Where(a => !a.IsConflict && a.NewSkillLevel == null)
+                    .UnsafeUpdate()
+                    .Set(a => a.NewSkillLevel, a => a.SkillLevelFromPrincipal)
+                    .Execute();
+
+                userSkills
+                    .UnsafeUpdate()
+                    .Set(a => a.SkillLevelFromTalent, a => null)
+                    .Set(a => a.TalentAnswered, a => false)
+                    .Set(a => a.SkillLevelFromPrincipal, a => null)
+                    .Set(a => a.PrincipalAnswered, a => false)
+                    .Set(a => a.NewSkillLevel, a => null)
+                    .Execute();
 
                 user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Idle;
             },

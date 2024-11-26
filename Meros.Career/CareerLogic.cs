@@ -1,6 +1,8 @@
+using Azure.Storage.Blobs.Models;
 using Meros.Career.CheckIn;
 using Signum.Authorization;
 using Signum.Engine.Sync;
+using System.Collections.Frozen;
 
 namespace Meros.Career;
 
@@ -23,6 +25,9 @@ public static class CareerLogic
     public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity skill) =>
         As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Any(ss => ss.Skill.Is(skill))));
 
+
+    public static ResetLazy<FrozenDictionary<Lite<PracticeEntity>, PracticeEntity>> PracticeCache;
+    public static ResetLazy<FrozenDictionary<Lite<CareerPathEntity>, CareerPathEntity>> CareerPathCache;
 
     public static Func<string?> GetEncryptedApplicationName;
     public static Action<string?> SetEncryptedApplicationName;
@@ -122,6 +127,9 @@ public static class CareerLogic
                       e.RelatedToPractice,
                   });
 
+            CareerPathCache = sb.GlobalLazy(() => Database.Query<CareerPathEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(CareerPathEntity)));
+            PracticeCache = sb.GlobalLazy(() => Database.Query<PracticeEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(PracticeEntity)));
+
             sb.Include<CareerPathStepEntity>()
                 .WithLiteModel(cs => new  CareerPathStepLiteModel{ CareerPath = cs.CareerPath, Step = cs.Step })
                 .WithUniqueIndex(a => new { a.Step, a.CareerPath })
@@ -159,4 +167,7 @@ public static class CareerLogic
             PermissionLogic.RegisterTypes(typeof(UserCareerPermission));
         }
     }
+
+    public static CareerPathEntity RetrieveFromCache(this Lite<CareerPathEntity> lite) => CareerPathCache.Value.GetOrThrow(lite);
+    public static PracticeEntity RetrieveFromCache(this Lite<PracticeEntity> lite) => PracticeCache.Value.GetOrThrow(lite);
 }

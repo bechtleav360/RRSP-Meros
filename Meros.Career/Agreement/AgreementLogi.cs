@@ -55,7 +55,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
     {
         GetState = p => p.State;
 
-        new ConstructFrom<UserEntity>(AgreementOperation.CreatePlanFromUser)
+        new ConstructFrom<UserEntity>(AgreementOperation.CreateAgreementFromUser)
         {
             ToStates = { AgreementState.Draft },
             Construct = (u, _) =>
@@ -122,6 +122,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.Close)
         {
+            CanBeModified = true,
             FromStates = { AgreementState.Active },
             ToStates = { AgreementState.Closed },
             Execute = (e, _) =>
