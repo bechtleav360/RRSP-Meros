@@ -89,6 +89,7 @@ export interface WorkPackageConfigurationEntity extends Entities.Entity {
   workingDaysPerWeek: number;
   weeksPerSprint: number;
   startDate: string /*DateOnly*/ | null;
+  endDate: string /*DateOnly*/ | null;
   planTolerance: number;
   riskDrivenEffortWeight: number;
   hideWeekNumber: boolean;

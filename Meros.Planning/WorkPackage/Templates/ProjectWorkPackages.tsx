@@ -85,12 +85,12 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
   var sprints = React.useMemo(() => {
     if (configuration == null)
       return [];
-    var start = configuration?.startDate ? DateTime.fromISO(configuration.startDate).startOf('week') : DateTime.now().startOf('week');
-    var end = DateTime.now().endOf('year');
+    var start = configuration?.startDate ? DateTime.fromISO(configuration.startDate) : DateTime.now();
+    var end = configuration?.endDate ? DateTime.fromISO(configuration.endDate) : DateTime.now().plus({ 'year': 1});
     var list: SprintInfo[] = [{ id: null, name: " - " }];
     var sn = 1;
     while (start < end) {
-      var sprintEnd = start.plus({ week: configuration?.weeksPerSprint }).minus({ day: -1 });
+      var sprintEnd = start.plus({ week: configuration?.weeksPerSprint }).minus({ day: 1 });
       list.push({ id: sn, name: WorkPackageMessage.Sprint0From1To2.niceToString(sn, start.toLocaleString(), sprintEnd.toLocaleString()) });
       start = sprintEnd.plus({ day: 1 });
       sn++;
