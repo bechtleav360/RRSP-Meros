@@ -290,5 +290,6 @@ export type RiskStatusType =
 export const RiskType: EnumType<RiskType> = new EnumType<RiskType>("RiskType");
 export type RiskType =
   "Risk" |
-  "Chance";
+  "Chance" |
+  "Issue";
 
