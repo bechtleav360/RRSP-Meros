@@ -127,16 +127,6 @@ export namespace RiskClient {
         }
       }
     }));
-
-    Finder.addSettings({
-      queryName: ProjectRiskEntity,
-      defaultFilters: [
-        {
-          token: ProjectRiskEntity.token(r => r.type),
-          pinned: { column: 0, active: "WhenHasValue" }
-        }
-      ]
-    });  
   }
   
   export namespace API {

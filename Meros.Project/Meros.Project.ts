@@ -274,6 +274,7 @@ export module ProjectMessage {
   export const Parents: MessageKey = new MessageKey("ProjectMessage", "Parents");
   export const Children: MessageKey = new MessageKey("ProjectMessage", "Children");
   export const ShowChildren: MessageKey = new MessageKey("ProjectMessage", "ShowChildren");
+  export const ChildProjects: MessageKey = new MessageKey("ProjectMessage", "ChildProjects");
 }
 
 export module ProjectOperation {

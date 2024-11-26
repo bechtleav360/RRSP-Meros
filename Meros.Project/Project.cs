@@ -351,7 +351,8 @@ public enum ProjectMessage
     ProjectStateShouldBeActive,
     Parents,
     Children,
-    ShowChildren
+    ShowChildren,
+    ChildProjects
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
