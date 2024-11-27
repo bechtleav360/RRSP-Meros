@@ -28,7 +28,7 @@ export namespace SkillClient {
     Navigator.addSettings(new EntitySettings(UserCertificateEntity, m => import('./Skills/UserCertificate')));
 
 
-    function registerPropertyFormatterUserSkill(pr: PropertyRoute | undefined) {
+    function registerPropertyFormatterUserSkill(pr: PropertyRoute | undefined, forceReadOnly?: boolean) {
 
       Finder.registerPropertyFormatter(pr, new Finder.CellFormatter((val, ctx, token) => {
 
@@ -46,6 +46,7 @@ export namespace SkillClient {
         return <SkillLevelUserSide
           level={val as number | null}
           pr={pr!}
+          forceReadOnly={forceReadOnly}
           skill={skill?.value}
           user={user?.value}
           userSkill={userSkill?.value}
@@ -54,9 +55,9 @@ export namespace SkillClient {
       }, false));
     }
 
-    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevel));
+    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevel), true);
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal));
-    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromTalent));
+    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromTalent), true);
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.newSkillLevel));
 
     

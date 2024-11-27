@@ -20,7 +20,7 @@ public class AgreementEntity : Entity
 [AutoInit]
 public static class AgreementOperation
 {    
-    public static readonly ConstructSymbol<AgreementEntity>.From<UserEntity> CreatePlanFromUser;
+    public static readonly ConstructSymbol<AgreementEntity>.From<UserEntity> CreateAgreementFromUser;
     public static readonly ConstructSymbol<AgreementEntity>.From<AgreementEntity> CreateNext;
     public static readonly ExecuteSymbol<AgreementEntity> Activate;
     public static readonly ExecuteSymbol<AgreementEntity> BackToDraft;

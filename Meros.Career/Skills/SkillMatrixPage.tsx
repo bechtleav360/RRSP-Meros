@@ -1,29 +1,25 @@
 import * as React from 'react'
 import { useLocation } from 'react-router'
 import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { TypeContext, AutoLine, EntityLine, CheckboxLine, EntityStrip } from '@framework/Lines'
+import { TypeContext, EntityLine, CheckboxLine, EntityStrip } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite, toMList } from '@framework/Signum.Entities'
+import { EntityControlMessage, getToString, is, Lite, liteKey, parseLite, SearchMessage, toMList } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { classes } from '@framework/Globals'
 import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
-import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { Color, Gradient } from '@framework/Basics/Color'
-import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  CareerPathEntity, CareerPathMode, ExperienceEntity, TrainingEntity, UserTrainingEntity, SkillEntity, SkillGroupEntity,
-  SkillLiteModel, SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage,
+  CareerPathEntity, CareerPathMode, ExperienceEntity, UserTrainingEntity, SkillEntity, 
+  SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage,
   UserCertificateEntity
 } from '../Meros.Career'
-import { FilterOption, QueryToken, filterOperations } from '@framework/FindOptions'
+import { FilterOption } from '@framework/FindOptions'
 import { EntityLink } from '@framework/Search'
 import "./SkillMatrix.css"
-import { SkillClient } from '../SkillClient'
-import { SkillLevelTooltip, SkillLevelLine, SkillLevel } from './SkillLevel'
+import { SkillLevelTooltip } from './SkillLevel'
 import { QueryTokenString } from '@framework/Reflection'
 
 export default function SkillMatrixPage(): React.JSX.Element {

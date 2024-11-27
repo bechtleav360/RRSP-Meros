@@ -15,7 +15,7 @@ import { EntityLink } from '../../../../Framework/Signum/React/Search';
 import { Navigator } from '@framework/Navigator';
 import { getTypeInfo, PseudoType } from '@framework/Reflection';
 
-export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEntity>, deps: React.DependencyList, onUserSkillChanged: () => void, userSkills: UserSkillEntity[] }): React.JSX.Element | string {
+export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEntity>, active?: boolean, deps: React.DependencyList, onUserSkillChanged: () => void, userSkills: UserSkillEntity[] }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx.subCtx({ formGroupStyle: 'SrOnly' });
   const showSkills = ctx.value.type == "Learning" || ctx.value.type == "Experience";
@@ -91,7 +91,7 @@ export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEnt
         </div>
         <div className="">
           <div className='d-flex justify-content-end'>
-            <input type='checkbox' size={30} checked={ctx.value.completed} style={{
+            <input type='checkbox' size={30} checked={ctx.value.completed} disabled={ctx.readOnly && !p.active} style={{
               width: 30, height: 30,
               border: completed ? "2px solid green" : undefined,
               WebkitAppearance: !ctx.value.completed && completed ? 'none' : undefined

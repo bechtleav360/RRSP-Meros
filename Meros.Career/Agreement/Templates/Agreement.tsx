@@ -15,10 +15,10 @@ import { classes } from "../../../../Framework/Signum/React/Globals";
 import { SkillLevel, SkillLevelTooltip } from "../../Skills/SkillLevel";
 import AgreementTarget from "./AgreementTarget";
 import { CheckInEntity } from "../../CheckIns/Meros.Career.CheckIn";
+import { RoleAssignmentEntity } from "../../Meros.Career";
 import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
-import CareerPathStep from "../../Career/CareerPathStep";
 
 export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -87,7 +87,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
 
   const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element);
 
-  const ctx = p.ctx?.subCtx({ formGroupStyle: 'Basic' });
+  const ctx = p.ctx?.subCtx({ formGroupStyle: 'Basic', readOnly: p.ctx.value.state == "Draft" ? undefined : true });
 
   const certificateFO: FindOptions = {
     queryName: CertificateEntity,
@@ -130,6 +130,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
     <div>
       <div className="row">
         <div className="col-sm-5 bg-light">
+          <div style={{ visibility: ctx.readOnly ? "hidden" : undefined }}>
           <div className="row">
             <div className="col-sm-6">
               <EntityCombo ctx={modelCtx.subCtx(m => m.careerPath)}
@@ -198,30 +199,43 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                 </div>
               );
             }}
-          />
+            />
+          </div>
         </div>
         <div className="col-sm-7">
           <div className="row">
-            <div className="col-sm-6">
+            <div className="col-sm-4">
               <AutoLine ctx={ctx.subCtx(pl => pl.user)} readOnly />
             </div>
-            <div className="col-sm-3">
+            <div className="col-sm-2">
+              <AutoLine ctx={ctx.subCtx(pl => pl.state)} readOnly />
+            </div>
+            <div className="col-sm-2">
               <AutoLine ctx={ctx.subCtx(pl => pl.agreedOn)} />
             </div>
-            <div className="col-sm-3">
+            <div className="col-sm-2">
               <SearchValueLine ctx={ctx} findOptions={{
                 queryName: CheckInEntity,
                 filterOptions: [{ token: CheckInEntity.token(p => p.user), value: user, frozen: true }]
-              }} findButton={false} onRender={(a, c) => <button onClick={c.handleClick} className="btn btn-sm btn-info" style={{ marginTop: "-6px" }}>
+              }} findButton={false} onRender={(a, c) => <button onClick={c.handleClick} className={classes("btn btn-sm " + (a ? "btn-info" : "btn-light"))} style={{ marginTop: "-6px" }}>
                   {a == null ? "…" : CheckInEntity.niceCount(a)}
                 </button>} />
             </div>
+            <div className="col-sm-2">
+              <SearchValueLine ctx={ctx} findOptions={{
+                queryName: RoleAssignmentEntity,
+                filterOptions: [{ token: RoleAssignmentEntity.token(p => p.user), value: user, frozen: true }]
+              }} findButton={false} onRender={(a, c) => <button onClick={c.handleClick} className={classes("btn btn-sm " + (a ? "btn-info" : "btn-light"))} style={{ marginTop: "-6px" }}>
+                {a == null ? "…" : a == 1 ? "1 Role" : `${a} Roles`}
+              </button>} />
+            </div>
           </div>
-          {userSkills && <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet
-            getComponent={ectx => <AgreementTarget ctx={ectx} deps={[userVersion]} onUserSkillChanged={updateUserVersion} userSkills={userSkills!} />}
+          {userSkills && <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet="h5"
+            getComponent={ectx => <AgreementTarget ctx={ectx} deps={[userVersion]} onUserSkillChanged={updateUserVersion} userSkills={userSkills!} active={ctx.value.state == "Active"} />}
           />}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 60 }}>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={async e => {
                 e.preventDefault();
@@ -238,6 +252,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               />
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={async e => {
                 e.preventDefault();
@@ -254,6 +269,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               />
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={e => {
                 e.preventDefault();
@@ -264,6 +280,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               <FontAwesomeIcon icon='book' color='blue' className='me-1' /> {AgreementTargetType.niceToString('Learning')}
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={e => {
                 e.preventDefault();
@@ -274,6 +291,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               <FontAwesomeIcon icon='hammer' color='brown' className='me-1' /> {AgreementTargetType.niceToString('Experience')}
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={async e => {
                 e.preventDefault();
@@ -290,10 +308,10 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
   );
 }
 
-
-function stepLite(lite: Lite<CareerPathStepEntity>): Lite<CareerPathStepEntity> {
+export function stepLite(lite: Lite<CareerPathStepEntity>): Lite<CareerPathStepEntity> {
   if (CareerPathStepLiteModel.isInstance(lite.model))
     return newLite(CareerPathStepEntity, lite.id!, "Step " + lite.model.step);
 
   return lite;
 }
+
