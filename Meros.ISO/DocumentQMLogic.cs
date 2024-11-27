@@ -12,16 +12,17 @@ namespace Meros.ISO;
 
 public static class DocumentQMLogic
 {
-
     [AutoExpressionField]
     public static IQueryable<DocumentQMEntity> Documents(this OrderProjectEntity e) =>
-        As.Expression(() => Database.Query<DocumentQMEntity>().Where(a => a.OrderProject.Is(e)));
+        As.Expression(() => Database.Query<DocumentQMEntity>().Where(a => a.Source.Is(e)));
 
+    [AutoExpressionField]
+    public static IQueryable<DocumentQMEntity> Documents(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<DocumentQMEntity>().Where(a => a.Source.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<DocumentTypeCriteriaEntity> Criterias(this DocumentTypeEntity e) =>
         As.Expression(() => Database.Query<DocumentTypeCriteriaEntity>().Where(a => a.DocumentType.Is(e)));
-
 
     [AutoExpressionField]
     public static IQueryable<DocumentQMCommentEntity> Comments(this DocumentQMEntity e) =>
@@ -32,6 +33,7 @@ public static class DocumentQMLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<DocumentQMEntity>()
+                .WithExpressionFrom((ProjectEntity p) => p.Documents())
                 .WithExpressionFrom((OrderProjectEntity p) => p.Documents())
                 .WithQuery(() => e => new
                 {
@@ -44,7 +46,7 @@ public static class DocumentQMLogic
                     e.ContentStatus,
                     e.ResponsibleForDelivering,
                     e.ResponsibleForAcceptance,
-                    e.OrderProject,
+                    e.Source,
                 });
 
             DocumentQMGraph.Register();
@@ -122,10 +124,10 @@ public static class DocumentQMLogic
                         .Where(dt => !projDocTypes.Contains(dt.Type))
                         .Select(dt => new DocumentQMEntity
                         {
-                            OrderProject = order.ToLite(),
+                            Source = order.ToLite(),
                             Type = dt.Type,
                             Name = dt.Name,
-                        }).BulkInsertQueryIds(a => new { a.OrderProject, a.Type });
+                        }).BulkInsertQueryIds(a => new { a.Source, a.Type });
                 },
             }.Register();
         }
@@ -141,7 +143,18 @@ public static class DocumentQMLogic
                 {
                     return new DocumentQMEntity
                     {
-                        OrderProject = order.ToLite(),
+                        Source = order.ToLite(),
+                    };
+                }
+            }.Register();
+
+            new ConstructFrom<ProjectEntity>(DocumentQMOperation.CreateDocumentQMFromProject)
+            {
+                Construct = (proj, args) =>
+                {
+                    return new DocumentQMEntity
+                    {
+                        Source = proj.ToLite(),
                     };
                 }
             }.Register();
@@ -194,7 +207,7 @@ public static class DocumentQMLogic
 
     public static byte[] CreateExcel(Lite<OrderProjectEntity> order)
     {
-        var docs = Database.Query<DocumentQMEntity>().Where(d => d.OrderProject.Is(order)).ToList();
+        var docs = Database.Query<DocumentQMEntity>().Where(d => d.Source.Is(order)).ToList();
 
         if (docs == null || docs.Count == 0)
             throw new ApplicationException(ExcelMessage.ThereAreNoResultsToWrite.NiceToString());

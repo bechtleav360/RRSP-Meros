@@ -20,6 +20,8 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { OrderProjectEntity, OrderState } from '../Meros.Project/Orders/Meros.Project.Orders'
 import { Tab } from 'react-bootstrap';
 import OrderProjectIso from './Templates/OrderProjectIso'
+import SelectorModal from '../../Framework/Signum/React/SelectorModal'
+import { getTypeInfos, TypeInfo } from '@framework/Reflection'
 
 export namespace ISOClient {
   
@@ -49,21 +51,29 @@ export namespace ISOClient {
     });
 
     Constructor.registerConstructor(DocumentQMEntity, async props => {
-      var order = props?.orderProject ?? await ProjectClient.getOrderProject()
+      var source = props?.source;
+      var type: TypeInfo | undefined = undefined;
+      if (!source) {
+        type = await SelectorModal.chooseType(getTypeInfos(DocumentQMEntity.memberInfo(d => d.source).type));
+        if (!type)
+          return undefined;
+        source = type.name == ProjectEntity.typeInfo().name ? await ProjectClient.getProject() : await ProjectClient.getOrderProject();
+        if (source == null)
+          return undefined;
+      }      
   
-      if (order == null)
-        return undefined;
-  
-      return await Operations.API.constructFromLite(order, DocumentQMOperation.CreateDocumentQMFromOrderProject);
+      return type!.name == ProjectEntity.typeInfo().name ? await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromProject) :
+        await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromOrderProject);
     });
   
     Finder.addSettings({
       queryName: DocumentQMEntity,
       defaultFilters: [
         {
-          token: DocumentQMEntity.token(a => a.orderProject),
+          token: DocumentQMEntity.token(a => a.source),
           pinned: { active: "Always", column: 0 },
-        }],
+        }
+      ],
       extraButtons: scl => [scl.props.findOptions.filterOptions[0].value && {
         order: 6,
         button: <button className="btn btn-outline-success"

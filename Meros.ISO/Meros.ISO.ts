@@ -93,8 +93,7 @@ export module DocumentQMCriteriaOperation {
 export const DocumentQMEntity: Type<DocumentQMEntity> = new Type<DocumentQMEntity>("DocumentQM");
 export interface DocumentQMEntity extends Entities.Entity {
   Type: "DocumentQM";
-  project: Entities.Lite<Project.ProjectEntity> | null;
-  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
+  source: Entities.Lite<Entities.Entity> | null;
   type: Entities.Lite<DocumentTypeEntity>;
   name: string | null;
   description: string | null;
@@ -120,6 +119,7 @@ export module DocumentQMMessage {
 
 export module DocumentQMOperation {
   export const CreateDocumentQMFromOrderProject : Operations.ConstructSymbol_From<DocumentQMEntity, Orders.OrderProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateDocumentQMFromOrderProject");
+  export const CreateDocumentQMFromProject : Operations.ConstructSymbol_From<DocumentQMEntity, Project.ProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateDocumentQMFromProject");
   export const Save : Operations.ExecuteSymbol<DocumentQMEntity> = registerSymbol("Operation", "DocumentQMOperation.Save");
   export const Delete : Operations.DeleteSymbol<DocumentQMEntity> = registerSymbol("Operation", "DocumentQMOperation.Delete");
   export const CreateISODocuments : Operations.ExecuteSymbol<Orders.OrderProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateISODocuments");
