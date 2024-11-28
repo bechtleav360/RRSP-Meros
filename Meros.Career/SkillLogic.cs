@@ -471,7 +471,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
 
                     var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
                     if (missingSkills.Any())
-                        throw new InvalidOperationException("There are some skills not self-evaluated: " + missingSkills.CommaAnd(a => a.Name));
+                        throw new MissingSkillsException("There are some skills not self-evaluated:\n" + missingSkills.ToString(a => "* " + a.Name, "\n"));
 
                     user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
 
@@ -494,7 +494,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
                 );
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.PrincipalAnswered)).ToList();
                 if (missingSkills.Any())
-                    throw new InvalidOperationException("There are some skills not yet evaluated by principal: " + missingSkills.CommaAnd(a => a.Name));
+                    throw new MissingSkillsException("There are some skills not yet evaluated by principal:\n" + missingSkills.ToString(a => "* " + a.Name, "\n"));
 
                 Database.Query<UserSkillEntity>().Where(us => us.User.Is(user))
                     .Where(a => !a.IsConflict)
@@ -520,7 +520,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
                    );
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && !(a.IsConflict && a.NewSkillLevel == null))).ToList();
                 if (missingSkills.Any())
-                    throw new InvalidOperationException("There are some skills with conflicts that have not been aligned: " + missingSkills.CommaAnd(a => a.Name));
+                    throw new MissingSkillsException("There are some skills with conflicts that have not been aligned: \n" + missingSkills.ToString(a => "* " + a.Name, "\n"));
 
 
                 var userSkills = Database.Query<UserSkillEntity>().Where(us => us.User.Is(user));
@@ -538,6 +538,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
                     .Set(a => a.SkillLevelFromPrincipal, a => null)
                     .Set(a => a.PrincipalAnswered, a => false)
                     .Set(a => a.NewSkillLevel, a => null)
+                    .Set(a => a.SkillLevel, a => a.NewSkillLevel ?? a.SkillLevel)
                     .Execute();
 
                 user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Idle;
@@ -557,3 +558,10 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
     }
 }
 
+
+[Serializable]
+public class MissingSkillsException : Exception
+{
+    public MissingSkillsException(string message) : base(message) { }
+
+}

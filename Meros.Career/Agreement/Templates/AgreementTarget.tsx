@@ -11,7 +11,7 @@ import { Color } from '../../../../Framework/Signum/React/Basics/Color';
 import { SkillEntity, UserCertificateEntity, UserSkillEntity, UserTrainingEntity } from '../../Meros.Career';
 import { FrameMessage, is, JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
-import { EntityLink } from '../../../../Framework/Signum/React/Search';
+import { EntityLink, SearchValue } from '../../../../Framework/Signum/React/Search';
 import { Navigator } from '@framework/Navigator';
 import { getTypeInfo, PseudoType } from '@framework/Reflection';
 
@@ -26,21 +26,25 @@ export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEnt
 
   const [trainVersion, updateTrainVersion] = useVersion();
 
-  const userCertificate = useAPI(() => Finder.fetchLites({
+  const foUserCertificates = {
     queryName: UserCertificateEntity,
     filterOptions: [
       { token: UserCertificateEntity.token(c => c.user), value: user },
       { token: UserCertificateEntity.token(c => c.certificate), value: ctx.value.certificate }
     ]
-  }).then(list => list.firstOrNull()), [user, ctx.value.certificate, certVersion], { avoidReset: true });
+  };
 
-  const userTraining = useAPI(() => Finder.fetchLites({
+  const userCertificate = useAPI(() => Finder.fetchLites(foUserCertificates).then(list => list), [user, ctx.value.certificate, certVersion], { avoidReset: true });
+
+  const foUserTrainings = {
     queryName: UserTrainingEntity,
     filterOptions: [
       { token: UserTrainingEntity.token(t => t.user), value: user },
       { token: UserTrainingEntity.token(t => t.training), value: ctx.value.training }
     ]
-  }).then(list => list.firstOrNull()), [user, ctx.value.training, trainVersion], { avoidReset: true });
+  };
+
+  const userTraining = useAPI(() => Finder.fetchLites(foUserTrainings).then(list => list), [user, ctx.value.training, trainVersion], { avoidReset: true });
 
   if (userCertificate === undefined)
     return JavascriptMessage.loading.niceToString();
@@ -74,18 +78,26 @@ export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEnt
           <h5 className="mt-2" style={{ color: color }}>{AgreementTargetType.niceToString(type)}</h5>
           {showSkills && <SkillLevelAgreementStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} onChange={forceUpdate}
-            helpText={ctx.value.certificate && (userCertificate ? <EntityLink lite={userCertificate} onNavigated={updateCertVersion} /> : <a href="#" className="sf-line-button sf-create" onClick={async e => {
-              e.preventDefault();
-              await Navigator.view(UserCertificateEntity.New({ certificate: ctx.value.certificate!, user: user }));
-              updateCertVersion();
-            }}>{EntityBaseController.getCreateIcon()} {newMessage(UserCertificateEntity)}</a>)}
+            helpText={ctx.value.certificate && userCertificate &&
+              (userCertificate.length == 0 ? <a href="#" className="sf-line-button sf-create" onClick={async e => {
+                e.preventDefault();
+                await Navigator.view(UserCertificateEntity.New({ certificate: ctx.value.certificate!, user: user }));
+                updateCertVersion();
+              }}>{EntityBaseController.getCreateIcon()} {newMessage(UserCertificateEntity)}</a> :
+              userCertificate.length == 1 ? <EntityLink lite={userCertificate.single()} onNavigated={updateCertVersion} /> :
+                <SearchValue findOptions={foUserCertificates} onExplored={updateCertVersion} />
+              )}
           />}
           {ctx.value.type == 'Training' && <AutoLine ctx={ctx.subCtx(pt => pt.training, { formGroupStyle: "Basic" })} onChange={forceUpdate}
-            helpText={ctx.value.training && (userTraining ? <EntityLink lite={userTraining} onNavigated={updateTrainVersion} /> : <a href="#" className="sf-line-button sf-create" onClick={async e => {
-              e.preventDefault();
-              await Navigator.view(UserTrainingEntity.New({ training: ctx.value.training!, user: user }));
-              updateTrainVersion();
-            }}>{EntityBaseController.getCreateIcon()} {newMessage(UserTrainingEntity)}</a>)}
+            helpText={ctx.value.training && userTraining &&
+              (userTraining.length == 0 ? <a href="#" className="sf-line-button sf-create" onClick={async e => {
+                e.preventDefault();
+                await Navigator.view(UserTrainingEntity.New({ training: ctx.value.training!, user: user }));
+                updateTrainVersion();
+              }}>{EntityBaseController.getCreateIcon()} {newMessage(UserTrainingEntity)}</a> :
+              userTraining.length == 1 ? <EntityLink lite={userTraining.single()} onNavigated={updateTrainVersion} /> :
+                <SearchValue findOptions={foUserTrainings} onExplored={updateTrainVersion} />
+              )}
         />}
           <TextAreaLine valueHtmlAttributes={{ placeholder: "Write some text here...", className: 'hide-border mt-2', style: { marginTop: 5, marginBottom: 5, minHeight: (ctx.value.type == 'Text' || ctx.value.type == 'Certificate') ? "50px" : "20px" } }} ctx={ctx.subCtx(pt => pt.text)} />
         </div>
