@@ -159,7 +159,7 @@ export namespace PlanningClient {
     BusinessCaseClient.start(options);
   }
   
-  export function syncOutlookEvents() {
+  export function syncOutlookEvents(): null | undefined {
   
     if (AzureADClient.getMsalAccount() == null) {
       console.log("No MSAL account. Sync Outlook vacations skipped");

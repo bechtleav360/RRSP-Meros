@@ -40,7 +40,7 @@ export default function OrderProjectIso(p: { ctx: TypeContext<OrderProjectEntity
             {!ctx.value.isNew && <SearchValueLine ctx={ctx} findOptions={{
               includeDefaultFilters: false,
               queryName: DocumentQMEntity,
-              filterOptions: [{ token: DocumentQMEntity.token(d => d.orderProject), value: ctx.value }]
+              filterOptions: [{ token: DocumentQMEntity.token(d => d.source), value: ctx.value }]
             }} />}
             {eocCreateIsoDocuments && <OperationButton eoc={eocCreateIsoDocuments} size="sm" disabled={isoType != 'ISO9001UseBFP' && isoType != 'ISO9001UseSEF'} />}
           </div>

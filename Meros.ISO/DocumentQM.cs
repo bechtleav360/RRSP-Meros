@@ -8,9 +8,8 @@ namespace Meros.ISO;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class DocumentQMEntity : Entity
 {
-    public Lite<ProjectEntity>? Project { get; private set; }
-    
-    public Lite<OrderProjectEntity>? OrderProject { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(OrderProjectEntity))]
+    public Lite<Entity>? Source { get; set; }    
 
     public Lite<DocumentTypeEntity> Type{ get; set; }
 
@@ -48,13 +47,14 @@ public class DocumentQMEntity : Entity
     public MList<FilePathEmbedded> Attachments { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Name} ({OrderProject})");
+    public override string ToString() => As.Expression(() => $"{Name} ({Source})");
 }
 
 [AutoInit]
 public static class DocumentQMOperation
 {
     public static readonly ConstructSymbol<DocumentQMEntity>.From<OrderProjectEntity> CreateDocumentQMFromOrderProject;
+    public static readonly ConstructSymbol<DocumentQMEntity>.From<ProjectEntity> CreateDocumentQMFromProject;
     public static readonly ExecuteSymbol<DocumentQMEntity> Save;
     public static readonly DeleteSymbol<DocumentQMEntity> Delete;
 
