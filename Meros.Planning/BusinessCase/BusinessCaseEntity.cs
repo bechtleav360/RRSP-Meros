@@ -1,10 +1,7 @@
 using Meros.Planning.PSC;
-using Meros.Planning.WorkPackage;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Risk;
-using Meros.Roadmap;
-using Meros.Stakeholder;
 using Signum.Files;
 using Signum.Word;
 
@@ -17,61 +14,40 @@ public class BusinessCaseEntity : Entity
     public Lite<ProjectEntity> Project { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? ProjectSummary { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> ProjectGoals { get; set; } = [];
+    public string? ClientSummary { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? BusinessBackground { get; set; }
+    public string? Reasons { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<ProjectGoalEntity>> ReasonGoals { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
-    public string? StrategicOrientation { get; set; }
-
-    public DateOnly? BenefitStartDate { get; set; }
-
-    public DateOnly? BenefitEndDate { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> ExpectedBenefits { get; set; } = [];
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> NonFinancialBenefits { get; set; } = [];
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> MeasurableCriteria { get; set; } = [];
+    public string? Options { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? SourceOfFunding { get; set; }
+    public string? ExpectedBenefits { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
+    public MList<Lite<ProjectGoalEntity>> ExpectedBenefitsGoals { get; set; } = [];
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? TimeFrame { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<MilestoneEntity>> Milestons { get; set; } = [];
+    
+    [StringLengthValidator(MultiLine = true)]
+    public string? ExpectedNegativeSideEffect { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? ProjectSponsors { get; set; }
+    public string? InvestmentCalculation { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? MainRisks { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<StakeholderEntity>> Stakeholders { get; set; } = [];
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? PossibleAlternatives { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    [Description("Cost-Benefit comparison")]
-    public string? CostBenefitComparison { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<EventEntity>> ReviewDates { get; set; } = [];
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? ReturnOnInvestment { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    [Description("Break-Even Analyse")]
-    public string? BreakEvenAnalyse{ get; set; }
+    public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
     public MList<BusinessCaseBaselineEmbedded> Baselines { get; set; } = [];
@@ -94,8 +70,8 @@ public enum BusinessCaseMessage
     ReasonsForTheProject,
     BenefitsAndResults,
     Costs,
-    [Description("Costs, Options and Investments")]
-    CostsOptionsAndInvestment,
+    [Description("Options and Investments")]
+    OptionsAndInvestment,
     ExpectedTotalCosts,
     RiskAssessment,
     ScheduleAndMilestones,

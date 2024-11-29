@@ -44,7 +44,7 @@ public static class BusinessCaseLogic
                     Entity = e,
                     e.Id,
                     e.Project,
-                    e.ProjectSummary
+                    e.ClientSummary
                 });
 
             BusinessCaseGraph.Register();
@@ -101,25 +101,17 @@ public class BusinessCaseGraph : Graph<BusinessCaseEntity>
 
 public class BusinessCaseWordModel : WordModel<BusinessCaseEntity>
 {
-    List<ProjectGoalEntity> ProjectGoals;
-    List<ProjectGoalEntity> ExpectedBenefits;
-    List<ProjectGoalEntity> NonFinancialBenefits;
-    List<ProjectGoalEntity> MeasurableCriteria;
+    List<ProjectGoalEntity> ReasonGoals;
+    List<ProjectGoalEntity> ExpectedBenefitsGoals;
     List<MilestoneEntity> Milestons;
     List<ProjectRiskEntity> Risks;
-    List<StakeholderEntity> Stakeholders;
-    List<EventEntity> ReviewDates;
  
     public BusinessCaseWordModel(BusinessCaseEntity e) : base(e)
     {
-        ProjectGoals = Database.RetrieveList(e.ProjectGoals);
-        ExpectedBenefits = Database.RetrieveList(e.ExpectedBenefits);
-        NonFinancialBenefits = Database.RetrieveList(e.NonFinancialBenefits);
-        MeasurableCriteria = Database.RetrieveList(e.MeasurableCriteria);
+        ReasonGoals = Database.RetrieveList(e.ReasonGoals);
+        ExpectedBenefitsGoals = Database.RetrieveList(e.ExpectedBenefitsGoals);
         Milestons = Database.RetrieveList(e.Milestons);
         Risks = Database.RetrieveList(e.Risks);
-        ReviewDates = Database.RetrieveList(e.ReviewDates);
-        Stakeholders = Database.RetrieveList(e.Stakeholders);
     }
 
     public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
