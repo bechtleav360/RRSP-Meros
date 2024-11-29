@@ -47,7 +47,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
   const location = useLocation();
   var model = React.useMemo(() => {
     var m = getModelFromSearch(location.search);
-    return m; 
+    return m;
   }, []);
 
   const [showFilter, setShowFilter] = React.useState(true);
@@ -80,7 +80,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
       { token: ProjectMemberEntity.token(pm => pm.project), value: model.userOrGroup },
       { token: ProjectMemberEntity.token(pm => pm.entity.deleted), operation: 'DistinctTo', value: true },
     ]
-  }), [model.userOrGroup], {avoidReset: true});
+  }), [model.userOrGroup], { avoidReset: true });
 
   const users: Lite<UserEntity>[] = model.userOrGroup == null ? [] :
     UserEntity.isLite(model.userOrGroup) ? [model.userOrGroup] :
@@ -139,13 +139,13 @@ export default function ResourcePlanningPage(): React.JSX.Element {
     currentSprints!.some(s => s.sprintEnd > model.endDate || s.sprintStart >= model.endDate);
 
   const canDecreaseRangeEnd = ResourcePlanViewType.isDefined(model.viewType) ?
-      Interval.fromDateTimes(DateTime.fromISO(model.startDate), DateTime.fromISO(model.endDate))
+    Interval.fromDateTimes(DateTime.fromISO(model.startDate), DateTime.fromISO(model.endDate))
       .length(model.viewType == 'Daily' ? 'day' : model.viewType == 'Weekly' ? 'week' : 'month') > 1 :
     (currentSprints!.filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate).length > 1 ||
       !currentSprints!.some(s => s.sprintStart <= model.endDate && s.sprintEnd >= model.endDate));
 
   const canIncreaseRangeStart = ResourcePlanViewType.isDefined(model.viewType) ? true :
-      currentSprints!.some(s => s.sprintStart < model.startDate || s.sprintEnd <= model.startDate);
+    currentSprints!.some(s => s.sprintStart < model.startDate || s.sprintEnd <= model.startDate);
 
   const canDecreaseRangeStart = ResourcePlanViewType.isDefined(model.viewType) ?
     Interval.fromDateTimes(DateTime.fromISO(model.startDate), DateTime.fromISO(model.endDate))
@@ -169,7 +169,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
         break;
       default:
         newValue = !currentSprints!.some(s => s.sprintStart <= model.startDate && s.sprintEnd >= model.startDate) ? // model.start is before first sprint in range
-          currentSprints!.first(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate).sprintStart : 
+          currentSprints!.first(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate).sprintStart :
           currentSprints!.filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate)[1].sprintStart;
         break;
     }
@@ -179,14 +179,14 @@ export default function ResourcePlanningPage(): React.JSX.Element {
         ctx.value.startDate = newValue;
       forceUpdate();
     });
-  }  
+  }
 
   function handlePreviousStartDate() {
     var day = DateTime.fromISO(ctx.value.startDate);
     var oldValue = ctx.value.startDate;
-    var newValue : string;
+    var newValue: string;
     switch (ctx.value.viewType) {
-      case 'Daily':      
+      case 'Daily':
         newValue = day.minus({ day: 1 }).toISODate()!;
         break;
       case 'Weekly':
@@ -209,7 +209,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
 
   function handleNextEndDate() {
     var day = DateTime.fromISO(ctx.value.endDate);
-    var oldValue = ctx.value.endDate;    
+    var oldValue = ctx.value.endDate;
     var newValue = ctx.value.endDate;
     switch (ctx.value.viewType) {
       case 'Daily':
@@ -549,6 +549,7 @@ function ResourcePlanner(p: {
               if (plan == null) {
                 plan = DayPlanEntity.New({
                   availableTime: contract,
+                  remainingTime: contract,
                   date: d,
                   user: u,
                 });
@@ -597,9 +598,9 @@ function ResourcePlanner(p: {
           var dp = p.dayPlans[d] ??= {};
 
           if (range.isWeekend || DateTime.fromISO(d).weekday <= 5) {
-              dp[key] = dp[key] ?? (dp[key] = DayPlanEntity.New({ user: u, date: d, }));
-              dp[key].availableTime = newDaily;
-              recalculateRemaining(dp[key]);
+            dp[key] = dp[key] ?? (dp[key] = DayPlanEntity.New({ user: u, date: d, }));
+            dp[key].availableTime = newDaily;
+            recalculateRemaining(dp[key]);
           }
           else {
             if (dp[key]) {
@@ -719,14 +720,14 @@ function ResourcePlanner(p: {
     forceUpdate();
   }
 
-  function check(val : number){
+  function check(val: number) {
 
     if (val != 0 && val < 0.0001) {
       debugger;
     }
   }
 
-  function handleChangeProjectTime(range: PlanRange, project: Lite<ProjectEntity>, rawValue: number, label?: Lite<LabelEntity>, user?: Lite<UserEntity>) {
+  function handleChangeProjectTime(range: PlanRange, project: Lite<ProjectEntity>, rawValue: number, label: Lite<LabelEntity> | null, user?: Lite<UserEntity>) {
 
     var allUsersRangeValue = toTotalHours(rawValue, user ? 1 : p.users.length, range);
 
@@ -748,7 +749,7 @@ function ResourcePlanner(p: {
         if ((i == workingDays.length - 1) && remainedValue > newDaily)
           dayValue = remainedValue;
         consumedVal += dayValue;
-        if (dayValue == 0) {
+        if (dayValue <= 0) {
           if (mle)
             dp.projectPlans.remove(mle);
         } else {
@@ -924,7 +925,7 @@ function ResourcePlanner(p: {
     return false;
   }
 
-  async function removeProject(project: Lite<ProjectEntity> ): Promise<boolean> {
+  async function removeProject(project: Lite<ProjectEntity>): Promise<boolean> {
 
     var model = p.model;
     var group = p.group;
@@ -992,8 +993,8 @@ function ResourcePlanner(p: {
     range: PlanRange,
     worklogDuration: number,
     worklogCost: number,
-    f: { project?: Lite<ProjectEntity>, label?: Lite<LabelEntity>, user?: Lite<UserEntity>, isAbsence: boolean | null, allWorkLogs?: boolean }
-  ){
+    f: { project?: Lite<ProjectEntity>, label: Lite<LabelEntity> | null, user?: Lite<UserEntity>, isAbsence: boolean | null, allWorkLogs?: boolean }
+  ) {
     return (
       <>
         <div className={classes("d-flex align-bottom pt-1", p.model.showBillable ? "justify-content-between" : "justify-content-end")} >
@@ -1042,7 +1043,7 @@ function ResourcePlanner(p: {
                 padding: "0px 5px",
                 whiteSpace: "nowrap",
                 border: "1px solid lightgray",
-                backgroundColor: 'white'                
+                backgroundColor: 'white'
               }}>
               <small>{val == null ? "…" : format.format(val)} €</small>
             </span>}
@@ -1066,16 +1067,16 @@ function ResourcePlanner(p: {
               } : undefined,
               f.allWorkLogs || f.isAbsence ? undefined :
                 f.project ? { token: WorkLogEntity.token(a => a.task.entity?.project), value: f.project } :
-                { token: WorkLogEntity.token(a => a.task.entity?.project), operation: 'IsNotIn', value: projects! },
+                  { token: WorkLogEntity.token(a => a.task.entity?.project), operation: 'IsNotIn', value: projects! },
               { token: WorkLogEntity.token(a => a.date), operation: "GreaterThanOrEqual", value: range.start },
               { token: WorkLogEntity.token(a => a.date), operation: "LessThanOrEqual", value: range.end },
               (!f.label && f.project) ? { token: WorkLogEntity.token(a => a.task.entity!.labels).all().append(l => l.forPlanning), value: false } : undefined,
               f.label ? { token: WorkLogEntity.token(a => a.task.entity!.labels).any(), value: f.label } : undefined,
             ],
-            groupResults:true,
+            groupResults: true,
             columnOptionsMode: "ReplaceAll",
             columnOptions: [
-              f.project ? undefined:{ token: WorkLogEntity.token("Project") },
+              f.project ? undefined : { token: WorkLogEntity.token("Project") },
               f.user ? undefined : { token: WorkLogEntity.token(a => a.user) },
               { token: WorkLogEntity.token(a => a.duration).sum(), summaryToken: WorkLogEntity.token(a => a.duration).sum() },
             ]
@@ -1083,13 +1084,14 @@ function ResourcePlanner(p: {
             valueToken={WorkLogEntity.token(a => a.duration).sum()}
             isLink
             initialValue={worklogDuration}
-            onRender={(val, controller) => <span className="sf-pointer"  onClick={controller.handleClick} title={WorkLogEntity.nicePluralName()}
+            onRender={(val, controller) => <span className="sf-pointer" onClick={controller.handleClick} title={WorkLogEntity.nicePluralName()}
               style={{
                 backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
                 padding: "0px 5px",
-                border: "1px solid lightgray" }}>
+                border: "1px solid lightgray"
+              }}>
               <small>{val == null ? "…" : format.format(toValueType(val, f.user ? 1 : p.users.length, range.workingDays))}</small>
-              </span>}
+            </span>}
           />
 
         </div >
@@ -1140,7 +1142,7 @@ function ResourcePlanner(p: {
             </div>
           </td>
 
-          {/* default weekly plan */} 
+          {/* default weekly plan */}
           <td className={p.showWorkLog ? "align-top" : "align-middle"} style={{ padding: '2px' }} >
             <NumberBox
               validateKey={isDecimalKey}
@@ -1159,7 +1161,7 @@ function ResourcePlanner(p: {
               var worklogCost = range.days.flatMap(d => workLogs?.[d] ?? []).sum(w => w.cost);
               let plans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull();
               var rawAvailableTime = plans.sum(dp => dp.availableTime);
-              
+
               return (
                 <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(plans) }} >
                   <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
@@ -1168,7 +1170,7 @@ function ResourcePlanner(p: {
                     onChange={val => handleChangeAvailableTime(range, val ?? 0)}
                     htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawAvailableTime / range.availableTime : 0).toString() } }}
                   />
-                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { allWorkLogs: true, isAbsence: null })}
+                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { label: null, allWorkLogs: true, isAbsence: null })}
                 </td>);
             })
           }
@@ -1176,8 +1178,8 @@ function ResourcePlanner(p: {
         </tr >
 
         {
-          showDetail['AvialableTime'] && listHasManyUsers && p.users.map(u => 
-              <tr key={u.id} className="table-light">
+          showDetail['AvialableTime'] && listHasManyUsers && p.users.map(u =>
+            <tr key={u.id} className="table-light">
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1208,10 +1210,10 @@ function ResourcePlanner(p: {
                     onChange={val => handleChangeAvailableTime(range, val ?? 0, u)}
                     htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawAvailableTime / range.availableTime : 0).toString() } }}
                   />
-                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, isAbsence: null, allWorkLogs: true })}
+                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: null, allWorkLogs: true })}
                 </td>)
               })}
-              </tr>)
+            </tr>)
         }
       </>
     );
@@ -1260,7 +1262,7 @@ function ResourcePlanner(p: {
                         `Other: ${toValueType(rawOtherAbsenceTime, p.users.length, range.workingDays)}`
                     }}
                   />
-                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { isAbsence: true })}
+                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { label: null, isAbsence: true })}
                 </td>);
             })
           }
@@ -1303,7 +1305,7 @@ function ResourcePlanner(p: {
                         `Other: ${toValueType(rawOtherAbsenceTime, p.users.length, range.workingDays)}`
                     }}
                   />
-                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, isAbsence: true })}
+                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: true })}
                 </td>)
               })}
             </tr>)
@@ -1320,10 +1322,10 @@ function ResourcePlanner(p: {
             <div className="d-flex justify-content-between">
               <span>
                 {renderChevron("UpcomingProjects")}
-                <strong>{DayPlanEntity.nicePropertyName(d => d.upcomingProjectsTime)}</strong> 
+                <strong>{DayPlanEntity.nicePropertyName(d => d.upcomingProjectsTime)}</strong>
               </span>
             </div>
-            <small style={{ display: "block", color: "gray", marginLeft:25, maxWidth: 400}} >{ResourcePlanMessage.TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders.niceToString()}</small>
+            <small style={{ display: "block", color: "gray", marginLeft: 25, maxWidth: 400 }} >{ResourcePlanMessage.TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders.niceToString()}</small>
           </td>
           <td></td>
 
@@ -1366,7 +1368,7 @@ function ResourcePlanner(p: {
 
                 var rawUserUpcomingProjectsTime = round2(dayPlans.sum(dp => dp.upcomingProjectsTime));
 
-                return (<td key={range.start} className="align-middle" style={{ padding: '2px'}} >
+                return (<td key={range.start} className="align-middle" style={{ padding: '2px' }} >
                   <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawUserUpcomingProjectsTime, 1, range.workingDays)}
@@ -1375,7 +1377,7 @@ function ResourcePlanner(p: {
                       style: {
                         backgroundColor: gradient.getColor(range.availableTime ? rawUserUpcomingProjectsTime / range.availableTime : 0).toString(),
                         opacity: range.isFullyAvailable ? undefined : 0,
-                      }                      
+                      }
                     }}
                   />
                 </td>)
@@ -1403,17 +1405,16 @@ function ResourcePlanner(p: {
   }
 
   function setUserDefaultPlan(user: Lite<UserEntity>, projectLabel: ProjectLabelInfo, value: number) {
-    
+
     value = updateDefaultWeeklyValue(value);
 
     var plan = defaultPlans!.filter(dp => is(dp.user, user) && is(dp.project, projectLabel.project) && is(dp.label, projectLabel.label)).firstOrNull();
-    if(value == 0)
-    {
-      if(plan != null) {
+    if (value == 0) {
+      if (plan != null) {
         Operations.API.deleteEntity(plan, DefaultWeeklyProjectPlanOperation.Delete).then(() => {
           defaultPlans?.remove(plan!);
           forceUpdate();
-        });    
+        });
       }
       return;
     }
@@ -1464,19 +1465,19 @@ function ResourcePlanner(p: {
                     </span>
                   </div>
                   {projectLabel.label == null && <small style={{ display: "block", color: "gray", marginLeft: 25 }}>{ProjectMessage.ProjectDurationIsFrom0To1.niceToString(projectLabel.startDate ?? "-", projectLabel.endDate ?? "-")}</small>}
-                  {projectLabel.label == null && canSeeOrders && <small style={{ display: "block", color: "gray", marginLeft:25 }}>{projectLabel.averageDailyRate == null ? ResourcePlanMessage.AverageDailyRateIsNotDefined.niceToString() :
+                  {projectLabel.label == null && canSeeOrders && <small style={{ display: "block", color: "gray", marginLeft: 25 }}>{projectLabel.averageDailyRate == null ? ResourcePlanMessage.AverageDailyRateIsNotDefined.niceToString() :
                     ResourcePlanMessage.AverageDailyRateIs0.niceToString(projectLabel.averageDailyRate)}</small>}
                 </td>
 
-                {/* default weekly plan */ } 
+                {/* default weekly plan */}
                 <td className={"align-top"} style={{ padding: '2px' }} >
                   <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
-                    value={toValueType(projectDefaultPlans?.sum(dp => dp.time) ?? 0, p.users.length, 5) }
+                    value={toValueType(projectDefaultPlans?.sum(dp => dp.time) ?? 0, p.users.length, 5)}
                     onChange={val => {
                       p.users.map(u => setUserDefaultPlan(u, projectLabel, (val ?? 0) / p.users.length));
                       forceUpdate();
-                    }}                    
+                    }}
                   />
                 </td>
 
@@ -1507,11 +1508,11 @@ function ResourcePlanner(p: {
                     {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && <div className="px-1 mt-1"
                       style={{
                         textAlign: 'end',
-                          whiteSpace: "nowrap",
-                          color: "forestgreen",
+                        whiteSpace: "nowrap",
+                        color: "forestgreen",
                         border: "1px solid lightgray"
-                        }}>
-                        <strong>{moneyFormat.format(rawPlannedTime / 8 * projectLabel.averageDailyRate)} €</strong>
+                      }}>
+                      <strong>{moneyFormat.format(rawPlannedTime / 8 * projectLabel.averageDailyRate)} €</strong>
                     </div>}
                     {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, isAbsence: false })}
                   </td>);
@@ -1546,24 +1547,24 @@ function ResourcePlanner(p: {
 
                     var userPlans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(p => is(p.user, u));
                     var rawPlannedTime = userPlans.flatMap(p => p.projectPlans).filter(a => is(a.element.project, projectLabel.project) &&
-                        is(a.element.label, projectLabel.label)).sum(p => p.element.time);
+                      is(a.element.label, projectLabel.label)).sum(p => p.element.time);
                     return (
                       <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlans) }} >
-                          <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
-                            format={format}
-                            value={toValueType(rawPlannedTime, 1, range.workingDays)}
-                            onChange={val => handleChangeProjectTime(range, projectLabel.project, val ?? 0, projectLabel.label, u)}
-                            htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawPlannedTime / range.availableTime : 0).toString() } }}
-                          />
-                          {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && <div className="px-1 mt-1"
-                            style={{
-                              minWidth: 100,
-                              whiteSpace: "nowrap",
-                              color: "forestgreen",
-                              border: "1px solid lightgray"
-                            }}>
-                            <strong>{moneyFormat.format(rawPlannedTime / 8 * projectLabel.averageDailyRate)} €</strong>
-                          </div>}
+                        <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
+                          format={format}
+                          value={toValueType(rawPlannedTime, 1, range.workingDays)}
+                          onChange={val => handleChangeProjectTime(range, projectLabel.project, val ?? 0, projectLabel.label, u)}
+                          htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawPlannedTime / range.availableTime : 0).toString() } }}
+                        />
+                        {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && <div className="px-1 mt-1"
+                          style={{
+                            minWidth: 100,
+                            whiteSpace: "nowrap",
+                            color: "forestgreen",
+                            border: "1px solid lightgray"
+                          }}>
+                          <strong>{moneyFormat.format(rawPlannedTime / 8 * projectLabel.averageDailyRate)} €</strong>
+                        </div>}
                         {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, user: u, isAbsence: false })}
                       </td>)
                   })}
@@ -1657,7 +1658,7 @@ function ResourcePlanner(p: {
               return (
                 <td key={range.start} className="align-middle justify-content-end text-end" style={{ padding: "2px" }}>
                   {renderOtherProjectsPlanSearchValue(range, planTime)}
-                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { isAbsence: false })}                   
+                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { label: null, isAbsence: false })}
                 </td>);
             })}
           </tr>
@@ -1676,9 +1677,9 @@ function ResourcePlanner(p: {
                 .filter(p => is(p.user, u))
                 .flatMap(p => p.projectPlans).filter(a => !projects!.some(p => is(a.element.project, p))).sum(p => p.element.time);
               return (
-                <td key={range.start} className="align-middle text-end" style={{ padding: "2px"}} >
+                <td key={range.start} className="align-middle text-end" style={{ padding: "2px" }} >
                   {renderOtherProjectsPlanSearchValue(range, planTime, u)}
-                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, isAbsence: false })}
+                  {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: false })}
                 </td>
               );
             })}
@@ -1711,7 +1712,7 @@ function ResourcePlanner(p: {
                 backgroundColor: gradient.getColor(defaultRemained / defaultAvailable).toString(),
                 border: "1px solid black"
               }}>
-              <strong>{format.format(toValueType(defaultRemained, p.users.length, 5) )}</strong>
+              <strong>{format.format(toValueType(defaultRemained, p.users.length, 5))}</strong>
             </div>
           </td>
 
@@ -1781,7 +1782,7 @@ function ResourcePlanner(p: {
   return (
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {ranges && ranges.length > 0 &&
-        <table className="table table-hover-soft fix-header-first-column" style={{ width: "initial"}}>
+        <table className="table table-hover-soft fix-header-first-column" style={{ width: "initial" }}>
           <thead className="align-middle text-center" >
             <tr className="table-primary"  >
               <th style={{ minWidth: '250px' }} scope="col">{ProjectEntity.nicePluralName()}&nbsp;
@@ -1806,7 +1807,7 @@ function ResourcePlanner(p: {
 
                 return (
                   <th key={range.start} className={classes(isWeekend && "bg-light", isModified && "text-warning")}
-                    style={{ maxWidth: '150px!important'}} scope="col">
+                    style={{ maxWidth: '150px!important' }} scope="col">
 
                     {range.sprint && <>
                       {isLite(range.sprint) ? <EntityLink lite={range.sprint}>{getToString(range.sprint)!.etc(25)}</EntityLink> : <span className="text-muted">{range.sprint}</span>}
@@ -1852,37 +1853,37 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
   if (PlanningGroupEntity.isLite(userOrGroup) && group == null)
     return null;
 
-  var labels = await Finder.getResultTable({
-    queryName: LabelEntity,
-    filterOptions: [
-      UserEntity.isLite(userOrGroup) ?
-        { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
-        ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.project), value: userOrGroup } :
-          { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
-      { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
-      { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
-      { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
-    ],
-    columnOptionsMode: "ReplaceAll",
-    columnOptions: [
-      { token: LabelEntity.token(a => a.entity.project) },
-      { token: LabelEntity.token(a => a.entity.sprintStart) },
-      { token: LabelEntity.token(a => a.entity.sprintEnd) },
-      { token: LabelEntity.token(a => a.entity) },
-    ],
-  });
+  var labels = await Finder.getResultTableTyped(
+    {
+      queryName: LabelEntity,
+      filterOptions: [
+        UserEntity.isLite(userOrGroup) ?
+          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
+          ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.project), value: userOrGroup } :
+            { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
+        { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
+        { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
+        { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
+      ]
+    },
+    {
+      project: LabelEntity.token(a => a.entity.project),
+      sprintStart: LabelEntity.token(a => a.entity.sprintStart),
+      sprintEnd: LabelEntity.token(a => a.entity.sprintEnd),
+      label: LabelEntity.token(a => a.entity)
+    });
 
-  return labels.rows.groupBy(a => ({
-    proj: a.columns[0] as Lite<ProjectEntity>,
-    level: (getToString(a.columns[3] as Lite<LabelEntity>).match(/\\/g) || []).length
-  }), p => p.proj.id!.toString() + "\\" + p.level )
+  return labels.groupBy(a => ({
+    proj: a.project,
+    level: (getToString(a.label).match(/\\/g) || []).length
+  }), p => p.proj.id!.toString() + "\\" + p.level)
     .map(gr => softCast<ProjectSprintInfo>({
       project: gr.key.proj,
       level: gr.key.level,
       sprints: gr.elements.map(r => softCast<SprintInfo>({
-        sprintStart: r.columns[1],
-        sprintEnd: r.columns[2],
-        label: r.entity as Lite<LabelEntity>
+        sprintStart: r.sprintStart!,
+        sprintEnd: r.sprintEnd!,
+        label: r.label
       }))
         .orderBy(a => a.sprintStart)
     }));
@@ -1893,85 +1894,86 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
 
 export interface ProjectLabelInfo {
   project: Lite<ProjectEntity>;
-  label?: Lite<LabelEntity>;
+  label: Lite<LabelEntity> | null;
   averageDailyRate?: number;
-  startDate?: string;
-  endDate?: string;
-} 
+  startDate: string | null;
+  endDate: string | null;
+}
 
-async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGroupEntity | null | undefined, project: Lite<ProjectEntity> | null): Promise<ProjectLabelInfo[]>{
+async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGroupEntity | null | undefined, project: Lite<ProjectEntity> | null): Promise<ProjectLabelInfo[]> {
 
   const canSeeOrders = Navigator.isViewable(OrderPositionEntity);
 
   if (group || project) {
 
-    var projects = Finder.getResultTable({
-      queryName: ProjectEntity,
-      filterOptions: [
-        { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
-        project ? { token: ProjectEntity.token(a => a.entity), value: project } : { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: group!.projects.map(p => p.element) },
-      ],
-      columnOptionsMode: "ReplaceAll",
-      columnOptions: [
-        { token: ProjectEntity.token(a => a.entity) },
-        { token: ProjectEntity.token(a => a.entity.plannedStartDate) },
-        { token: ProjectEntity.token(a => a.entity.plannedEndDate) },
-        canSeeOrders ? { token: ProjectEntity.token(a => a.entity.averageDailyRate) } : undefined,
-      ],
-    });
+    const projects = Finder.getResultTableTyped(
+      {
+        queryName: ProjectEntity,
+        filterOptions: [
+          { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
+          { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
+        ]
+      },
+      {
+        project: ProjectEntity.token(a => a.entity),
+        plannedStartDate: ProjectEntity.token(a => a.entity.plannedStartDate),
+        plannedEndDate: ProjectEntity.token(a => a.entity.plannedEndDate),
+        averageDailyRate: canSeeOrders ? ProjectEntity.token(a => a.entity.averageDailyRate) : undefined
+      });
 
-    var labels = Finder.getResultTable({
-      queryName: LabelEntity,
-      filterOptions: [
-        { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
-        { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
-        { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
-      ],
-      columnOptionsMode: "ReplaceAll",
-      columnOptions: [
-        { token: LabelEntity.token(a => a.entity.project) },
-        canSeeOrders ? { token: LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) } : undefined,
-      ],
-    });
+    const labels = Finder.getResultTableTyped(
+      {
+        queryName: LabelEntity,
+        filterOptions: [
+          { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
+          { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
+          { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
+        ]
+      },
+      {
+        label: LabelEntity.token(a => a.entity),
+        project: LabelEntity.token(a => a.entity.project),
+        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) : undefined
+      });
 
-    var projectsInfo = (await projects).rows.map<ProjectLabelInfo>(row => ({ project: row.columns[0], startDate: row.columns[1], endDate: row.columns[2], averageDailyRate: canSeeOrders ? row.columns[3] : 0 }));
-    var projectLabel = (await labels).rows.map<ProjectLabelInfo>(row => ({ project: row.columns[0], label: row.entity as Lite<LabelEntity>, averageDailyRate: canSeeOrders ? row.columns[1] : 0 }));
+    var projectsInfo = (await projects).map<ProjectLabelInfo>(row => ({ project: row.project, startDate: row.plannedStartDate, endDate: row.plannedEndDate, averageDailyRate: row.averageDailyRate ?? 0, label: null }));
+    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
 
     return [...projectsInfo, ...projectLabel].orderBy(a => getToString(a.label)).orderBy(a => getToString(a.project));
   }
-  else
-  {
-    var projects = Finder.getResultTable({
+  else {
+    const projects = Finder.getResultTableTyped({
       queryName: ProjectEntity,
       filterOptions: [
         { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
         { token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
-      ],
-      columnOptionsMode: "ReplaceAll",
-      columnOptions: [
-        { token: ProjectEntity.token(a => a.entity) },
-        { token: ProjectEntity.token(a => a.entity.plannedStartDate) },
-        { token: ProjectEntity.token(a => a.entity.plannedEndDate) },
-        canSeeOrders ? { token: ProjectEntity.token(a => a.entity.averageDailyRate) } : undefined,
-      ],
-    });
+      ]
+    },
+      {
+        project: ProjectEntity.token(a => a.entity),
+        plannedStartDate: ProjectEntity.token(a => a.entity.plannedStartDate),
+        plannedEndDate: ProjectEntity.token(a => a.entity.plannedEndDate),
+        averageDailyRate: canSeeOrders ? ProjectEntity.token(a => a.entity.averageDailyRate) : undefined
+      });
 
-    var labels = Finder.getResultTable({
-      queryName: LabelEntity,
-      filterOptions: [
-        { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
-        { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
-        { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
-      ],
-      columnOptionsMode: "ReplaceAll",
-      columnOptions: [
-        { token: LabelEntity.token(a => a.entity.project) },
-        canSeeOrders ? { token: LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) } : undefined,
-      ],
-    });
 
-    var projectsInfo = (await projects).rows.map<ProjectLabelInfo>(row => ({ project: row.columns[0], startDate: row.columns[1], endDate: row.columns[2], averageDailyRate: canSeeOrders ? row.columns[3] : 0, }));
-    var projectLabel = (await labels).rows.map<ProjectLabelInfo>(row => ({ project: row.columns[0], label: row.entity as Lite<LabelEntity>, averageDailyRate: canSeeOrders ? row.columns[1] : 0}));
+    const labels = Finder.getResultTableTyped(
+      {
+        queryName: LabelEntity,
+        filterOptions: [
+          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
+          { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
+          { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
+        ]
+      },
+      {
+        label: LabelEntity.token(a => a.entity),
+        project: LabelEntity.token(a => a.entity.project),
+        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) : undefined
+      });
+
+    var projectsInfo = (await projects).map<ProjectLabelInfo>(row => ({ project: row.project, startDate: row.plannedStartDate, endDate: row.plannedEndDate, averageDailyRate: row.averageDailyRate ?? 0, label: null }));
+    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
 
     return [...projectsInfo, ...projectLabel].orderBy(a => getToString(a.label)).orderBy(a => getToString(a.project));
   }
@@ -2099,8 +2101,8 @@ function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeeklyProjec
 }
 
 function recalculateRemaining(p: DayPlanEntity) {
-  p.remainingTime = p.availableTime - (p.isHolidayFromCalendar ? p.availableTime : 0) - (p.outlookAbsenceTime ?? 0) - (p.otherAbsenceTime ?? 0) 
-    - p.projectPlans.sum(a => a.element.time) - p.upcomingProjectsTime;
+  p.remainingTime = p.availableTime - (p.isHolidayFromCalendar ? p.availableTime : 0) - (p.outlookAbsenceTime ?? 0) - (p.otherAbsenceTime ?? 0)
+    - p.projectPlans.sum(a => a.element.time) - (p.upcomingProjectsTime ?? 0);
   p.modified = true;
 }
 
