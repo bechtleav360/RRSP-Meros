@@ -7,9 +7,11 @@ import { Finder } from "@framework/Finder";
 import { SkillLevelTooltip, SkillLevelMaster, SkillLevelUser, SkillLevelUserSide } from "./Skills/SkillLevel";
 import { Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
-import { EntityOperationSettings, Operations } from "@framework/Operations";
+import { CellOperationContext, ContextualOperationContext, EntityOperationContext, EntityOperationSettings, Operations } from "@framework/Operations";
 import Experience from "./Skills/Experience";
 import { PropertyRoute, TypeContext } from "@framework/Lines";
+import { ServiceError } from "@framework/Services";
+import MessageModal from "@framework/Modals/MessageModal";
 
 export namespace SkillClient {
   
@@ -163,22 +165,35 @@ export namespace SkillClient {
       hideOnCanExecute: true,
     }));
 
+    async function onClickFinishEvaluation(eoc: EntityOperationContext<UserEntity> | ContextualOperationContext<UserEntity> | CellOperationContext<UserEntity>) {
+      try {
+        await eoc.defaultClick();
+      } catch (e) {
+        if (await showMissingSkills(e))
+          return;
+      }
+    }
+
+
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishUserEvaluation, {
       icon: "check",
       color: "success",
       hideOnCanExecute: true,
+      commonOnClick: onClickFinishEvaluation,
     }));
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishPrincipalEvaluation, {
       icon: "check-double",
       color: "success",
       hideOnCanExecute: true,
+      commonOnClick: onClickFinishEvaluation,
     }));
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishEvaluationAlignment, {
       icon: "handshake",
       color: "success",
       hideOnCanExecute: true,
+      commonOnClick: onClickFinishEvaluation,
     }));
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.RestartEvaluation, {
@@ -222,4 +237,27 @@ export namespace SkillClient {
     //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     //}
   }
+}
+
+export async function showMissingSkills(e: any): Promise<boolean> {
+
+  if (!(e instanceof ServiceError && e.httpError.exceptionType == "Meros.Career.MissingSkillsException"))
+    throw e;
+
+  var lines = e.httpError.exceptionMessage!.split("\n");
+
+  await MessageModal.show({
+    title: "Missing skills",
+    style: "warning",
+    customIcon: "hand",
+    message: <p>
+      {lines.filter(a => !a.startsWith("*"))}
+      <ul className="mt-4">
+        {lines.filter(a => a.startsWith("* ")).map((a, i) => <li key={i}>{a.after("* ")}</li>)}
+      </ul>
+    </p>,
+    buttons: "ok",
+  });
+
+  return true;
 }

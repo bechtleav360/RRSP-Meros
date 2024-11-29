@@ -22,8 +22,6 @@ public static class ISOReportLogic
 
             sb.Include<ISOReportEntity>()
                 .WithDelete(ISOReportOperation.Delete)
-                .WithUniqueIndex(e => new {e.OrderProject, e.ReportDate })
-                .WithUniqueIndex(a => a.OrderProject, a => a.IsLast == true)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
