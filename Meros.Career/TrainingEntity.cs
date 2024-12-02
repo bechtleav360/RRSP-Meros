@@ -67,12 +67,15 @@ public class UserTrainingEntity : Entity
     public FilePathEmbedded? AssistanceCertificateFile { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{this.Training}");
+    public override string ToString() => As.Expression(() => $"{this.Training} - {this.User}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(StartDate) && Corruption.Strict && !StartDate.HasValue)
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(EndDate) && EndDate.HasValue && StartDate.HasValue && EndDate < StartDate)
+            return ValidationMessage._0ShouldBe12.NiceToString(pi.NiceName(), ComparisonType.GreaterThanOrEqualTo.NiceToString(), NicePropertyName(() => StartDate));
 
         return base.PropertyValidation(pi);
     }
