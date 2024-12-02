@@ -42,7 +42,7 @@ export type CareerPathMode =
   "OnlyUsers" |
   "OnlySkills";
 
-export module CareerPathOperation {
+export namespace CareerPathOperation {
   export const Save : Operations.ExecuteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Save");
   export const Delete : Operations.DeleteSymbol<CareerPathEntity> = registerSymbol("Operation", "CareerPathOperation.Delete");
 }
@@ -62,7 +62,7 @@ export interface CareerPathStepLiteModel extends Entities.ModelEntity {
   step: number;
 }
 
-export module CareerPathStepOperation {
+export namespace CareerPathStepOperation {
   export const Save : Operations.ExecuteSymbol<CareerPathStepEntity> = registerSymbol("Operation", "CareerPathStepOperation.Save");
   export const Delete : Operations.DeleteSymbol<CareerPathStepEntity> = registerSymbol("Operation", "CareerPathStepOperation.Delete");
 }
@@ -85,7 +85,7 @@ export interface CertificateEntity extends Entities.Entity {
   dependencies: Entities.MList<Entities.Lite<CertificateEntity>>;
 }
 
-export module CertificateOperation {
+export namespace CertificateOperation {
   export const Save : Operations.ExecuteSymbol<CertificateEntity> = registerSymbol("Operation", "CertificateOperation.Save");
   export const ConvertInTraining : Operations.ConstructSymbol_From<TrainingEntity, CertificateEntity> = registerSymbol("Operation", "CertificateOperation.ConvertInTraining");
   export const Delete : Operations.DeleteSymbol<CertificateEntity> = registerSymbol("Operation", "CertificateOperation.Delete");
@@ -107,7 +107,7 @@ export interface CourseTypeEntity extends Entities.Entity {
   skillLevel: Entities.MList<SkillLevelEmbedded>;
 }
 
-export module CourseTypeOperation {
+export namespace CourseTypeOperation {
   export const Save : Operations.ExecuteSymbol<CourseTypeEntity> = registerSymbol("Operation", "CourseTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<CourseTypeEntity> = registerSymbol("Operation", "CourseTypeOperation.Delete");
 }
@@ -125,12 +125,12 @@ export interface ExperienceEntity extends Entities.Entity {
   usedSkills: Entities.MList<SkillEntity>;
 }
 
-export module ExperienceMessage {
+export namespace ExperienceMessage {
   export const OpenInNewTab: MessageKey = new MessageKey("ExperienceMessage", "OpenInNewTab");
   export const PleaseFillOtherSkills: MessageKey = new MessageKey("ExperienceMessage", "PleaseFillOtherSkills");
 }
 
-export module ExperienceOperation {
+export namespace ExperienceOperation {
   export const Save : Operations.ExecuteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Save");
   export const Delete : Operations.DeleteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Delete");
 }
@@ -143,12 +143,12 @@ export interface OrganizationalUnitEntity extends Entities.Entity {
   order: number;
 }
 
-export module OrganizationalUnitOperation {
+export namespace OrganizationalUnitOperation {
   export const Save : Operations.ExecuteSymbol<OrganizationalUnitEntity> = registerSymbol("Operation", "OrganizationalUnitOperation.Save");
   export const Delete : Operations.DeleteSymbol<OrganizationalUnitEntity> = registerSymbol("Operation", "OrganizationalUnitOperation.Delete");
 }
 
-export module PositionMessage {
+export namespace PositionMessage {
   export const WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey: MessageKey = new MessageKey("PositionMessage", "WarningThisPositionCouldBeReferencedBy0UsersButWeCanNotBeSureWithoutTheGlobalKey");
   export const WarningThisPositionIsReferencedBy0Users: MessageKey = new MessageKey("PositionMessage", "WarningThisPositionIsReferencedBy0Users");
   export const ThePositionIsNotUsed: MessageKey = new MessageKey("PositionMessage", "ThePositionIsNotUsed");
@@ -169,7 +169,7 @@ export interface PracticeEntity extends Entities.Entity {
   technologies: string | null;
 }
 
-export module PracticeOperation {
+export namespace PracticeOperation {
   export const Save : Operations.ExecuteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Save");
   export const Delete : Operations.DeleteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Delete");
 }
@@ -187,13 +187,13 @@ export interface RoleAssignmentEntity extends Entities.Entity {
   letterOfApplication: string | null;
 }
 
-export module RoleAssignmentMessage {
+export namespace RoleAssignmentMessage {
   export const AssignedTo0: MessageKey = new MessageKey("RoleAssignmentMessage", "AssignedTo0");
   export const IAmInterested: MessageKey = new MessageKey("RoleAssignmentMessage", "IAmInterested");
   export const PendingConfirmation: MessageKey = new MessageKey("RoleAssignmentMessage", "PendingConfirmation");
 }
 
-export module RoleAssignmentOperation {
+export namespace RoleAssignmentOperation {
   export const Save : Operations.ExecuteSymbol<RoleAssignmentEntity> = registerSymbol("Operation", "RoleAssignmentOperation.Save");
   export const Delete : Operations.DeleteSymbol<RoleAssignmentEntity> = registerSymbol("Operation", "RoleAssignmentOperation.Delete");
 }
@@ -218,7 +218,7 @@ export interface RoleDefinitionEntity extends Entities.Entity {
   requirements: string | null;
 }
 
-export module RoleDefinitionMessage {
+export namespace RoleDefinitionMessage {
   export const MicroRoles: MessageKey = new MessageKey("RoleDefinitionMessage", "MicroRoles");
   export const MacroRoles: MessageKey = new MessageKey("RoleDefinitionMessage", "MacroRoles");
   export const CurrentPosition: MessageKey = new MessageKey("RoleDefinitionMessage", "CurrentPosition");
@@ -227,7 +227,7 @@ export module RoleDefinitionMessage {
   export const NotSet: MessageKey = new MessageKey("RoleDefinitionMessage", "NotSet");
 }
 
-export module RoleDefinitionOperation {
+export namespace RoleDefinitionOperation {
   export const Save : Operations.ExecuteSymbol<RoleDefinitionEntity> = registerSymbol("Operation", "RoleDefinitionOperation.Save");
   export const Delete : Operations.DeleteSymbol<RoleDefinitionEntity> = registerSymbol("Operation", "RoleDefinitionOperation.Delete");
 }
@@ -250,7 +250,7 @@ export interface SalaryRangeEntity extends Entities.Entity {
   maxSalary: number;
 }
 
-export module SalaryRangeOperation {
+export namespace SalaryRangeOperation {
   export const Save : Operations.ExecuteSymbol<SalaryRangeEntity> = registerSymbol("Operation", "SalaryRangeOperation.Save");
   export const Delete : Operations.DeleteSymbol<SalaryRangeEntity> = registerSymbol("Operation", "SalaryRangeOperation.Delete");
 }
@@ -261,12 +261,12 @@ export interface SkillAlternativesGroupEntity extends Entities.Entity {
   name: string;
 }
 
-export module SkillAlternativesGroupOperation {
+export namespace SkillAlternativesGroupOperation {
   export const Save : Operations.ExecuteSymbol<SkillAlternativesGroupEntity> = registerSymbol("Operation", "SkillAlternativesGroupOperation.Save");
   export const Delete : Operations.DeleteSymbol<SkillAlternativesGroupEntity> = registerSymbol("Operation", "SkillAlternativesGroupOperation.Delete");
 }
 
-export module SkillCertificateFileType {
+export namespace SkillCertificateFileType {
   export const Certificate : Files.FileTypeSymbol = registerSymbol("FileType", "SkillCertificateFileType.Certificate");
 }
 
@@ -295,7 +295,7 @@ export interface SkillGroupEntity extends Entities.Entity {
   name: string;
 }
 
-export module SkillGroupOperation {
+export namespace SkillGroupOperation {
   export const Save : Operations.ExecuteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Save");
   export const Delete : Operations.DeleteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Delete");
 }
@@ -339,7 +339,7 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
   includeGeneralSkills: boolean;
 }
 
-export module SkillOperation {
+export namespace SkillOperation {
   export const Save : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Save");
   export const Publish : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Publish");
   export const BackToDraft : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.BackToDraft");
@@ -372,7 +372,7 @@ export interface TrainingEntity extends Entities.Entity {
   skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
 
-export module TrainingOperation {
+export namespace TrainingOperation {
   export const Save : Operations.ExecuteSymbol<TrainingEntity> = registerSymbol("Operation", "TrainingOperation.Save");
   export const ConvertInCertificate : Operations.ConstructSymbol_From<CertificateEntity, TrainingEntity> = registerSymbol("Operation", "TrainingOperation.ConvertInCertificate");
   export const Delete : Operations.DeleteSymbol<TrainingEntity> = registerSymbol("Operation", "TrainingOperation.Delete");
@@ -382,7 +382,7 @@ export const TrainingType: EnumType<TrainingType> = new EnumType<TrainingType>("
 export type TrainingType =
   "Course";
 
-export module UserCareerMessage {
+export namespace UserCareerMessage {
   export const ThisKeyIsNotValid: MessageKey = new MessageKey("UserCareerMessage", "ThisKeyIsNotValid");
   export const PleaseIntroduceGlobalKey: MessageKey = new MessageKey("UserCareerMessage", "PleaseIntroduceGlobalKey");
   export const GlobalKey: MessageKey = new MessageKey("UserCareerMessage", "GlobalKey");
@@ -407,11 +407,11 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   skillEvaluationStatus: SkillEvaluationStatus;
 }
 
-export module UserCareerOperation {
+export namespace UserCareerOperation {
   export const ChangeKey : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserCareerOperation.ChangeKey");
 }
 
-export module UserCareerPermission {
+export namespace UserCareerPermission {
   export const ShowGlobalKey : Basics.PermissionSymbol = registerSymbol("Permission", "UserCareerPermission.ShowGlobalKey");
 }
 
@@ -427,7 +427,7 @@ export interface UserCertificateEntity extends Entities.Entity {
   certificateFile: Files.FilePathEmbedded | null;
 }
 
-export module UserCertificateOperation {
+export namespace UserCertificateOperation {
   export const Save : Operations.ExecuteSymbol<UserCertificateEntity> = registerSymbol("Operation", "UserCertificateOperation.Save");
   export const Delete : Operations.DeleteSymbol<UserCertificateEntity> = registerSymbol("Operation", "UserCertificateOperation.Delete");
 }
@@ -446,7 +446,7 @@ export interface UserSkillEntity extends Entities.Entity {
   interestFromTalent: SkillInterest | null;
 }
 
-export module UserSkillEvaluationOperation {
+export namespace UserSkillEvaluationOperation {
   export const StartUserEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.StartUserEvaluation");
   export const FinishUserEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishUserEvaluation");
   export const FinishPrincipalEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.FinishPrincipalEvaluation");
@@ -454,13 +454,13 @@ export module UserSkillEvaluationOperation {
   export const RestartEvaluation : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "UserSkillEvaluationOperation.RestartEvaluation");
 }
 
-export module UserSkillMessage {
+export namespace UserSkillMessage {
   export const Optional: MessageKey = new MessageKey("UserSkillMessage", "Optional");
   export const SkillMatrix: MessageKey = new MessageKey("UserSkillMessage", "SkillMatrix");
   export const MySkills: MessageKey = new MessageKey("UserSkillMessage", "MySkills");
 }
 
-export module UserSkillOperation {
+export namespace UserSkillOperation {
   export const Save : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Save");
   export const CopyTalent : Operations.ExecuteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.CopyTalent");
   export const Delete : Operations.DeleteSymbol<UserSkillEntity> = registerSymbol("Operation", "UserSkillOperation.Delete");
@@ -477,7 +477,7 @@ export interface UserTrainingEntity extends Entities.Entity {
   assistanceCertificateFile: Files.FilePathEmbedded | null;
 }
 
-export module UserTrainingOperation {
+export namespace UserTrainingOperation {
   export const Save : Operations.ExecuteSymbol<UserTrainingEntity> = registerSymbol("Operation", "UserTrainingOperation.Save");
   export const Delete : Operations.DeleteSymbol<UserTrainingEntity> = registerSymbol("Operation", "UserTrainingOperation.Delete");
 }

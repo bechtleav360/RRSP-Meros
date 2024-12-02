@@ -19,7 +19,7 @@ export interface AgreementEntity extends Entities.Entity {
   targets: Entities.MList<AgreementTargetEntity>;
 }
 
-export module AgreementMessage {
+export namespace AgreementMessage {
   export const ThisPlanIsNotTheLastPlan: MessageKey = new MessageKey("AgreementMessage", "ThisPlanIsNotTheLastPlan");
   export const Current: MessageKey = new MessageKey("AgreementMessage", "Current");
   export const Next: MessageKey = new MessageKey("AgreementMessage", "Next");
@@ -39,7 +39,7 @@ export interface AgreementModel extends Entities.ModelEntity {
   skills: Entities.MList<Career.SkillEntity>;
 }
 
-export module AgreementOperation {
+export namespace AgreementOperation {
   export const CreateAgreementFromUser : Operations.ConstructSymbol_From<AgreementEntity, Authorization.UserEntity> = registerSymbol("Operation", "AgreementOperation.CreateAgreementFromUser");
   export const CreateNext : Operations.ConstructSymbol_From<AgreementEntity, AgreementEntity> = registerSymbol("Operation", "AgreementOperation.CreateNext");
   export const Activate : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Activate");
