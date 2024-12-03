@@ -20,11 +20,11 @@ export interface CheckInEntity extends Entities.Entity {
   attachments: Entities.MList<Files.FilePathEmbedded>;
 }
 
-export module CheckInFileType {
+export namespace CheckInFileType {
   export const CheckInAttachment : Files.FileTypeSymbol = registerSymbol("FileType", "CheckInFileType.CheckInAttachment");
 }
 
-export module CheckInOperation {
+export namespace CheckInOperation {
   export const Save : Operations.ExecuteSymbol<CheckInEntity> = registerSymbol("Operation", "CheckInOperation.Save");
   export const Delete : Operations.DeleteSymbol<CheckInEntity> = registerSymbol("Operation", "CheckInOperation.Delete");
 }
