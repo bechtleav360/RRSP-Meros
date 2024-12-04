@@ -49,6 +49,9 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
       </div>
 
       <Tabs id="appTabs" defaultActiveKey={getDefaultTab() ?? "Planning"} onSelect={(eventKey, e) => setDefaultTab(eventKey)}>
+        <Tab eventKey="Initiating" title={ProjectMessage.Initiation.niceToString()} onSelect={() => setDefaultTab('Initiation')}>
+          <ProjectItemsComponent ctx={ctx} phase='Initiation' />
+        </Tab>
         <Tab eventKey="Planning" title={ProjectMessage.Planning.niceToString()} onSelect={() => setDefaultTab('Planning')}>
           <ProjectItemsComponent ctx={ctx} phase='Planning' />
         </Tab>

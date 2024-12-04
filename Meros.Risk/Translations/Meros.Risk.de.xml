@@ -220,6 +220,7 @@
   </Type>
   <Type Name="RiskType" Description="Art des Risikos">
     <Member Name="Chance" Description="Chance" />
+    <Member Name="Issue" Description="Problem" />
     <Member Name="Risk" Description="Risiko" />
   </Type>
 </Translations>

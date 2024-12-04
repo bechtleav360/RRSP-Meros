@@ -262,6 +262,7 @@ export module ProjectMessage {
   export const AnErrorInChangePasswordProcessOccuredPleaseTryAgain: MessageKey = new MessageKey("ProjectMessage", "AnErrorInChangePasswordProcessOccuredPleaseTryAgain");
   export const ProjectHasNotEncryptionPassword: MessageKey = new MessageKey("ProjectMessage", "ProjectHasNotEncryptionPassword");
   export const ThisPasswordIsNoLongerValid: MessageKey = new MessageKey("ProjectMessage", "ThisPasswordIsNoLongerValid");
+  export const Initiation: MessageKey = new MessageKey("ProjectMessage", "Initiation");
   export const Planning: MessageKey = new MessageKey("ProjectMessage", "Planning");
   export const Execution: MessageKey = new MessageKey("ProjectMessage", "Execution");
   export const Configuration: MessageKey = new MessageKey("ProjectMessage", "Configuration");
@@ -292,6 +293,7 @@ export module ProjectPermission {
 
 export const ProjectPhase: EnumType<ProjectPhase> = new EnumType<ProjectPhase>("ProjectPhase");
 export type ProjectPhase =
+  "Initiation" |
   "Planning" |
   "Execution" |
   "Billing" |

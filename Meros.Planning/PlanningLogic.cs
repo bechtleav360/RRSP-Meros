@@ -32,7 +32,10 @@ public static class PlanningLogic
     public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
         e.ProjectPlans.Any(pp => pp.Project.Entity.State == ProjectState.Archived && pp.Project.Entity.LastOperationLog()!.Start.ToDateOnly() < e.Date));
 
-    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig, IFileTypeAlgorithm businessCaseBaseLineFileFolder, Func<Lite<WordTemplateEntity>?> getBusinessCaseReportTemplateConfig)
+    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig, 
+        IFileTypeAlgorithm businessCaseBaseLineFileFolder, 
+        Func<Lite<WordTemplateEntity>?> getBusinessCaseReportTemplateConfig,
+        Func<Lite<WordTemplateEntity>?> getProjectCharterReportTemplateConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
@@ -132,6 +135,7 @@ public static class PlanningLogic
 
             BaseLogic.Start(sb);
             BusinessCaseLogic.Start(sb, businessCaseBaseLineFileFolder, getBusinessCaseReportTemplateConfig);
+            ProjectCharterLogic.Start(sb, getProjectCharterReportTemplateConfig);
         }
     }
 

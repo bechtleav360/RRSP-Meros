@@ -340,6 +340,7 @@ public enum ProjectMessage
     AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
     ProjectHasNotEncryptionPassword,
     ThisPasswordIsNoLongerValid,
+    Initiation,
     Planning,
     Execution,
     Configuration,
@@ -358,6 +359,7 @@ public enum ProjectMessage
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
 public enum ProjectPhase
 {
+    Initiation,
     Planning,
     Execution,
     Billing,

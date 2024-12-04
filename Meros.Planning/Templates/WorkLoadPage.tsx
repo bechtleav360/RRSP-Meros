@@ -461,36 +461,36 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
   if (PlanningGroupEntity.isLite(userOrGroup) && group == null)
     return null;
 
-  var labels = await Finder.getResultTable({
-    queryName: LabelEntity,
-    filterOptions: [
-      UserEntity.isLite(userOrGroup) ?
-        { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
-        { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
-      { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
-      { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
-      { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
-    ],
-    columnOptionsMode: "ReplaceAll",
-    columnOptions: [
-      { token: LabelEntity.token(a => a.entity.project) },
-      { token: LabelEntity.token(a => a.entity.sprintStart) },
-      { token: LabelEntity.token(a => a.entity.sprintEnd) },
-      { token: LabelEntity.token(a => a.entity) },
-    ],
-  });
+  var labels = await Finder.getResultTableTyped(
+    {
+      queryName: LabelEntity,
+      filterOptions: [
+        UserEntity.isLite(userOrGroup) ?
+          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
+          { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
+        { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
+        { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
+        { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
+      ]
+    },
+    {
+      project: LabelEntity.token(a => a.entity.project),
+      sprintStart: LabelEntity.token(a => a.entity.sprintStart),
+      sprintEnd: LabelEntity.token(a => a.entity.sprintEnd),
+      label: LabelEntity.token(a => a.entity),
+    });
 
-  return labels.rows.groupBy(a => ({
-    proj: a.columns[0] as Lite<ProjectEntity>,
-    level: (getToString(a.columns[3] as Lite<LabelEntity>).match(/\\/g) || []).length
+  return labels.groupBy(a => ({
+    proj: a.project,
+    level: (getToString(a.label).match(/\\/g) || []).length
   }), p => p.proj.id!.toString() + "\\" + p.level )
     .map(gr => softCast<ProjectSprintInfo>({
       project: gr.key.proj,
       level: gr.key.level,
       sprints: gr.elements.map(r => softCast<SprintInfo>({
-        sprintStart: r.columns[1],
-        sprintEnd: r.columns[2],
-        label: r.entity as Lite<LabelEntity>
+        sprintStart: r.sprintStart!,
+        sprintEnd: r.sprintEnd!,
+        label: r.label
       }))
         .orderBy(a => a.sprintStart)
     }));

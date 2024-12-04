@@ -25,6 +25,7 @@
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="InitialSituation" Description="Ausgangslage" />
     <Member Name="Members" Description="Mitglieder" />
+    <Member Name="OrderProject" Description="Auftragsprojekt" />
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="Previous" Description="Vorherige" />
@@ -79,7 +80,8 @@
     <Member Name="AssignToProject" Description="Dem Projekt zuweisen" />
     <Member Name="Clone" Description="Klonen" />
     <Member Name="Create" Description="Erstellen" />
-    <Member Name="CreateNewProject" Description="Neues Projekt erstellen" />
+    <Member Name="CreateNewOrderProject" Description="Neues Auftragsprojekt erstellen" />
+    <Member Name="CreateNewProjectAndOrderProject" Description="Neues Projekt anlegen und Projekt bestellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Generate" Description="Generieren" />
     <Member Name="Reject" Description="Ablehnen" />
