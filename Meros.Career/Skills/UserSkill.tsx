@@ -48,7 +48,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
       {userInfo && ctx.value.skill &&
         <div className="row">
           <div className="col-sm-4 centered-cell">
-            {userInfo.skillEvaluationStatus != "Idle" && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} practice={userInfo?.practice ?? null} />}
+            { userInfo.skillEvaluationStatus != "Idle" && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} practice={userInfo?.practice ?? null} />}
           </div>
           <div className="col-sm-4 centered-cell">
             {userInfo.skillEvaluationStatus == "Idle" ?
@@ -57,7 +57,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
             }
           </div>
           <div className="col-sm-4 centered-cell">
-            { userInfo.skillEvaluationStatus != "Idle" && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} practice={userInfo?.practice ?? null} />}
+            {userInfo.skillEvaluationStatus != "Idle" && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} practice={userInfo?.practice ?? null} />}
 
 
           </div>

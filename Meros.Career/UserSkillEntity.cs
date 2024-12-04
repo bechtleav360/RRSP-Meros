@@ -25,7 +25,7 @@ public class UserSkillEntity : Entity
     public int? SkillLevel { get; set; }
 
     [AutoExpressionField]
-    public bool IsConflict => As.Expression(() => LinqHints.DistinctNull(SkillLevelFromTalent, SkillLevelFromPrincipal));
+    public bool IsConflict => As.Expression(() => TalentAnswered && PrincipalAnswered && LinqHints.DistinctNull(SkillLevelFromTalent, SkillLevelFromPrincipal));
 
     [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1), Description("New Skill Level")]
     public int? NewSkillLevel { get; set; }

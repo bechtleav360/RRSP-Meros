@@ -1,17 +1,20 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation, ExperienceEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, SkillOperation, TrainingEntity, TrainingOperation, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
+import { CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation, ExperienceEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, SkillOperation, TrainingEntity, TrainingOperation, UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
 import { SkillLevelTooltip, SkillLevelMaster, SkillLevelUser, SkillLevelUserSide } from "./Skills/SkillLevel";
-import { Lite } from "@framework/Signum.Entities";
+import { getMixin, Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { CellOperationContext, ContextualOperationContext, EntityOperationContext, EntityOperationSettings, Operations } from "@framework/Operations";
 import Experience from "./Skills/Experience";
 import { PropertyRoute, TypeContext } from "@framework/Lines";
 import { ServiceError } from "@framework/Services";
 import MessageModal from "@framework/Modals/MessageModal";
+import { useVersion } from "@framework/Hooks";
+import { classes } from "@framework/Globals";
+import { SearchValue, SearchValueController } from "@framework/Search";
 
 export namespace SkillClient {
   
@@ -165,35 +168,55 @@ export namespace SkillClient {
       hideOnCanExecute: true,
     }));
 
-    async function onClickFinishEvaluation(eoc: EntityOperationContext<UserEntity> | ContextualOperationContext<UserEntity> | CellOperationContext<UserEntity>) {
-      try {
-        await eoc.defaultClick();
-      } catch (e) {
-        if (await showMissingSkills(e))
-          return;
-      }
-    }
-
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishUserEvaluation, {
       icon: "check",
       color: "success",
       hideOnCanExecute: true,
-      commonOnClick: onClickFinishEvaluation,
+      commonOnClick: async eoc => {
+        try {
+          await eoc.defaultClick();
+        } catch (e) {
+          if (await showMissingSkills(e))
+            return;
+        }
+      },
     }));
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishPrincipalEvaluation, {
       icon: "check-double",
       color: "success",
       hideOnCanExecute: true,
-      commonOnClick: onClickFinishEvaluation,
+      commonOnClick: async oc => {
+
+        if (!(await SkillClient.principalEvaluationModal(await oc.getEntity())))
+          return;
+
+        try {
+          await oc.defaultClick();
+        } catch (e) {
+          if (await showMissingSkills(e))
+            return;
+        }
+      },
     }));
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.FinishEvaluationAlignment, {
       icon: "handshake",
       color: "success",
       hideOnCanExecute: true,
-      commonOnClick: onClickFinishEvaluation,
+      commonOnClick: async oc => {
+
+        if (!(await SkillClient.aligmentModal(await oc.getEntity())))
+          return;
+
+        try {
+          await oc.defaultClick();
+        } catch (e) {
+          if (await showMissingSkills(e))
+            return;
+        }
+      },
     }));
 
     Operations.addSettings(new EntityOperationSettings(UserSkillEvaluationOperation.RestartEvaluation, {
@@ -231,6 +254,57 @@ export namespace SkillClient {
     });
   }
 
+  export async function principalEvaluationModal(user: UserEntity): Promise<boolean>{
+    const val = await MessageModal.show({
+      style: "info",
+      title: "Skill Evaluation Differences",
+      message: <div>
+        <MissingAndConflictsMessage user={user!} />
+        <p>Continue?</p>
+      </div>,
+      buttons: "yes_cancel",
+    });
+
+    return val == "yes";
+  }
+
+  export async function aligmentModal(user: UserEntity) : Promise<boolean>{
+    const val = await MessageModal.show({
+      style: "info",
+      title: "Skill Evaluation Differences",
+      message: <div>
+        <p>There are <Conflicts user={user!} isAlignment={true}/></p>
+        <p>Continue?</p>
+      </div>,
+      buttons: "yes_cancel",
+    });
+
+    return val == "yes";
+  }
+
+  export async function showMissingSkills(e: any): Promise<boolean> {
+
+    if (!(e instanceof ServiceError && e.httpError.exceptionType == "Meros.Career.MissingSkillsException"))
+      throw e;
+
+    var lines = e.httpError.exceptionMessage!.split("\n");
+
+    await MessageModal.show({
+      title: "Missing skills",
+      style: "warning",
+      customIcon: "hand",
+      message: <p>
+        {lines.filter(a => !a.startsWith("*"))}
+        <ul className="mt-4">
+          {lines.filter(a => a.startsWith("* ")).map((a, i) => <li key={i}>{a.after("* ")}</li>)}
+        </ul>
+      </p>,
+      buttons: "ok",
+    });
+
+    return true;
+  }
+
 
   export namespace API {
     //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
@@ -239,25 +313,119 @@ export namespace SkillClient {
   }
 }
 
-export async function showMissingSkills(e: any): Promise<boolean> {
 
-  if (!(e instanceof ServiceError && e.httpError.exceptionType == "Meros.Career.MissingSkillsException"))
-    throw e;
 
-  var lines = e.httpError.exceptionMessage!.split("\n");
+function MissingAndConflictsMessage(p: { user: UserEntity }) {
 
-  await MessageModal.show({
-    title: "Missing skills",
-    style: "warning",
-    customIcon: "hand",
-    message: <p>
-      {lines.filter(a => !a.startsWith("*"))}
-      <ul className="mt-4">
-        {lines.filter(a => a.startsWith("* ")).map((a, i) => <li key={i}>{a.after("* ")}</li>)}
-      </ul>
-    </p>,
-    buttons: "ok",
-  });
+  const [version, updateVersion] = useVersion();
 
-  return true;
+  return (<p>There are:
+    <ul>
+      <li>
+        <MissingSkills user={p.user} version={version} onExplored={updateVersion} mandatory={false}
+          onRender={(val, vsc) => val == null ? <span>…</span> :
+            <a href="#" className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : "text-bg-info")}
+              onClick={vsc.handleClick}>{
+                val == 0 ? `no missing skills` :
+                  val == 1 ? `1 missing skill` :
+                    val + ` missing skills`}</a>
+          } /> from Principal <MissingSkills user={p.user} version={version} onExplored={updateVersion} mandatory={true}
+            onRender={(val, vsc) => val == null ? <span>…</span> :
+              val == 0 ? null :
+                <span>(<a href="#" className={classes("badge rounded-pill", "text-bg-danger")}
+                  onClick={vsc.handleClick}>{val + " mandatory"}</a>)</span>
+            } />
+      </li>
+      <li><Conflicts user={p.user!} isAlignment={false} version={version} onExplored={updateVersion} /> between Principal and Talent</li>
+    </ul>
+  </p>
+  );
+}
+
+function MissingSkills(p: {
+  user: UserEntity,
+  version?: number,
+  mandatory?: boolean,
+  onExplored?: () => void,
+  onRender: (value: any | undefined, vsc: SearchValueController) => React.ReactElement | null
+}): React.ReactElement {
+
+  return <SearchValue isLink isBadge="MoreThanZero" deps={[p.version]} onExplored={p.onExplored} findOptions={{
+    queryName: UserSkillEntity,
+    filterOptions: [
+      {
+        token: UserSkillEntity.token(a => a.user),
+        value: p.user
+      },
+      {
+        token: UserSkillEntity.token(a => a.entity.talentAnswered),
+        value: true
+      },
+      {
+        token: UserSkillEntity.token(a => a.entity.principalAnswered),
+        value: false
+      },
+      {
+        groupOperation: "Or",
+        filters: [
+          {
+            token: UserSkillEntity.token(a => a.entity.skill).expression<CareerPathEntity[]>("CareerPaths").any(),
+            operation: "IsIn",
+            value: getMixin(p.user, UserCareerMixin)?.careerPaths.map(a => a.element.careerPath).notNull(),
+          },
+          {
+            token: UserSkillEntity.token(a => a.entity.skill.isGeneral),
+            value: true,
+          },
+        ],
+        pinned: {
+          active: p.mandatory ? "Checkbox_Checked" : "Checkbox_Unchecked",
+          label: "Only skills in Career Path",
+          column: 1,
+        }
+      }
+    ],
+    columnOptionsMode: "Add",
+    columnOptions: [
+      { token: UserSkillEntity.token(a => a.entity.skillLevelFromTalent), displayName: "From Talent" },
+      { token: UserSkillEntity.token(a => a.entity.skillLevelFromPrincipal), displayName: "From Principal" },
+    ],
+    pagination: { mode: "Paginate", elementsPerPage: 200 }
+  }} onRender={p.onRender} />;
+}
+
+export function Conflicts(p: { user: UserEntity, isAlignment: boolean, version?: number, onExplored?: () => void }): React.ReactElement {
+  return <SearchValue isLink isBadge="MoreThanZero"
+    onExplored={p.onExplored}
+    deps={[p.version]}
+    badgeColor={p.isAlignment ? "danger" : "warning"} findOptions={{
+      queryName: UserSkillEntity,
+      filterOptions: [
+        {
+          token: UserSkillEntity.token(a => a.user),
+          value: p.user
+        },
+        {
+          token: UserSkillEntity.token(a => a.entity).expression("IsConflict"),
+          value: true
+        },
+        p.isAlignment ? {
+          token: UserSkillEntity.token(a => a.entity.newSkillLevel),
+          value: null
+        } : null,
+      ],
+      columnOptionsMode: "Add",
+      columnOptions: [
+        { token: UserSkillEntity.token(a => a.entity.skillLevelFromTalent), displayName: "From Talent" },
+        { token: UserSkillEntity.token(a => a.entity.skillLevelFromPrincipal), displayName: "From Principal" },
+        p.isAlignment ? { token: UserSkillEntity.token(a => a.entity.newSkillLevel), displayName: "New Level" } : null,
+      ],
+      pagination: { mode: "Paginate", elementsPerPage: 200 }
+    }} onRender={(val, vsc) => val == null ? <span>…</span> :
+      <a href="#" className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : p.isAlignment ? "text-bg-danger" : "text-bg-warning")}
+        onClick={vsc.handleClick}>{
+          val == 0 ? "no conflicts" :
+            val == 1 ? "1 conflict" :
+              val + " conflicts"}</a>
+    } />;
 }
