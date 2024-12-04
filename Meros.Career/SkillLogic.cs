@@ -513,14 +513,9 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
             ToStates = { SkillEvaluationStatus.Idle },
             Execute = (user, _) =>
             {
-
-
-                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
-                       user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
-                   );
-                var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && !(a.IsConflict && a.NewSkillLevel == null))).ToList();
+                var missingSkills = user.UserSkills().Where(a=> a.IsConflict && a.NewSkillLevel == null).ToList();
                 if (missingSkills.Any())
-                    throw new MissingSkillsException("There are some skills with conflicts that have not been aligned: \n" + missingSkills.ToString(a => "* " + a.Name, "\n"));
+                    throw new MissingSkillsException("There are some skills with conflicts that have not been aligned: \n" + missingSkills.ToString(a => "* " + a.Skill.ToString(), "\n"));
 
 
                 var userSkills = Database.Query<UserSkillEntity>().Where(us => us.User.Is(user));
