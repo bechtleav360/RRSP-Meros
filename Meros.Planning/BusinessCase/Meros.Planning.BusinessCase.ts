@@ -43,11 +43,11 @@ export interface BusinessCaseEntity extends Entities.Entity {
   baselines: Entities.MList<BusinessCaseBaselineEmbedded>;
 }
 
-export module BusinessCaseFileType {
+export namespace BusinessCaseFileType {
   export const BaseLine : Files.FileTypeSymbol = registerSymbol("FileType", "BusinessCaseFileType.BaseLine");
 }
 
-export module BusinessCaseMessage {
+export namespace BusinessCaseMessage {
   export const ProjectOverview: MessageKey = new MessageKey("BusinessCaseMessage", "ProjectOverview");
   export const ProjectName: MessageKey = new MessageKey("BusinessCaseMessage", "ProjectName");
   export const ReasonsForTheProject: MessageKey = new MessageKey("BusinessCaseMessage", "ReasonsForTheProject");
@@ -74,7 +74,7 @@ export module BusinessCaseMessage {
   export const NoBaselineCreated: MessageKey = new MessageKey("BusinessCaseMessage", "NoBaselineCreated");
 }
 
-export module BusinessCaseOperation {
+export namespace BusinessCaseOperation {
   export const Save : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.Save");
   export const CreateBaseline : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.CreateBaseline");
 }
@@ -86,7 +86,7 @@ export interface ProjectBusinessCaseTemplateEntity extends Entities.Entity {
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export module ProjectBusinessCaseTemplateOperation {
+export namespace ProjectBusinessCaseTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ProjectBusinessCaseTemplateEntity> = registerSymbol("Operation", "ProjectBusinessCaseTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectBusinessCaseTemplateEntity> = registerSymbol("Operation", "ProjectBusinessCaseTemplateOperation.Delete");
 }
@@ -125,37 +125,30 @@ export interface ProjectCharterEntity extends Entities.Entity {
   baselines: Entities.MList<BusinessCaseBaselineEmbedded>;
 }
 
-export module ProjectCharterMessage {
+export namespace ProjectCharterMessage {
   export const ProjectOverview: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectOverview");
   export const ProjectName: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectName");
   export const ProjectScope: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectScope");
-  export const ReasonsForTheProject: MessageKey = new MessageKey("ProjectCharterMessage", "ReasonsForTheProject");
-  export const BenefitsAndResults: MessageKey = new MessageKey("ProjectCharterMessage", "BenefitsAndResults");
   export const Costs: MessageKey = new MessageKey("ProjectCharterMessage", "Costs");
   export const CostsTimeAndResources: MessageKey = new MessageKey("ProjectCharterMessage", "CostsTimeAndResources");
   export const Resources: MessageKey = new MessageKey("ProjectCharterMessage", "Resources");
   export const ExpectedTotalCosts: MessageKey = new MessageKey("ProjectCharterMessage", "ExpectedTotalCosts");
   export const RiskAssessment: MessageKey = new MessageKey("ProjectCharterMessage", "RiskAssessment");
   export const ScheduleAndMilestones: MessageKey = new MessageKey("ProjectCharterMessage", "ScheduleAndMilestones");
-  export const Schedules: MessageKey = new MessageKey("ProjectCharterMessage", "Schedules");
-  export const StakeholdersAndGovernance: MessageKey = new MessageKey("ProjectCharterMessage", "StakeholdersAndGovernance");
   export const ProjectTimeFrame: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectTimeFrame");
-  export const CommitteesAndSteeringCommittee: MessageKey = new MessageKey("ProjectCharterMessage", "CommitteesAndSteeringCommittee");
-  export const OptionsAndAlternatives: MessageKey = new MessageKey("ProjectCharterMessage", "OptionsAndAlternatives");
-  export const InvestmentAssessment: MessageKey = new MessageKey("ProjectCharterMessage", "InvestmentAssessment");
   export const ChangeHistory: MessageKey = new MessageKey("ProjectCharterMessage", "ChangeHistory");
-  export const ShowAdvancedFields: MessageKey = new MessageKey("ProjectCharterMessage", "ShowAdvancedFields");
-  export const HideAdvancedFields: MessageKey = new MessageKey("ProjectCharterMessage", "HideAdvancedFields");
   export const Select0: MessageKey = new MessageKey("ProjectCharterMessage", "Select0");
   export const Summary: MessageKey = new MessageKey("ProjectCharterMessage", "Summary");
   export const ProjectCharterTemplateNotFound: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectCharterTemplateNotFound");
   export const BaselineTitle: MessageKey = new MessageKey("ProjectCharterMessage", "BaselineTitle");
   export const PleaseTypeInTheTitleOfBaseline: MessageKey = new MessageKey("ProjectCharterMessage", "PleaseTypeInTheTitleOfBaseline");
   export const NoBaselineCreated: MessageKey = new MessageKey("ProjectCharterMessage", "NoBaselineCreated");
-  export const ThisTextTemplateIsUsed: MessageKey = new MessageKey("ProjectCharterMessage", "ThisTextTemplateIsUsed");
+  export const ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere: MessageKey = new MessageKey("ProjectCharterMessage", "ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere");
+  export const CloneAndEdit: MessageKey = new MessageKey("ProjectCharterMessage", "CloneAndEdit");
+  export const ProjectProcedure: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectProcedure");
 }
 
-export module ProjectCharterOperation {
+export namespace ProjectCharterOperation {
   export const Save : Operations.ExecuteSymbol<ProjectCharterEntity> = registerSymbol("Operation", "ProjectCharterOperation.Save");
   export const CreateBaseline : Operations.ExecuteSymbol<ProjectCharterEntity> = registerSymbol("Operation", "ProjectCharterOperation.CreateBaseline");
 }
@@ -169,7 +162,7 @@ export interface ProjectCharterTextBlockEntity extends Entities.Entity {
   text: string;
 }
 
-export module ProjectCharterTextBlockOperation {
+export namespace ProjectCharterTextBlockOperation {
   export const Save : Operations.ExecuteSymbol<ProjectCharterTextBlockEntity> = registerSymbol("Operation", "ProjectCharterTextBlockOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectCharterTextBlockEntity> = registerSymbol("Operation", "ProjectCharterTextBlockOperation.Delete");
 }
@@ -181,7 +174,7 @@ export interface ProjectProjectCharterTemplateEntity extends Entities.Entity {
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export module ProjectProjectCharterTemplateOperation {
+export namespace ProjectProjectCharterTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ProjectProjectCharterTemplateEntity> = registerSymbol("Operation", "ProjectProjectCharterTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectProjectCharterTemplateEntity> = registerSymbol("Operation", "ProjectProjectCharterTemplateOperation.Delete");
 }

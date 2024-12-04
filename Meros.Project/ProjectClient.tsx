@@ -18,7 +18,7 @@ import { CustomersClient } from './Customers/CustomersClient';
 import { OrdersClient } from './Orders/OrdersClient';
 import ProjectMember from './Templates/ProjectMember';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
-import { TypeContext } from '@framework/Lines';
+import { PropertyRoute, TypeContext } from '@framework/Lines';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { SearchControl } from '@framework/Search';
 import { classes } from '@framework/Globals';
@@ -27,6 +27,8 @@ import * as AppContext from "@framework/AppContext"
 import { isPermissionAuthorized }from '@framework/AppContext'
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
+import { QueryString } from '../../Framework/Signum/React/QueryString';
+import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics';
 
 
 export namespace ProjectClient {
@@ -267,6 +269,10 @@ export namespace ProjectClient {
 
     export function getOrderProjectStakeholderEmailRecipients(lite: Lite<OrderProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
       return ajaxGet({ url: `/api/promt/getOrderProjectStakeholderEmailRecipients/${lite.id}` });
+    }
+
+    export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {
+      return ajaxGet({ url: "/api/promt/propertyRoute?" + QueryString.stringify({ typeName: propertyRoute.parent!.rootType!.name, propertyPath: propertyRoute.propertyPath() }) });
     }
   }
   

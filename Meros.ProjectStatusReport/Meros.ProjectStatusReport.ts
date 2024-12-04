@@ -109,11 +109,11 @@ export interface ProjectStatusReportEntity extends Entities.Entity {
   includeNonBillableOrderPositions: boolean;
 }
 
-export module ProjectStatusReportFileType {
+export namespace ProjectStatusReportFileType {
   export const ProjectStatusReport : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectStatusReportFileType.ProjectStatusReport");
 }
 
-export module ProjectStatusReportMessage {
+export namespace ProjectStatusReportMessage {
   export const ProjectStatusOverview: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusOverview");
   export const KeyProjectIndicators: MessageKey = new MessageKey("ProjectStatusReportMessage", "KeyProjectIndicators");
   export const TopRisksAndIssues: MessageKey = new MessageKey("ProjectStatusReportMessage", "TopRisksAndIssues");
@@ -142,7 +142,7 @@ export module ProjectStatusReportMessage {
   export const ProjectStatusReportTemplateNotFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportTemplateNotFound");
 }
 
-export module ProjectStatusReportOperation {
+export namespace ProjectStatusReportOperation {
   export const NewStatusReportFromProject : Operations.ConstructSymbol_From<ProjectStatusReportEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.NewStatusReportFromProject");
   export const Clone : Operations.ConstructSymbol_From<ProjectStatusReportEntity, ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Clone");
   export const Save : Operations.ExecuteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Save");
@@ -161,7 +161,7 @@ export interface ProjectStatusReportTemplateEntity extends Entities.Entity {
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export module ProjectStatusReportTemplateOperation {
+export namespace ProjectStatusReportTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ProjectStatusReportTemplateEntity> = registerSymbol("Operation", "ProjectStatusReportTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectStatusReportTemplateEntity> = registerSymbol("Operation", "ProjectStatusReportTemplateOperation.Delete");
 }
@@ -179,7 +179,7 @@ export type RiskOrIssueType =
   "Risk" |
   "Issue";
 
-export module SpecialUserQueryPermission {
+export namespace SpecialUserQueryPermission {
   export const ChangeSpecialUserQuery : Basics.PermissionSymbol = registerSymbol("Permission", "SpecialUserQueryPermission.ChangeSpecialUserQuery");
 }
 

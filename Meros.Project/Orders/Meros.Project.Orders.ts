@@ -24,16 +24,16 @@ export interface ExternalBillableConceptEntity extends Entities.Entity {
   attachment: Files.FilePathEmbedded | null;
 }
 
-export module ExternalBillableConceptFileType {
+export namespace ExternalBillableConceptFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "ExternalBillableConceptFileType.Attachment");
 }
 
-export module ExternalBillableConceptOperation {
+export namespace ExternalBillableConceptOperation {
   export const Save : Operations.ExecuteSymbol<ExternalBillableConceptEntity> = registerSymbol("Operation", "ExternalBillableConceptOperation.Save");
   export const Delete : Operations.DeleteSymbol<ExternalBillableConceptEntity> = registerSymbol("Operation", "ExternalBillableConceptOperation.Delete");
 }
 
-export module OrderAttachmentFileType {
+export namespace OrderAttachmentFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "OrderAttachmentFileType.Attachment");
 }
 
@@ -45,11 +45,11 @@ export interface OrderBudgetModel extends Entities.ModelEntity {
   maxCost: number | null;
 }
 
-export module OrderFileType {
+export namespace OrderFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "OrderFileType.Attachment");
 }
 
-export module OrderMessage {
+export namespace OrderMessage {
   export const BilledCost: MessageKey = new MessageKey("OrderMessage", "BilledCost");
   export const BilledTime: MessageKey = new MessageKey("OrderMessage", "BilledTime");
   export const ConsumedCost: MessageKey = new MessageKey("OrderMessage", "ConsumedCost");
@@ -116,7 +116,7 @@ export interface OrderPositionEntity extends Entities.Entity {
   bookableTo: string /*DateOnly*/ | null;
 }
 
-export module OrderPositionOperation {
+export namespace OrderPositionOperation {
   export const Save : Operations.ExecuteSymbol<OrderPositionEntity> = registerSymbol("Operation", "OrderPositionOperation.Save");
   export const Delete : Operations.DeleteSymbol<OrderPositionEntity> = registerSymbol("Operation", "OrderPositionOperation.Delete");
   export const Reactivate : Operations.ExecuteSymbol<OrderPositionEntity> = registerSymbol("Operation", "OrderPositionOperation.Reactivate");
@@ -153,7 +153,7 @@ export interface OrderProjectEntity extends Entities.Entity {
   attachments: Entities.MList<Files.FilePathEmbedded>;
 }
 
-export module OrderProjectOperation {
+export namespace OrderProjectOperation {
   export const Create : Operations.ConstructSymbol_Simple<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Create");
   export const Save : Operations.ExecuteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Save");
   export const Activate : Operations.ExecuteSymbol<OrderProjectEntity> = registerSymbol("Operation", "OrderProjectOperation.Activate");

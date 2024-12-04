@@ -23,7 +23,7 @@ export interface ProtocolPointEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export module AccessTokenProtocol {
+export namespace AccessTokenProtocol {
   export const Confluence : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenProtocol.Confluence");
 }
 
@@ -61,12 +61,12 @@ export interface MeetingProtocolEntity extends Entities.Entity {
   isConfidential: boolean;
 }
 
-export module MeetingProtocolFileType {
+export namespace MeetingProtocolFileType {
   export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "MeetingProtocolFileType.ReportFile");
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "MeetingProtocolFileType.Attachment");
 }
 
-export module MeetingProtocolOperation {
+export namespace MeetingProtocolOperation {
   export const CreateMeetingProtocolFromProject : Operations.ConstructSymbol_From<MeetingProtocolEntity, Project.ProjectEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateMeetingProtocolFromProject");
   export const CreateNextFromMeetingProtocol : Operations.ConstructSymbol_From<MeetingProtocolEntity, MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateNextFromMeetingProtocol");
   export const MigrateToAnotherProject : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.MigrateToAnotherProject");
@@ -94,7 +94,7 @@ export interface MilestoneEntity extends Entities.Entity {
   order: number;
 }
 
-export module MilestoneOperation {
+export namespace MilestoneOperation {
   export const Save : Operations.ExecuteSymbol<MilestoneEntity> = registerSymbol("Operation", "MilestoneOperation.Save");
   export const Delete : Operations.DeleteSymbol<MilestoneEntity> = registerSymbol("Operation", "MilestoneOperation.Delete");
 }
@@ -119,7 +119,7 @@ export interface ProjectCompanyEntity extends Entities.Entity {
   project: Entities.Lite<Project.ProjectEntity>;
 }
 
-export module ProjectCompanyOperation {
+export namespace ProjectCompanyOperation {
   export const Save : Operations.ExecuteSymbol<ProjectCompanyEntity> = registerSymbol("Operation", "ProjectCompanyOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectCompanyEntity> = registerSymbol("Operation", "ProjectCompanyOperation.Delete");
 }
@@ -146,7 +146,7 @@ export interface ProjectProtocolTemplateEntity extends Entities.Entity {
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export module ProjectProtocolTemplateOperation {
+export namespace ProjectProtocolTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ProjectProtocolTemplateEntity> = registerSymbol("Operation", "ProjectProtocolTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectProtocolTemplateEntity> = registerSymbol("Operation", "ProjectProtocolTemplateOperation.Delete");
 }
@@ -177,7 +177,7 @@ export interface ProtocolExcelImportModel extends Entities.ModelEntity {
   type: ProtocolTypeEntity;
 }
 
-export module ProtocolMessage {
+export namespace ProtocolMessage {
   export const ShowOnlyActive: MessageKey = new MessageKey("ProtocolMessage", "ShowOnlyActive");
   export const ProtocolDetails: MessageKey = new MessageKey("ProtocolMessage", "ProtocolDetails");
   export const Following: MessageKey = new MessageKey("ProtocolMessage", "Following");
@@ -245,14 +245,14 @@ export interface ProtocolModel extends Entities.ModelEntity {
   protocolPoints: Entities.MList<ProtocolPointEntity>;
 }
 
-export module ProtocolPointAlert {
+export namespace ProtocolPointAlert {
   export const ProtocolPointHasBeenModified : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.ProtocolPointHasBeenModified");
   export const FollowupProtocolPointHasBeenCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.FollowupProtocolPointHasBeenCreated");
   export const NewProtocolPointAssignedToYou : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.NewProtocolPointAssignedToYou");
   export const NoLongerAssignedToProtocolPoint : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.NoLongerAssignedToProtocolPoint");
 }
 
-export module ProtocolPointAlertMessage {
+export namespace ProtocolPointAlertMessage {
   export const YourWatchingProtocolPointHasBeenModified: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YourWatchingProtocolPointHasBeenModified");
   export const FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated: MessageKey = new MessageKey("ProtocolPointAlertMessage", "FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated");
   export const YouHaveBeenAssignedToTarget: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YouHaveBeenAssignedToTarget");
@@ -273,7 +273,7 @@ export interface ProtocolPointDecisionEntity extends Entities.Entity {
   name: string;
 }
 
-export module ProtocolPointDecisionOperation {
+export namespace ProtocolPointDecisionOperation {
   export const Save : Operations.ExecuteSymbol<ProtocolPointDecisionEntity> = registerSymbol("Operation", "ProtocolPointDecisionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProtocolPointDecisionEntity> = registerSymbol("Operation", "ProtocolPointDecisionOperation.Delete");
 }
@@ -321,7 +321,7 @@ export interface ProtocolPointMoveModel extends Entities.ModelEntity {
   newIndex: number;
 }
 
-export module ProtocolPointOperation {
+export namespace ProtocolPointOperation {
   export const CreateProtocolPointFromMeetingProtocol : Operations.ConstructSymbol_From<ProtocolPointEntity, MeetingProtocolEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol");
   export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
   export const CreateNextFromProtocolPoint : Operations.ConstructSymbol_From<ProtocolPointEntity, ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateNextFromProtocolPoint");
@@ -349,7 +349,7 @@ export interface ProtocolPointTypeEntity extends Entities.Entity {
   requiresDate: boolean;
 }
 
-export module ProtocolPointTypeOperation {
+export namespace ProtocolPointTypeOperation {
   export const Save : Operations.ExecuteSymbol<ProtocolPointTypeEntity> = registerSymbol("Operation", "ProtocolPointTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProtocolPointTypeEntity> = registerSymbol("Operation", "ProtocolPointTypeOperation.Delete");
 }
@@ -361,7 +361,7 @@ export interface ProtocolTypeEntity extends Entities.Entity {
   forProtocolPoint: boolean;
 }
 
-export module ProtocolTypeOperation {
+export namespace ProtocolTypeOperation {
   export const Save : Operations.ExecuteSymbol<ProtocolTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProtocolTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Delete");
 }

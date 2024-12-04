@@ -20,12 +20,12 @@ export interface PlanningRoleEntity extends Entities.Entity {
   unallocated: number;
 }
 
-export module PlanningRoleMessage {
+export namespace PlanningRoleMessage {
   export const RequiresAtLeast0Persons: MessageKey = new MessageKey("PlanningRoleMessage", "RequiresAtLeast0Persons");
   export const AllocatedCapacityOverwritesCapacityPerWeek: MessageKey = new MessageKey("PlanningRoleMessage", "AllocatedCapacityOverwritesCapacityPerWeek");
 }
 
-export module PlanningRoleOperation {
+export namespace PlanningRoleOperation {
   export const Save : Operations.ExecuteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.Save");
   export const UpdateDefaultWeeklyPlan : Operations.ExecuteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.UpdateDefaultWeeklyPlan");
   export const Delete : Operations.DeleteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.Delete");
@@ -40,7 +40,7 @@ export interface ProjectTeamEntity extends Entities.Entity {
   members: Entities.MList<Entities.Lite<Project.ProjectMemberEntity>>;
 }
 
-export module ProjectTeamOperation {
+export namespace ProjectTeamOperation {
   export const Save : Operations.ExecuteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Delete");
 }

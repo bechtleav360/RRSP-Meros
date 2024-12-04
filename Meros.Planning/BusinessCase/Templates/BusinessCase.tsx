@@ -1,26 +1,17 @@
 import * as React from 'react'
 import { TypeContext, EntityLine } from '@framework/Lines'
-import { SearchControl } from '../../../../Framework/Signum/React/Search';
 import { BusinessCaseEntity, BusinessCaseMessage } from '../Meros.Planning.BusinessCase';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
 import * as Services from '@framework/Services'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { ProjectGoalEntity } from '../../PSC/Meros.Planning.PSC';
-import { Entity, is, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ProjectRiskEntity } from '../../../Meros.Risk/Meros.Risk';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';
 import { Tabs, Tab } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
-import { FileImage } from '../../../../Framework/Extensions/Signum.Files/Components/FileImage';
-import { StakeholderEntity } from '../../../Meros.Stakeholder/Meros.Stakeholder';
-import PSCModal from '../../PSC/Templates/PSCModal';
-import ProjectGoals from '../../PSC/Templates/ProjectGoals';
 import { NavDropdown } from 'react-bootstrap';
 import './BusinessCase.css'
 import { downloadFile } from '../../../../Framework/Extensions/Signum.Files/Components/FileDownloader';
-import HtmlViewer from '../../../Meros.Project/Templates/HtmlViewer';
 import { PSCGrid, ProjectPartGrid } from './ProjectPartGrid'
 
 
@@ -66,14 +57,18 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
               <fieldset>
                 <legend>{BusinessCaseMessage.ReasonsForTheProject.niceToString()}</legend>
                 <MarkdownLine ctx={ctx.subCtx(b => b.reasons)} />
-                <PSCGrid ctx={ctx.subCtx(bc => bc.reasonGoals)} type={ProjectGoalEntity} parentEntity={ctx.value} />
+                <div className='mt-2'>
+                  <PSCGrid ctx={ctx.subCtx(bc => bc.reasonGoals)} type={ProjectGoalEntity} parentEntity={ctx.value} />
+                </div>
               </fieldset>
             </div>
             <div className="col-sm-6">
               <fieldset>
                 <legend>{BusinessCaseMessage.BenefitsAndResults.niceToString()}</legend>
                 <MarkdownLine ctx={ctx.subCtx(b => b.expectedBenefits)} />
-                <PSCGrid ctx={ctx.subCtx(bc => bc.expectedBenefitsGoals)} type={ProjectGoalEntity} parentEntity={ctx.value} />
+                <div className='mt-2'>
+                  <PSCGrid ctx={ctx.subCtx(bc => bc.expectedBenefitsGoals)} type={ProjectGoalEntity} parentEntity={ctx.value} />
+                </div>
               </fieldset>
             </div>
           </div>

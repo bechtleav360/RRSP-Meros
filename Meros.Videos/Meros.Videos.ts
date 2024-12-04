@@ -28,7 +28,7 @@ export interface VideoCategoryEntity extends Entities.Entity {
   description: string | null;
 }
 
-export module VideoCategoryOperation {
+export namespace VideoCategoryOperation {
   export const Save : Operations.ExecuteSymbol<VideoCategoryEntity> = registerSymbol("Operation", "VideoCategoryOperation.Save");
   export const Delete : Operations.DeleteSymbol<VideoCategoryEntity> = registerSymbol("Operation", "VideoCategoryOperation.Delete");
 }
@@ -49,20 +49,20 @@ export interface VideoEntity extends Entities.Entity, ITextWithImagesEntity {
   duration: string /*TimeSpan*/ | null;
 }
 
-export module VideoFileType {
+export namespace VideoFileType {
   export const VideoThumbnails : Files.FileTypeSymbol = registerSymbol("FileType", "VideoFileType.VideoThumbnails");
   export const Videos : Files.FileTypeSymbol = registerSymbol("FileType", "VideoFileType.Videos");
   export const InlineImages : Files.FileTypeSymbol = registerSymbol("FileType", "VideoFileType.InlineImages");
 }
 
-export module VideoMessage {
+export namespace VideoMessage {
   export const TrainingVideos: MessageKey = new MessageKey("VideoMessage", "TrainingVideos");
   export const WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut: MessageKey = new MessageKey("VideoMessage", "WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut");
   export const ContentShouldHaveValueWhenVideoIsNull: MessageKey = new MessageKey("VideoMessage", "ContentShouldHaveValueWhenVideoIsNull");
   export const VideoShouldHaveValueWhenContentIsNull: MessageKey = new MessageKey("VideoMessage", "VideoShouldHaveValueWhenContentIsNull");
 }
 
-export module VideoOperation {
+export namespace VideoOperation {
   export const Save : Operations.ExecuteSymbol<VideoEntity> = registerSymbol("Operation", "VideoOperation.Save");
   export const Delete : Operations.DeleteSymbol<VideoEntity> = registerSymbol("Operation", "VideoOperation.Delete");
 }

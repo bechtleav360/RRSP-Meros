@@ -7,7 +7,7 @@ import * as Services from '@framework/Services'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { IProjectScope, ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, RequirementScope } from '../../PSC/Meros.Planning.PSC';
-import { Entity, is, JavascriptMessage, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
+import { Entity, getToString, is, JavascriptMessage, Lite, MList, newMListElement, SearchMessage, toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ProjectRiskEntity } from '../../../Meros.Risk/Meros.Risk';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';
@@ -32,6 +32,7 @@ import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
 import { Constructor } from '../../../../Framework/Signum/React/Constructor';
 import { PSCGrid, ProjectPartGrid } from './ProjectPartGrid'
+import { ProjectCharterTextBlockLine } from './ProjectCharterTextBlock';
 
 export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -81,11 +82,11 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
             <MarkdownLine ctx={ctx.subCtx(b => b.scopeSummary)} />
             <div className="row mt-2">
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.inScopeRequirements)} type={ProjectRequirementEntity} projectCharter={ctx.value}
+                <PSCGrid ctx={ctx.subCtx(bc => bc.inScopeRequirements)} type={ProjectRequirementEntity} parentEntity={ctx.value}
                   extraFilter={{ token: ProjectRequirementEntity.token(pg => pg.entity.inOut), value: RequirementScope.value('IN'), frozen: true }} />
               </div>
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.outOfScopeRequirements)} type={ProjectRequirementEntity} projectCharter={ctx.value}
+                <PSCGrid ctx={ctx.subCtx(bc => bc.outOfScopeRequirements)} type={ProjectRequirementEntity} parentEntity={ctx.value}
                   extraFilter={{ token: ProjectRequirementEntity.token(pg => pg.entity.inOut), value: RequirementScope.value('OUT'), frozen: true }} />
               </div>
             </div>
@@ -98,7 +99,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
                 <MarkdownLine ctx={ctx.subCtx(b => b.successCriteria)} />
               </div>
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.successCriteriaGoals)} type={ProjectGoalEntity} projectCharter={ctx.value} />
+                <PSCGrid ctx={ctx.subCtx(bc => bc.successCriteriaGoals)} type={ProjectGoalEntity} parentEntity={ctx.value} />
               </div>
             </div>
           </fieldset>
@@ -110,7 +111,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
                 <MarkdownLine ctx={ctx.subCtx(b => b.stakeholders)} />
               </div>
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.stakeholderGoals)} type={ProjectGoalEntity} projectCharter={ctx.value}
+                <PSCGrid ctx={ctx.subCtx(bc => bc.stakeholderGoals)} type={ProjectGoalEntity} parentEntity={ctx.value}
                   extraColumn={{ token: ProjectGoalEntity.token(pg => pg.entity.acceptedBy) }} />
               </div>
             </div>
@@ -118,7 +119,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
 
           <fieldset>
             <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.deliverables)}</legend>
-            <PSCGrid ctx={ctx.subCtx(bc => bc.deliverables)} type={ProjectDeliverableEntity} projectCharter={ctx.value} />
+            <PSCGrid ctx={ctx.subCtx(bc => bc.deliverables)} type={ProjectDeliverableEntity} parentEntity={ctx.value} />
             <div className="row">
               <div className="col-sm-6">
               </div>
@@ -134,7 +135,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
                 <MarkdownLine ctx={ctx.subCtx(b => b.requirement)} />
               </div>
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.requirements)} type={ProjectRequirementEntity} projectCharter={ctx.value} />
+                <PSCGrid ctx={ctx.subCtx(bc => bc.requirements)} type={ProjectRequirementEntity} parentEntity={ctx.value} />
               </div>
             </div>
           </fieldset>
@@ -243,8 +244,30 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
               </div>
             </div>
           </fieldset>
-
         </Tab>
+
+        {ctx.value.isNew || <Tab eventKey="procedure" className="bc-tab-vertical-scroll" title={ProjectCharterMessage.ProjectProcedure.niceToString()} >
+          <div className="row">
+            <div className="col-sm-4">
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.method)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.method)!}
+                name={getToString(ctx.value.project)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.roleDescription)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.roleDescription)!}
+                name={getToString(ctx.value.project)} />
+            </div>
+            <div className="col-sm-4">
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.summary)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.summary)!}
+                name={getToString(ctx.value.project)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.businessImplementation)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.businessImplementation)!}
+                name={getToString(ctx.value.project)} />
+            </div>
+            <div className="col-sm-4">
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.changeManagement)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.changeManagement)!}
+                name={getToString(ctx.value.project)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.configurationManagement)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.configurationManagement)!}
+                name={getToString(ctx.value.project)} />
+            </div>
+          </div>
+        </Tab>}
       </Tabs>
     </div>
   );

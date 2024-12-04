@@ -10,6 +10,7 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { SearchValueLine } from '@framework/Search';
 import { ValueBaseProps } from '@framework/Lines/ValueBase';
+import { ProjectClient } from '../../Meros.Project/ProjectClient';
 
 export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 2 });
@@ -77,7 +78,7 @@ export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, ori
       }}
       create
       onCreate={() => {
-        return StatementOfWorkClient.API.getPropertyRoute(p.propertyRoute!).then(pr => {
+        return ProjectClient.API.getPropertyRoute(p.propertyRoute!).then(pr => {
           if (!pr)
             return;
           return Promise.resolve(TextBlockEntity.New({ name: p.name, property: pr, origin: p.origin }));
@@ -101,8 +102,6 @@ export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, ori
         }}
         title={StatementOfWorkMessage.CloneAndEdit.niceToString()}>
         <span>
-          {/*<FontAwesomeIcon icon={"square"} />*/}
-          {/*<FontAwesomeIcon icon={"pen-to-square"} transform="left-9 up-4" enableBackground="white"/>*/}
           <FontAwesomeIcon icon={"pen-to-square"} />
         </span>
       </button>}

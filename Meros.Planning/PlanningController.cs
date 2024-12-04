@@ -5,6 +5,10 @@ using System.ComponentModel.DataAnnotations;
 using Signum.Engine.Sync;
 using Meros.Project;
 using Aspose.Pdf.Operators;
+using Microsoft.AspNetCore.Builder;
+using System.Reflection.Metadata;
+using Meros.Planning.BusinessCase;
+using Signum.Processes;
 
 namespace Meros.Planning;
 
@@ -107,6 +111,22 @@ public class PlanningController : ControllerBase
         var fileName = $"{entity.Name}.xlsx";
 
         return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
+    }
+
+    [HttpGet("api/planning/getProjectCharterPropertyRoutes")]
+    public List<PropertyRouteEntity> GetProjectCharterPropertyRoutes()
+    {
+        var list = new List<PropertyRouteEntity>
+        {
+            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.Method).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.Summary).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.ChangeManagement).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.ConfigurationManagement).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.BusinessImplementation).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.RoleDescription).ToPropertyRouteEntity()
+        };
+        
+        return list;
     }
 }
 
