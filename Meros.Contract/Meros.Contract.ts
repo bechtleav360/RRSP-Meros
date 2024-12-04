@@ -108,6 +108,7 @@ export namespace ContractMessage {
   export const ExpirationDate0IsOlderThanStartDate1: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0IsOlderThanStartDate1");
   export const ExpirationDate0CannotBeInThePast: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0CannotBeInThePast");
   export const ThereIsCurrentlyNoDocumentToShow: MessageKey = new MessageKey("ContractMessage", "ThereIsCurrentlyNoDocumentToShow");
+  export const Contract0ForIssuer1: MessageKey = new MessageKey("ContractMessage", "Contract0ForIssuer1");
 }
 
 export namespace ContractOperation {
@@ -119,6 +120,7 @@ export namespace ContractOperation {
   export const AutomaticRenew : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.AutomaticRenew");
   export const ManualRenew : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.ManualRenew");
   export const Delete : Operations.DeleteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Delete");
+  export const Duplicate : Operations.ConstructSymbol_From<ContractEntity, ContractEntity> = registerSymbol("Operation", "ContractOperation.Duplicate");
 }
 
 export namespace ContractProcessAlgorithm {
@@ -183,6 +185,11 @@ export namespace ContractUseCaseOperation {
   export const Delete : Operations.DeleteSymbol<ContractUseCaseEntity> = registerSymbol("Operation", "ContractUseCaseOperation.Delete");
 }
 
+export const Currency: EnumType<Currency> = new EnumType<Currency>("Currency");
+export type Currency =
+  "EUR" |
+  "USD";
+
 export const OptionalProductDataEmbedded: Type<OptionalProductDataEmbedded> = new Type<OptionalProductDataEmbedded>("OptionalProductDataEmbedded");
 export interface OptionalProductDataEmbedded extends Entities.EmbeddedEntity {
   Type: "OptionalProductDataEmbedded";
@@ -230,6 +237,7 @@ export interface ProductIssuerEntity extends Entities.Entity {
   telefonnumber: string | null;
   address: string | null;
   website: string | null;
+  currency: Currency;
 }
 
 export namespace ProductIssuerOperation {
