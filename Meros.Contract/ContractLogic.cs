@@ -1,3 +1,4 @@
+using Meros.Project;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Engine.Sync;
@@ -61,6 +62,7 @@ public static class ContractLogic
                    e.Telefonnumber,
                    e.Email,
                    e.Website,
+                   e.Currency,
                });
 
             sb.Include<ContractDocumentEntity>()
@@ -241,6 +243,33 @@ public static class ContractLogic
         {
             GetState = f => f.Status;
 
+            new ConstructFrom<ContractEntity>(ContractOperation.Duplicate)
+            {
+                ToStates = { ContractStatus.Active },
+                CanBeNew = false,
+                CanBeModified = true,
+                Construct = (e, _) => new ContractEntity
+                {
+                    Issuer = e.Issuer,
+                    ContractPartner = e.ContractPartner,
+                    OrderDate = e.OrderDate,
+                    StartDate = e.StartDate,
+                    PurchaseDateEqualsStartDate = e.PurchaseDateEqualsStartDate,
+                    ContractType = e.ContractType,
+                    RenewType = e.RenewType,
+                    PaymentMethod = e.PaymentMethod,
+                    AlternativePaymentMethod = e.AlternativePaymentMethod,
+                    PaymentInterval = e.PaymentInterval,
+                    TerminationPeriod = e.TerminationPeriod,
+                    RunTime = e.RunTime,
+                    PersonInCharge = new() { e.PersonInCharge },
+                    Projects = new() { e.Projects },
+                    NotificationOnStatusChange = e.NotificationOnStatusChange,
+                    NotificationViaEmail = e.NotificationViaEmail,
+                    Status = ContractStatus.Active,
+                },
+            }.Register();
+
             new Execute(ContractOperation.Save)
             {
                 FromStates = { ContractStatus.Active, ContractStatus.Expired, ContractStatus.AboutToExpire, ContractStatus.Deactivated},
@@ -272,7 +301,7 @@ public static class ContractLogic
 
             new Execute(ContractOperation.Reactivate)
             {
-                FromStates = { ContractStatus.Deactivated },
+                FromStates = { ContractStatus.Deactivated, ContractStatus.Expired },
                 ToStates = { ContractStatus.Active },
                 CanBeNew = true,
                 CanBeModified = true,
@@ -390,8 +419,6 @@ public static class ContractLogic
     {
         var ed = ExpirationDate(c);
         var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
-        if (ed < Clock.Today)
-            throw new ApplicationException(ContractMessage.ExpirationDate0CannotBeInThePast.NiceToString(ed));
         if (ed < sd)
             throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
     }

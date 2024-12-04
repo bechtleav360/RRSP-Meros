@@ -7,7 +7,7 @@ import { useAPI } from '../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 
-export default function ContractProduct(p: { ctx: TypeContext<ContractProductEntity>, onChangeValues: () => void }): React.JSX.Element {
+export default function ContractProduct(p: { ctx: TypeContext<ContractProductEntity>, currency: string, onChangeValues: () => void }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
   const ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
 
@@ -30,7 +30,7 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
           <AutoLine ctx={ctxBasic.subCtx(a => a.productType)} onChange={p.onChangeValues} mandatory />
           {ctx.value.productType == "Publication" && <AutoLine ctx={ctxBasic.subCtx(a => a.productVersion)} onChange={p.onChangeValues} mandatory /> }
           <AutoLine ctx={ctxBasic.subCtx(a => a.quantityOfProducts)} onChange={p.onChangeValues} />
-          <AutoLine ctx={ctxBasic.subCtx(a => a.totalAmount)} />
+          <AutoLine ctx={ctxBasic.subCtx(a => a.totalAmount)} format="currency" unit={p.currency} />
         </div>
         <div className="col-sm-6">
         </div>

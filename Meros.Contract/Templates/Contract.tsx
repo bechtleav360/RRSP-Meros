@@ -9,6 +9,8 @@ import { SearchControl } from '../../../Framework/Signum/React/Search';
 import { DateTime } from 'luxon';
 import { AuthClient } from '../../../Framework/Extensions/Signum.Authorization/AuthClient';
 import { is, toLite } from '../../../Framework/Signum/React/Signum.Entities';
+import { Finder } from '../../../Framework/Signum/React/Finder';
+import { Navigator } from '@framework/Navigator'
 
 export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
@@ -35,6 +37,7 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
   }
 
   var [interval, setInterval] = React.useState(false);
+  var [currency, setCurrency] = React.useState("€");
 
   React.useEffect(() => {
     ctx.value.notificationOnStatusChange = true;
@@ -43,6 +46,15 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
   React.useEffect(() => {
     setInterval(ctx.value.contractType == "Subscription" || ctx.value.contractType == "VolumeLicensing");
   }, [ctx.value.contractType]);
+
+  function updateIssuer() {
+    if (ctx.value.issuer != null) {
+      Navigator.API.fetch(ctx.value.issuer)
+        .then(a => {
+          setCurrency(a.currency == "EUR" ? "€" : "$");
+      });
+    }
+  };
 
   return (
     <Tabs unmountOnExit mountOnEnter>
@@ -56,7 +68,7 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
           </div>
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(a => a.issuer)} mandatory />
+              <AutoLine ctx={ctx.subCtx(a => a.issuer)} mandatory onChange={updateIssuer} />
               <AutoLine ctx={ctx.subCtx(a => a.orderDate)} mandatory />
               <AutoLine ctx={ctx.subCtx(a => a.purchaseDateEqualsStartDate)} onChange={forceUpdate} />
             </div>
@@ -76,7 +88,7 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
               {(interval && ctx.value.terminationPeriod != null) && <span style={{ color: "orange", fontSize: "80%" }}>{getTerminationText()}</span>}
               <EntityStrip ctx={ctx.subCtx(a => a.personInCharge)} mandatory vertical />
               <EntityStrip ctx={ctx.subCtx(a => a.projects)} mandatory vertical />
-              <AutoLine ctx={ctx.subCtx(a => a.sum)} mandatory />
+              <AutoLine ctx={ctx.subCtx(a => a.sum)} mandatory format="currency" unit={currency} />
               <AutoLine ctx={ctx.subCtx(a => a.invoiceURL)} />
               <AutoLine ctx={ctx.subCtx(a => a.notificationOnStatusChange)} />
               <AutoLine ctx={ctx.subCtx(a => a.notificationViaEmail)} />
@@ -91,7 +103,7 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
             ctx={ctx.subCtx(a => a.products)}
             getTitle={(pctx: TypeContext<ContractProductEntity>) => pctx.value.isNew ? <></> : <span>{pctx.value.productName} <strong>({pctx.value.quantityOfProducts})</strong></span>}
             onChange={() => forceUpdate()}
-            getComponent={pctx => <ContractProduct ctx={pctx} onChangeValues={forceUpdate} />}
+          getComponent={pctx => <ContractProduct ctx={pctx} currency={currency} onChangeValues={forceUpdate} />}
           />
         }
       </Tab>
