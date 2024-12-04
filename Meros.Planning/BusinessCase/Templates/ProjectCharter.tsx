@@ -208,7 +208,6 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
 
           <fieldset>
             <legend>{ProjectCharterMessage.ScheduleAndMilestones.niceToString()}</legend>
-
             <div className="row">
               <div className="col-sm-6">
                 <div className="row">
@@ -230,8 +229,19 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterMessage.Resources.niceToString()}</legend>
+            <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.reviewDates)}</legend>
+            <div className="row">
+              <div className="col-sm-6">
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.reviewDates)} type={EventEntity} parentEntity={ctx.value} columns={[
+                  { token: EventEntity.token(r => r.date) },
+                  { token: EventEntity.token(r => r.name) },
+                ]} />
+              </div>
+            </div>
+          </fieldset>
 
+          <fieldset>
+            <legend>{ProjectCharterMessage.Resources.niceToString()}</legend>
             <div className="row">
               <div className="col-sm-6">
                 <MarkdownLine ctx={ctx.subCtx(b => b.resources)} />
