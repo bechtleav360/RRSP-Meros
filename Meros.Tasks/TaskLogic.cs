@@ -11,6 +11,7 @@ using Microsoft.Graph.Applications.GetAvailableExtensionProperties;
 using System.Linq.Expressions;
 using Signum.Utilities.Reflection;
 using DocumentFormat.OpenXml.Vml.Office;
+using Signum.Authorization.Rules;
 
 namespace Meros.Tasks;
 
@@ -259,6 +260,9 @@ public static class TaskLogic
                   c.Column,
                   c.Project,
               });
+
+            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.OnlyAllowedUsers), PropertyAllowed.None);
+            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.AllowedUsers), PropertyAllowed.None);
 
             ProjectLogic.OnSave += proj => {
                 if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().ProjectPrefix) != proj.Mixin<ProjectTaskMixin>().ProjectPrefix)
