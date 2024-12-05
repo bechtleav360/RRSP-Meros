@@ -78,7 +78,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
         allowSelection={false}
         findOptions={{
           queryName: getQueryKey(p.type),
-          filterOptions: [{ token: 'Project', operation: 'IsIn', value: ctx.value.map(pg => pg.element), frozen: true }],
+          filterOptions: [{ token: 'Entity', operation: 'IsIn', value: ctx.value.map(pg => pg.element), frozen: true }],
           columnOptionsMode: 'ReplaceAll',
           columnOptions: [
             ...p.columns,
