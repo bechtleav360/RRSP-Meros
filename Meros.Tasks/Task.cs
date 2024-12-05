@@ -86,6 +86,11 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
     public TaskBudgetEmbedded? Budget { get; set; }
 
+    public bool OnlyAllowedUsers { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<UserEntity>> AllowedUsers { get; set; } = [];
+
     public override void SetSelfModified()
     {
         base.SetSelfModified();
@@ -402,7 +407,7 @@ public enum TaskMessage
     [Description("Consumed {0} hours of {1} hours task budget ({2} hours remaining)")]    
     Consumed0Of1TaskBudget2Rmaining,        
 
-    MoveTo
+    MoveTo,
 }
 
 public enum NotificationType

@@ -311,6 +311,7 @@ export namespace WorkLogMessage {
   export const OrderPositionBookableToDoesntAllowToBookAfter0: MessageKey = new MessageKey("WorkLogMessage", "OrderPositionBookableToDoesntAllowToBookAfter0");
   export const WorkLogIsAssignedToBillableDocuments: MessageKey = new MessageKey("WorkLogMessage", "WorkLogIsAssignedToBillableDocuments");
   export const YouCanNotChangeAnApprovedWorkLog: MessageKey = new MessageKey("WorkLogMessage", "YouCanNotChangeAnApprovedWorkLog");
+  export const OnlyAllowedUsersCanCreateWorkLogOnSelectedTask: MessageKey = new MessageKey("WorkLogMessage", "OnlyAllowedUsersCanCreateWorkLogOnSelectedTask");
 }
 
 export namespace WorkLogOperation {

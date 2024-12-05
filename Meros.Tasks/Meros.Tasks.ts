@@ -431,6 +431,8 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   selectWorkLogCommentFromList: boolean;
   commentList: string | null;
   budget: TaskBudgetEmbedded | null;
+  onlyAllowedUsers: boolean;
+  allowedUsers: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export namespace TaskMessage {
