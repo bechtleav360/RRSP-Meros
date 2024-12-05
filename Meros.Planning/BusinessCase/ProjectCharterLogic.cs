@@ -95,7 +95,7 @@ public class ProjectCharterGraph : Graph<ProjectCharterEntity>
             CanBeModified = true,
             Execute = (e, _) => 
             {
-                ProjectCharterTextBlockEntity?[] current = [e.Method, e.Summary, e.ChangeManagement, e.ConfigurationManagement, e.BusinessImplementation, e.RoleDescription];
+                ProjectCharterTextBlockEntity?[] current = [e.Method, e.Summary, e.ChangeManagement, e.ConfigurationManagement, e.RoleDescription];
                 e.Save();
                 var error = current.NotNull().Where(tb => tb.Owner != null && !tb.Owner.Is(e)).ToList();
                 

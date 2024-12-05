@@ -120,8 +120,8 @@ export interface ProjectCharterEntity extends Entities.Entity {
   summary: ProjectCharterTextBlockEntity | null;
   changeManagement: ProjectCharterTextBlockEntity | null;
   configurationManagement: ProjectCharterTextBlockEntity | null;
-  businessImplementation: ProjectCharterTextBlockEntity | null;
   roleDescription: ProjectCharterTextBlockEntity | null;
+  businessImplementation: string | null;
   baselines: Entities.MList<BusinessCaseBaselineEmbedded>;
 }
 
