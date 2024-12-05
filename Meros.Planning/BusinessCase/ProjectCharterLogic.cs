@@ -128,21 +128,8 @@ public class ProjectCharterGraph : Graph<ProjectCharterEntity>
 
 public class ProjectCharterWordModel : WordModel<ProjectCharterEntity>
 {
-    List<ProjectGoalEntity> SuccessCriteriaGoals;
-    List<ProjectGoalEntity> ExpectedBenefits;
-    List<ProjectGoalEntity> NonFinancialBenefits;
-    List<ProjectGoalEntity> MeasurableCriteria;
-    List<MilestoneEntity> Milestons;
-    List<ProjectRiskEntity> Risks;
-    List<StakeholderEntity> Stakeholders;
-    List<EventEntity> ReviewDates;
- 
     public ProjectCharterWordModel(ProjectCharterEntity e) : base(e)
     {
-        SuccessCriteriaGoals = Database.RetrieveList(e.SuccessCriteriaGoals);
-        Milestons = Database.RetrieveList(e.Milestons);
-        Risks = Database.RetrieveList(e.Risks);
-        ReviewDates = Database.RetrieveList(e.ReviewDates);
     }
 
     public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)

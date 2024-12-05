@@ -101,17 +101,9 @@ public class BusinessCaseGraph : Graph<BusinessCaseEntity>
 
 public class BusinessCaseWordModel : WordModel<BusinessCaseEntity>
 {
-    List<ProjectGoalEntity> ReasonGoals;
-    List<ProjectGoalEntity> ExpectedBenefitsGoals;
-    List<MilestoneEntity> Milestons;
-    List<ProjectRiskEntity> Risks;
  
     public BusinessCaseWordModel(BusinessCaseEntity e) : base(e)
     {
-        ReasonGoals = Database.RetrieveList(e.ReasonGoals);
-        ExpectedBenefitsGoals = Database.RetrieveList(e.ExpectedBenefitsGoals);
-        Milestons = Database.RetrieveList(e.Milestons);
-        Risks = Database.RetrieveList(e.Risks);
     }
 
     public static IEnumerable<OpenXmlElement> HtmlToWord(string html, WordTemplateParameters p)
