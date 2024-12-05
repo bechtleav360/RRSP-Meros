@@ -149,10 +149,10 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
 
         {getTab({
           queryName: UserSkillEntity,
-          filterOptions: [{
-            token: UserSkillEntity.token(a => a.skill),
-            value: ctx.value,
-          }],
+          filterOptions: [
+            { token: UserSkillEntity.token(a => a.skill), value: ctx.value },
+            { token: UserSkillEntity.token(a => a.entity).expression<boolean>("IsLevelSet"), value: true },
+          ],
           orderOptions: [{
             token: UserSkillEntity.token(a => a.skillLevel),
             orderType: "Descending"
