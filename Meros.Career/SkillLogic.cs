@@ -35,6 +35,8 @@ public static class SkillLogic
     public static IQueryable<UserCertificateEntity> UserCertificates(this UserEntity u) =>
   As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u)));
 
+    [AutoExpressionField]
+    public static bool IsLevelSet(this UserSkillEntity u) => As.Expression(() => u.SkillLevel != null);
 
     public static ResetLazy<HashSet<SkillEntity>> SkillCache;
 
@@ -95,6 +97,10 @@ public static class SkillLogic
                     e.Skill,
                     e.SkillLevel
                 });
+
+            var ex = QueryLogic.Expressions.Register((UserSkillEntity u) => u.IsLevelSet());
+            ex.ForceIsAllowed = () => null;
+            ex.ForcePropertyRoute = new Box<PropertyRoute?>(null);
 
             UserSkillGraph.Register();
 
