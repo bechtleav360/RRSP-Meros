@@ -30,7 +30,7 @@ public class UserSkillEntity : Entity
     [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1), Description("New Skill Level")]
     public int? NewSkillLevel { get; set; }
 
-    [Description("Intereset (from Talent)")]
+    [Description("Interest (from Talent)")]
     public SkillInterest? InterestFromTalent { get; set; }
 
     [AutoExpressionField]
