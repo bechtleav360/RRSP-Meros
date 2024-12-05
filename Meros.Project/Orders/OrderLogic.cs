@@ -4,6 +4,8 @@ using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;
 using System.Collections.Frozen;
+using System.Collections.ObjectModel;
+using System.Collections.Generic;
 
 
 namespace Meros.Project.Orders;
@@ -139,6 +141,12 @@ public static class OrderLogic
         return OrderCache.Value.GetOrThrow(order);
     }
 
+    static ResetLazy<FrozenDictionary<Lite<CustomerEntity>, ReadOnlyCollection<OrderProjectEntity>>> CustomerToOrderCache = null!;
+    public static ReadOnlyCollection<OrderProjectEntity> GetOrderProjectsFromCache(this Lite<CustomerEntity> customer)
+    {
+        return CustomerToOrderCache.Value.TryGetC(customer) ?? ReadOnlyCollection<OrderProjectEntity>.Empty;
+    }
+
     static ResetLazy<FrozenDictionary<Lite<OrderProjectEntity>, OrderTimeCategoryEntity>> DefaultOrderTimeCategoryCache = null!;
     public static OrderTimeCategoryEntity DefaultOrderTimeCategory(this Lite<OrderProjectEntity> order)
     {
@@ -223,6 +231,10 @@ public static class OrderLogic
             OrderCache = sb.GlobalLazy(
                 () => Database.Query<OrderProjectEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(OrderProjectEntity)));
+
+            CustomerToOrderCache = sb.GlobalLazy(
+             () => OrderCache.Value.Values.GroupBy(a => a.Customer).ToFrozenDictionary(gr => gr.Key, gr => gr.ToReadOnly()),
+             new InvalidateWith(typeof(OrderProjectEntity)));
 
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedTime(), OrderMessage.ConsumedTime);
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });

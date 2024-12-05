@@ -19,7 +19,7 @@ export namespace ContractClient {
   
     ChangeLogClient.registerChangeLogModule("Meros.Contract", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(ContractEntity, a => import('./Templates/Contract'), { avoidPopup: true }));
+    Navigator.addSettings(new EntitySettings(ContractEntity, a => import('./Templates/Contract'), {  }));
     Constructor.registerConstructor(ContractEntity, props => ContractEntity.New({ optionalData: OptionalProductDataEmbedded.New(), ...props }));
     Navigator.addSettings(new EntitySettings(ContractProductEntity, a => import('./Templates/ContractProduct')));
     Constructor.registerConstructor(ContractProductEntity, props => ContractProductEntity.New({ physicalPlace: ProductPhysicalPlaceEmbedded.New(), ...props }));

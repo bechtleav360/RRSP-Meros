@@ -46,7 +46,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectS
   issueKey: string | null;
 }
 
-export module ProjectWorkPackageOperation {
+export namespace ProjectWorkPackageOperation {
   export const Save : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Move");
@@ -63,7 +63,7 @@ export interface ProjectWorkPackageTemplateEntity extends Entities.Entity {
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export module ProjectWorkPackageTemplateOperation {
+export namespace ProjectWorkPackageTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ProjectWorkPackageTemplateEntity> = registerSymbol("Operation", "ProjectWorkPackageTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectWorkPackageTemplateEntity> = registerSymbol("Operation", "ProjectWorkPackageTemplateOperation.Delete");
 }
@@ -96,18 +96,18 @@ export interface WorkPackageConfigurationEntity extends Entities.Entity {
   hidePastSprints: boolean;
 }
 
-export module WorkPackageConfigurationOperation {
+export namespace WorkPackageConfigurationOperation {
   export const Create : Operations.ConstructSymbol_Simple<WorkPackageConfigurationEntity> = registerSymbol("Operation", "WorkPackageConfigurationOperation.Create");
   export const Save : Operations.ExecuteSymbol<WorkPackageConfigurationEntity> = registerSymbol("Operation", "WorkPackageConfigurationOperation.Save");
   export const Delete : Operations.DeleteSymbol<WorkPackageConfigurationEntity> = registerSymbol("Operation", "WorkPackageConfigurationOperation.Delete");
 }
 
-export module WorkPackageFileType {
+export namespace WorkPackageFileType {
   export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "WorkPackageFileType.ReportFile");
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "WorkPackageFileType.Attachment");
 }
 
-export module WorkPackageMessage {
+export namespace WorkPackageMessage {
   export const WorkPackages: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackages");
   export const Sprint0From1To2: MessageKey = new MessageKey("WorkPackageMessage", "Sprint0From1To2");
   export const WorkPackageDiagramm: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageDiagramm");
@@ -180,7 +180,7 @@ export interface WorkPackageSyncModel extends Entities.ModelEntity {
   conflicts: Entities.MList<WPSyncConflictEmbedded>;
 }
 
-export module WorkPackageSyncOperation {
+export namespace WorkPackageSyncOperation {
   export const Save : Operations.ExecuteSymbol<WorkPackageSyncEntity> = registerSymbol("Operation", "WorkPackageSyncOperation.Save");
   export const Delete : Operations.DeleteSymbol<WorkPackageSyncEntity> = registerSymbol("Operation", "WorkPackageSyncOperation.Delete");
 }
@@ -212,7 +212,7 @@ export interface WPSyncConfigurationEntity extends Entities.Entity {
   tFS: WPCustomFieldConfigurationEmbedded | null;
 }
 
-export module WPSyncConfigurationOperation {
+export namespace WPSyncConfigurationOperation {
   export const Save : Operations.ExecuteSymbol<WPSyncConfigurationEntity> = registerSymbol("Operation", "WPSyncConfigurationOperation.Save");
   export const Delete : Operations.DeleteSymbol<WPSyncConfigurationEntity> = registerSymbol("Operation", "WPSyncConfigurationOperation.Delete");
 }

@@ -49,7 +49,7 @@ export interface ServiceTemplateEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export module AssumptionMessage {
+export namespace AssumptionMessage {
   export const RiskFromAssumption0: MessageKey = new MessageKey("AssumptionMessage", "RiskFromAssumption0");
 }
 
@@ -60,12 +60,12 @@ export type AssumptionStatus =
   "Done" |
   "OnHold";
 
-export module ChangeRequestFileType {
+export namespace ChangeRequestFileType {
   export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "ChangeRequestFileType.ReportFile");
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "ChangeRequestFileType.Attachment");
 }
 
-export module ChangeRequestMessage {
+export namespace ChangeRequestMessage {
   export const ChangeRequestTemplateNotFound: MessageKey = new MessageKey("ChangeRequestMessage", "ChangeRequestTemplateNotFound");
   export const Generate: MessageKey = new MessageKey("ChangeRequestMessage", "Generate");
   export const PD: MessageKey = new MessageKey("ChangeRequestMessage", "PD");
@@ -120,7 +120,7 @@ export interface ProjectAssumptionEntity extends Entities.Entity {
   isRisk: boolean;
 }
 
-export module ProjectAssumptionOperation {
+export namespace ProjectAssumptionOperation {
   export const CreateRiskFromAssumption : Operations.ConstructSymbol_From<Risk.ProjectRiskEntity, ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateRiskFromAssumption");
   export const Save : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Delete");
@@ -135,7 +135,7 @@ export interface ProjectChangeRequestCommentEntity extends Entities.Entity {
   comment: string;
 }
 
-export module ProjectChangeRequestCommentOperation {
+export namespace ProjectChangeRequestCommentOperation {
   export const Save : Operations.ExecuteSymbol<ProjectChangeRequestCommentEntity> = registerSymbol("Operation", "ProjectChangeRequestCommentOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectChangeRequestCommentEntity> = registerSymbol("Operation", "ProjectChangeRequestCommentOperation.Delete");
 }
@@ -162,7 +162,7 @@ export interface ProjectChangeRequestEntity extends Entities.Entity, IProjectSco
   generatedFile: Files.FilePathEmbedded | null;
 }
 
-export module ProjectChangeRequestOperation {
+export namespace ProjectChangeRequestOperation {
   export const Create : Operations.ConstructSymbol_Simple<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.Create");
   export const Save : Operations.ExecuteSymbol<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectChangeRequestEntity> = registerSymbol("Operation", "ProjectChangeRequestOperation.CreateSibling");
@@ -178,7 +178,7 @@ export interface ProjectChangeRequestTemplateEntity extends Entities.Entity {
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export module ProjectChangeRequestTemplateOperation {
+export namespace ProjectChangeRequestTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ProjectChangeRequestTemplateEntity> = registerSymbol("Operation", "ProjectChangeRequestTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectChangeRequestTemplateEntity> = registerSymbol("Operation", "ProjectChangeRequestTemplateOperation.Delete");
 }
@@ -197,7 +197,7 @@ export interface ProjectConstraintEntity extends Entities.Entity {
   event: Entities.Lite<Roadmap.EventEntity> | null;
 }
 
-export module ProjectConstraintOperation {
+export namespace ProjectConstraintOperation {
   export const Save : Operations.ExecuteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Delete");
 }
@@ -214,7 +214,7 @@ export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope
   otherInformation: string | null;
 }
 
-export module ProjectDeliverableOperation {
+export namespace ProjectDeliverableOperation {
   export const Save : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Move");
@@ -235,7 +235,7 @@ export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
   otherInformation: string | null;
 }
 
-export module ProjectGoalOperation {
+export namespace ProjectGoalOperation {
   export const Save : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectGoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Move");
@@ -262,7 +262,7 @@ export interface ProjectRequirementEntity extends Entities.Entity, IProjectScope
   minimum: string | null;
 }
 
-export module ProjectRequirementOperation {
+export namespace ProjectRequirementOperation {
   export const Save : Operations.ExecuteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectRequirementEntity> = registerSymbol("Operation", "ProjectRequirementOperation.Move");
@@ -282,12 +282,12 @@ export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
   otherInformation: string | null;
 }
 
-export module ProjectServiceMessage {
+export namespace ProjectServiceMessage {
   export const PD: MessageKey = new MessageKey("ProjectServiceMessage", "PD");
   export const CalculateEstimation: MessageKey = new MessageKey("ProjectServiceMessage", "CalculateEstimation");
 }
 
-export module ProjectServiceOperation {
+export namespace ProjectServiceOperation {
   export const Save : Operations.ExecuteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.Save");
   export const ImportServiceTemplate : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectServiceOperation.ImportServiceTemplate");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectServiceEntity> = registerSymbol("Operation", "ProjectServiceOperation.CreateSibling");
@@ -312,7 +312,7 @@ export interface PSCImportResultModel extends Entities.ModelEntity {
   errors: Array<string>;
 }
 
-export module PSCMessage {
+export namespace PSCMessage {
   export const ProjectScopeCatalogue: MessageKey = new MessageKey("PSCMessage", "ProjectScopeCatalogue");
   export const ExpandLevel0: MessageKey = new MessageKey("PSCMessage", "ExpandLevel0");
   export const CollapseLevel0: MessageKey = new MessageKey("PSCMessage", "CollapseLevel0");
@@ -357,7 +357,7 @@ export interface RequirementFilterModel extends Entities.ModelEntity {
   scope: RequirementScope | null;
 }
 
-export module RequirementMessage {
+export namespace RequirementMessage {
   export const Summary: MessageKey = new MessageKey("RequirementMessage", "Summary");
   export const Minimum: MessageKey = new MessageKey("RequirementMessage", "Minimum");
   export const Maximum: MessageKey = new MessageKey("RequirementMessage", "Maximum");
@@ -405,14 +405,14 @@ export interface ServiceTemplateEntity extends Entities.Entity, IProjectScope {
   otherInformation: string | null;
 }
 
-export module ServiceTemplateOperation {
+export namespace ServiceTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Move");
   export const Delete : Operations.DeleteSymbol<ServiceTemplateEntity> = registerSymbol("Operation", "ServiceTemplateOperation.Delete");
 }
 
-export module SizeOperation {
+export namespace SizeOperation {
   export const Save : Operations.ExecuteSymbol<EstimationSizeEntity> = registerSymbol("Operation", "SizeOperation.Save");
   export const Delete : Operations.DeleteSymbol<EstimationSizeEntity> = registerSymbol("Operation", "SizeOperation.Delete");
 }

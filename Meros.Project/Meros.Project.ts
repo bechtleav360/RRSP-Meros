@@ -23,7 +23,7 @@ export interface AccessTokenEntity extends Entities.Entity {
   email: string | null;
 }
 
-export module AccessTokenOperation {
+export namespace AccessTokenOperation {
   export const Save : Operations.ExecuteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Save");
   export const Delete : Operations.DeleteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Delete");
 }
@@ -39,7 +39,7 @@ export interface CompanyEntity extends Entities.Entity {
   name: string;
 }
 
-export module CompanyOperation {
+export namespace CompanyOperation {
   export const Save : Operations.ExecuteSymbol<CompanyEntity> = registerSymbol("Operation", "CompanyOperation.Save");
   export const Delete : Operations.DeleteSymbol<CompanyEntity> = registerSymbol("Operation", "CompanyOperation.Delete");
 }
@@ -58,7 +58,7 @@ export interface ExternalProjectMemberEntity extends Entities.Entity, IProjectMe
   deleted: boolean;
 }
 
-export module ExternalProjectMemberOperation {
+export namespace ExternalProjectMemberOperation {
   export const CopyToAnotherProject : Operations.ConstructSymbol_From<ExternalProjectMemberEntity, ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.CopyToAnotherProject");
   export const Save : Operations.ExecuteSymbol<ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Save");
   export const Delete : Operations.DeleteSymbol<ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Delete");
@@ -84,13 +84,13 @@ export interface NotificationConfigEntity extends Entities.Entity {
   target: Entities.Lite<Entities.Entity>;
 }
 
-export module NotificationConfigMessage {
+export namespace NotificationConfigMessage {
   export const Activated: MessageKey = new MessageKey("NotificationConfigMessage", "Activated");
   export const Deactivated: MessageKey = new MessageKey("NotificationConfigMessage", "Deactivated");
   export const Overriden: MessageKey = new MessageKey("NotificationConfigMessage", "Overriden");
 }
 
-export module NotificationConfigOperation {
+export namespace NotificationConfigOperation {
   export const Save : Operations.ExecuteSymbol<NotificationConfigEntity> = registerSymbol("Operation", "NotificationConfigOperation.Save");
   export const Delete : Operations.DeleteSymbol<NotificationConfigEntity> = registerSymbol("Operation", "NotificationConfigOperation.Delete");
 }
@@ -101,7 +101,7 @@ export type OrganizationalUnit =
   "Biz" |
   "Ops";
 
-export module OutlookEventSelectorMessage {
+export namespace OutlookEventSelectorMessage {
   export const OutlookEvents: MessageKey = new MessageKey("OutlookEventSelectorMessage", "OutlookEvents");
   export const PleaseSelectAnEvent: MessageKey = new MessageKey("OutlookEventSelectorMessage", "PleaseSelectAnEvent");
 }
@@ -114,7 +114,7 @@ export interface PlanningGroupEntity extends Entities.Entity {
   users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
-export module PlanningGroupOperation {
+export namespace PlanningGroupOperation {
   export const Save : Operations.ExecuteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Save");
   export const Delete : Operations.DeleteSymbol<PlanningGroupEntity> = registerSymbol("Operation", "PlanningGroupOperation.Delete");
 }
@@ -127,7 +127,7 @@ export interface PracticeEntity extends Entities.Entity {
   longName: string;
 }
 
-export module PracticeOperation {
+export namespace PracticeOperation {
   export const Save : Operations.ExecuteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Save");
   export const Delete : Operations.DeleteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Delete");
 }
@@ -138,14 +138,14 @@ export type ProjectAccessType =
   "Write" |
   "Admin";
 
-export module ProjectAlert {
+export namespace ProjectAlert {
   export const AddedAsMemberOfProject : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.AddedAsMemberOfProject");
   export const RemovedAsMemberOfProject : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.RemovedAsMemberOfProject");
   export const NewProjectMember : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.NewProjectMember");
   export const ProjectMemberRemoved : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.ProjectMemberRemoved");
 }
 
-export module ProjectAlertMessage {
+export namespace ProjectAlertMessage {
   export const YouHaveBeenAddedAsMemberOfTarget: MessageKey = new MessageKey("ProjectAlertMessage", "YouHaveBeenAddedAsMemberOfTarget");
   export const YouHaveBeenRemovedAsMemberOfTarget: MessageKey = new MessageKey("ProjectAlertMessage", "YouHaveBeenRemovedAsMemberOfTarget");
   export const _0HaveBeenAddedAsMemberOfTarget: MessageKey = new MessageKey("ProjectAlertMessage", "_0HaveBeenAddedAsMemberOfTarget");
@@ -178,7 +178,7 @@ export interface ProjectEntity extends Entities.Entity {
   projectOrganizationChart: Files.FilePathEmbedded | null;
 }
 
-export module ProjectFileType {
+export namespace ProjectFileType {
   export const ChartFile : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectFileType.ChartFile");
 }
 
@@ -199,13 +199,13 @@ export interface ProjectMemberEntity extends Entities.Entity, IProjectMember {
   dontDeleteOnSync: boolean;
 }
 
-export module ProjectMemberOperation {
+export namespace ProjectMemberOperation {
   export const CopyToAnotherProject : Operations.ConstructSymbol_From<ProjectMemberEntity, ProjectMemberEntity> = registerSymbol("Operation", "ProjectMemberOperation.CopyToAnotherProject");
   export const Save : Operations.ExecuteSymbol<ProjectMemberEntity> = registerSymbol("Operation", "ProjectMemberOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectMemberEntity> = registerSymbol("Operation", "ProjectMemberOperation.Delete");
 }
 
-export module ProjectMessage {
+export namespace ProjectMessage {
   export const Working: MessageKey = new MessageKey("ProjectMessage", "Working");
   export const Billing: MessageKey = new MessageKey("ProjectMessage", "Billing");
   export const MembersOf0AreImportedFrom1: MessageKey = new MessageKey("ProjectMessage", "MembersOf0AreImportedFrom1");
@@ -278,7 +278,7 @@ export module ProjectMessage {
   export const ChildProjects: MessageKey = new MessageKey("ProjectMessage", "ChildProjects");
 }
 
-export module ProjectOperation {
+export namespace ProjectOperation {
   export const Archive : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Archive");
   export const Reactivate : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Save");
@@ -286,7 +286,7 @@ export module ProjectOperation {
   export const DeleteWithAlternative : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.DeleteWithAlternative");
 }
 
-export module ProjectPermission {
+export namespace ProjectPermission {
   export const CanCreateProject : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.CanCreateProject");
   export const AddNewUserToProjects : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.AddNewUserToProjects");
 }
@@ -305,7 +305,7 @@ export interface ProjectPositionEntity extends Entities.Entity {
   name: string;
 }
 
-export module ProjectPositionOperation {
+export namespace ProjectPositionOperation {
   export const Save : Operations.ExecuteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
 }

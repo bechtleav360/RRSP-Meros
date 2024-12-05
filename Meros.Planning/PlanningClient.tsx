@@ -28,6 +28,7 @@ import { PSCClient } from './PSC/PSCClient'
 import { BaseClient } from './Base/BaseClient'
 import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
 import { BusinessCaseClient } from './BusinessCase/BusinessCaseClient'
+import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics'
 
 export namespace PlanningClient {
   
@@ -198,6 +199,10 @@ export namespace PlanningClient {
     export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>): Promise<void> {
       return ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
         .then(response => saveFile(response));
+    }
+
+    export function getProjectCharterPropertyRoutes(): Promise<PropertyRouteEntity[] | null> {
+      return ajaxGet({ url: "/api/planning/getProjectCharterPropertyRoutes" });
     }
   }
   

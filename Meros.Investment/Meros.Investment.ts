@@ -22,13 +22,13 @@ export interface InternalProjectModel extends Entities.ModelEntity {
   signatureEmailReceiver: Entities.Lite<Authorization.UserEntity>;
 }
 
-export module InvestmentAlert {
+export namespace InvestmentAlert {
   export const InvestmentSent : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentSent");
   export const InvestmentApproved : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentApproved");
   export const InvestmentRejected : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentRejected");
 }
 
-export module InvestmentAlertMessage {
+export namespace InvestmentAlertMessage {
   export const TargetHasBeenSentForApproval: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetHasBeenSentForApproval");
   export const TargetApprovedBy0: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetApprovedBy0");
   export const TargetRejectedBy0: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetRejectedBy0");
@@ -64,12 +64,12 @@ export interface InvestmentEntity extends Entities.Entity {
   generatedFile: Files.FilePathEmbedded | null;
 }
 
-export module InvestmentFileType {
+export namespace InvestmentFileType {
   export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "InvestmentFileType.ReportFile");
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "InvestmentFileType.Attachment");
 }
 
-export module InvestmentMessage {
+export namespace InvestmentMessage {
   export const ProjectIsNotSelected: MessageKey = new MessageKey("InvestmentMessage", "ProjectIsNotSelected");
   export const InvestmentHasNotAssignedToAnyProject: MessageKey = new MessageKey("InvestmentMessage", "InvestmentHasNotAssignedToAnyProject");
   export const AlreadyAssigned: MessageKey = new MessageKey("InvestmentMessage", "AlreadyAssigned");
@@ -97,7 +97,7 @@ export module InvestmentMessage {
   export const InvestmentTemplateIsNotCreated: MessageKey = new MessageKey("InvestmentMessage", "InvestmentTemplateIsNotCreated");
 }
 
-export module InvestmentOperation {
+export namespace InvestmentOperation {
   export const Create : Operations.ConstructSymbol_Simple<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Create");
   export const Clone : Operations.ConstructSymbol_From<InvestmentEntity, InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Clone");
   export const Save : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Save");

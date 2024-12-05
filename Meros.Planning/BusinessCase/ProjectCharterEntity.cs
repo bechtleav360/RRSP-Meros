@@ -105,8 +105,6 @@ public enum ProjectCharterMessage
     ProjectOverview,
     ProjectName,
     ProjectScope,
-    ReasonsForTheProject,
-    BenefitsAndResults,
     Costs,
     [Description("Costs, Time and Resources")]
     CostsTimeAndResources,
@@ -114,15 +112,8 @@ public enum ProjectCharterMessage
     ExpectedTotalCosts,
     RiskAssessment,
     ScheduleAndMilestones,
-    Schedules,
-    StakeholdersAndGovernance,
     ProjectTimeFrame,
-    CommitteesAndSteeringCommittee,
-    OptionsAndAlternatives,
-    InvestmentAssessment,
     ChangeHistory,
-    ShowAdvancedFields,
-    HideAdvancedFields,
     [Description("Select {0}")]
     Select0,
     Summary,
@@ -130,7 +121,9 @@ public enum ProjectCharterMessage
     BaselineTitle,
     PleaseTypeInTheTitleOfBaseline,
     NoBaselineCreated,
-    ThisTextTemplateIsUsed
+    ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere,
+    CloneAndEdit,
+    ProjectProcedure
 }
 
 
@@ -152,7 +145,6 @@ public static class ProjectProjectCharterTemplateOperation
     public static readonly ExecuteSymbol<ProjectProjectCharterTemplateEntity> Save;
     public static readonly DeleteSymbol<ProjectProjectCharterTemplateEntity> Delete;
 }
-
 
 [EntityKind(EntityKind.SharedPart, EntityData.Transactional)]
 public class ProjectCharterTextBlockEntity : Entity

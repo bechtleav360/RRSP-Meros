@@ -21,12 +21,12 @@ export interface AbsenceOverviewModel extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
-export module AbsenceTimeAlert {
+export namespace AbsenceTimeAlert {
   export const AbsenceTimeCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeCreated");
   export const AbsenceTimeDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeDeleted");
 }
 
-export module AbsenceTimeAlertMessage {
+export namespace AbsenceTimeAlertMessage {
   export const _0IsAbsenceFrom1To2: MessageKey = new MessageKey("AbsenceTimeAlertMessage", "_0IsAbsenceFrom1To2");
   export const _0DeletedTheAbsenceFrom1To2: MessageKey = new MessageKey("AbsenceTimeAlertMessage", "_0DeletedTheAbsenceFrom1To2");
 }
@@ -59,7 +59,7 @@ export interface AbsenceTimeEntity extends Entities.Entity {
   comment: string | null;
 }
 
-export module AbsenceTimeMessage {
+export namespace AbsenceTimeMessage {
   export const IsOverlappingWithOtherAbsenceTime: MessageKey = new MessageKey("AbsenceTimeMessage", "IsOverlappingWithOtherAbsenceTime");
   export const AbsenceEmailRequiredDataIsNotSet: MessageKey = new MessageKey("AbsenceTimeMessage", "AbsenceEmailRequiredDataIsNotSet");
   export const Today: MessageKey = new MessageKey("AbsenceTimeMessage", "Today");
@@ -78,7 +78,7 @@ export module AbsenceTimeMessage {
   export const Present: MessageKey = new MessageKey("AbsenceTimeMessage", "Present");
 }
 
-export module AbsenceTimeOperation {
+export namespace AbsenceTimeOperation {
   export const Create : Operations.ConstructSymbol_Simple<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Create");
   export const Save : Operations.ExecuteSymbol<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.Save");
   export const SendEmail : Operations.ExecuteSymbol<AbsenceTimeEntity> = registerSymbol("Operation", "AbsenceTimeOperation.SendEmail");
@@ -112,7 +112,7 @@ export interface DayPlanEntity extends Entities.Entity {
   remainingTime: number;
 }
 
-export module DayPlanOperation {
+export namespace DayPlanOperation {
   export const Save : Operations.ExecuteSymbol<DayPlanEntity> = registerSymbol("Operation", "DayPlanOperation.Save");
   export const SyncPlans : Operations.ExecuteSymbol<Scheduler.HolidayCalendarEntity> = registerSymbol("Operation", "DayPlanOperation.SyncPlans");
   export const AddPublicHolidays : Operations.ExecuteSymbol<Scheduler.HolidayCalendarEntity> = registerSymbol("Operation", "DayPlanOperation.AddPublicHolidays");
@@ -128,7 +128,7 @@ export interface DefaultWeeklyProjectPlanEntity extends Entities.Entity {
   time: number;
 }
 
-export module DefaultWeeklyProjectPlanOperation {
+export namespace DefaultWeeklyProjectPlanOperation {
   export const Save : Operations.ExecuteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Save");
   export const Delete : Operations.DeleteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Delete");
 }
@@ -155,7 +155,7 @@ export interface ProjectRASCIMatrixEntity extends Entities.Entity {
   tasks: Entities.MList<ProjectRASCIMatrixTaskEntity>;
 }
 
-export module ProjectRASCIMatrixOperation {
+export namespace ProjectRASCIMatrixOperation {
   export const CreateFromTemplate : Operations.ConstructSymbol_From<ProjectRASCIMatrixEntity, RASCIMatrixTemplateEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.CreateFromTemplate");
   export const Save : Operations.ExecuteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Delete");
@@ -172,12 +172,12 @@ export interface ProjectRASCIMatrixTaskEntity extends Entities.Entity {
   roles: Entities.MList<RASCIMatrixTaskRoleEmbedded>;
 }
 
-export module ProjectRASCIMatrixTaskOperation {
+export namespace ProjectRASCIMatrixTaskOperation {
   export const Save : Operations.ExecuteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Delete");
 }
 
-export module PublicHolidayTask {
+export namespace PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
 
@@ -203,7 +203,7 @@ export interface RASCIMatrixTemplateEntity extends Entities.Entity {
   tasks: Entities.MList<RASCIMatrixTemplateTaskEntity>;
 }
 
-export module RASCIMatrixTemplateOperation {
+export namespace RASCIMatrixTemplateOperation {
   export const Clone : Operations.ConstructSymbol_From<RASCIMatrixTemplateEntity, RASCIMatrixTemplateEntity> = registerSymbol("Operation", "RASCIMatrixTemplateOperation.Clone");
   export const Save : Operations.ExecuteSymbol<RASCIMatrixTemplateEntity> = registerSymbol("Operation", "RASCIMatrixTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<RASCIMatrixTemplateEntity> = registerSymbol("Operation", "RASCIMatrixTemplateOperation.Delete");
@@ -220,12 +220,12 @@ export interface RASCIMatrixTemplateTaskEntity extends Entities.Entity {
   roles: Entities.MList<RASCIMatrixTaskRoleEmbedded>;
 }
 
-export module RASCIMatrixTemplateTaskOperation {
+export namespace RASCIMatrixTemplateTaskOperation {
   export const Save : Operations.ExecuteSymbol<RASCIMatrixTemplateTaskEntity> = registerSymbol("Operation", "RASCIMatrixTemplateTaskOperation.Save");
   export const Delete : Operations.DeleteSymbol<RASCIMatrixTemplateTaskEntity> = registerSymbol("Operation", "RASCIMatrixTemplateTaskOperation.Delete");
 }
 
-export module RasciMessage {
+export namespace RasciMessage {
   export const RASCITemplate: MessageKey = new MessageKey("RasciMessage", "RASCITemplate");
   export const ConfigRoles: MessageKey = new MessageKey("RasciMessage", "ConfigRoles");
   export const PleaseSelectRequiredRoles: MessageKey = new MessageKey("RasciMessage", "PleaseSelectRequiredRoles");
@@ -241,12 +241,12 @@ export interface RASCIRoleEntity extends Entities.Entity {
   assignedTo: Entities.MList<Entities.Entity>;
 }
 
-export module RASCIRoleOperation {
+export namespace RASCIRoleOperation {
   export const Save : Operations.ExecuteSymbol<RASCIRoleEntity> = registerSymbol("Operation", "RASCIRoleOperation.Save");
   export const Delete : Operations.DeleteSymbol<RASCIRoleEntity> = registerSymbol("Operation", "RASCIRoleOperation.Delete");
 }
 
-export module ResourcePlanMessage {
+export namespace ResourcePlanMessage {
   export const ApplyFilters: MessageKey = new MessageKey("ResourcePlanMessage", "ApplyFilters");
   export const GetDefault: MessageKey = new MessageKey("ResourcePlanMessage", "GetDefault");
   export const SavePlans: MessageKey = new MessageKey("ResourcePlanMessage", "SavePlans");

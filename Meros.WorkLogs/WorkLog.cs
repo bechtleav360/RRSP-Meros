@@ -229,7 +229,8 @@ public enum WorkLogMessage
     [Description("Order position bookable to, doesn't allow to book after {0}")]
     OrderPositionBookableToDoesntAllowToBookAfter0,
     WorkLogIsAssignedToBillableDocuments,
-    YouCanNotChangeAnApprovedWorkLog
+    YouCanNotChangeAnApprovedWorkLog,
+    OnlyAllowedUsersCanCreateWorkLogOnSelectedTask
 }
 
 [AutoInit]

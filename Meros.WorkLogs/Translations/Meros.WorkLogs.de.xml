@@ -423,6 +423,7 @@
     <Member Name="MoreThanOneTaskAlreadyAssociatedToThisEvent" Description="Mehr als eine Aufgabe ist bereits mit diesem Ereignis verbunden" />
     <Member Name="NotBillable" Description="Nicht fakturierbar" />
     <Member Name="NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick" Description="HINWEIS: Sie können das Arbeitsprotokoll in einem neuen Modal öffnen, indem Sie Strg-Klick drücken." />
+    <Member Name="OnlyAllowedUsersCanCreateWorkLogOnSelectedTask" Description="Nur zugelassene Benutzer können Arbeitsprotokolle zu ausgewählten Aufgaben erstellen" />
     <Member Name="OrderConsumed0Percent" Description="Auftrag verbraucht {0}" />
     <Member Name="OrderConsumption" Description="Auftragsverbrauch" />
     <Member Name="OrderPositionBookableFromDoesntAllowToBookBefore0" Description="Auftragsposition buchbar ab, erlaubt nicht vor {0} zu buchen" />

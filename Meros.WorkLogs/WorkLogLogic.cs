@@ -629,9 +629,13 @@ public static class WorkLogLogic
                     if (wl.Locked() && !WorklogPermission.EditLockedWorkLogs.IsAuthorized())
                         throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
 
+
                     var isModified = GraphExplorer.IsGraphModified(wl);
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
+                    
+                    if(task.OnlyAllowedUsers && !task.AllowedUsers.Contains(wl.User))
+                        throw new InvalidOperationException(WorkLogMessage.OnlyAllowedUsersCanCreateWorkLogOnSelectedTask.NiceToString());
 
                     if (task.State != TaskState.Active && !task.Project.RetrieveFromCache().Mixin<ProjectTaskMixin>().AllowCreateWorkLogOnClosedTask)
                         throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());

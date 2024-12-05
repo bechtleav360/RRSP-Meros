@@ -50,7 +50,7 @@ public static class BillingScriptLogic
     {
         var ascendantLabels = new AncestorsLabels(wlTask);
 
-        return wlTask.Project.BillingRulesFromCache().FirstOrDefault(r => r.MatchesInMemory(wlTask, user, ascendantLabels));
+        return wlTask.Project.BillingScriptFromCache().BillingRules.FirstOrDefault(r => r.MatchesInMemory(wlTask, user, ascendantLabels));
     }
 
     static Expression<Func<TaskEntity, BillingRuleEntity?>> MyApplicableRuleExpression = (task) =>
@@ -60,7 +60,7 @@ public static class BillingScriptLogic
     {
         var ascendantLabels = new AncestorsLabels(task);
 
-        return task.Project.BillingRulesFromCache().FirstOrDefault(r => r.MatchesInMemory(task, UserEntity.Current, ascendantLabels));
+        return task.Project.BillingScriptFromCache().BillingRules.FirstOrDefault(r => r.MatchesInMemory(task, UserEntity.Current, ascendantLabels));
     }
 
     public class AncestorsLabels
@@ -79,10 +79,17 @@ public static class BillingScriptLogic
         }
     }
 
-    static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, List<BillingRuleEntity>>> BillingRulesCache = null!;
-    public static IEnumerable<BillingRuleEntity> BillingRulesFromCache(this Lite<ProjectEntity> project)
+    static ResetLazy<FrozenDictionary<Lite<BillingScriptEntity>, BillingScriptEntity>> BillingScriptCache = null!;
+    public static BillingScriptEntity RetrieveFromCache(this Lite<BillingScriptEntity> billingScript)
     {
-        return BillingRulesCache.Value.TryGetC(project) ?? Enumerable.Empty<BillingRuleEntity>();
+        return BillingScriptCache.Value.GetOrThrow(billingScript);
+    }
+
+
+    static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, BillingScriptEntity>> BillingScriptFromProjectCache = null!;
+    public static BillingScriptEntity BillingScriptFromCache(this Lite<ProjectEntity> project)
+    {
+        return BillingScriptFromProjectCache.Value.GetOrThrow(project);
     }
 
 
@@ -170,13 +177,23 @@ public static class BillingScriptLogic
                 Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(toDelete)).UnsafeDelete();
             };
 
-            BillingRulesCache = sb.GlobalLazy(() => Database.Query<BillingRuleEntity>().Select(br => new { Rule = br, Route = (SqlHierarchyId?)br.IfTask!.Entity.Route, Project = br.BillingScript.Entity.Project })
-            .AgGroupToFrozenDictionary(a => a.Project, br => br.OrderBy(a => a.Rule.Order).Select(a =>
+
+            BillingScriptCache = sb.GlobalLazy(() =>
             {
-                a.Rule.IfTaskRoute = a.Route;
-                return a.Rule;
-            }).ToList()),
-                new InvalidateWith(typeof(BillingRuleEntity)));
+                var dic = Database.Query<BillingRuleEntity>().Where(a => a.IfTask != null).Select(a => a.IfTask!).Distinct().Select(t => KeyValuePair.Create(t, t.Entity.Route)).ToDictionaryEx();
+
+                return Database.Query<BillingScriptEntity>().ToFrozenDictionaryEx(a => a.ToLite(), a =>
+                {
+                    foreach (var item in a.BillingRules)
+                    {
+                        item.IfTaskRoute = item.IfTask == null ? null : dic.GetOrThrow(item.IfTask);
+                    }
+                    return a;
+                });
+
+            }, new InvalidateWith(typeof(BillingRuleEntity)));
+
+            BillingScriptFromProjectCache = sb.GlobalLazy(() => BillingScriptCache.Value.Values.ToFrozenDictionaryEx(a => a.Project), new InvalidateWith(typeof(BillingRuleEntity)));
 
             BillableUserGroupsCache = sb.GlobalLazy(() => Database.Query<BillableUserGroupEntity>().ToFrozenDictionaryEx(a=>a.ToLite()),
              new InvalidateWith(typeof(BillableUserGroupEntity)));

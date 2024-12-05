@@ -5,7 +5,10 @@ using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Files;
 using Signum.Security;
+using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using System.Linq.Expressions;
+using System.Threading;
 
 namespace Meros.Project;
 
@@ -199,6 +202,8 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((IProjectMember pm) => pm.Abbreviation);
 
             ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
+            ProjectMemberCache = sb.GlobalLazy(() => new ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity>>(),
+                new InvalidateWith(typeof(ProjectMemberEntity)) { UseBaseImplementation = true });
 
             sb.Schema.EntityEvents<UserEntity>().PreUnsafeDelete += query =>
             {
@@ -224,6 +229,26 @@ public static class ProjectLogic
     public static ProjectEntity RetrieveFromCache(this Lite<ProjectEntity> project)
     {
         return ProjectCache.Value.GetOrThrow(project);
+    }
+
+    static ResetLazy<ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity>>> ProjectMemberCache = null!;
+    public static ProjectMemberEntity? GetProjectMember(this ProjectEntity project) => project.ToLite().GetProjectMember();
+    public static ProjectMemberEntity? GetProjectMember(this Lite<ProjectEntity> project)
+    {
+        FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity> dic = GetProjectMembers(UserEntity.Current);
+
+        return dic.TryGetC(project);
+    }
+
+    public static FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity> GetProjectMembers(this Lite<UserEntity> user)
+    {
+        return ProjectMemberCache.Value.GetOrAdd(user, user =>
+        {
+            using (ExecutionMode.Global())
+            {
+                return Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(user) && !pm.Deleted).ToFrozenDictionaryEx(pm => pm.Project);
+            }
+        });
     }
 
     public class ProjectMemberGraph : Graph<ProjectMemberEntity>

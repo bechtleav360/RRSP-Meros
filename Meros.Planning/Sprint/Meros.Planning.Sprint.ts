@@ -42,7 +42,7 @@ export interface ProjectTopicEntity extends Entities.Entity {
   fines: string | null;
 }
 
-export module ProjectTopicOperation {
+export namespace ProjectTopicOperation {
   export const Save : Operations.ExecuteSymbol<ProjectTopicEntity> = registerSymbol("Operation", "ProjectTopicOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectTopicEntity> = registerSymbol("Operation", "ProjectTopicOperation.Delete");
 }
@@ -65,7 +65,7 @@ export interface SprintDayEntity extends Entities.Entity {
   isWeeklyGoal: boolean;
 }
 
-export module SprintDayOperation {
+export namespace SprintDayOperation {
   export const Save : Operations.ExecuteSymbol<SprintDayEntity> = registerSymbol("Operation", "SprintDayOperation.Save");
   export const Delete : Operations.DeleteSymbol<SprintDayEntity> = registerSymbol("Operation", "SprintDayOperation.Delete");
 }
@@ -90,7 +90,7 @@ export interface SprintFilterModel extends Entities.ModelEntity {
   task: string | null;
 }
 
-export module SprintMessage {
+export namespace SprintMessage {
   export const Week0: MessageKey = new MessageKey("SprintMessage", "Week0");
   export const Person: MessageKey = new MessageKey("SprintMessage", "Person");
   export const WeeklyTarget: MessageKey = new MessageKey("SprintMessage", "WeeklyTarget");
@@ -107,7 +107,7 @@ export module SprintMessage {
   export const ActionTracker: MessageKey = new MessageKey("SprintMessage", "ActionTracker");
 }
 
-export module SprintOperation {
+export namespace SprintOperation {
   export const CreateSprintFromProject : Operations.ConstructSymbol_From<SprintEntity, Project.ProjectEntity> = registerSymbol("Operation", "SprintOperation.CreateSprintFromProject");
   export const Save : Operations.ExecuteSymbol<SprintEntity> = registerSymbol("Operation", "SprintOperation.Save");
   export const Delete : Operations.DeleteSymbol<SprintEntity> = registerSymbol("Operation", "SprintOperation.Delete");
@@ -121,7 +121,7 @@ export interface SprintWeekEntity extends Entities.Entity {
   weekNumber: number;
 }
 
-export module SprintWeekOperation {
+export namespace SprintWeekOperation {
   export const Save : Operations.ExecuteSymbol<SprintWeekEntity> = registerSymbol("Operation", "SprintWeekOperation.Save");
   export const Delete : Operations.DeleteSymbol<SprintWeekEntity> = registerSymbol("Operation", "SprintWeekOperation.Delete");
 }

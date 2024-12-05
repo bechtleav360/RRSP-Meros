@@ -24,7 +24,7 @@ export interface BannedWordListEntity extends Entities.Entity {
   exeptTheWords: string | null;
 }
 
-export module BannedWordListOperation {
+export namespace BannedWordListOperation {
   export const Save : Operations.ExecuteSymbol<BannedWordListEntity> = registerSymbol("Operation", "BannedWordListOperation.Save");
   export const Delete : Operations.DeleteSymbol<BannedWordListEntity> = registerSymbol("Operation", "BannedWordListOperation.Delete");
 }
@@ -37,7 +37,7 @@ export type BillableChangeBehaviour =
   "ModifyWorkLogsNotAlreadyBilled" |
   "KeepWorkLogsUntouched";
 
-export module BillableChangeMessage {
+export namespace BillableChangeMessage {
   export const TheTaskWas0ButNowIs1WhatDoYouWantToDo: MessageKey = new MessageKey("BillableChangeMessage", "TheTaskWas0ButNowIs1WhatDoYouWantToDo");
   export const None: MessageKey = new MessageKey("BillableChangeMessage", "None");
 }
@@ -68,7 +68,7 @@ export interface BillableEmbedded extends Entities.EmbeddedEntity {
   delimitationDocument: Entities.Lite<Documents.DelimitationDocumentEntity> | null;
 }
 
-export module BillingMessage {
+export namespace BillingMessage {
   export const SomeBillableWorkLogsAreAlreadyConnectedToABillingDocument: MessageKey = new MessageKey("BillingMessage", "SomeBillableWorkLogsAreAlreadyConnectedToABillingDocument");
   export const CreateBillableWorkLog: MessageKey = new MessageKey("BillingMessage", "CreateBillableWorkLog");
   export const SumBillableWorkLogsDuration: MessageKey = new MessageKey("BillingMessage", "SumBillableWorkLogsDuration");
@@ -80,7 +80,7 @@ export module BillingMessage {
   export const LastActionDate: MessageKey = new MessageKey("BillingMessage", "LastActionDate");
 }
 
-export module BillingQuery {
+export namespace BillingQuery {
   export const LogsByUserAndDate: QueryKey = new QueryKey("BillingQuery", "LogsByUserAndDate");
   export const BillableWorkLogDelimitation: QueryKey = new QueryKey("BillingQuery", "BillableWorkLogDelimitation");
 }
@@ -121,7 +121,7 @@ export type SortTasksBy =
   "SortByMyLastWorkLogs" |
   "SortByMyLastTaskChanges";
 
-export module SpecialResourceTask {
+export namespace SpecialResourceTask {
   export const ClearExpiredSpecialResource : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "SpecialResourceTask.ClearExpiredSpecialResource");
 }
 
@@ -149,7 +149,7 @@ export interface UserContractEntity extends Entities.Entity {
   averageWorkDay: number;
 }
 
-export module UserContractOperation {
+export namespace UserContractOperation {
   export const Save : Operations.ExecuteSymbol<UserContractEntity> = registerSymbol("Operation", "UserContractOperation.Save");
   export const Delete : Operations.DeleteSymbol<UserContractEntity> = registerSymbol("Operation", "UserContractOperation.Delete");
 }
@@ -162,7 +162,7 @@ export interface UserDayStateEntity extends Entities.Entity {
   locked: boolean;
 }
 
-export module UserDayStateOperation {
+export namespace UserDayStateOperation {
   export const Save : Operations.ExecuteSymbol<UserDayStateEntity> = registerSymbol("Operation", "UserDayStateOperation.Save");
   export const Delete : Operations.DeleteSymbol<UserDayStateEntity> = registerSymbol("Operation", "UserDayStateOperation.Delete");
 }
@@ -208,7 +208,7 @@ export interface WorkLocationLogEntity extends Entities.Entity {
   workLocation: WorkLocation;
 }
 
-export module WorkLocationLogMessage {
+export namespace WorkLocationLogMessage {
   export const WhereDoYouWorkToday: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereDoYouWorkToday");
   export const WhereDidYouWork0: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereDidYouWork0");
   export const WhereWillYouBeWorking0: MessageKey = new MessageKey("WorkLocationLogMessage", "WhereWillYouBeWorking0");
@@ -216,19 +216,19 @@ export module WorkLocationLogMessage {
   export const AtTheOffice: MessageKey = new MessageKey("WorkLocationLogMessage", "AtTheOffice");
 }
 
-export module WorkLocationLogOperation {
+export namespace WorkLocationLogOperation {
   export const Save : Operations.ExecuteSymbol<WorkLocationLogEntity> = registerSymbol("Operation", "WorkLocationLogOperation.Save");
   export const Delete : Operations.DeleteSymbol<WorkLocationLogEntity> = registerSymbol("Operation", "WorkLocationLogOperation.Delete");
 }
 
-export module WorkLogAlert {
+export namespace WorkLogAlert {
   export const WorkLogCreatedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogCreatedForYour");
   export const WorkLogModifiedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogModifiedForYour");
   export const WorkLogDeletedForYour : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogDeletedForYour");
   export const WorkLogRejected : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "WorkLogAlert.WorkLogRejected");
 }
 
-export module WorkLogAlertMessage {
+export namespace WorkLogAlertMessage {
   export const TargetHasBeenCreatedForYour: MessageKey = new MessageKey("WorkLogAlertMessage", "TargetHasBeenCreatedForYour");
   export const Target0HasBeenDeletedForYour: MessageKey = new MessageKey("WorkLogAlertMessage", "Target0HasBeenDeletedForYour");
   export const TargetHasBeenRejected: MessageKey = new MessageKey("WorkLogAlertMessage", "TargetHasBeenRejected");
@@ -271,7 +271,7 @@ export interface WorkLogEntity extends Entities.Entity {
   createdByAbsenceTime: boolean;
 }
 
-export module WorkLogMessage {
+export namespace WorkLogMessage {
   export const OrderConsumption: MessageKey = new MessageKey("WorkLogMessage", "OrderConsumption");
   export const IsOverlapping: MessageKey = new MessageKey("WorkLogMessage", "IsOverlapping");
   export const IsNotBillable: MessageKey = new MessageKey("WorkLogMessage", "IsNotBillable");
@@ -311,9 +311,10 @@ export module WorkLogMessage {
   export const OrderPositionBookableToDoesntAllowToBookAfter0: MessageKey = new MessageKey("WorkLogMessage", "OrderPositionBookableToDoesntAllowToBookAfter0");
   export const WorkLogIsAssignedToBillableDocuments: MessageKey = new MessageKey("WorkLogMessage", "WorkLogIsAssignedToBillableDocuments");
   export const YouCanNotChangeAnApprovedWorkLog: MessageKey = new MessageKey("WorkLogMessage", "YouCanNotChangeAnApprovedWorkLog");
+  export const OnlyAllowedUsersCanCreateWorkLogOnSelectedTask: MessageKey = new MessageKey("WorkLogMessage", "OnlyAllowedUsersCanCreateWorkLogOnSelectedTask");
 }
 
-export module WorkLogOperation {
+export namespace WorkLogOperation {
   export const CloneAsFicticious : Operations.ConstructSymbol_From<WorkLogEntity, WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.CloneAsFicticious");
   export const Save : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Save");
   export const Approve : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Approve");
@@ -329,7 +330,7 @@ export module WorkLogOperation {
   export const SetBillableLabelAndRecalculate : Operations.ConstructSymbol_FromMany<Tasks.TaskEntity, WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.SetBillableLabelAndRecalculate");
 }
 
-export module WorklogPermission {
+export namespace WorklogPermission {
   export const ChangeOldWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.ChangeOldWorkLogs");
   export const AssessAllWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.AssessAllWorkLogs");
   export const UnlockApprovedDay : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.UnlockApprovedDay");
@@ -345,7 +346,7 @@ export interface WorkLogReminderChangeEntity extends Entities.Entity {
   comment: string;
 }
 
-export module WorkLogReminderChangeOperation {
+export namespace WorkLogReminderChangeOperation {
   export const Save : Operations.ExecuteSymbol<WorkLogReminderChangeEntity> = registerSymbol("Operation", "WorkLogReminderChangeOperation.Save");
   export const Delete : Operations.DeleteSymbol<WorkLogReminderChangeEntity> = registerSymbol("Operation", "WorkLogReminderChangeOperation.Delete");
 }
@@ -360,18 +361,18 @@ export interface WorkLogReminderEntity extends Entities.Entity {
   checkDistance: number;
 }
 
-export module WorkLogReminderOperation {
+export namespace WorkLogReminderOperation {
   export const CreateWorkLogReminderFromUser : Operations.ConstructSymbol_From<WorkLogReminderEntity, Authorization.UserEntity> = registerSymbol("Operation", "WorkLogReminderOperation.CreateWorkLogReminderFromUser");
   export const Save : Operations.ExecuteSymbol<WorkLogReminderEntity> = registerSymbol("Operation", "WorkLogReminderOperation.Save");
   export const CheckWorkLogs : Operations.ExecuteSymbol<WorkLogReminderEntity> = registerSymbol("Operation", "WorkLogReminderOperation.CheckWorkLogs");
   export const Delete : Operations.DeleteSymbol<WorkLogReminderEntity> = registerSymbol("Operation", "WorkLogReminderOperation.Delete");
 }
 
-export module WorkLogReminderProcessAlgorithm {
+export namespace WorkLogReminderProcessAlgorithm {
   export const CheckWorkLogs : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "WorkLogReminderProcessAlgorithm.CheckWorkLogs");
 }
 
-export module WorkLogReminderTask {
+export namespace WorkLogReminderTask {
   export const CheckWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "WorkLogReminderTask.CheckWorkLogs");
 }
 
@@ -381,7 +382,7 @@ export type WorkLogState =
   "Approved" |
   "Rejected";
 
-export module WorkLogUserOperation {
+export namespace WorkLogUserOperation {
   export const CheckWorkLogs : Operations.ExecuteSymbol<Authorization.UserEntity> = registerSymbol("Operation", "WorkLogUserOperation.CheckWorkLogs");
 }
 

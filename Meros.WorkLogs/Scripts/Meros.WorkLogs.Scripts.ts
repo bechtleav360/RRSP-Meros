@@ -23,7 +23,7 @@ export interface BillableUserGroupEntity extends Entities.Entity {
   users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
-export module BillableUserGroupOperation {
+export namespace BillableUserGroupOperation {
   export const Save : Operations.ExecuteSymbol<BillableUserGroupEntity> = registerSymbol("Operation", "BillableUserGroupOperation.Save");
   export const Delete : Operations.DeleteSymbol<BillableUserGroupEntity> = registerSymbol("Operation", "BillableUserGroupOperation.Delete");
 }
@@ -53,7 +53,7 @@ export interface BillingRuleEvalModel extends Entities.ModelEntity {
   test: BillingRuleEvalEmbedded | null;
 }
 
-export module BillingRuleMessage {
+export namespace BillingRuleMessage {
   export const Conditions: MessageKey = new MessageKey("BillingRuleMessage", "Conditions");
   export const AllTheNotNullConditionsShouldBeSatisfiedByAWorkLogAND: MessageKey = new MessageKey("BillingRuleMessage", "AllTheNotNullConditionsShouldBeSatisfiedByAWorkLogAND");
   export const Result: MessageKey = new MessageKey("BillingRuleMessage", "Result");
@@ -71,7 +71,7 @@ export interface BillingScriptEntity extends Entities.Entity {
   billingRules: Entities.MList<BillingRuleEntity>;
 }
 
-export module BillingScriptMessage {
+export namespace BillingScriptMessage {
   export const LabelDoesNotMatch: MessageKey = new MessageKey("BillingScriptMessage", "LabelDoesNotMatch");
   export const UserGroupDoesNotMatch: MessageKey = new MessageKey("BillingScriptMessage", "UserGroupDoesNotMatch");
   export const TaskDoesNotMatch: MessageKey = new MessageKey("BillingScriptMessage", "TaskDoesNotMatch");
@@ -90,7 +90,7 @@ export module BillingScriptMessage {
   export const ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue: MessageKey = new MessageKey("BillingScriptMessage", "ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue");
 }
 
-export module BillingScriptOperation {
+export namespace BillingScriptOperation {
   export const Save : Operations.ExecuteSymbol<BillingScriptEntity> = registerSymbol("Operation", "BillingScriptOperation.Save");
 }
 

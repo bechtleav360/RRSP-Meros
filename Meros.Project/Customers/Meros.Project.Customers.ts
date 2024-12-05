@@ -24,12 +24,12 @@ export interface CustomerGroupEntity extends Entities.Entity {
   isDummy: boolean;
 }
 
-export module CustomerGroupOperation {
+export namespace CustomerGroupOperation {
   export const Save : Operations.ExecuteSymbol<CustomerGroupEntity> = registerSymbol("Operation", "CustomerGroupOperation.Save");
   export const Delete : Operations.DeleteSymbol<CustomerGroupEntity> = registerSymbol("Operation", "CustomerGroupOperation.Delete");
 }
 
-export module CustomerOperation {
+export namespace CustomerOperation {
   export const Save : Operations.ExecuteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.Save");
   export const SetOrderPositionResponsible : Operations.ExecuteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.SetOrderPositionResponsible");
   export const Delete : Operations.DeleteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.Delete");

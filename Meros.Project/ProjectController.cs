@@ -75,6 +75,25 @@ public class ProjectController : ControllerBase
             return model;
         }
     }
+
+    static object lockKey = new object();
+
+    [HttpGet("api/promt/propertyRoute")]
+    public PropertyRouteEntity? GetPropertyRoute(string typeName, string propertyPath)
+    {
+        var pr = PropertyRoute.Parse(TypeLogic.GetType(typeName), propertyPath);
+
+        lock (lockKey)
+        {
+            var prEntity = pr.ToPropertyRouteEntity();
+
+            if (prEntity.IsNew)
+                prEntity.Save();
+
+            return prEntity;
+        }
+    }
+
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
     public class NotificationResult

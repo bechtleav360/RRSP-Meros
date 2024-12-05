@@ -70,7 +70,7 @@ export interface ProjectRiskMeasureEmbedded extends Entities.EmbeddedEntity {
   costsInPD: number;
 }
 
-export module ProjectRiskMessage {
+export namespace ProjectRiskMessage {
   export const RiskManagement: MessageKey = new MessageKey("ProjectRiskMessage", "RiskManagement");
   export const RiskIdentification: MessageKey = new MessageKey("ProjectRiskMessage", "RiskIdentification");
   export const RiskAssessment: MessageKey = new MessageKey("ProjectRiskMessage", "RiskAssessment");
@@ -129,7 +129,7 @@ export interface ProjectRiskModel extends Entities.ModelEntity {
   project: Entities.Lite<Project.ProjectEntity>;
 }
 
-export module ProjectRiskOperation {
+export namespace ProjectRiskOperation {
   export const CreateProjectRiskFromProject : Operations.ConstructSymbol_From<ProjectRiskEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectRiskOperation.CreateProjectRiskFromProject");
   export const CreateRiskFromProtocolPoint : Operations.ConstructSymbol_From<ProjectRiskEntity, Protocol.ProtocolPointEntity> = registerSymbol("Operation", "ProjectRiskOperation.CreateRiskFromProtocolPoint");
   export const CreateRiskFromMilestone : Operations.ConstructSymbol_From<ProjectRiskEntity, Protocol.MilestoneEntity> = registerSymbol("Operation", "ProjectRiskOperation.CreateRiskFromMilestone");
@@ -147,7 +147,7 @@ export interface ProjectRiskTemplateEntity extends Entities.Entity {
   onlyPercentTemplate: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export module ProjectRiskTemplateOperation {
+export namespace ProjectRiskTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ProjectRiskTemplateEntity> = registerSymbol("Operation", "ProjectRiskTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectRiskTemplateEntity> = registerSymbol("Operation", "ProjectRiskTemplateOperation.Delete");
 }
@@ -183,7 +183,7 @@ export interface RiskCategoryLiteModel extends Entities.ModelEntity {
   color: string;
 }
 
-export module RiskCategoryOperation {
+export namespace RiskCategoryOperation {
   export const Save : Operations.ExecuteSymbol<RiskCategoryEntity> = registerSymbol("Operation", "RiskCategoryOperation.Save");
   export const Delete : Operations.DeleteSymbol<RiskCategoryEntity> = registerSymbol("Operation", "RiskCategoryOperation.Delete");
 }
@@ -198,7 +198,7 @@ export interface RiskCategoryTableEntity extends Entities.Entity {
   cells: Entities.MList<RiskCellEmbedded>;
 }
 
-export module RiskCategoryTableMessage {
+export namespace RiskCategoryTableMessage {
   export const Probability: MessageKey = new MessageKey("RiskCategoryTableMessage", "Probability");
   export const Impact: MessageKey = new MessageKey("RiskCategoryTableMessage", "Impact");
   export const AtLeastOneImpactRangeIsRequired: MessageKey = new MessageKey("RiskCategoryTableMessage", "AtLeastOneImpactRangeIsRequired");
@@ -212,7 +212,7 @@ export module RiskCategoryTableMessage {
   export const ModifyingUsedRiskCategoryTableIsNotAllowed: MessageKey = new MessageKey("RiskCategoryTableMessage", "ModifyingUsedRiskCategoryTableIsNotAllowed");
 }
 
-export module RiskCategoryTableOperation {
+export namespace RiskCategoryTableOperation {
   export const Clone : Operations.ConstructSymbol_From<RiskCategoryTableEntity, RiskCategoryTableEntity> = registerSymbol("Operation", "RiskCategoryTableOperation.Clone");
   export const Save : Operations.ExecuteSymbol<RiskCategoryTableEntity> = registerSymbol("Operation", "RiskCategoryTableOperation.Save");
   export const Delete : Operations.DeleteSymbol<RiskCategoryTableEntity> = registerSymbol("Operation", "RiskCategoryTableOperation.Delete");
@@ -241,7 +241,7 @@ export interface RiskLibraryEntity extends Entities.Entity {
   correctiveMeasureDescription: string | null;
 }
 
-export module RiskLibraryOperation {
+export namespace RiskLibraryOperation {
   export const CreateRiskLibraryFromProjectRisk : Operations.ConstructSymbol_From<RiskLibraryEntity, ProjectRiskEntity> = registerSymbol("Operation", "RiskLibraryOperation.CreateRiskLibraryFromProjectRisk");
   export const Save : Operations.ExecuteSymbol<RiskLibraryEntity> = registerSymbol("Operation", "RiskLibraryOperation.Save");
   export const Delete : Operations.DeleteSymbol<RiskLibraryEntity> = registerSymbol("Operation", "RiskLibraryOperation.Delete");

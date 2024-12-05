@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Meros.Contract;
 
 [EntityKind(EntityKind.Shared, EntityData.Master)]
@@ -19,6 +21,8 @@ public class ProductIssuerEntity : Entity
     [URLValidator(absolute: true)]
     public string? Website { get; set; }
 
+    public Currency Currency { get; set; }
+
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -29,4 +33,10 @@ public static class ProductIssuerOperation
 {
     public static readonly ExecuteSymbol<ProductIssuerEntity> Save;
     public static readonly DeleteSymbol<ProductIssuerEntity> Delete;
+}
+
+public enum Currency
+{
+    EUR,
+    USD,
 }

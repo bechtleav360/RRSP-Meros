@@ -295,65 +295,71 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectCharterBaselineEmbedded" Description="Baseline der Projektcharta">
-    <Member Name="BaseLine" Description="BaseLine" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="Version" Description="Version" />
-  </Type>
   <Type Name="ProjectCharterEntity" Description="Projektcharta" PluralDescription="Projekt-Chartas" Gender="f">
+    <Member Name="Assumption" Description="Annahme" />
+    <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="Baselines" Description="Grundlinien" />
-    <Member Name="BenefitEndDate" Description="Enddatum der Leistung" />
-    <Member Name="BenefitStartDate" Description="Startdatum der Leistung" />
-    <Member Name="BreakEvenAnalyse" Description="Break-Even-Analyse" />
-    <Member Name="BusinessBackground" Description="Geschäftlicher Hintergrund" />
-    <Member Name="CostBenefitComparison" Description="Kosten-Nutzen-Vergleich" />
-    <Member Name="ExpectedBenefits" Description="Erwarteter Nutzen" />
-    <Member Name="MeasurableCriteria" Description="Messbare Kriterien" />
+    <Member Name="BusinessImplementation" Description="Betriebliche Umsetzung" />
+    <Member Name="ChangeManagement" Description="Change management" />
+    <Member Name="ConfigurationManagement" Description="Konfigurationsmanagement" />
+    <Member Name="Constraint" Description="Einschränkung" />
+    <Member Name="Constraints" Description="Zwänge" />
+    <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="InScopeRequirements" Description="Anforderungen im Geltungsbereich" />
+    <Member Name="Method" Description="Methode" />
     <Member Name="Milestons" Description="Milestons" />
-    <Member Name="NonFinancialBenefits" Description="Nicht finanzielle Vorteile" />
-    <Member Name="PossibleAlternatives" Description="Mögliche Alternativen" />
+    <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
     <Member Name="Project" Description="Projekt" />
-    <Member Name="ProjectGoals" Description="Projektziel" />
-    <Member Name="ProjectSponsors" Description="Projekt-Sponsoren" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
-    <Member Name="ReturnOnInvestment" Description="Kapitalrendite" />
+    <Member Name="Requirement" Description="Anforderung" />
+    <Member Name="Requirements" Description="Anforderungen" />
+    <Member Name="Resources" Description="Ressourcen" />
     <Member Name="ReviewDates" Description="Termine überprüfen" />
+    <Member Name="Risk" Description="Risiko" />
     <Member Name="Risks" Description="Risiken" />
-    <Member Name="SourceOfFunding" Description="Quelle der Finanzierung" />
+    <Member Name="RoleDescription" Description="Beschreibung der Rolle" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="ScopeSummary" Description="Zusammenfassung des Umfangs" />
+    <Member Name="StakeholderGoals" Description="Ziele der Stakeholder" />
     <Member Name="Stakeholders" Description="Interessengruppen" />
-    <Member Name="StrategicOrientation" Description="Strategische Ausrichtung" />
-  </Type>
-  <Type Name="ProjectCharterFileType">
-    <Member Name="BaseLine" Description="BaseLine" />
+    <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
+    <Member Name="SuccessCriteriaGoals" Description="Erfolgskriterien Ziele" />
+    <Member Name="Summary" Description="Zusammenfassung" />
   </Type>
   <Type Name="ProjectCharterMessage">
     <Member Name="BaselineTitle" Description="Baseline-Titel" />
-    <Member Name="BenefitsAndResults" Description="Nutzen und Ergebnisse" />
     <Member Name="ChangeHistory" Description="Änderungshistorie" />
-    <Member Name="CommitteesAndSteeringCommittee" Description="Ausschüsse und Lenkungsausschuss" />
+    <Member Name="CloneAndEdit" Description="Klonen und bearbeiten" />
     <Member Name="Costs" Description="Kosten" />
-    <Member Name="CostsOptionsAndInvestment" Description="Optionen und Investitionen" />
+    <Member Name="CostsTimeAndResources" Description="Kosten, Zeit und Ressourcen" />
     <Member Name="ExpectedTotalCosts" Description="Erwartete Gesamtkosten" />
-    <Member Name="HideAdvancedFields" Description="Erweiterte Felder ausblenden" />
-    <Member Name="InvestmentAssessment" Description="Bewertung der Investition" />
     <Member Name="NoBaselineCreated" Description="Keine Baseline erstellt" />
-    <Member Name="OptionsAndAlternatives" Description="Optionen und Alternativen" />
     <Member Name="PleaseTypeInTheTitleOfBaseline" Description="Bitte geben Sie den Titel der Baseline ein" />
     <Member Name="ProjectCharterTemplateNotFound" Description="Projektcharta-Vorlage nicht gefunden" />
     <Member Name="ProjectName" Description="Projektname" />
     <Member Name="ProjectOverview" Description="Projektübersicht" />
+    <Member Name="ProjectProcedure" Description="Ablauf des Projekts" />
+    <Member Name="ProjectScope" Description="Projektumfang" />
     <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
-    <Member Name="ReasonsForTheProject" Description="Gründe für das Projekt" />
+    <Member Name="Resources" Description="Ressourcen" />
     <Member Name="RiskAssessment" Description="Risikobewertung" />
     <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
-    <Member Name="Schedules" Description="Zeitpläne" />
     <Member Name="Select0" Description="Wählen Sie {0}" />
-    <Member Name="ShowAdvancedFields" Description="Erweiterte Felder anzeigen" />
-    <Member Name="StakeholdersAndGovernance" Description="Stakeholder und Governance" />
     <Member Name="Summary" Description="Zusammenfassung" />
+    <Member Name="ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in Projektchartas verwendet, wenn Sie ihn ändern, wird er überall geändert" />
   </Type>
   <Type Name="ProjectCharterOperation">
     <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectCharterTextBlockEntity" Description="den Textblock der Projektcharta" PluralDescription="Textblöcke der Projektcharta" Gender="m">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Property" Description="Eigenschaft" />
+    <Member Name="Text" Description="Text" />
+  </Type>
+  <Type Name="ProjectCharterTextBlockOperation">
+    <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectConstraintEntity" Description="Projektbeschränkung">
