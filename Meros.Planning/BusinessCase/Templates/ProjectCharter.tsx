@@ -256,28 +256,31 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
         </Tab>
 
-        {ctx.value.isNew || <Tab eventKey="procedure" className="bc-tab-vertical-scroll" title={ProjectCharterMessage.ProjectProcedure.niceToString()} >
-          <div className="row">
-            <div className="col-sm-4">
+        <Tab eventKey="procedure" className="bc-tab-vertical-scroll" title={ProjectCharterMessage.ProjectProcedure.niceToString()} >
+          {ctx.value.isNew || <div className="row">
+            <div className="col-sm-2">
               <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.method)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.method)!}
                 name={getToString(ctx.value.project)} />
+            </div>
+            <div className="col-sm-2">
               <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.roleDescription)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.roleDescription)!}
                 name={getToString(ctx.value.project)} />
             </div>
-            <div className="col-sm-4">
+            <div className="col-sm-2">
               <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.summary)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.summary)!}
                 name={getToString(ctx.value.project)} />
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.businessImplementation)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.businessImplementation)!}
-                name={getToString(ctx.value.project)} />
             </div>
-            <div className="col-sm-4">
+            <div className="col-sm-2">
               <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.changeManagement)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.changeManagement)!}
                 name={getToString(ctx.value.project)} />
+            </div>
+            <div className="col-sm-2">
               <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.configurationManagement)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.configurationManagement)!}
                 name={getToString(ctx.value.project)} />
             </div>
-          </div>
-        </Tab>}
+          </div>}
+          <MarkdownLine ctx={ctx.subCtx(b => b.businessImplementation)} />
+        </Tab>
       </Tabs>
     </div>
   );

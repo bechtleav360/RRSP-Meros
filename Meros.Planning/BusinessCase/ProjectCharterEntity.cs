@@ -83,8 +83,9 @@ public class ProjectCharterEntity : Entity
     public ProjectCharterTextBlockEntity? Summary { get; set; }
     public ProjectCharterTextBlockEntity? ChangeManagement { get; set; }
     public ProjectCharterTextBlockEntity? ConfigurationManagement { get; set; }
-    public ProjectCharterTextBlockEntity? BusinessImplementation { get; set; }
     public ProjectCharterTextBlockEntity? RoleDescription { get; set; }
+    
+    public string? BusinessImplementation { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<BusinessCaseBaselineEmbedded> Baselines { get; set; } = [];
