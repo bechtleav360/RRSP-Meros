@@ -378,21 +378,21 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
 
         new Execute(SkillOperation.Lock)
         {
-            FromStates = { SkillState.Locked },
-            ToStates = { SkillState.Open },
-            Execute = (e, _) =>
-            {
-                e.State = SkillState.Open;
-            },
-        }.Register();
-
-        new Execute(SkillOperation.Unlock)
-        {
             FromStates = { SkillState.Open },
             ToStates = { SkillState.Locked },
             Execute = (e, _) =>
             {
                 e.State = SkillState.Locked;
+            },
+        }.Register();
+
+        new Execute(SkillOperation.Unlock)
+        {
+            FromStates = { SkillState.Locked },
+            ToStates = { SkillState.Open },
+            Execute = (e, _) =>
+            {
+                e.State = SkillState.Open;
             },
         }.Register();
 
