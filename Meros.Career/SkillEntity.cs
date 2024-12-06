@@ -79,8 +79,8 @@ public class SkillEntity : Entity, ICanBeOrdered
 
 public enum SkillState
 {
-    Draft,
-    Published,
+    Locked,
+    Open,
 }
 
 public class SkillLevelDescriptionEmbedded : EmbeddedEntity
@@ -97,8 +97,8 @@ public class SkillLevelDescriptionEmbedded : EmbeddedEntity
 public static class SkillOperation
 {
     public static readonly ExecuteSymbol<SkillEntity> Save;
-    public static readonly ExecuteSymbol<SkillEntity> Publish;
-    public static readonly ExecuteSymbol<SkillEntity> BackToDraft;
+    public static readonly ExecuteSymbol<SkillEntity> Lock;
+    public static readonly ExecuteSymbol<SkillEntity> Unlock;
     public static readonly DeleteSymbol<SkillEntity> Delete;
 }
 
