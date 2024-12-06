@@ -52,7 +52,7 @@ export namespace ISOClient {
 
     Constructor.registerConstructor(DocumentQMEntity, async props => {
       var source = props?.source;
-      var type: TypeInfo | undefined = undefined;
+      var type: TypeInfo | undefined;
       if (!source) {
         type = await SelectorModal.chooseType(getTypeInfos(DocumentQMEntity.memberInfo(d => d.source).type));
         if (!type)
@@ -61,8 +61,8 @@ export namespace ISOClient {
         if (source == null)
           return undefined;
       }      
-  
-      return type!.name == ProjectEntity.typeInfo().name ? await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromProject) :
+
+      return ProjectEntity.isInstance(source) ? await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromProject) :
         await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromOrderProject);
     });
   
