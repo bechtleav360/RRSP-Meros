@@ -92,7 +92,7 @@
     <Member Name="ExpectedNegativeSideEffect" Description="Erwarteter negativer Nebeneffekt" />
     <Member Name="InvestmentCalculation" Description="Investitionsrechnung" />
     <Member Name="MainRisks" Description="Hauptrisiken" />
-    <Member Name="Milestons" Description="Milestons" />
+    <Member Name="Milestons" Description="Meilensteine" />
     <Member Name="Options" Description="Optionen" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ReasonGoals" Description="Grund Ziele" />
@@ -295,7 +295,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectCharterEntity" Description="Projektcharta" PluralDescription="Projekt-Chartas" Gender="f">
+  <Type Name="ProjectCharterEntity" Description="Projektauftrag" PluralDescription="Projektaufträge" Gender="f">
     <Member Name="Assumption" Description="Annahme" />
     <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="Baselines" Description="Grundlinien" />
@@ -303,25 +303,25 @@
     <Member Name="ChangeManagement" Description="Change management" />
     <Member Name="ConfigurationManagement" Description="Konfigurationsmanagement" />
     <Member Name="Constraint" Description="Einschränkung" />
-    <Member Name="Constraints" Description="Zwänge" />
+    <Member Name="Constraints" Description="Einschränkungen" />
     <Member Name="Deliverables" Description="Lieferumfang" />
-    <Member Name="InScopeRequirements" Description="Anforderungen im Geltungsbereich" />
+    <Member Name="InScopeRequirements" Description="Anforderung an Projektumfang" />
     <Member Name="Method" Description="Methode" />
-    <Member Name="Milestons" Description="Milestons" />
+    <Member Name="Milestons" Description="Meilensteins" />
     <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="Requirement" Description="Anforderung" />
     <Member Name="Requirements" Description="Anforderungen" />
     <Member Name="Resources" Description="Ressourcen" />
-    <Member Name="ReviewDates" Description="Termine überprüfen" />
+    <Member Name="ReviewDates" Description="Überprüfungstermine" />
     <Member Name="Risk" Description="Risiko" />
     <Member Name="Risks" Description="Risiken" />
     <Member Name="RoleDescription" Description="Beschreibung der Rolle" />
     <Member Name="Roles" Description="Rollen" />
     <Member Name="ScopeSummary" Description="Zusammenfassung des Umfangs" />
     <Member Name="StakeholderGoals" Description="Ziele der Stakeholder" />
-    <Member Name="Stakeholders" Description="Interessengruppen" />
+    <Member Name="Stakeholders" Description="Stakeholders" />
     <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
     <Member Name="SuccessCriteriaGoals" Description="Erfolgskriterien Ziele" />
     <Member Name="Summary" Description="Zusammenfassung" />
