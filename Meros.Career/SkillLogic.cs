@@ -376,23 +376,23 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
             Execute = (e, _) => { },
         }.Register();
 
-        new Execute(SkillOperation.Publish)
+        new Execute(SkillOperation.Lock)
         {
-            FromStates = { SkillState.Draft },
-            ToStates = { SkillState.Published },
+            FromStates = { SkillState.Open },
+            ToStates = { SkillState.Locked },
             Execute = (e, _) =>
             {
-                e.State = SkillState.Published;
+                e.State = SkillState.Locked;
             },
         }.Register();
 
-        new Execute(SkillOperation.BackToDraft)
+        new Execute(SkillOperation.Unlock)
         {
-            FromStates = { SkillState.Published },
-            ToStates = { SkillState.Draft },
+            FromStates = { SkillState.Locked },
+            ToStates = { SkillState.Open },
             Execute = (e, _) =>
             {
-                e.State = SkillState.Draft;
+                e.State = SkillState.Open;
             },
         }.Register();
 

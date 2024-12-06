@@ -341,15 +341,15 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
 
 export namespace SkillOperation {
   export const Save : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Save");
-  export const Publish : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Publish");
-  export const BackToDraft : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.BackToDraft");
+  export const Lock : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Lock");
+  export const Unlock : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Unlock");
   export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
 }
 
 export const SkillState: EnumType<SkillState> = new EnumType<SkillState>("SkillState");
 export type SkillState =
-  "Draft" |
-  "Published";
+  "Locked" |
+  "Open";
 
 export const SkillWithGroupEmbedded: Type<SkillWithGroupEmbedded> = new Type<SkillWithGroupEmbedded>("SkillWithGroupEmbedded");
 export interface SkillWithGroupEmbedded extends Entities.EmbeddedEntity {
