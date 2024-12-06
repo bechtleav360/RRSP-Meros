@@ -351,7 +351,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
           ><FontAwesomeIcon icon="bars" title={EntityControlMessage.Move.niceToString()} color={Color.parse(levelColor).opositePole().toString()} /></div>}
         </td>
         <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          <div style={{ minHeight: 200 }}>
+          <div style={{ minHeight: 50 }}>
             {renderBorderedText(ctx.subCtx(c => c.id), () => null, node.routeId!)}
             {!node.isNew && isLockedByUser(node, p.connections) && <div className='d-flex flex-column my-1' >
               {p.parentProps.isTree && <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
