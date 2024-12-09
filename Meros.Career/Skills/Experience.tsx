@@ -94,9 +94,10 @@ export default function Experience(p: { ctx: TypeContext<ExperienceEntity> }): R
                   <Popover.Header as="h3">Paste from eRMT</Popover.Header>
                   <Popover.Body>
                     <ol>
+                      <li>Using Chrome / Edge</li>
                       <li>Go to <a href="https://beat.bechtle.de/ermt?id=ermt_myprofile" target="_blank"> eRMT Portal</a></li>
-                      <li>Scroll down to <strong>Projecterfahrung</strong> and open the desired project</li>
-                      <li>Select all the text in the modal, from the title <strong>Projecthistorie</strong> all the way until <strong>Spichern</strong> button, then copy (<code>Ctrl+C</code>)</li>
+                      <li>Scroll down to <strong>Projekterfahrung</strong> and <strong>open the desired project</strong></li>
+                      <li>Select all the text in the modal, from the title <strong>Projekthistorie</strong> all the way until <strong>Speichern</strong> button, then copy (<code>Ctrl+C</code>)</li>
                       <li>Click in the button <strong>Paste from eRMT</strong></li>
                     </ol>
                   </Popover.Body>

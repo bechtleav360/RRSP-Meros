@@ -117,15 +117,15 @@ export namespace SkillClient {
 
     Finder.registerPropertyFormatter(CareerPathStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
 
-    Operations.addSettings(new EntityOperationSettings(SkillOperation.BackToDraft, {
+    Operations.addSettings(new EntityOperationSettings(SkillOperation.Unlock, {
       hideOnCanExecute: true,
-      icon: "undo",
+      icon: "lock-open",
       color: "warning"
     }));
 
-    Operations.addSettings(new EntityOperationSettings(SkillOperation.Publish, {
+    Operations.addSettings(new EntityOperationSettings(SkillOperation.Lock, {
       hideOnCanExecute: true,
-      icon: "circle-up",
+      icon: "lock",
       color: "success"
     }));
 
