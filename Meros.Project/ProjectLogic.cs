@@ -446,11 +446,13 @@ public static class ProjectLogic
                 .OrderByDescending(n => n).FirstOrDefault() ?? SqlHierarchyId.Null;
     }
 
-    static void SetRoute(this ProjectEntity node) 
+    public static ProjectEntity SetRoute(this ProjectEntity node) 
     {
         var parentRoute = node.Parent != null ? node.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
         var lastChild = LastChild(parentRoute);
         node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
+
+        return node;
     }
 
 }
