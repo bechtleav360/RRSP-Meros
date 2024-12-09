@@ -26,6 +26,10 @@ public static class SkillLogic
     public static IQueryable<UserTrainingEntity> UserTrainings(this UserEntity u) =>
   As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u)));
 
+    [AutoExpressionField]
+    public static IQueryable<UserTrainingEntity> UserTrainings(this UserSkillEntity u) =>
+As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u.User) && a.Training.Entity.SkillLevels.Any(a => a.Skill.Is(u.Skill))));
+
 
     [AutoExpressionField]
     public static IQueryable<UserCertificateEntity> UserCertificates(this CertificateEntity t) =>
@@ -34,6 +38,18 @@ public static class SkillLogic
     [AutoExpressionField]
     public static IQueryable<UserCertificateEntity> UserCertificates(this UserEntity u) =>
   As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u)));
+
+    [AutoExpressionField]
+    public static IQueryable<UserCertificateEntity> UserCertificates(this UserSkillEntity u) =>
+As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u.User) && a.Certificate.Entity.SkillLevels.Any(a => a.Skill.Is(u.Skill))));
+
+    [AutoExpressionField]
+    public static IQueryable<ExperienceEntity> Experiences(this UserEntity u) =>
+As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u)));
+
+    [AutoExpressionField]
+    public static IQueryable<ExperienceEntity> Experiences(this UserSkillEntity u) =>
+As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.User) && a.UsedSkills.Contains(u.Skill)));
 
     [AutoExpressionField]
     public static bool IsLevelSet(this UserSkillEntity u) => As.Expression(() => u.SkillLevel != null);
@@ -186,6 +202,7 @@ public static class SkillLogic
                  .WithDelete(UserCertificateOperation.Delete)
                  .WithExpressionFrom((UserEntity u) => u.UserCertificates())
                  .WithExpressionFrom((CertificateEntity c) => c.UserCertificates())
+                 .WithExpressionFrom((UserSkillEntity c) => c.UserCertificates())
                  .WithQuery(() => e => new
                  {
                      Entity = e,
@@ -249,6 +266,7 @@ public static class SkillLogic
                  .WithDelete(UserTrainingOperation.Delete)
                  .WithExpressionFrom((UserEntity u) => u.UserTrainings())
                  .WithExpressionFrom((TrainingEntity c) => c.UserTrainings())
+                 .WithExpressionFrom((UserSkillEntity c) => c.UserTrainings())
                  .WithQuery(() => e => new
                  {
                      Entity = e,
@@ -264,6 +282,8 @@ public static class SkillLogic
                 .WithUniqueIndexMList(a => a.UsedSkills, mle => new { mle.Parent, mle.Element })
                 .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills.Select(skill=>(skill, (int?)null)).ToList()))
                 .WithDelete(ExperienceOperation.Delete)
+                .WithExpressionFrom((UserEntity u) => u.Experiences())
+                .WithExpressionFrom((UserSkillEntity c) => c.Experiences())
                 .WithQuery(() => e => new
                 {
                     Entity = e,

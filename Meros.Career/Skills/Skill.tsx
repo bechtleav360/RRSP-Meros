@@ -279,7 +279,7 @@ export function CopyPromptButton(p: { skill: SkillEntity }): React.JSX.Element |
 
   function handleCopyLiteButton(e: React.MouseEvent<any>) {
     e.preventDefault();
-    const text = `Could you describe in two lines "${p.skill.name}" and enumerate concrete concepts that are required when learning it, from Level 1 to Level ${p.skill.numLevels || 5} of difficulty? not more than 40 words per level`;
+    const text = `Could you describe in two lines "${p.skill.name}" and enumerate concrete concepts that are required when learning it, from Level 1 to Level ${p.skill.numLevels || 5} of difficulty? not more than 40 words per level, each in a different title`;
 
     navigator.clipboard.writeText(text)
       .then(() => setShowTooltip(true));
