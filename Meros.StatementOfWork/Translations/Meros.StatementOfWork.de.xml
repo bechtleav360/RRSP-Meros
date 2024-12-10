@@ -55,8 +55,8 @@
   </Type>
   <Type Name="StatementOfWorkServiceEntity" Description="Service der Leistungsbeschreibung" PluralDescription="Leistungsbeschreibung" Gender="m">
     <Member Name="Assumptions" Description="Annahmen" />
-    <Member Name="Boundary" Description="Grenze" />
-    <Member Name="Contribute" Description="Beitragen" />
+    <Member Name="Boundary" Description="Abgrenzung" />
+    <Member Name="Contribute" Description="Mitwirkungspflicht" />
     <Member Name="Dependencies" Description="Abhängigkeiten" />
     <Member Name="InitialSituation" Description="Ausgangslage" />
     <Member Name="NumberOfUsers" Description="Benutzeranzahl" />
@@ -73,9 +73,9 @@
   </Type>
   <Type Name="StatementOfWorkServiceTemplateEntity" Description="Vorlage für die Leistungsbeschreibung">
     <Member Name="Assumptions" Description="Annahmen" />
-    <Member Name="Boundary" Description="Grenze" />
+    <Member Name="Boundary" Description="Abgrenzung" />
     <Member Name="Code" Description="Code" />
-    <Member Name="Contribute" Description="Beitragen" />
+    <Member Name="Contribute" Description="Mitwirkungspflicht" />
     <Member Name="Dependencies" Description="Abhängigkeiten" />
     <Member Name="InitialSituation" Description="Ausgangslage" />
     <Member Name="Name" Description="Name" />
