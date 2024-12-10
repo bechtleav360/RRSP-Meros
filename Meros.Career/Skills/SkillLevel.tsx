@@ -19,7 +19,14 @@ import UserSkill from './UserSkill';
 import { Color, Gradient } from '@framework/Basics/Color';
 import Markdown from 'react-markdown';
 
-export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, practice: Lite<PracticeEntity> | null, onChange?: () => void, strong?: boolean }): React.JSX.Element | null {
+export function SkillLevelLine(p: {
+  ctx: TypeContext<number | null>,
+  skill: SkillEntity,
+  practice: Lite<PracticeEntity> | null,
+  onChange?: () => void,
+  strong?: boolean
+  labelIcon?: React.ReactNode
+}): React.JSX.Element | null {
 
   if (p.ctx.propertyRoute == null || p.ctx.binding.getIsHidden())
     return null;
@@ -32,7 +39,7 @@ export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: Skil
 
   return (
     <FormGroup ctx={p.ctx} labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }}
-
+      labelIcon={p.labelIcon}
       helpText={level != null && <div style={{
         marginTop: hover ? "20px" : undefined,
         display: "inline-block",
@@ -76,7 +83,13 @@ export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: Skil
 }
 
 
-export function SkillLevelLineChecked(p: { ctx: TypeContext<number | null>, oldValue: number | null, skill: SkillEntity, practice: Lite<PracticeEntity> | null, onChange?: () => void, strong?: boolean }): React.JSX.Element | null {
+export function SkillLevelLineChecked(p: {
+  ctx: TypeContext<number | null>,
+  oldValue: number | null,
+  skill: SkillEntity,
+  practice: Lite<PracticeEntity> | null,
+  onChange?: () => void, strong?: boolean,
+}): React.JSX.Element | null {
 
   if (p.ctx.propertyRoute == null || p.ctx.binding.getIsHidden())
     return null;
@@ -88,8 +101,8 @@ export function SkillLevelLineChecked(p: { ctx: TypeContext<number | null>, oldV
   const level = hover ?? p.ctx.value;
 
   return (
-    <FormGroup ctx={p.ctx} labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }}
-
+    <FormGroup ctx={p.ctx}
+      labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }}
       helpText={level != null && <div style={{
         marginTop: hover ? "20px" : undefined,
         display: "inline-block",

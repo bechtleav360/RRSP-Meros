@@ -79,8 +79,8 @@ public class SkillEntity : Entity, ICanBeOrdered
 
 public enum SkillState
 {
-    Locked,
     Open,
+    Locked,
 }
 
 public class SkillLevelDescriptionEmbedded : EmbeddedEntity

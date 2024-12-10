@@ -24,7 +24,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): R
   var ctx = p.ctx.subCtx({ labelColumns:6 })
   return (
 
-  <div className="row">
+  <div className="">
     <div className="col-sm-6">                  
         <fieldset>
           <legend>{PSCMessage.ProjectScopeCatalogue.niceToString()}</legend>

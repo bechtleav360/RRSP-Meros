@@ -19,7 +19,7 @@ export default function ProjectStakeholderMatrix(p: { ctx: TypeContext<ProjectEn
     queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.project), value: ctx.value }]
   }), [ctx.value, refreshCount]);
   return (
-    <div>
+    <div style={{ overflowX: 'hidden' }}>
       <div>
         <button className='btn btn-sm btn-outline-secondary'
           onClick={e => {

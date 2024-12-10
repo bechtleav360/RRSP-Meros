@@ -348,8 +348,8 @@ export namespace SkillOperation {
 
 export const SkillState: EnumType<SkillState> = new EnumType<SkillState>("SkillState");
 export type SkillState =
-  "Locked" |
-  "Open";
+  "Open" |
+  "Locked";
 
 export const SkillWithGroupEmbedded: Type<SkillWithGroupEmbedded> = new Type<SkillWithGroupEmbedded>("SkillWithGroupEmbedded");
 export interface SkillWithGroupEmbedded extends Entities.EmbeddedEntity {

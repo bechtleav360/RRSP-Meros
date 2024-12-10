@@ -184,8 +184,10 @@ export namespace ProjectClient {
       ]
     });
    
-    addProjectItem('Configuration', { order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap", 
-      component: ctx => <FileImageLine ctx={ctx.subCtx(prj => prj.projectOrganizationChart)} /> });
+    addProjectItem('Configuration', {
+      order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap",
+      component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.projectOrganizationChart)} /></div>
+    });
     addProjectItem('Execution', { order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap", 
       component: ctx => <FileImage file={ctx.value.projectOrganizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} /> });
     addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
@@ -354,7 +356,7 @@ export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext
           {ProjectItems[p.phase]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
         </nav>
       </div>
-      <div className='col-10 px-2' style={{ border: 0, borderLeft: 1, borderColor: "#e5e5e5", borderStyle: 'solid' }} key={selected as string}>
+      <div className='col-10 px-2' style={{ border: 0, borderLeft: 1, borderColor: "#e5e5e5", borderStyle: 'solid', minHeight: 450, maxHeight: 450, overflow: 'auto' }}  key={selected as string}>
         {selectedItem && selectedItem.component(p.ctx)}
       </div>
     </div>
@@ -379,7 +381,7 @@ function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
   if (ctx.value.isNew)
     return null;
 
-  return <div>
+  return <div style={{ overflowX: 'hidden' }}>
     <SearchControl findOptions={{
       queryName: ProjectMemberEntity,
       filterOptions: [
