@@ -11,7 +11,7 @@ export default function ProjectRiskSettings(p: { ctx: TypeContext<ProjectEntity>
     <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
       getComponent={rctx => {
         return (
-          <div>
+          <div style={{ overflowX: 'hidden' }}>
             <div className="row">
               <div className="col-sm-6">
                 <AutoLine ctx={rctx.subCtx(a => a.riskManager)} />

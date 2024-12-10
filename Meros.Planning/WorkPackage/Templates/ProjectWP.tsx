@@ -20,7 +20,7 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
   var ctx = p.ctx.subCtx({ labelColumns:6 })
   return (
 
-  <div className="row">
+  <div className="">
     <div className="col-sm-6">
         <fieldset>
           <legend>{WorkPackageMessage.WorkPackages.niceToString()}</legend>
