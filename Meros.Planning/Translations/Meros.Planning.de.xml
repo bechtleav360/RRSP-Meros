@@ -307,7 +307,7 @@
     <Member Name="Deliverables" Description="Lieferumfang" />
     <Member Name="InScopeRequirements" Description="Anforderung an Projektumfang" />
     <Member Name="Method" Description="Methode" />
-    <Member Name="Milestons" Description="Meilensteins" />
+    <Member Name="Milestons" Description="Meilensteine" />
     <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
