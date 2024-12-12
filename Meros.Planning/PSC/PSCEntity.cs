@@ -58,6 +58,11 @@ public enum PSCMessage
     SiblingOf0,
     Chart,
     RootNode,
+    ShowDetail,
+    HideDetail,
+    ScopeCatalogue,
+    Show,
+    Hide
 }
 
 public class PSCConnection
@@ -108,4 +113,16 @@ public enum PSCMoveTo
 {
     Before,
     After,
+}
+
+[InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
+public enum PSCType
+{
+    Goals,
+    Requirements,
+    Assumptions,
+    Constraints,
+    Deliverables,
+    Services,
+    ChangeRequests,
 }

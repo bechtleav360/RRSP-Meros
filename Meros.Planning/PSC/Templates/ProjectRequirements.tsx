@@ -116,15 +116,62 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
       extraColumns={p => {
         var ctx = p.ctx;
         var node = p.node;
-        return (
-          <>
-            <td style={{ padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate}
-                valueHtmlAttributes={{ style: { minHeight: 50 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) :
-                renderBorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 50 })}
-            </td>
-          </>
+        return (<div></div>
         );
+      }}
+      detailView={n => {
+        var ctx = TypeContext.root(n as ProjectRequirementEntity).subCtx({ formGroupStyle: 'Basic' });
+        return (<div>
+
+          <div className="row">
+            <div className="col-sm-2">
+              <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectRequirementEntity.nicePropertyName(r => r.id)} readOnly />
+            </div>
+            <div className="col-sm-10">
+              <AutoLine ctx={ctx.subCtx(r => r.title)} />
+            </div>
+          </div>
+
+          <div className="row">
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.inOut)} />
+              <AutoLine ctx={ctx.subCtx(r => r.parent)} />
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.origin)} />
+              <AutoLine ctx={ctx.subCtx(r => r.estimation)} />
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.order)} />
+              <CheckboxLine ctx={ctx.subCtx(r => r.isFunctional)} inlineCheckbox />
+            </div>
+          </div>
+          <AutoLine ctx={ctx.subCtx(r => r.targetGoals)} />
+          <HtmlEditorLine ctx={ctx.subCtx(r => r.description)} 
+            small
+            toolbarButtons={() => null}
+            spellCheck
+            htmlAttributes={{ style: { minHeight: 140 } }}
+          />
+          <HtmlEditorLine ctx={ctx.subCtx(r => r.testCase)} 
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+            htmlAttributes={{ style: { minHeight: 140 } }}
+          />
+
+          <div className="row">
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.minimum)} />
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.goal)} />
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.ideal)} />
+            </div>
+          </div>
+        </div>);        
       }}
     />
   );

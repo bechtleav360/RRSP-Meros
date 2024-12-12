@@ -337,6 +337,11 @@ export namespace PSCMessage {
   export const SiblingOf0: MessageKey = new MessageKey("PSCMessage", "SiblingOf0");
   export const Chart: MessageKey = new MessageKey("PSCMessage", "Chart");
   export const RootNode: MessageKey = new MessageKey("PSCMessage", "RootNode");
+  export const ShowDetail: MessageKey = new MessageKey("PSCMessage", "ShowDetail");
+  export const HideDetail: MessageKey = new MessageKey("PSCMessage", "HideDetail");
+  export const ScopeCatalogue: MessageKey = new MessageKey("PSCMessage", "ScopeCatalogue");
+  export const Show: MessageKey = new MessageKey("PSCMessage", "Show");
+  export const Hide: MessageKey = new MessageKey("PSCMessage", "Hide");
 }
 
 export const PSCMoveModel: Type<PSCMoveModel> = new Type<PSCMoveModel>("PSCMoveModel");
@@ -350,6 +355,16 @@ export const PSCMoveTo: EnumType<PSCMoveTo> = new EnumType<PSCMoveTo>("PSCMoveTo
 export type PSCMoveTo =
   "Before" |
   "After";
+
+export const PSCType: EnumType<PSCType> = new EnumType<PSCType>("PSCType");
+export type PSCType =
+  "Goals" |
+  "Requirements" |
+  "Assumptions" |
+  "Constraints" |
+  "Deliverables" |
+  "Services" |
+  "ChangeRequests";
 
 export const RequirementFilterModel: Type<RequirementFilterModel> = new Type<RequirementFilterModel>("RequirementFilterModel");
 export interface RequirementFilterModel extends Entities.ModelEntity {
