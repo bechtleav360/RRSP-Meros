@@ -307,8 +307,8 @@
     <Member Name="Deliverables" Description="Lieferumfang" />
     <Member Name="InScopeRequirements" Description="Anforderung an Projektumfang" />
     <Member Name="Method" Description="Methode" />
-    <Member Name="Milestons" Description="Meilensteins" />
-    <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
+    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="OutOfScopeRequirements" Description="Anforderung außerhalb des Projektumfang" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="Requirement" Description="Anforderung" />
@@ -321,7 +321,7 @@
     <Member Name="Roles" Description="Rollen" />
     <Member Name="ScopeSummary" Description="Zusammenfassung des Umfangs" />
     <Member Name="StakeholderGoals" Description="Ziele der Stakeholder" />
-    <Member Name="Stakeholders" Description="Stakeholders" />
+    <Member Name="Stakeholders" Description="Stakeholder" />
     <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
     <Member Name="SuccessCriteriaGoals" Description="Erfolgskriterien Ziele" />
     <Member Name="Summary" Description="Zusammenfassung" />
@@ -352,7 +352,7 @@
     <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectCharterTextBlockEntity" Description="den Textblock der Projektcharta" PluralDescription="Textblöcke der Projektcharta" Gender="m">
+  <Type Name="ProjectCharterTextBlockEntity" Description="Textblock im Projektauftrag" PluralDescription="Textblöcke im Projektauftrag" Gender="m">
     <Member Name="Name" Description="Name" />
     <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Property" Description="Eigenschaft" />

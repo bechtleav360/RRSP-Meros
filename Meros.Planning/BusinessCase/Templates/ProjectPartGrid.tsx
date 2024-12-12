@@ -127,7 +127,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
         onClick={async e => {
           e.preventDefault();
-          PSCModal.show(ProjectRequirementEntity.nicePluralName(), ref =>
+          PSCModal.show(p.type.nicePluralName(), ref =>
             p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.project} innerRef={ref} /> :
               p.type.typeName == ProjectGoalEntity.typeName ? <ProjectGoals project={p.parentEntity.project} innerRef={ref} /> :
                 p.type.typeName == ProjectDeliverableEntity.typeName ? <ProjectDeliverables project={p.parentEntity.project} innerRef={ref} /> :

@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-12-11": ["fix Project Charter"],
   "2024-11-29": ["Business Case changes"],
   "2024-11-26": ["fix Work Package Sprint"],
   "2024-11-19": ["Business Case changes"],
