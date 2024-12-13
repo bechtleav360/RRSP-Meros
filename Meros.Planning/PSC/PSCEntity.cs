@@ -62,7 +62,8 @@ public enum PSCMessage
     HideDetail,
     ScopeCatalogue,
     Show,
-    Hide
+    Hide,
+    SelectAnotherRowToSaveTheChanges
 }
 
 public class PSCConnection

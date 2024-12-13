@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, TextAreaLine, AutoLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { Entity, EntityControlMessage, JavascriptMessage, Lite, is, toLite } from '@framework/Signum.Entities'
+import { Entity, EntityControlMessage, JavascriptMessage, Lite, is, liteKey, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { IProjectScope, ProjectGoalEntity, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
@@ -59,7 +59,7 @@ interface PSCEditorProps<T extends IProjectScope> {
   hasWriteAccess: boolean;
   extraColumns: (params: PSCColumnRenderer<NoInfer<T>>) => React.ReactElement;
   rowExtraButtons?: (params: PSCColumnRenderer<NoInfer<T>>) => React.ReactElement[];
-  detailView?: (node: T) => React.ReactElement;
+  detailView?: (ctx: TypeContext<T>) => React.ReactElement | null;
   isTree: boolean;
 }
 
@@ -72,8 +72,11 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
   const [expandedLevel, setExpandedLevel] = React.useState(1);
   const [hideDetail, setHideDetail] = React.useState(false);
+  const [isClickInside, setIsClickInside] = React.useState(false);
 
-  const [focused, setFocused] = React.useState<IProjectScope | undefined>(undefined);
+  const [focused, setFocused] = React.useState<Lite<IProjectScope> | undefined>(undefined);
+
+  const detailDiv = React.useRef<HTMLDivElement>(null);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project?.id!.toString() ?? "Null";
@@ -89,7 +92,10 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     deps: []
   });
 
-  useSignalRCallback(signalRConnection, "ReloadNodes", () => p.reloadNodes(), []);
+  useSignalRCallback(signalRConnection, "ReloadNodes", () => {
+    p.reloadNodes();
+    console.log('Reload');
+  }, []);
 
   useSignalRCallback(signalRConnection, "UsersChanged", () => reloadConnections(), []);
 
@@ -107,17 +113,27 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     var readOnly = isReadOnly(node, connections ?? []);
     var lockedByMe = isLockedByUser(node, connections ?? []);
 
-    if (is(focused, node) && (lockedByMe || readOnly))
+    console.log(`focused id: ${focusedNode?.id}, node id: ${node.id}, locked by me: ${lockedByMe} readOnly: ${readOnly}`);
+    if (is(focusedNode, node) && (lockedByMe || readOnly))
       return;
 
-    if (focused) {
-      var prevNode = p.nodes?.singleOrNull(n => is(n, focused));
-      if (prevNode && !prevNode.isNew)
-        handleSaveAndRemoveLock(prevNode);
+    if (focusedNode && !is(focusedNode, node)) {
+      if (focusedNode && !focusedNode.isNew) {
+        console.log('Call saving - onFocus');
+
+        handleSaveAndRemoveLock(focusedNode);
+      }
     }
-    setFocused(node as IProjectScope);
-    if (!node.isNew && !readOnly)
-      signalRConnection?.send("AddLock", hubKey, toLite(node));
+
+    if (!node.isNew) {
+      setFocused(toLite(node as IProjectScope));
+
+      if (!readOnly) {
+        signalRConnection?.send("AddLock", hubKey, toLite(node));
+        console.log('Add lock', connections);
+      }
+    }
+
   }
 
   function handleSaveAndRemoveLock(node: T) {
@@ -125,11 +141,17 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
     var { saving, ...cloned } = node;
     if (node.isNew || GraphExplorer.hasChanges(cloned) && typeof saving != "object") {
+      console.log('Saving');
       node.saving = Operations.API.executeEntity(cloned, p.saveOperationKey).then(g => {
+        console.log('Saved');
         node.saving = "saved"
         forceUpdate();
-        if (lite.id)
+        if (lite.id) {
+          console.log('Remove lock');
+
           signalRConnection?.send("RemoveLock", hubKey, lite);
+        }
+
       }, error => {
         if (error instanceof ValidationError) {
           GraphExplorer.setModelState(node, error.modelState, "");
@@ -138,9 +160,13 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         forceUpdate();
       });
     } else {
+      console.log('Remove lock');
       signalRConnection?.send("RemoveLock", hubKey, lite);
     }
   }
+
+  var focusedNode = p.nodes?.singleOrNull(n => is(n, focused));
+  var ctx = focusedNode ? TypeContext.root(focusedNode as T).subCtx({ formGroupStyle: 'Basic', readOnly: isReadOnly(focusedNode, connections) }) : null;
 
   return (
     <div>
@@ -195,11 +221,35 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               <FontAwesomeIcon icon={hideDetail ? 'arrow-left-long-to-line' : 'arrow-right-long-to-line'} />
             </button>
           </div>
-          <div className='psc-detail'
-            onFocus={e => console.log('focus detail', e)}
-            onBlur={e => console.log('blur detail', e)}
+          {focusedNode?.modified && <div className='alert alert-warning'>{PSCMessage.SelectAnotherRowToSaveTheChanges.niceToString()}</div>}
+          <div className='psc-detail' ref={detailDiv}
+            onMouseDown={e => setIsClickInside(Boolean(detailDiv.current?.contains(e.target as Node)))}
+            // find a solution show modal by Enter key
+            //onKeyDown={e => setIsClickInside(Boolean(detailDiv.current?.contains(e.target as Node)))}
+            onMouseLeave={(e => setIsClickInside(false))}
+            onBlur={e => {
+              var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
+              var pscRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
+
+              console.log('detail', detail, 'psc row', pscRow, 'is inside', isClickInside, e);
+
+              if (!detail && focusedNode && (!isClickInside || (e.relatedTarget == null && !isClickInside/* and is not find modal or file upload */) || (!isClickInside && pscRow?.dataset.pscId != focusedNode.id))) {
+                if (focusedNode)
+                  handleSaveAndRemoveLock(focusedNode as T);
+              }
+            }}
+
+            onClick={e => {
+              if (focusedNode)
+                handleFocus(focusedNode);
+            }}
+
+            onFocus={e => {
+              if (focusedNode)
+                handleFocus(focusedNode);
+            }}
           >
-            {!hideDetail && focused && p.detailView?.(focused as T)}
+            {!hideDetail && ctx && p.detailView?.(ctx)}
           </div>
         </div>
       </div>
@@ -324,17 +374,16 @@ function NodeWithChildren<T extends IProjectScope>(p: {
           setExpanded(a => !a);
         }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
         <div className={classes('d-flex pscrow', editMode ? 'editing' : ctx.readOnly ? 'locked' : undefined)}
+          {...{ 'data-psc-id': node.id }}
           onDragEnter={handleDragOver}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
           onBlur={e => {
-            console.log('blur pscrow', e);
-            p.onSaveAndRemoveLock(ctx.value);
+            var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
+            var targetRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
 
-            if (e.relatedTarget == null ? !e.target.matches("input[type=file]") :
-              DomUtils.closest(e.target, "div.pscrow") != DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow")) {
-
-            }
+            if (!detail && targetRow?.dataset.pscId != node.id)
+              p.onSaveAndRemoveLock(ctx.value);
           }}
 
           onClick={e => {
@@ -342,33 +391,35 @@ function NodeWithChildren<T extends IProjectScope>(p: {
           }}
 
           onFocus={e => {
-            console.log('focus pscrow', e);
-            var tr = DomUtils.closest(e.target, "div.pscrow")!;
             p.onFocus(ctx.value);
-
-            if (e.relatedTarget == null || tr != DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow")) {
-            }
           }}
+
           style={{
-            borderColor: node.isNew || !node.modified || !ctx.readOnly ? undefined : ctx.value.error ? 'red' : node.modified ? 'orange' : 'lightblue',
-            borderWidth: node.isNew || !node.modified || !ctx.readOnly ? undefined : '2px',
             flexGrow: 1,
-            position: 'relative', ...draggingStyle()
+            position: 'relative',
+            ...draggingStyle()
           }}
         >
-          {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -5, right: 65 }}><div className='d-flex'>
-            {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>
+          {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -5, right: 66 }}><div className='d-flex'>
+            {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
+            <FontAwesomeIcon icon={ctx.readOnly ? 'lock' : 'edit'} className='mx-1' />
+          </div>
           </div>}
 
-          <div className='d-flex' style={{ flexGrow: 1, backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
+          <div className='d-flex' style={{
+            border: node.isNew ? undefined :
+              ctx.readOnly ? '2px solid lightgray' :
+                ctx.value.error ? '2px solid red' :
+                  node.modified ? '2px solid orange' :
+                    editMode ? '2px solid lightblue' : undefined,
+            flexGrow: 1,
+          }} >
             <div className='mx-1'>
               {renderBorderedText(ctx.subCtx(c => c.id), () => null, node.routeId!, { minWidth: 70 })}
             </div>
-            <div style={{ flexGrow: 1, backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { flexGrow: 1, marginRight: 5 } }}
-                helpText={errorMsg(node, ctx.memberInfo(n => n.title))}
-              />
-            </div>
+            <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { flexGrow: 1, marginRight: 5 } }}
+              helpText={errorMsg(node, ctx.memberInfo(n => n.title))}
+            />
           </div>
           <div style={{ marginTop: 27 }}>
             {!ctx.value.isNew && <div className='d-flex row-actions'>

@@ -342,6 +342,7 @@ export namespace PSCMessage {
   export const ScopeCatalogue: MessageKey = new MessageKey("PSCMessage", "ScopeCatalogue");
   export const Show: MessageKey = new MessageKey("PSCMessage", "Show");
   export const Hide: MessageKey = new MessageKey("PSCMessage", "Hide");
+  export const SelectAnotherRowToSaveTheChanges: MessageKey = new MessageKey("PSCMessage", "SelectAnotherRowToSaveTheChanges");
 }
 
 export const PSCMoveModel: Type<PSCMoveModel> = new Type<PSCMoveModel>("PSCMoveModel");

@@ -119,8 +119,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
         return (<div></div>
         );
       }}
-      detailView={n => {
-        var ctx = TypeContext.root(n as ProjectRequirementEntity).subCtx({ formGroupStyle: 'Basic' });
+      detailView={ctx => {
         return (<div>
 
           <div className="row">
@@ -147,13 +146,15 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
             </div>
           </div>
           <AutoLine ctx={ctx.subCtx(r => r.targetGoals)} />
-          <HtmlEditorLine ctx={ctx.subCtx(r => r.description)} 
+          <HtmlEditorLine ctx={ctx.subCtx(r => r.description)}
+            readOnly={ctx.readOnly}
             small
             toolbarButtons={() => null}
             spellCheck
             htmlAttributes={{ style: { minHeight: 140 } }}
           />
           <HtmlEditorLine ctx={ctx.subCtx(r => r.testCase)} 
+            readOnly={ctx.readOnly}
             small
             toolbarButtons={() => <div />}
             spellCheck
