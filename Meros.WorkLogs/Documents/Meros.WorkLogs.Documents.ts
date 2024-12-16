@@ -23,7 +23,7 @@ export const BillingDocumentEntity: Type<BillingDocumentEntity> = new Type<Billi
 export interface BillingDocumentEntity extends Entities.Entity {
   Type: "BillingDocument";
   creationDate: string /*DateTime*/;
-  order: Entities.Lite<Orders.OrderEntity>;
+  order: Entities.Lite<Orders.OrderProjectEntity>;
   legacyId: string /*Guid*/ | null;
   startTime: string /*DateOnly*/;
   endTime: string /*DateOnly*/;
@@ -46,16 +46,16 @@ export interface BillingDocumentFileEntity extends Entities.Entity {
   file: Files.FilePathEmbedded | null;
 }
 
-export module BillingDocumentFileType {
+export namespace BillingDocumentFileType {
   export const BillingDocument : Files.FileTypeSymbol = registerSymbol("FileType", "BillingDocumentFileType.BillingDocument");
   export const BillingDocumentWeak : Files.FileTypeSymbol = registerSymbol("FileType", "BillingDocumentFileType.BillingDocumentWeak");
 }
 
-export module BillingDocumentMessage {
+export namespace BillingDocumentMessage {
   export const GenerateAndCombinePDFs: MessageKey = new MessageKey("BillingDocumentMessage", "GenerateAndCombinePDFs");
 }
 
-export module BillingDocumentOperation {
+export namespace BillingDocumentOperation {
   export const CreateBillingDocument : Operations.ConstructSymbol_FromMany<BillingDocumentEntity, WorkLogs.WorkLogEntity> = registerSymbol("Operation", "BillingDocumentOperation.CreateBillingDocument");
   export const Save : Operations.ExecuteSymbol<BillingDocumentEntity> = registerSymbol("Operation", "BillingDocumentOperation.Save");
   export const Generate : Operations.ExecuteSymbol<BillingDocumentEntity> = registerSymbol("Operation", "BillingDocumentOperation.Generate");
@@ -84,11 +84,11 @@ export interface DelimitationDocumentEntity extends Entities.Entity {
   excelAttachment: Files.FilePathEmbedded | null;
 }
 
-export module DelimitationDocumentFileType {
+export namespace DelimitationDocumentFileType {
   export const DelimitationDocument : Files.FileTypeSymbol = registerSymbol("FileType", "DelimitationDocumentFileType.DelimitationDocument");
 }
 
-export module DelimitationDocumentMessage {
+export namespace DelimitationDocumentMessage {
   export const SomeWorkLogsAreNotBillable: MessageKey = new MessageKey("DelimitationDocumentMessage", "SomeWorkLogsAreNotBillable");
   export const ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines: MessageKey = new MessageKey("DelimitationDocumentMessage", "ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines");
   export const SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument: MessageKey = new MessageKey("DelimitationDocumentMessage", "SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument");
@@ -98,7 +98,7 @@ export module DelimitationDocumentMessage {
   export const RemoveBillableWorkLogs: MessageKey = new MessageKey("DelimitationDocumentMessage", "RemoveBillableWorkLogs");
 }
 
-export module DelimitationDocumentOperation {
+export namespace DelimitationDocumentOperation {
   export const CreateDelimitaionDocument : Operations.ConstructSymbol_FromMany<DelimitationDocumentEntity, WorkLogs.WorkLogEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.CreateDelimitaionDocument");
   export const Save : Operations.ExecuteSymbol<DelimitationDocumentEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.Save");
   export const Generate : Operations.ExecuteSymbol<DelimitationDocumentEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.Generate");
@@ -123,7 +123,7 @@ export interface DelimitationLineEntity extends Entities.Entity {
   state: DelimitationLineState;
 }
 
-export module DelimitationLineOperation {
+export namespace DelimitationLineOperation {
   export const Save : Operations.ExecuteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Save");
   export const Send : Operations.ExecuteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Send");
   export const Rollback : Operations.ExecuteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Rollback");
@@ -137,7 +137,7 @@ export type DelimitationLineState =
   "Sent" |
   "Resolved";
 
-export module DelimitationMessage {
+export namespace DelimitationMessage {
   export const RealTimeSumHours: MessageKey = new MessageKey("DelimitationMessage", "RealTimeSumHours");
 }
 
@@ -174,7 +174,7 @@ export interface ResourceLedgerMoveHourModel extends Entities.ModelEntity {
   sourceResourceLedger: ResourceLedgerEntity;
 }
 
-export module ResourceLedgerOperation {
+export namespace ResourceLedgerOperation {
   export const CreateResourceLedgerFromBillingDocument : Operations.ConstructSymbol_From<ResourceLedgerEntity, BillingDocumentEntity> = registerSymbol("Operation", "ResourceLedgerOperation.CreateResourceLedgerFromBillingDocument");
   export const Save : Operations.ExecuteSymbol<ResourceLedgerEntity> = registerSymbol("Operation", "ResourceLedgerOperation.Save");
   export const Send : Operations.ExecuteSymbol<ResourceLedgerEntity> = registerSymbol("Operation", "ResourceLedgerOperation.Send");
@@ -195,7 +195,7 @@ export interface SpecialResourceEntity extends Entities.Entity {
   resourceNumber: number;
 }
 
-export module SpecialResourceOperation {
+export namespace SpecialResourceOperation {
   export const Save : Operations.ExecuteSymbol<SpecialResourceEntity> = registerSymbol("Operation", "SpecialResourceOperation.Save");
   export const Delete : Operations.DeleteSymbol<SpecialResourceEntity> = registerSymbol("Operation", "SpecialResourceOperation.Delete");
 }

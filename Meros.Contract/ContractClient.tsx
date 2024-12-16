@@ -13,13 +13,16 @@ import { toLite } from '@framework/Signum.Entities'
 import { DateTime } from 'luxon';
 import MessageModal from '../../Framework/Signum/React/Modals/MessageModal'
 
+import { TypeContext } from '@framework/Lines'
+import { TypeAllowedBasic, QueryAllowed, PropertyAllowed } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
+
 export namespace ContractClient {
-  
+
   export function start(options: { routes: RouteObject[] }): void {
-  
+
     ChangeLogClient.registerChangeLogModule("Meros.Contract", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(ContractEntity, a => import('./Templates/Contract'), { avoidPopup: true }));
+    Navigator.addSettings(new EntitySettings(ContractEntity, a => import('./Templates/Contract'), {avoidPopup: false}));
     Constructor.registerConstructor(ContractEntity, props => ContractEntity.New({ optionalData: OptionalProductDataEmbedded.New(), ...props }));
     Navigator.addSettings(new EntitySettings(ContractProductEntity, a => import('./Templates/ContractProduct')));
     Constructor.registerConstructor(ContractProductEntity, props => ContractProductEntity.New({ physicalPlace: ProductPhysicalPlaceEmbedded.New(), ...props }));
@@ -31,11 +34,11 @@ export namespace ContractClient {
 
     Operations.addSettings(new EntityOperationSettings(ContractOperation.Deactivate, { color: "warning", hideOnCanExecute: false }));
     Operations.addSettings(new EntityOperationSettings(ContractOperation.Reactivate, { color: "warning", hideOnCanExecute: true }));
-  
-    Operations.addSettings(new EntityOperationSettings(ContractOperation.MarkAsAboutToExpire, { color:"danger", isVisible: eoc => false }));
+
+    Operations.addSettings(new EntityOperationSettings(ContractOperation.MarkAsAboutToExpire, { color: "danger", isVisible: eoc => false }));
     Operations.addSettings(new EntityOperationSettings(ContractOperation.MarkAsExpired, { color: "danger", isVisible: eoc => false }));
     Operations.addSettings(new EntityOperationSettings(ContractOperation.AutomaticRenew, { isVisible: eoc => false }));
-  
+
     Operations.addSettings(new EntityOperationSettings(ContractOperation.ManualRenew, {
       color: "info",
       hideOnCanExecute: true,
@@ -53,8 +56,6 @@ export namespace ContractClient {
     Finder.registerPropertyFormatter(ContractEntity.tryPropertyRoute(a => a.status), new Finder.CellFormatter((a, ctx) => !a ? undefined :
       <ColorBadge status={a} />, false));
   }
-
-  
 
   export function ColorBadge(p: { status: ContractStatus | undefined }): React.JSX.Element {
     let color = p.status == ContractStatus.value("Active") ? "#198754" :
@@ -76,8 +77,8 @@ export namespace ContractClient {
     );
 
   }
-  
+
   export module API {
-  
+
   }
 }

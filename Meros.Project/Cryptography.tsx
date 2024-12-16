@@ -306,9 +306,16 @@ export class EncryptBinding<T extends string | undefined | null> implements IBin
   getError(): string | undefined {
     return this.binding.getError();
   }
+
+  getIsHidden(): boolean {
+    return this.binding.getIsHidden();
+  }
+
   setError(value: string | undefined): void {
     return this.binding.setError(value);
   }
+
+
 }
 
 export function EncryptedProjectStringFormatter(p: {

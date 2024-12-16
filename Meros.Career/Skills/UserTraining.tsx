@@ -22,7 +22,8 @@ export default function UserTraining(p: { ctx: TypeContext<UserTrainingEntity> }
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.user)} />
-          <AutoLine ctx={ctx.subCtx(s => s.date)} />
+          <AutoLine ctx={ctx.subCtx(s => s.startDate)} mandatory />
+          <AutoLine ctx={ctx.subCtx(s => s.endDate)} />
 
           <AutoLine ctx={ctx.subCtx(s => s.assistanceCertificateFile)} />
           <AutoLine ctx={ctx.subCtx(s => s.notes)} />

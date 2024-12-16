@@ -41,6 +41,8 @@ public class InvestmentEntity : Entity
 
     public Lite<ProjectEntity>? Project { get; set; }
 
+    public Lite<OrderProjectEntity>? OrderProject { get; set; }
+
     [StringLengthValidator(MultiLine = true)]
     public string? RejectComment { get; set; }
 
@@ -129,7 +131,8 @@ public static class InvestmentOperation
     public static readonly ExecuteSymbol<InvestmentEntity> Reject;
     public static readonly ExecuteSymbol<InvestmentEntity> Archive;
     public static readonly ExecuteSymbol<InvestmentEntity> AssignToProject;
-    public static readonly ExecuteSymbol<InvestmentEntity> CreateNewProject;
+    public static readonly ExecuteSymbol<InvestmentEntity> CreateNewProjectAndOrderProject;
+    public static readonly ExecuteSymbol<InvestmentEntity> CreateNewOrderProject;
     public static readonly DeleteSymbol<InvestmentEntity> Delete;
 }
 

@@ -19,7 +19,7 @@ export interface EventEntity extends Entities.Entity {
   description: string | null;
 }
 
-export module EventOperation {
+export namespace EventOperation {
   export const Save : Operations.ExecuteSymbol<EventEntity> = registerSymbol("Operation", "EventOperation.Save");
   export const Delete : Operations.DeleteSymbol<EventEntity> = registerSymbol("Operation", "EventOperation.Delete");
 }
@@ -40,7 +40,7 @@ export interface RoadmapEntity extends Entities.Entity {
   events: Entities.MList<EventEntity>;
 }
 
-export module RoadmapMessage {
+export namespace RoadmapMessage {
   export const StartDate: MessageKey = new MessageKey("RoadmapMessage", "StartDate");
   export const EndDate: MessageKey = new MessageKey("RoadmapMessage", "EndDate");
   export const RoadmapChart: MessageKey = new MessageKey("RoadmapMessage", "RoadmapChart");
@@ -57,7 +57,7 @@ export interface RoadmapModel extends Entities.ModelEntity {
   hideLines: boolean;
 }
 
-export module RoadmapOperation {
+export namespace RoadmapOperation {
   export const Save : Operations.ExecuteSymbol<RoadmapEntity> = registerSymbol("Operation", "RoadmapOperation.Save");
   export const Delete : Operations.DeleteSymbol<RoadmapEntity> = registerSymbol("Operation", "RoadmapOperation.Delete");
 }
@@ -71,7 +71,7 @@ export interface RoadmapTopicEntity extends Entities.Entity {
   milestones: Entities.MList<Protocol.MilestoneEntity>;
 }
 
-export module RoadmapTopicOperation {
+export namespace RoadmapTopicOperation {
   export const Save : Operations.ExecuteSymbol<RoadmapTopicEntity> = registerSymbol("Operation", "RoadmapTopicOperation.Save");
   export const Delete : Operations.DeleteSymbol<RoadmapTopicEntity> = registerSymbol("Operation", "RoadmapTopicOperation.Delete");
   export const ClearRoadmapTopic : Operations.ExecuteSymbol<Protocol.MilestoneEntity> = registerSymbol("Operation", "RoadmapTopicOperation.ClearRoadmapTopic");

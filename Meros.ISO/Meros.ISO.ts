@@ -6,16 +6,18 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
-import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 
 export const CommunicationLetterEntity: Type<CommunicationLetterEntity> = new Type<CommunicationLetterEntity>("CommunicationLetter");
 export interface CommunicationLetterEntity extends Entities.Entity {
   Type: "CommunicationLetter";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   date: string /*DateOnly*/;
   letterType: CommunicationLetterTypeEntity;
   title: string;
@@ -23,7 +25,7 @@ export interface CommunicationLetterEntity extends Entities.Entity {
   items: Entities.MList<CommunicationLetterItemEmbedded>;
 }
 
-export module CommunicationLetterFileType {
+export namespace CommunicationLetterFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "CommunicationLetterFileType.Attachment");
 }
 
@@ -37,12 +39,12 @@ export interface CommunicationLetterItemEmbedded extends Entities.EmbeddedEntity
   attachment: Files.FilePathEmbedded | null;
 }
 
-export module CommunicationLetterMessage {
-  export const ProjectCommunicationLetterEmailTemplateIsNotConfigured: MessageKey = new MessageKey("CommunicationLetterMessage", "ProjectCommunicationLetterEmailTemplateIsNotConfigured");
+export namespace CommunicationLetterMessage {
+  export const OrderProjectCommunicationLetterEmailTemplateIsNotConfigured: MessageKey = new MessageKey("CommunicationLetterMessage", "OrderProjectCommunicationLetterEmailTemplateIsNotConfigured");
 }
 
-export module CommunicationLetterOperation {
-  export const CreateCommunicationLetterFromProject : Operations.ConstructSymbol_From<CommunicationLetterEntity, Project.ProjectEntity> = registerSymbol("Operation", "CommunicationLetterOperation.CreateCommunicationLetterFromProject");
+export namespace CommunicationLetterOperation {
+  export const CreateCommunicationLetterFromOrderProject : Operations.ConstructSymbol_From<CommunicationLetterEntity, Orders.OrderProjectEntity> = registerSymbol("Operation", "CommunicationLetterOperation.CreateCommunicationLetterFromOrderProject");
   export const Save : Operations.ExecuteSymbol<CommunicationLetterEntity> = registerSymbol("Operation", "CommunicationLetterOperation.Save");
   export const SendEmail : Operations.ExecuteSymbol<CommunicationLetterEntity> = registerSymbol("Operation", "CommunicationLetterOperation.SendEmail");
   export const Delete : Operations.DeleteSymbol<CommunicationLetterEntity> = registerSymbol("Operation", "CommunicationLetterOperation.Delete");
@@ -54,7 +56,7 @@ export interface CommunicationLetterTypeEntity extends Entities.Entity {
   name: string;
 }
 
-export module CommunicationLetterTypeOperation {
+export namespace CommunicationLetterTypeOperation {
   export const Save : Operations.ExecuteSymbol<CommunicationLetterTypeEntity> = registerSymbol("Operation", "CommunicationLetterTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<CommunicationLetterTypeEntity> = registerSymbol("Operation", "CommunicationLetterTypeOperation.Delete");
 }
@@ -68,7 +70,7 @@ export interface DocumentQMCommentEntity extends Entities.Entity {
   text: string;
 }
 
-export module DocumentQMCommentOperation {
+export namespace DocumentQMCommentOperation {
   export const Create : Operations.ConstructSymbol_Simple<DocumentQMCommentEntity> = registerSymbol("Operation", "DocumentQMCommentOperation.Create");
   export const Save : Operations.ExecuteSymbol<DocumentQMCommentEntity> = registerSymbol("Operation", "DocumentQMCommentOperation.Save");
   export const Delete : Operations.DeleteSymbol<DocumentQMCommentEntity> = registerSymbol("Operation", "DocumentQMCommentOperation.Delete");
@@ -83,7 +85,7 @@ export interface DocumentQMCriteriaEntity extends Entities.Entity {
   link: string | null;
 }
 
-export module DocumentQMCriteriaOperation {
+export namespace DocumentQMCriteriaOperation {
   export const Save : Operations.ExecuteSymbol<DocumentQMCriteriaEntity> = registerSymbol("Operation", "DocumentQMCriteriaOperation.Save");
   export const Delete : Operations.DeleteSymbol<DocumentQMCriteriaEntity> = registerSymbol("Operation", "DocumentQMCriteriaOperation.Delete");
 }
@@ -91,7 +93,7 @@ export module DocumentQMCriteriaOperation {
 export const DocumentQMEntity: Type<DocumentQMEntity> = new Type<DocumentQMEntity>("DocumentQM");
 export interface DocumentQMEntity extends Entities.Entity {
   Type: "DocumentQM";
-  project: Entities.Lite<Project.ProjectEntity>;
+  source: Entities.Lite<Entities.Entity> | null;
   type: Entities.Lite<DocumentTypeEntity>;
   name: string | null;
   description: string | null;
@@ -106,20 +108,21 @@ export interface DocumentQMEntity extends Entities.Entity {
   attachments: Entities.MList<Files.FilePathEmbedded>;
 }
 
-export module DocumentQMFileType {
+export namespace DocumentQMFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "DocumentQMFileType.Attachment");
 }
 
-export module DocumentQMMessage {
+export namespace DocumentQMMessage {
   export const Comments: MessageKey = new MessageKey("DocumentQMMessage", "Comments");
   export const OpenLink: MessageKey = new MessageKey("DocumentQMMessage", "OpenLink");
 }
 
-export module DocumentQMOperation {
+export namespace DocumentQMOperation {
+  export const CreateDocumentQMFromOrderProject : Operations.ConstructSymbol_From<DocumentQMEntity, Orders.OrderProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateDocumentQMFromOrderProject");
   export const CreateDocumentQMFromProject : Operations.ConstructSymbol_From<DocumentQMEntity, Project.ProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateDocumentQMFromProject");
   export const Save : Operations.ExecuteSymbol<DocumentQMEntity> = registerSymbol("Operation", "DocumentQMOperation.Save");
   export const Delete : Operations.DeleteSymbol<DocumentQMEntity> = registerSymbol("Operation", "DocumentQMOperation.Delete");
-  export const CreateISODocuments : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateISODocuments");
+  export const CreateISODocuments : Operations.ExecuteSymbol<Orders.OrderProjectEntity> = registerSymbol("Operation", "DocumentQMOperation.CreateISODocuments");
 }
 
 export const DocumentQMStatus: EnumType<DocumentQMStatus> = new EnumType<DocumentQMStatus>("DocumentQMStatus");
@@ -140,7 +143,7 @@ export interface DocumentTypeCriteriaEntity extends Entities.Entity {
   link: string | null;
 }
 
-export module DocumentTypeCriteriaOperation {
+export namespace DocumentTypeCriteriaOperation {
   export const Save : Operations.ExecuteSymbol<DocumentTypeCriteriaEntity> = registerSymbol("Operation", "DocumentTypeCriteriaOperation.Save");
   export const Delete : Operations.DeleteSymbol<DocumentTypeCriteriaEntity> = registerSymbol("Operation", "DocumentTypeCriteriaOperation.Delete");
 }
@@ -151,7 +154,7 @@ export interface DocumentTypeEntity extends Entities.Entity {
   name: string;
 }
 
-export module DocumentTypeOperation {
+export namespace DocumentTypeOperation {
   export const Save : Operations.ExecuteSymbol<DocumentTypeEntity> = registerSymbol("Operation", "DocumentTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<DocumentTypeEntity> = registerSymbol("Operation", "DocumentTypeOperation.Delete");
 }
@@ -190,7 +193,7 @@ export interface ISODocumentSettingEntity extends Entities.Entity {
   documents: Entities.MList<ISODocumentTypeEmbedded>;
 }
 
-export module ISODocumentSettingOperation {
+export namespace ISODocumentSettingOperation {
   export const Save : Operations.ExecuteSymbol<ISODocumentSettingEntity> = registerSymbol("Operation", "ISODocumentSettingOperation.Save");
   export const Delete : Operations.DeleteSymbol<ISODocumentSettingEntity> = registerSymbol("Operation", "ISODocumentSettingOperation.Delete");
 }
@@ -207,7 +210,8 @@ export interface ISOReportEntity extends Entities.Entity {
   Type: "ISOReport";
   reportDate: string /*DateOnly*/;
   createdBy: Entities.Lite<Authorization.UserEntity>;
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   navisionNumber: string | null;
   offeringGroupFolder: ISODocumentEmbedded;
   reportingGroupFolder: ISODocumentEmbedded;
@@ -227,7 +231,7 @@ export interface ISOReportEntity extends Entities.Entity {
   comment: string | null;
 }
 
-export module ISOReportMessage {
+export namespace ISOReportMessage {
   export const ISODocuments: MessageKey = new MessageKey("ISOReportMessage", "ISODocuments");
   export const ISOMandatoryFolders: MessageKey = new MessageKey("ISOReportMessage", "ISOMandatoryFolders");
   export const OpenFileLocation: MessageKey = new MessageKey("ISOReportMessage", "OpenFileLocation");
@@ -252,26 +256,21 @@ export module ISOReportMessage {
   export const Next: MessageKey = new MessageKey("ISOReportMessage", "Next");
 }
 
-export module ISOReportOperation {
-  export const CreateISOReportFromProject : Operations.ConstructSymbol_From<ISOReportEntity, Project.ProjectEntity> = registerSymbol("Operation", "ISOReportOperation.CreateISOReportFromProject");
+export namespace ISOReportOperation {
+  export const CreateISOReportFromOrderProject : Operations.ConstructSymbol_From<ISOReportEntity, Orders.OrderProjectEntity> = registerSymbol("Operation", "ISOReportOperation.CreateISOReportFromOrderProject");
   export const Clone : Operations.ConstructSymbol_From<ISOReportEntity, ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Clone");
   export const Save : Operations.ExecuteSymbol<ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Save");
   export const Delete : Operations.DeleteSymbol<ISOReportEntity> = registerSymbol("Operation", "ISOReportOperation.Delete");
 }
 
-export const ProjectCommunicationLetterMixin: Type<ProjectCommunicationLetterMixin> = new Type<ProjectCommunicationLetterMixin>("ProjectCommunicationLetterMixin");
-export interface ProjectCommunicationLetterMixin extends Entities.MixinEntity {
-  Type: "ProjectCommunicationLetterMixin";
+export const OrderProjectIsoMixin: Type<OrderProjectIsoMixin> = new Type<OrderProjectIsoMixin>("OrderProjectIsoMixin");
+export interface OrderProjectIsoMixin extends Entities.MixinEntity {
+  Type: "OrderProjectIsoMixin";
+  iSO9001Settings: ISO9001SettingsEmbedded | null;
   communicationLetterEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
 }
 
-export const ProjectIsoMixin: Type<ProjectIsoMixin> = new Type<ProjectIsoMixin>("ProjectIsoMixin");
-export interface ProjectIsoMixin extends Entities.MixinEntity {
-  Type: "ProjectIsoMixin";
-  iSO9001Settings: ISO9001SettingsEmbedded | null;
-}
-
-export module ProjectIsoTask {
-  export const SetISOSetting : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ProjectIsoTask.SetISOSetting");
+export namespace OrderProjectIsoTask {
+  export const SetISOSetting : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "OrderProjectIsoTask.SetISOSetting");
 }
 

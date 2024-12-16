@@ -451,13 +451,13 @@ export namespace TasksClient {
                   return;
   
                 return ProgressModal.show(toLite(eoc.entity))
-                  .then(() => Finder.getResultTable({
+                  .then(() => Finder.getResultTableTyped({
                     queryName: SynchronizationEntity,
                     filterOptions: [{ token: SynchronizationEntity.token(a => a.project), value: eoc.entity }],
                     orderOptions: [{ token: SynchronizationEntity.token(a => a.id), orderType: "Descending" }],
                     pagination: { mode: "Firsts", elementsPerPage: 1 }
-                  }))
-                  .then(rt => rt.rows.length == 0 ? undefined : Navigator.toEntityPack(rt.rows[0].entity!)
+                  }, { sync: SynchronizationEntity.token(a => a.entity) }))
+                  .then(rt => rt.length == 0 ? undefined : Navigator.toEntityPack(rt.first().sync!)
                     .then(pack => {
                       if (eoc.onConstructFromSuccess) {
                         return eoc.onConstructFromSuccess(pack as EntityPack<SynchronizationEntity>);

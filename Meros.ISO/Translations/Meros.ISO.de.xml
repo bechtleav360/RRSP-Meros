@@ -5,6 +5,7 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Items" Description="Punkte" />
     <Member Name="LetterType" Description="Brieftyp" />
+    <Member Name="OrderProject" Description="Auftragsprojekt" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Title" Description="Titel" />
   </Type>
@@ -19,10 +20,10 @@
     <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="CommunicationLetterMessage">
-    <Member Name="ProjectCommunicationLetterEmailTemplateIsNotConfigured" Description="E-Mail-Vorlage für Projektmitteilungsschreiben ist nicht konfiguriert" />
+    <Member Name="OrderProjectCommunicationLetterEmailTemplateIsNotConfigured" Description="Die E-Mail-Vorlage für den Kommunikationsbrief für das Auftragsprojekt ist nicht konfiguriert" />
   </Type>
   <Type Name="CommunicationLetterOperation">
-    <Member Name="CreateCommunicationLetterFromProject" Description="Kommunikationsbrief aus Projekt erstellen" />
+    <Member Name="CreateCommunicationLetterFromOrderProject" Description="Kommunikationsbrief aus Auftragsprojekt erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SendEmail" Description="E-Mail senden" />
@@ -63,10 +64,10 @@
     <Member Name="DocumentCriterias" Description="Kriterien des Dokuments" />
     <Member Name="Link" Description="Link" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="QMStatus" Description="QM-Status" />
     <Member Name="ResponsibleForAcceptance" Description="Verantwortlich für die Abnahme" />
     <Member Name="ResponsibleForDelivering" Description="Verantwortlich für die Lieferung" />
+    <Member Name="Source" Description="Quelle" />
     <Member Name="Type" Description="Typ" />
     <Member Name="VersionNumber" Description="Versionsnummer" />
   </Type>
@@ -78,6 +79,7 @@
     <Member Name="OpenLink" Description="Link öffnen" />
   </Type>
   <Type Name="DocumentQMOperation">
+    <Member Name="CreateDocumentQMFromOrderProject" Description="Dokument QM aus Auftragsprojekt anlegen" />
     <Member Name="CreateDocumentQMFromProject" Description="Dokument QM aus Projekt anlegen" />
     <Member Name="CreateISODocuments" Description="ISO-Dokumente erstellen" />
     <Member Name="Delete" Description="Löschen" />
@@ -157,6 +159,7 @@
     <Member Name="OfferingGroupFolder" Description="Angebotsgruppenordner" />
     <Member Name="OfferOrCalculation" Description="011: Angebot oder Kalkulation" />
     <Member Name="Order" Description="012: Auftrag" />
+    <Member Name="OrderProject" Description="Auftragsprojekt" />
     <Member Name="PlanningGroupFolder" Description="Ordner der Planungsgruppe" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProofOfPerformance" Description="021: Leistungsnachweis" />
@@ -190,17 +193,15 @@
   </Type>
   <Type Name="ISOReportOperation">
     <Member Name="Clone" Description="Klonen" />
-    <Member Name="CreateISOReportFromProject" Description="ISO-Bericht aus Projekt erstellen" />
+    <Member Name="CreateISOReportFromOrderProject" Description="ISO-Bericht aus Auftragsprojekt erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectCommunicationLetterMixin">
-    <Member Name="CommunicationLetterEmailTemplate" Description="E-Mail-Vorlage für Kommunikationsbriefe" />
-  </Type>
-  <Type Name="ProjectIsoMixin">
+  <Type Name="OrderProjectIsoMixin">
+    <Member Name="CommunicationLetterEmailTemplate" Description="E-Mail-Vorlage für Kommunikationsschreiben" />
     <Member Name="ISO9001Settings" Description="ISO 9001 Einstellungen" />
   </Type>
-  <Type Name="ProjectIsoTask">
+  <Type Name="OrderProjectIsoTask">
     <Member Name="SetISOSetting" Description="ISO-Einstellung einstellen" />
   </Type>
 </Translations>

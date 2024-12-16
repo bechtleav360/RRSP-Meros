@@ -2,7 +2,7 @@ import * as React from 'react'
 import { AutoLine, EntityLine, EntityStrip, TypeContext } from '@framework/Lines'
 import { SearchControl } from '@framework/Search';
 import { CustomerEntity, CustomerGroupEntity } from '../Meros.Project.Customers';
-import { OrderEntity, OrderPositionEntity } from '../../Orders/Meros.Project.Orders';
+import { OrderPositionEntity, OrderProjectEntity } from '../../Orders/Meros.Project.Orders';
 
 export default function Customer(p: { ctx: TypeContext<CustomerEntity> }): React.JSX.Element {
   var ctx = p.ctx;
@@ -15,13 +15,13 @@ export default function Customer(p: { ctx: TypeContext<CustomerEntity> }): React
         findOptions={{ queryName: CustomerGroupEntity, filterOptions: [{ token: CustomerGroupEntity.token(a => a.entity.isDummy), value: false }] }}
         filterRows={(ctxs: TypeContext<CustomerGroupEntity>[]) => ctxs.filter(ctx => !ctx.value.isDummy)} />
       {!ctx.value.isNew && <div>
-        <h3>{OrderEntity.nicePluralName()}</h3>
+        <h3>{OrderProjectEntity.nicePluralName()}</h3>
         <SearchControl                    
           findOptions={{
-            queryName: OrderEntity,
-            filterOptions: [{ token: OrderEntity.token(a => a.customer), value: ctx.value }],
+            queryName: OrderProjectEntity,
+            filterOptions: [{ token: OrderProjectEntity.token(a => a.customer), value: ctx.value }],
             columnOptionsMode: 'Add',
-            columnOptions: [{ token: OrderEntity.token(o => o.entity).expression<OrderPositionEntity[]>("OrderPositions").separatedByCommaDistinct().append(op => op.responsible) }]
+            columnOptions: [{ token: OrderProjectEntity.token(o => o.entity).expression<OrderPositionEntity[]>("OrderPositions").separatedByCommaDistinct().append(op => op.responsible) }]
           }} />                                                                                          
       </div>
       }

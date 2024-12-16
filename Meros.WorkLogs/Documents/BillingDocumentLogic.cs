@@ -60,7 +60,7 @@ public static class BillingDocumentLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(WordTemplateEntity), typeof(OrderTemplateMixin));
-            MixinDeclarations.AssertDeclared(typeof(OrderEntity), typeof(OrderDocumentMixin));
+            MixinDeclarations.AssertDeclared(typeof(OrderProjectEntity), typeof(OrderDocumentMixin));
 
             sb.Include<BillingDocumentEntity>()
                 .WithExpressionTo(bd => bd.BillableWorkLogs())
@@ -107,7 +107,7 @@ public static class BillingDocumentLogic
     {
         Aspose.Pdf.Document result = new Aspose.Pdf.Document();
 
-        var list = Database.RetrieveFromListOfLite(documents);
+        var list = Database.RetrieveList(documents);
 
         var fileName = (list.Only()?.ToString() ?? list.Select(a => a.Order).Distinct().Only()?.ToString() ?? $"Combined Billable Documents").RemoveChars(Path.GetInvalidFileNameChars()) + ".pdf";
 

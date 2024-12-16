@@ -16,17 +16,17 @@ import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.S
 
 export interface IDynamicTaskScript {}
 
-export module AccessTokenTask {
+export namespace AccessTokenTask {
   export const TFS : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.TFS");
   export const JIRA : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.JIRA");
 }
 
-export module AttachmentAlert {
+export namespace AttachmentAlert {
   export const AttachmentCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AttachmentAlert.AttachmentCreated");
   export const AttachmentDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AttachmentAlert.AttachmentDeleted");
 }
 
-export module AttachmentAlertMessage {
+export namespace AttachmentAlertMessage {
   export const NewAttachmentTargetCreatedIn0: MessageKey = new MessageKey("AttachmentAlertMessage", "NewAttachmentTargetCreatedIn0");
   export const AttachmentTarget0DeletedIn1: MessageKey = new MessageKey("AttachmentAlertMessage", "AttachmentTarget0DeletedIn1");
 }
@@ -44,11 +44,11 @@ export interface AttachmentEntity extends Entities.Entity {
   jiraLegacyId: string | null;
 }
 
-export module AttachmentFileType {
+export namespace AttachmentFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "AttachmentFileType.Attachment");
 }
 
-export module AttachmentOperation {
+export namespace AttachmentOperation {
   export const Save : Operations.ExecuteSymbol<AttachmentEntity> = registerSymbol("Operation", "AttachmentOperation.Save");
   export const Delete : Operations.DeleteSymbol<AttachmentEntity> = registerSymbol("Operation", "AttachmentOperation.Delete");
 }
@@ -80,7 +80,7 @@ export interface BoardFilterModel extends Entities.ModelEntity {
   labels: Entities.MList<LabelEntity>;
 }
 
-export module BoardMessage {
+export namespace BoardMessage {
   export const NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1: MessageKey = new MessageKey("BoardMessage", "NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1");
   export const CreateTaskWithMeAsOwner: MessageKey = new MessageKey("BoardMessage", "CreateTaskWithMeAsOwner");
   export const ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23: MessageKey = new MessageKey("BoardMessage", "ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23");
@@ -94,7 +94,7 @@ export module BoardMessage {
   export const NotBillableTasks: MessageKey = new MessageKey("BoardMessage", "NotBillableTasks");
 }
 
-export module BoardOperation {
+export namespace BoardOperation {
   export const Save : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Save");
   export const Discard : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Discard");
   export const Reactivate : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Reactivate");
@@ -121,19 +121,19 @@ export interface ColumnEntity extends Entities.Entity {
   automaticallyAssignTo: Entities.Lite<Authorization.UserEntity> | null;
 }
 
-export module ColumnOperation {
+export namespace ColumnOperation {
   export const Save : Operations.ExecuteSymbol<ColumnEntity> = registerSymbol("Operation", "ColumnOperation.Save");
   export const ArchiveAllTasks : Operations.ExecuteSymbol<ColumnEntity> = registerSymbol("Operation", "ColumnOperation.ArchiveAllTasks");
   export const Delete : Operations.DeleteSymbol<ColumnEntity> = registerSymbol("Operation", "ColumnOperation.Delete");
 }
 
-export module CommentAlert {
+export namespace CommentAlert {
   export const CommentCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "CommentAlert.CommentCreated");
   export const CommentModified : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "CommentAlert.CommentModified");
   export const CommentDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "CommentAlert.CommentDeleted");
 }
 
-export module CommentAlertMessage {
+export namespace CommentAlertMessage {
   export const NewCommentTargetCreatedIn0: MessageKey = new MessageKey("CommentAlertMessage", "NewCommentTargetCreatedIn0");
   export const CommentTargetModifiedIn0: MessageKey = new MessageKey("CommentAlertMessage", "CommentTargetModifiedIn0");
   export const CommentTarget0DeletedIn1: MessageKey = new MessageKey("CommentAlertMessage", "CommentTarget0DeletedIn1");
@@ -149,17 +149,17 @@ export interface CommentEntity extends Entities.Entity, ITextWithImagesEntity {
   text: string;
 }
 
-export module CommentOperation {
+export namespace CommentOperation {
   export const Save : Operations.ExecuteSymbol<CommentEntity> = registerSymbol("Operation", "CommentOperation.Save");
   export const Delete : Operations.DeleteSymbol<CommentEntity> = registerSymbol("Operation", "CommentOperation.Delete");
 }
 
-export module DevelopmentProcess {
+export namespace DevelopmentProcess {
   export const SyncProjects : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "DevelopmentProcess.SyncProjects");
   export const ArchiveTasks : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "DevelopmentProcess.ArchiveTasks");
 }
 
-export module DevelopmentTask {
+export namespace DevelopmentTask {
   export const SyncProjects : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.SyncProjects");
   export const ArchiveTasks : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.ArchiveTasks");
 }
@@ -185,7 +185,7 @@ export interface DynamicTaskScriptEval extends Eval.EvalEmbedded<IDynamicTaskScr
   Type: "DynamicTaskScriptEval";
 }
 
-export module DynamicTaskScriptOperation {
+export namespace DynamicTaskScriptOperation {
   export const Save : Operations.ExecuteSymbol<DynamicTaskScriptEntity> = registerSymbol("Operation", "DynamicTaskScriptOperation.Save");
   export const Delete : Operations.DeleteSymbol<DynamicTaskScriptEntity> = registerSymbol("Operation", "DynamicTaskScriptOperation.Delete");
 }
@@ -224,13 +224,13 @@ export interface LabelLiteModel extends Entities.ModelEntity {
   type: LabelTypeEntity | null;
 }
 
-export module LabelMessage {
+export namespace LabelMessage {
   export const SettingTheTypeGroupsLabelsTogetherInADropDownList: MessageKey = new MessageKey("LabelMessage", "SettingTheTypeGroupsLabelsTogetherInADropDownList");
   export const WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration: MessageKey = new MessageKey("LabelMessage", "WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration");
   export const ControlsTheDropDownListsThatWillBeShownInATaskBoard: MessageKey = new MessageKey("LabelMessage", "ControlsTheDropDownListsThatWillBeShownInATaskBoard");
 }
 
-export module LabelOperation {
+export namespace LabelOperation {
   export const Save : Operations.ExecuteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.Save");
   export const Discard : Operations.ExecuteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.Discard");
   export const Reactivate : Operations.ExecuteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.Reactivate");
@@ -250,7 +250,7 @@ export interface LabelTypeEntity extends Entities.Entity {
   kind: LabelKind | null;
 }
 
-export module LabelTypeOperation {
+export namespace LabelTypeOperation {
   export const Save : Operations.ExecuteSymbol<LabelTypeEntity> = registerSymbol("Operation", "LabelTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<LabelTypeEntity> = registerSymbol("Operation", "LabelTypeOperation.Delete");
 }
@@ -291,7 +291,7 @@ export interface ProjectTaskMixin extends Entities.MixinEntity {
   allowCreateWorkLogOnClosedTask: boolean;
 }
 
-export module ProjectWorkingOperation {
+export namespace ProjectWorkingOperation {
   export const Sync : Operations.ConstructSymbol_From<SynchronizationEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkingOperation.Sync");
 }
 
@@ -302,12 +302,12 @@ export interface SupervisedUserEntity extends Entities.Entity {
   user: Entities.Lite<Authorization.UserEntity>;
 }
 
-export module SupervisedUserOperation {
+export namespace SupervisedUserOperation {
   export const Save : Operations.ExecuteSymbol<SupervisedUserEntity> = registerSymbol("Operation", "SupervisedUserOperation.Save");
   export const Delete : Operations.DeleteSymbol<SupervisedUserEntity> = registerSymbol("Operation", "SupervisedUserOperation.Delete");
 }
 
-export module SyncCondition {
+export namespace SyncCondition {
   export const FullSynchronization : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "SyncCondition.FullSynchronization");
 }
 
@@ -320,7 +320,7 @@ export interface SynchronizationEntity extends Entities.Entity {
   numChanges: number | null;
 }
 
-export module SynchronizationMessage {
+export namespace SynchronizationMessage {
   export const ApplicationConfigurationEntity: MessageKey = new MessageKey("SynchronizationMessage", "ApplicationConfigurationEntity");
 }
 
@@ -332,7 +332,7 @@ export interface SyncIntegrationEmbedded extends Entities.EmbeddedEntity {
   projectName: string;
 }
 
-export module TaskAlert {
+export namespace TaskAlert {
   export const NewTaskCreatedForYou : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.NewTaskCreatedForYou");
   export const NewTaskAssignedToYou : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.NewTaskAssignedToYou");
   export const NoLongerAssignedToTask : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.NoLongerAssignedToTask");
@@ -356,7 +356,7 @@ export module TaskAlert {
   export const TaskBudgetExceedsLimit : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskBudgetExceedsLimit");
 }
 
-export module TaskAlertMessage {
+export namespace TaskAlertMessage {
   export const TargetHasBeenCreatedForYou: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenCreatedForYou");
   export const YouHaveBeenAssignedToTarget: MessageKey = new MessageKey("TaskAlertMessage", "YouHaveBeenAssignedToTarget");
   export const YouAreNoLongerAssignedToTarget: MessageKey = new MessageKey("TaskAlertMessage", "YouAreNoLongerAssignedToTarget");
@@ -431,9 +431,11 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   selectWorkLogCommentFromList: boolean;
   commentList: string | null;
   budget: TaskBudgetEmbedded | null;
+  onlyAllowedUsers: boolean;
+  allowedUsers: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
-export module TaskMessage {
+export namespace TaskMessage {
   export const CreateTask: MessageKey = new MessageKey("TaskMessage", "CreateTask");
   export const Create: MessageKey = new MessageKey("TaskMessage", "Create");
   export const Comment: MessageKey = new MessageKey("TaskMessage", "Comment");
@@ -489,7 +491,7 @@ export interface TaskMoveProjectOptionsModel extends Entities.ModelEntity {
   project: Entities.Lite<Project.ProjectEntity>;
 }
 
-export module TaskOperation {
+export namespace TaskOperation {
   export const Save : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Save");
   export const ArchiveDiscard : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ArchiveDiscard");
   export const ArchiveDone : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ArchiveDone");
@@ -521,7 +523,7 @@ export interface TaskRelationshipEntity extends Entities.Entity {
   type: TaskRelationshipType;
 }
 
-export module TaskRelationshipOperation {
+export namespace TaskRelationshipOperation {
   export const Save : Operations.ExecuteSymbol<TaskRelationshipEntity> = registerSymbol("Operation", "TaskRelationshipOperation.Save");
   export const Delete : Operations.ExecuteSymbol<TaskRelationshipEntity> = registerSymbol("Operation", "TaskRelationshipOperation.Delete");
 }
@@ -559,7 +561,7 @@ export interface TeamMemberEntity extends Entities.Entity {
   user: Entities.Lite<Authorization.UserEntity>;
 }
 
-export module TeamMemberOperation {
+export namespace TeamMemberOperation {
   export const Save : Operations.ExecuteSymbol<TeamMemberEntity> = registerSymbol("Operation", "TeamMemberOperation.Save");
   export const Delete : Operations.DeleteSymbol<TeamMemberEntity> = registerSymbol("Operation", "TeamMemberOperation.Delete");
 }

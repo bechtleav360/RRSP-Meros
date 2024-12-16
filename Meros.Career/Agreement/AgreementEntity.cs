@@ -1,0 +1,108 @@
+using Signum.Authorization;
+
+namespace Meros.Career.Agreement;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class AgreementEntity : Entity
+{
+    public Lite<UserEntity> User { get; set; }
+    public DateOnly AgreedOn { get; set; } = Clock.Today;
+    public AgreementState State { get; set; }
+    public Lite<AgreementEntity>? Previous { get; set; }
+
+    [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
+    public MList<AgreementTargetEntity> Targets { get; set; } = [];
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{User} - {AgreedOn}");
+}
+
+[AutoInit]
+public static class AgreementOperation
+{    
+    public static readonly ConstructSymbol<AgreementEntity>.From<UserEntity> CreateAgreementFromUser;
+    public static readonly ConstructSymbol<AgreementEntity>.From<AgreementEntity> CreateNext;
+    public static readonly ExecuteSymbol<AgreementEntity> Activate;
+    public static readonly ExecuteSymbol<AgreementEntity> BackToDraft;
+    public static readonly ExecuteSymbol<AgreementEntity> Close;
+    public static readonly ExecuteSymbol<AgreementEntity> Reopen;
+    public static readonly ExecuteSymbol<AgreementEntity> Save;
+    public static readonly DeleteSymbol<AgreementEntity> Delete;
+}
+
+[EntityKind(EntityKind.Part, EntityData.Transactional)]
+public class AgreementTargetEntity : Entity, ICanBeOrdered
+{
+    [NotNullValidator(Disabled =true)]
+    public Lite<AgreementEntity> Agreement { get; set; }
+    public AgreementTargetType Type { get; set; }
+    public DateOnly Deadline { get; set; }
+    public bool Completed { get; set; }
+    [StringLengthValidator(Max = int.MaxValue)]
+    public string? Text { get; set; }    
+    public int Order { get; set; }
+    public Lite<CertificateEntity>? Certificate { get; set; }
+    public Lite<TrainingEntity>? Training { get; set; }
+    
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SkillLevelEmbedded> SkillLevels { get; set; } = [];
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Agreement} - {Type}");
+
+    
+
+    internal AgreementTargetEntity Clone() => new AgreementTargetEntity
+    {
+        Completed = false,
+        Type = Type,
+        Deadline = Deadline,
+        Text = Text,
+        Certificate = Certificate,
+        SkillLevels = SkillLevels.Select(s => new SkillLevelEmbedded
+        {
+            Skill = s.Skill,
+            Level = s.Level
+        }).ToMList(),
+    };
+
+       
+}
+
+public class AgreementModel : ModelEntity
+{
+    public Lite<CareerPathEntity> CareerPath { get; set; }
+    public Lite<CareerPathStepEntity> Step { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<SkillEntity> Skills { get; set; } = [];
+}
+
+public enum AgreementTargetType
+{
+    Certificate,
+    Training,
+    Learning,
+    Experience,
+    Text,
+}
+
+public enum AgreementState
+{
+    Draft,
+    Active,
+    Closed
+}
+
+public enum AgreementMessage
+{
+    ThisPlanIsNotTheLastPlan,
+    Current,    
+    Next, 
+    TargetText,
+    PleaseEnterTargetDescription,
+    ShowAll,
+    GeneralSkills,
+    CreateCertificate,
+    CreateTraining
+}

@@ -1,6 +1,12 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2024-12-11": ["fix Project Charter"],
+  "2024-11-29": ["Business Case changes"],
+  "2024-11-26": ["fix Work Package Sprint"],
+  "2024-11-19": ["Business Case changes"],
+  "2024-11-11": ["merge tabs in Business Case"],
+  "2024-11-04": ["add Business Case"],
   "2024-10-28": ["fix Change Request list number", "add Create new Absence time button", "fix date format in weekly view of resource planning"],
   "2024-10-22": ["fix WP diagram, end date calculation"],
   "2024-10-16": ["move Absence Time to Absence Overview"],

@@ -48,8 +48,6 @@ export namespace StatementOfWorkClient {
   }
   
   export namespace API {
-    export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {
-      return ajaxGet({ url: "/api/sow/propertyRoute?" + QueryString.stringify({ typeName: propertyRoute.parent!.rootType!.name, propertyPath: propertyRoute.propertyPath() }) });
-    }
+
   }
 }

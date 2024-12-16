@@ -79,7 +79,7 @@ public static class WorkLogLogic
         As.Expression(() => Database.Query<WorkLogEntity>().Where(bl => bl.Billable!.OrderPosition.Is(op)));
 
     [AutoExpressionField]
-    public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderEntity op) =>
+    public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderProjectEntity op) =>
         As.Expression(() => Database.Query<WorkLogEntity>().Where(bl => bl.Billable!.OrderPosition.Entity.Order.Is(op)));
 
     [AutoExpressionField]
@@ -128,7 +128,7 @@ public static class WorkLogLogic
                 .WithExpressionFrom((TaskEntity t) => t.WorkLogs())
                 .WithExpressionFrom((UserEntity t) => t.WorkLogs())
                 .WithExpressionFrom((OrderPositionEntity op) => op.BillableWorkLogs())
-                .WithExpressionFrom((OrderEntity op) => op.BillableWorkLogs())
+                .WithExpressionFrom((OrderProjectEntity op) => op.BillableWorkLogs())
                 .WithExpressionFrom((UserDayStateEntity uds) => uds.WorkLogs())
                 .WithExpressionTo(wl => wl.DayState())
                 .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
@@ -237,7 +237,7 @@ public static class WorkLogLogic
             {
                 Construct = (wls, args) =>
                 {
-                    var worklogs = wls.RetrieveFromListOfLite();
+                    var worklogs = wls.RetrieveList();
 
                     var tasks = worklogs.Select(a => a.Task).Distinct().ToList();
 
@@ -449,7 +449,7 @@ public static class WorkLogLogic
 
         if (rule == null)
         {
-            if (!Database.Query<OrderPositionEntity>().Any(op => op.Projects.Contains(task.Project)))
+            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Project)))
                 return (BillableBehaviour.Workable, null);
 
             throw new InvalidOperationException("No applicable Billable Rule found");
@@ -629,9 +629,13 @@ public static class WorkLogLogic
                     if (wl.Locked() && !WorklogPermission.EditLockedWorkLogs.IsAuthorized())
                         throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
 
+
                     var isModified = GraphExplorer.IsGraphModified(wl);
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
+                    
+                    if(task.OnlyAllowedUsers && !task.AllowedUsers.Contains(wl.User))
+                        throw new InvalidOperationException(WorkLogMessage.OnlyAllowedUsersCanCreateWorkLogOnSelectedTask.NiceToString());
 
                     if (task.State != TaskState.Active && !task.Project.RetrieveFromCache().Mixin<ProjectTaskMixin>().AllowCreateWorkLogOnClosedTask)
                         throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
@@ -1016,7 +1020,7 @@ Comment After: {wl.Comment}" : null,
 
 public class WarningProxy
 {
-    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isFicticious, DayLogWarning? originalWarning, Lite<OrderEntity>? order)
+    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isFicticious, DayLogWarning? originalWarning, Lite<OrderProjectEntity>? order)
     {
         Lite = lite;
         StartTime = startTime;
@@ -1048,7 +1052,7 @@ public class WarningProxy
     public bool AvoidConsecutiveTimeLimit { get; }
     public DayLogWarning? OriginalWarning { get; }
     public DayLogWarning? NewWarning { get; set; }
-    public Lite<OrderEntity>? Order { get; set; }
+    public Lite<OrderProjectEntity>? Order { get; set; }
 
     public Interval<TimeOnly> Interval() => new Interval<TimeOnly>(StartTime, EndTime);
 

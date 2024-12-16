@@ -27,11 +27,11 @@ export interface StatementOfWorkEntity extends Entities.Entity {
   editors: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
-export module StatementOfWorkFileType {
+export namespace StatementOfWorkFileType {
   export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "StatementOfWorkFileType.ReportFile");
 }
 
-export module StatementOfWorkMessage {
+export namespace StatementOfWorkMessage {
   export const CloneOf0: MessageKey = new MessageKey("StatementOfWorkMessage", "CloneOf0");
   export const ThisServiceTemplateIsUsed: MessageKey = new MessageKey("StatementOfWorkMessage", "ThisServiceTemplateIsUsed");
   export const ThisTemplateIsUsed: MessageKey = new MessageKey("StatementOfWorkMessage", "ThisTemplateIsUsed");
@@ -66,7 +66,7 @@ export interface StatementOfWorkModel extends Entities.ModelEntity {
   requiredServices: Entities.MList<Entities.Lite<StatementOfWorkServiceTemplateEntity>>;
 }
 
-export module StatementOfWorkOperation {
+export namespace StatementOfWorkOperation {
   export const Create : Operations.ConstructSymbol_Simple<StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Create");
   export const Clone : Operations.ConstructSymbol_From<StatementOfWorkEntity, StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Clone");
   export const Save : Operations.ExecuteSymbol<StatementOfWorkEntity> = registerSymbol("Operation", "StatementOfWorkOperation.Save");
@@ -91,7 +91,7 @@ export interface StatementOfWorkServiceEntity extends Entities.Entity {
   order: number;
 }
 
-export module StatementOfWorkServiceOperation {
+export namespace StatementOfWorkServiceOperation {
   export const Save : Operations.ExecuteSymbol<StatementOfWorkServiceEntity> = registerSymbol("Operation", "StatementOfWorkServiceOperation.Save");
   export const Delete : Operations.DeleteSymbol<StatementOfWorkServiceEntity> = registerSymbol("Operation", "StatementOfWorkServiceOperation.Delete");
 }
@@ -110,7 +110,7 @@ export interface StatementOfWorkServiceTemplateEntity extends Entities.Entity {
   ticketPrice: number;
 }
 
-export module StatementOfWorkServiceTemplateOperation {
+export namespace StatementOfWorkServiceTemplateOperation {
   export const Save : Operations.ExecuteSymbol<StatementOfWorkServiceTemplateEntity> = registerSymbol("Operation", "StatementOfWorkServiceTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<StatementOfWorkServiceTemplateEntity> = registerSymbol("Operation", "StatementOfWorkServiceTemplateOperation.Delete");
 }

@@ -24,7 +24,7 @@ export interface ProjectStakeholderTemplateEntity extends Entities.Entity {
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export module ProjectStakeholderTemplateOperation {
+export namespace ProjectStakeholderTemplateOperation {
   export const Save : Operations.ExecuteSymbol<ProjectStakeholderTemplateEntity> = registerSymbol("Operation", "ProjectStakeholderTemplateOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectStakeholderTemplateEntity> = registerSymbol("Operation", "ProjectStakeholderTemplateOperation.Delete");
 }
@@ -94,13 +94,13 @@ export interface StakeholderLogEntity extends Entities.Entity {
   comment: string;
 }
 
-export module StakeholderLogOperation {
+export namespace StakeholderLogOperation {
   export const Create : Operations.ConstructSymbol_Simple<StakeholderLogEntity> = registerSymbol("Operation", "StakeholderLogOperation.Create");
   export const Save : Operations.ExecuteSymbol<StakeholderLogEntity> = registerSymbol("Operation", "StakeholderLogOperation.Save");
   export const Delete : Operations.DeleteSymbol<StakeholderLogEntity> = registerSymbol("Operation", "StakeholderLogOperation.Delete");
 }
 
-export module StakeholderMessage {
+export namespace StakeholderMessage {
   export const StakeholderManagement: MessageKey = new MessageKey("StakeholderMessage", "StakeholderManagement");
   export const Identification: MessageKey = new MessageKey("StakeholderMessage", "Identification");
   export const MeasurePlanning: MessageKey = new MessageKey("StakeholderMessage", "MeasurePlanning");
@@ -114,8 +114,6 @@ export module StakeholderMessage {
   export const SupplierContacts: MessageKey = new MessageKey("StakeholderMessage", "SupplierContacts");
   export const ExportContactList: MessageKey = new MessageKey("StakeholderMessage", "ExportContactList");
   export const HasStakeHolderAccess: MessageKey = new MessageKey("StakeholderMessage", "HasStakeHolderAccess");
-  export const ThereIsNotAnyStakeholdersForThisProject: MessageKey = new MessageKey("StakeholderMessage", "ThereIsNotAnyStakeholdersForThisProject");
-  export const PleaseSelectTheEmailRecipientsFromStakeholdersList: MessageKey = new MessageKey("StakeholderMessage", "PleaseSelectTheEmailRecipientsFromStakeholdersList");
 }
 
 export const StakeholderModel: Type<StakeholderModel> = new Type<StakeholderModel>("StakeholderModel");
@@ -124,12 +122,12 @@ export interface StakeholderModel extends Entities.ModelEntity {
   project: Entities.Lite<Project.ProjectEntity>;
 }
 
-export module StakeholderOperation {
+export namespace StakeholderOperation {
   export const Save : Operations.ExecuteSymbol<StakeholderEntity> = registerSymbol("Operation", "StakeholderOperation.Save");
   export const Delete : Operations.DeleteSymbol<StakeholderEntity> = registerSymbol("Operation", "StakeholderOperation.Delete");
 }
 
-export module StakeholderPermission {
+export namespace StakeholderPermission {
   export const AccessToStakeholder : Basics.PermissionSymbol = registerSymbol("Permission", "StakeholderPermission.AccessToStakeholder");
 }
 

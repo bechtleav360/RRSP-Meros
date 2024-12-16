@@ -76,15 +76,15 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
               return <>{JavascriptMessage.loading.niceToString()}</>;
             return (<div className="d-flex align-items-baseline">
               {opt.isEncryped && <LockedContent project={ctx.value.project} unlocked={opt.ctx !== undefined} />}
-              {opt.ctx !== undefined && <HtmlEditorLine
-                ctx={opt.ctx}
+              {opt.ctx !== undefined && <div style={{ flexGrow: 1 }}><HtmlEditorLine
+                ctx={opt.ctx.subCtx({ formGroupStyle: 'None' })}
                 small
                 htmlAttributes={{ style: { width: "100%", backgroundColor: opt.ctx.readOnly ? "#e9ecef" : "" } }}
                 readOnly={opt.ctx.readOnly}
                 toolbarButtons={() => <div />}
                 spellCheck
                 mandatory
-              />}
+              /></div>}
             </div>);
           }} />}
       </span>

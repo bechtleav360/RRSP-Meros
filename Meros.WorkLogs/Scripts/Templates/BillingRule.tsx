@@ -91,7 +91,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
                 queryName: OrderPositionEntity,
                 filterOptions: [
                   {
-                    token: OrderPositionEntity.token(a => a.entity.projects).any(),
+                    token: OrderPositionEntity.token(a => a.order.entity!.projects).any(),
                     value: project,
                     pinned: { label: "Only for project " + getToString(project), active: "Checkbox_Checked" },
                   }

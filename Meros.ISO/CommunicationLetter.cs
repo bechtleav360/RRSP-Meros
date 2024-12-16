@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Orders;
 using Signum.Files;
 using Signum.Mailing.Templates;
 
@@ -7,7 +8,9 @@ namespace Meros.ISO;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class CommunicationLetterEntity : Entity
 {
-    public Lite<ProjectEntity> Project{ get; set; }
+    public Lite<ProjectEntity>? Project{ get; private set; }
+    
+    public Lite<OrderProjectEntity>? OrderProject{ get; set; }
 
     public DateOnly Date { get; set; }
 
@@ -23,13 +26,13 @@ public class CommunicationLetterEntity : Entity
     public MList<CommunicationLetterItemEmbedded> Items { get; set; } = new MList<CommunicationLetterItemEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project} {LetterType} - {Title}");
+    public override string ToString() => As.Expression(() => $"{OrderProject} {LetterType} - {Title}");
 }
 
 [AutoInit]
 public static class CommunicationLetterOperation
 {
-    public static readonly ConstructSymbol<CommunicationLetterEntity>.From<ProjectEntity> CreateCommunicationLetterFromProject;
+    public static readonly ConstructSymbol<CommunicationLetterEntity>.From<OrderProjectEntity> CreateCommunicationLetterFromOrderProject;
     public static readonly ExecuteSymbol<CommunicationLetterEntity> Save;
     public static readonly ExecuteSymbol<CommunicationLetterEntity> SendEmail;
     public static readonly DeleteSymbol<CommunicationLetterEntity> Delete;
@@ -76,18 +79,7 @@ public static class CommunicationLetterFileType
     public static readonly FileTypeSymbol Attachment;
 }
 
-
-public class ProjectCommunicationLetterMixin : MixinEntity
-{
-    ProjectCommunicationLetterMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public Lite<EmailTemplateEntity>? CommunicationLetterEmailTemplate { get; set; }
-}
-
 public enum CommunicationLetterMessage
 {
-    ProjectCommunicationLetterEmailTemplateIsNotConfigured
+    OrderProjectCommunicationLetterEmailTemplateIsNotConfigured
 }

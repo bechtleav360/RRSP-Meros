@@ -7,6 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
@@ -21,13 +22,13 @@ export interface InternalProjectModel extends Entities.ModelEntity {
   signatureEmailReceiver: Entities.Lite<Authorization.UserEntity>;
 }
 
-export module InvestmentAlert {
+export namespace InvestmentAlert {
   export const InvestmentSent : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentSent");
   export const InvestmentApproved : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentApproved");
   export const InvestmentRejected : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "InvestmentAlert.InvestmentRejected");
 }
 
-export module InvestmentAlertMessage {
+export namespace InvestmentAlertMessage {
   export const TargetHasBeenSentForApproval: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetHasBeenSentForApproval");
   export const TargetApprovedBy0: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetApprovedBy0");
   export const TargetRejectedBy0: MessageKey = new MessageKey("InvestmentAlertMessage", "TargetRejectedBy0");
@@ -49,6 +50,7 @@ export interface InvestmentEntity extends Entities.Entity {
   totalHours: number;
   previous: Entities.Lite<InvestmentEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
+  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   rejectComment: string | null;
   approver: Entities.Lite<Authorization.UserEntity> | null;
   initialSituation: string | null;
@@ -62,12 +64,12 @@ export interface InvestmentEntity extends Entities.Entity {
   generatedFile: Files.FilePathEmbedded | null;
 }
 
-export module InvestmentFileType {
+export namespace InvestmentFileType {
   export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "InvestmentFileType.ReportFile");
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "InvestmentFileType.Attachment");
 }
 
-export module InvestmentMessage {
+export namespace InvestmentMessage {
   export const ProjectIsNotSelected: MessageKey = new MessageKey("InvestmentMessage", "ProjectIsNotSelected");
   export const InvestmentHasNotAssignedToAnyProject: MessageKey = new MessageKey("InvestmentMessage", "InvestmentHasNotAssignedToAnyProject");
   export const AlreadyAssigned: MessageKey = new MessageKey("InvestmentMessage", "AlreadyAssigned");
@@ -95,7 +97,7 @@ export module InvestmentMessage {
   export const InvestmentTemplateIsNotCreated: MessageKey = new MessageKey("InvestmentMessage", "InvestmentTemplateIsNotCreated");
 }
 
-export module InvestmentOperation {
+export namespace InvestmentOperation {
   export const Create : Operations.ConstructSymbol_Simple<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Create");
   export const Clone : Operations.ConstructSymbol_From<InvestmentEntity, InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Clone");
   export const Save : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Save");
@@ -105,7 +107,8 @@ export module InvestmentOperation {
   export const Reject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Reject");
   export const Archive : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Archive");
   export const AssignToProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.AssignToProject");
-  export const CreateNewProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewProject");
+  export const CreateNewProjectAndOrderProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewProjectAndOrderProject");
+  export const CreateNewOrderProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewOrderProject");
   export const Delete : Operations.DeleteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Delete");
 }
 

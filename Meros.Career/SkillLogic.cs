@@ -1,18 +1,7 @@
-using DocumentFormat.OpenXml.Packaging;
-using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
-using Signum.DynamicQuery.Tokens;
 using Signum.Files;
-using System.IO;
-using Signum.Excel;
-using Microsoft.VisualStudio.Services.Common;
-using DocumentFormat.OpenXml.Wordprocessing;
-using System.Collections.Generic;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
-using System.Text.RegularExpressions;
-using System.Linq;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
 using Signum.UserAssets.Queries;
@@ -37,6 +26,10 @@ public static class SkillLogic
     public static IQueryable<UserTrainingEntity> UserTrainings(this UserEntity u) =>
   As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u)));
 
+    [AutoExpressionField]
+    public static IQueryable<UserTrainingEntity> UserTrainings(this UserSkillEntity u) =>
+As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u.User) && a.Training.Entity.SkillLevels.Any(a => a.Skill.Is(u.Skill))));
+
 
     [AutoExpressionField]
     public static IQueryable<UserCertificateEntity> UserCertificates(this CertificateEntity t) =>
@@ -46,6 +39,20 @@ public static class SkillLogic
     public static IQueryable<UserCertificateEntity> UserCertificates(this UserEntity u) =>
   As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u)));
 
+    [AutoExpressionField]
+    public static IQueryable<UserCertificateEntity> UserCertificates(this UserSkillEntity u) =>
+As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u.User) && a.Certificate.Entity.SkillLevels.Any(a => a.Skill.Is(u.Skill))));
+
+    [AutoExpressionField]
+    public static IQueryable<ExperienceEntity> Experiences(this UserEntity u) =>
+As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u)));
+
+    [AutoExpressionField]
+    public static IQueryable<ExperienceEntity> Experiences(this UserSkillEntity u) =>
+As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.User) && a.UsedSkills.Contains(u.Skill)));
+
+    [AutoExpressionField]
+    public static bool IsLevelSet(this UserSkillEntity u) => As.Expression(() => u.SkillLevel != null);
 
     public static ResetLazy<HashSet<SkillEntity>> SkillCache;
 
@@ -107,6 +114,10 @@ public static class SkillLogic
                     e.SkillLevel
                 });
 
+            var ex = QueryLogic.Expressions.Register((UserSkillEntity u) => u.IsLevelSet());
+            ex.ForceIsAllowed = () => null;
+            ex.ForcePropertyRoute = new Box<PropertyRoute?>(null);
+
             UserSkillGraph.Register();
 
             QueryUtils.OrderAdapters.Add(qt =>
@@ -122,9 +133,10 @@ public static class SkillLogic
                 return null;
             });
 
-            QueryLogic.Expressions.RegisterWithParameter(
+            var info = QueryLogic.Expressions.RegisterWithParameter(
                 (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "UserSkill",
                 qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
+
 
             sb.Include<CertificateEntity>()
               .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
@@ -171,7 +183,8 @@ public static class SkillLogic
                         AssistanceCertificateFile = a.CertificateFile,
                         Notes = a.Notes,
                         Training = training.ToLite(),
-                        Date = a.Date,
+                        StartDate = a.Date,
+                        EndDate = null,
                         User = a.User,
                     }).UnsafeInsert();
 
@@ -189,6 +202,7 @@ public static class SkillLogic
                  .WithDelete(UserCertificateOperation.Delete)
                  .WithExpressionFrom((UserEntity u) => u.UserCertificates())
                  .WithExpressionFrom((CertificateEntity c) => c.UserCertificates())
+                 .WithExpressionFrom((UserSkillEntity c) => c.UserCertificates())
                  .WithQuery(() => e => new
                  {
                      Entity = e,
@@ -236,7 +250,7 @@ public static class SkillLogic
                         CertificateFile = a.AssistanceCertificateFile,
                         Notes = a.Notes,
                         Certificate = certificate.ToLite(),
-                        Date = a.Date,
+                        Date = a.StartDate,
                         User = a.User,
                     }).UnsafeInsert();
 
@@ -252,13 +266,15 @@ public static class SkillLogic
                  .WithDelete(UserTrainingOperation.Delete)
                  .WithExpressionFrom((UserEntity u) => u.UserTrainings())
                  .WithExpressionFrom((TrainingEntity c) => c.UserTrainings())
+                 .WithExpressionFrom((UserSkillEntity c) => c.UserTrainings())
                  .WithQuery(() => e => new
                  {
                      Entity = e,
                      e.Id,
                      e.User,
                      e.Training,
-                     e.Date,
+                     e.StartDate,
+                     e.EndDate,
                      e.AssistanceCertificateFile,
                  });
 
@@ -266,6 +282,8 @@ public static class SkillLogic
                 .WithUniqueIndexMList(a => a.UsedSkills, mle => new { mle.Parent, mle.Element })
                 .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills.Select(skill=>(skill, (int?)null)).ToList()))
                 .WithDelete(ExperienceOperation.Delete)
+                .WithExpressionFrom((UserEntity u) => u.Experiences())
+                .WithExpressionFrom((UserSkillEntity c) => c.Experiences())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -345,7 +363,7 @@ public static class SkillLogic
             .Where(a => !result.ContainsKey(a.skill))
             .ToList();
 
-        if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel), PropertyAllowed.Write) == null)
+        if (PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel).CanBeAllowedFor(PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
@@ -353,7 +371,7 @@ public static class SkillLogic
                 SkillLevel = a.level
             }).ToList().ForEach(a => a.Execute(UserSkillOperation.Save));
 
-        else if (PropertyAuthLogic.GetAllowedFor(PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevelFromTalent), PropertyAllowed.Write) == null)
+        else if (PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevelFromTalent).CanBeAllowedFor(PropertyAllowed.Write) == null)
             remaining.Select(a => new UserSkillEntity
             {
                 User = user,
@@ -378,23 +396,23 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
             Execute = (e, _) => { },
         }.Register();
 
-        new Execute(SkillOperation.Publish)
+        new Execute(SkillOperation.Lock)
         {
-            FromStates = { SkillState.Draft },
-            ToStates = { SkillState.Published },
+            FromStates = { SkillState.Open },
+            ToStates = { SkillState.Locked },
             Execute = (e, _) =>
             {
-                e.State = SkillState.Published;
+                e.State = SkillState.Locked;
             },
         }.Register();
 
-        new Execute(SkillOperation.BackToDraft)
+        new Execute(SkillOperation.Unlock)
         {
-            FromStates = { SkillState.Published },
-            ToStates = { SkillState.Draft },
+            FromStates = { SkillState.Locked },
+            ToStates = { SkillState.Open },
             Execute = (e, _) =>
             {
-                e.State = SkillState.Draft;
+                e.State = SkillState.Open;
             },
         }.Register();
 
@@ -479,7 +497,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
 
                     var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
                     if (missingSkills.Any())
-                        throw new InvalidOperationException("There are some skills not self-evaluated:" + missingSkills.CommaAnd(a => a.Name));
+                        throw new MissingSkillsException("There are some skills not self-evaluated:\n" + missingSkills.ToString(a => "* " + a.Name, "\n"));
 
                     user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.PrincipalEvaluation;
 
@@ -494,7 +512,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
         {
             CanExecuteExpression = canExecuteExpression,
             FromStates = { SkillEvaluationStatus.PrincipalEvaluation },
-            ToStates = { SkillEvaluationStatus.Agreement },
+            ToStates = { SkillEvaluationStatus.Alignment },
             Execute = (user, _) =>
             {
                 var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
@@ -502,7 +520,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
                 );
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.PrincipalAnswered)).ToList();
                 if (missingSkills.Any())
-                    throw new InvalidOperationException("There are many skills not yet evaluated by principal:" + missingSkills.CommaAnd(a => a.Name));
+                    throw new MissingSkillsException("There are some skills not yet evaluated by principal:\n" + missingSkills.ToString(a => "* " + a.Name, "\n"));
 
                 Database.Query<UserSkillEntity>().Where(us => us.User.Is(user))
                     .Where(a => !a.IsConflict)
@@ -510,29 +528,39 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
                     .Set(a => a.NewSkillLevel, a => a.SkillLevelFromPrincipal)
                     .Execute();
 
-                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Agreement;
+                user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Alignment;
             },
         }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
-        new Execute(UserSkillEvaluationOperation.FinishAgreement)
+        new Execute(UserSkillEvaluationOperation.FinishEvaluationAlignment)
         {
             CanExecuteExpression = canExecuteExpression,
-            FromStates = { SkillEvaluationStatus.Agreement },
+            FromStates = { SkillEvaluationStatus.Alignment },
             ToStates = { SkillEvaluationStatus.Idle },
             Execute = (user, _) =>
             {
-                Database.Query<UserSkillEntity>().Where(us => us.User.Is(user))
-                    .Where(a => a.NewSkillLevel != null)
-                    .UnsafeUpdate(a => a.SkillLevel, a => a.NewSkillLevel);
+                var missingSkills = user.UserSkills().Where(a=> a.IsConflict && a.NewSkillLevel == null).ToList();
+                if (missingSkills.Any())
+                    throw new MissingSkillsException("There are some skills with conflicts that have not been aligned: \n" + missingSkills.ToString(a => "* " + a.Skill.ToString(), "\n"));
 
-                Database.Query<UserSkillEntity>().Where(us => us.User.Is(user))
-                .UnsafeUpdate()
-                .Set(a => a.SkillLevelFromTalent, a => null)
-                .Set(a => a.TalentAnswered, a => false)
-                .Set(a => a.SkillLevelFromPrincipal, a => null)
-                .Set(a => a.PrincipalAnswered, a => false)
-                .Set(a => a.NewSkillLevel, a => null)
-                .Execute();
+
+                var userSkills = Database.Query<UserSkillEntity>().Where(us => us.User.Is(user));
+
+                userSkills
+                    .Where(a => !a.IsConflict && a.NewSkillLevel == null)
+                    .UnsafeUpdate()
+                    .Set(a => a.NewSkillLevel, a => a.SkillLevelFromPrincipal)
+                    .Execute();
+
+                userSkills
+                    .UnsafeUpdate()
+                    .Set(a => a.SkillLevelFromTalent, a => null)
+                    .Set(a => a.TalentAnswered, a => false)
+                    .Set(a => a.SkillLevelFromPrincipal, a => null)
+                    .Set(a => a.PrincipalAnswered, a => false)
+                    .Set(a => a.NewSkillLevel, a => null)
+                    .Set(a => a.SkillLevel, a => a.NewSkillLevel ?? a.SkillLevel)
+                    .Execute();
 
                 user.Mixin<UserCareerMixin>().SkillEvaluationStatus = SkillEvaluationStatus.Idle;
             },
@@ -541,7 +569,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
         new Execute(UserSkillEvaluationOperation.RestartEvaluation)
         {
             CanExecuteExpression = canExecuteExpression,
-            FromStates = { SkillEvaluationStatus.UserEvaluation, SkillEvaluationStatus.PrincipalEvaluation, SkillEvaluationStatus.Agreement },
+            FromStates = { SkillEvaluationStatus.UserEvaluation, SkillEvaluationStatus.PrincipalEvaluation, SkillEvaluationStatus.Alignment },
             ToStates = { SkillEvaluationStatus.Idle },
             Execute = (user, _) =>
             {
@@ -551,3 +579,10 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
     }
 }
 
+
+[Serializable]
+public class MissingSkillsException : Exception
+{
+    public MissingSkillsException(string message) : base(message) { }
+
+}

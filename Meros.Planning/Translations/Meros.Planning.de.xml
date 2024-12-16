@@ -79,6 +79,60 @@
     <Member Name="OnHold" Description="Zurückgestellt" />
     <Member Name="Open" Description="Offen" />
   </Type>
+  <Type Name="BusinessCaseBaselineEmbedded" Description="Baseline für den Business Case">
+    <Member Name="BaseLine" Description="BaseLine" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Version" Description="Version" />
+  </Type>
+  <Type Name="BusinessCaseEntity" Description="Business Case">
+    <Member Name="Baselines" Description="Baselines" />
+    <Member Name="ClientSummary" Description="Zusammenfassung des Auftraggebers" />
+    <Member Name="ExpectedBenefits" Description="Erwarteter Nutzen" />
+    <Member Name="ExpectedBenefitsGoals" Description="Erwarteter Nutzen Ziele" />
+    <Member Name="ExpectedNegativeSideEffect" Description="Erwarteter negativer Nebeneffekt" />
+    <Member Name="InvestmentCalculation" Description="Investitionsrechnung" />
+    <Member Name="MainRisks" Description="Hauptrisiken" />
+    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="Options" Description="Optionen" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="ReasonGoals" Description="Grund Ziele" />
+    <Member Name="Reasons" Description="Gründe" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="TimeFrame" Description="Zeitlicher Rahmen" />
+  </Type>
+  <Type Name="BusinessCaseFileType">
+    <Member Name="BaseLine" Description="BaseLine" />
+  </Type>
+  <Type Name="BusinessCaseMessage">
+    <Member Name="BaselineTitle" Description="Baseline-Titel" />
+    <Member Name="BenefitsAndResults" Description="Nutzen und Ergebnisse" />
+    <Member Name="BusinessCaseTemplateNotFound" Description="Business Case Vorlage nicht gefunden" />
+    <Member Name="ChangeHistory" Description="Änderungshistorie" />
+    <Member Name="CommitteesAndSteeringCommittee" Description="Ausschüsse und Lenkungsausschuss" />
+    <Member Name="Costs" Description="Kosten" />
+    <Member Name="ExpectedTotalCosts" Description="Erwartete Gesamtkosten" />
+    <Member Name="HideAdvancedFields" Description="Erweiterte Felder ausblenden" />
+    <Member Name="InvestmentAssessment" Description="Bewertung der Investition" />
+    <Member Name="NoBaselineCreated" Description="Keine Baseline erstellt" />
+    <Member Name="OptionsAndAlternatives" Description="Optionen und Alternativen" />
+    <Member Name="OptionsAndInvestment" Description="Optionen und Investitionen" />
+    <Member Name="PleaseTypeInTheTitleOfBaseline" Description="Bitte geben Sie den Titel der Baseline ein" />
+    <Member Name="ProjectName" Description="Projektname" />
+    <Member Name="ProjectOverview" Description="Projektübersicht" />
+    <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
+    <Member Name="ReasonsForTheProject" Description="Gründe für das Projekt" />
+    <Member Name="RiskAssessment" Description="Risikobewertung" />
+    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="Schedules" Description="Zeitpläne" />
+    <Member Name="Select0" Description="Wählen Sie {0}" />
+    <Member Name="ShowAdvancedFields" Description="Erweiterte Felder anzeigen" />
+    <Member Name="StakeholdersAndGovernance" Description="Stakeholder und Governance" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+  </Type>
+  <Type Name="BusinessCaseOperation">
+    <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ChangeRequestFileType">
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="ReportFile" Description="Berichtsdatei" />
@@ -185,6 +239,14 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="ProjectBusinessCaseTemplateEntity" Description="Business Case-Vorlage für Projekte" PluralDescription="Business Case-Vorlagen für Projekte">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectBusinessCaseTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProjectChangeRequestCommentEntity" Description="Kommentar zum Projektänderungsantrag" PluralDescription="Kommentare zum Projektänderungsantrag" Gender="m">
     <Member Name="ChangeRequest" Description="Change request" />
     <Member Name="Comment" Description="Kommentar" />
@@ -230,6 +292,73 @@
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="ProjectChangeRequestTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectCharterEntity" Description="Projektauftrag" PluralDescription="Projektaufträge" Gender="f">
+    <Member Name="Assumption" Description="Annahme" />
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="Baselines" Description="Grundlinien" />
+    <Member Name="BusinessImplementation" Description="Betriebliche Umsetzung" />
+    <Member Name="ChangeManagement" Description="Change management" />
+    <Member Name="ConfigurationManagement" Description="Konfigurationsmanagement" />
+    <Member Name="Constraint" Description="Einschränkung" />
+    <Member Name="Constraints" Description="Einschränkungen" />
+    <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="InScopeRequirements" Description="Anforderung an Projektumfang" />
+    <Member Name="Method" Description="Methode" />
+    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="OutOfScopeRequirements" Description="Anforderung außerhalb des Projektumfang" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
+    <Member Name="Requirement" Description="Anforderung" />
+    <Member Name="Requirements" Description="Anforderungen" />
+    <Member Name="Resources" Description="Ressourcen" />
+    <Member Name="ReviewDates" Description="Überprüfungstermine" />
+    <Member Name="Risk" Description="Risiko" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="RoleDescription" Description="Beschreibung der Rolle" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="ScopeSummary" Description="Zusammenfassung des Umfangs" />
+    <Member Name="StakeholderGoals" Description="Ziele der Stakeholder" />
+    <Member Name="Stakeholders" Description="Stakeholder" />
+    <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
+    <Member Name="SuccessCriteriaGoals" Description="Erfolgskriterien Ziele" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+  </Type>
+  <Type Name="ProjectCharterMessage">
+    <Member Name="BaselineTitle" Description="Baseline-Titel" />
+    <Member Name="ChangeHistory" Description="Änderungshistorie" />
+    <Member Name="CloneAndEdit" Description="Klonen und bearbeiten" />
+    <Member Name="Costs" Description="Kosten" />
+    <Member Name="CostsTimeAndResources" Description="Kosten, Zeit und Ressourcen" />
+    <Member Name="ExpectedTotalCosts" Description="Erwartete Gesamtkosten" />
+    <Member Name="NoBaselineCreated" Description="Keine Baseline erstellt" />
+    <Member Name="PleaseTypeInTheTitleOfBaseline" Description="Bitte geben Sie den Titel der Baseline ein" />
+    <Member Name="ProjectCharterTemplateNotFound" Description="Projektcharta-Vorlage nicht gefunden" />
+    <Member Name="ProjectName" Description="Projektname" />
+    <Member Name="ProjectOverview" Description="Projektübersicht" />
+    <Member Name="ProjectProcedure" Description="Ablauf des Projekts" />
+    <Member Name="ProjectScope" Description="Projektumfang" />
+    <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
+    <Member Name="Resources" Description="Ressourcen" />
+    <Member Name="RiskAssessment" Description="Risikobewertung" />
+    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="Select0" Description="Wählen Sie {0}" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+    <Member Name="ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in Projektchartas verwendet, wenn Sie ihn ändern, wird er überall geändert" />
+  </Type>
+  <Type Name="ProjectCharterOperation">
+    <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectCharterTextBlockEntity" Description="Textblock im Projektauftrag" PluralDescription="Textblöcke im Projektauftrag" Gender="m">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Property" Description="Eigenschaft" />
+    <Member Name="Text" Description="Text" />
+  </Type>
+  <Type Name="ProjectCharterTextBlockOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -289,6 +418,14 @@
     <Member Name="Label" Description="Label" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Time" Description="Zeit" />
+  </Type>
+  <Type Name="ProjectProjectCharterTemplateEntity" Description="Projekt Projektcharta-Vorlage" PluralDescription="Projekt Projektcharta Vorlagen" Gender="n">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectProjectCharterTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectRASCIMatrixEntity" Description="Projekt RASCI-Matrix" PluralDescription="Projekt RASCI-Matrizen" Gender="f">
     <Member Name="Name" Description="Name" />
@@ -753,6 +890,7 @@
     <Member Name="Updated" Description="Aktualisierte" />
   </Type>
   <Type Name="WorkPackageConfigurationEntity" Description="Arbeitspaket-Konfiguration">
+    <Member Name="EndDate" Description="Enddatum" />
     <Member Name="HidePastSprints" Description="Vergangene Sprints ausblenden" />
     <Member Name="HideWeekNumber" Description="Wochennummer ausblenden" />
     <Member Name="PlanTolerance" Description="Plan-Toleranz" />

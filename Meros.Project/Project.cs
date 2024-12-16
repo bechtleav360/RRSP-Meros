@@ -1,3 +1,5 @@
+using Meros.Project.Orders;
+using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
@@ -10,6 +12,11 @@ public class ProjectEntity : Entity
     [UniqueIndex]
     [StringLengthValidator(Min = 3, Max = 100)]
     public string Name { get; set; }
+
+    public Lite<ProjectEntity>? Parent { get; set; }
+
+    [InTypeScript(false)]
+    public SqlHierarchyId Route { get; set; }
 
     public Lite<UserEntity>? ProjectManager { get; set; }
 
@@ -54,6 +61,7 @@ public static class ProjectOperation
     public static readonly ExecuteSymbol<ProjectEntity> Reactivate;
     public static readonly ExecuteSymbol<ProjectEntity> Save;
     public static readonly DeleteSymbol<ProjectEntity> Delete;
+    public static readonly DeleteSymbol<ProjectEntity> DeleteWithAlternative;
 }
 
 
@@ -332,16 +340,26 @@ public enum ProjectMessage
     AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
     ProjectHasNotEncryptionPassword,
     ThisPasswordIsNoLongerValid,
+    Initiation,
     Planning,
     Execution,
     Configuration,
     From,
     To,
+    ThereIsNotAnyStakeholdersForThisProject,
+    PleaseSelectTheEmailRecipientsFromStakeholdersList,
+    Delete,
+    ProjectStateShouldBeActive,
+    Parents,
+    Children,
+    ShowChildren,
+    ChildProjects
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
 public enum ProjectPhase
 {
+    Initiation,
     Planning,
     Execution,
     Billing,
@@ -407,6 +425,8 @@ public class ProjectEmailRecipientEmbedded : EmbeddedEntity
 public class StakeholderEmailRecipientsModel : ModelEntity
 {
     public Lite<ProjectEntity> Project { get; set; }
+    
+    public Lite<OrderProjectEntity>? OrderProject { get; set; }
 
     public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
 

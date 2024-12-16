@@ -9,32 +9,22 @@ import { Finder } from '@framework/Finder'
 export default function ProjectStakeholder(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | null {
   var ctx = p.ctx;
   var hasStakeholderAccess = Finder.useInDB<boolean>(ctx.value, ProjectEntity.token(p => p.entity).expression("HasStakeholderAccess"));
-      
-  if(!hasStakeholderAccess)
+
+  if (!hasStakeholderAccess)
     return null;
 
   return (
-    <EntityDetail ctx={ctx.subCtx(ProjectStakeholderMixin).subCtx(p => p.stakeholderStrategies)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()} getComponent={rctx => {
-      return (
-        <div>
-          <AutoLine ctx={rctx.subCtx(a => a.observed)} />
-          <AutoLine ctx={rctx.subCtx(a => a.satisfied)} />
-          <AutoLine ctx={rctx.subCtx(a => a.informed)} />
-          <AutoLine ctx={rctx.subCtx(a => a.closelyManaged)} />
-
-          {!ctx.value.isNew && <SearchControl
-            create={false}
-            findOptions={{
-              queryName: StakeholderEntity,
-              filterOptions: [
-                { token: StakeholderEntity.token(a => a.project), value: ctx.value },
-              ],
-            }}
-          />}
-        </div>
-      );
-
-    }}
+    <EntityDetail ctx={ctx.subCtx(ProjectStakeholderMixin).subCtx(p => p.stakeholderStrategies)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
+      getComponent={rctx => {
+        return (
+          <div style={{ overflowX: 'hidden' }}>
+            <AutoLine ctx={rctx.subCtx(a => a.observed)} />
+            <AutoLine ctx={rctx.subCtx(a => a.satisfied)} />
+            <AutoLine ctx={rctx.subCtx(a => a.informed)} />
+            <AutoLine ctx={rctx.subCtx(a => a.closelyManaged)} />
+          </div>
+        );
+      }}
     />
   );
 }

@@ -6,21 +6,23 @@ using DocumentFormat.OpenXml;
 using Meros.Project;
 using Signum.Excel;
 using Signum.Files;
+using Meros.Project.Orders;
 
 namespace Meros.ISO;
 
 public static class DocumentQMLogic
 {
+    [AutoExpressionField]
+    public static IQueryable<DocumentQMEntity> Documents(this OrderProjectEntity e) =>
+        As.Expression(() => Database.Query<DocumentQMEntity>().Where(a => a.Source.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<DocumentQMEntity> Documents(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<DocumentQMEntity>().Where(a => a.Project.Is(e)));
-
+        As.Expression(() => Database.Query<DocumentQMEntity>().Where(a => a.Source.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<DocumentTypeCriteriaEntity> Criterias(this DocumentTypeEntity e) =>
         As.Expression(() => Database.Query<DocumentTypeCriteriaEntity>().Where(a => a.DocumentType.Is(e)));
-
 
     [AutoExpressionField]
     public static IQueryable<DocumentQMCommentEntity> Comments(this DocumentQMEntity e) =>
@@ -32,6 +34,7 @@ public static class DocumentQMLogic
         {
             sb.Include<DocumentQMEntity>()
                 .WithExpressionFrom((ProjectEntity p) => p.Documents())
+                .WithExpressionFrom((OrderProjectEntity p) => p.Documents())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -43,7 +46,7 @@ public static class DocumentQMLogic
                     e.ContentStatus,
                     e.ResponsibleForDelivering,
                     e.ResponsibleForAcceptance,
-                    e.Project,
+                    e.Source,
                 });
 
             DocumentQMGraph.Register();
@@ -106,44 +109,52 @@ public static class DocumentQMLogic
                       e.Type
                   });
 
-            new Graph<ProjectEntity, ProjectState>.Execute(DocumentQMOperation.CreateISODocuments)
+            new Graph<OrderProjectEntity>.Execute(DocumentQMOperation.CreateISODocuments)
             {
-                FromStates = { ProjectState.Active },
-                ToStates = { ProjectState.Active },
-                Execute = (proj, args) =>
+                Execute = (order, args) =>
                 {
-                    if (proj.Mixin<ProjectIsoMixin>().ISO9001Settings == null)
-                        throw new InvalidOperationException(ValidationMessage._0IsEmpty.NiceToString(ModifiableEntity.NicePropertyName(() => proj.Mixin<ProjectIsoMixin>().ISO9001Settings)));
+                    if (order.Mixin<OrderProjectIsoMixin>().ISO9001Settings == null)
+                        throw new InvalidOperationException(ValidationMessage._0IsEmpty.NiceToString(ModifiableEntity.NicePropertyName(() => order.Mixin<OrderProjectIsoMixin>().ISO9001Settings)));
 
-                    var projDocTypes = proj.Documents().Select(d => d.Type).Distinct().ToList();
+                    var projDocTypes = order.Documents().Select(d => d.Type).Distinct().ToList();
 
                     Database.Query<ISODocumentSettingEntity>()
-                        .Where(i => i.Type == proj.Mixin<ProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType)
+                        .Where(i => i.Type == order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType)
                         .SelectMany(i => i.Documents)
                         .Where(dt => !projDocTypes.Contains(dt.Type))
                         .Select(dt => new DocumentQMEntity
                         {
-                            Project = proj.ToLite(),
+                            Source = order.ToLite(),
                             Type = dt.Type,
                             Name = dt.Name,
-                        }).BulkInsertQueryIds(a => new { a.Project, a.Type });
+                        }).BulkInsertQueryIds(a => new { a.Source, a.Type });
                 },
             }.Register();
         }
     }
 
-
     public class DocumentQMGraph : Graph<DocumentQMEntity>
     {
         public static void Register()
         {
+            new ConstructFrom<OrderProjectEntity>(DocumentQMOperation.CreateDocumentQMFromOrderProject)
+            {
+                Construct = (order, args) =>
+                {
+                    return new DocumentQMEntity
+                    {
+                        Source = order.ToLite(),
+                    };
+                }
+            }.Register();
+
             new ConstructFrom<ProjectEntity>(DocumentQMOperation.CreateDocumentQMFromProject)
             {
                 Construct = (proj, args) =>
                 {
                     return new DocumentQMEntity
                     {
-                        Project = proj.ToLite(),
+                        Source = proj.ToLite(),
                     };
                 }
             }.Register();
@@ -194,9 +205,9 @@ public static class DocumentQMLogic
         }
     }
 
-    public static byte[] CreateExcel(Lite<ProjectEntity> project)
+    public static byte[] CreateExcel(Lite<OrderProjectEntity> order)
     {
-        var docs = Database.Query<DocumentQMEntity>().Where(d => d.Project.Is(project)).ToList();
+        var docs = Database.Query<DocumentQMEntity>().Where(d => d.Source.Is(order)).ToList();
 
         if (docs == null || docs.Count == 0)
             throw new ApplicationException(ExcelMessage.ThereAreNoResultsToWrite.NiceToString());
@@ -272,12 +283,12 @@ public static class DocumentQMLogic
 
                 SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
 
-                // project
+                // order project
                 Row row = new Row();
 
                 row.Append(
-                    ConstructCell("Projekt", CellValues.String, 2),
-                    ConstructCell($"{docs.First().Project}", CellValues.String, 1)
+                    ConstructCell("Order Projekt", CellValues.String, 2),
+                    ConstructCell($"{order}", CellValues.String, 1)
                     );
 
                 sheetData.AppendChild(row);

@@ -17,6 +17,7 @@ import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base';
 export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
+  var ctxBasic = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   var sprintCount = Finder.useInDB(ctx.value, ProjectEntity.token(p => p.entity).expression<SprintEntity[]>("Sprints").count(), [p.ctx.value]);
   var plugins = [
     new ListCommandsPlugin(),
@@ -25,7 +26,7 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
   ];
 
   return (
-    <div>
+    <div style={{ overflowX: 'hidden' }}>
       <EntityDetail ctx={ctx.subCtx(ProjectSprintMixin).subCtx(p => p.sprintSetting)} avoidFieldSet readOnly={sprintCount ? true : undefined}
         getComponent={ectx => <div>
           <div className="row">
@@ -56,16 +57,13 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
             </div>
           </div>
           <div>
-            <label>{ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.importantLinks)}</label>
-            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(ProjectSprintMixin).subCtx(s => s.importantLinks)} plugins={plugins} />
+            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctxBasic.subCtx(ProjectSprintMixin).subCtx(s => s.importantLinks)} plugins={plugins} />
           </div>
           <div className='mt-2'>
-            <label>{ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectValues)}</label>
-            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(ProjectSprintMixin).subCtx(s => s.projectValues)} />
+            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctxBasic.subCtx(ProjectSprintMixin).subCtx(s => s.projectValues)} />
           </div>
           <div className='mt-2'>
-            <label>{ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectRules)}</label>
-            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx.subCtx(ProjectSprintMixin).subCtx(s => s.projectRules)} />
+            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctxBasic.subCtx(ProjectSprintMixin).subCtx(s => s.projectRules)} />
           </div>
         </div>}
       />

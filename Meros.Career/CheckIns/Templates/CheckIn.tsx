@@ -7,7 +7,7 @@ import { mlistItemContext } from '@framework/TypeContext';
 import { getToString, is, newMListElement } from '@framework/Signum.Entities';
 import { Navigator } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
-import { ProtocolEntity } from '../Meros.Career.Protocol';
+import { CheckInEntity } from '../Meros.Career.CheckIn';
 import Markdown from 'react-markdown';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { Cryptography } from '../../Career/Cryptography';
@@ -15,10 +15,10 @@ import { UserCareerPermission } from '../../Meros.Career';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { classes } from '@framework/Globals';
+import { classes, softCast } from '@framework/Globals';
 import { IBinding } from '@framework/Reflection';
 
-export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React.JSX.Element {
+export default function CheckIn(p: { ctx: TypeContext<CheckInEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx.subCtx({ labelColumns: 2, formGroupStyle: 'Basic' });
 
@@ -32,10 +32,10 @@ export default function Protocol(p: { ctx: TypeContext<ProtocolEntity> }): React
           <AutoLine ctx={ctx.subCtx(pr => pr.user)} readOnly={Boolean(ctx.value.text)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-4">
-          <EnumLine ctx={ctx.subCtx(pr => pr.type)} readOnly={Boolean(ctx.value.text)} onChange={forceUpdate} optionItems={globalKeyPermission ? ["Feedback", "InternalNotes"] : ["Feedback"]} />
+          <EnumLine ctx={ctx.subCtx(pr => pr.type)} readOnly={Boolean(ctx.value.text)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(pr => pr.date)} />
+          <AutoLine ctx={ctx.subCtx(pr => pr.agreedOn)} />
         </div>
       </div>
       <AutoLine ctx={ctx.subCtx(pr => pr.title)} />
@@ -147,6 +147,9 @@ export class EncryptBinding<T extends string | undefined | null> implements IBin
   suffix: string;
   getIsReadonly(): boolean {
     return this.binding.getIsReadonly();
+  }
+  getIsHidden(): boolean {
+    return this.binding.getIsHidden();
   }
   getError(): string | undefined {
     return this.binding.getError();

@@ -9,11 +9,19 @@ import { ColorCircle, IsoDocumentCell } from './Templates/IsoReport';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ajaxPostRaw, saveFile } from '@framework/Services'
-import { CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation, DocumentTypeCriteriaEntity, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, ProjectIsoMixin } from './Meros.ISO'
+import {
+  CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation,
+  DocumentTypeCriteriaEntity, ISO9001SettingsEmbedded, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, OrderProjectIsoMixin,  
+} from './Meros.ISO'
 import { ProjectEntity, ProjectMessage, ProjectState, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
+import { OrderProjectEntity, OrderState } from '../Meros.Project/Orders/Meros.Project.Orders'
+import { Tab } from 'react-bootstrap';
+import OrderProjectIso from './Templates/OrderProjectIso'
+import SelectorModal from '../../Framework/Signum/React/SelectorModal'
+import { getTypeInfos, TypeInfo } from '@framework/Reflection'
 
 export namespace ISOClient {
   
@@ -35,22 +43,37 @@ export namespace ISOClient {
       isVisible: eoc => false,
     }));
   
+    Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
+      if (ISOReportEntity.tryTypeInfo() != null)
+        rep.addTab("appTabs", <Tab eventKey="iso" title={OrderProjectEntity.mixinNicePropertyName(OrderProjectIsoMixin, p => p.iSO9001Settings)}>
+          <OrderProjectIso ctx={rep.ctx.subCtx({ labelColumns: 4 })} />
+      </Tab>);
+    });
+
     Constructor.registerConstructor(DocumentQMEntity, async props => {
-      var proj = props?.project ?? await ProjectClient.getProject()
-  
-      if (proj == null)
-        return undefined;
-  
-      return await Operations.API.constructFromLite(proj, DocumentQMOperation.CreateDocumentQMFromProject);
+      var source = props?.source;
+      var type: TypeInfo | undefined;
+      if (!source) {
+        type = await SelectorModal.chooseType(getTypeInfos(DocumentQMEntity.memberInfo(d => d.source).type));
+        if (!type)
+          return undefined;
+        source = type.name == ProjectEntity.typeInfo().name ? await ProjectClient.getProject() : await ProjectClient.getOrderProject();
+        if (source == null)
+          return undefined;
+      }      
+
+      return ProjectEntity.isInstance(source) ? await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromProject) :
+        await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromOrderProject);
     });
   
     Finder.addSettings({
       queryName: DocumentQMEntity,
       defaultFilters: [
         {
-          token: DocumentQMEntity.token(a => a.project),
+          token: DocumentQMEntity.token(a => a.source),
           pinned: { active: "Always", column: 0 },
-        }],
+        }
+      ],
       extraButtons: scl => [scl.props.findOptions.filterOptions[0].value && {
         order: 6,
         button: <button className="btn btn-outline-success"
@@ -67,7 +90,10 @@ export namespace ISOClient {
     Operations.addSettings(new EntityOperationSettings(CommunicationLetterOperation.SendEmail, {
       icon: "envelope",
       onClick: async eoc => {
-        Navigator.view(StakeholderEmailRecipientsModel.New({ project: eoc.entity.project }))
+        if (!eoc.entity.orderProject)
+          return;
+
+        Navigator.view(StakeholderEmailRecipientsModel.New({ orderProject: eoc.entity.orderProject }))
           .then(m => {
             if (m && m.accessToken && m.stakeholders.length > 0) {
               Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
@@ -84,31 +110,30 @@ export namespace ISOClient {
     }));
   
     Constructor.registerConstructor(CommunicationLetterEntity, async props => {
-      var proj = props?.project ?? await ProjectClient.getProject()
+      var order = props?.orderProject ?? await ProjectClient.getOrderProject()
   
-      if (proj == null)
+      if (order == null)
         return undefined;
   
-      return await Operations.API.constructFromLite(proj, CommunicationLetterOperation.CreateCommunicationLetterFromProject);
+      return await Operations.API.constructFromLite(order, CommunicationLetterOperation.CreateCommunicationLetterFromOrderProject);
     });
   
     Constructor.registerConstructor(ISOReportEntity, async props => {
-      var proj = props?.project ?? await Finder.find<ProjectEntity>({
-        queryName: ProjectEntity,
+      var order = props?.orderProject ?? await Finder.find<OrderProjectEntity>({
+        queryName: OrderProjectEntity,
         includeDefaultFilters: false,
         filterOptions: [
-          { token: ProjectEntity.token(a => a.entity).mixin(ProjectIsoMixin).append(p => p.iSO9001Settings).hasValue(), value: true, frozen: true
-    },
-          { token: ProjectEntity.token(a => a.entity).mixin(ProjectIsoMixin).append(p => p.iSO9001Settings?.iSO9001ProjectType), value: "ISO9001UseSEF", frozen: true },
-          { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active"), pinned: { row: 1, column: 1, active: 'Checkbox_Checked', label: ProjectMessage.ActiveProjects.niceToString() } },
-          { token: ProjectEntity.token(a => a.entity).expression("HasNotUpdatedIsoReport"), value: true, pinned: { row: 1, column: 3, active: 'Checkbox_Checked' } },
+          { token: OrderProjectEntity.token(a => a.entity).mixin(OrderProjectIsoMixin).append(p => p.iSO9001Settings).hasValue(), value: true, frozen: true},
+          { token: OrderProjectEntity.token(a => a.entity).mixin(OrderProjectIsoMixin).append(p => p.iSO9001Settings?.iSO9001ProjectType), value: "ISO9001UseSEF", frozen: true },
+          { token: OrderProjectEntity.token(a => a.state), value: OrderState.value("Active"), pinned: { row: 1, column: 1, active: 'Checkbox_Checked', label: ProjectMessage.OnlyActive.niceToString() } },
+          { token: OrderProjectEntity.token(a => a.entity).expression("HasNotUpdatedIsoReport"), value: true, pinned: { row: 1, column: 3, active: 'Checkbox_Checked' } },
         ]
       });
   
-      if (proj == null)
+      if (order == null)
         return undefined;
   
-      return await Operations.API.constructFromLite(proj, ISOReportOperation.CreateISOReportFromProject);
+      return await Operations.API.constructFromLite(order, ISOReportOperation.CreateISOReportFromOrderProject);
     });
   
     Finder.formatRules.push({
@@ -141,7 +166,7 @@ export namespace ISOClient {
           ]
         },
         {
-          token: CommunicationLetterEntity.token(a => a.project),
+          token: CommunicationLetterEntity.token(a => a.orderProject),
           pinned: { active: "WhenHasValue", column: 1 }
         }
       ]
@@ -152,8 +177,8 @@ export namespace ISOClient {
   }
   
   export namespace API {
-    export function exportDocumentQMToExcel(project: Lite<ProjectEntity>): void {
-      ajaxPostRaw({ url: `/api/iso/exportDocumentQMToExcel` }, project)
+    export function exportDocumentQMToExcel(order: Lite<OrderProjectEntity>): void {
+      ajaxPostRaw({ url: `/api/iso/exportDocumentQMToExcel` }, order)
         .then(response => saveFile(response));
     }
   }

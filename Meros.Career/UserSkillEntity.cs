@@ -1,4 +1,5 @@
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 using Signum.Files;
 
 namespace Meros.Career;
@@ -24,16 +25,20 @@ public class UserSkillEntity : Entity
     public int? SkillLevel { get; set; }
 
     [AutoExpressionField]
-    public bool IsConflict => As.Expression(() => LinqHints.DistinctNull(SkillLevelFromTalent, SkillLevelFromPrincipal));
+    public bool IsConflict => As.Expression(() => TalentAnswered && PrincipalAnswered && LinqHints.DistinctNull(SkillLevelFromTalent, SkillLevelFromPrincipal));
 
     [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1), Description("New Skill Level")]
     public int? NewSkillLevel { get; set; }
 
-    [Description("Intereset (from Talent)")]
+    [Description("Interest (from Talent)")]
     public SkillInterest? InterestFromTalent { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Skill} - {User}: {SkillLevel}");
+    public override string ToString() => As.Expression(() =>
+    UserEntity.Current == null || !PropertyAuthLogic.IsAllowedFor(this, a => a.SkillLevel, PropertyAllowed.Read, FilterQueryArgs.FromFilter<UserSkillEntity>(null!)) ? $"{Skill} - {User}" :
+    $"{Skill} - {User}: {SkillLevel}");
+
+    static readonly PropertyRoute PrSkillLevel = PropertyRoute.Construct((UserSkillEntity us) => us.SkillLevel);
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {

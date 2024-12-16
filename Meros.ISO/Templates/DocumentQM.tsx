@@ -5,8 +5,11 @@ import { EntityCheckboxList } from '@framework/Lines/EntityCheckboxList';
 import { EntityLink, SearchControl } from '@framework/Search';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { DocumentQMCommentEntity, DocumentTypeCriteriaEntity, DocumentQMEntity, DocumentQMMessage, DocumentQMCriteriaEntity } from '../Meros.ISO';
-import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
+import ProjectMemberLine, { OrderProjectMemberLine } from '../../Meros.Project/Templates/ProjectMemberLine';
 import { MultiFileLine } from '../../../Framework/Extensions/Signum.Files/Files';
+import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { isList } from '@framework/FindOptions';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -16,7 +19,7 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }): R
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(n => n.project)} readOnly />
+          <EntityLine ctx={ctx.subCtx(n => n.source)} />
           <EntityLine ctx={ctx.subCtx(n => n.type)} onChange={() => {
             ctx.value.criterias.clear();
             forceUpdate();
@@ -26,8 +29,10 @@ export default function DocumentQM(p: { ctx: TypeContext<DocumentQMEntity> }): R
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(n => n.contentStatus)} />
-          <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForDelivering)} project={ctx.value.project} />
-          <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForAcceptance)} project={ctx.value.project} />
+          {OrderProjectEntity.isLite(ctx.value.source) && <OrderProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForDelivering)} orderProject={ctx.value.source!} />}
+          {ProjectEntity.isLite(ctx.value.source) && <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForDelivering)} project={ctx.value.source!} />}
+          {OrderProjectEntity.isLite(ctx.value.source) && <OrderProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForAcceptance)} orderProject={ctx.value.source!} />}
+          {ProjectEntity.isLite(ctx.value.source) && <ProjectMemberLine ctx={ctx.subCtx(b => b.responsibleForAcceptance)} project={ctx.value.source!} />}
           <AutoLine ctx={ctx.subCtx(n => n.qMStatus)} />
         </div>
       </div>

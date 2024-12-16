@@ -1,9 +1,9 @@
 import React from "react";
-import { AutoLine, EntityCheckboxList, EntityCombo, EntityRepeater, TypeContext } from "@framework/Lines";
-import { PlanningEntity, PlanningMessage, PlanningModel, PlanningTargetEntity, PlanningTargetType } from "../Meros.Career.Planning";
+import { AutoLine, EntityBaseController, EntityCheckboxList, EntityCombo, EntityRepeater, FormGroup, TypeContext } from "@framework/Lines";
+import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntity, AgreementTargetType } from "../Meros.Career.Agreement";
 import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity } from "../../Meros.Career";
+import { CareerPathEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, UserTrainingEntity, TrainingEntity } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
@@ -13,13 +13,14 @@ import { clone, newLite } from "@framework/Reflection";
 import AutoLineModal from "../../../../Framework/Signum/React/AutoLineModal";
 import { classes } from "../../../../Framework/Signum/React/Globals";
 import { SkillLevel, SkillLevelTooltip } from "../../Skills/SkillLevel";
-import PlanningTarget from "./PlanningTarget";
-import { ProtocolEntity } from "../../Protocol/Meros.Career.Protocol";
+import AgreementTarget from "./AgreementTarget";
+import { CheckInEntity } from "../../CheckIns/Meros.Career.CheckIn";
+import { RoleAssignmentEntity } from "../../Meros.Career";
 import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
 
-export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React.JSX.Element | string {
+export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
 
   const user = useAPI(() => p.ctx.value.user === undefined ? Promise.resolve(undefined) : p.ctx.value.user === null ? Promise.resolve(null) : Navigator.API.fetch(p.ctx.value.user), [p.ctx.value.user], { avoidReset: true });
@@ -28,7 +29,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
 
   const [onlyBacklog, setOnlyBacklog] = React.useState(true);
 
-  const model = React.useMemo(() => PlanningModel.New({
+  const model = React.useMemo(() => AgreementModel.New({
     careerPath: mixin?.careerPaths.firstOrNull()?.element.careerPath ?? undefined,
     step: mixin?.careerPaths.firstOrNull()?.element.step ?? undefined,
   }), [user]);
@@ -61,7 +62,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
   const careerPath = Navigator.useFetchInState(model.careerPath, { avoidReset: true });
 
   const skillGroupMap = new Map([
-    ...(generalSkills?.map(a => [a.id!, PlanningMessage.GeneralSkills.niceToString()] as const) ?? []),
+    ...(generalSkills?.map(a => [a.id!, AgreementMessage.GeneralSkills.niceToString()] as const) ?? []),
     ...(careerPath?.specificSkills.map(a => [a.element.skill.id!, getToString(a.element.group)] as const) ?? []),
   ]);
 
@@ -74,14 +75,19 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     return us != null && us.skillLevel != null && us.skillLevel >= sle.level;
   }
 
-  const skillsInOrder = [
+  const carrerPathSkills = [
     ...(generalSkills?.map(s => toLite(s)) ?? []),
-    ...(careerPath?.specificSkills.map(a => a.element.skill) ?? [])
+    ...(careerPath?.specificSkills.map(a => a.element.skill) ?? []),
   ];
+
+  const skillsInOrder = [
+    ...carrerPathSkills,
+    ...(userSkills?.map(a => toLite(a.skill)) ?? [])
+  ].distinctBy(a => a.id);
 
   const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element);
 
-  const ctx = p.ctx?.subCtx({ formGroupStyle: 'Basic' });
+  const ctx = p.ctx?.subCtx({ formGroupStyle: 'Basic', readOnly: p.ctx.value.state == "Draft" ? undefined : true });
 
   const certificateFO: FindOptions = {
     queryName: CertificateEntity,
@@ -90,8 +96,15 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     ]
   };
 
-  function createTarget(targetType: PlanningTargetType, certificate?: Lite<CertificateEntity>): void {
-    var newTarget = PlanningTargetEntity.New({
+  const trainingFO: FindOptions = {
+    queryName: TrainingEntity,
+    filterOptions: [
+      model.skills.length > 0 ? { token: CertificateEntity.token(c => c.entity.skillLevels).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element), pinned: { column: 1, label: "For Selected skills", active: "Checkbox_Checked" } } : null
+    ]
+  };
+
+  function createTarget(targetType: AgreementTargetType, certificate?: Lite<CertificateEntity>, training?: Lite<TrainingEntity>): void {
+    var newTarget = AgreementTargetEntity.New({
       type: targetType,
     });
     if (targetType == "Learning" || targetType == "Experience")
@@ -99,8 +112,11 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
         var sd = skillLevelsMap?.get(s.element.id!)!;
         return newMListElement(SkillLevelEmbedded.New({ skill: s.element, level: sd?.level }));
       });
+    if (targetType == "Training")
+      newTarget.training = training!;
     if (targetType == 'Certificate')
       newTarget.certificate = certificate!;
+
     ctx.value.targets.push(newMListElement(newTarget));
   }
 
@@ -114,6 +130,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
     <div>
       <div className="row">
         <div className="col-sm-5 bg-light">
+          <div style={{ visibility: ctx.readOnly ? "hidden" : undefined }}>
           <div className="row">
             <div className="col-sm-6">
               <EntityCombo ctx={modelCtx.subCtx(m => m.careerPath)}
@@ -132,7 +149,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
             </div>
             <div className="col-sm-6">
               <EntityCombo ctx={modelCtx.subCtx(m => m.step)} onChange={forceUpdate}
-                data={careerPathSteps?.map(a => a.entity).map(lite => newLite(CareerPathStepEntity, lite.id!, newFunction(lite))) ?? []}
+                data={careerPathSteps?.map(a => a.entity).map(lite => stepLite(lite)) ?? []}
                 toStringFromData
               />
               <div className="row">
@@ -142,7 +159,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                       e.preventDefault();
                       model.step = currentStep!;
                       forceUpdate();
-                    }}>{PlanningMessage.Current.niceToString()}</a>}
+                    }}>{AgreementMessage.Current.niceToString()}</a>}
                 </div>
                 <div className="col-sm-6 text-end">
                   {nextStep && user && <a className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')} href="#"                    
@@ -150,7 +167,7 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                       e.preventDefault();
                       model.step = nextStep!;
                       forceUpdate();
-                    }}>{PlanningMessage.Next.niceToString()}</a>}
+                    }}>{AgreementMessage.Next.niceToString()}</a>}
                 </div>
               </div>
             </div>
@@ -158,46 +175,67 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
           <EntityCheckboxList
             ctx={modelCtx.subCtx(m => m.skills)}
             label={<span>
-              <strong>{PlanningModel.nicePropertyName(p => p.skills)}</strong>
+              <strong>{AgreementModel.nicePropertyName(p => p.skills)}</strong>
               <label style={{ fontWeight: 'normal' }} ><input className='ms-3 me-1' type='checkbox' checked={onlyBacklog} onChange={v => setOnlyBacklog(a => !a)} />Only Backlog</label>
             </span>}
             formGroupHtmlAttributes={{ className: "planning-skills" }}
             columnCount={1}
             data={skillsInOrder.filter(a => !onlyBacklog || skillLevelsMap == null || skillLevelsMap.get(a.id!) != null && !isDone(skillLevelsMap.get(a.id!)!))}
-            groupElementsBy={r => skillGroupMap.get(r.entity!.id!) ?? "Not grouped"}
+            groupElementsBy={r => skillGroupMap.get(r.entity!.id!) ?? "Other Skills"}
             onChange={forceUpdate}
             onRenderItem={s => {
               const skill = s.row.entity as Lite<SkillEntity>;
+
               var sd = skillLevelsMap?.get(s.row.entity!.id!);
+              const isOther = !carrerPathSkills.some(a => is(a, skill));
+              const userSkill = userSkillMap?.get(skill.id!)?.skillLevel ?? 0;
               return (
                 <div className='d-inline-flex'>
-                  <SkillLevelTooltip level={sd?.level ?? 0} skill={skill} userLevel={userSkillMap?.get(skill.id!)?.skillLevel ?? 0} practiceOrUser={practice ?? null} />
-                  <small className={classes('ms-1')} style={{ color: sd != null && isDone(sd) ? "#ddd" : undefined }}>{getToString(skill)}</small>
+                  <SkillLevelTooltip level={isOther ? userSkill:  sd?.level ?? 0} skill={skill}
+                    userLevel={isOther ? undefined : userSkill}
+                    isOther={isOther}
+                    practiceOrUser={practice ?? null} />
+                  <small className={classes('ms-1')} style={{ color: sd != null && isDone(sd) ? "#ddd" : undefined }}>{getToString(skill)} <EntityLink lite={skill}>{EntityBaseController.getViewIcon()}</EntityLink></small>
                 </div>
               );
             }}
-          />
+            />
+          </div>
         </div>
         <div className="col-sm-7">
           <div className="row">
-            <div className="col-sm-6">
+            <div className="col-sm-4">
               <AutoLine ctx={ctx.subCtx(pl => pl.user)} readOnly />
             </div>
-            <div className="col-sm-3">
-              <AutoLine ctx={ctx.subCtx(pl => pl.date)} />
+            <div className="col-sm-2">
+              <AutoLine ctx={ctx.subCtx(pl => pl.state)} readOnly />
             </div>
-            <div className="col-sm-3">
+            <div className="col-sm-2">
+              <AutoLine ctx={ctx.subCtx(pl => pl.agreedOn)} />
+            </div>
+            <div className="col-sm-2">
               <SearchValueLine ctx={ctx} findOptions={{
-                queryName: ProtocolEntity,
-                filterOptions: [{ token: ProtocolEntity.token(p => p.user), value: user, frozen: true }]
-              }} />
+                queryName: CheckInEntity,
+                filterOptions: [{ token: CheckInEntity.token(p => p.user), value: user, frozen: true }]
+              }} findButton={false} onRender={(a, c) => <button onClick={c.handleClick} className={classes("btn btn-sm " + (a ? "btn-info" : "btn-light"))} style={{ marginTop: "-6px" }}>
+                  {a == null ? "…" : CheckInEntity.niceCount(a)}
+                </button>} />
+            </div>
+            <div className="col-sm-2">
+              <SearchValueLine ctx={ctx} findOptions={{
+                queryName: RoleAssignmentEntity,
+                filterOptions: [{ token: RoleAssignmentEntity.token(p => p.user), value: user, frozen: true }]
+              }} findButton={false} onRender={(a, c) => <button onClick={c.handleClick} className={classes("btn btn-sm " + (a ? "btn-info" : "btn-light"))} style={{ marginTop: "-6px" }}>
+                {a == null ? "…" : a == 1 ? "1 Role" : `${a} Roles`}
+              </button>} />
             </div>
           </div>
-          {userSkills && <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet
-            getComponent={ectx => <PlanningTarget ctx={ectx} deps={[userVersion]} onUserSkillChanged={updateUserVersion} userSkills={userSkills!} />}
+          {userSkills && <EntityRepeater ctx={ctx.subCtx(pl => pl.targets)} find={false} create={false} avoidFieldSet="h5"
+            getComponent={ectx => <AgreementTarget ctx={ectx} deps={[userVersion]} onUserSkillChanged={updateUserVersion} userSkills={userSkills!} active={ctx.value.state == "Active"} />}
           />}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 60 }}>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={async e => {
                 e.preventDefault();
@@ -208,10 +246,30 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='certificate' color="gold" className='me-1' /> {PlanningTargetType.niceToString('Certificate')}
-              <SearchValue findOptions={certificateFO} deps={[model.skills.length]} onRender={v => <small className='ms-2'>{v}</small>} />
+              <FontAwesomeIcon icon='certificate' color="goldenrod" className='me-1' /> {AgreementTargetType.niceToString('Certificate')}
+              <SearchValue findOptions={certificateFO} deps={[model.skills.length]} 
+                onRender={v => <small className={classes('ms-2', model.skills.length > 0 && v > 0 && "badge badge-pill bg-secondary")}>{v}</small>}
+              />
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
+              style={{ flex: 1 }}
+              onClick={async e => {
+                e.preventDefault();
+                var training = await Finder.find<TrainingEntity>(trainingFO);
+                if (!training)
+                  return;
+                createTarget('Training', undefined, training);
+                forceUpdate();
+              }}>
+              <FontAwesomeIcon icon='plus' className='me-1' />
+              <FontAwesomeIcon icon='graduation-cap' color='#0793da' className='me-1' /> {AgreementTargetType.niceToString('Training')}
+              <SearchValue findOptions={trainingFO} deps={[model.skills.length]}
+                onRender={v => <small className={classes('ms-2', model.skills.length > 0 && v > 0 && "badge badge-pill bg-secondary")}>{v}</small>}
+              />
+            </button>
+            <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={e => {
                 e.preventDefault();
@@ -219,9 +277,10 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='book' color='blue' className='me-1' /> {PlanningTargetType.niceToString('Learning')}
+              <FontAwesomeIcon icon='book' color='blue' className='me-1' /> {AgreementTargetType.niceToString('Learning')}
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={e => {
                 e.preventDefault();
@@ -229,9 +288,10 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='hammer' color='brown' className='me-1' /> {PlanningTargetType.niceToString('Experience')}
+              <FontAwesomeIcon icon='hammer' color='brown' className='me-1' /> {AgreementTargetType.niceToString('Experience')}
             </button>
             <button className='sf-line-button btn btn-sm input-group-text sf-default'
+              disabled={ctx.readOnly}
               style={{ flex: 1 }}
               onClick={async e => {
                 e.preventDefault();
@@ -239,9 +299,8 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
                 forceUpdate();
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
-              <FontAwesomeIcon icon='text' color='green' className='me-1' /> {PlanningTargetType.niceToString('Text')}
+              <FontAwesomeIcon icon='text' color='green' className='me-1' /> {AgreementTargetType.niceToString('Text')}
             </button>
-
           </div>
         </div>
       </div>
@@ -249,8 +308,10 @@ export default function Planning(p: { ctx: TypeContext<PlanningEntity> }): React
   );
 }
 
+export function stepLite(lite: Lite<CareerPathStepEntity>): Lite<CareerPathStepEntity> {
+  if (CareerPathStepLiteModel.isInstance(lite.model))
+    return newLite(CareerPathStepEntity, lite.id!, "Step " + lite.model.step);
 
-function newFunction(lite: Lite<CareerPathStepEntity>): unknown {
-  const str = getToString(lite);
-  return str.tryBetween("(", ")") ?? str;
+  return lite;
 }
+

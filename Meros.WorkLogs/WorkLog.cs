@@ -128,7 +128,7 @@ public class WorkLogEntity : Entity
 
 public class BillableEmbedded : EmbeddedEntity
 {
-    public Lite<OrderEntity> Order { get; set; }
+    public Lite<OrderProjectEntity> Order { get; set; }
 
     public Lite<OrderPositionEntity> OrderPosition { get; set; }
 
@@ -229,7 +229,8 @@ public enum WorkLogMessage
     [Description("Order position bookable to, doesn't allow to book after {0}")]
     OrderPositionBookableToDoesntAllowToBookAfter0,
     WorkLogIsAssignedToBillableDocuments,
-    YouCanNotChangeAnApprovedWorkLog
+    YouCanNotChangeAnApprovedWorkLog,
+    OnlyAllowedUsersCanCreateWorkLogOnSelectedTask
 }
 
 [AutoInit]

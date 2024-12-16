@@ -19,16 +19,27 @@ import UserSkill from './UserSkill';
 import { Color, Gradient } from '@framework/Basics/Color';
 import Markdown from 'react-markdown';
 
-export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: SkillEntity, practice: Lite<PracticeEntity> | null, onChange?: () => void, strong?: boolean }): React.JSX.Element {
+export function SkillLevelLine(p: {
+  ctx: TypeContext<number | null>,
+  skill: SkillEntity,
+  practice: Lite<PracticeEntity> | null,
+  onChange?: () => void,
+  strong?: boolean
+  labelIcon?: React.ReactNode
+}): React.JSX.Element | null {
+
+  if (p.ctx.propertyRoute == null || p.ctx.binding.getIsHidden())
+    return null;
+
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
-  const editable = !(p.ctx.readOnly || p.ctx.propertyRoute!.member!.isReadOnly || p.ctx.propertyRoute!.member!.propertyAllowed == "Read");
+  const editable = !(p.ctx.readOnly || p.ctx.isMemberReadOnly());
 
   const level = hover ?? p.ctx.value;
 
   return (
     <FormGroup ctx={p.ctx} labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }}
-
+      labelIcon={p.labelIcon}
       helpText={level != null && <div style={{
         marginTop: hover ? "20px" : undefined,
         display: "inline-block",
@@ -57,11 +68,74 @@ export function SkillLevelLine(p: { ctx: TypeContext<number | null>, skill: Skil
             <button
               style={{
                 cursor: editable ? "pointer" : "not-allowed",
-                opacity: p.ctx.value == null ? .6 : undefined
+                opacity: !editable ? .6 : undefined
               }}
               key={i}
             >
               {getLevelDiv(hover ?? p.ctx.value ?? 0, i, { hover: hover == i })}
+            </button>
+          );
+        })}
+      </div>
+      </div>}
+    </FormGroup>
+  );
+}
+
+
+export function SkillLevelLineChecked(p: {
+  ctx: TypeContext<number | null>,
+  oldValue: number | null,
+  skill: SkillEntity,
+  practice: Lite<PracticeEntity> | null,
+  onChange?: () => void, strong?: boolean,
+}): React.JSX.Element | null {
+
+  if (p.ctx.propertyRoute == null || p.ctx.binding.getIsHidden())
+    return null;
+
+  const [hover, setHover] = React.useState<null | number>(null);
+  const forceUpdate = useForceUpdate();
+  const editable = !(p.ctx.readOnly || p.ctx.isMemberReadOnly());
+
+  const level = hover ?? p.ctx.value;
+
+  return (
+    <FormGroup ctx={p.ctx}
+      labelHtmlAttributes={{ style: { fontWeight: p.strong ? "bold" : undefined } }}
+      helpText={level != null && <div style={{
+        marginTop: hover ? "20px" : undefined,
+        display: "inline-block",
+        transition: "all 0.2s ease",
+        textAlign: "left"
+      }}>{getKeywordsMarkdown(p.skill, level, p.practice)}</div>}>
+      {id => <div id={id}><div
+        className={classes("level-rating",
+          "mx-auto",
+          p.ctx.value == null && p.ctx.propertyRoute?.member?.required && "sf-mandatory",
+          p.ctx.error ? "sf-error" : undefined
+        )}
+        onClick={e => {
+          if (editable) {
+            var finalValue = getLevel(e, p.skill);
+            p.ctx.value = p.ctx.value == finalValue ? null : finalValue;
+            forceUpdate();
+            p.onChange?.();
+          }
+        }}
+        onMouseOver={e => editable && setHover(getLevel(e, p.skill))}
+        onMouseLeave={() => editable && setHover(null)}>
+        {Array.range(1, p.skill.numLevels + 1).map(i => {
+
+          return (
+            <button
+              style={{
+                cursor: editable ? "pointer" : "not-allowed",
+                opacity: !editable ? .6 : undefined
+              }}
+              key={i}
+            >
+              {getLevelDiv(p.oldValue ?? 0, i, { hover: undefined, checked: i == (hover ?? p.ctx.value ?? 0) })}
             </button>
           );
         })}
@@ -92,10 +166,12 @@ const c = {
   Green: "#10ae7a"
 };
 
+
+
 function getLevelDiv(selected: number, i: number, opts: { hover?: boolean; checked?: boolean, userValue?: number, isOther?: boolean }) {
 
   const color = opts.userValue == undefined ?
-    (i <= selected ? (opts.hover ? c.DarkBlue : c.Blue) : c.Gray) :
+    (i <= selected ? (opts.hover ? c.DarkBlue : opts.isOther ? c.Green : c.Blue) : c.Gray) :
     i <= selected ? (i <= opts.userValue ? c.Blue : c.LightBlue) :
       i <= opts.userValue ? c.Purple : c.Gray;
 
@@ -168,8 +244,7 @@ export function SkillLevelMaster(p: {
 
   const skill = useSkill(p.skill);
 
-  const readonly = p.step == null || p.skill == null || getTypeInfo(p.step.EntityType).maxTypeAllowed != "Write" && pr.member?.propertyAllowed != "Write";
-
+  const readonly = p.step == null || p.skill == null || getTypeInfo(p.step.EntityType).maxTypeAllowed != "Write" && pr.member?.maxPropertyAllowed != "Write";
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.value}</span> :
@@ -202,6 +277,7 @@ export function SkillLevelMaster(p: {
 export function SkillLevelUserSide(p: {
   level: number | null,
   pr: PropertyRoute,
+  forceReadOnly?: boolean,
   skill: Lite<SkillEntity> | undefined,
   userSkill: Lite<UserSkillEntity> | undefined,
   user: Lite<UserEntity> | undefined,
@@ -211,7 +287,7 @@ export function SkillLevelUserSide(p: {
 
   const practice = getPractice(p.user);
 
-  const readonly = p.pr.member!.propertyAllowed != "Write";
+  const readonly = p.forceReadOnly || p.pr.member!.maxPropertyAllowed != "Write";
 
   return skill === undefined ? "…" :
     skill === null ? <span>{p.level}</span> :
@@ -221,7 +297,7 @@ export function SkillLevelUserSide(p: {
           throw new Error("No User Skill found");
 
         const us = await Navigator.API.fetch(p.userSkill);
-        const fieldName = p.pr.member?.name as keyof UserSkillEntity;
+        const fieldName = p.pr.member?.name.firstLower() as keyof UserSkillEntity;
         if (fieldName == "skillLevelFromTalent") {
           us.skillLevelFromTalent = level;
           us.talentAnswered = true;
@@ -242,9 +318,17 @@ export function SkillLevelUserSide(p: {
       }} />;
 }
 
-export function getLevelValue(userSkill: Lite<UserSkillEntity> | undefined): number | null {
-  var valueStr = (userSkill?.model as string | undefined)?.afterLast(":");
-  return valueStr?.trim() ? parseInt(valueStr) : null;
+export function getLevelValue(userSkill: Lite<UserSkillEntity> | undefined): number | "not-allowed" | null {
+  var model = userSkill?.model as string | undefined;
+
+  if (model == null)
+    return null;
+
+  var valueStr = model.tryAfterLast(": ");
+  if (!valueStr)
+    return "not-allowed";
+
+  return parseInt(valueStr);
 }
 
 
@@ -283,10 +367,25 @@ export function SkillLevelUser(p: {
       return null;
   } else {
 
-    var level = getLevelValue(p.userSkill);
-
     if (skill == null)
       return "…";
+
+    var level = getLevelValue(p.userSkill);
+
+    if (level == "not-allowed")
+      return (
+        <a href="#" className={classes("level-link")} onClick={async e => {
+          e.preventDefault();
+
+          await Navigator.view(p.userSkill!);
+
+          p.refresh();
+        }}>
+          <FontAwesomeIcon className="me-1" icon="arrow-right" />
+          {EntityControlMessage.View.niceToString()}
+        </a>
+      );
+
 
     var starts = level == null ? <SkillLevel level={level ?? 0} skill={skill} /> :
       <OverlayTrigger
@@ -363,14 +462,14 @@ export function SkillLevelEdit(p: {
 }
 
 
-export function SkillLevelPlanning(p: {
+export function SkillLevelAgreement(p: {
   userLevel: number  | null
   planningLevel: number | null,
   readOnly: boolean,
   skill: SkillEntity,
   practice: Lite<PracticeEntity> | null,
   mandatory?: boolean,
-  onChange: (newPlanningLevel: number | null) => void
+  onChange: (newAgreementLevel: number | null) => void
 }): React.JSX.Element {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
@@ -423,7 +522,13 @@ export function getPractice(practiceOrUser: Lite<PracticeEntity> | Lite<UserEnti
 }
 
 
-export function SkillLevelTooltip(p: { level: number, skill: SkillEntity | Lite<SkillEntity> | undefined, practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null, userLevel?: number }): React.JSX.Element {
+export function SkillLevelTooltip(p: {
+  level: number,
+  skill: SkillEntity | Lite<SkillEntity> | undefined,
+  practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null,
+  userLevel?: number,
+  isOther?: boolean,
+}): React.JSX.Element {
 
   var skill = useSkill(p.skill);
   var practice = getPractice(p.practiceOrUser);
@@ -438,19 +543,19 @@ export function SkillLevelTooltip(p: { level: number, skill: SkillEntity | Lite<
           getKeywordsMarkdown(skill, p.level, practice)}
       </Tooltip>}>
       <div>
-        <SkillLevel level={p.level} skill={skill} userLevel={p.userLevel} />
+        <SkillLevel level={p.level} skill={skill} userLevel={p.userLevel} isOther={p.isOther} />
       </div>
     </OverlayTrigger>
   );
 
 }
 
-export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel? : number }): React.JSX.Element {
+export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel?: number, isOther?: boolean }): React.JSX.Element {
   
   return (
     <span className={classes("level-rating")}>
       {Array.range(1, p.skill.numLevels + 1).map(i => <span key={i} className='level-rating'>
-        {getLevelDiv(p.level, i, { userValue: p.userLevel })}
+        {getLevelDiv(p.level, i, { userValue: p.userLevel, isOther: p.isOther })}
       </span>
       )}
     </span>

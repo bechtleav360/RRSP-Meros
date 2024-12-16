@@ -4,6 +4,8 @@ using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;
 using System.Collections.Frozen;
+using System.Collections.ObjectModel;
+using System.Collections.Generic;
 
 
 namespace Meros.Project.Orders;
@@ -17,20 +19,24 @@ public static class OrderLogic
     }
 
     [AutoExpressionField]
-    public static IQueryable<OrderEntity> Orders(this CustomerEntity c) =>
-        As.Expression(() => Database.Query<OrderEntity>().Where(o => o.Customer.Is(c)));
+    public static IQueryable<OrderProjectEntity> Orders(this CustomerEntity c) =>
+        As.Expression(() => Database.Query<OrderProjectEntity>().Where(o => o.Customer.Is(c)));
 
     [AutoExpressionField]
-    public static IQueryable<OrderPositionEntity> OrderPositions(this OrderEntity o) =>
+    public static IQueryable<OrderPositionEntity> OrderPositions(this OrderProjectEntity o) =>
         As.Expression(() => Database.Query<OrderPositionEntity>().Where(op => op.Order.Is(o)));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectEntity> Projects(this OrderEntity o) =>
+    public static IQueryable<ProjectEntity> Projects(this OrderProjectEntity o) =>
         As.Expression(() => Database.Query<ProjectEntity>().Where(p => p.OrdersPositions().Any(op => op.Order.Is(o))));
 
     [AutoExpressionField]
     public static IQueryable<OrderPositionEntity> OrdersPositions(this ProjectEntity p) =>
-        As.Expression(() => Database.Query<OrderPositionEntity>().Where(a => a.Projects.Contains(p.ToLite())));
+        As.Expression(() => Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(p.ToLite())));
+
+    [AutoExpressionField]
+    public static IQueryable<OrderProjectEntity> Orders(this ProjectEntity p) =>
+        As.Expression(() => Database.Query<OrderProjectEntity>().Where(o => o.Projects.Contains(p.ToLite())));
 
     [AutoExpressionField]
     public static IQueryable<ExternalBillableConceptEntity> ExternalBillableConcepts(this OrderPositionEntity e) =>
@@ -82,7 +88,7 @@ public static class OrderLogic
         As.Expression(() => (op.TotalMaxTime - op.ConsumedTime()) * op.PricePerHour);
 
     [AutoExpressionField]
-    public static decimal? RemainingCost(this OrderEntity o) =>
+    public static decimal? RemainingCost(this OrderProjectEntity o) =>
         As.Expression(() => (o.MaxCost - o.OrderPositions().Sum(op => op.ConsumedCost())));
 
     [AutoExpressionField]
@@ -90,19 +96,19 @@ public static class OrderLogic
         As.Expression(() => op.TotalMaxTime.HasValue ? op.ConsumedTime() / op.TotalMaxTime : (decimal?)null);
 
     [AutoExpressionField]
-    public static decimal? ConsumedCost(this OrderEntity o) =>
+    public static decimal? ConsumedCost(this OrderProjectEntity o) =>
         As.Expression(() => o.OrderPositions().Sum(op => op.ConsumedCost()));
 
     [AutoExpressionField]
-    public static decimal? BilledCost(this OrderEntity o) =>
+    public static decimal? BilledCost(this OrderProjectEntity o) =>
         As.Expression(() => o.OrderPositions().Sum(op => op.BilledCost()));
 
     [AutoExpressionField]
-    public static bool HasExternal(this OrderEntity o) =>
+    public static bool HasExternal(this OrderProjectEntity o) =>
         As.Expression(() => Database.Query<ExternalBillableConceptEntity>().Any(a => a.OrderPosition.Entity.Order.Is(o)));
 
     [AutoExpressionField]
-    public static decimal? CalculatedMaxCost(this OrderEntity o) =>
+    public static decimal? CalculatedMaxCost(this OrderProjectEntity o) =>
         As.Expression(() => o.OrderPositions().Any(op => op.TotalMaxTime == null) ? null : 
             o.OrderPositions().Sum(op => op.TotalMaxTime * op.PricePerHour));
 
@@ -111,7 +117,7 @@ public static class OrderLogic
         As.Expression(() => op.PricePerHour! * 8);
 
     [AutoExpressionField]
-    public static EmailOwnerData AccountingEmailOwnerData(this OrderEntity o) =>
+    public static EmailOwnerData AccountingEmailOwnerData(this OrderProjectEntity o) =>
         As.Expression(() => new EmailOwnerData
         {
             CultureInfo = o.OverrideAccountingEmailReceiver != null ? o.OverrideAccountingEmailReceiver.Entity.EmailOwnerData.CultureInfo : DefaultAccountingReceiverOwnerData().CultureInfo,
@@ -129,14 +135,20 @@ public static class OrderLogic
         return OrderPositionCache.Value.GetOrThrow(orderPosition);
     }
 
-    static ResetLazy<FrozenDictionary<Lite<OrderEntity>, OrderEntity>> OrderCache = null!;
-    public static OrderEntity RetrieveFromCache(this Lite<OrderEntity> order)
+    static ResetLazy<FrozenDictionary<Lite<OrderProjectEntity>, OrderProjectEntity>> OrderCache = null!;
+    public static OrderProjectEntity RetrieveFromCache(this Lite<OrderProjectEntity> order)
     {
         return OrderCache.Value.GetOrThrow(order);
     }
 
-    static ResetLazy<FrozenDictionary<Lite<OrderEntity>, OrderTimeCategoryEntity>> DefaultOrderTimeCategoryCache = null!;
-    public static OrderTimeCategoryEntity DefaultOrderTimeCategory(this Lite<OrderEntity> order)
+    static ResetLazy<FrozenDictionary<Lite<CustomerEntity>, ReadOnlyCollection<OrderProjectEntity>>> CustomerToOrderCache = null!;
+    public static ReadOnlyCollection<OrderProjectEntity> GetOrderProjectsFromCache(this Lite<CustomerEntity> customer)
+    {
+        return CustomerToOrderCache.Value.TryGetC(customer) ?? ReadOnlyCollection<OrderProjectEntity>.Empty;
+    }
+
+    static ResetLazy<FrozenDictionary<Lite<OrderProjectEntity>, OrderTimeCategoryEntity>> DefaultOrderTimeCategoryCache = null!;
+    public static OrderTimeCategoryEntity DefaultOrderTimeCategory(this Lite<OrderProjectEntity> order)
     {
         return DefaultOrderTimeCategoryCache.Value.TryGetC(order) ?? 
             throw new InvalidOperationException(OrderMessage.TheOrder0HasNoDefaultTimeCategory.NiceToString(order)); ;
@@ -151,12 +163,12 @@ public static class OrderLogic
         {
             getDefaultAccountReceiver = getDefaultAccountReceiverConfig;
 
-            sb.Include<OrderEntity>()
-                .WithVirtualMList((OrderEntity o) => o.TimeCategories, cat => cat.Order)
+            sb.Include<OrderProjectEntity>()
+                .WithVirtualMList((OrderProjectEntity o) => o.TimeCategories, cat => cat.Order)
                 .WithExpressionFrom((CustomerEntity e) => e.Orders())
                 .WithExpressionTo(o => o.Projects())
                 .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<OrderEntity>()
+                    from e in Database.Query<OrderProjectEntity>()
                     select new
                     {
                         Entity = e,
@@ -175,12 +187,13 @@ public static class OrderLogic
 
             OrderGraph.Register();
 
-            QueryLogic.Expressions.Register((OrderEntity e) => e.AccountingEmailOwnerData());
+            QueryLogic.Expressions.Register((OrderProjectEntity e) => e.AccountingEmailOwnerData());
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.Orders());
 
             sb.Include<OrderPositionEntity>()
                 .WithUniqueIndex(a => new { a.Order, a.Role, a.OrderReference })
                 .WithExpressionFrom((ProjectEntity e) => e.OrdersPositions())
-                .WithExpressionFrom((OrderEntity o) => o.OrderPositions())
+                .WithExpressionFrom((OrderProjectEntity o) => o.OrderPositions())
                 .WithQuery(() => DynamicQueryCore.FromSelector((OrderPositionEntity e) => new
                 {
                     Entity = e,
@@ -216,8 +229,12 @@ public static class OrderLogic
                 new InvalidateWith(typeof(OrderPositionEntity)));
 
             OrderCache = sb.GlobalLazy(
-                () => Database.Query<OrderEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
-                new InvalidateWith(typeof(OrderEntity)));
+                () => Database.Query<OrderProjectEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
+                new InvalidateWith(typeof(OrderProjectEntity)));
+
+            CustomerToOrderCache = sb.GlobalLazy(
+             () => OrderCache.Value.Values.GroupBy(a => a.Customer).ToFrozenDictionary(gr => gr.Key, gr => gr.ToReadOnly()),
+             new InvalidateWith(typeof(OrderProjectEntity)));
 
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedTime(), OrderMessage.ConsumedTime);
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
@@ -235,11 +252,11 @@ public static class OrderLogic
 
             QueryLogic.Expressions.Register((ExternalBillableConceptEntity e) => e.TotalPrice(), OrderMessage.TotalPrice).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
 
-            QueryLogic.Expressions.Register((OrderEntity op) => op.HasExternal());
-            QueryLogic.Expressions.Register((OrderEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderEntity op) => op.BilledCost(), OrderMessage.BilledCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderEntity op) => op.RemainingCost(), OrderMessage.RemainingCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderEntity op) => op.CalculatedMaxCost(), OrderMessage.CalculatedMaxCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.HasExternal());
+            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.BilledCost(), OrderMessage.BilledCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.RemainingCost(), OrderMessage.RemainingCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.CalculatedMaxCost(), OrderMessage.CalculatedMaxCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
 
             sb.Include<ExternalBillableConceptEntity>()
                   .WithSave(ExternalBillableConceptOperation.Save)
@@ -281,7 +298,7 @@ public static class OrderLogic
         }
     }
 
-    public static void UpdateOrderMaxCost(this Lite<OrderEntity> order)
+    public static void UpdateOrderMaxCost(this Lite<OrderProjectEntity> order)
     {
         if (order.InDB(o => !o.AvoidBookingOverLimit))
             order.InDB().UnsafeUpdate(o => o.MaxCost, o => o.CalculatedMaxCost());
@@ -356,22 +373,22 @@ public static class OrderLogic
         }
     }
 
-    public class OrderGraph : Graph<OrderEntity, OrderState>
+    public class OrderGraph : Graph<OrderProjectEntity, OrderState>
     {
         public static void Register()
         {
             GetState = o => o.State;
 
-            new Construct(OrderOperation.Create)
+            new Construct(OrderProjectOperation.Create)
             {
                 ToStates = { OrderState.Draft },
-                Construct = _ => new OrderEntity
+                Construct = _ => new OrderProjectEntity
                 {
                     TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
                 },
             }.Register();
 
-            new Execute(OrderOperation.Save)
+            new Execute(OrderProjectOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -380,7 +397,7 @@ public static class OrderLogic
                 Execute = (e, _) => { },
             }.Register();
 
-            new Execute(OrderOperation.Activate)
+            new Execute(OrderProjectOperation.Activate)
             {
                 CanBeModified = true,
                 FromStates = { OrderState.Draft },
@@ -394,7 +411,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.Reactivate)
+            new Execute(OrderProjectOperation.Reactivate)
             {
                 FromStates = { OrderState.Closed },
                 ToStates = { OrderState.Active },
@@ -411,7 +428,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.BackToDraft)
+            new Execute(OrderProjectOperation.BackToDraft)
             {
                 CanExecute = e => e.OrderPositions().Any() ? ValidationMessage._0ShouldBeEmpty.NiceToString(typeof(OrderPositionEntity).NiceName()) : null,
                 FromStates = { OrderState.Active },
@@ -427,7 +444,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.Close)
+            new Execute(OrderProjectOperation.Close)
             {
                 FromStates = { OrderState.Active },
                 ToStates = { OrderState.Closed },
@@ -442,7 +459,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Execute(OrderOperation.SetOrderPositionResponsible)
+            new Execute(OrderProjectOperation.SetOrderPositionResponsible)
             {
                 FromStates = { OrderState.Active },
                 ToStates = { OrderState.Active },
@@ -454,7 +471,7 @@ public static class OrderLogic
                 },
             }.Register();
 
-            new Delete(OrderOperation.Delete)
+            new Delete(OrderProjectOperation.Delete)
             {
                 FromStates = { OrderState.Draft, OrderState.Active, OrderState.Closed },
                 Delete = (e, _) =>

@@ -1,6 +1,8 @@
 
 using Meros.Project;
+using Meros.Project.Orders;
 using Signum.Authorization;
+using Signum.Mailing.Templates;
 using Signum.Scheduler;
 using Signum.Utilities.Reflection;
 
@@ -13,7 +15,9 @@ public class ISOReportEntity : Entity
     
     public Lite<UserEntity> CreatedBy { get; set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity>? Project { get; private set; }
+    
+    public Lite<OrderProjectEntity>? OrderProject { get; set; }
 
     [StringLengthValidator(Max = 30)]
     public string? NavisionNumber { get; set; }
@@ -91,13 +95,13 @@ public class ISOReportEntity : Entity
     }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project} {ReportDate.ToShortDateString()}");
+    public override string ToString() => As.Expression(() => $"{OrderProject} {ReportDate.ToShortDateString()}");
 }
 
 [AutoInit]
 public static class ISOReportOperation
 {
-    public static readonly ConstructSymbol<ISOReportEntity>.From<ProjectEntity> CreateISOReportFromProject;
+    public static readonly ConstructSymbol<ISOReportEntity>.From<OrderProjectEntity> CreateISOReportFromOrderProject;
     public static readonly ConstructSymbol<ISOReportEntity>.From<ISOReportEntity> Clone;
     public static readonly ExecuteSymbol<ISOReportEntity> Save;
     public static readonly DeleteSymbol<ISOReportEntity> Delete;
@@ -202,9 +206,9 @@ public class ISO9001SettingsEmbedded : EmbeddedEntity
 }
 
 
-public class ProjectIsoMixin : MixinEntity
+public class OrderProjectIsoMixin : MixinEntity
 {
-    ProjectIsoMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    OrderProjectIsoMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }
@@ -212,17 +216,20 @@ public class ProjectIsoMixin : MixinEntity
     [Description("ISO 9001 Settings")]
     public ISO9001SettingsEmbedded? ISO9001Settings { get; set; }
 
+    public Lite<EmailTemplateEntity>? CommunicationLetterEmailTemplate { get; set; }
+
     protected override void PreSaving(PreSavingContext ctx)
     {
         base.PreSaving(ctx);
 
-        if(this.ISO9001Settings != null)
+        if(this.ISO9001Settings != null && this.MainEntity is OrderProjectEntity)
         {
             var oldType = this.ISO9001Settings.ISO9001ProjectType;
-            var newType = ((ProjectEntity)this.MainEntity).IsInternalProject ? ISO9001ProjectType.InternalProject : this.ISO9001Settings.ProjectInExteranlResponsibility ? ISO9001ProjectType.NoISO9001Project :
+            var newType = ((OrderProjectEntity)this.MainEntity).IsInternal ? ISO9001ProjectType.InternalProject : 
+                this.ISO9001Settings.ProjectInExteranlResponsibility ? ISO9001ProjectType.NoISO9001Project :
                 this.ISO9001Settings.IsAgile && this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseSEF :
-            this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
-            ISO9001ProjectType.NoISO9001Project;
+                this.ISO9001Settings.HasMoreThanTwoMembers && this.ISO9001Settings.IsMoreThan40KService ? ISO9001ProjectType.ISO9001UseBFP :
+                    ISO9001ProjectType.NoISO9001Project;
             if(oldType != newType)
                 this.ISO9001Settings.SetReadonly(a => a.ISO9001ProjectType, newType);
         }
@@ -245,7 +252,7 @@ public enum ISO9001ProjectType
 }
 
 [AutoInit]
-public static class ProjectIsoTask
+public static class OrderProjectIsoTask
 {
     public static SimpleTaskSymbol SetISOSetting;
 }

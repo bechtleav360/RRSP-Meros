@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityLine, EntityTable, TypeContext, AutoLine, EnumLine, FormGroup, NumberLine } from '@framework/Lines'
-import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillLevelEmbedded, CertificateEntity, UserCertificateEntity, CareerPathEntity, UserCareerMixin } from '../Meros.Career';
+import { ExperienceEntity, UserSkillEntity, SkillInterest, UserCareerPermission, TrainingEntity, UserTrainingEntity, SkillEntity, SkillLevelEmbedded, CertificateEntity, UserCertificateEntity, CareerPathEntity, UserCareerMixin, SkillEvaluationStatus } from '../Meros.Career';
 import { SearchControl } from '@framework/Search';
 import { Navigator } from '@framework/Navigator';
 import { SkillClient } from '../SkillClient';
@@ -10,7 +10,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import SelectorModal from '@framework/SelectorModal';
 import { classes } from '@framework/Globals';
 import { newMListElement, toLite } from '@framework/Signum.Entities';
-import { SkillLevelLine } from './SkillLevel';
+import { SkillLevelLine, SkillLevelLineChecked } from './SkillLevel';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { Finder } from '@framework/Finder';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
@@ -19,7 +19,10 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 
 export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): React.JSX.Element {
 
-  const practice = Finder.useInDB(p.ctx.value.user, UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(uc => uc.practice));
+  const userInfo = Finder.useInDBMany(p.ctx.value.user, {
+    practice: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(uc => uc.practice),
+    skillEvaluationStatus: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(uc => uc.skillEvaluationStatus),
+  });
 
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
@@ -27,7 +30,9 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
     <div>
       <div className="row">
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly={!ctx.value.isNew} />
+          <EntityLine ctx={ctx.subCtx(s => s.user)} readOnly={!ctx.value.isNew}
+            helpText={userInfo == null || userInfo.skillEvaluationStatus == "Idle" ? null :
+              <span>{SkillEvaluationStatus.niceTypeName()}: <strong>{SkillEvaluationStatus.niceToString(userInfo.skillEvaluationStatus)}</strong></span> } />
         </div>
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(s => s.skill)} onChange={forceUpdate} />
@@ -40,20 +45,27 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
         </div>
       </div>
 
-      <div className="row">
-        <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} practice={practice?? null} />}
+      {userInfo && ctx.value.skill &&
+        <div className="row">
+          <div className="col-sm-4 centered-cell">
+            <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} practice={userInfo?.practice ?? null}
+              onChange={() => { ctx.value.talentAnswered = true; forceUpdate(); }}
+              labelIcon={<FontAwesomeIcon icon="check" style={{ visibility: ctx.value.talentAnswered ? undefined : "hidden" }} className="me-2" color="green" title={UserSkillEntity.nicePropertyName(a => a.talentAnswered)} />}
+            />
+          </div>
+          <div className="col-sm-4 centered-cell">
+            {userInfo.skillEvaluationStatus == "Idle" ?
+              <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skill={ctx.value.skill} strong practice={userInfo?.practice ?? null} /> :
+              <SkillLevelLineChecked ctx={ctx.subCtx(s => s.newSkillLevel)} oldValue={ctx.value.skillLevel} skill={ctx.value.skill} practice={userInfo?.practice ?? null} />
+            }
+          </div>
+          <div className="col-sm-4 centered-cell">
+            <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} practice={userInfo?.practice ?? null}
+              onChange={() => { ctx.value.principalAnswered = true; forceUpdate(); }}
+              labelIcon={<FontAwesomeIcon icon="check" style={{ visibility: ctx.value.principalAnswered ? undefined : "hidden" }} className="me-2" color="green" title={UserSkillEntity.nicePropertyName(a => a.principalAnswered)} />} />
+          </div>
         </div>
-        <div className="col-sm-4 centered-cell ">
-          {ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skill={ctx.value.skill} practice={practice ?? null} />}
-          {ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(s => s.newSkillLevel)} skill={ctx.value.skill} strong practice={practice ?? null} />}
-        </div>
-        <div className="col-sm-4 centered-cell">
-          {ctx.value.skill && <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} practice={practice ?? null} />}
-
-  
-        </div>
-      </div>
+      }
 
 
       {ctx.value.isNew || <div className="row">
@@ -75,7 +87,7 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
                 { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level) }
               ],
               orderOptions: [
-                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
+                { token: UserCertificateEntity.token(a => a.certificate.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" },
               ]
             }} />
 
@@ -91,12 +103,13 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
               columnOptionsMode: "ReplaceAll",
               columnOptions: [
                 { token: UserTrainingEntity.token(a => a.id) },
-                { token: UserTrainingEntity.token(a => a.date) },
+                { token: UserTrainingEntity.token(a => a.startDate) },
+                { token: UserTrainingEntity.token(a => a.endDate) },
                 { token: UserTrainingEntity.token(a => a.training) },
                 { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level) }
               ],
               orderOptions: [
-                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" }
+                { token: UserTrainingEntity.token(a => a.training.entity?.skillLevels).element().append(a => a.level), orderType: "Descending" },
               ]
             }} />
         </div>

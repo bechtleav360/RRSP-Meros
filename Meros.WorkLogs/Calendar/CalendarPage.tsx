@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon'
+import { DateTime, WeekdayNumbers } from 'luxon'
 import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { TypeContext, AutoLine, EntityLine, DateTimeLine } from '@framework/Lines'
@@ -22,7 +22,7 @@ import { getOrderPositionTypeToColor, renderWorkLocationIcon } from '../Template
 import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation } from '../Meros.WorkLogs'
 import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
-import { OrderEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized }from '@framework/AppContext'
 
 
@@ -32,7 +32,7 @@ function startDateCalendar(month: DateTime) {
 }
 
 function endDateCalendar(month: DateTime) {
-  return month.endOf('month').set({ weekday: 8 /*next monday*/ });
+  return month.endOf('month').plus({ 'week': 1}).set({ weekday: 1 /*next monday*/ });
 }
 
 
@@ -213,7 +213,7 @@ function CalendarTable(p: {
   function weekDays(monday: DateTime): string[] {
     const result: string[] = [];
     for (let wd = 1; wd <= 7; wd++) {
-      const day = monday.set({ weekday: wd });
+      const day = monday.set({ weekday: wd as WeekdayNumbers });
       result.push(day.toISODate()!)
     }
 
@@ -223,7 +223,7 @@ function CalendarTable(p: {
   function weekWorkingDays(monday: DateTime): string[] {
     const result: string[] = [];
     for (let wd = 1; wd <= 5; wd++) {
-      const day = monday.set({ weekday: wd });
+      const day = monday.set({ weekday: wd as WeekdayNumbers });
       result.push(day.toISODate()!)
     }
 
@@ -361,7 +361,7 @@ function CalendarTable(p: {
             <th className="calendar-table-cell-small">KW</th>
             {Array.range(1, 8).map(wd =>
               <th key={wd} className={wd < 6 ? classes("calendar-table-cell-header") : classes("calendar-table-cell-header weekend")}>
-                {start.set({ weekday: wd }).toFormat("ccc")}
+                {start.set({ weekday: wd as WeekdayNumbers }).toFormat("ccc")}
               </th>)}
             <th className="calendar-table-cell-small">Total</th>
           </tr>
@@ -373,7 +373,7 @@ function CalendarTable(p: {
                 <td className="calendar-table-cell-small">{monday.weekNumber}</td>
                 {Array.range(1, 8).map(wd => {
 
-                  var day = monday.set({ weekday: wd });
+                  var day = monday.set({ weekday: wd as WeekdayNumbers });
                   var dayFormatted = day.toISODate()!;
                   var workLocation = p.workLocationLogs?.[dayFormatted]?.workLocation;
                   var canNotSetOlderThanTwoWeek = WorkLocationLogEntity.typeInfo().minTypeAllowed == "None" && day < DateTime.now().startOf('day').plus({ day: -13 });
@@ -503,7 +503,7 @@ function CalendarTable(p: {
                             { token: WorkLogEntity.token(a => a.duration) },
                             { token: WorkLogEntity.token(a => a.entity).expression<number>("BillableTime") },
                             { token: WorkLogEntity.token(a => a.entity).expression<number>("ProductiveTime") },
-                            { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderEntity.niceName() },
+                            { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderProjectEntity.niceName() },
                             { token: WorkLogEntity.token(a => a.task) },
                             { token: WorkLogEntity.token(a => a.task.entity!.project) },
                             { token: WorkLogEntity.token(a => a.comment) },

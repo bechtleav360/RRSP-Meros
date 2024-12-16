@@ -5,7 +5,7 @@ import {
   TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectTaskMixin, TaskBudgetEmbedded,
   TaskMoveOptionsModel
 } from '../Meros.Tasks'
-import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine, EntityStrip } from '@framework/Lines'
 import { SearchValue, SearchValueLine, EntityLink, FindOptions, SearchValueController, FilterOption, FilterOperation } from '@framework/Search'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
@@ -99,7 +99,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
           <AutoLine ctx={ctx4.subCtx(t => t.title)} formGroupStyle="Basic" />
           {TaskEntity.tryPropertyRoute(t => t.description) && <>
             <label className={ctx4.labelClass}>{TaskEntity.nicePropertyName(t => t.description)}</label>
-            <TaskHtmlEditor ctx={ctx.subCtx(t => t.description)} readonly={ctx.readOnly}  />
+            <TaskHtmlEditor ctx={ctx.subCtx(t => t.description, { formGroupStyle: 'None' })} readonly={ctx.readOnly} />
           </>}
         </div>
         <div className="col-sm-4 card-left">
@@ -131,6 +131,15 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                   <NumberLine ctx={ectx.subCtx(i => i.hours)} helpText={<CheckboxLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
                 </div>}
               />
+              <CheckboxLine ctx={ctx4.subCtx(t => t.onlyAllowedUsers)}
+                inlineCheckbox
+                onChange={e => {
+                  if (!ctx.value.onlyAllowedUsers) {
+                    ctx.value.allowedUsers.clear();
+                  }
+                  forceUpdate();
+                }}
+                helpText={ctx.value.onlyAllowedUsers && <EntityStrip ctx={ctx4.subCtx(t => t.allowedUsers)} />} />
             </Tab>
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
               <AutoLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
@@ -178,7 +187,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                     <SmallProfilePhoto user={toLite(AuthClient.currentUser())} />
                     <strong style={{ color: UserCircle.Options.getUserColor(toLite(AuthClient.currentUser())) }} className=" history-user">&nbsp;{AuthClient.currentUser().toStr}</strong>
                   </span>
-                  <TaskHtmlEditor ctx={new TypeContext(p.ctx, undefined, undefined, Binding.create(newCommentRef.current, t => t.text))} innerRef={commentEditorRef} readonly={ctx.readOnly} />                  
+                  <TaskHtmlEditor ctx={new TypeContext(p.ctx, undefined, undefined, Binding.create(newCommentRef.current, t => t.text))} innerRef={commentEditorRef} readonly={ctx.readOnly} />
                 </div>
                 <div style={{ marginTop: "7px" }}>
                   <a className="btn btn-success list-create-card-button" href="#" onClick={e => { e.preventDefault(); handleCreateComment(); }}>{TaskMessage.Comment.niceToString()}</a>
@@ -219,7 +228,7 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
     <div className="row" style={{ minHeight: "58px" }}>
       {proj == null && <div className="col-sm-12"><small>{JavascriptMessage.loading.niceToString()}</small></div>}
       {labelTypes && labelTypes.map(lt =>
-        <div className={lt.element.kind == "Iteration" ? "col-sm-4" : "col-sm-2"} key = { lt.element.id } >
+        <div className={lt.element.kind == "Iteration" ? "col-sm-4" : "col-sm-2"} key={lt.element.id} >
           <LabelCombo ctx={ctx4.subCtx(t => t.labels)} project={ctx4.value.project} labelType={lt.element} onChange={p.onLabelsChanged} />
         </div>)}
       {proj && labelTypes &&
@@ -254,7 +263,7 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
 
   var table = Finder.useQuery({
     queryName: TaskRelationshipEntity,
-    filterOptions: [{ token: TaskRelationshipEntity.token(a => a.fromTask), value: p.ctx.value}],
+    filterOptions: [{ token: TaskRelationshipEntity.token(a => a.fromTask), value: p.ctx.value }],
     columnOptions: [
       { token: TaskRelationshipEntity.token(a => a.type), },
       { token: TaskRelationshipEntity.token(a => a.toTask) },

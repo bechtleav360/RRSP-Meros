@@ -158,7 +158,7 @@ public static class AbsenceTimeLogic
                                 Date = d,
                                 StartTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Afternoon ? "12:00" : "8:00"),
                                 EndTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Morning ? "12:00" : "16:00"),
-                                Comment = e.Type == AbsenceTimeType.Other ? e.Comment! : e.Type!.NiceToString(),
+                                Comment = e.Type == AbsenceTimeType.Other ? e.Comment! : AbsenceTimeTask!.Retrieve().CommentList?.Split("\n")[(int)e.Type!.Value] ?? e.Type!.NiceToString(),
                                 CreatedByAbsenceTime = true,
                             }.Execute(WorkLogOperation.Save);
                         }

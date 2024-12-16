@@ -23,7 +23,7 @@ export type AccessType =
   "API" |
   "CertificateOrToken";
 
-export module ContractAlert {
+export namespace ContractAlert {
   export const ContractDeactivated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ContractAlert.ContractDeactivated");
   export const ContractReactivated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ContractAlert.ContractReactivated");
   export const ContractAboutToExpire : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ContractAlert.ContractAboutToExpire");
@@ -35,7 +35,7 @@ export module ContractAlert {
   export const ContractRemoved : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ContractAlert.ContractRemoved");
 }
 
-export module ContractAlertMessage {
+export namespace ContractAlertMessage {
   export const ContractTargetWasDeactivated: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWasDeactivated");
   export const ContractTargetWasReactivated: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWasReactivated");
   export const ContractTargetWillExpireOn0: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWillExpireOn0");
@@ -55,7 +55,7 @@ export interface ContractDocumentEntity extends Entities.Entity {
   document: Files.FilePathEmbedded;
 }
 
-export module ContractDocumentOperation {
+export namespace ContractDocumentOperation {
   export const Save : Operations.ExecuteSymbol<ContractDocumentEntity> = registerSymbol("Operation", "ContractDocumentOperation.Save");
   export const Delete : Operations.DeleteSymbol<ContractDocumentEntity> = registerSymbol("Operation", "ContractDocumentOperation.Delete");
 }
@@ -88,11 +88,11 @@ export interface ContractEntity extends Entities.Entity {
   optionalData: OptionalProductDataEmbedded;
 }
 
-export module ContractFileType {
+export namespace ContractFileType {
   export const ContractAttachmentFileType : Files.FileTypeSymbol = registerSymbol("FileType", "ContractFileType.ContractAttachmentFileType");
 }
 
-export module ContractMessage {
+export namespace ContractMessage {
   export const PersonInCharge: MessageKey = new MessageKey("ContractMessage", "PersonInCharge");
   export const Users: MessageKey = new MessageKey("ContractMessage", "Users");
   export const ExpirationDate: MessageKey = new MessageKey("ContractMessage", "ExpirationDate");
@@ -108,9 +108,10 @@ export module ContractMessage {
   export const ExpirationDate0IsOlderThanStartDate1: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0IsOlderThanStartDate1");
   export const ExpirationDate0CannotBeInThePast: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0CannotBeInThePast");
   export const ThereIsCurrentlyNoDocumentToShow: MessageKey = new MessageKey("ContractMessage", "ThereIsCurrentlyNoDocumentToShow");
+  export const Contract0ForIssuer1: MessageKey = new MessageKey("ContractMessage", "Contract0ForIssuer1");
 }
 
-export module ContractOperation {
+export namespace ContractOperation {
   export const Save : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Save");
   export const Deactivate : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Deactivate");
   export const Reactivate : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Reactivate");
@@ -119,9 +120,10 @@ export module ContractOperation {
   export const AutomaticRenew : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.AutomaticRenew");
   export const ManualRenew : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.ManualRenew");
   export const Delete : Operations.DeleteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Delete");
+  export const Duplicate : Operations.ConstructSymbol_From<ContractEntity, ContractEntity> = registerSymbol("Operation", "ContractOperation.Duplicate");
 }
 
-export module ContractProcessAlgorithm {
+export namespace ContractProcessAlgorithm {
   export const ContractStatusReminder : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "ContractProcessAlgorithm.ContractStatusReminder");
   export const ContractAutomaticRenew : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "ContractProcessAlgorithm.ContractAutomaticRenew");
 }
@@ -140,13 +142,13 @@ export interface ContractProductEntity extends Entities.Entity {
   physicalPlace: ProductPhysicalPlaceEmbedded | null;
 }
 
-export module ContractProductMessage {
+export namespace ContractProductMessage {
   export const Users: MessageKey = new MessageKey("ContractProductMessage", "Users");
   export const Data: MessageKey = new MessageKey("ContractProductMessage", "Data");
   export const ProductActivation: MessageKey = new MessageKey("ContractProductMessage", "ProductActivation");
 }
 
-export module ContractProductOperation {
+export namespace ContractProductOperation {
   export const Save : Operations.ExecuteSymbol<ContractProductEntity> = registerSymbol("Operation", "ContractProductOperation.Save");
   export const Delete : Operations.DeleteSymbol<ContractProductEntity> = registerSymbol("Operation", "ContractProductOperation.Delete");
 }
@@ -158,7 +160,7 @@ export type ContractStatus =
   "Expired" |
   "Deactivated";
 
-export module ContractTask {
+export namespace ContractTask {
   export const ContractStatusReminder : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ContractTask.ContractStatusReminder");
   export const ContractAutomaticRenew : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ContractTask.ContractAutomaticRenew");
 }
@@ -178,10 +180,15 @@ export interface ContractUseCaseEntity extends Entities.Entity {
   designation: string;
 }
 
-export module ContractUseCaseOperation {
+export namespace ContractUseCaseOperation {
   export const Save : Operations.ExecuteSymbol<ContractUseCaseEntity> = registerSymbol("Operation", "ContractUseCaseOperation.Save");
   export const Delete : Operations.DeleteSymbol<ContractUseCaseEntity> = registerSymbol("Operation", "ContractUseCaseOperation.Delete");
 }
+
+export const Currency: EnumType<Currency> = new EnumType<Currency>("Currency");
+export type Currency =
+  "EUR" |
+  "USD";
 
 export const OptionalProductDataEmbedded: Type<OptionalProductDataEmbedded> = new Type<OptionalProductDataEmbedded>("OptionalProductDataEmbedded");
 export interface OptionalProductDataEmbedded extends Entities.EmbeddedEntity {
@@ -204,7 +211,7 @@ export interface PaymentMethodEntity extends Entities.Entity {
   designation: string;
 }
 
-export module PaymentMethodOperation {
+export namespace PaymentMethodOperation {
   export const Save : Operations.ExecuteSymbol<PaymentMethodEntity> = registerSymbol("Operation", "PaymentMethodOperation.Save");
   export const Delete : Operations.DeleteSymbol<PaymentMethodEntity> = registerSymbol("Operation", "PaymentMethodOperation.Delete");
 }
@@ -217,7 +224,7 @@ export interface ProductActivationEntity extends Entities.Entity {
   product: Entities.Lite<ContractProductEntity>;
 }
 
-export module ProductActivationOperation {
+export namespace ProductActivationOperation {
   export const Save : Operations.ExecuteSymbol<ProductActivationEntity> = registerSymbol("Operation", "ProductActivationOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProductActivationEntity> = registerSymbol("Operation", "ProductActivationOperation.Delete");
 }
@@ -230,9 +237,10 @@ export interface ProductIssuerEntity extends Entities.Entity {
   telefonnumber: string | null;
   address: string | null;
   website: string | null;
+  currency: Currency;
 }
 
-export module ProductIssuerOperation {
+export namespace ProductIssuerOperation {
   export const Save : Operations.ExecuteSymbol<ProductIssuerEntity> = registerSymbol("Operation", "ProductIssuerOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProductIssuerEntity> = registerSymbol("Operation", "ProductIssuerOperation.Delete");
 }

@@ -1,8 +1,14 @@
+using Microsoft.AspNetCore.Routing;
+using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Files;
+using Signum.Security;
+using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using System.Linq.Expressions;
+using System.Threading;
 
 namespace Meros.Project;
 
@@ -24,6 +30,16 @@ public static class ProjectLogic
     }
 
     public static event Action<ProjectEntity> OnSave = null!;
+
+    public static event Action<ProjectEntity, Lite<ProjectEntity>> OnDeleteWithAlternative = null!;
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectEntity> Children(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a => (bool)a.Route.IsDescendantOf(e.Route)));
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectEntity> Parents(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a =>  (bool)e.Route.IsDescendantOf(a.Route)));
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this UserEntity u) =>
@@ -93,6 +109,8 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccess(), ProjectMessage.UsersWithProtocolAccess);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccessWrite(), ProjectMessage.UsersWithProtocolAccessWrite);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.Parents(), ProjectMessage.Parents);
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.Children(), ProjectMessage.Children);
 
             FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 
@@ -121,7 +139,21 @@ public static class ProjectLogic
                         Email = pm.User.Entity.Email!,
                         Source = pm.ToLite(),
                     }).ToList();
-            
+
+            OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
+            {
+                var membersQuery = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(toDelete) &&
+                    Database.Query<ProjectMemberEntity>().Any(pma => pma.Project.Is(alternative) && pma.User.Is(pm.User)));
+                var existingMembers = membersQuery.ToList();
+                var users = existingMembers.Select(pm => pm.User);
+
+                var alternativeMembers = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(alternative) && users.Contains(pm.User)).ToDictionary(pm => pm.User, pm => pm.ToLite());
+
+                foreach (var member in existingMembers)
+                    Administrator.MoveAllForeignKeys(member.ToLite(), alternativeMembers.GetOrThrow(member.User));
+                
+                membersQuery.UnsafeDelete();
+            };
 
             sb.Include<ExternalProjectMemberEntity>()
                 .WithQuery(() => e => new
@@ -144,7 +176,7 @@ public static class ProjectLogic
                         Name = epm.ToString()!,
                         Email = epm.Email!,
                         Source = epm.ToLite(),
-                    }).ToList();           
+                    }).ToList();
 
             sb.Include<ProjectPositionEntity>()
                   .WithSave(ProjectPositionOperation.Save)
@@ -170,6 +202,8 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((IProjectMember pm) => pm.Abbreviation);
 
             ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
+            ProjectMemberCache = sb.GlobalLazy(() => new ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity>>(),
+                new InvalidateWith(typeof(ProjectMemberEntity)) { UseBaseImplementation = true });
 
             sb.Schema.EntityEvents<UserEntity>().PreUnsafeDelete += query =>
             {
@@ -195,6 +229,26 @@ public static class ProjectLogic
     public static ProjectEntity RetrieveFromCache(this Lite<ProjectEntity> project)
     {
         return ProjectCache.Value.GetOrThrow(project);
+    }
+
+    static ResetLazy<ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity>>> ProjectMemberCache = null!;
+    public static ProjectMemberEntity? GetProjectMember(this ProjectEntity project) => project.ToLite().GetProjectMember();
+    public static ProjectMemberEntity? GetProjectMember(this Lite<ProjectEntity> project)
+    {
+        FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity> dic = GetProjectMembers(UserEntity.Current);
+
+        return dic.TryGetC(project);
+    }
+
+    public static FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity> GetProjectMembers(this Lite<UserEntity> user)
+    {
+        return ProjectMemberCache.Value.GetOrAdd(user, user =>
+        {
+            using (ExecutionMode.Global())
+            {
+                return Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(user) && !pm.Deleted).ToFrozenDictionaryEx(pm => pm.Project);
+            }
+        });
     }
 
     public class ProjectMemberGraph : Graph<ProjectMemberEntity>
@@ -316,8 +370,21 @@ public static class ProjectLogic
                 CanBeModified = true,
                 Execute = (proj, _) => 
                 { 
-                    if(!proj.IsNew)
+                    if(proj.IsNew)
+                    {
+                        proj.SetRoute();
+                    }
+                    else
+                    {
+                        var oldParent = proj.InDB(n => n.Parent);
+
+                        if (!oldParent.Is(proj.Parent))
+                        {
+                            proj.SetRoute();
+                            proj.Save();
+                        }
                         OnSave?.Invoke(proj);
+                    }
                 },
             }.Register();
 
@@ -350,6 +417,42 @@ public static class ProjectLogic
                     e.Delete();
                 },
             }.Register();
+
+            new Delete(ProjectOperation.DeleteWithAlternative)
+            {
+                FromStates = { ProjectState.Archived },
+                Delete = (toDelete, args) =>
+                {
+                    NotificationConfigLogic.DeleteAllConfigs(toDelete.ToLite());
+
+                    var alternative = args.GetArg<Lite<ProjectEntity>>();
+
+                    OnDeleteWithAlternative?.Invoke(toDelete, alternative);
+
+                    Administrator.MoveAllForeignKeys(toDelete.ToLite(), alternative);
+
+                    toDelete.Delete();
+                },
+            }.Register();
         }
     }
+    
+    static SqlHierarchyId LastChild(SqlHierarchyId parentRoute) 
+    {
+        using (ExecutionMode.Global())
+            return Database.Query<ProjectEntity>()
+                .Where(t => (bool)(t.Route.GetAncestor(1) == parentRoute))
+                .Select(c => (SqlHierarchyId?)c.Route)
+                .OrderByDescending(n => n).FirstOrDefault() ?? SqlHierarchyId.Null;
+    }
+
+    public static ProjectEntity SetRoute(this ProjectEntity node) 
+    {
+        var parentRoute = node.Parent != null ? node.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+        var lastChild = LastChild(parentRoute);
+        node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
+
+        return node;
+    }
+
 }

@@ -9,6 +9,7 @@ using Signum.Utilities.Reflection;
 using System.Globalization;
 using Meros.Project;
 using Signum.Authorization.ActiveDirectory.Azure;
+using Meros.Project.Orders;
 
 namespace Meros.ISO;
 
@@ -27,7 +28,7 @@ public static class CommunicationLetterLogic
                     e.Title,
                     e.Date,
                     e.Description,
-                    e.Project
+                    e.OrderProject
                 });
 
             CommunicationLetterGraph.Register();
@@ -53,13 +54,13 @@ public static class CommunicationLetterLogic
     {
         public static void Register()
         {
-            new ConstructFrom<ProjectEntity>(CommunicationLetterOperation.CreateCommunicationLetterFromProject)
+            new ConstructFrom<OrderProjectEntity>(CommunicationLetterOperation.CreateCommunicationLetterFromOrderProject)
             {
-                Construct = (proj, args) =>
+                Construct = (order, args) =>
                 {
                     return new CommunicationLetterEntity
                     {
-                        Project = proj.ToLite(),
+                        OrderProject = order.ToLite(),
                         Date = Clock.Now.ToDateOnly(),
                         Items = new MList<CommunicationLetterItemEmbedded>()
                     };
@@ -75,7 +76,7 @@ public static class CommunicationLetterLogic
 
             new Execute(CommunicationLetterOperation.SendEmail)
             {
-                CanExecute = (cl) => cl.Project.InDB(pr => pr.Mixin<ProjectCommunicationLetterMixin>().CommunicationLetterEmailTemplate == null) ? CommunicationLetterMessage.ProjectCommunicationLetterEmailTemplateIsNotConfigured.NiceToString() : null,
+                CanExecute = (cl) => cl.OrderProject?.InDB(pr => pr.Mixin<OrderProjectIsoMixin>().CommunicationLetterEmailTemplate) == null ? CommunicationLetterMessage.OrderProjectCommunicationLetterEmailTemplateIsNotConfigured.NiceToString() : null,
 
                 Execute = (cl, args) =>
                 {
@@ -92,7 +93,7 @@ public static class CommunicationLetterLogic
                         recipients.ForEach(r =>
                         {
                             var emailModel = new CommunicationLetterEmailModel(cl, r);
-                            var template = cl.Project.InDB(sr => sr.Mixin<ProjectCommunicationLetterMixin>().CommunicationLetterEmailTemplate!);
+                            var template = cl.OrderProject!.InDB(sr => sr.Mixin<OrderProjectIsoMixin>().CommunicationLetterEmailTemplate!);
                             var email = EmailTemplateLogic.CreateEmailMessage(template, cl, emailModel, CultureInfo.GetCultureInfo("de-DE")).SingleEx();
                             email.Attachments.AddRange(cl.Items.Select(cli => new EmailAttachmentEmbedded
                             {

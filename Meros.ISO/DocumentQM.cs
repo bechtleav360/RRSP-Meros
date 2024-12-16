@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Files;
 
@@ -7,7 +8,8 @@ namespace Meros.ISO;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class DocumentQMEntity : Entity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(OrderProjectEntity))]
+    public Lite<Entity>? Source { get; set; }    
 
     public Lite<DocumentTypeEntity> Type{ get; set; }
 
@@ -31,7 +33,7 @@ public class DocumentQMEntity : Entity
     [Description("QM Status")]
     public DocumentQMStatus? QMStatus { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator()]
     public string? Link { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -45,17 +47,18 @@ public class DocumentQMEntity : Entity
     public MList<FilePathEmbedded> Attachments { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Name} ({Project})");
+    public override string ToString() => As.Expression(() => $"{Name} ({Source})");
 }
 
 [AutoInit]
 public static class DocumentQMOperation
 {
+    public static readonly ConstructSymbol<DocumentQMEntity>.From<OrderProjectEntity> CreateDocumentQMFromOrderProject;
     public static readonly ConstructSymbol<DocumentQMEntity>.From<ProjectEntity> CreateDocumentQMFromProject;
     public static readonly ExecuteSymbol<DocumentQMEntity> Save;
     public static readonly DeleteSymbol<DocumentQMEntity> Delete;
 
-    public static readonly ExecuteSymbol<ProjectEntity> CreateISODocuments;
+    public static readonly ExecuteSymbol<OrderProjectEntity> CreateISODocuments;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

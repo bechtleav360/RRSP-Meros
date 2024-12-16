@@ -1,9 +1,6 @@
 import * as React from 'react'
-import { EntityCombo, TypeContext, AutoLine, FormGroup, EntityTable, FormControlReadonly } from '@framework/Lines'
-import { SalaryRangeEntity, SkillEntity, UserCareerMixin, UserSkillEntity } from '../Meros.Career';
-import { SearchControl } from '@framework/Search';
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
+import { TypeContext, AutoLine, FormGroup, FormControlReadonly } from '@framework/Lines'
+import { SalaryRangeEntity } from '../Meros.Career';
 import { ErrorBoundary } from '@framework/Components';
 import { getTimeMachineIcon } from '@framework/Lines/TimeMachineIcon';
 import ListCommandsPlugin from '@extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin';
@@ -12,7 +9,6 @@ import HtmlEditor, { HtmlEditorController } from '@extensions/Signum.HtmlEditor/
 import { BlockStyleButton, InlineStyleButton, Separator } from '@extensions/Signum.HtmlEditor/HtmlEditorButtons';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
-import { SkillLevelLine } from '../Skills/SkillLevel';
 
 export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });

@@ -1,4 +1,4 @@
-using Meros.Career.Protocol;
+using Meros.Career.CheckIn;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
 
@@ -22,7 +22,7 @@ public class EncryptedController : ControllerBase
 
             CareerLogic.SetEncryptedApplicationName(changeKey.NewEncryptedApplicationName);
 
-            changeKey.Protocols.ForEach(p => p.Execute(ProtocolOperation.Save));
+            changeKey.CheckIns.ForEach(p => p.Execute(CheckInOperation.Save));
 
             tr.Commit();
         }
@@ -35,5 +35,5 @@ public class ChangeKeyRequest
 {
     public string? OldEncryptedApplicationName;
     public string NewEncryptedApplicationName;
-    public List<ProtocolEntity> Protocols;
+    public List<CheckInEntity> CheckIns;
 }

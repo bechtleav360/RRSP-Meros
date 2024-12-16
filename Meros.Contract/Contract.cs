@@ -33,7 +33,7 @@ public class ContractEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? AlternativePaymentMethod { get; set; }
 
-    [Unit("Months"), NumberBetweenValidator(1,100)]
+    [Unit("Months"), NumberBetweenValidator(1, 100)]
     public int? PaymentInterval { get; set; }
 
     [Unit("Months"), NumberBetweenValidator(0, 100)]
@@ -48,7 +48,7 @@ public class ContractEntity : Entity
     [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
     public MList<Lite<ProjectEntity>> Projects { get; set; } = new MList<Lite<ProjectEntity>>();
 
-    [DecimalsValidator, Unit("€")] 
+    [DecimalsValidator]
     public decimal Sum { get; set; }
 
     public string? InvoiceURL { get; set; }
@@ -68,7 +68,7 @@ public class ContractEntity : Entity
 
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => !IsNew ? $"{Contractname} ({RenewType}) for {Issuer}" : "");
+    public override string ToString() => As.Expression(() => !IsNew ? ContractMessage.Contract0ForIssuer1.NiceToString(RenewType != null ? $"{Contractname} ({RenewType})" : Contractname, Issuer) : "");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -118,6 +118,7 @@ public static class ContractOperation
     public static readonly ExecuteSymbol<ContractEntity> AutomaticRenew;      //System
     public static readonly ExecuteSymbol<ContractEntity> ManualRenew;
     public static readonly DeleteSymbol<ContractEntity> Delete;
+    public static readonly ConstructSymbol<ContractEntity>.From<ContractEntity> Duplicate;
 }
 
 [AutoInit]
@@ -150,18 +151,18 @@ public class OptionalProductDataEmbedded : EmbeddedEntity
     [StringLengthValidator(MultiLine = true)]
     public string? Justification { get; set; }
 
-    [URLValidator(absolute: true), StringLengthValidator(Max= 300)]
+    [URLValidator(absolute: true), StringLengthValidator(Max = 300)]
     public string? Link { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? Comment { get; set; } 
-    
+    public string? Comment { get; set; }
+
     [StringLengthValidator(MultiLine = true)]
-    public string? InformationOnOrderingProcess { get; set; } 
-    
+    public string? InformationOnOrderingProcess { get; set; }
+
     [StringLengthValidator(MultiLine = true)]
     public string? CancellationProcessDescription { get; set; }
 }
@@ -215,6 +216,8 @@ public enum ContractMessage
     [Description("Expiration date {0} cannot be in the past")]
     ExpirationDate0CannotBeInThePast,
     ThereIsCurrentlyNoDocumentToShow,
+    [Description("{0} for {1}")]
+    Contract0ForIssuer1,
 }
 
 [AutoInit]

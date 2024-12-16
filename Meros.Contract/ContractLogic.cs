@@ -1,15 +1,11 @@
-using DocumentFormat.OpenXml.Spreadsheet;
-using Meros.Project.Orders;
+using Meros.Project;
 using Signum.Alerts;
 using Signum.Authorization;
-using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Processes;
 using Signum.Scheduler;
-using Signum.Utilities.Reflection;
-using static Meros.Contract.ContractLogic.ContractStatusReminderAlgorithm;
 
 namespace Meros.Contract;
 
@@ -66,6 +62,7 @@ public static class ContractLogic
                    e.Telefonnumber,
                    e.Email,
                    e.Website,
+                   e.Currency,
                });
 
             sb.Include<ContractDocumentEntity>()
@@ -144,7 +141,7 @@ public static class ContractLogic
             {
                 var pkg = new PackageEntity();
 
-                var oneWeek = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.AboutToExpire).ToList();
+                var oneWeek = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.AboutToExpire && c.CanExpire()).ToList();
                 var oneWeekInFuture = Clock.Today.AddDays(7);
                 List<ContractEntity> oneWeekLines = new();
                 oneWeek.ForEach(c => {
@@ -153,7 +150,7 @@ public static class ContractLogic
                 });
                 pkg.CreateLines(oneWeekLines);
 
-                var twoWeeks = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.Active).ToList();
+                var twoWeeks = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.Active && c.CanExpire()).ToList();
                 var twoWeeksInFuture = Clock.Today.AddDays(14);
                 List<ContractEntity> twoWeeksLines = new();
                 twoWeeks.ForEach(c => {
@@ -246,6 +243,34 @@ public static class ContractLogic
         {
             GetState = f => f.Status;
 
+            new ConstructFrom<ContractEntity>(ContractOperation.Duplicate)
+            {
+                ToStates = { ContractStatus.Active },
+                CanBeNew = false,
+                CanBeModified = true,
+                Construct = (e, _) => new ContractEntity
+                {
+                    Issuer = e.Issuer,
+                    ContractPartner = e.ContractPartner,
+                    OrderDate = e.OrderDate,
+                    StartDate = e.StartDate,
+                    PurchaseDateEqualsStartDate = e.PurchaseDateEqualsStartDate,
+                    ContractType = e.ContractType,
+                    RenewType = e.RenewType,
+                    PaymentMethod = e.PaymentMethod,
+                    AlternativePaymentMethod = e.AlternativePaymentMethod,
+                    PaymentInterval = e.PaymentInterval,
+                    TerminationPeriod = e.TerminationPeriod,
+                    RunTime = e.RunTime,
+                    PersonInCharge = new() { e.PersonInCharge },
+                    Projects = new() { e.Projects },
+                    NotificationOnStatusChange = e.NotificationOnStatusChange,
+                    NotificationViaEmail = e.NotificationViaEmail,
+                    Status = ContractStatus.Active,
+                    OptionalData = new(),
+                },
+            }.Register();
+
             new Execute(ContractOperation.Save)
             {
                 FromStates = { ContractStatus.Active, ContractStatus.Expired, ContractStatus.AboutToExpire, ContractStatus.Deactivated},
@@ -277,7 +302,7 @@ public static class ContractLogic
 
             new Execute(ContractOperation.Reactivate)
             {
-                FromStates = { ContractStatus.Deactivated },
+                FromStates = { ContractStatus.Deactivated, ContractStatus.Expired },
                 ToStates = { ContractStatus.Active },
                 CanBeNew = true,
                 CanBeModified = true,
@@ -395,11 +420,11 @@ public static class ContractLogic
     {
         var ed = ExpirationDate(c);
         var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
-        if (ed < Clock.Today)
-            throw new ApplicationException(ContractMessage.ExpirationDate0CannotBeInThePast.NiceToString(ed));
         if (ed < sd)
             throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
     }
+
+    public static bool CanExpire(this ContractEntity c) => (c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.Status != ContractStatus.Expired && c.Status != ContractStatus.Deactivated;
 
     public static void NotifyAll(this ContractEntity contract, Lite<UserEntity> user, Func<bool, AlertEntity?> createAlert)
     {

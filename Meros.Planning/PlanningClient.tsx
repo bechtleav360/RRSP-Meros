@@ -27,6 +27,8 @@ import { TaskEntity } from '../Meros.Tasks/Meros.Tasks'
 import { PSCClient } from './PSC/PSCClient'
 import { BaseClient } from './Base/BaseClient'
 import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
+import { BusinessCaseClient } from './BusinessCase/BusinessCaseClient'
+import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics'
 
 export namespace PlanningClient {
   
@@ -155,9 +157,10 @@ export namespace PlanningClient {
     PSCClient.start(options);
     BaseClient.start(options);
     WorkPackageClient.start(options);
+    BusinessCaseClient.start(options);
   }
   
-  export function syncOutlookEvents() {
+  export function syncOutlookEvents(): null | undefined {
   
     if (AzureADClient.getMsalAccount() == null) {
       console.log("No MSAL account. Sync Outlook vacations skipped");
@@ -196,6 +199,10 @@ export namespace PlanningClient {
     export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>): Promise<void> {
       return ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
         .then(response => saveFile(response));
+    }
+
+    export function getProjectCharterPropertyRoutes(): Promise<PropertyRouteEntity[] | null> {
+      return ajaxGet({ url: "/api/planning/getProjectCharterPropertyRoutes" });
     }
   }
   

@@ -309,6 +309,7 @@
     <Member Name="TFSGitUrl" Description="TFS git url" />
   </Type>
   <Type Name="TaskEntity" Description="Aufgabe">
+    <Member Name="AllowedUsers" Description="Erlaubte Benutzer" />
     <Member Name="AlwaysOnTop" Description="Immer an der Spitze" />
     <Member Name="ArchivedOn" Description="Archiviert auf" />
     <Member Name="AssignedTo" Description="Zugewiesen an" />
@@ -325,6 +326,7 @@
     <Member Name="FromTask" Description="Von der Aufgabe" />
     <Member Name="FromTaskRelationship" Description="Von der Aufgabenbeziehung" />
     <Member Name="Labels" Description="Labels" />
+    <Member Name="OnlyAllowedUsers" Description="Nur zugelassene Benutzer" />
     <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Project" Description="Projekt" />
