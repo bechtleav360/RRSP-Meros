@@ -11,8 +11,7 @@ import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Orders from './Orders/Meros.Project.Orders'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
-export interface IDynamicTaskScript {
-}
+export interface IDynamicTaskScript {}
 
 export const AccessTokenEntity: Type<AccessTokenEntity> = new Type<AccessTokenEntity>("AccessToken");
 export interface AccessTokenEntity extends Entities.Entity {

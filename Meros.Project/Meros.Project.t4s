@@ -1,2 +1,1 @@
-﻿export interface IDynamicTaskScript {
-}
+﻿export interface IDynamicTaskScript {}
