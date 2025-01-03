@@ -78,78 +78,83 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
       moveOperationKey={ProjectChangeRequestOperation.Move.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
-      isTree={false}
-      rowExtraButtons={p => [<button className = 'btn btn-sm btn-outline-warning w-100 mt-1' title = { ChangeRequestMessage.Generate.niceToString() } onClick = { e => {
-        e.preventDefault();
-        Operations.API.executeEntity(p.node, ProjectChangeRequestOperation.Generate).then(g => p.parentProps.reloadNodes());
-      }}><FontAwesomeIcon icon={"gear"} className='me-1' />{ChangeRequestMessage.Generate.niceToString()}</button> ]}
-      extraColumns={p => {
-        var ctx = p.ctx;
-        var node = p.node;
-        return (<>
-          <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate}
-              valueHtmlAttributes={{ style: { minHeight: 60 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) :
-                renderBorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 60 })}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.attachments), <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={!p.editMode} />, p.connections, p.typeHelp, { minHeight: 100 + node.attachments.length * 31 })}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.generatedFile), <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />, p.connections, p.typeHelp)}
-          </td>
-          <td style={{ width: '21%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.summary), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.summary)} onBlur={p.forceUpdate}
-              initiallyFocused={ctx.subCtx(cr => cr.summary).niceName() == p.clickedItem}
-              small
-              toolbarButtons={() => <div />}
-              spellCheck
-              htmlAttributes={{ style: { minHeight: 140 } }}
-            />, p.connections, p.typeHelp), ctx.subCtx(cr => cr.summary).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(cr => cr.summary), p.setClickedItem, { minHeight: 140 })}
-          </td>
-          <td style={{ width: '8%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.requestDate), <AutoLine ctx={ctx.subCtx(cr => cr.requestDate)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.priority), <AutoLine ctx={ctx.subCtx(cr => cr.priority)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.plannedReleaseDate), <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-          </td>
-          <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.status), <AutoLine ctx={ctx.subCtx(cr => cr.status)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.costEstimate), <EntityCombo ctx={ctx.subCtx(cr => cr.costEstimate)} onChange={p.forceUpdate}
-              extraButtons={vl => <span className="input-group-text">{ChangeRequestMessage.PD.niceToString()}</span>}
-            />, p.connections, p.typeHelp)}
-            {renderControlWithHelp(node, ctx.subCtx(cr => cr.exactCost), <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            {!node.isNew && <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: 'Basic' })} label={ChangeRequestMessage.Comments.niceToString()}
+      detailView={ctx => <div>
+        <button className='btn btn-sm btn-outline-warning mt-1' title={ChangeRequestMessage.Generate.niceToString()} onClick={e => {
+          e.preventDefault();
+          Operations.API.executeEntity(ctx.value, ProjectChangeRequestOperation.Generate).then(g => reloadNodes());
+        }}><FontAwesomeIcon icon={"gear"} className='me-1' />{ChangeRequestMessage.Generate.niceToString()}</button>
+        <div className="row">
+          <div className="col-sm-2">
+            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectChangeRequestEntity.nicePropertyName(r => r.id)} readOnly />
+          </div>
+          <div className="col-sm-10">
+            <AutoLine ctx={ctx.subCtx(r => r.title)} />
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-sm-6">
+            <AutoLine ctx={ctx.subCtx(cr => cr.requestDate)} />
+            <AutoLine ctx={ctx.subCtx(cr => cr.priority)} />
+            <AutoLine ctx={ctx.subCtx(cr => cr.status)} />
+          </div>
+          <div className="col-sm-6">
+            <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} />
+            <EntityCombo ctx={ctx.subCtx(cr => cr.costEstimate)} extraButtons={vl => <span className="input-group-text">{ChangeRequestMessage.PD.niceToString()}</span>} />
+            <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} />
+            {!ctx.value.isNew && <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: 'Basic' })} label={ChangeRequestMessage.Comments.niceToString()}
               findOptions={{
                 queryName: ProjectChangeRequestCommentEntity,
                 filterOptions: [{ token: ProjectChangeRequestCommentEntity.token(a => a.changeRequest), value: ctx.value, frozen: true }]
               }} />}
-          </td>
-          <td style={{ width: '15%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.affectedComponentsOrSystems), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)} onBlur={p.forceUpdate}
-              initiallyFocused={ctx.subCtx(cr => cr.affectedComponentsOrSystems).niceName() == p.clickedItem}
-              small
-              toolbarButtons={() => <div />}
-              spellCheck
-            />, p.connections, p.typeHelp), ctx.subCtx(cr => cr.affectedComponentsOrSystems).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(cr => cr.affectedComponentsOrSystems), p.setClickedItem, { minHeight: 52 })}
-            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.affectedThirdPartySystems), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedThirdPartySystems)} onBlur={p.forceUpdate}
-              initiallyFocused={ctx.subCtx(cr => cr.affectedThirdPartySystems).niceName() == p.clickedItem}
-              small
-              toolbarButtons={() => <div />}
-              spellCheck
-            />, p.connections, p.typeHelp), ctx.subCtx(cr => cr.affectedThirdPartySystems).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(cr => cr.affectedThirdPartySystems), p.setClickedItem, { minHeight: 52 })}
-          </td>
-          <td style={{ width: '15%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.implementationRisks), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.implementationRisks)} onBlur={p.forceUpdate}
-              initiallyFocused={ctx.subCtx(cr => cr.implementationRisks).niceName() == p.clickedItem}
-              small
-              toolbarButtons={() => <div />}
-              spellCheck
-            />, p.connections, p.typeHelp), ctx.subCtx(cr => cr.implementationRisks).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(cr => cr.implementationRisks), p.setClickedItem, { minHeight: 52 })}
-            {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(cr => cr.nonImplementationRisks), <HtmlEditorLine ctx={ctx.subCtx(cr => cr.nonImplementationRisks)} onBlur={p.forceUpdate}
-              initiallyFocused={ctx.subCtx(cr => cr.nonImplementationRisks).niceName() == p.clickedItem}
-              small
-              toolbarButtons={() => <div />}
-              spellCheck
-            />, p.connections, p.typeHelp), ctx.subCtx(cr => cr.nonImplementationRisks).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(cr => cr.nonImplementationRisks), p.setClickedItem, { minHeight: 52 })}
-          </td>
-        </>);
-      }}
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-sm-6">
+            <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={ctx.readOnly} />
+          </div>
+          <div className="col-sm-6">
+            <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />
+          </div>
+        </div>
+
+
+        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.summary)}
+          small
+          toolbarButtons={() => null}
+          spellCheck
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />
+
+        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)}
+          small
+          toolbarButtons={() => null}
+          spellCheck
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />
+
+        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedThirdPartySystems)}
+          small
+          toolbarButtons={() => null}
+          spellCheck
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />
+
+        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.implementationRisks)}
+          small
+          toolbarButtons={() => null}
+          spellCheck
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />
+
+        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.nonImplementationRisks)}
+          small
+          toolbarButtons={() => null}
+          spellCheck
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />
+      </div>}
     />
   );
 }

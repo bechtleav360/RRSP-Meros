@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, EntityLine, TextAreaLine, CheckboxLine } from '@framework/Lines'
+import { TypeContext, EntityLine, TextAreaLine, CheckboxLine, AutoLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
@@ -12,7 +12,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import PSCModal from './PSCModal'
 import ProjectDeliverablesChart from './ProjectDeliverablesChart'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor, { PSCColumnRenderer } from './PSCEditor'
+import PSCEditor from './PSCEditor'
 
 
 export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -74,52 +74,48 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
         </button>
       ]}
       hasWriteAccess={hasWriteAccess}
-      isTree={true}
-      extraColumns={p => {
-        var ctx = p.ctx;
-        var node = p.node;
-        return (
-          <>
-            <td style={{ width: '30%', padding: '2px', backgroundColor: p.ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate}
-                valueHtmlAttributes={{ style: { minHeight: 140 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) :
-                renderBorderedText(p.ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 140 })}
-            </td>
-            <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {renderControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)}
-                onChange={p.forceUpdate}
-                itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
-                findOptions={{
-                  queryName: ProjectDeliverableEntity,
-                  orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
-                  filterOptions: [
-                    { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                    { token: ProjectDeliverableEntity.token(g => g.project), value: p.node.project, frozen: true },
-                    { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: p.node.routeId, frozen: true },
-                  ]
-                }} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(g => g.owner), <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={node.project} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            </td>
-            <td style={{ width: '29%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
-                initiallyFocused={ctx.subCtx(g => g.description).niceName() == p.clickedItem}
-                small
-                toolbarButtons={() => <div />}
-                spellCheck
-                htmlAttributes={{ style: { minHeight: 140 } }}
-              />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.description), p.setClickedItem, { minHeight: 140 })}
-            </td>
-            <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)} onBlur={p.forceUpdate}
-                initiallyFocused={ctx.subCtx(g => g.otherInformation).niceName() == p.clickedItem}
-                small
-                toolbarButtons={() => <div />}
-                spellCheck
-                htmlAttributes={{ style: { minHeight: 140 } }}
-              />, p.connections, p.typeHelp), ctx.subCtx(g => g.otherInformation).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.otherInformation), p.setClickedItem, { minHeight: 140 })}
-            </td>
-          </>);
-      }}
+      detailView={ctx => <div>
+        <div className="row">
+          <div className="col-sm-2">
+            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectDeliverableEntity.nicePropertyName(r => r.id)} readOnly />
+          </div>
+          <div className="col-sm-10">
+            <AutoLine ctx={ctx.subCtx(r => r.title)} />
+          </div>
+        </div>
+        <div className="row">
+          <div className="col-sm-6">
+            <EntityLine ctx={ctx.subCtx(g => g.parent)}
+              itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
+              findOptions={{
+                queryName: ProjectDeliverableEntity,
+                orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                filterOptions: [
+                  { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                  { token: ProjectDeliverableEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                  { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                ]
+              }} />
+          </div>
+          <div className="col-sm-6">
+            <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.project} />
+          </div>
+        </div>
+        <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}
+          small
+          toolbarButtons={() => null}
+          spellCheck
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />
+
+        <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)}
+          small
+          toolbarButtons={() => null}
+          spellCheck
+          htmlAttributes={{ style: { minHeight: 140 } }}
+        />
+
+      </div>}
     />
   );
 }

@@ -1,22 +1,23 @@
 import * as React from 'react'
-import { TypeContext, TextAreaLine, AutoLine } from '@framework/Lines'
+import { unstable_useBlocker } from "react-router-dom"
+import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { Entity, EntityControlMessage, JavascriptMessage, Lite, is, liteKey, toLite } from '@framework/Signum.Entities'
+import { Entity, EntityControlMessage, JavascriptMessage, Lite, is, toLite, toLiteFat } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { IProjectScope, ProjectGoalEntity, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
+import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
 import { GraphExplorer, Type } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, renderBorderedText, createRGB, handleDelete, errorMsg, isReadOnly } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, renderBorderedText, handleDelete, errorMsg, isReadOnly } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HelpClient } from '@extensions/Signum.Help/HelpClient';
 import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
-import { DomUtils, classes, softCast } from '../../../../Framework/Signum/React/Globals'
+import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
 import './PSCEditor.css'
 
 type DraggedPosition = "Top" | "Bottom";
@@ -35,18 +36,6 @@ interface PSCTreeHandle {
   setDraggedOver(node: DraggedOverInfo | undefined): void;
 }
 
-export interface PSCColumnRenderer<T extends IProjectScope> {
-  node: T,
-  editMode: boolean | undefined,
-  ctx: TypeContext<T>,
-  forceUpdate: () => void,
-  connections: PSCClient.PSCConnection[],
-  typeHelp: TypeHelpEntity | undefined,
-  clickedItem: string | null,
-  setClickedItem: (a: string) => void,
-  parentProps: PSCEditorProps<T>;
-}
-
 interface PSCEditorProps<T extends IProjectScope> {
   type: Type<T>;
   nodes: T[];
@@ -57,10 +46,7 @@ interface PSCEditorProps<T extends IProjectScope> {
   moveOperationKey: string;
   extraButtons?: React.ReactElement[];
   hasWriteAccess: boolean;
-  extraColumns: (params: PSCColumnRenderer<NoInfer<T>>) => React.ReactElement;
-  rowExtraButtons?: (params: PSCColumnRenderer<NoInfer<T>>) => React.ReactElement[];
   detailView?: (ctx: TypeContext<T>) => React.ReactElement | null;
-  isTree: boolean;
 }
 
 export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>): string | React.JSX.Element {
@@ -72,11 +58,11 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
   const [expandedLevel, setExpandedLevel] = React.useState(1);
   const [hideDetail, setHideDetail] = React.useState(false);
-  const [isClickInside, setIsClickInside] = React.useState(false);
+
+  const [mouseIsInDetail, setMouseIsInDetail] = React.useState(false);
+  const detailDiv = React.useRef<HTMLDivElement>(null);
 
   const [focused, setFocused] = React.useState<Lite<IProjectScope> | undefined>(undefined);
-
-  const detailDiv = React.useRef<HTMLDivElement>(null);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project?.id!.toString() ?? "Null";
@@ -86,6 +72,9 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   const [connections, reloadConnections] = useAPIWithReload(() => signalRConnection && signalRConnection.state == HubConnectionState.Connected ?
     signalRConnection?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [signalRConnection?.state, hubKey], { avoidReset: true });
 
+  useBeforeUnload(p.nodes.some(a => (a.saving == "error" || a.saving instanceof Promise)));
+  useLooseChanges(p.nodes.some(a => (a.saving == "error" || a.saving instanceof Promise)));
+
   useSignalRGroup(signalRConnection, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
     exitGroup: co => co.send("ExitPSC", hubKey),
@@ -94,43 +83,37 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
   useSignalRCallback(signalRConnection, "ReloadNodes", () => {
     p.reloadNodes();
-    console.log('Reload');
   }, []);
 
   useSignalRCallback(signalRConnection, "UsersChanged", () => reloadConnections(), []);
 
-  var typeHelp = useAPI(() => HelpClient.API.type(p.type.typeName), []);
-
-  if (connections === undefined || typeHelp === undefined)
+  if (connections === undefined)
     return JavascriptMessage.loading.niceToString();
 
   const maxLevel = p.nodes.max(n => (n.routeId?.split('.').length ?? 1) - 1);
 
   function handleFocus(node: Entity) {
+
     if (!p.hasWriteAccess)
       return;
 
     var readOnly = isReadOnly(node, connections ?? []);
     var lockedByMe = isLockedByUser(node, connections ?? []);
 
-    console.log(`focused id: ${focusedNode?.id}, node id: ${node.id}, locked by me: ${lockedByMe} readOnly: ${readOnly}`);
     if (is(focusedNode, node) && (lockedByMe || readOnly))
       return;
 
     if (focusedNode && !is(focusedNode, node)) {
       if (focusedNode && !focusedNode.isNew) {
-        console.log('Call saving - onFocus');
-
         handleSaveAndRemoveLock(focusedNode);
       }
     }
 
-    if (!node.isNew) {
-      setFocused(toLite(node as IProjectScope));
+    setFocused(toLite(node as IProjectScope, node.isNew));
 
+    if (!node.isNew) {
       if (!readOnly) {
         signalRConnection?.send("AddLock", hubKey, toLite(node));
-        console.log('Add lock', connections);
       }
     }
 
@@ -141,14 +124,10 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
     var { saving, ...cloned } = node;
     if (node.isNew || GraphExplorer.hasChanges(cloned) && typeof saving != "object") {
-      console.log('Saving');
       node.saving = Operations.API.executeEntity(cloned, p.saveOperationKey).then(g => {
-        console.log('Saved');
         node.saving = "saved"
         forceUpdate();
         if (lite.id) {
-          console.log('Remove lock');
-
           signalRConnection?.send("RemoveLock", hubKey, lite);
         }
 
@@ -160,7 +139,8 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         forceUpdate();
       });
     } else {
-      console.log('Remove lock');
+      if (node.modified)
+        node.modified = false;
       signalRConnection?.send("RemoveLock", hubKey, lite);
     }
   }
@@ -207,11 +187,11 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               onFocus={e => handleFocus(e)}
               onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
               connections={connections ?? []}
-              typeHelp={typeHelp}
+              mouseIsInDetail={mouseIsInDetail}
             />
           )}
         </div>
-        <div className='ms-1 border' style={{ width: hideDetail ? 50 : '50%' }}>
+        <div className='ms-1 border' style={{ width: hideDetail ? 50 : '50%', maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden' }}>
           <div className='d-flex justify-content-end'>
             <button className='btn btn-sm border-0' title={hideDetail ? PSCMessage.ShowDetail.niceToString() : PSCMessage.HideDetail.niceToString()}
               onClick={e => {
@@ -221,19 +201,15 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               <FontAwesomeIcon icon={hideDetail ? 'arrow-left-long-to-line' : 'arrow-right-long-to-line'} />
             </button>
           </div>
-          {focusedNode?.modified && <div className='alert alert-warning'>{PSCMessage.SelectAnotherRowToSaveTheChanges.niceToString()}</div>}
+          {!hideDetail && focusedNode?.modified && <div className='alert alert-warning'>{PSCMessage.SelectAnotherRowToSaveTheChanges.niceToString()}</div>}
           <div className='psc-detail' ref={detailDiv}
-            onMouseDown={e => setIsClickInside(Boolean(detailDiv.current?.contains(e.target as Node)))}
-            // find a solution show modal by Enter key
-            //onKeyDown={e => setIsClickInside(Boolean(detailDiv.current?.contains(e.target as Node)))}
-            onMouseLeave={(e => setIsClickInside(false))}
+            onMouseDown={e => setMouseIsInDetail(Boolean(detailDiv.current?.contains(e.target as Node)))}
+            onMouseLeave={(e => setMouseIsInDetail(false))}
             onBlur={e => {
               var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
               var pscRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
-
-              console.log('detail', detail, 'psc row', pscRow, 'is inside', isClickInside, e);
-
-              if (!detail && focusedNode && (!isClickInside || (e.relatedTarget == null && !isClickInside/* and is not find modal or file upload */) || (!isClickInside && pscRow?.dataset.pscId != focusedNode.id))) {
+              var isModal = DomUtils.closest(e.relatedTarget as HTMLElement, ".modal");
+              if (focusedNode && !detail && !isModal && !mouseIsInDetail && (e.relatedTarget == null || (pscRow == null || pscRow.dataset.pscId != focusedNode.id)) ) {
                 if (focusedNode)
                   handleSaveAndRemoveLock(focusedNode as T);
               }
@@ -267,7 +243,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   onFocus: (n: T) => void,
   onSaveAndRemoveLock: (n: T, s?: T) => void,
   connections: PSCClient.PSCConnection[],
-  typeHelp?: TypeHelpEntity
+  mouseIsInDetail: boolean
 }) {
   var node = p.node;
   const forceUpdate = useForceUpdate();
@@ -275,6 +251,9 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   const children = p.parentProps.nodes.filter(n => is(n.parent, node));
   const hasChild = children.length > 0;
   var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || node.isNew);
+
+  const [isClickInside, setIsClickInside] = React.useState(false);
+  const rowDiv = React.useRef<HTMLDivElement>(null);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'Basic', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
@@ -373,24 +352,32 @@ function NodeWithChildren<T extends IProjectScope>(p: {
           e.preventDefault();
           setExpanded(a => !a);
         }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
-        <div className={classes('d-flex pscrow', editMode ? 'editing' : ctx.readOnly ? 'locked' : undefined)}
+        <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
           {...{ 'data-psc-id': node.id }}
           onDragEnter={handleDragOver}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
+          onMouseDown={e => setIsClickInside(Boolean(rowDiv.current?.contains(e.target as Node)))}
+          onMouseLeave={(e => setIsClickInside(false))}
           onBlur={e => {
             var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
             var targetRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
 
-            if (!detail && targetRow?.dataset.pscId != node.id)
+            if (!detail && !p.mouseIsInDetail && !isClickInside && (targetRow == null || targetRow.dataset.pscId != node.id)) {
+              console.log('Row Blur', e, detail);
               p.onSaveAndRemoveLock(ctx.value);
+            }
           }}
 
           onClick={e => {
+            console.log('Row Click', e);
+
             p.onFocus(ctx.value);
           }}
 
           onFocus={e => {
+            console.log('Row Focus', e);
+
             p.onFocus(ctx.value);
           }}
 
@@ -400,13 +387,16 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             ...draggingStyle()
           }}
         >
-          {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -5, right: 66 }}><div className='d-flex'>
-            {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
-            <FontAwesomeIcon icon={ctx.readOnly ? 'lock' : 'edit'} className='mx-1' />
-          </div>
+          {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -6, right: 72 }}>
+            <div className='d-flex align-items-center'>
+              {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
+              <FontAwesomeIcon icon={ctx.readOnly ? 'lock' : 'edit'} className='mx-1' style={{ backgroundColor: 'white' }} />
+            </div>
           </div>}
 
           <div className='d-flex' style={{
+            padding: !(ctx.readOnly || ctx.value.error || node.modified || editMode) ? 2 : undefined,
+            boxSizing: 'border-box',
             border: node.isNew ? undefined :
               ctx.readOnly ? '2px solid lightgray' :
                 ctx.value.error ? '2px solid red' :
@@ -422,7 +412,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             />
           </div>
           <div style={{ marginTop: 27 }}>
-            {!ctx.value.isNew && <div className='d-flex row-actions'>
+            {!ctx.value.isNew && <div className='d-flex row-actions' style={{ visibility: ctx.readOnly ? 'hidden' : undefined }}>
               <div style={{ opacity: ctx.value.modified ? 0.2 : 1 }}>
                 <div
                   draggable={!node.isNew}
@@ -431,7 +421,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   style={{ cursor: 'move' }}
                 ><FontAwesomeIcon icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
               </div>
-              {p.parentProps.isTree && <div className='ms-1 text-center'>
+              <div className='ms-1 text-center'>
                 <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                   e.preventDefault();
                   p.onSaveAndRemoveLock(node);
@@ -440,7 +430,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   ;
                 }}><FontAwesomeIcon icon={"diagram-subtask"} />
                 </a>
-              </div>}
+              </div>
               <div className='ms-1 text-center'>
                 <a href='#' className='' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
                   e.preventDefault();
@@ -471,8 +461,42 @@ function NodeWithChildren<T extends IProjectScope>(p: {
         onSaveAndRemoveLock={p.onSaveAndRemoveLock}
         onFocus={e => p.onFocus(e)}
         connections={p.connections}
-        typeHelp={p.typeHelp}
+        mouseIsInDetail={p.mouseIsInDetail}
       />)}
     </div>
   );
+}
+
+function useBeforeUnload(shouldWarn: boolean) {
+  React.useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (shouldWarn) {
+        event.preventDefault();
+        // For some browsers, setting a returnValue is necessary.
+        event.returnValue = "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [shouldWarn]);
+}
+
+export function useLooseChanges(hasChanges: boolean): void {
+
+  let blocker = unstable_useBlocker(() => hasChanges);
+
+  React.useEffect(() => {
+    if (blocker.state === "blocked") {
+      let proceed = window.confirm(JavascriptMessage.loseCurrentChanges.niceToString());
+      if (proceed) {
+        window.setTimeout(blocker.proceed, 0);
+      } else {
+        blocker.reset();
+      }
+    }
+  }, [blocker]);
 }

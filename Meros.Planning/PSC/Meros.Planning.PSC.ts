@@ -107,10 +107,11 @@ export type NewNodePosition =
   "Child";
 
 export const ProjectAssumptionEntity: Type<ProjectAssumptionEntity> = new Type<ProjectAssumptionEntity>("ProjectAssumption");
-export interface ProjectAssumptionEntity extends Entities.Entity {
+export interface ProjectAssumptionEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectAssumption";
   project: Entities.Lite<Project.ProjectEntity>;
-  number: number | null;
+  parent: Entities.Lite<ProjectGoalEntity> | null;
+  routeId: string | null;
   title: string;
   description: string | null;
   validatedBy: Entities.Lite<Project.IProjectMember> | null;
@@ -123,6 +124,8 @@ export interface ProjectAssumptionEntity extends Entities.Entity {
 export namespace ProjectAssumptionOperation {
   export const CreateRiskFromAssumption : Operations.ConstructSymbol_From<Risk.ProjectRiskEntity, ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateRiskFromAssumption");
   export const Save : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Delete");
 }
 
@@ -184,10 +187,11 @@ export namespace ProjectChangeRequestTemplateOperation {
 }
 
 export const ProjectConstraintEntity: Type<ProjectConstraintEntity> = new Type<ProjectConstraintEntity>("ProjectConstraint");
-export interface ProjectConstraintEntity extends Entities.Entity {
+export interface ProjectConstraintEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectConstraint";
   project: Entities.Lite<Project.ProjectEntity>;
-  number: number | null;
+  parent: Entities.Lite<ProjectGoalEntity> | null;
+  routeId: string | null;
   title: string;
   description: string | null;
   owner: Entities.Lite<Project.IProjectMember> | null;
@@ -199,6 +203,8 @@ export interface ProjectConstraintEntity extends Entities.Entity {
 
 export namespace ProjectConstraintOperation {
   export const Save : Operations.ExecuteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Delete");
 }
 

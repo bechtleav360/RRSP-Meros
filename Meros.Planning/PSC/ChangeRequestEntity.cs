@@ -25,7 +25,7 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
 
     public ChangeRequestPriority Priority { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator()]
     public string Title { get; set; }
 
     [StringLengthValidator(MultiLine = true)]

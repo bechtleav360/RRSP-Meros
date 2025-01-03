@@ -23,7 +23,7 @@ public static class AssumptionLogic
                     Entity = e,
                     e.Id,
                     e.UniqID,
-                    e.Number,
+                    e.RouteId,
                     e.Title,
                     e.Project,
                 });
@@ -48,8 +48,7 @@ public static class AssumptionLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
-                    if (e.IsNew)
-                        e.SetReadonly(w => w.Number, (Database.Query<ProjectAssumptionEntity>().Where(p => p.Project.Is(e.Project)).Max(p => p.Number) ?? 0) + 1 );
+                    e.HandleSave();
 
                     if (e.IsRisk && e.AssumptionRisk() == null)
                     {
@@ -68,9 +67,24 @@ public static class AssumptionLogic
                             }.SetMixin((RiskAssumptionMixin r) => r.Assumption, e.ToLite()).Save();
                         }
                     }
+                },
+            }.Register();
 
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    pd.Add($"{TypeLogic.GetCleanName(e.GetType())}{e.Project.Id}", ["Null"]);
+            new Execute(ProjectAssumptionOperation.CreateSibling)
+            {
+                Execute = (e, args) =>
+                {
+                    var sibling = args.GetArg<Lite<ProjectAssumptionEntity>>().Retrieve();
+                    e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
+            new Execute(ProjectAssumptionOperation.Move)
+            {
+                Execute = (e, args) =>
+                {
+                    var model = args.GetArg<PSCMoveModel>();
+                    e.HandleMove(model);
                 },
             }.Register();
 
@@ -78,9 +92,7 @@ public static class AssumptionLogic
             {
                 Delete = (e, _) =>
                 {
-                    e.Delete();
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    pd.Add($"{TypeLogic.GetCleanName(e.GetType())}{e.Project.Id}", ["Null"]);
+                    e.HandleDelete();
                 },
             }.Register();
         }

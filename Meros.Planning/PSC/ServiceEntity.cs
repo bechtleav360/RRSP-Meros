@@ -20,7 +20,7 @@ public class ProjectServiceEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator(MultiLine =true)]
+    [StringLengthValidator()]
     public string Title { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -65,7 +65,7 @@ public class ServiceTemplateEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator()]
     public string Title { get; set; }
 
     [StringLengthValidator(MultiLine = true)]

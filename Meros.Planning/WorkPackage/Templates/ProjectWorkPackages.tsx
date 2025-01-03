@@ -1,6 +1,6 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, TextAreaLine, EntityStrip } from '@framework/Lines'
-import { useAPI, useAPIWithReload } from '@framework/Hooks'
+import { AutoLine, EntityLine, TextAreaLine, EntityStrip, FormGroup } from '@framework/Lines'
+import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite, is, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
@@ -20,6 +20,7 @@ import { Operations } from '../../../../Framework/Signum/React/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FileLine, MultiFileLine } from '../../../../Framework/Extensions/Signum.Files/Files'
 import { WorkPackageClient } from '../WorkPackageClient'
+import { classes } from '../../../../Framework/Signum/React/Globals'
 
 interface SprintInfo {
   id: number | null;
@@ -27,7 +28,7 @@ interface SprintInfo {
 }
 
 export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
-
+  const forceUpdate = useForceUpdate();
   var hasWriteAccess = React.useMemo(() => ProjectWorkPackageEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -86,7 +87,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
     if (configuration == null)
       return [];
     var start = configuration?.startDate ? DateTime.fromISO(configuration.startDate) : DateTime.now();
-    var end = configuration?.endDate ? DateTime.fromISO(configuration.endDate) : DateTime.now().plus({ 'year': 1});
+    var end = configuration?.endDate ? DateTime.fromISO(configuration.endDate) : DateTime.now().plus({ 'year': 1 });
     var list: SprintInfo[] = [{ id: null, name: " - " }];
     var sn = 1;
     while (start < end) {
@@ -127,94 +128,87 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
         }}>{WorkPackageMessage.Summary.niceToString()}</button>
       ]}
       hasWriteAccess={hasWriteAccess}
-      isTree={true}
-      rowExtraButtons={p => [<button className='btn btn-sm btn-outline-warning w-100 mt-1' title={WorkPackageMessage.Generate.niceToString()} onClick={e => {
-        e.preventDefault();
-        Operations.API.executeEntity(p.node, ProjectWorkPackageOperation.Generate).then(g => p.parentProps.reloadNodes());
-      }}><FontAwesomeIcon icon={"gear"} className='me-1' />{WorkPackageMessage.Generate.niceToString()}</button>]}
-      extraColumns={p => {
-        var ctx = p.ctx;
-        var node = p.node;
+      detailView={ctx => {
+        const node = ctx.value;
         const hasChild = nodes.some(n => is(n.parent, node));
-        return (
-          <>
-            <td style={{ width: '24%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(wp => wp.title), <TextAreaLine ctx={ctx.subCtx(wp => wp.title)} onChange={p.forceUpdate}
-                valueHtmlAttributes={{ style: { minHeight: 60 } }} />, p.connections, p.typeHelp), ctx.subCtx(wp => wp.title).niceName() == p.clickedItem) : renderBorderedText(ctx.subCtx(wp => wp.title), p.setClickedItem, undefined, { minHeight: 60 })}
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(wp => wp.sprintNumber), <DropdownList
-                data={sprints}
-                dataKey={'id'}
-                textField='name'
-                defaultValue={node.sprintNumber ? sprints?.single(sp => sp.id == node.sprintNumber).name : undefined}
-                onChange={value => {
-                  if (typeof value != 'string') {
-                    node.sprintNumber = value.id;
-                    node.modified = true;
-                    p.forceUpdate();
-                  }
-                }} />, p.connections, p.typeHelp), ctx.subCtx(wp => wp.sprintNumber).niceName() == p.clickedItem) : renderBorderedText(ctx.subCtx(wp => wp.sprintNumber), p.setClickedItem, node.sprintNumber ? sprints?.single(sp => sp.id == node.sprintNumber).name : undefined, { paddingLeft: 5 })}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.attachments), <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={!p.editMode ? true : undefined} />, p.connections, p.typeHelp, { minHeight: 100 + node.attachments.length * 31 })}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.generatedFile), <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />, p.connections, p.typeHelp)}
-            </td>
-            <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.parent), <EntityLine ctx={ctx.subCtx(wp => wp.parent)} onChange={p.forceUpdate}                
+        return (<div>
+          <button className='btn btn-sm btn-outline-warning mt-1' title={WorkPackageMessage.Generate.niceToString()} onClick={e => {
+            e.preventDefault();
+            Operations.API.executeEntity(node, ProjectWorkPackageOperation.Generate).then(g => reloadNodes());
+          }}><FontAwesomeIcon icon={"gear"} className='me-1' />{WorkPackageMessage.Generate.niceToString()}</button>
+          <div className="row">
+            <div className="col-sm-2">
+              <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectWorkPackageEntity.nicePropertyName(r => r.id)} readOnly />
+            </div>
+            <div className="col-sm-10">
+              <AutoLine ctx={ctx.subCtx(r => r.title)} />
+            </div>
+          </div>
+          <div className="row">
+            <div className="col-sm-6">
+              <EntityLine ctx={ctx.subCtx(g => g.parent)}
                 itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
                 findOptions={{
                   queryName: ProjectWorkPackageEntity,
-                  orderOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
+                  orderOptions: [{ token: ProjectWorkPackageEntity.token(g => g.routeId), orderType: 'Ascending' }],
                   filterOptions: [
-                    { token: ProjectWorkPackageEntity.token(wp => wp.project), value: node.project, frozen: true },
-                    { token: ProjectWorkPackageEntity.token(wp => wp.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
                     { token: ProjectWorkPackageEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                    { token: ProjectWorkPackageEntity.token(g => g.project), value: node.project, frozen: true },
+                    { token: ProjectWorkPackageEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
                   ]
-                }} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.type), <AutoLine ctx={ctx.subCtx(wp => wp.type)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.assignedTo), <EntityLine ctx={ctx.subCtx(wp => wp.assignedTo)} onChange={p.forceUpdate}
+                }}
+              />
+              <FormGroup ctx={ctx.subCtx(wp => wp.sprintNumber)} >
+                {inputId =>
+                  <DropdownList
+                    id={inputId}
+                    className={classes(ctx.formControlClass)}
+                    data={sprints}
+                    dataKey={'id'}
+                    textField='name'
+                    defaultValue={node.sprintNumber ? sprints?.single(sp => sp.id == node.sprintNumber).name : undefined}
+                    onChange={value => {
+                      if (typeof value != 'string') {
+                        node.sprintNumber = value.id;
+                        node.modified = true;
+                        forceUpdate();
+                      }
+                    }}
+                  />}
+              </FormGroup>
+              <AutoLine ctx={ctx.subCtx(wp => wp.weekNumber)} onChange={e => {
+                if (node.weekNumber && configuration?.weeksPerSprint && node.weekNumber > configuration.weeksPerSprint)
+                  node.weekNumber = configuration.weeksPerSprint;
+                forceUpdate();
+              }} />
+              <AutoLine ctx={ctx.subCtx(wp => wp.startDate)} readOnly />
+              <AutoLine ctx={ctx.subCtx(wp => wp.endDate)} readOnly />
+              <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} readOnly={hasChild ? true : undefined} />
+              <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} readOnly={hasChild ? true : undefined} />
+              <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} readOnly />
+            </div>
+            <div className="col-sm-6">
+              <AutoLine ctx={ctx.subCtx(wp => wp.type)} />
+              <EntityLine ctx={ctx.subCtx(wp => wp.assignedTo)}
                 readOnly={hasChild ? true : undefined}
-                itemHtmlAttributes={{ style: {whiteSpace: 'nowrap', overflow: 'clip' } }}
-                findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: node.project, frozen: true }] }}
-              />, p.connections, p.typeHelp)}
-            </td>
-            <td style={{ width: '27%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(wp => wp.description), <HtmlEditorLine ctx={ctx.subCtx(wp => wp.description)} onBlur={p.forceUpdate}
-                initiallyFocused={ctx.subCtx(wp => wp.description).niceName() == p.clickedItem}
-                small
-                toolbarButtons={() => <div />}
-                spellCheck
-                htmlAttributes={{ style: { minHeight: 120 } }}
-              />, p.connections, p.typeHelp), ctx.subCtx(wp => wp.description).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(wp => wp.description), p.setClickedItem, { minHeight: 120 })}
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(wp => wp.purpose), <HtmlEditorLine ctx={ctx.subCtx(wp => wp.purpose)} onBlur={p.forceUpdate}
-                initiallyFocused={ctx.subCtx(wp => wp.purpose).niceName() == p.clickedItem}
-                small
-                toolbarButtons={() => <div />}
-                spellCheck
-                htmlAttributes={{ style: { minHeight: 120 } }}
-              />, p.connections, p.typeHelp), ctx.subCtx(wp => wp.purpose).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(wp => wp.purpose), p.setClickedItem, { minHeight: 120 })}
-            </td>
-            <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.requirements), <EntityStrip ctx={ctx.subCtx(wp => wp.requirements)} onChange={p.forceUpdate} vertical
+                itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
+                findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: ctx.value.project, frozen: true }] }}
+              />
+              <EntityStrip ctx={ctx.subCtx(wp => wp.requirements)} vertical
                 onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 findOptions={{
                   queryName: ProjectRequirementEntity,
                   orderOptions: [{ token: ProjectRequirementEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
                   filterOptions: [
-                    { token: ProjectRequirementEntity.token(wp => wp.project), value: node.project, frozen: true },
+                    { token: ProjectRequirementEntity.token(wp => wp.project), value: ctx.value.project, frozen: true },
                     { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
                   ]
-                }} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.startDate), <AutoLine ctx={ctx.subCtx(wp => wp.startDate)} readOnly />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.endDate), <AutoLine ctx={ctx.subCtx(wp => wp.endDate)} readOnly />, p.connections, p.typeHelp)}
-            </td>
-            <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.minimumEffort), <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} onChange={p.forceUpdate} readOnly={hasChild ? true : undefined} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.riskDrivenEffort), <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} onChange={p.forceUpdate} readOnly={hasChild ? true : undefined} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.plannedEffort), <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} readOnly />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.progress), <AutoLine ctx={ctx.subCtx(wp => wp.progress)} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.status), <AutoLine ctx={ctx.subCtx(wp => wp.status)} readOnly />, p.connections, p.typeHelp)}
-            </td>
-            <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.deliverables), <EntityStrip ctx={ctx.subCtx(wp => wp.deliverables)} onChange={p.forceUpdate} vertical
+                }}
+              />
+              <AutoLine ctx={ctx.subCtx(wp => wp.progress)} />
+              <AutoLine ctx={ctx.subCtx(wp => wp.status)} readOnly />
+              <EntityStrip ctx={ctx.subCtx(wp => wp.deliverables)} vertical
                 onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 findOptions={{
@@ -224,8 +218,9 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
                     { token: ProjectDeliverableEntity.token(wp => wp.project), value: node.project, frozen: true },
                     { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
                   ]
-                }} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.risks), <EntityStrip ctx={ctx.subCtx(wp => wp.risks)} onChange={p.forceUpdate} vertical
+                }}
+              />
+              <EntityStrip ctx={ctx.subCtx(wp => wp.risks)} vertical
                 onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 findOptions={{
@@ -233,19 +228,9 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
                   filterOptions: [
                     { token: ProjectRiskEntity.token(wp => wp.project), value: node.project, frozen: true },
                   ]
-                }} />, p.connections, p.typeHelp)}
-            </td>
-            <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {!configuration?.hideWeekNumber && renderControlWithHelp(node, ctx.subCtx(wp => wp.weekNumber), <AutoLine ctx={ctx.subCtx(wp => wp.weekNumber)} onChange={e => {
-
-                if (node.weekNumber && configuration?.weeksPerSprint && node.weekNumber > configuration.weeksPerSprint)
-                  node.weekNumber = configuration.weeksPerSprint;
-
-                p.forceUpdate();
-              }}
-
-              />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(wp => wp.prerequisites), <EntityStrip ctx={ctx.subCtx(wp => wp.prerequisites)} onChange={p.forceUpdate} vertical
+                }}
+              />
+              <EntityStrip ctx={ctx.subCtx(wp => wp.prerequisites)} vertical
                 onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
                 findOptions={{
@@ -257,10 +242,35 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
                     { token: ProjectWorkPackageEntity.token(wp => wp.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
                     { token: ProjectWorkPackageEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
                   ]
-                }} />, p.connections, p.typeHelp)}
-            </td>
-          </>
-        );
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="row">
+            <div className="col-sm-6">
+              <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={ctx.readOnly ? true : undefined} />
+            </div>
+            <div className="col-sm-6">
+              <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />
+            </div>
+          </div>
+
+          <HtmlEditorLine ctx={ctx.subCtx(wp => wp.description)}
+            small
+            toolbarButtons={() => null}
+            spellCheck
+            htmlAttributes={{ style: { minHeight: 140 } }}
+          />
+          <HtmlEditorLine ctx={ctx.subCtx(wp => wp.purpose)}
+            small
+            toolbarButtons={() => null}
+            spellCheck
+            htmlAttributes={{ style: { minHeight: 140 } }}
+          />
+
+
+        </div>);
       }}
     />
   );

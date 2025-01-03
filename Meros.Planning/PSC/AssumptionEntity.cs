@@ -6,13 +6,21 @@ using Microsoft.SqlServer.Types;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectAssumptionEntity : Entity
+public class ProjectAssumptionEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    public int? Number { get; set; }
+    public Lite<ProjectGoalEntity>? Parent { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    Lite<IProjectScope>? IProjectScope.Parent => Parent;
+
+    [InTypeScript(false)]
+    public SqlHierarchyId Route { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? RouteId { get; set; }
+
+    [StringLengthValidator()]
     public string Title { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -31,10 +39,10 @@ public class ProjectAssumptionEntity : Entity
     public bool IsRisk { get; set; }
 
     [AutoExpressionField]
-    public string UniqID => As.Expression(() => $"A.{Number}");
+    public string UniqID => As.Expression(() => $"A.{RouteId}");
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Number} {Title}");
+    public override string ToString() => As.Expression(() => $"{RouteId} {Title}");
 }
 
 [AutoInit]
@@ -42,6 +50,8 @@ public static class ProjectAssumptionOperation
 {
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectAssumptionEntity> CreateRiskFromAssumption;
     public static readonly ExecuteSymbol<ProjectAssumptionEntity> Save;
+    public static readonly ExecuteSymbol<ProjectAssumptionEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ProjectAssumptionEntity> Move;
     public static readonly DeleteSymbol<ProjectAssumptionEntity> Delete;
 }
 

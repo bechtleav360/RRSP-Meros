@@ -112,13 +112,6 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
         </button>
       ]}
       hasWriteAccess={hasWriteAccess}
-      isTree={true}
-      extraColumns={p => {
-        var ctx = p.ctx;
-        var node = p.node;
-        return (<div></div>
-        );
-      }}
       detailView={ctx => {
         return (<div>
 
@@ -134,7 +127,18 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
           <div className="row">
             <div className="col-sm-4">
               <AutoLine ctx={ctx.subCtx(r => r.inOut)} />
-              <AutoLine ctx={ctx.subCtx(r => r.parent)} />
+              <EntityLine ctx={ctx.subCtx(r => r.parent)}
+                itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
+                findOptions={{
+                  queryName: ProjectRequirementEntity,
+                  orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                  filterOptions: [
+                    { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                    { token: ProjectRequirementEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                    { token: ProjectRequirementEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                  ]
+                }} />
+
             </div>
             <div className="col-sm-4">
               <AutoLine ctx={ctx.subCtx(r => r.origin)} />
