@@ -1,27 +1,11 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, TextAreaLine, CheckboxLine, EntityLine } from '@framework/Lines'
-import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
+import { AutoLine, CheckboxLine, EntityLine } from '@framework/Lines'
+import { useAPIWithReload } from '@framework/Hooks'
+import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
-import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCMessage, ProjectConstraintEntity, ProjectConstraintOperation } from '../Meros.Planning.PSC'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, MemberInfo } from '@framework/Reflection'
-import { HubConnectionState } from '@microsoft/signalr'
-import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
-import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
-import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
+import { ProjectConstraintEntity, ProjectConstraintOperation } from '../Meros.Planning.PSC'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
-import { HelpClient } from '@extensions/Signum.Help/HelpClient';
-import { HelpIcon } from '../../../../Framework/Extensions/Signum.Help/HelpWidget'
-import { ValidationError } from '../../../../Framework/Signum/React/Services'
-import { DomUtils } from '../../../../Framework/Signum/React/Globals'
-import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor from './PSCEditor'
@@ -88,7 +72,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
           </div>
         </div>
         <div className="row">
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <EntityLine ctx={ctx.subCtx(g => g.parent)}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
@@ -100,9 +84,11 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
                   { token: ProjectConstraintEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
+          </div>
+          <div className="col-sm-4">
             <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.project} />
           </div>
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <AutoLine ctx={ctx.subCtx(g => g.eventDate)} />
             <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} readOnly={ctx.value.eventDate == null ? true : undefined} inlineCheckbox='block' />
           </div>

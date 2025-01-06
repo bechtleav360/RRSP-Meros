@@ -68,7 +68,6 @@ export namespace ChangeRequestFileType {
 export namespace ChangeRequestMessage {
   export const ChangeRequestTemplateNotFound: MessageKey = new MessageKey("ChangeRequestMessage", "ChangeRequestTemplateNotFound");
   export const Generate: MessageKey = new MessageKey("ChangeRequestMessage", "Generate");
-  export const PD: MessageKey = new MessageKey("ChangeRequestMessage", "PD");
   export const Comments: MessageKey = new MessageKey("ChangeRequestMessage", "Comments");
 }
 
@@ -289,7 +288,6 @@ export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
 }
 
 export namespace ProjectServiceMessage {
-  export const PD: MessageKey = new MessageKey("ProjectServiceMessage", "PD");
   export const CalculateEstimation: MessageKey = new MessageKey("ProjectServiceMessage", "CalculateEstimation");
 }
 

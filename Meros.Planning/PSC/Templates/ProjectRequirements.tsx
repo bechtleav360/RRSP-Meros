@@ -4,7 +4,7 @@ import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { ChangeRequestMessage, EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
@@ -142,7 +142,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
             </div>
             <div className="col-sm-4">
               <AutoLine ctx={ctx.subCtx(r => r.origin)} />
-              <AutoLine ctx={ctx.subCtx(r => r.estimation)} />
+              <EntityCombo ctx={ctx.subCtx(r => r.estimation)} extraButtons={vl => <span className="input-group-text">{ProjectMessage.PD.niceToString()}</span>} />
             </div>
             <div className="col-sm-4">
               <AutoLine ctx={ctx.subCtx(r => r.order)} />

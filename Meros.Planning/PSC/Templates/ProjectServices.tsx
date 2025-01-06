@@ -77,68 +77,71 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
       moveOperationKey={ProjectServiceOperation.Move.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
-      detailView={ctx => <div>
-        <div className="row">
-          <div className="col-sm-2">
-            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectServiceEntity.nicePropertyName(r => r.id)} readOnly />
-          </div>
-          <div className="col-sm-10">
-            <AutoLine ctx={ctx.subCtx(r => r.title)} />
-          </div>
-        </div>
-        <div className="row">
-          <div className="col-sm-6">
-            <EntityLine ctx={ctx.subCtx(g => g.parent)}
-              itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
-              findOptions={{
-                queryName: ProjectServiceEntity,
-                orderOptions: [{ token: ProjectServiceEntity.token(g => g.routeId), orderType: 'Ascending' }],
-                filterOptions: [
-                  { token: ProjectServiceEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectServiceEntity.token(g => g.project), value: ctx.value.project, frozen: true },
-                  { token: ProjectServiceEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
-                ]
-              }} />
-            <EntityLine ctx={ctx.subCtx(g => g.assignedTo)} 
-              findOptions={{
-                queryName: PlanningRoleEntity,
-                filterOptions: [{ token: PlanningRoleEntity.token(u => u.project), value: ctx.value.project, frozen: true }]
-              }}
+      detailView={ctx => {
+        return (
+          <div>
+            <div className="row">
+              <div className="col-sm-2">
+                <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectServiceEntity.nicePropertyName(r => r.id)} readOnly />
+              </div>
+              <div className="col-sm-10">
+                <AutoLine ctx={ctx.subCtx(r => r.title)} />
+              </div>
+            </div>
+            <div className="row">
+              <div className="col-sm-6">
+                <EntityLine ctx={ctx.subCtx(g => g.parent)}
+                  itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
+                  findOptions={{
+                    queryName: ProjectServiceEntity,
+                    orderOptions: [{ token: ProjectServiceEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                    filterOptions: [
+                      { token: ProjectServiceEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                      { token: ProjectServiceEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                      { token: ProjectServiceEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                    ]
+                  }} />
+                <EntityLine ctx={ctx.subCtx(g => g.assignedTo)}
+                  findOptions={{
+                    queryName: PlanningRoleEntity,
+                    filterOptions: [{ token: PlanningRoleEntity.token(u => u.project), value: ctx.value.project, frozen: true }]
+                  }}
+                />
+              </div>
+              <div className="col-sm-6">
+                <AutoLine ctx={ctx.subCtx(g => g.estimation)}
+                  readOnly={nodes.some(n => is(n.parent, ctx.value)) ? true : undefined}
+                  extraButtons={() => hasWriteAccess && !nodes.some(n => is(n.parent, ctx.value)) && <button onClick={async e => {
+                    e.preventDefault();
+                    var model = ServiceEstimationModel.New({ project: ctx.value.project });
+                    Navigator.view(model).then(m => {
+                      if (!m)
+                        return;
+                      ctx.value.estimation = m.totalValue;
+                      ctx.value.modified = true;
+                      forceUpdate();
+                    });
+                  }} className="sf-line-button input-group-text" >
+                    <FontAwesomeIcon icon="ellipsis" />
+                  </button>}
+                />
+              </div>
+            </div>
+            <HtmlEditorLine ctx={ctx.subCtx(s => s.description)}
+              small
+              toolbarButtons={() => null}
+              spellCheck
+              htmlAttributes={{ style: { minHeight: 140 } }}
             />
-          </div>
-          <div className="col-sm-6">
-            <AutoLine ctx={ctx.subCtx(g => g.estimation)}
-              readOnly={nodes.some(n => is(n.parent, ctx.value)) ? true : undefined}
-              extraButtons={() => hasWriteAccess && !nodes.some(n => is(n.parent, ctx.value)) && <button onClick={async e => {
-                e.preventDefault();
-                var model = ServiceEstimationModel.New({ project: ctx.value.project });
-                Navigator.view(model).then(m => {
-                  if (!m)
-                    return;
-                  ctx.value.estimation = m.totalValue;
-                  ctx.value.modified = true;
-                  forceUpdate();
-                });
-              }} className="sf-line-button input-group-text" >
-                <FontAwesomeIcon icon="ellipsis" />
-              </button>}
+            <HtmlEditorLine ctx={ctx.subCtx(s => s.otherInformation)}
+              small
+              toolbarButtons={() => null}
+              spellCheck
+              htmlAttributes={{ style: { minHeight: 140 } }}
             />
-          </div>
-        </div>
-        <HtmlEditorLine ctx={ctx.subCtx(s => s.description)}
-          small
-          toolbarButtons={() => null}
-          spellCheck
-          htmlAttributes={{ style: { minHeight: 140 } }}
-        />
-        <HtmlEditorLine ctx={ctx.subCtx(s => s.otherInformation)}
-          small
-          toolbarButtons={() => null}
-          spellCheck
-          htmlAttributes={{ style: { minHeight: 140 } }}
-        />
 
-      </div>}
+          </div>);
+      }}
     />
   );
 }

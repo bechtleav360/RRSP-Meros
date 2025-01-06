@@ -472,7 +472,7 @@ public static class PSCLogic
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.AssignedTo).NiceName(), CellValues.String, 2),
-            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Estimation).NiceName()} ({ProjectServiceMessage.PD.NiceToString()})" , CellValues.String, 2),
+            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Estimation).NiceName()} ({ProjectMessage.PD.NiceToString()})" , CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
@@ -585,7 +585,7 @@ public static class PSCLogic
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.RequestDate).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Priority).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
-            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.ExactCost).NiceName()} ({ProjectServiceMessage.PD.NiceToString()})", CellValues.String, 2),
+            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.ExactCost).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Summary).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),

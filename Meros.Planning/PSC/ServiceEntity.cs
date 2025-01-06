@@ -108,7 +108,6 @@ public class ServiceEstimationModel : ModelEntity
 
 public enum ProjectServiceMessage
 {
-    PD,
     CalculateEstimation
 }
 

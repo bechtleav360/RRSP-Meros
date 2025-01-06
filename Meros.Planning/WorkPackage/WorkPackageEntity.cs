@@ -169,7 +169,6 @@ public enum WorkPackageMessage
     NotAssignedToAnyRole,
     [Description("End date with buffer ({0})")]
     EndDateWithBuffer0,
-    PD,
     Percent,
     NumberOfServices,
     ProjectSummary,

@@ -150,6 +150,5 @@ public enum ChangeRequestMessage
 {
     ChangeRequestTemplateNotFound,
     Generate,
-    PD,
     Comments
 }

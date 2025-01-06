@@ -3,7 +3,7 @@ import { AutoLine, EntityCombo, EntityLine, TextAreaLine } from '@framework/Line
 import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { ChangeRequestMessage, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation, PSCMessage } from '../Meros.Planning.PSC'
 import { renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
@@ -78,83 +78,87 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
       moveOperationKey={ProjectChangeRequestOperation.Move.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
-      detailView={ctx => <div>
-        <button className='btn btn-sm btn-outline-warning mt-1' title={ChangeRequestMessage.Generate.niceToString()} onClick={e => {
-          e.preventDefault();
-          Operations.API.executeEntity(ctx.value, ProjectChangeRequestOperation.Generate).then(g => reloadNodes());
-        }}><FontAwesomeIcon icon={"gear"} className='me-1' />{ChangeRequestMessage.Generate.niceToString()}</button>
-        <div className="row">
-          <div className="col-sm-2">
-            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectChangeRequestEntity.nicePropertyName(r => r.id)} readOnly />
+      detailView={ctx => {
+        return (
+          <div>
+            <button className='btn btn-sm btn-outline-warning mt-1' title={ChangeRequestMessage.Generate.niceToString()} onClick={e => {
+              e.preventDefault();
+              Operations.API.executeEntity(ctx.value, ProjectChangeRequestOperation.Generate).then(g => reloadNodes());
+            }}><FontAwesomeIcon icon={"gear"} className='me-1' />{ChangeRequestMessage.Generate.niceToString()}</button>
+            <div className="row">
+              <div className="col-sm-2">
+                <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectChangeRequestEntity.nicePropertyName(r => r.id)} readOnly />
+              </div>
+              <div className="col-sm-10">
+                <AutoLine ctx={ctx.subCtx(r => r.title)} />
+              </div>
+            </div>
+
+            <div className="row">
+              <div className="col-sm-6">
+                <AutoLine ctx={ctx.subCtx(cr => cr.requestDate)} />
+                <AutoLine ctx={ctx.subCtx(cr => cr.priority)} />
+                <AutoLine ctx={ctx.subCtx(cr => cr.status)} />
+              </div>
+              <div className="col-sm-6">
+                <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} />
+                <EntityCombo ctx={ctx.subCtx(cr => cr.costEstimate)} extraButtons={vl => <span className="input-group-text">{ProjectMessage.PD.niceToString()}</span>} />
+                <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} />
+                {!ctx.value.isNew && <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: 'Basic' })} label={ChangeRequestMessage.Comments.niceToString()}
+                  findOptions={{
+                    queryName: ProjectChangeRequestCommentEntity,
+                    filterOptions: [{ token: ProjectChangeRequestCommentEntity.token(a => a.changeRequest), value: ctx.value, frozen: true }]
+                  }} />}
+              </div>
+            </div>
+
+            <div className="row">
+              <div className="col-sm-6">
+                <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={ctx.readOnly} />
+              </div>
+              <div className="col-sm-6">
+                <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />
+              </div>
+            </div>
+
+
+            <HtmlEditorLine ctx={ctx.subCtx(cr => cr.summary)}
+              small
+              toolbarButtons={() => null}
+              spellCheck
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />
+
+            <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)}
+              small
+              toolbarButtons={() => null}
+              spellCheck
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />
+
+            <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedThirdPartySystems)}
+              small
+              toolbarButtons={() => null}
+              spellCheck
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />
+
+            <HtmlEditorLine ctx={ctx.subCtx(cr => cr.implementationRisks)}
+              small
+              toolbarButtons={() => null}
+              spellCheck
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />
+
+            <HtmlEditorLine ctx={ctx.subCtx(cr => cr.nonImplementationRisks)}
+              small
+              toolbarButtons={() => null}
+              spellCheck
+              htmlAttributes={{ style: { minHeight: 140 } }}
+            />
           </div>
-          <div className="col-sm-10">
-            <AutoLine ctx={ctx.subCtx(r => r.title)} />
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-sm-6">
-            <AutoLine ctx={ctx.subCtx(cr => cr.requestDate)} />
-            <AutoLine ctx={ctx.subCtx(cr => cr.priority)} />
-            <AutoLine ctx={ctx.subCtx(cr => cr.status)} />
-          </div>
-          <div className="col-sm-6">
-            <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} />
-            <EntityCombo ctx={ctx.subCtx(cr => cr.costEstimate)} extraButtons={vl => <span className="input-group-text">{ChangeRequestMessage.PD.niceToString()}</span>} />
-            <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} />
-            {!ctx.value.isNew && <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: 'Basic' })} label={ChangeRequestMessage.Comments.niceToString()}
-              findOptions={{
-                queryName: ProjectChangeRequestCommentEntity,
-                filterOptions: [{ token: ProjectChangeRequestCommentEntity.token(a => a.changeRequest), value: ctx.value, frozen: true }]
-              }} />}
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-sm-6">
-            <MultiFileLine ctx={ctx.subCtx(cr => cr.attachments)} readOnly={ctx.readOnly} />
-          </div>
-          <div className="col-sm-6">
-            <FileLine ctx={ctx.subCtx(cr => cr.generatedFile)} readOnly />
-          </div>
-        </div>
-
-
-        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.summary)}
-          small
-          toolbarButtons={() => null}
-          spellCheck
-          htmlAttributes={{ style: { minHeight: 140 } }}
-        />
-
-        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)}
-          small
-          toolbarButtons={() => null}
-          spellCheck
-          htmlAttributes={{ style: { minHeight: 140 } }}
-        />
-
-        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedThirdPartySystems)}
-          small
-          toolbarButtons={() => null}
-          spellCheck
-          htmlAttributes={{ style: { minHeight: 140 } }}
-        />
-
-        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.implementationRisks)}
-          small
-          toolbarButtons={() => null}
-          spellCheck
-          htmlAttributes={{ style: { minHeight: 140 } }}
-        />
-
-        <HtmlEditorLine ctx={ctx.subCtx(cr => cr.nonImplementationRisks)}
-          small
-          toolbarButtons={() => null}
-          spellCheck
-          htmlAttributes={{ style: { minHeight: 140 } }}
-        />
-      </div>}
+        );
+      }}
     />
   );
 }

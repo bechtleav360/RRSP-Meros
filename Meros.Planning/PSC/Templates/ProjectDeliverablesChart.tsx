@@ -23,7 +23,7 @@ import { IHasChanges, TypeContext } from '../../../../Framework/Signum/React/Typ
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { DeliverablesTree } from './ProjectDeliverableTree'
-import { AutoLine, CheckboxLine, EntityLine, TextAreaLine } from "@framework/Lines"
+import { AutoLine, CheckboxLine, EntityLine, TextAreaLine, TextBoxLine } from "@framework/Lines"
 import { TypeHelpEntity } from '@extensions/Signum.Help/Signum.Help'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
@@ -215,7 +215,7 @@ function NodeDetail(p: {
       </div>}
 
       <AutoLine ctx={ctx.subCtx(n => n.routeId)} readOnly />
-      <TextAreaLine ctx={ctx.subCtx(n => n.title)} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.title))} />
+      <TextBoxLine ctx={ctx.subCtx(n => n.title)} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.title))} />
       <EntityLine ctx={ctx.subCtx(n => n.parent)}
         itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
         findOptions={{
@@ -228,16 +228,16 @@ function NodeDetail(p: {
           ]
         }} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.parent))} />
       <ProjectMemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.project} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />
-      {renderControlWithHelp(p.entity, ctx.subCtx(n => n.description), <HtmlEditorLine ctx={ctx.subCtx(n => n.description)}
+      <HtmlEditorLine ctx={ctx.subCtx(n => n.description)}
         readOnly={ctx.readOnly ? true : undefined}
         small
-        toolbarButtons={() => <div />}
-        spellCheck />, p.connections, p.typeHelp)}
-      {renderControlWithHelp(p.entity, ctx.subCtx(n => n.otherInformation), <HtmlEditorLine ctx={ctx.subCtx(n => n.otherInformation)}
+        toolbarButtons={() => null}
+        spellCheck />
+      <HtmlEditorLine ctx={ctx.subCtx(n => n.otherInformation)}
         readOnly={ctx.readOnly ? true : undefined}
         small
-        toolbarButtons={() => <div />}
-        spellCheck />, p.connections, p.typeHelp)}
+        toolbarButtons={() => null}
+        spellCheck />
     </div>
   );
 }

@@ -130,7 +130,6 @@ export namespace WorkPackageMessage {
   export const RoleName: MessageKey = new MessageKey("WorkPackageMessage", "RoleName");
   export const NotAssignedToAnyRole: MessageKey = new MessageKey("WorkPackageMessage", "NotAssignedToAnyRole");
   export const EndDateWithBuffer0: MessageKey = new MessageKey("WorkPackageMessage", "EndDateWithBuffer0");
-  export const PD: MessageKey = new MessageKey("WorkPackageMessage", "PD");
   export const Percent: MessageKey = new MessageKey("WorkPackageMessage", "Percent");
   export const NumberOfServices: MessageKey = new MessageKey("WorkPackageMessage", "NumberOfServices");
   export const ProjectSummary: MessageKey = new MessageKey("WorkPackageMessage", "ProjectSummary");

@@ -76,7 +76,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
           </div>
         </div>
         <div className="row">
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <EntityLine ctx={ctx.subCtx(g => g.parent)} 
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
@@ -88,9 +88,11 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
                   { token: ProjectGoalEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
+          </div>
+          <div className="col-sm-4">
             <ProjectMemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={ctx.value.project} />
           </div>
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <AutoLine ctx={ctx.subCtx(g => g.deadline)} />
           </div>
         </div>

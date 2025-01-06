@@ -161,15 +161,13 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
             setExpandedLevel(a => a - 1);
           }}>{PSCMessage.CollapseLevel0.niceToString(expandedLevel)}</button>
         </div>
-        <div className="col-sm-4 d-flex">
+        <div className="col-sm-9 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
-        </div>
-        <div className="col-sm-5 d-flex justify-content-end">
           {p.extraButtons?.map((b, i) => <span key={i}>{b}</span>)}
         </div>
       </div>
       <div className='d-flex'>
-        <div className='border' style={{ flexGrow: 1, maxHeight: '88vh', overflow: 'auto', display: 'inline-block' }}>
+        <div className='border' style={{ flexGrow: 1, maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden', display: 'inline-block' }}>
           {p.nodes?.filter(n => n.parent == null || n.isNew).map((g, index) =>
             <NodeWithChildren
               key={g.id ?? g.temporalId}
@@ -209,7 +207,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
               var pscRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
               var isModal = DomUtils.closest(e.relatedTarget as HTMLElement, ".modal");
-              if (focusedNode && !detail && !isModal && !mouseIsInDetail && (e.relatedTarget == null || (pscRow == null || pscRow.dataset.pscId != focusedNode.id)) ) {
+              if (focusedNode && !detail && !isModal && !mouseIsInDetail && (e.relatedTarget == null || (pscRow == null || pscRow.dataset.pscId != focusedNode.id))) {
                 if (focusedNode)
                   handleSaveAndRemoveLock(focusedNode as T);
               }
@@ -256,7 +254,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   const rowDiv = React.useRef<HTMLDivElement>(null);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
-  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'Basic', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
 
   function handleDragStart(e: React.DragEvent<any>) {
@@ -347,71 +345,69 @@ function NodeWithChildren<T extends IProjectScope>(p: {
 
   return (
     <div key={node.id}>
-      <div className='d-flex'>
-        <a href="#" style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, marginTop: 27, visibility: node.isNew || !hasChild ? 'hidden' : undefined }} onClick={e => {
+      <div className='d-flex align-items-center'>
+        <a href="#" style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }} onClick={e => {
           e.preventDefault();
           setExpanded(a => !a);
         }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
+
         <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
+          style={{
+            flexGrow: 1,
+            position: 'relative',
+            alignItems: 'center',
+            backgroundColor: !node.isNew && editMode ? '#add8e666': undefined,
+            ...draggingStyle()
+          }}
+
           {...{ 'data-psc-id': node.id }}
+
           onDragEnter={handleDragOver}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
+
           onMouseDown={e => setIsClickInside(Boolean(rowDiv.current?.contains(e.target as Node)))}
           onMouseLeave={(e => setIsClickInside(false))}
+
           onBlur={e => {
             var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
             var targetRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
 
             if (!detail && !p.mouseIsInDetail && !isClickInside && (targetRow == null || targetRow.dataset.pscId != node.id)) {
-              console.log('Row Blur', e, detail);
               p.onSaveAndRemoveLock(ctx.value);
             }
           }}
 
           onClick={e => {
-            console.log('Row Click', e);
-
             p.onFocus(ctx.value);
           }}
 
           onFocus={e => {
-            console.log('Row Focus', e);
-
             p.onFocus(ctx.value);
           }}
-
-          style={{
-            flexGrow: 1,
-            position: 'relative',
-            ...draggingStyle()
-          }}
         >
-          {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -6, right: 72 }}>
+          {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -14, right: ctx.readOnly ? 68 : - 13 }}>
             <div className='d-flex align-items-center'>
               {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
-              <FontAwesomeIcon icon={ctx.readOnly ? 'lock' : 'edit'} className='mx-1' style={{ backgroundColor: 'white' }} />
             </div>
           </div>}
 
-          <div className='d-flex' style={{
-            padding: !(ctx.readOnly || ctx.value.error || node.modified || editMode) ? 2 : undefined,
+          <div className='d-flex me-1' style={{
+            padding: !(ctx.readOnly || ctx.value.error || node.modified || editMode) ? 10 : 8,
             boxSizing: 'border-box',
-            border: node.isNew ? undefined :
-              ctx.readOnly ? '2px solid lightgray' :
-                ctx.value.error ? '2px solid red' :
-                  node.modified ? '2px solid orange' :
-                    editMode ? '2px solid lightblue' : undefined,
+            backgroundColor: ctx.readOnly ? '#bfbfbf66' : undefined,
+            cursor: ctx.readOnly ? 'not-allowed' : undefined,            
             flexGrow: 1,
           }} >
-            <div className='mx-1'>
-              {renderBorderedText(ctx.subCtx(c => c.id), () => null, node.routeId!, { minWidth: 70 })}
+            <div className='mx-1' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, minWidth: 70 }} >
+              {node.routeId!}
             </div>
             <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { flexGrow: 1, marginRight: 5 } }}
+              valueHtmlAttributes={{ style: { cursor: ctx.readOnly ? 'not-allowed' : undefined } }}
               helpText={errorMsg(node, ctx.memberInfo(n => n.title))}
             />
           </div>
-          <div style={{ marginTop: 27 }}>
+          <div style={{ }}>
             {!ctx.value.isNew && <div className='d-flex row-actions' style={{ visibility: ctx.readOnly ? 'hidden' : undefined }}>
               <div style={{ opacity: ctx.value.modified ? 0.2 : 1 }}>
                 <div

@@ -75,7 +75,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
           </div>
         </div>
         <div className="row">
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <EntityLine ctx={ctx.subCtx(g => g.parent)}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
@@ -87,11 +87,13 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
                   { token: ProjectAssumptionEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
+            <AutoLine ctx={ctx.subCtx(g => g.deadline)} />
+          </div>
+          <div className="col-sm-4">
             <ProjectMemberLine ctx={ctx.subCtx(g => g.validatedBy)} project={ctx.value.project} />
             <AutoLine ctx={ctx.subCtx(g => g.validationStatus)} />
           </div>
-          <div className="col-sm-6">
-            <AutoLine ctx={ctx.subCtx(g => g.deadline)} />
+          <div className="col-sm-4">
             <CheckboxLine ctx={ctx.subCtx(g => g.isRisk)} inlineCheckbox='block' />
           </div>
         </div>
