@@ -12,6 +12,7 @@ import { PSCClient, renderBorderedText, renderControlWithHelp, renderFocusableIt
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor from './PSCEditor'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -120,7 +121,9 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
               <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectRequirementEntity.nicePropertyName(r => r.id)} readOnly />
             </div>
             <div className="col-sm-10">
-              <AutoLine ctx={ctx.subCtx(r => r.title)} />
+              <AutoFocus>
+                <AutoLine ctx={ctx.subCtx(r => r.title)} />
+              </AutoFocus>
             </div>
           </div>
 

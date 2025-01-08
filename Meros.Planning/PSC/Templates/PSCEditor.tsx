@@ -19,6 +19,7 @@ import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Sig
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
 import './PSCEditor.css'
+import { KeyNames } from '../../../../Framework/Signum/React/Components'
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -221,6 +222,19 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
             onFocus={e => {
               if (focusedNode)
                 handleFocus(focusedNode);
+            }}
+
+            onKeyDown={key => {
+              if (focusedNode && key.ctrlKey && key.key == KeyNames.enter) {
+                key.preventDefault();
+                key.stopPropagation();
+                handleSaveAndRemoveLock(focusedNode);
+                var sibling = p.type.New({ project: focusedNode.project, parent: focusedNode.parent, title: PSCMessage.SiblingOf0.niceToString(focusedNode.routeId) } as any);
+                Operations.API.executeEntity(sibling, p.saveOperationKey).then(g => {
+                  p.reloadNodes();
+                  handleFocus(g.entity);
+                });
+              }
             }}
           >
             {!hideDetail && ctx && p.detailView?.(ctx)}

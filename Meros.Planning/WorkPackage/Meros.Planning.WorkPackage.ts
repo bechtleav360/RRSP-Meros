@@ -155,6 +155,12 @@ export namespace WorkPackageMessage {
   export const TFSWorkItemsAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "TFSWorkItemsAreChangedAfterSyncStart");
   export const TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound");
   export const WorkPackageTypes0AreNotMappedIn1Settings2: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypes0AreNotMappedIn1Settings2");
+  export const Name: MessageKey = new MessageKey("WorkPackageMessage", "Name");
+  export const Info: MessageKey = new MessageKey("WorkPackageMessage", "Info");
+  export const Days: MessageKey = new MessageKey("WorkPackageMessage", "Days");
+  export const WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask");
+  export const WorkPackageBasicInfoStartDateEndDateProgress: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageBasicInfoStartDateEndDateProgress");
+  export const DateIsInvalid: MessageKey = new MessageKey("WorkPackageMessage", "DateIsInvalid");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

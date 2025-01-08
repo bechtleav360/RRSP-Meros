@@ -9,6 +9,7 @@ import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLin
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor from './PSCEditor'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 
 export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
@@ -68,7 +69,9 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
             <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectConstraintEntity.nicePropertyName(r => r.id)} readOnly />
           </div>
           <div className="col-sm-10">
-            <AutoLine ctx={ctx.subCtx(r => r.title)} />
+            <AutoFocus>
+              <AutoLine ctx={ctx.subCtx(r => r.title)} />
+            </AutoFocus>
           </div>
         </div>
         <div className="row">

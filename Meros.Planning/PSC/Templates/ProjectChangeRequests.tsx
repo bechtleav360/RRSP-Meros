@@ -15,6 +15,7 @@ import { FileLine, MultiFileLine } from '../../../../Framework/Extensions/Signum
 import { Operations } from '../../../../Framework/Signum/React/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { SearchValueLine } from '../../../../Framework/Signum/React/Search'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 
 export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
@@ -90,7 +91,9 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
                 <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectChangeRequestEntity.nicePropertyName(r => r.id)} readOnly />
               </div>
               <div className="col-sm-10">
-                <AutoLine ctx={ctx.subCtx(r => r.title)} />
+                <AutoFocus>
+                  <AutoLine ctx={ctx.subCtx(r => r.title)} />
+                </AutoFocus>
               </div>
             </div>
 

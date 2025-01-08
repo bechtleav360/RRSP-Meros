@@ -13,6 +13,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 import PSCEditor from './PSCEditor'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 
 export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
@@ -85,7 +86,9 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
                 <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectServiceEntity.nicePropertyName(r => r.id)} readOnly />
               </div>
               <div className="col-sm-10">
-                <AutoLine ctx={ctx.subCtx(r => r.title)} />
+                <AutoFocus>
+                  <AutoLine ctx={ctx.subCtx(r => r.title)} />
+                </AutoFocus>
               </div>
             </div>
             <div className="row">
