@@ -417,8 +417,20 @@ function NodeWithChildren<T extends IProjectScope>(p: {
               {node.routeId!}
             </div>
             <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { flexGrow: 1, marginRight: 5 } }}
-              valueHtmlAttributes={{ style: { cursor: ctx.readOnly ? 'not-allowed' : undefined } }}
-              helpText={errorMsg(node, ctx.memberInfo(n => n.title))}
+              valueHtmlAttributes={{
+                style: { cursor: ctx.readOnly ? 'not-allowed' : undefined },
+                onKeyDown: key => {
+                  if (key.ctrlKey && key.key == KeyNames.enter) {
+                    p.onSaveAndRemoveLock(node);
+                    var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId ?? '') } as any);
+                    Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => {
+                      p.parentProps.reloadNodes();
+                      p.onFocus(g.entity);
+                    });
+                  }
+                }
+              }}
+              helpText={errorMsg(node, ctx.memberInfo(n => n.title))}              
             />
           </div>
           <div style={{ }}>
