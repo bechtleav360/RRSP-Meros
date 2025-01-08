@@ -91,9 +91,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
                 <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectChangeRequestEntity.nicePropertyName(r => r.id)} readOnly />
               </div>
               <div className="col-sm-10">
-                <AutoFocus>
-                  <AutoLine ctx={ctx.subCtx(r => r.title)} />
-                </AutoFocus>
+                <AutoLine ctx={ctx.subCtx(r => r.title)} />
               </div>
             </div>
 

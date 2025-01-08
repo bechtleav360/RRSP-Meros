@@ -20,6 +20,7 @@ import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
 import './PSCEditor.css'
 import { KeyNames } from '../../../../Framework/Signum/React/Components'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -65,6 +66,12 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
   const [focused, setFocused] = React.useState<Lite<IProjectScope> | undefined>(undefined);
 
+  var newNode = p.nodes?.single(n => Boolean(n.isNew));
+  React.useEffect(() => {
+    if (focused && focused.id == null)
+      setFocused(toLiteFat(newNode));
+  }, [newNode.temporalId]);
+
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project?.id!.toString() ?? "Null";
   const hubKey = `${p.type.typeName}${projectId}`;
@@ -91,7 +98,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   if (connections === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  const maxLevel = p.nodes.max(n => (n.routeId?.split('.').length ?? 1) - 1);
+  const maxLevel = p.nodes.max(n => (n.routeId?.split('.').length ?? 1) - 1) ?? 0;
 
   function handleFocus(node: Entity) {
 
@@ -105,9 +112,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
       return;
 
     if (focusedNode && !is(focusedNode, node)) {
-      if (focusedNode && !focusedNode.isNew) {
-        handleSaveAndRemoveLock(focusedNode);
-      }
+      handleSaveAndRemoveLock(focusedNode);
     }
 
     setFocused(toLite(node as IProjectScope, node.isNew));
@@ -131,7 +136,6 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         if (lite.id) {
           signalRConnection?.send("RemoveLock", hubKey, lite);
         }
-
       }, error => {
         if (error instanceof ValidationError) {
           GraphExplorer.setModelState(node, error.modelState, "");
@@ -153,7 +157,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     <div>
       <div className="row mb-1">
         <div className="col-sm-3 d-flex">
-          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel == maxLevel} onClick={e => {
+          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel >= maxLevel} onClick={e => {
             e.preventDefault();
             setExpandedLevel(a => a + 1);
           }}>{PSCMessage.ExpandLevel0.niceToString(expandedLevel)}</button>
@@ -181,6 +185,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               }}
               hasWriteAccess={p.hasWriteAccess}
               node={g}
+              focusedNode={focused}
               level={1}
               expandedLevel={expandedLevel}
               onFocus={e => handleFocus(e)}
@@ -250,10 +255,11 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   pscTreeHandle: PSCTreeHandle,
   hasWriteAccess: boolean,
   node: T,
+  focusedNode?: Lite<IProjectScope>,
   level: number,
   expandedLevel: number,
   onFocus: (n: T) => void,
-  onSaveAndRemoveLock: (n: T, s?: T) => void,
+  onSaveAndRemoveLock: (n: T) => void,
   connections: PSCClient.PSCConnection[],
   mouseIsInDetail: boolean
 }) {
@@ -370,7 +376,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             flexGrow: 1,
             position: 'relative',
             alignItems: 'center',
-            backgroundColor: !node.isNew && editMode ? '#add8e666': undefined,
+            backgroundColor: !node.isNew && editMode ? '#add8e666' : undefined,
             ...draggingStyle()
           }}
 
@@ -410,30 +416,39 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             padding: !(ctx.readOnly || ctx.value.error || node.modified || editMode) ? 10 : 8,
             boxSizing: 'border-box',
             backgroundColor: ctx.readOnly ? '#bfbfbf66' : undefined,
-            cursor: ctx.readOnly ? 'not-allowed' : undefined,            
+            cursor: ctx.readOnly ? 'not-allowed' : undefined,
             flexGrow: 1,
           }} >
             <div className='mx-1' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, minWidth: 70 }} >
               {node.routeId!}
+            </div >
+            <div style={{ flexGrow: 1, marginRight: 5 }}>
+              <AutoFocus disabled={!is(node, p.focusedNode)}>
+                <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} 
+                  valueHtmlAttributes={{
+                    style: { cursor: ctx.readOnly ? 'not-allowed' : undefined },
+                    onKeyDown: key => {
+                      if (key.ctrlKey && key.key == KeyNames.enter) {
+                        key.preventDefault();
+                        key.stopPropagation();
+                        var isNew = Boolean(node.isNew);
+                        p.onSaveAndRemoveLock(node);
+                        if (!isNew) {
+                          var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) } as any);
+                          Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => {
+                            p.parentProps.reloadNodes();
+                            p.onFocus(g.entity);
+                          });
+                        }
+                      }
+                    }
+                  }}
+                  helpText={errorMsg(node, ctx.memberInfo(n => n.title))}
+                />
+              </AutoFocus>
             </div>
-            <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} formGroupHtmlAttributes={{ style: { flexGrow: 1, marginRight: 5 } }}
-              valueHtmlAttributes={{
-                style: { cursor: ctx.readOnly ? 'not-allowed' : undefined },
-                onKeyDown: key => {
-                  if (key.ctrlKey && key.key == KeyNames.enter) {
-                    p.onSaveAndRemoveLock(node);
-                    var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId ?? '') } as any);
-                    Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => {
-                      p.parentProps.reloadNodes();
-                      p.onFocus(g.entity);
-                    });
-                  }
-                }
-              }}
-              helpText={errorMsg(node, ctx.memberInfo(n => n.title))}              
-            />
           </div>
-          <div style={{ }}>
+          <div>
             {!ctx.value.isNew && <div className='d-flex row-actions' style={{ visibility: ctx.readOnly ? 'hidden' : undefined }}>
               <div style={{ opacity: ctx.value.modified ? 0.2 : 1 }}>
                 <div
@@ -448,8 +463,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   e.preventDefault();
                   p.onSaveAndRemoveLock(node);
                   var child = p.parentProps.type.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) } as any);
-                  Operations.API.executeEntity(child, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
-                  ;
+                  Operations.API.executeEntity(child, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());                  
                 }}><FontAwesomeIcon icon={"diagram-subtask"} />
                 </a>
               </div>
@@ -478,6 +492,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
         pscTreeHandle={p.pscTreeHandle}
         hasWriteAccess={p.hasWriteAccess}
         node={n}
+        focusedNode={p.focusedNode}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}
         onSaveAndRemoveLock={p.onSaveAndRemoveLock}

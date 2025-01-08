@@ -73,9 +73,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
             <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectGoalEntity.nicePropertyName(r => r.id)} readOnly />
           </div>
           <div className="col-sm-10">
-            <AutoFocus>
-              <AutoLine ctx={ctx.subCtx(r => r.title)} />
-            </AutoFocus>
+            <AutoLine ctx={ctx.subCtx(r => r.title)} />
           </div>
         </div>
         <div className="row">

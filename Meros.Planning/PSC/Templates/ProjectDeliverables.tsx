@@ -81,9 +81,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
             <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectDeliverableEntity.nicePropertyName(r => r.id)} readOnly />
           </div>
           <div className="col-sm-10">
-            <AutoFocus>
-              <AutoLine ctx={ctx.subCtx(r => r.title)} />
-            </AutoFocus>
+            <AutoLine ctx={ctx.subCtx(r => r.title)} />
           </div>
         </div>
         <div className="row">

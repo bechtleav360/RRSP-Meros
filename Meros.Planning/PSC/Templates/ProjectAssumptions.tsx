@@ -72,9 +72,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
             <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectAssumptionEntity.nicePropertyName(r => r.id)} readOnly />
           </div>
           <div className="col-sm-10">
-            <AutoFocus>
-              <AutoLine ctx={ctx.subCtx(r => r.title)} />
-            </AutoFocus>
+            <AutoLine ctx={ctx.subCtx(r => r.title)} />
           </div>
         </div>
         <div className="row">

@@ -121,9 +121,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
               <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectRequirementEntity.nicePropertyName(r => r.id)} readOnly />
             </div>
             <div className="col-sm-10">
-              <AutoFocus>
-                <AutoLine ctx={ctx.subCtx(r => r.title)} />
-              </AutoFocus>
+              <AutoLine ctx={ctx.subCtx(r => r.title)} />
             </div>
           </div>
 
