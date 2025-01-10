@@ -43,13 +43,13 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
           {Navigator.isViewable(PlanningRoleEntity) && <SearchValueLine ctx={ctx}
             findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
           />}
-          {Navigator.isViewable(ProjectWorkPackageEntity) && <SearchValueLine ctx={ctx}
-            label={() => <span>{ProjectWorkPackageEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectWorkPackageEntity.typeName} /></span>}
-            findOptions={{ queryName: ProjectWorkPackageEntity, filterOptions: [{ token: ProjectWorkPackageEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}
-            isLink
-            onExplore={svc => PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={toLite(p.ctx.value)} innerRef={ref} />)
-              .then(() => Promise.resolve(true))}
-          />}
+          {/*{Navigator.isViewable(ProjectWorkPackageEntity) && <SearchValueLine ctx={ctx}*/}
+          {/*  label={() => <span>{ProjectWorkPackageEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectWorkPackageEntity.typeName} /></span>}*/}
+          {/*  findOptions={{ queryName: ProjectWorkPackageEntity, filterOptions: [{ token: ProjectWorkPackageEntity.token(g => g.project), value: p.ctx.value, frozen: true }] }}*/}
+          {/*  isLink*/}
+          {/*  onExplore={svc => PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={toLite(p.ctx.value)} innerRef={ref} />)*/}
+          {/*    .then(() => Promise.resolve(true))}*/}
+          {/*/>}*/}
           <button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>
         </fieldset>
     </div>

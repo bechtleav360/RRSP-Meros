@@ -2,7 +2,7 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageConfigurationEntity, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
+import { ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageConfigurationEntity, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
 import { Lite } from '@framework/Signum.Entities';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
@@ -51,8 +51,8 @@ export namespace WorkPackageClient {
   }
   
   export namespace API {
-    export function exportWorkPackagesToExcel(project: Lite<ProjectEntity>): void {
-      ajaxPostRaw({ url: `/api/wp/exportWorkPackagesToExcel` }, project)
+    export function exportWorkPackagesToExcel(projectPlan: Lite<ProjectPlanEntity>): void {
+      ajaxPostRaw({ url: `/api/wp/exportWorkPackagesToExcel` }, projectPlan)
         .then(response => saveFile(response));
     }
 

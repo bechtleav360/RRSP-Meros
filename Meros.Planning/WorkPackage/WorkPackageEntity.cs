@@ -11,15 +11,30 @@ using Signum.Word;
 namespace Meros.Planning.WorkPackage;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectWorkPackageEntity : Entity, IProjectScope
+public class ProjectPlanEntity : Entity
 {
     public Lite<ProjectEntity> Project { get; set; }
 
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class ProjectPlanOperation
+{
+    public static readonly ExecuteSymbol<ProjectPlanEntity> Save;
+    public static readonly DeleteSymbol<ProjectPlanEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectWorkPackageEntity : Entity
+{   
+    public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
+
     public Lite<ProjectWorkPackageEntity>? Parent { get; set; }
-
-
-    Lite<IProjectScope>? IProjectScope.Parent => Parent;
-
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
@@ -382,4 +397,10 @@ public class WPTypeMapEmbedded : EmbeddedEntity
 
         return base.PropertyValidation(pi);
     }
+}
+
+public class WPMoveModel : ModelEntity
+{
+    public PSCMoveTo MoveTo { get; set; }
+    public Lite<ProjectWorkPackageEntity> Sibling { get; set; }
 }

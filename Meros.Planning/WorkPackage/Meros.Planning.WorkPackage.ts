@@ -17,10 +17,22 @@ export interface ProjectWorkPackageEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export const ProjectWorkPackageEntity: Type<ProjectWorkPackageEntity> = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
-export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectScope {
-  Type: "ProjectWorkPackage";
+export const ProjectPlanEntity: Type<ProjectPlanEntity> = new Type<ProjectPlanEntity>("ProjectPlan");
+export interface ProjectPlanEntity extends Entities.Entity {
+  Type: "ProjectPlan";
   project: Entities.Lite<Project.ProjectEntity>;
+  name: string;
+}
+
+export namespace ProjectPlanOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectPlanEntity> = registerSymbol("Operation", "ProjectPlanOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectPlanEntity> = registerSymbol("Operation", "ProjectPlanOperation.Delete");
+}
+
+export const ProjectWorkPackageEntity: Type<ProjectWorkPackageEntity> = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
+export interface ProjectWorkPackageEntity extends Entities.Entity {
+  Type: "ProjectWorkPackage";
+  projectPlan: Entities.Lite<ProjectPlanEntity>;
   parent: Entities.Lite<ProjectWorkPackageEntity> | null;
   routeId: string | null;
   title: string;
@@ -207,6 +219,13 @@ export interface WPCustomFieldConfigurationEmbedded extends Entities.EmbeddedEnt
   startDateField: string;
   endDateField: string;
   wPTypes: Entities.MList<WPTypeMapEmbedded>;
+}
+
+export const WPMoveModel: Type<WPMoveModel> = new Type<WPMoveModel>("WPMoveModel");
+export interface WPMoveModel extends Entities.ModelEntity {
+  Type: "WPMoveModel";
+  moveTo: PSC.PSCMoveTo;
+  sibling: Entities.Lite<ProjectWorkPackageEntity>;
 }
 
 export const WPSyncConfigurationEntity: Type<WPSyncConfigurationEntity> = new Type<WPSyncConfigurationEntity>("WPSyncConfiguration");
