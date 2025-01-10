@@ -9,7 +9,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { AggregateFunction } from '../../../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals';
 import { ProjectServiceEntity } from '../../PSC/Meros.Planning.PSC';
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
+import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
 
 export function WorkPackagesSummary(p: { projectId: string, workPackages: ProjectWorkPackageEntity[]; configuration: WorkPackageConfigurationEntity | null | undefined; }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -57,25 +57,25 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
             <tr>
               <th className="table-primary" style={{ width: '20%' }}>{ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate)}</th>
               <td className="" style={{ width: '20%' }}><strong>{ISO2Local(startDate)}</strong></td>
-              <th className="table-primary" style={{ width: '20%' }}>{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.minimumEffort)} (${WorkPackageMessage.PD.niceToString()})`}</th>
+              <th className="table-primary" style={{ width: '20%' }}>{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.minimumEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className="" style={{ width: '40%' }}><strong>{leaves.sum(wp => wp.minimumEffort ?? 5)}</strong></td>
             </tr>
             <tr>
               <th className="table-primary">{ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate)}</th>
               <td className=""><strong>{ISO2Local(leaves.max(wp => wp.endDate)!)}</strong></td>
-              <th className="table-primary">{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.riskDrivenEffort)} (${WorkPackageMessage.PD.niceToString()})`}</th>
+              <th className="table-primary">{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.riskDrivenEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className=""><strong>{leaves.sum(wp => wp.riskDrivenEffort ?? 5)}</strong></td>
             </tr>
             <tr>
               <th className="table-primary">{WorkPackageMessage.EndDateWithBuffer0.niceToString().formatHtml(<small>{percentFormat.format(p.configuration?.planTolerance ?? 0)}</small>)}</th>
               <td className=""><strong>{ISO2Local(endDate)}</strong></td>
-              <th className="table-primary">{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.plannedEffort)} (${WorkPackageMessage.PD.niceToString()})`}</th>
+              <th className="table-primary">{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.plannedEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className=""><strong>{leaves.sum(wp => wp.plannedEffort ?? 5)}</strong></td>
             </tr>
             <tr>
               <th className="table-primary">{WorkPackageMessage.Duration.niceToString()}</th>
               <td className=""><strong>{decimalFormat.format(duration)}</strong></td>
-              <th className="table-primary">{`${ProjectServiceEntity.nicePluralName()} (${WorkPackageMessage.PD.niceToString()})`}</th>
+              <th className="table-primary">{`${ProjectServiceEntity.nicePluralName()} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className=""><strong>{sumOfServicesEstimation}</strong></td>
             </tr>
             <tr>
@@ -102,7 +102,7 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
               <th className="" colSpan={2} style={{ width: '20%' }}>{WorkPackageMessage.NumberOfWorkPackages.niceToString()}</th>
             </tr>
             <tr>
-              <th className="" style={{ width: '10%' }}>{WorkPackageMessage.PD.niceToString()}</th>
+              <th className="" style={{ width: '10%' }}>{ProjectMessage.PD.niceToString()}</th>
               <th className="" style={{ width: '10%' }}>{WorkPackageMessage.Percent.niceToString()}</th>
               <th className="" style={{ width: '10%' }}>{AggregateFunction.niceToString('Count')}</th>
               <th className="" style={{ width: '10%' }}>{WorkPackageMessage.Percent.niceToString()}</th>
@@ -143,7 +143,7 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
               <th className="" colSpan={2} style={{ width: '20%' }}>{WorkPackageMessage.NumberOfServices.niceToString()}</th>
             </tr>
             <tr>
-              <th className="" style={{ width: '10%' }}>{WorkPackageMessage.PD.niceToString()}</th>
+              <th className="" style={{ width: '10%' }}>{ProjectMessage.PD.niceToString()}</th>
               <th className="" style={{ width: '10%' }}>{WorkPackageMessage.Percent.niceToString()}</th>
               <th className="" style={{ width: '10%' }}>{AggregateFunction.niceToString('Count')}</th>
               <th className="" style={{ width: '10%' }}>{WorkPackageMessage.Percent.niceToString()}</th>

@@ -48,20 +48,20 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
         </div>
       </div>
 
-      <Tabs id="appTabs" defaultActiveKey={getDefaultTab() ?? "Planning"} onSelect={(eventKey, e) => setDefaultTab(eventKey)}>
-        <Tab eventKey="Initiating" title={ProjectMessage.Initiation.niceToString()} onSelect={() => setDefaultTab('Initiation')}>
+      <Tabs id="appTabs" defaultActiveKey={getDefaultTab() ?? "Planning"} onSelect={(eventKey, e) => setDefaultTab(eventKey)} >
+        <Tab eventKey="Initiating" title={ProjectMessage.Initiation.niceToString()} onSelect={() => setDefaultTab('Initiation')} >
           <ProjectItemsComponent ctx={ctx} phase='Initiation' />
         </Tab>
-        <Tab eventKey="Planning" title={ProjectMessage.Planning.niceToString()} onSelect={() => setDefaultTab('Planning')}>
+        <Tab eventKey="Planning" title={ProjectMessage.Planning.niceToString()} onSelect={() => setDefaultTab('Planning')} >
           <ProjectItemsComponent ctx={ctx} phase='Planning' />
         </Tab>
-        <Tab eventKey="Execution" title={ProjectMessage.Execution.niceToString()} onSelect={() => setDefaultTab('Execution')}>
+        <Tab eventKey="Execution" title={ProjectMessage.Execution.niceToString()} onSelect={() => setDefaultTab('Execution')} >
           <ProjectItemsComponent ctx={ctx} phase='Execution' />
         </Tab>
-        <Tab eventKey="Billing" title={ProjectMessage.Billing.niceToString()} onSelect={() => setDefaultTab('Billing')}>
+        <Tab eventKey="Billing" title={ProjectMessage.Billing.niceToString()} onSelect={() => setDefaultTab('Billing')} >
           <ProjectItemsComponent ctx={ctx} phase='Billing' />
         </Tab>
-        <Tab eventKey="Configuration" title={ProjectMessage.Configuration.niceToString()} onSelect={() => setDefaultTab('Configuration')}>
+        <Tab eventKey="Configuration" title={ProjectMessage.Configuration.niceToString()} onSelect={() => setDefaultTab('Configuration')} >
           <ProjectItemsComponent ctx={ctx} phase='Configuration' />
         </Tab>
       </Tabs>

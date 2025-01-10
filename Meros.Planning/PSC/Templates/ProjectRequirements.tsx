@@ -4,7 +4,7 @@ import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { ChangeRequestMessage, EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
@@ -12,6 +12,7 @@ import { PSCClient, renderBorderedText, renderControlWithHelp, renderFocusableIt
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor from './PSCEditor'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -112,78 +113,71 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
         </button>
       ]}
       hasWriteAccess={hasWriteAccess}
-      isTree={true}
-      extraColumns={p => {
-        var ctx = p.ctx;
-        var node = p.node;
-        return (
-          <>
-            <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {renderControlWithHelp(node, ctx.subCtx(g => g.inOut), <AutoLine ctx={ctx.subCtx(g => g.inOut)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(g => g.origin), <AutoLine ctx={ctx.subCtx(g => g.origin)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-              {renderControlWithHelp(node, ctx.subCtx(g => g.isFunctional), <CheckboxLine ctx={ctx.subCtx(g => g.isFunctional)} onChange={p.forceUpdate} inlineCheckbox='block' label={''} />, p.connections, p.typeHelp)}
-            </td>
-            <td style={{ width: '21%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.title), <TextAreaLine ctx={ctx.subCtx(g => g.title)} onChange={p.forceUpdate}
-                valueHtmlAttributes={{ style: { minHeight: 140 } }} />, p.connections, p.typeHelp), ctx.subCtx(g => g.title).niceName() == p.clickedItem) :
-                renderBorderedText(ctx.subCtx(g => g.title), p.setClickedItem, undefined, { minHeight: 140 })}
-            </td>
-            <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              <div>
-                {renderControlWithHelp(node, ctx.subCtx(g => g.parent), <EntityLine ctx={ctx.subCtx(g => g.parent)} view={false}
-                  itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
-                  findOptions={{
-                    queryName: ProjectRequirementEntity,
-                    orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
-                    filterOptions: [
-                      { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                      { token: ProjectRequirementEntity.token(g => g.project), value: node.project, frozen: true },
-                      { token: ProjectRequirementEntity.token(g => g.routeId), operation: 'NotStartsWith', value: node.routeId, frozen: true },
-                    ],
-                    includeDefaultFilters: false
-                  }} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-                {renderControlWithHelp(node, ctx.subCtx(g => g.estimation), <EntityCombo ctx={ctx.subCtx(g => g.estimation)} onChange={p.forceUpdate} data={estimationSizes}
-                  extraButtons={vl => <span className="input-group-text">{ChangeRequestMessage.PD.niceToString()}</span>}
-                />, p.connections, p.typeHelp)}
-                {renderControlWithHelp(node, ctx.subCtx(g => g.order), <AutoLine ctx={ctx.subCtx(g => g.order)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-              </div>
-            </td>
-            <td style={{ width: '10%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {renderControlWithHelp(node, ctx.subCtx(g => g.targetGoals), <EntityStrip ctx={ctx.subCtx(g => g.targetGoals)} vertical
-                onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
+      detailView={ctx => {
+        return (<div>
+
+          <div className="row">
+            <div className="col-sm-2">
+              <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectRequirementEntity.nicePropertyName(r => r.id)} readOnly />
+            </div>
+            <div className="col-sm-10">
+              <AutoLine ctx={ctx.subCtx(r => r.title)} />
+            </div>
+          </div>
+
+          <div className="row">
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.inOut)} />
+              <EntityLine ctx={ctx.subCtx(r => r.parent)}
+                itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
                 findOptions={{
-                  queryName: ProjectGoalEntity,
-                  orderOptions: [{ token: ProjectGoalEntity.token(g => g.routeId), orderType: 'Ascending' }],
-                  filterOptions: [{ token: ProjectGoalEntity.token(g => g.project), value: node.project, frozen: true }]
-                }} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-            </td>
-            <td style={{ width: '20%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.description), <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} onBlur={p.forceUpdate}
-                initiallyFocused={ctx.subCtx(g => g.description).niceName() == p.clickedItem}
-                small
-                toolbarButtons={() => <div />}
-                spellCheck
-                htmlAttributes={{ style: { minHeight: 140 } }}
-              />, p.connections, p.typeHelp), ctx.subCtx(g => g.description).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.description), p.setClickedItem, { minHeight: 140 })}
-            </td>
-            <td style={{ width: '18%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              {p.editMode ? renderFocusableItem(renderControlWithHelp(node, ctx.subCtx(g => g.testCase), <HtmlEditorLine ctx={ctx.subCtx(g => g.testCase)} onBlur={p.forceUpdate}
-                initiallyFocused={ctx.subCtx(g => g.testCase).niceName() == p.clickedItem}
-                small
-                toolbarButtons={() => <div />}
-                spellCheck
-                htmlAttributes={{ style: { minHeight: 140 } }}
-              />, p.connections, p.typeHelp), ctx.subCtx(g => g.testCase).niceName() == p.clickedItem) : renderBorderedHtml(ctx.subCtx(g => g.testCase), p.setClickedItem, { minHeight: 140 })}
-            </td>
-            <td style={{ width: '6%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-              <div>
-                {renderControlWithHelp(node, ctx.subCtx(g => g.minimum), <AutoLine ctx={ctx.subCtx(g => g.minimum)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-                {renderControlWithHelp(node, ctx.subCtx(g => g.goal), <AutoLine ctx={ctx.subCtx(g => g.goal)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-                {renderControlWithHelp(node, ctx.subCtx(g => g.ideal), <AutoLine ctx={ctx.subCtx(g => g.ideal)} onChange={p.forceUpdate} />, p.connections, p.typeHelp)}
-              </div>
-            </td>
-          </>
-        );
+                  queryName: ProjectRequirementEntity,
+                  orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                  filterOptions: [
+                    { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                    { token: ProjectRequirementEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                    { token: ProjectRequirementEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                  ]
+                }} />
+
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.origin)} />
+              <EntityCombo ctx={ctx.subCtx(r => r.estimation)} extraButtons={vl => <span className="input-group-text">{ProjectMessage.PD.niceToString()}</span>} />
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.order)} />
+              <CheckboxLine ctx={ctx.subCtx(r => r.isFunctional)} inlineCheckbox />
+            </div>
+          </div>
+          <AutoLine ctx={ctx.subCtx(r => r.targetGoals)} />
+          <HtmlEditorLine ctx={ctx.subCtx(r => r.description)}
+            readOnly={ctx.readOnly}
+            small
+            toolbarButtons={() => null}
+            spellCheck
+            htmlAttributes={{ style: { minHeight: 140 } }}
+          />
+          <HtmlEditorLine ctx={ctx.subCtx(r => r.testCase)} 
+            readOnly={ctx.readOnly}
+            small
+            toolbarButtons={() => <div />}
+            spellCheck
+            htmlAttributes={{ style: { minHeight: 140 } }}
+          />
+
+          <div className="row">
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.minimum)} />
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.goal)} />
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.ideal)} />
+            </div>
+          </div>
+        </div>);        
       }}
     />
   );

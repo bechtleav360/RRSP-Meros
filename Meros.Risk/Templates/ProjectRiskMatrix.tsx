@@ -43,7 +43,7 @@ export default function ProjectRiskMatrix(p: { ctx: TypeContext<ProjectEntity> }
     return <div>{JavascriptMessage.loading.niceToString()}</div>
 
   return (
-    <div>
+    <div style={{ overflowX: 'hidden' }}>
       <div>
         <button className='btn btn-sm btn-outline-secondary'
           onClick={e => {

@@ -68,8 +68,7 @@ public class PSCHub : Hub<IPSCClient>
         {
             if (key != c.Key)
                 throw new Exception();
-            if (c.Locked.Contains(lite))
-                c.Locked.Remove(lite);
+            c.Locked.Remove(lite);
             PSCServer.NotifySignalRClientsUsersChanged(key);
         }
         else

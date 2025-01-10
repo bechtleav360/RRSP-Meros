@@ -68,7 +68,6 @@ export namespace ChangeRequestFileType {
 export namespace ChangeRequestMessage {
   export const ChangeRequestTemplateNotFound: MessageKey = new MessageKey("ChangeRequestMessage", "ChangeRequestTemplateNotFound");
   export const Generate: MessageKey = new MessageKey("ChangeRequestMessage", "Generate");
-  export const PD: MessageKey = new MessageKey("ChangeRequestMessage", "PD");
   export const Comments: MessageKey = new MessageKey("ChangeRequestMessage", "Comments");
 }
 
@@ -107,10 +106,11 @@ export type NewNodePosition =
   "Child";
 
 export const ProjectAssumptionEntity: Type<ProjectAssumptionEntity> = new Type<ProjectAssumptionEntity>("ProjectAssumption");
-export interface ProjectAssumptionEntity extends Entities.Entity {
+export interface ProjectAssumptionEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectAssumption";
   project: Entities.Lite<Project.ProjectEntity>;
-  number: number | null;
+  parent: Entities.Lite<ProjectGoalEntity> | null;
+  routeId: string | null;
   title: string;
   description: string | null;
   validatedBy: Entities.Lite<Project.IProjectMember> | null;
@@ -123,6 +123,8 @@ export interface ProjectAssumptionEntity extends Entities.Entity {
 export namespace ProjectAssumptionOperation {
   export const CreateRiskFromAssumption : Operations.ConstructSymbol_From<Risk.ProjectRiskEntity, ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateRiskFromAssumption");
   export const Save : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Delete");
 }
 
@@ -184,10 +186,11 @@ export namespace ProjectChangeRequestTemplateOperation {
 }
 
 export const ProjectConstraintEntity: Type<ProjectConstraintEntity> = new Type<ProjectConstraintEntity>("ProjectConstraint");
-export interface ProjectConstraintEntity extends Entities.Entity {
+export interface ProjectConstraintEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectConstraint";
   project: Entities.Lite<Project.ProjectEntity>;
-  number: number | null;
+  parent: Entities.Lite<ProjectGoalEntity> | null;
+  routeId: string | null;
   title: string;
   description: string | null;
   owner: Entities.Lite<Project.IProjectMember> | null;
@@ -199,6 +202,8 @@ export interface ProjectConstraintEntity extends Entities.Entity {
 
 export namespace ProjectConstraintOperation {
   export const Save : Operations.ExecuteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectConstraintEntity> = registerSymbol("Operation", "ProjectConstraintOperation.Delete");
 }
 
@@ -283,7 +288,6 @@ export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
 }
 
 export namespace ProjectServiceMessage {
-  export const PD: MessageKey = new MessageKey("ProjectServiceMessage", "PD");
   export const CalculateEstimation: MessageKey = new MessageKey("ProjectServiceMessage", "CalculateEstimation");
 }
 
@@ -337,6 +341,12 @@ export namespace PSCMessage {
   export const SiblingOf0: MessageKey = new MessageKey("PSCMessage", "SiblingOf0");
   export const Chart: MessageKey = new MessageKey("PSCMessage", "Chart");
   export const RootNode: MessageKey = new MessageKey("PSCMessage", "RootNode");
+  export const ShowDetail: MessageKey = new MessageKey("PSCMessage", "ShowDetail");
+  export const HideDetail: MessageKey = new MessageKey("PSCMessage", "HideDetail");
+  export const ScopeCatalogue: MessageKey = new MessageKey("PSCMessage", "ScopeCatalogue");
+  export const Show: MessageKey = new MessageKey("PSCMessage", "Show");
+  export const Hide: MessageKey = new MessageKey("PSCMessage", "Hide");
+  export const SelectAnotherRowToSaveTheChanges: MessageKey = new MessageKey("PSCMessage", "SelectAnotherRowToSaveTheChanges");
 }
 
 export const PSCMoveModel: Type<PSCMoveModel> = new Type<PSCMoveModel>("PSCMoveModel");
@@ -350,6 +360,16 @@ export const PSCMoveTo: EnumType<PSCMoveTo> = new EnumType<PSCMoveTo>("PSCMoveTo
 export type PSCMoveTo =
   "Before" |
   "After";
+
+export const PSCType: EnumType<PSCType> = new EnumType<PSCType>("PSCType");
+export type PSCType =
+  "Goals" |
+  "Requirements" |
+  "Assumptions" |
+  "Constraints" |
+  "Deliverables" |
+  "Services" |
+  "ChangeRequests";
 
 export const RequirementFilterModel: Type<RequirementFilterModel> = new Type<RequirementFilterModel>("RequirementFilterModel");
 export interface RequirementFilterModel extends Entities.ModelEntity {

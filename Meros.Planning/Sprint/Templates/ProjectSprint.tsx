@@ -26,7 +26,7 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
   ];
 
   return (
-    <div>
+    <div style={{ overflowX: 'hidden' }}>
       <EntityDetail ctx={ctx.subCtx(ProjectSprintMixin).subCtx(p => p.sprintSetting)} avoidFieldSet readOnly={sprintCount ? true : undefined}
         getComponent={ectx => <div>
           <div className="row">

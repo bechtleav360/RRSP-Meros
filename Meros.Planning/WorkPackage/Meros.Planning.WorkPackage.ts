@@ -130,7 +130,6 @@ export namespace WorkPackageMessage {
   export const RoleName: MessageKey = new MessageKey("WorkPackageMessage", "RoleName");
   export const NotAssignedToAnyRole: MessageKey = new MessageKey("WorkPackageMessage", "NotAssignedToAnyRole");
   export const EndDateWithBuffer0: MessageKey = new MessageKey("WorkPackageMessage", "EndDateWithBuffer0");
-  export const PD: MessageKey = new MessageKey("WorkPackageMessage", "PD");
   export const Percent: MessageKey = new MessageKey("WorkPackageMessage", "Percent");
   export const NumberOfServices: MessageKey = new MessageKey("WorkPackageMessage", "NumberOfServices");
   export const ProjectSummary: MessageKey = new MessageKey("WorkPackageMessage", "ProjectSummary");
@@ -156,6 +155,12 @@ export namespace WorkPackageMessage {
   export const TFSWorkItemsAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "TFSWorkItemsAreChangedAfterSyncStart");
   export const TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound");
   export const WorkPackageTypes0AreNotMappedIn1Settings2: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypes0AreNotMappedIn1Settings2");
+  export const Name: MessageKey = new MessageKey("WorkPackageMessage", "Name");
+  export const Info: MessageKey = new MessageKey("WorkPackageMessage", "Info");
+  export const Days: MessageKey = new MessageKey("WorkPackageMessage", "Days");
+  export const WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask");
+  export const WorkPackageBasicInfoStartDateEndDateProgress: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageBasicInfoStartDateEndDateProgress");
+  export const DateIsInvalid: MessageKey = new MessageKey("WorkPackageMessage", "DateIsInvalid");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

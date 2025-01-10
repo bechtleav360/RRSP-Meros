@@ -16,6 +16,7 @@ export namespace WorkPackageClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/workPackageDiagramm/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WorkPackageDiagramm")} /> });
+    options.routes.push({ path: "/workPackageDiagrammPage/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WorkPackageDiagrammPage")} /> });
 
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage')));
     Navigator.addSettings(new EntitySettings(WorkPackageConfigurationEntity, m => import('./Templates/WorkPackageConfiguration')));

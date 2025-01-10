@@ -27,7 +27,7 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator()]
     public string Title { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -169,7 +169,6 @@ public enum WorkPackageMessage
     NotAssignedToAnyRole,
     [Description("End date with buffer ({0})")]
     EndDateWithBuffer0,
-    PD,
     Percent,
     NumberOfServices,
     ProjectSummary,
@@ -207,6 +206,14 @@ public enum WorkPackageMessage
     TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound,
     [Description("Work package types {0}, are not mapped in {1}. \n {2}")]
     WorkPackageTypes0AreNotMappedIn1Settings2,
+    Name,
+    Info,
+    Days,
+    [Description("Work Package (WP) Name with Hierarchy (Project / Phase / Work Package (WP) / Milestone (MS) / User Story (US) / Task)")]
+    WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask,
+    [Description("Work Package Basic info (Start-Date, End-Date, Progress)")]
+    WorkPackageBasicInfoStartDateEndDateProgress,
+    DateIsInvalid,
 }
 
 public class SavePlanModel : ModelEntity

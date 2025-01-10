@@ -98,7 +98,6 @@ export namespace ProjectRiskMessage {
   export const TotalMeasuredRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalMeasuredRiskValue");
   export const InvalidDocumentFormat: MessageKey = new MessageKey("ProjectRiskMessage", "InvalidDocumentFormat");
   export const InvalidProejctRiskDocumentFile: MessageKey = new MessageKey("ProjectRiskMessage", "InvalidProejctRiskDocumentFile");
-  export const PD: MessageKey = new MessageKey("ProjectRiskMessage", "PD");
   export const RiskRegister: MessageKey = new MessageKey("ProjectRiskMessage", "RiskRegister");
   export const RiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "RiskValuePercent");
   export const MeasuredRiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "MeasuredRiskValuePercent");

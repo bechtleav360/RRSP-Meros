@@ -17,7 +17,7 @@ export default function ProjectStakeholder(p: { ctx: TypeContext<ProjectEntity> 
     <EntityDetail ctx={ctx.subCtx(ProjectStakeholderMixin).subCtx(p => p.stakeholderStrategies)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
       getComponent={rctx => {
         return (
-          <div>
+          <div style={{ overflowX: 'hidden' }}>
             <AutoLine ctx={rctx.subCtx(a => a.observed)} />
             <AutoLine ctx={rctx.subCtx(a => a.satisfied)} />
             <AutoLine ctx={rctx.subCtx(a => a.informed)} />

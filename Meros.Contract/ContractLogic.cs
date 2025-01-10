@@ -267,6 +267,7 @@ public static class ContractLogic
                     NotificationOnStatusChange = e.NotificationOnStatusChange,
                     NotificationViaEmail = e.NotificationViaEmail,
                     Status = ContractStatus.Active,
+                    OptionalData = new(),
                 },
             }.Register();
 

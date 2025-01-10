@@ -353,7 +353,8 @@ public enum ProjectMessage
     Parents,
     Children,
     ShowChildren,
-    ChildProjects
+    ChildProjects,
+    PD
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
