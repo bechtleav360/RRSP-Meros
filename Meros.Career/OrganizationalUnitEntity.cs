@@ -37,9 +37,10 @@ public class PracticeEntity : Entity
 
     public int Order { get; set; }
 
-    public Lite<UserEntity>? PracticeLead { get; set; }
-
     public Lite<UserEntity>? PrincipalForNotifications { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<UserEntity>> PracticeLeads { get; set; } = new MList<Lite<UserEntity>>();
 
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
