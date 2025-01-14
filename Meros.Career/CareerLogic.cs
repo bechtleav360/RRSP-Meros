@@ -67,7 +67,7 @@ public static class CareerLogic
                       e.FromDate,
                       e.ToDate
                   });
-
+            
             sb.Include<PracticeEntity>()
                   .WithSave(PracticeOperation.Save)
                   .WithDelete(PracticeOperation.Delete)
@@ -78,7 +78,7 @@ public static class CareerLogic
                       e.ShortName,
                       e.FullName,
                       e.OrganizationalUnit,
-                      e.PracticeLead,
+                      e.PrincipalForNotifications,
                   });
 
             sb.Include<RoleDefinitionEntity>()
