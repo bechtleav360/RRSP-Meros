@@ -191,6 +191,7 @@ export interface ProjectMemberEntity extends Entities.Entity, IProjectMember {
   position: Entities.Lite<ProjectPositionEntity> | null;
   protocolAccess: ProtocolAccess;
   hasBillingAccess: boolean;
+  hasTimeApprovalAccess: boolean;
   projectAccess: ProjectAccessType;
   onlyForAccess: boolean;
   hideInMyProject: boolean;

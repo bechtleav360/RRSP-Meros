@@ -819,7 +819,7 @@ Comment After: {wl.Comment}" : null,
 
             new Execute(WorkLogOperation.Approve)
             {
-                CanExecute = wl => CheckWorklogCanAssess(wl, true),
+                //CanExecute = wl => CheckWorklogCanAssess(wl, true),
 
                 Execute = (e, args) =>
                 {
@@ -856,7 +856,7 @@ Comment After: {wl.Comment}" : null,
 
             new Execute(WorkLogOperation.Reject)
             {
-                CanExecute = wl => CheckWorklogCanAssess(wl, false),
+                //CanExecute = wl => CheckWorklogCanAssess(wl, false),
 
                 Execute = (e, args) =>
                 {

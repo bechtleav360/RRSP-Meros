@@ -52,6 +52,7 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
             <legend>{ProjectMessage.AccessControl.niceToString()}</legend>
             <AutoLine ctx={ctx.subCtx(w => w.projectAccess)} />
             <AutoLine ctx={ctx.subCtx(w => w.hasBillingAccess)} helpText={ProjectMessage.OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling.niceToString()} />
+            <AutoLine ctx={ctx.subCtx(w => w.hasTimeApprovalAccess)} />
             <AutoLine ctx={ctx.subCtx(w => w.protocolAccess)} helpText={ProjectMessage.ControlsAccessToProMTModules.niceToString()} />
           </fieldset>
 
