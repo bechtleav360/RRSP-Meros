@@ -1,3 +1,6 @@
+using Signum.Authorization;
+using Signum.Security;
+
 namespace Meros.Project;
 
 public static class PracticeLogic
@@ -17,6 +20,16 @@ public static class PracticeLogic
                     e.LongName,
                     e.OrganizationalUnit
                 });
+
+            UserWithClaims.FillClaims += (userWithClaims, user) =>
+            {
+                using (AuthLogic.Disable())
+                {
+                    var practice = ((UserEntity)user).Mixin<UserProjectMixin>().Practice;
+                    if(practice != null)
+                        userWithClaims.Claims["Practice"] = (int)practice.Id;
+                }
+            };
         }
     }
 }

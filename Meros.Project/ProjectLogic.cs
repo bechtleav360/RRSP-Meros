@@ -136,7 +136,8 @@ public static class ProjectLogic
             UserWithClaims.FillClaims += (userWithClaims, user) =>
             {
                 using(AuthLogic.Disable())
-                    userWithClaims.Claims["IsTimeApprover"] = Database.Query<ProjectMemberEntity>().Any(pm => pm.User.Is(user) && !pm.Deleted && pm.HasTimeApprovalAccess);
+                    if(Database.Query<ProjectMemberEntity>().Any(pm => pm.User.Is(user) && !pm.Deleted && pm.HasTimeApprovalAccess))
+                        userWithClaims.Claims["IsTimeApprover"] = true;
             };
 
             getEmailRecepients += project => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(project) && !pm.Deleted && pm.User.Entity.Email.HasText())
