@@ -108,8 +108,7 @@ public class ProjectMemberEntity : Entity, IProjectMember
     {
         get
         {
-            var userHolder = UserHolder.Current;
-            return userHolder != null && (bool)userHolder.GetClaim("IsTimeApprover")!;
+            return ((bool?)UserHolder.Current?.GetClaim("IsTimeApprover")).GetValueOrDefault();
         }
     }
 

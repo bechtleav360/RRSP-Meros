@@ -1,3 +1,5 @@
+using Signum.Security;
+
 namespace Meros.Project;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -10,6 +12,15 @@ public class PracticeEntity : Entity
 
     [StringLengthValidator(Max = 100)]
     public string LongName { get; set; }
+
+    public static int? CurrentId
+    {
+        get
+        {
+            var p = UserHolder.Current?.GetClaim("Practice");
+            return p is null ? null :  Decimal.ToInt32((decimal)p);
+        }
+    }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
