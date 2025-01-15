@@ -182,8 +182,8 @@ public static class CareerLogic
                 {
                     Subject = "Talent @[User] is interested in @[Role]",
                     Text = """
-                        <p>Talent @[User] is interested in the [Role.Type] @[Role]</p>
-                        <p>Check the <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Entity]</a> to get more information.</p>
+                        <p>Talent @[User] is interested in the @[Role]</p>
+                        <p>Check the <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">Role Assignment</a> to get more information.</p>
                         """,
                 }).ToMList()
             });
@@ -197,9 +197,9 @@ public static class CareerLogic
                     Subject = "@[Role.Type] is @[Status]",
                     Text = """
                         <p>
-                        <!--@if[Status=Assigned]-->Congratulations! Your request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Entity]</a> has been accepted.<!--@endif-->
-                        <!--@if[Status=Rejected]-->Sorry! Your interest request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Entity]</a> has been rejected.<!--@endif-->
-                        <!--@if[Status=Finished]-->Your role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Entity]</a> has been marked as finished. <!--@endif-->
+                        <!--@if[Status=Assigned]-->Congratulations! Your request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been accepted.<!--@endif-->
+                        <!--@if[Status=Rejected]-->Sorry! Your interest request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been rejected.<!--@endif-->
+                        <!--@if[Status=Finished]-->Your role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been marked as finished. <!--@endif-->
                         </p>
                         """,
                 }).ToMList()
