@@ -405,6 +405,7 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   entryDate: string /*DateOnly*/ | null;
   candidateFor: CandidateFor | null;
   skillEvaluationStatus: SkillEvaluationStatus;
+  receiverFromRolesInterest: boolean;
 }
 
 export namespace UserCareerOperation {
