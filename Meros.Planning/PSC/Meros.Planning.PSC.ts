@@ -109,7 +109,7 @@ export const ProjectAssumptionEntity: Type<ProjectAssumptionEntity> = new Type<P
 export interface ProjectAssumptionEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectAssumption";
   project: Entities.Lite<Project.ProjectEntity>;
-  parent: Entities.Lite<ProjectGoalEntity> | null;
+  parent: Entities.Lite<ProjectAssumptionEntity> | null;
   routeId: string | null;
   title: string;
   description: string | null;
@@ -189,7 +189,7 @@ export const ProjectConstraintEntity: Type<ProjectConstraintEntity> = new Type<P
 export interface ProjectConstraintEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectConstraint";
   project: Entities.Lite<Project.ProjectEntity>;
-  parent: Entities.Lite<ProjectGoalEntity> | null;
+  parent: Entities.Lite<ProjectConstraintEntity> | null;
   routeId: string | null;
   title: string;
   description: string | null;
