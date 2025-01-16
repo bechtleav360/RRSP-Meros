@@ -46,6 +46,7 @@ interface PSCEditorProps<T extends IProjectScope> {
   saveOperationKey: string;
   deleteOperationKey: string;
   moveOperationKey: string;
+  createSiblingOperationKey: string;
   extraButtons?: React.ReactElement[];
   hasWriteAccess: boolean;
   detailView?: (ctx: TypeContext<T>) => React.ReactElement | null;
@@ -65,11 +66,20 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   const detailDiv = React.useRef<HTMLDivElement>(null);
 
   const [focused, setFocused] = React.useState<Lite<IProjectScope> | undefined>(undefined);
-
   var newNode = p.nodes?.single(n => Boolean(n.isNew));
+  console.log(newNode.temporalId, focused);
   React.useEffect(() => {
     if (focused && focused.id == null)
       setFocused(toLiteFat(newNode));
+  //  else if (focused && focused.id) {
+  //    debugger;
+  //    var sibling = p.nodes?.singleOrNull(n => is(n, focused) && n.title.startsWith("Sibling of"));
+  //    if (sibling) {
+  //      sibling.title = '';
+  //      sibling.modified = true;
+  //      forceUpdate();
+  //    }
+  //  }
   }, [newNode.temporalId]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
@@ -235,7 +245,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
                 key.stopPropagation();
                 handleSaveAndRemoveLock(focusedNode);
                 var sibling = p.type.New({ project: focusedNode.project, parent: focusedNode.parent, title: PSCMessage.SiblingOf0.niceToString(focusedNode.routeId) } as any);
-                Operations.API.executeEntity(sibling, p.saveOperationKey).then(g => {
+                Operations.API.executeEntity(sibling, p.createSiblingOperationKey, toLite(focusedNode)).then(g => {
                   p.reloadNodes();
                   handleFocus(g.entity);
                 });
@@ -435,7 +445,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                         p.onSaveAndRemoveLock(node);
                         if (!isNew) {
                           var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) } as any);
-                          Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => {
+                          Operations.API.executeEntity(sibling, p.parentProps.createSiblingOperationKey, toLite(node)).then(g => {
                             p.parentProps.reloadNodes();
                             p.onFocus(g.entity);
                           });
@@ -472,7 +482,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   e.preventDefault();
                   p.onSaveAndRemoveLock(node);
                   var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) } as any);
-                  Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
+                  Operations.API.executeEntity(sibling, p.parentProps.createSiblingOperationKey, toLite(node)).then(g => p.parentProps.reloadNodes());
                 }}><FontAwesomeIcon icon={"diagram-next"} />
                 </a>
               </div>

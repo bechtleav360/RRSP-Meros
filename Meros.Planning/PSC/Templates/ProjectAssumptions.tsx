@@ -64,6 +64,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
       saveOperationKey={ProjectAssumptionOperation.Save.key}
       deleteOperationKey={ProjectAssumptionOperation.Delete.key}
       moveOperationKey={ProjectAssumptionOperation.Move.key}
+      createSiblingOperationKey={ProjectAssumptionOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>

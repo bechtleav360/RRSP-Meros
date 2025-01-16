@@ -64,6 +64,7 @@ export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React
       saveOperationKey={ServiceTemplateOperation.Save.key}
       deleteOperationKey={ServiceTemplateOperation.Delete.key}
       moveOperationKey={ServiceTemplateOperation.Move.key}
+      createSiblingOperationKey={ServiceTemplateOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>

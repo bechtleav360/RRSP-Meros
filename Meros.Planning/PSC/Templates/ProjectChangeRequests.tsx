@@ -77,6 +77,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
       saveOperationKey={ProjectChangeRequestOperation.Save.key}
       deleteOperationKey={ProjectChangeRequestOperation.Delete.key}
       moveOperationKey={ProjectChangeRequestOperation.Move.key}
+      createSiblingOperationKey={ProjectChangeRequestOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => {

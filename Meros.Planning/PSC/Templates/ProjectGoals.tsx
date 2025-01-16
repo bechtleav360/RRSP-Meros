@@ -65,6 +65,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
       saveOperationKey={ProjectGoalOperation.Save.key}
       deleteOperationKey={ProjectGoalOperation.Delete.key}
       moveOperationKey={ProjectGoalOperation.Move.key}
+      createSiblingOperationKey={ProjectGoalOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>

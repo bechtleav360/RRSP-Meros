@@ -76,6 +76,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
       saveOperationKey={ProjectServiceOperation.Save.key}
       deleteOperationKey={ProjectServiceOperation.Delete.key}
       moveOperationKey={ProjectServiceOperation.Move.key}
+      createSiblingOperationKey={ProjectServiceOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => {

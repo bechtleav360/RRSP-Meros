@@ -61,6 +61,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
       saveOperationKey={ProjectConstraintOperation.Save.key}
       deleteOperationKey={ProjectConstraintOperation.Delete.key}
       moveOperationKey={ProjectConstraintOperation.Move.key}
+      createSiblingOperationKey={ProjectConstraintOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>

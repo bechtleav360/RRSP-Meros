@@ -72,6 +72,8 @@ public static class AssumptionLogic
 
             new Execute(ProjectAssumptionOperation.CreateSibling)
             {
+                CanBeNew = true,
+                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectAssumptionEntity>>().Retrieve();

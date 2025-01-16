@@ -104,6 +104,8 @@ public static class ChangeRequestLogic
 
             new Execute(ProjectChangeRequestOperation.CreateSibling)
             {
+                CanBeNew = true,
+                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectChangeRequestEntity>>().Retrieve();

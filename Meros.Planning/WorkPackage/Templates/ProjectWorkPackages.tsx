@@ -111,6 +111,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
       saveOperationKey={ProjectWorkPackageOperation.Save.key}
       deleteOperationKey={ProjectWorkPackageOperation.Delete.key}
       moveOperationKey={ProjectWorkPackageOperation.Move.key}
+      createSiblingOperationKey={ProjectWorkPackageOperation.CreateSibling.key}
       extraButtons={[
         <button className='btn btn-sm btn-outline-secondary' onClick={e => {
           e.preventDefault();
