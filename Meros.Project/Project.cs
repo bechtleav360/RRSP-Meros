@@ -91,7 +91,7 @@ public class ProjectMemberEntity : Entity, IProjectMember
 
     public bool HasBillingAccess { get; set; }
     
-    public bool HasTimeApprovalAccess { get; set; }
+    public bool OnlySamePractice { get; set; }
 
     public ProjectAccessType ProjectAccess { get; set; }
 

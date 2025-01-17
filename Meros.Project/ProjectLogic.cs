@@ -136,7 +136,7 @@ public static class ProjectLogic
             UserWithClaims.FillClaims += (userWithClaims, user) =>
             {
                 using(AuthLogic.Disable())
-                    if(Database.Query<ProjectMemberEntity>().Any(pm => pm.User.Is(user) && !pm.Deleted && pm.HasTimeApprovalAccess))
+                    if(Database.Query<ProjectMemberEntity>().Any(pm => pm.User.Is(user) && !pm.Deleted && pm.OnlySamePractice))
                         userWithClaims.Claims["IsTimeApprover"] = true;
             };
 
