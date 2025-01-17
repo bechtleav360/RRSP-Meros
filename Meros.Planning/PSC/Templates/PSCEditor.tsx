@@ -71,15 +71,6 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   React.useEffect(() => {
     if (focused && focused.id == null)
       setFocused(toLiteFat(newNode));
-  //  else if (focused && focused.id) {
-  //    debugger;
-  //    var sibling = p.nodes?.singleOrNull(n => is(n, focused) && n.title.startsWith("Sibling of"));
-  //    if (sibling) {
-  //      sibling.title = '';
-  //      sibling.modified = true;
-  //      forceUpdate();
-  //    }
-  //  }
   }, [newNode.temporalId]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
