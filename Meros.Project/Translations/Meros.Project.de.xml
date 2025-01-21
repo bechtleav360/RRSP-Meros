@@ -295,7 +295,7 @@
     <Member Name="HasBillingAccess" Description="Hat Fakturierung Zugriff " />
     <Member Name="HideInMyProject" Description="In meinem Projekt ausblenden" />
     <Member Name="OnlyForAccess" Description="Nur für Zugriff" />
-    <Member Name="OnlySamePractice" Description="Nur gleiche Praxis" />
+    <Member Name="OnlySamePractice" Description="Nur gleiche Practice" />
     <Member Name="Position" Description="Position" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProjectAccess" Description="Projektzugang" />
