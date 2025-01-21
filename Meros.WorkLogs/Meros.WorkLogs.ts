@@ -312,6 +312,8 @@ export namespace WorkLogMessage {
   export const WorkLogIsAssignedToBillableDocuments: MessageKey = new MessageKey("WorkLogMessage", "WorkLogIsAssignedToBillableDocuments");
   export const YouCanNotChangeAnApprovedWorkLog: MessageKey = new MessageKey("WorkLogMessage", "YouCanNotChangeAnApprovedWorkLog");
   export const OnlyAllowedUsersCanCreateWorkLogOnSelectedTask: MessageKey = new MessageKey("WorkLogMessage", "OnlyAllowedUsersCanCreateWorkLogOnSelectedTask");
+  export const RejectedWorkLogs: MessageKey = new MessageKey("WorkLogMessage", "RejectedWorkLogs");
+  export const TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause: MessageKey = new MessageKey("WorkLogMessage", "TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause");
 }
 
 export namespace WorkLogOperation {

@@ -98,7 +98,8 @@ export const OrganizationalUnit: EnumType<OrganizationalUnit> = new EnumType<Org
 export type OrganizationalUnit =
   "Dev" |
   "Biz" |
-  "Ops";
+  "Ops" |
+  "Aus";
 
 export namespace OutlookEventSelectorMessage {
   export const OutlookEvents: MessageKey = new MessageKey("OutlookEventSelectorMessage", "OutlookEvents");

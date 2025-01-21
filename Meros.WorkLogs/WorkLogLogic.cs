@@ -116,6 +116,10 @@ public static class WorkLogLogic
             e.ThisYearBillableAndProductive() / (5 * Clock.Now.WeekNumber() * e.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay)
             : 0);
 
+    [AutoExpressionField]
+    public static bool HasRejectedWorkLogs(this UserEntity u) => 
+        As.Expression(() => u.WorkLogs().Any(wl => wl.State == WorkLogState.Rejected));
+
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb)
@@ -151,6 +155,8 @@ public static class WorkLogLogic
                     e.Task!.Entity.Project,
                     e.Comment
                 });
+
+            QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
 
             As.ReplaceExpression((OrderPositionEntity op) => op.ConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration) + op.ExternalConsumedTime());
 

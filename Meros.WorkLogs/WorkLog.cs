@@ -230,7 +230,11 @@ public enum WorkLogMessage
     OrderPositionBookableToDoesntAllowToBookAfter0,
     WorkLogIsAssignedToBillableDocuments,
     YouCanNotChangeAnApprovedWorkLog,
-    OnlyAllowedUsersCanCreateWorkLogOnSelectedTask
+    OnlyAllowedUsersCanCreateWorkLogOnSelectedTask,
+
+    RejectedWorkLogs,
+    [Description("The following work logs are rejected. Please edit them according to the rejection cause.")]
+    TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause
 }
 
 [AutoInit]
