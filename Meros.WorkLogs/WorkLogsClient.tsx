@@ -789,6 +789,7 @@ export namespace WorkLogsClient {
 
     Finder.addSettings({
       queryName: WorkLogEntity,
+      modalSize: "xl",
       showContextMenu: fp => true,
       defaultFilters: [
         {
