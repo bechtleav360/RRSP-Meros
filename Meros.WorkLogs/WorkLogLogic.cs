@@ -118,7 +118,7 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static bool HasRejectedWorkLogs(this UserEntity u) => 
-        As.Expression(() => u.WorkLogs().Any(wl => wl.State == WorkLogState.Rejected));
+        As.Expression(() => u.WorkLogs().Any(wl => wl.Date > Clock.Today.AddMonths(-3) && wl.State == WorkLogState.Rejected));
 
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
