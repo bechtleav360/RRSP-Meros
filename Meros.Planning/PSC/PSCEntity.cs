@@ -49,7 +49,7 @@ public enum PSCMessage
     DownloadTemplate,
     ImportFromServiceTemplate,
     AddChild,
-    AddSibling,
+    InsertSibling,
     Child,
     Sibling,
     [Description("Child of {0}")]

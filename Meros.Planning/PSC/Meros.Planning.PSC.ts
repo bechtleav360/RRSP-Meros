@@ -334,7 +334,7 @@ export namespace PSCMessage {
   export const DownloadTemplate: MessageKey = new MessageKey("PSCMessage", "DownloadTemplate");
   export const ImportFromServiceTemplate: MessageKey = new MessageKey("PSCMessage", "ImportFromServiceTemplate");
   export const AddChild: MessageKey = new MessageKey("PSCMessage", "AddChild");
-  export const AddSibling: MessageKey = new MessageKey("PSCMessage", "AddSibling");
+  export const InsertSibling: MessageKey = new MessageKey("PSCMessage", "InsertSibling");
   export const Child: MessageKey = new MessageKey("PSCMessage", "Child");
   export const Sibling: MessageKey = new MessageKey("PSCMessage", "Sibling");
   export const ChildOf0: MessageKey = new MessageKey("PSCMessage", "ChildOf0");

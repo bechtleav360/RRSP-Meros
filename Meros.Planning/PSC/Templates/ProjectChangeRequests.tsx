@@ -1,68 +1,63 @@
 import * as React from 'react'
-import { AutoLine, EntityCombo, EntityLine, TextAreaLine } from '@framework/Lines'
+import { AutoLine, EntityCombo } from '@framework/Lines'
 import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
-import { ChangeRequestMessage, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation, PSCMessage } from '../Meros.Planning.PSC'
-import { renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import { ChangeRequestMessage, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation } from '../Meros.Planning.PSC'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor from './PSCEditor'
+import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { Constructor } from '../../../../Framework/Signum/React/Constructor'
 import { FileLine, MultiFileLine } from '../../../../Framework/Extensions/Signum.Files/Files'
 import { Operations } from '../../../../Framework/Signum/React/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { SearchValueLine } from '../../../../Framework/Signum/React/Search'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectChangeRequestEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectChangeRequestEntity[]) => Finder.fetchEntities({
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectChangeRequestEntity>[]) => Finder.fetchEntities({
     queryName: ProjectChangeRequestEntity,
     filterOptions: [
       { token: ProjectChangeRequestEntity.token(p => p.entity.project), value: p.project },
     ],
   }).then(async list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectChangeRequestEntity>>({ node: n }));
+    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
-        newItem.title = oldItem.title;
-        newItem.parent = oldItem.parent;
-        newItem.requestDate = oldItem.requestDate;
-        newItem.priority = oldItem.priority;
-        newItem.status = oldItem.status;
-        newItem.exactCost = oldItem.exactCost;
-        newItem.costEstimate = oldItem.costEstimate;
-        newItem.generatedFile = oldItem.generatedFile;
-        newItem.attachments = [...oldItem.attachments];
-        newItem.affectedComponentsOrSystems = oldItem.affectedComponentsOrSystems;
-        newItem.affectedThirdPartySystems = oldItem.affectedThirdPartySystems;
-        newItem.plannedReleaseDate = oldItem.plannedReleaseDate;
-        newItem.implementationRisks = oldItem.implementationRisks;
-        newItem.nonImplementationRisks = oldItem.nonImplementationRisks;
-        newItem.mixins = structuredClone(oldItem.mixins);
-        newItem.error = structuredClone(oldItem.error);
-        newItem.saving = oldItem.saving;
+        newItem.title = oldItem.node.title;
+        newItem.parent = oldItem.node.parent;
+        newItem.requestDate = oldItem.node.requestDate;
+        newItem.priority = oldItem.node.priority;
+        newItem.status = oldItem.node.status;
+        newItem.exactCost = oldItem.node.exactCost;
+        newItem.costEstimate = oldItem.node.costEstimate;
+        newItem.generatedFile = oldItem.node.generatedFile;
+        newItem.attachments = [...oldItem.node.attachments];
+        newItem.affectedComponentsOrSystems = oldItem.node.affectedComponentsOrSystems;
+        newItem.affectedThirdPartySystems = oldItem.node.affectedThirdPartySystems;
+        newItem.plannedReleaseDate = oldItem.node.plannedReleaseDate;
+        newItem.implementationRisks = oldItem.node.implementationRisks;
+        newItem.nonImplementationRisks = oldItem.node.nonImplementationRisks;
+        newItem.mixins = structuredClone(oldItem.node.mixins);
+        newItem.error = structuredClone(oldItem.node.error);
+        newItem.saving = oldItem.node.saving;
         newItem.modified = true;
       }
     });
-
-    var prevNewChangeRequest = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newChangeRequest = prevNewChangeRequest && prevNewChangeRequest.saving != 'saved' ? prevNewChangeRequest : await Constructor.construct(ProjectChangeRequestEntity, { project: p.project });
-    if (hasWriteAccess && newChangeRequest)
-      list.push(newChangeRequest);
-    return list;
+    var node = await Constructor.construct(ProjectChangeRequestEntity, { project: p.project });
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, node!);
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)

@@ -15,12 +15,12 @@ import { DropdownList } from 'react-widgets'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { WorkPackagesSummary } from './WorkPackagesSummary'
-import PSCEditor from '../../PSC/Templates/PSCEditor'
+import PSCEditor, { applyOldData, NodeInfo } from '../../PSC/Templates/PSCEditor'
 import { Operations } from '../../../../Framework/Signum/React/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FileLine, MultiFileLine } from '../../../../Framework/Extensions/Signum.Files/Files'
 import { WorkPackageClient } from '../WorkPackageClient'
-import { classes } from '../../../../Framework/Signum/React/Globals'
+import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 
 interface SprintInfo {
   id: number | null;
@@ -32,48 +32,45 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
   var hasWriteAccess = React.useMemo(() => ProjectWorkPackageEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectWorkPackageEntity[]) => Finder.fetchEntities({
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectWorkPackageEntity>[]) => Finder.fetchEntities({
     queryName: ProjectWorkPackageEntity,
     filterOptions: [
       { token: ProjectWorkPackageEntity.token(p => p.entity.project), value: p.project },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectWorkPackageEntity>>({ node: n }));
+    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
-        newItem.title = oldItem.title;
-        newItem.parent = oldItem.parent;
-        newItem.description = oldItem.description;
-        newItem.purpose = oldItem.purpose;
-        newItem.requirements = [...oldItem.requirements];
-        newItem.minimumEffort = oldItem.minimumEffort;
-        newItem.riskDrivenEffort = oldItem.riskDrivenEffort;
-        newItem.plannedEffort = oldItem.plannedEffort;
-        newItem.assignedTo = oldItem.assignedTo;
-        newItem.deliverables = [...oldItem.deliverables];
-        newItem.prerequisites = [...oldItem.prerequisites];
-        newItem.risks = [...oldItem.risks];
-        newItem.type = oldItem.type;
-        newItem.sprintNumber = oldItem.sprintNumber;
-        newItem.weekNumber = oldItem.weekNumber;
-        newItem.mixins = structuredClone(oldItem.mixins);
-        newItem.error = structuredClone(oldItem.error);
-        newItem.saving = oldItem.saving;
+        newItem.title = oldItem.node.title;
+        newItem.parent = oldItem.node.parent;
+        newItem.description = oldItem.node.description;
+        newItem.purpose = oldItem.node.purpose;
+        newItem.requirements = [...oldItem.node.requirements];
+        newItem.minimumEffort = oldItem.node.minimumEffort;
+        newItem.riskDrivenEffort = oldItem.node.riskDrivenEffort;
+        newItem.plannedEffort = oldItem.node.plannedEffort;
+        newItem.assignedTo = oldItem.node.assignedTo;
+        newItem.deliverables = [...oldItem.node.deliverables];
+        newItem.prerequisites = [...oldItem.node.prerequisites];
+        newItem.risks = [...oldItem.node.risks];
+        newItem.type = oldItem.node.type;
+        newItem.sprintNumber = oldItem.node.sprintNumber;
+        newItem.weekNumber = oldItem.node.weekNumber;
+        newItem.mixins = structuredClone(oldItem.node.mixins);
+        newItem.error = structuredClone(oldItem.node.error);
+        newItem.saving = oldItem.node.saving;
         newItem.modified = true;
       }
     });
 
-    var prevNewWorkPackage = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newWorkPackage = prevNewWorkPackage && prevNewWorkPackage.saving != 'saved' ? prevNewWorkPackage : ProjectWorkPackageEntity.New({ project: p.project });
-    if (hasWriteAccess)
-      list.push(newWorkPackage);
-    return list;
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectWorkPackageEntity.New({ project: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   var configuration = useAPI(() => Finder.fetchEntities({
@@ -105,7 +102,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
   return (
     <PSCEditor
       type={ProjectWorkPackageEntity}
-      nodes={nodes}
+      nodes={nodes as any}
       reloadNodes={reloadNodes}
       project={p.project}
       saveOperationKey={ProjectWorkPackageOperation.Save.key}
@@ -121,7 +118,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
           e.preventDefault();
           MessageModal.show({
             title: WorkPackageMessage.Summary.niceToString(),
-            message: <WorkPackagesSummary projectId={p.project.id?.toString()!} workPackages={nodes} configuration={configuration} />,
+            message: <WorkPackagesSummary projectId={p.project.id?.toString()!} workPackages={nodes.map(n => n.node)} configuration={configuration} />,
             size: 'lg',
             style: 'info',
             buttons: 'ok'
@@ -131,7 +128,7 @@ export default function ProjectWorkPackages(p: { project: Lite<ProjectEntity>, i
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => {
         const node = ctx.value;
-        const hasChild = nodes.some(n => is(n.parent, node));
+        const hasChild = nodes.some(n => is(n.node.parent, node));
         return (<div>
           <button className='btn btn-sm btn-outline-warning mt-1' title={WorkPackageMessage.Generate.niceToString()} onClick={e => {
             e.preventDefault();

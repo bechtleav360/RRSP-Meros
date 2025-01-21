@@ -1,56 +1,52 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, TextAreaLine } from '@framework/Lines'
+import { AutoLine, EntityLine } from '@framework/Lines'
 import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { ProjectGoalEntity, ProjectGoalOperation } from '../Meros.Planning.PSC'
-import { renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor from './PSCEditor'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
+import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectGoalEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectGoalEntity[]) => Finder.fetchEntities({
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectGoalEntity>[]) => Finder.fetchEntities({
     queryName: ProjectGoalEntity,
     filterOptions: [
       { token: ProjectGoalEntity.token(p => p.entity.project), value: p.project },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectGoalEntity>>({ node: n }));
+
+    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
-        newItem.title = oldItem.title;
-        newItem.parent = oldItem.parent;
-        newItem.description = oldItem.description;
-        newItem.keyResults = oldItem.keyResults;
-        newItem.deadline = oldItem.deadline;
-        newItem.acceptedBy = oldItem.acceptedBy;
-        newItem.otherInformation = oldItem.otherInformation;
-        newItem.mixins = structuredClone(oldItem.mixins);
-        newItem.error = structuredClone(oldItem.error);
-        newItem.saving = oldItem.saving;
+        newItem.title = oldItem.node.title;
+        newItem.parent = oldItem.node.parent;
+        newItem.description = oldItem.node.description;
+        newItem.keyResults = oldItem.node.keyResults;
+        newItem.deadline = oldItem.node.deadline;
+        newItem.acceptedBy = oldItem.node.acceptedBy;
+        newItem.otherInformation = oldItem.node.otherInformation;
+        newItem.mixins = structuredClone(oldItem.node.mixins);
+        newItem.error = structuredClone(oldItem.node.error);
+        newItem.saving = oldItem.node.saving;
         newItem.modified = true;
       }
     });
-
-    var prevNewGoal = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newGoal = prevNewGoal && prevNewGoal.saving != 'saved' ? prevNewGoal : ProjectGoalEntity.New({ project: p.project });
-    if (hasWriteAccess)
-      list.push(newGoal);
-    return list;
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectGoalEntity.New({ project: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)

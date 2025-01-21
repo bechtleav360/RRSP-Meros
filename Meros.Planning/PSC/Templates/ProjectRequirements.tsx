@@ -1,18 +1,18 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, EntityStrip, EntityCombo, TextAreaLine, CheckboxLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
-import { ChangeRequestMessage, EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
+import { EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
-import { PSCClient, renderBorderedText, renderControlWithHelp, renderFocusableItem, renderBorderedHtml } from '../PSCClient'
+import { PSCClient } from '../PSCClient'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor from './PSCEditor'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
+import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -22,47 +22,46 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
   const estimationSizes = Finder.useFetchAllLite(EstimationSizeEntity, []);
 
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectRequirementEntity[]) => Finder.fetchEntities({
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectRequirementEntity>[]) => Finder.fetchEntities({
     queryName: ProjectRequirementEntity,
     filterOptions: [
       { token: ProjectRequirementEntity.token(p => p.entity.project), value: p.project },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectRequirementEntity>>({ node: n }));
+
+    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
-        newItem.inOut = oldItem.inOut;
-        newItem.origin = oldItem.origin;
-        newItem.isFunctional = oldItem.isFunctional;
-        newItem.title = oldItem.title;
-        newItem.targetGoals = [...oldItem.targetGoals];
-        newItem.parent = oldItem.parent;
-        newItem.estimation = oldItem.estimation;
-        newItem.order = oldItem.order;
-        newItem.description = oldItem.description;
-        newItem.testCase = oldItem.testCase;
-        newItem.ideal = oldItem.ideal;
-        newItem.goal = oldItem.goal;
-        newItem.minimum = oldItem.minimum;
-        newItem.mixins = structuredClone(oldItem.mixins);
-        newItem.error = structuredClone(oldItem.error);
-        newItem.saving = oldItem.saving;
+        newItem.inOut = oldItem.node.inOut;
+        newItem.origin = oldItem.node.origin;
+        newItem.isFunctional = oldItem.node.isFunctional;
+        newItem.title = oldItem.node.title;
+        newItem.targetGoals = [...oldItem.node.targetGoals];
+        newItem.parent = oldItem.node.parent;
+        newItem.estimation = oldItem.node.estimation;
+        newItem.order = oldItem.node.order;
+        newItem.description = oldItem.node.description;
+        newItem.testCase = oldItem.node.testCase;
+        newItem.ideal = oldItem.node.ideal;
+        newItem.goal = oldItem.node.goal;
+        newItem.minimum = oldItem.node.minimum;
+        newItem.mixins = structuredClone(oldItem.node.mixins);
+        newItem.error = structuredClone(oldItem.node.error);
+        newItem.saving = oldItem.node.saving;
         newItem.modified = true;
       }
     });
 
-    var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newNode = prevNewNode && prevNewNode.saving != 'saved' ? prevNewNode : ProjectRequirementEntity.New({ project: p.project, inOut: 'IN', origin: 'Internal', isFunctional: true });
+    var newNode =  ProjectRequirementEntity.New({ project: p.project, inOut: 'IN', origin: 'Internal', isFunctional: true });
 
-    if (hasWriteAccess)
-      list.push(newNode);
-    return list;
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, newNode);
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined || estimationSizes === undefined)
