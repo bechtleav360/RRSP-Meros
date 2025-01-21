@@ -116,6 +116,7 @@ export default function CalendarPage(): React.JSX.Element {
                 findOptions={{
                   queryName: WorkLogEntity,
                   filterOptions: [
+                    { token: WorkLogEntity.token(wl => wl.user), value: model.user },
                     { token: WorkLogEntity.token(wl => wl.state), value: WorkLogState.value('Rejected') },
                     { token: WorkLogEntity.token(wl => wl.date), operation: 'GreaterThanOrEqual', value: DateTime.now().minus({ 'months': 3}) }
                   ]
