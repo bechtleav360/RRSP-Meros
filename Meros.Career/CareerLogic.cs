@@ -1,8 +1,15 @@
 using Azure.Storage.Blobs.Models;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.Career.CheckIn;
 using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory;
+using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
+using Signum.Mailing;
+using Signum.Mailing.Templates;
+using Signum.UserAssets.Queries;
 using System.Collections.Frozen;
+using System.Globalization;
 
 namespace Meros.Career;
 
@@ -53,8 +60,6 @@ public static class CareerLogic
             QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.InterestedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Interested.NiceToString()})");
 
             sb.Include<RoleAssignmentEntity>()
-                  .WithSave(RoleAssignmentOperation.Save)
-                  .WithDelete(RoleAssignmentOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -68,6 +73,8 @@ public static class CareerLogic
                       e.ToDate
                   });
 
+            RoleAssignmentGraph.Register();
+            
             sb.Include<PracticeEntity>()
                   .WithSave(PracticeOperation.Save)
                   .WithDelete(PracticeOperation.Delete)
@@ -78,7 +85,7 @@ public static class CareerLogic
                       e.ShortName,
                       e.FullName,
                       e.OrganizationalUnit,
-                      e.PracticeLead,
+                      e.PrincipalForNotifications,
                   });
 
             sb.Include<RoleDefinitionEntity>()
@@ -164,10 +171,96 @@ public static class CareerLogic
                 },
             }.Register();
 
+            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((UserEntity u) => u.Mixin<UserCareerMixin>().ReceiverFromRolesInterest), PropertyAllowed.None);
             PermissionLogic.RegisterTypes(typeof(UserCareerPermission));
+
+            EmailModelLogic.RegisterEmailModel<InterestedToRoleEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                MessageFormat = EmailMessageFormat.HtmlComplex,
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Subject = "Talent @[User] is interested in @[Role]",
+                    Text = """
+                        <p>Talent @[User] is interested in the @[Role]</p>
+                        <p>Check the <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">Role Assignment</a> to get more information.</p>
+                        """,
+                }).ToMList()
+            });
+
+            EmailModelLogic.RegisterEmailModel<RoleAssignmentStatusChangedEmailModel>(() => new EmailTemplateEntity
+            {
+                DisableAuthorization = true,
+                MessageFormat = EmailMessageFormat.HtmlComplex,
+                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                {
+                    Subject = "@[Role.Type] is @[Status]",
+                    Text = """
+                        <p>
+                        <!--@if[Status=Assigned]-->Congratulations! Your request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been accepted.<!--@endif-->
+                        <!--@if[Status=Rejected]-->Sorry! Your interest request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been rejected.<!--@endif-->
+                        <!--@if[Status=Finished]-->Your role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been marked as finished. <!--@endif-->
+                        </p>
+                        """,
+                }).ToMList()
+            });
         }
     }
 
     public static CareerPathEntity RetrieveFromCache(this Lite<CareerPathEntity> lite) => CareerPathCache.Value.GetOrThrow(lite);
     public static PracticeEntity RetrieveFromCache(this Lite<PracticeEntity> lite) => PracticeCache.Value.GetOrThrow(lite);
+}
+
+public class RoleAssignmentGraph : Graph<RoleAssignmentEntity>
+{
+    public static void Register()
+    {
+        new Execute(RoleAssignmentOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => 
+            {
+                RoleAssignmentStatus? oldStatus = !e.IsNew ? e.InDB(a => a.Status) : null;
+                e.Save();
+                if(oldStatus != e.Status)
+                {
+                    EmailModel<RoleAssignmentEntity> model = e.Status == RoleAssignmentStatus.Interested ? new InterestedToRoleEmailModel(e) : 
+                        new RoleAssignmentStatusChangedEmailModel(e);
+                    var email = model.CreateEmailMessage(CultureInfo.GetCultureInfo("de-DE")).SingleEx();
+                    email.SendMail();
+                }
+            },
+        }.Register();
+
+        new Delete(RoleAssignmentOperation.Delete)
+        {
+            Delete = (e, _) => { e.Delete(); },
+        }.Register();
+    }
+}
+
+public class RoleAssignmentStatusChangedEmailModel : EmailModel<RoleAssignmentEntity>
+{
+    public RoleAssignmentStatusChangedEmailModel(RoleAssignmentEntity entity) : base(entity)
+    {
+    }
+
+    public override List<EmailOwnerRecipientData> GetRecipients()
+    {
+        return [new EmailOwnerRecipientData(Entity.User.Retrieve().EmailOwnerData)];
+    }
+}
+
+public class InterestedToRoleEmailModel : EmailModel<RoleAssignmentEntity>
+{
+    public InterestedToRoleEmailModel(RoleAssignmentEntity entity) : base(entity)
+    {
+    }
+
+    public override List<EmailOwnerRecipientData> GetRecipients()
+    {
+        using (AuthLogic.Disable())
+            return Database.Query<UserEntity>().Where(u => u.Mixin<UserCareerMixin>().ReceiverFromRolesInterest).Select(u => new EmailOwnerRecipientData(u.EmailOwnerData)).ToList();
+    }
 }

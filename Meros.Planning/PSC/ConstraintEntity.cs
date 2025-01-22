@@ -13,7 +13,7 @@ public class ProjectConstraintEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    public Lite<ProjectGoalEntity>? Parent { get; set; }
+    public Lite<ProjectConstraintEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 

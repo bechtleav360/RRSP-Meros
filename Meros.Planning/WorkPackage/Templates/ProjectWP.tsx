@@ -32,6 +32,7 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
                 return Promise.resolve();
               });
               eoc.click();
+              return Promise.resolve();
             }} /></div>}
           {Navigator.isViewable(WorkPackageConfigurationEntity) && <SearchValueLine ctx={ctx}
             create='ifNull'

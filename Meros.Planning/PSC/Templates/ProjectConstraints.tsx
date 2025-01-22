@@ -8,45 +8,43 @@ import { ProjectConstraintEntity, ProjectConstraintOperation } from '../Meros.Pl
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor from './PSCEditor'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
+import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectConstraintEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectConstraintEntity[]) => Finder.fetchEntities({
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectConstraintEntity>[]) => Finder.fetchEntities({
     queryName: ProjectConstraintEntity,
     filterOptions: [{ token: ProjectConstraintEntity.token(p => p.entity.project), value: p.project }]
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectConstraintEntity>>({ node: n }));
+
+    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
-        newItem.title = oldItem.title;
-        newItem.description = oldItem.description;
-        newItem.owner = oldItem.owner;
-        newItem.otherInformation = oldItem.otherInformation;
-        newItem.isEvent = oldItem.isEvent;
-        newItem.eventDate = oldItem.eventDate;
-        newItem.mixins = structuredClone(oldItem.mixins);
-        newItem.error = structuredClone(oldItem.error);
-        newItem.saving = oldItem.saving;
+        newItem.title = oldItem.node.title;
+        newItem.description = oldItem.node.description;
+        newItem.owner = oldItem.node.owner;
+        newItem.otherInformation = oldItem.node.otherInformation;
+        newItem.isEvent = oldItem.node.isEvent;
+        newItem.eventDate = oldItem.node.eventDate;
+        newItem.mixins = structuredClone(oldItem.node.mixins);
+        newItem.error = structuredClone(oldItem.node.error);
+        newItem.saving = oldItem.node.saving;
         newItem.modified = true;
       }
     });
 
-    var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newNode = prevNewNode && prevNewNode.saving != 'saved' ? prevNewNode : ProjectConstraintEntity.New({ project: p.project });
-    if (hasWriteAccess)
-      list.push(newNode);
-    return list;
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectConstraintEntity.New({ project: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
@@ -61,6 +59,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
       saveOperationKey={ProjectConstraintOperation.Save.key}
       deleteOperationKey={ProjectConstraintOperation.Delete.key}
       moveOperationKey={ProjectConstraintOperation.Move.key}
+      createSiblingOperationKey={ProjectConstraintOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>

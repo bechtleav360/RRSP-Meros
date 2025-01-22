@@ -8,48 +8,46 @@ import { ProjectAssumptionEntity, ProjectAssumptionOperation } from '../Meros.Pl
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor from './PSCEditor'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
+import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectAssumptionEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectAssumptionEntity[]) => Finder.fetchEntities({
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectAssumptionEntity>[]) => Finder.fetchEntities({
     queryName: ProjectAssumptionEntity,
     filterOptions: [
       { token: ProjectAssumptionEntity.token(p => p.entity.project), value: p.project }
     ]
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectAssumptionEntity>>({ node: n }));
+
+    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
-        newItem.title = oldItem.title;
-        newItem.description = oldItem.description;
-        newItem.validatedBy = oldItem.validatedBy;
-        newItem.deadline = oldItem.deadline;
-        newItem.validationStatus = oldItem.validationStatus;
-        newItem.otherInformation = oldItem.otherInformation;
-        newItem.isRisk = oldItem.isRisk;
-        newItem.mixins = structuredClone(oldItem.mixins);
-        newItem.error = structuredClone(oldItem.error);
-        newItem.saving = oldItem.saving;
+        newItem.title = oldItem.node.title;
+        newItem.description = oldItem.node.description;
+        newItem.validatedBy = oldItem.node.validatedBy;
+        newItem.deadline = oldItem.node.deadline;
+        newItem.validationStatus = oldItem.node.validationStatus;
+        newItem.otherInformation = oldItem.node.otherInformation;
+        newItem.isRisk = oldItem.node.isRisk;
+        newItem.mixins = structuredClone(oldItem.node.mixins);
+        newItem.error = structuredClone(oldItem.node.error);
+        newItem.saving = oldItem.node.saving;
         newItem.modified = true;
       }
     });
 
-    var prevNewNode = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newNode = prevNewNode && prevNewNode.saving != 'saved' ? prevNewNode: ProjectAssumptionEntity.New({ project: p.project });
-    if (hasWriteAccess)
-      list.push(newNode);
-    return list;
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectAssumptionEntity.New({ project: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
@@ -64,6 +62,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
       saveOperationKey={ProjectAssumptionOperation.Save.key}
       deleteOperationKey={ProjectAssumptionOperation.Delete.key}
       moveOperationKey={ProjectAssumptionOperation.Move.key}
+      createSiblingOperationKey={ProjectAssumptionOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>

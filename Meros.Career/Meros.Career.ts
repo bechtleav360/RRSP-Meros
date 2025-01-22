@@ -160,8 +160,8 @@ export interface PracticeEntity extends Entities.Entity {
   shortName: string;
   fullName: string;
   order: number;
-  practiceLead: Entities.Lite<Authorization.UserEntity> | null;
   principalForNotifications: Entities.Lite<Authorization.UserEntity> | null;
+  practiceLeads: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   description: string | null;
   goals: string | null;
@@ -405,6 +405,7 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   entryDate: string /*DateOnly*/ | null;
   candidateFor: CandidateFor | null;
   skillEvaluationStatus: SkillEvaluationStatus;
+  receiverFromRolesInterest: boolean;
 }
 
 export namespace UserCareerOperation {

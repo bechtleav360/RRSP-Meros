@@ -98,7 +98,8 @@ export const OrganizationalUnit: EnumType<OrganizationalUnit> = new EnumType<Org
 export type OrganizationalUnit =
   "Dev" |
   "Biz" |
-  "Ops";
+  "Ops" |
+  "Aus";
 
 export namespace OutlookEventSelectorMessage {
   export const OutlookEvents: MessageKey = new MessageKey("OutlookEventSelectorMessage", "OutlookEvents");
@@ -191,6 +192,7 @@ export interface ProjectMemberEntity extends Entities.Entity, IProjectMember {
   position: Entities.Lite<ProjectPositionEntity> | null;
   protocolAccess: ProtocolAccess;
   hasBillingAccess: boolean;
+  onlySamePractice: boolean;
   projectAccess: ProjectAccessType;
   onlyForAccess: boolean;
   hideInMyProject: boolean;

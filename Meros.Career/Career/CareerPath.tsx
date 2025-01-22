@@ -217,7 +217,6 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
           ]
         }} />}
 
-      {selectedUsers.length}
       {!ctx.value.isNew && generalSkills && <SearchControl ctx={ctx} showTitle="display-6" ref={refUsers}
         onSelectionChanged={(rows, reason) => {
           if (reason != "newResult")

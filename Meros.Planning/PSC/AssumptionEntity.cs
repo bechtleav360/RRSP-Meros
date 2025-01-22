@@ -10,7 +10,7 @@ public class ProjectAssumptionEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    public Lite<ProjectGoalEntity>? Parent { get; set; }
+    public Lite<ProjectAssumptionEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 

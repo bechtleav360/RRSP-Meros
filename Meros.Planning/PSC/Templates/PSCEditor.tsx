@@ -1,21 +1,19 @@
 import * as React from 'react'
 import { unstable_useBlocker } from "react-router-dom"
 import { TypeContext, AutoLine } from '@framework/Lines'
-import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { Entity, EntityControlMessage, JavascriptMessage, Lite, is, toLite, toLiteFat } from '@framework/Signum.Entities'
+import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { EntityControlMessage, JavascriptMessage, Lite, is, toLite, toLiteFat } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, Type } from '@framework/Reflection'
+import { GraphExplorer, newLite, Type } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, renderBorderedText, handleDelete, errorMsg, isReadOnly } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, handleDelete, errorMsg, isReadOnly } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { HelpClient } from '@extensions/Signum.Help/HelpClient';
-import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
 import './PSCEditor.css'
@@ -24,6 +22,12 @@ import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFoc
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
+
+export interface NodeInfo<T extends IProjectScope> {
+  node: T;
+  source?: NodeInfo<T>;
+  newMode?: "sibling" | "child";
+}
 
 interface DraggedOverInfo {
   node: IProjectScope;
@@ -40,12 +44,13 @@ interface PSCTreeHandle {
 
 interface PSCEditorProps<T extends IProjectScope> {
   type: Type<T>;
-  nodes: T[];
+  nodes: NodeInfo<T>[];
   reloadNodes: () => void;
   project: Lite<ProjectEntity> | null;
   saveOperationKey: string;
   deleteOperationKey: string;
   moveOperationKey: string;
+  createSiblingOperationKey: string;
   extraButtons?: React.ReactElement[];
   hasWriteAccess: boolean;
   detailView?: (ctx: TypeContext<T>) => React.ReactElement | null;
@@ -66,7 +71,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
   const [focused, setFocused] = React.useState<Lite<IProjectScope> | undefined>(undefined);
 
-  var newNode = p.nodes?.single(n => Boolean(n.isNew));
+  var newNode = p.nodes?.single(n => n.node.isNew && n.newMode == null).node;
   React.useEffect(() => {
     if (focused && focused.id == null)
       setFocused(toLiteFat(newNode));
@@ -80,8 +85,8 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   const [connections, reloadConnections] = useAPIWithReload(() => signalRConnection && signalRConnection.state == HubConnectionState.Connected ?
     signalRConnection?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [signalRConnection?.state, hubKey], { avoidReset: true });
 
-  useBeforeUnload(p.nodes.some(a => (a.saving == "error" || a.saving instanceof Promise)));
-  useLooseChanges(p.nodes.some(a => (a.saving == "error" || a.saving instanceof Promise)));
+  useBeforeUnload(p.nodes.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)));
+  useLooseChanges(p.nodes.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)));
 
   useSignalRGroup(signalRConnection, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -98,9 +103,9 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   if (connections === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  const maxLevel = p.nodes.max(n => (n.routeId?.split('.').length ?? 1) - 1) ?? 0;
+  const maxLevel = p.nodes.max(n => (n.node.routeId?.split('.').length ?? 1) - 1) ?? 0;
 
-  function handleFocus(node: Entity) {
+  function handleFocus(node: T) {
 
     if (!p.hasWriteAccess)
       return;
@@ -112,26 +117,38 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
       return;
 
     if (focusedNode && !is(focusedNode, node)) {
-      handleSaveAndRemoveLock(focusedNode);
+      var nodeInfo = p.nodes?.singleOrNull(n => is(n.node, focused));
+      if (nodeInfo) {
+        if (nodeInfo.newMode != null && nodeInfo.node.title == null) {
+          p.nodes.remove(nodeInfo);
+        }
+        else {
+          handleSaveAndRemoveLock(nodeInfo);
+        }
+      }
     }
 
     setFocused(toLite(node as IProjectScope, node.isNew));
 
-    if (!node.isNew) {
-      if (!readOnly) {
-        signalRConnection?.send("AddLock", hubKey, toLite(node));
-      }
+    if (!(node.isNew || readOnly)) {
+      signalRConnection?.send("AddLock", hubKey, toLite(node));
     }
-
   }
 
-  function handleSaveAndRemoveLock(node: T) {
+  function handleSaveAndRemoveLock(ni: NodeInfo<T>) {
+    var node = ni.node;
     var lite = toLite(node, node.isNew);
 
     var { saving, ...cloned } = node;
-    if (node.isNew || GraphExplorer.hasChanges(cloned) && typeof saving != "object") {
-      node.saving = Operations.API.executeEntity(cloned, p.saveOperationKey).then(g => {
-        node.saving = "saved"
+
+    if (typeof saving == "object")
+      return;
+
+    if (node.isNew || GraphExplorer.hasChanges(cloned)) {
+      node.saving = Operations.API.executeEntity(cloned, ni.newMode == 'sibling' ? p.createSiblingOperationKey : p.saveOperationKey,
+          ni.newMode == 'sibling' ? toLite(ni.source!.node, ni.source!.node.isNew) : null).then(g => {
+        p.nodes.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity as T);
+            node.saving = "saved";
         forceUpdate();
         if (lite.id) {
           signalRConnection?.send("RemoveLock", hubKey, lite);
@@ -150,7 +167,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     }
   }
 
-  var focusedNode = p.nodes?.singleOrNull(n => is(n, focused));
+  var focusedNode = p.nodes?.singleOrNull(n => is(n.node, focused))?.node;
   var ctx = focusedNode ? TypeContext.root(focusedNode as T).subCtx({ formGroupStyle: 'Basic', readOnly: isReadOnly(focusedNode, connections) }) : null;
 
   return (
@@ -169,13 +186,17 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         <div className="col-sm-9 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
           {p.extraButtons?.map((b, i) => <span key={i}>{b}</span>)}
+          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+            e.preventDefault();
+            PSCClient.API.exportPSCToExcel(newLite(ProjectEntity, projectId));
+          }}>{PSCMessage.ExportToExcel.niceToString()}</button>
         </div>
       </div>
       <div className='d-flex'>
         <div className='border' style={{ flexGrow: 1, maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden', display: 'inline-block' }}>
-          {p.nodes?.filter(n => n.parent == null || n.isNew).map((g, index) =>
+          {p.nodes?.filter(n => n.node.parent == null).map((g, index) =>
             <NodeWithChildren
-              key={g.id ?? g.temporalId}
+              key={g.node.id ?? g.node.temporalId}
               parentProps={p}
               pscTreeHandle={{
                 draggedOver,
@@ -184,7 +205,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
                 setDraggedNode
               }}
               hasWriteAccess={p.hasWriteAccess}
-              node={g}
+              node={g.node}
               focusedNode={focused}
               level={1}
               expandedLevel={expandedLevel}
@@ -214,8 +235,9 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               var pscRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
               var isModal = DomUtils.closest(e.relatedTarget as HTMLElement, ".modal");
               if (focusedNode && !detail && !isModal && !mouseIsInDetail && (e.relatedTarget == null || (pscRow == null || pscRow.dataset.pscId != focusedNode.id))) {
-                if (focusedNode)
-                  handleSaveAndRemoveLock(focusedNode as T);
+                if (focusedNode) {
+                  handleSaveAndRemoveLock(p.nodes?.single(n => is(n.node, focused)));
+                }
               }
             }}
 
@@ -230,16 +252,16 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
             }}
 
             onKeyDown={key => {
-              if (focusedNode && key.ctrlKey && key.key == KeyNames.enter) {
-                key.preventDefault();
-                key.stopPropagation();
-                handleSaveAndRemoveLock(focusedNode);
-                var sibling = p.type.New({ project: focusedNode.project, parent: focusedNode.parent, title: PSCMessage.SiblingOf0.niceToString(focusedNode.routeId) } as any);
-                Operations.API.executeEntity(sibling, p.saveOperationKey).then(g => {
-                  p.reloadNodes();
-                  handleFocus(g.entity);
-                });
-              }
+            //  if (focusedNode && key.ctrlKey && key.key == KeyNames.enter) {
+            //    key.preventDefault();
+            //    key.stopPropagation();
+            //    handleSaveAndRemoveLock(p.nodes?.single(n => is(n.node, focused)));
+            //    var sibling = p.type.New({ project: focusedNode.project, parent: focusedNode.parent, title: PSCMessage.SiblingOf0.niceToString(focusedNode.routeId) } as any);
+            //    Operations.API.executeEntity(sibling, p.createSiblingOperationKey, toLite(focusedNode)).then(g => {
+            //      p.reloadNodes();
+            //      handleFocus(g.entity);
+            //    });
+            //  }
             }}
           >
             {!hideDetail && ctx && p.detailView?.(ctx)}
@@ -259,14 +281,14 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   level: number,
   expandedLevel: number,
   onFocus: (n: T) => void,
-  onSaveAndRemoveLock: (n: T) => void,
+  onSaveAndRemoveLock: (n: NodeInfo<T>) => void,
   connections: PSCClient.PSCConnection[],
   mouseIsInDetail: boolean
 }) {
   var node = p.node;
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
-  const children = p.parentProps.nodes.filter(n => is(n.parent, node));
+  const children = p.parentProps.nodes.filter(n => is(n.node.parent, node));
   const hasChild = children.length > 0;
   var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || node.isNew);
 
@@ -276,6 +298,10 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
+
+  var nodes = p.parentProps.nodes;
+  var nodeInfo = nodes.single(n => is(n.node, node));
+  var index = nodes.indexOf(nodeInfo);
 
   function handleDragStart(e: React.DragEvent<any>) {
     e.dataTransfer.setData('text', "start"); //cannot be empty string
@@ -364,7 +390,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   }
 
   return (
-    <div key={node.id}>
+    <div>
       <div className='d-flex align-items-center'>
         <a href="#" style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }} onClick={e => {
           e.preventDefault();
@@ -394,7 +420,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             var targetRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
 
             if (!detail && !p.mouseIsInDetail && !isClickInside && (targetRow == null || targetRow.dataset.pscId != node.id)) {
-              p.onSaveAndRemoveLock(ctx.value);
+              p.onSaveAndRemoveLock(nodeInfo);
             }
           }}
 
@@ -424,28 +450,34 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             </div >
             <div style={{ flexGrow: 1, marginRight: 5 }}>
               <AutoFocus disabled={!is(node, p.focusedNode)}>
-                <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} 
+                <AutoLine ctx={ctx.subCtx(g => g.title)} 
                   valueHtmlAttributes={{
                     style: { cursor: ctx.readOnly ? 'not-allowed' : undefined },
                     onKeyDown: key => {
-                      if (key.ctrlKey && key.key == KeyNames.enter) {
+                      if (key.key == KeyNames.esc && nodeInfo.newMode != null) {
                         key.preventDefault();
                         key.stopPropagation();
-                        var isNew = Boolean(node.isNew);
-                        p.onSaveAndRemoveLock(node);
-                        if (!isNew) {
-                          var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) } as any);
-                          Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => {
-                            p.parentProps.reloadNodes();
-                            p.onFocus(g.entity);
-                          });
+                        var sn = nodes.single(n => is(n.node, nodeInfo.source!.node));
+                        nodes.remove(nodeInfo);
+                        p.onFocus(sn.node);
+                      }
+                      else if (key.ctrlKey && key.key == KeyNames.enter) {
+                        key.preventDefault();
+                        key.stopPropagation();
+                        if (node.isNew && nodeInfo.newMode == null) {
+                          p.onSaveAndRemoveLock(nodeInfo);
+                        }
+                        else if (!node.isNew || nodeInfo.source != null) {
+                          var newSibling = p.parentProps.type.New({ project: node.project, parent: node.parent } as T);
+                          nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                          p.onFocus(newSibling);
                         }
                       }
                     }
                   }}
-                  helpText={errorMsg(node, ctx.memberInfo(n => n.title))}
                 />
               </AutoFocus>
+              <span>{errorMsg(node, ctx.memberInfo(n => n.title))}</span>
             </div>
           </div>
           <div>
@@ -461,24 +493,28 @@ function NodeWithChildren<T extends IProjectScope>(p: {
               <div className='ms-1 text-center'>
                 <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                   e.preventDefault();
-                  p.onSaveAndRemoveLock(node);
-                  var child = p.parentProps.type.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) } as any);
-                  Operations.API.executeEntity(child, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());                  
+                  if (!expanded)
+                    setExpanded(true);
+                  var child = p.parentProps.type.New({ project: node.project, parent: toLite(node) } as any);
+                  var lastChild = nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
+                  var newChildIndex = (lastChild ? nodes.indexOf(lastChild) : index) + 1;
+                  nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
+                  p.onFocus(child);
                 }}><FontAwesomeIcon icon={"diagram-subtask"} />
                 </a>
               </div>
               <div className='ms-1 text-center'>
-                <a href='#' className='' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
-                  e.preventDefault();
-                  p.onSaveAndRemoveLock(node);
-                  var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) } as any);
-                  Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
+                <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
+                  e.preventDefault();                 
+                  var newSibling = p.parentProps.type.New({ project: node.project, parent: node.parent } as T);
+                  nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                  p.onFocus(newSibling);
                 }}><FontAwesomeIcon icon={"diagram-next"} />
                 </a>
               </div>
               <div className='mx-1 text-center'>
                 <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
-                  onClick={e => handleDelete(e, node, p.parentProps.deleteOperationKey, p.parentProps.reloadNodes, p.connections, p.parentProps.nodes)}>
+                  onClick={e => handleDelete(e, node, p.parentProps.deleteOperationKey, p.parentProps.reloadNodes, p.connections, p.parentProps.nodes.map(n => n.node))}>
                   <FontAwesomeIcon icon={"trash-can"} />
                 </a>
               </div>
@@ -487,11 +523,11 @@ function NodeWithChildren<T extends IProjectScope>(p: {
         </div>
       </div>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren
-        key={n.id}
+        key={n.node.id ?? n.node.temporalId}
         parentProps={p.parentProps}
         pscTreeHandle={p.pscTreeHandle}
         hasWriteAccess={p.hasWriteAccess}
-        node={n}
+        node={n.node}
         focusedNode={p.focusedNode}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}
@@ -536,4 +572,27 @@ export function useLooseChanges(hasChanges: boolean): void {
       }
     }
   }, [blocker]);
+}
+
+export function applyOldData<T extends IProjectScope>(nodeInfoList: NodeInfo<T>[], list: T[], oldData: NodeInfo<T>[] | undefined, hasWriteAccess: boolean, node: T): NodeInfo<T>[] {
+  if (hasWriteAccess) {
+    var prevNewGoal = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
+    var newNode = prevNewGoal && prevNewGoal.node.saving != 'saved' ? prevNewGoal.node : node;
+    nodeInfoList.push({ node: newNode });
+  }
+
+  var prevSibling = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'sibling');
+  if (hasWriteAccess && prevSibling) {
+    var index = oldData?.indexOf(prevSibling.source!);
+    if (index && index != -1)
+      nodeInfoList.insertAt(index + 1, prevSibling);
+  }
+
+  var prevChild = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'child');
+  if (hasWriteAccess && prevChild) {
+    var index = oldData?.indexOf(prevChild.source!);
+    if (index && index != -1)
+      nodeInfoList.insertAt(index + 1, prevChild);
+  }
+  return nodeInfoList;
 }

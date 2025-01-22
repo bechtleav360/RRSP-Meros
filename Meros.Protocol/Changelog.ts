@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-01-22": ["fix Agenda width"],
   "2024-10-15": ["fix Edit Email Text"],
   "2024-10-01": ["fix adding protocol point by find protocol"],
   "2024-09-12": ["ask to create a follow up meeting protocol"],

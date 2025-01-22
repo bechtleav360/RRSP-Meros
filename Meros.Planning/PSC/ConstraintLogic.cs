@@ -60,6 +60,8 @@ public static class ConstraintLogic
 
             new Execute(ProjectConstraintOperation.CreateSibling)
             {
+                CanBeNew = true,
+                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectConstraintEntity>>().Retrieve();

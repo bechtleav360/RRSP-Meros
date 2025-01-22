@@ -1,57 +1,54 @@
 import * as React from 'react'
-import { TypeContext, EntityLine, TextAreaLine, CheckboxLine, AutoLine } from '@framework/Lines'
-import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { EntityLine, AutoLine } from '@framework/Lines'
+import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { renderBorderedText, renderFocusableItem, renderControlWithHelp, renderBorderedHtml } from '../PSCClient'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import PSCModal from './PSCModal'
 import ProjectDeliverablesChart from './ProjectDeliverablesChart'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor from './PSCEditor'
-import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
+import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 
 export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
   var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectDeliverableEntity[]) => Finder.fetchEntities({
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectDeliverableEntity>[]) => Finder.fetchEntities({
     queryName: ProjectDeliverableEntity,
     filterOptions: [
       { token: ProjectDeliverableEntity.token(p => p.entity.project), value: p.project },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var modifiedNodes = oldData?.filter(c => !c.isNew && (c.modified || (c.mixins && Object.values(c.mixins).some(m => m.modified))) && c.saving != 'saved');
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectDeliverableEntity>>({ node: n }));
+
+    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = list.singleOrNull(d => d.id == oldItem?.id);
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
-        newItem.title = oldItem.title;
-        newItem.parent = oldItem.parent;
-        newItem.description = oldItem.description;
-        newItem.owner = oldItem.owner;
-        newItem.otherInformation = oldItem.otherInformation;
-        newItem.mixins = structuredClone(oldItem.mixins);
-        newItem.error = structuredClone(oldItem.error);
-        newItem.saving = oldItem.saving;
+        newItem.title = oldItem.node.title;
+        newItem.parent = oldItem.node.parent;
+        newItem.description = oldItem.node.description;
+        newItem.owner = oldItem.node.owner;
+        newItem.otherInformation = oldItem.node.otherInformation;
+        newItem.mixins = structuredClone(oldItem.node.mixins);
+        newItem.error = structuredClone(oldItem.node.error);
+        newItem.saving = oldItem.node.saving;
         newItem.modified = true;
       }
     });
 
-    var prevNewDeliverable = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newDeliverable = prevNewDeliverable && prevNewDeliverable.saving != 'saved' ? prevNewDeliverable : ProjectDeliverableEntity.New({ project: p.project });
-    if (hasWriteAccess)
-      list.push(newDeliverable);
-    return list;
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectDeliverableEntity.New({ project: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)
@@ -66,6 +63,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
       saveOperationKey={ProjectDeliverableOperation.Save.key}
       deleteOperationKey={ProjectDeliverableOperation.Delete.key}
       moveOperationKey={ProjectDeliverableOperation.Move.key}
+      createSiblingOperationKey={ProjectDeliverableOperation.CreateSibling.key}
       extraButtons={[
         <button className="btn btn-sm btn-outline-secondary " onClick={e => {
           e.preventDefault();

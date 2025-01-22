@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-01-21": ["add rejected work log message on calendar"],
   "2024-09-11": ["add special resource end date"],
   "2024-07-15": ["fix Day lock for weekends"],
   "2024-07-08": ["add customer work location"],

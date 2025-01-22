@@ -141,7 +141,6 @@
     <Member Name="ChangeRequestTemplateNotFound" Description="Vorlage für Change Request nicht gefunden" />
     <Member Name="Comments" Description="Kommentare" />
     <Member Name="Generate" Description="Generieren" />
-    <Member Name="PD" Description="PT" />
   </Type>
   <Type Name="ChangeRequestPriority" Description="Priorität des Change Request">
     <Member Name="High" Description="Hoch" />
@@ -226,9 +225,11 @@
     <Member Name="Deadline" Description="Deadline" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="IsRisk" Description="Ist ein Risiko" />
-    <Member Name="Number" Description="Nummer" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
     <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
     <Member Name="UniqID" Description="Uniq-ID" />
     <Member Name="ValidatedBy" Description="Prüfung durch" />
@@ -236,7 +237,9 @@
   </Type>
   <Type Name="ProjectAssumptionOperation">
     <Member Name="CreateRiskFromAssumption" Description="Risiko aus Annahme schaffen" />
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectBusinessCaseTemplateEntity" Description="Business Case-Vorlage für Projekte" PluralDescription="Business Case-Vorlagen für Projekte">
@@ -367,15 +370,19 @@
     <Member Name="Event" Description="Veranstaltung" />
     <Member Name="EventDate" Description="Datum der Veranstaltung" />
     <Member Name="IsEvent" Description="Ist Ereignis" />
-    <Member Name="Number" Description="Nummer" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Parent" Description="Elternteil" />
     <Member Name="Project" Description="Projekt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ProjectConstraintOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectDeliverableEntity" Description="Liefergegenstand" PluralDescription="Liefergegenstände" Gender="m">
@@ -489,7 +496,6 @@
   </Type>
   <Type Name="ProjectServiceMessage">
     <Member Name="CalculateEstimation" Description="Schätzung berechnen" />
-    <Member Name="PD" Description="PT" />
   </Type>
   <Type Name="ProjectServiceOperation">
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
@@ -594,6 +600,8 @@
     <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
     <Member Name="ExpandLevel0" Description="Ebene {0} erweitern " />
     <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
+    <Member Name="Hide" Description="Verstecken" />
+    <Member Name="HideDetail" Description="Detail ausblenden" />
     <Member Name="ImportFromExcel" Description="Import aus Excel" />
     <Member Name="ImportFromServiceTemplate" Description="Aus Servicevorlage importieren" />
     <Member Name="ParentOf0NotFound" Description="Elternteil von {0} nicht gefunden" />
@@ -601,6 +609,10 @@
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
     <Member Name="ProjectScopeCatalogue" Description="Katalog des Projektumfangs" />
     <Member Name="RootNode" Description="Stammknoten" />
+    <Member Name="ScopeCatalogue" Description="Scope catalogue" />
+    <Member Name="SelectAnotherRowToSaveTheChanges" Description="Wählen Sie eine weitere Zeile, um die Änderungen zu speichern." />
+    <Member Name="Show" Description="Zeigen" />
+    <Member Name="ShowDetail" Description="Detail anzeigen" />
     <Member Name="Sibling" Description="Geschwister" />
     <Member Name="SiblingOf0" Description="Geschwister von {0}" />
     <Member Name="YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0" Description="Sie können diesen Knoten nicht löschen, da einige Unterknoten dieses Knotens von anderen Benutzern gesperrt sind. Gesperrte Knoten route id sind {0}" />
@@ -612,6 +624,15 @@
   <Type Name="PSCMoveTo" Description="PSC zieht nach">
     <Member Name="After" Description="Nach" />
     <Member Name="Before" Description="Vor" />
+  </Type>
+  <Type Name="PSCType">
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="ChangeRequests" Description="Änderungsanträge" />
+    <Member Name="Constraints" Description="Einschränkungen" />
+    <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="Goals" Description="Ziele" />
+    <Member Name="Requirements" Description="Anforderungen" />
+    <Member Name="Services" Description="Dienste" />
   </Type>
   <Type Name="PublicHolidays">
     <Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
@@ -916,6 +937,8 @@
     <Member Name="ChildWorkPackageTypeIsNotValidAccordingToTheParentType" Description="Der Typ des untergeordneten Arbeitspakets ist gemäß dem Typ des übergeordneten Arbeitspakets nicht gültig. &#xA; {0} " />
     <Member Name="Collapse" Description="Einklappen" />
     <Member Name="CycleDetectedInPredecessors" Description="Zyklus in Vorgängern erkannt" />
+    <Member Name="DateIsInvalid" Description="Datum ist ungültig" />
+    <Member Name="Days" Description="Tage" />
     <Member Name="Duration" Description="Dauer (Wochen)" />
     <Member Name="EndDateWithBuffer0" Description="Enddatum mit Puffer ({0})" />
     <Member Name="Expand" Description="Erweitern" />
@@ -924,13 +947,14 @@
     <Member Name="For0RoleIsNotAssigned" Description="Für {0} ist keine Rolle zugewiesen" />
     <Member Name="Generate" Description="Generieren" />
     <Member Name="In0HeirarchyLevelCanNotBeMoreThan1Levels2" Description="In {0} kann die Hierarchieebene nicht mehr als {1} Ebenen umfassen.&#xA; {2}" />
+    <Member Name="Info" Description="Info" />
     <Member Name="JiraIssuesAreChangedAfterSyncStart" Description="Jira-Issues werden nach dem Sync-Start geändert" />
     <Member Name="JiraProjectSettingsErrorCustomField0InIssueType1NotFound" Description="JIRA Projekt Einstellungen Fehler: Benutzerdefiniertes Feld {0} in Issue-Typ {1} nicht gefunden." />
+    <Member Name="Name" Description="Name" />
     <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
     <Member Name="NumberOfIterations" Description="Anzahl der Iterationen" />
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
     <Member Name="NumberOfWorkPackages" Description="Anzahl der Arbeitspakete" />
-    <Member Name="PD" Description="PT" />
     <Member Name="Percent" Description="Prozent" />
     <Member Name="PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram" Description="Planungsdaten nicht abgeschlossen sind, sichern Sie die Planung zunächst im Arbeitspaketdiagramm." />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
@@ -950,6 +974,7 @@
     <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
     <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
     <Member Name="TypeMustSetToTask0" Description="Der Typ muss auf Task festgelegt sein. &#xA; {0} " />
+    <Member Name="WorkPackageBasicInfoStartDateEndDateProgress" Description="Arbeitspaket Grundlegende Informationen (Startdatum, Enddatum, Fortschritt)" />
     <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />
     <Member Name="WorkPackagesAreChangedAfterSyncStart" Description="Arbeitspakete werden nach dem Sync-Start geändert" />
@@ -958,6 +983,7 @@
     <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
     <Member Name="WorkPackageTypeIsNotDefined0" Description="Der Arbeitspakettyp ist nicht definiert. &#xA; {0} " />
     <Member Name="WorkPackageTypes0AreNotMappedIn1Settings2" Description="Arbeitspaket-Typen {0}, werden nicht in {1} abgebildet.&#xA; {2}" />
+    <Member Name="WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask" Description="Arbeitspaket (WP) Name mit Hierarchie (Projekt / Phase / Arbeitspaket (WP) / Meilenstein (MS) / User Story (US) / Aufgabe)" />
   </Type>
   <Type Name="WorkPackageStatus" Description="Status des Arbeitspakets">
     <Member Name="Done" Description="Fertig" />
