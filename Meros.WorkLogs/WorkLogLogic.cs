@@ -116,6 +116,10 @@ public static class WorkLogLogic
             e.ThisYearBillableAndProductive() / (5 * Clock.Now.WeekNumber() * e.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay)
             : 0);
 
+    [AutoExpressionField]
+    public static bool HasRejectedWorkLogs(this UserEntity u) => 
+        As.Expression(() => u.WorkLogs().Any(wl => wl.Date > Clock.Today.AddMonths(-3) && wl.State == WorkLogState.Rejected));
+
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb)
@@ -151,6 +155,8 @@ public static class WorkLogLogic
                     e.Task!.Entity.Project,
                     e.Comment
                 });
+
+            QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
 
             As.ReplaceExpression((OrderPositionEntity op) => op.ConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration) + op.ExternalConsumedTime());
 
@@ -819,7 +825,7 @@ Comment After: {wl.Comment}" : null,
 
             new Execute(WorkLogOperation.Approve)
             {
-                CanExecute = wl => CheckWorklogCanAssess(wl, true),
+                //CanExecute = wl => CheckWorklogCanAssess(wl, true),
 
                 Execute = (e, args) =>
                 {
@@ -856,7 +862,7 @@ Comment After: {wl.Comment}" : null,
 
             new Execute(WorkLogOperation.Reject)
             {
-                CanExecute = wl => CheckWorklogCanAssess(wl, false),
+                //CanExecute = wl => CheckWorklogCanAssess(wl, false),
 
                 Execute = (e, args) =>
                 {

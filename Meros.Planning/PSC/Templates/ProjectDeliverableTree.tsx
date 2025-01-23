@@ -376,7 +376,7 @@ function AddNewSibling(p: { node: ProjectDeliverableEntity, x: number, y: number
       var sibling = ProjectDeliverableEntity.New({ project: p.node.project, parent: p.node.parent, title: PSCMessage.SiblingOf0.niceToString(p.node.routeId) });
       Operations.API.executeEntity(sibling, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
     }}>
-    <title>{PSCMessage.AddSibling.niceToString()}</title>
+    <title>{PSCMessage.InsertSibling.niceToString()}</title>
     {<rect x={0} y={0} width={p.width} height={p.height} fill={'white'} opacity={hovering || p.parentIsHovering ? 0.1 : 0} />}
     <FontAwesomeIcon
       icon={"chevron-square-right"}

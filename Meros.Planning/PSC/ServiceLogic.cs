@@ -128,6 +128,8 @@ public static class ServiceLogic
 
             new Execute(ProjectServiceOperation.CreateSibling)
             {
+                CanBeNew = true,
+                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectServiceEntity>>().Retrieve();
@@ -227,6 +229,8 @@ public static class ServiceLogic
 
             new Execute(ServiceTemplateOperation.CreateSibling)
             {
+                CanBeNew = true,
+                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ServiceTemplateEntity>>().Retrieve();

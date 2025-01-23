@@ -1,0 +1,11 @@
+﻿div.pscrow .row-actions {
+    visibility: hidden;    
+}
+
+div.pscrow:hover .row-actions {
+    visibility: visible;
+}
+
+div.pscrow.editing .row-actions {
+    visibility: visible;
+}

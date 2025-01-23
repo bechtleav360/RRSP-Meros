@@ -14,7 +14,7 @@ public static class ConstraintLogic
                     Entity = e,
                     e.Id,
                     e.UniqID,
-                    e.Number,
+                    e.RouteId,
                     e.Title,
                     e.Project,
                 });
@@ -32,8 +32,7 @@ public static class ConstraintLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
-                    if (e.IsNew)
-                        e.SetReadonly(w => w.Number, (Database.Query<ProjectConstraintEntity>().Where(p => p.Project.Is(e.Project)).Max(p => p.Number) ?? 0) + 1 );
+                    e.HandleSave();
 
                     if (e.IsEvent && e.Event == null)
                     {
@@ -56,8 +55,26 @@ public static class ConstraintLogic
                         e.Event = null;
                         e.Save();
                     }
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    pd.Add($"{TypeLogic.GetCleanName(e.GetType())}{e.Project.Id}", ["Null"]);
+                },
+            }.Register();
+
+            new Execute(ProjectConstraintOperation.CreateSibling)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, args) =>
+                {
+                    var sibling = args.GetArg<Lite<ProjectConstraintEntity>>().Retrieve();
+                    e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
+            new Execute(ProjectConstraintOperation.Move)
+            {
+                Execute = (e, args) =>
+                {
+                    var model = args.GetArg<PSCMoveModel>();
+                    e.HandleMove(model);
                 },
             }.Register();
 
@@ -65,9 +82,7 @@ public static class ConstraintLogic
             {
                 Delete = (e, _) =>
                 {
-                    e.Delete();
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    pd.Add($"{TypeLogic.GetCleanName(e.GetType())}{e.Project.Id}", ["Null"]);
+                    e.HandleDelete();
                 },
             }.Register();
         }

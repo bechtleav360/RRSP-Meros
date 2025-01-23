@@ -19,11 +19,13 @@ import { MemberInfo } from '@framework/Reflection';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../Framework/Signum/React/Signum.External';
 import { ProjectRiskEntity } from '../../Meros.Risk/Meros.Risk';
+import { ImportComponent } from '@framework/ImportComponent'
 
 export namespace PSCClient {
 
 
   export function start(options: { routes: RouteObject[] }): void {
+    options.routes.push({ path: "/PSCPage/:projectId", element: <ImportComponent onImport={() => import("./Templates/ProjectPSCPage")} /> });
 
     Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./Templates/ProjectGoal')));
     Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));

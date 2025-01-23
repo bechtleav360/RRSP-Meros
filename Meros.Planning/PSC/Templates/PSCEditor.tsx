@@ -1,26 +1,33 @@
 import * as React from 'react'
-import { TypeContext, TextAreaLine } from '@framework/Lines'
-import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { Entity, EntityControlMessage, JavascriptMessage, Lite, is, toLite } from '@framework/Signum.Entities'
+import { unstable_useBlocker } from "react-router-dom"
+import { TypeContext, AutoLine } from '@framework/Lines'
+import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { EntityControlMessage, JavascriptMessage, Lite, is, toLite, toLiteFat } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, Type } from '@framework/Reflection'
+import { GraphExplorer, newLite, Type } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
-import { PSCClient, CollaboratedUsers, isLockedByUser, isReadOnly, renderBorderedText, renderFocusableItem, renderControlWithHelp, createRGB, handleDelete } from '../PSCClient'
+import { PSCClient, CollaboratedUsers, isLockedByUser, handleDelete, errorMsg, isReadOnly } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { HelpClient } from '@extensions/Signum.Help/HelpClient';
-import { TypeHelpEntity } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
-import { DomUtils, classes, softCast } from '../../../../Framework/Signum/React/Globals'
-import { Color } from '../../../../Framework/Signum/React/Basics/Color'
+import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
+import './PSCEditor.css'
+import { KeyNames } from '../../../../Framework/Signum/React/Components'
+import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 
-export type DraggedPosition = "Top" | "Bottom";
-export type DraggedError = "Error" | "Ok";
+type DraggedPosition = "Top" | "Bottom";
+type DraggedError = "Error" | "Ok";
+
+export interface NodeInfo<T extends IProjectScope> {
+  node: T;
+  source?: NodeInfo<T>;
+  newMode?: "sibling" | "child";
+}
 
 interface DraggedOverInfo {
   node: IProjectScope;
@@ -35,31 +42,18 @@ interface PSCTreeHandle {
   setDraggedOver(node: DraggedOverInfo | undefined): void;
 }
 
-export interface PSCColumnRenderer<T extends IProjectScope> {
-  node: T,
-  editMode: boolean | undefined,
-  ctx: TypeContext<T>,
-  forceUpdate: () => void,
-  connections: PSCClient.PSCConnection[],
-  typeHelp: TypeHelpEntity | undefined,
-  clickedItem: string | null,
-  setClickedItem: (a: string) => void,
-  parentProps: PSCEditorProps<T>;
-}
-
 interface PSCEditorProps<T extends IProjectScope> {
   type: Type<T>;
-  nodes: T[];
+  nodes: NodeInfo<T>[];
   reloadNodes: () => void;
   project: Lite<ProjectEntity> | null;
   saveOperationKey: string;
   deleteOperationKey: string;
   moveOperationKey: string;
+  createSiblingOperationKey: string;
   extraButtons?: React.ReactElement[];
   hasWriteAccess: boolean;
-  extraColumns: (params: PSCColumnRenderer<NoInfer<T>>) => React.ReactElement;
-  rowExtraButtons?: (params: PSCColumnRenderer<NoInfer<T>>) => React.ReactElement[];
-  isTree: boolean;
+  detailView?: (ctx: TypeContext<T>) => React.ReactElement | null;
 }
 
 export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>): string | React.JSX.Element {
@@ -70,61 +64,95 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   const [draggedOver, setDraggedOver] = React.useState<DraggedOverInfo | undefined>(undefined);
 
   const [expandedLevel, setExpandedLevel] = React.useState(1);
+  const [hideDetail, setHideDetail] = React.useState(false);
 
-  const [focused, setFocused] = React.useState<IProjectScope | undefined>(undefined);
+  const [mouseIsInDetail, setMouseIsInDetail] = React.useState(false);
+  const detailDiv = React.useRef<HTMLDivElement>(null);
+
+  const [focused, setFocused] = React.useState<Lite<IProjectScope> | undefined>(undefined);
+
+  var newNode = p.nodes?.single(n => n.node.isNew && n.newMode == null).node;
+  React.useEffect(() => {
+    if (focused && focused.id == null)
+      setFocused(toLiteFat(newNode));
+  }, [newNode.temporalId]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const projectId = p.project?.id!.toString() ?? "Null";
   const hubKey = `${p.type.typeName}${projectId}`;
 
-  const conn = useSignalRConnection("/api/pschub");
-  const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
-    conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
+  const signalRConnection = useSignalRConnection("/api/pschub");
+  const [connections, reloadConnections] = useAPIWithReload(() => signalRConnection && signalRConnection.state == HubConnectionState.Connected ?
+    signalRConnection?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [signalRConnection?.state, hubKey], { avoidReset: true });
 
-  useSignalRGroup(conn, {
+  useBeforeUnload(p.nodes.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)));
+  useLooseChanges(p.nodes.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)));
+
+  useSignalRGroup(signalRConnection, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
     exitGroup: co => co.send("ExitPSC", hubKey),
     deps: []
   });
 
-  useSignalRCallback(conn, "ReloadNodes", () => p.reloadNodes(), []);
+  useSignalRCallback(signalRConnection, "ReloadNodes", () => {
+    p.reloadNodes();
+  }, []);
 
-  useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
+  useSignalRCallback(signalRConnection, "UsersChanged", () => reloadConnections(), []);
 
-  var typeHelp = useAPI(() => HelpClient.API.type(p.type.typeName), []);
-
-  if (connections === undefined || typeHelp === undefined)
+  if (connections === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  const maxLevel = p.nodes.max(n => (n.routeId?.split('.').length ?? 1) -1);
+  const maxLevel = p.nodes.max(n => (n.node.routeId?.split('.').length ?? 1) - 1) ?? 0;
 
-  function handleFocus(node: Entity) {
+  function handleFocus(node: T) {
+
     if (!p.hasWriteAccess)
       return;
 
-    if (is(focused, node))
+    var readOnly = isReadOnly(node, connections ?? []);
+    var lockedByMe = isLockedByUser(node, connections ?? []);
+
+    if (is(focusedNode, node) && (lockedByMe || readOnly))
       return;
 
-    if (focused) {
-      var prevNode = p.nodes?.singleOrNull(n => is(n, focused));
-      if (prevNode && !prevNode.isNew)
-        handleSaveAndRemoveLock(prevNode);
+    if (focusedNode && !is(focusedNode, node)) {
+      var nodeInfo = p.nodes?.singleOrNull(n => is(n.node, focused));
+      if (nodeInfo) {
+        if (nodeInfo.newMode != null && nodeInfo.node.title == null) {
+          p.nodes.remove(nodeInfo);
+        }
+        else {
+          handleSaveAndRemoveLock(nodeInfo);
+        }
+      }
     }
-    setFocused(node as IProjectScope);
-    if (!node.isNew)
-      conn?.send("AddLock", hubKey, toLite(node));
+
+    setFocused(toLite(node as IProjectScope, node.isNew));
+
+    if (!(node.isNew || readOnly)) {
+      signalRConnection?.send("AddLock", hubKey, toLite(node));
+    }
   }
 
-  function handleSaveAndRemoveLock(node: T) {
+  function handleSaveAndRemoveLock(ni: NodeInfo<T>) {
+    var node = ni.node;
     var lite = toLite(node, node.isNew);
 
     var { saving, ...cloned } = node;
-    if (node.isNew || GraphExplorer.hasChanges(cloned) && typeof saving != "object") {
-      node.saving = Operations.API.executeEntity(cloned, p.saveOperationKey).then(g => {
-        node.saving = "saved"
+
+    if (typeof saving == "object")
+      return;
+
+    if (node.isNew || GraphExplorer.hasChanges(cloned)) {
+      node.saving = Operations.API.executeEntity(cloned, ni.newMode == 'sibling' ? p.createSiblingOperationKey : p.saveOperationKey,
+          ni.newMode == 'sibling' ? toLite(ni.source!.node, ni.source!.node.isNew) : null).then(g => {
+        p.nodes.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity as T);
+            node.saving = "saved";
         forceUpdate();
-        if (lite.id)
-          conn?.send("RemoveLock", hubKey, lite);
+        if (lite.id) {
+          signalRConnection?.send("RemoveLock", hubKey, lite);
+        }
       }, error => {
         if (error instanceof ValidationError) {
           GraphExplorer.setModelState(node, error.modelState, "");
@@ -133,15 +161,20 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         forceUpdate();
       });
     } else {
-      conn?.send("RemoveLock", hubKey, lite);
+      if (node.modified)
+        node.modified = false;
+      signalRConnection?.send("RemoveLock", hubKey, lite);
     }
   }
+
+  var focusedNode = p.nodes?.singleOrNull(n => is(n.node, focused))?.node;
+  var ctx = focusedNode ? TypeContext.root(focusedNode as T).subCtx({ formGroupStyle: 'Basic', readOnly: isReadOnly(focusedNode, connections) }) : null;
 
   return (
     <div>
       <div className="row mb-1">
         <div className="col-sm-3 d-flex">
-          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel == maxLevel} onClick={e => {
+          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel >= maxLevel} onClick={e => {
             e.preventDefault();
             setExpandedLevel(a => a + 1);
           }}>{PSCMessage.ExpandLevel0.niceToString(expandedLevel)}</button>
@@ -150,38 +183,90 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
             setExpandedLevel(a => a - 1);
           }}>{PSCMessage.CollapseLevel0.niceToString(expandedLevel)}</button>
         </div>
-        <div className="col-sm-4 d-flex">
+        <div className="col-sm-9 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
-        </div>
-        <div className="col-sm-5 d-flex justify-content-end">
           {p.extraButtons?.map((b, i) => <span key={i}>{b}</span>)}
+          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+            e.preventDefault();
+            PSCClient.API.exportPSCToExcel(newLite(ProjectEntity, projectId));
+          }}>{PSCMessage.ExportToExcel.niceToString()}</button>
         </div>
       </div>
-      <div className='w-100 border' style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', display: 'inline-block' }}>
-        <table className="table" style={{ tableLayout: 'fixed' }}>
-          <tbody>
-            {p.nodes?.filter(n => n.parent == null || n.isNew).map((g, index) =>
-              <NodeWithChildren
-                key={g.id ?? g.temporalId}
-                parentProps={p}
-                pscTreeHandle={{
-                  draggedOver,
-                  draggedNode,
-                  setDraggedOver,
-                  setDraggedNode
-                }}
-                hasWriteAccess={p.hasWriteAccess}
-                node={g}
-                level={1}
-                expandedLevel={expandedLevel}
-                onFocus={e => handleFocus(e)}
-                onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
-                connections={connections ?? []}
-                typeHelp={typeHelp}
-              />
-            )}
-          </tbody>
-        </table>
+      <div className='d-flex'>
+        <div className='border' style={{ flexGrow: 1, maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden', display: 'inline-block' }}>
+          {p.nodes?.filter(n => n.node.parent == null).map((g, index) =>
+            <NodeWithChildren
+              key={g.node.id ?? g.node.temporalId}
+              parentProps={p}
+              pscTreeHandle={{
+                draggedOver,
+                draggedNode,
+                setDraggedOver,
+                setDraggedNode
+              }}
+              hasWriteAccess={p.hasWriteAccess}
+              node={g.node}
+              focusedNode={focused}
+              level={1}
+              expandedLevel={expandedLevel}
+              onFocus={e => handleFocus(e)}
+              onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
+              connections={connections ?? []}
+              mouseIsInDetail={mouseIsInDetail}
+            />
+          )}
+        </div>
+        <div className='ms-1 border' style={{ width: hideDetail ? 50 : '50%', maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden' }}>
+          <div className='d-flex justify-content-end'>
+            <button className='btn btn-sm border-0' title={hideDetail ? PSCMessage.ShowDetail.niceToString() : PSCMessage.HideDetail.niceToString()}
+              onClick={e => {
+                e.preventDefault();
+                setHideDetail(a => !a);
+              }}>
+              <FontAwesomeIcon icon={hideDetail ? 'arrow-left-long-to-line' : 'arrow-right-long-to-line'} />
+            </button>
+          </div>
+          {!hideDetail && focusedNode?.modified && <div className='alert alert-warning'>{PSCMessage.SelectAnotherRowToSaveTheChanges.niceToString()}</div>}
+          <div className='psc-detail' ref={detailDiv}
+            onMouseDown={e => setMouseIsInDetail(Boolean(detailDiv.current?.contains(e.target as Node)))}
+            onMouseLeave={(e => setMouseIsInDetail(false))}
+            onBlur={e => {
+              var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
+              var pscRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
+              var isModal = DomUtils.closest(e.relatedTarget as HTMLElement, ".modal");
+              if (focusedNode && !detail && !isModal && !mouseIsInDetail && (e.relatedTarget == null || (pscRow == null || pscRow.dataset.pscId != focusedNode.id))) {
+                if (focusedNode) {
+                  handleSaveAndRemoveLock(p.nodes?.single(n => is(n.node, focused)));
+                }
+              }
+            }}
+
+            onClick={e => {
+              if (focusedNode)
+                handleFocus(focusedNode);
+            }}
+
+            onFocus={e => {
+              if (focusedNode)
+                handleFocus(focusedNode);
+            }}
+
+            onKeyDown={key => {
+            //  if (focusedNode && key.ctrlKey && key.key == KeyNames.enter) {
+            //    key.preventDefault();
+            //    key.stopPropagation();
+            //    handleSaveAndRemoveLock(p.nodes?.single(n => is(n.node, focused)));
+            //    var sibling = p.type.New({ project: focusedNode.project, parent: focusedNode.parent, title: PSCMessage.SiblingOf0.niceToString(focusedNode.routeId) } as any);
+            //    Operations.API.executeEntity(sibling, p.createSiblingOperationKey, toLite(focusedNode)).then(g => {
+            //      p.reloadNodes();
+            //      handleFocus(g.entity);
+            //    });
+            //  }
+            }}
+          >
+            {!hideDetail && ctx && p.detailView?.(ctx)}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -192,28 +277,31 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   pscTreeHandle: PSCTreeHandle,
   hasWriteAccess: boolean,
   node: T,
+  focusedNode?: Lite<IProjectScope>,
   level: number,
   expandedLevel: number,
   onFocus: (n: T) => void,
-  onSaveAndRemoveLock: (n: T, s?: T) => void,
+  onSaveAndRemoveLock: (n: NodeInfo<T>) => void,
   connections: PSCClient.PSCConnection[],
-  typeHelp?: TypeHelpEntity
+  mouseIsInDetail: boolean
 }) {
   var node = p.node;
   const forceUpdate = useForceUpdate();
   const [expanded, setExpanded] = React.useState(false);
-  const [focusing, setFocusing] = React.useState(false);
-
-  const [clickedItem, setClickedItem] = React.useState<string | null>(null);
-  const children = p.parentProps.nodes.filter(n => is(n.parent, node));
+  const children = p.parentProps.nodes.filter(n => is(n.node.parent, node));
   const hasChild = children.length > 0;
-  var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || focusing || node.isNew);
+  var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || node.isNew);
+
+  const [isClickInside, setIsClickInside] = React.useState(false);
+  const rowDiv = React.useRef<HTMLDivElement>(null);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = expanded || p.expandedLevel > p.level;
 
-  var levelColor = createRGB(p.level, 112);
+  var nodes = p.parentProps.nodes;
+  var nodeInfo = nodes.single(n => is(n.node, node));
+  var index = nodes.indexOf(nodeInfo);
 
   function handleDragStart(e: React.DragEvent<any>) {
     e.dataTransfer.setData('text', "start"); //cannot be empty string
@@ -302,111 +390,209 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   }
 
   return (
-    <>
-      <tr key={node.id} className={classes('form-control-sm')}
-        onDragEnter={handleDragOver}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-        onBlur={e => {
-        
-          if (e.relatedTarget == null ? !e.target.matches("input[type=file]")  :
-            DomUtils.closest(e.target, "tr.form-control-sm") != DomUtils.closest(e.relatedTarget as HTMLElement, "tr.form-control-sm")) {
-            debugger;
+    <div>
+      <div className='d-flex align-items-center'>
+        <a href="#" style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }} onClick={e => {
+          e.preventDefault();
+          setExpanded(a => !a);
+        }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
 
-            setFocusing(false);
-            p.onSaveAndRemoveLock(ctx.value);
-          }
-        }}
+        <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
+          style={{
+            flexGrow: 1,
+            position: 'relative',
+            alignItems: 'center',
+            backgroundColor: !node.isNew && editMode ? '#add8e666' : undefined,
+            ...draggingStyle()
+          }}
 
-        onClick={e => {
-          if (!ctx.readOnly)
-            setFocusing(true);
-        }}
+          {...{ 'data-psc-id': node.id }}
 
-        onFocus={e => {
-          var tr = DomUtils.closest(e.target, "tr")!;
+          onDragEnter={handleDragOver}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
 
-          if (e.relatedTarget == null || tr != DomUtils.closest(e.relatedTarget as HTMLElement, "tr")) {
-            setFocusing(true);
+          onMouseDown={e => setIsClickInside(Boolean(rowDiv.current?.contains(e.target as Node)))}
+          onMouseLeave={(e => setIsClickInside(false))}
+
+          onBlur={e => {
+            var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
+            var targetRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
+
+            if (!detail && !p.mouseIsInDetail && !isClickInside && (targetRow == null || targetRow.dataset.pscId != node.id)) {
+              p.onSaveAndRemoveLock(nodeInfo);
+            }
+          }}
+
+          onClick={e => {
             p.onFocus(ctx.value);
-          }
-        }}
-        style={!node.isNew && node.modified ? { borderColor: ctx.value.error ? 'red' : 'orange', borderWidth: '2px', ...draggingStyle() } : { ...draggingStyle() }}
-      >
-        <td
-          style={{ width: '4%', backgroundColor: levelColor }}
+          }}
+
+          onFocus={e => {
+            p.onFocus(ctx.value);
+          }}
         >
-          {!node.isNew && <a className='me-3' href="#" style={{ visibility: ctx.readOnly ? 'hidden' : undefined }} onClick={e => handleDelete(e, node, p.parentProps.deleteOperationKey, p.parentProps.reloadNodes, p.connections, p.parentProps.nodes)}>
-            <FontAwesomeIcon icon="xmark-circle" color={Color.parse(levelColor).opositePole().toString()} /></a>}
-          {!node.isNew && <a href="#" style={{ visibility: !hasChild ? 'hidden' : undefined }} onClick={e => {
-            e.preventDefault();
-            setExpanded(a => !a);
-          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} color={Color.parse(levelColor).opositePole().toString()} /></a>}
-          {ctx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' />}
-          {!ctx.value.modified && <div
-            draggable={!node.isNew}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            style={{ cursor: 'move' }}
-          ><FontAwesomeIcon icon="bars" title={EntityControlMessage.Move.niceToString()} color={Color.parse(levelColor).opositePole().toString()} /></div>}
-        </td>
-        <td style={{ width: '7%', padding: '2px', backgroundColor: ctx.readOnly ? 'lightgray' : undefined }} >
-          <div style={{ minHeight: 200 }}>
-            {renderBorderedText(ctx.subCtx(c => c.id), () => null, node.routeId!)}
-            {!node.isNew && isLockedByUser(node, p.connections) && <div className='d-flex flex-column my-1' >
-              {p.parentProps.isTree && <button className='btn btn-sm btn-outline-secondary mb-1' title={PSCMessage.AddChild.niceToString()} onClick={e => {
-                e.preventDefault();
-                p.onSaveAndRemoveLock(node);
-                var child = p.parentProps.type.New({ project: node.project, parent: toLite(node), title: PSCMessage.ChildOf0.niceToString(node.routeId) } as any);
-                Operations.API.executeEntity(child, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
-                ;
-              }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddChild.niceToString()}</button>}
-              <button className='btn btn-sm btn-outline-secondary' title={PSCMessage.AddSibling.niceToString()} onClick={e => {
-                e.preventDefault();
-                p.onSaveAndRemoveLock(node);
-                var sibling = p.parentProps.type.New({ project: node.project, parent: node.parent, title: PSCMessage.SiblingOf0.niceToString(node.routeId) } as any);
-                Operations.API.executeEntity(sibling, p.parentProps.saveOperationKey).then(g => p.parentProps.reloadNodes());
-              }}><FontAwesomeIcon icon={"plus"} className='me-1' />{PSCMessage.AddSibling.niceToString()}</button>
-              {p.parentProps.rowExtraButtons?.(softCast<PSCColumnRenderer<T>>({
-                node: node,
-                editMode: editMode,
-                ctx: ctx,
-                forceUpdate: forceUpdate,
-                connections: p.connections,
-                typeHelp: p.typeHelp,
-                clickedItem: clickedItem,
-                setClickedItem: setClickedItem,
-                parentProps: p.parentProps
-              })).map((btn, i) => <div key={i}>{btn}</div>)}
-            </div>}
-            {focusedUsers.length > 0 && <div className='d-flex'> {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>}
+          {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -14, right: ctx.readOnly ? 68 : - 13 }}>
+            <div className='d-flex align-items-center'>
+              {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
+            </div>
+          </div>}
+
+          <div className='d-flex me-1' style={{
+            padding: !(ctx.readOnly || ctx.value.error || node.modified || editMode) ? 10 : 8,
+            boxSizing: 'border-box',
+            backgroundColor: ctx.readOnly ? '#bfbfbf66' : undefined,
+            cursor: ctx.readOnly ? 'not-allowed' : undefined,
+            flexGrow: 1,
+          }} >
+            <div className='mx-1' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, minWidth: 70 }} >
+              {node.routeId!}
+            </div >
+            <div style={{ flexGrow: 1, marginRight: 5 }}>
+              <AutoFocus disabled={!is(node, p.focusedNode)}>
+                <AutoLine ctx={ctx.subCtx(g => g.title)} 
+                  valueHtmlAttributes={{
+                    style: { cursor: ctx.readOnly ? 'not-allowed' : undefined },
+                    onKeyDown: key => {
+                      if (key.key == KeyNames.esc && nodeInfo.newMode != null) {
+                        key.preventDefault();
+                        key.stopPropagation();
+                        var sn = nodes.single(n => is(n.node, nodeInfo.source!.node));
+                        nodes.remove(nodeInfo);
+                        p.onFocus(sn.node);
+                      }
+                      else if (key.ctrlKey && key.key == KeyNames.enter) {
+                        key.preventDefault();
+                        key.stopPropagation();
+                        if (node.isNew && nodeInfo.newMode == null) {
+                          p.onSaveAndRemoveLock(nodeInfo);
+                        }
+                        else if (!node.isNew || nodeInfo.source != null) {
+                          var newSibling = p.parentProps.type.New({ project: node.project, parent: node.parent } as T);
+                          nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                          p.onFocus(newSibling);
+                        }
+                      }
+                    }
+                  }}
+                />
+              </AutoFocus>
+              <span>{errorMsg(node, ctx.memberInfo(n => n.title))}</span>
+            </div>
           </div>
-        </td>
-        {p.parentProps.extraColumns(softCast<PSCColumnRenderer<T>>({
-          node: node,
-          editMode: editMode,
-          ctx: ctx,
-          forceUpdate: forceUpdate,
-          connections: p.connections,
-          typeHelp: p.typeHelp,
-          clickedItem: clickedItem,
-          setClickedItem: setClickedItem,
-          parentProps: p.parentProps
-        }))}
-      </tr>
+          <div>
+            {!ctx.value.isNew && <div className='d-flex row-actions' style={{ visibility: ctx.readOnly ? 'hidden' : undefined }}>
+              <div style={{ opacity: ctx.value.modified ? 0.2 : 1 }}>
+                <div
+                  draggable={!node.isNew}
+                  onDragStart={handleDragStart}
+                  onDragEnd={handleDragEnd}
+                  style={{ cursor: 'move' }}
+                ><FontAwesomeIcon icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
+              </div>
+              <div className='ms-1 text-center'>
+                <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                  e.preventDefault();
+                  if (!expanded)
+                    setExpanded(true);
+                  var child = p.parentProps.type.New({ project: node.project, parent: toLite(node) } as any);
+                  var lastChild = nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
+                  var newChildIndex = (lastChild ? nodes.indexOf(lastChild) : index) + 1;
+                  nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
+                  p.onFocus(child);
+                }}><FontAwesomeIcon icon={"diagram-subtask"} />
+                </a>
+              </div>
+              <div className='ms-1 text-center'>
+                <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
+                  e.preventDefault();                 
+                  var newSibling = p.parentProps.type.New({ project: node.project, parent: node.parent } as T);
+                  nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                  p.onFocus(newSibling);
+                }}><FontAwesomeIcon icon={"diagram-next"} />
+                </a>
+              </div>
+              <div className='mx-1 text-center'>
+                <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                  onClick={e => handleDelete(e, node, p.parentProps.deleteOperationKey, p.parentProps.reloadNodes, p.connections, p.parentProps.nodes.map(n => n.node))}>
+                  <FontAwesomeIcon icon={"trash-can"} />
+                </a>
+              </div>
+            </div>}
+          </div>
+        </div>
+      </div>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren
-        key={n.id}
+        key={n.node.id ?? n.node.temporalId}
         parentProps={p.parentProps}
         pscTreeHandle={p.pscTreeHandle}
         hasWriteAccess={p.hasWriteAccess}
-        node={n}
+        node={n.node}
+        focusedNode={p.focusedNode}
         level={p.level + 1}
         expandedLevel={p.expandedLevel}
         onSaveAndRemoveLock={p.onSaveAndRemoveLock}
         onFocus={e => p.onFocus(e)}
         connections={p.connections}
-        typeHelp={p.typeHelp}
+        mouseIsInDetail={p.mouseIsInDetail}
       />)}
-    </>
+    </div>
   );
+}
+
+function useBeforeUnload(shouldWarn: boolean) {
+  React.useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (shouldWarn) {
+        event.preventDefault();
+        // For some browsers, setting a returnValue is necessary.
+        event.returnValue = "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [shouldWarn]);
+}
+
+export function useLooseChanges(hasChanges: boolean): void {
+
+  let blocker = unstable_useBlocker(() => hasChanges);
+
+  React.useEffect(() => {
+    if (blocker.state === "blocked") {
+      let proceed = window.confirm(JavascriptMessage.loseCurrentChanges.niceToString());
+      if (proceed) {
+        window.setTimeout(blocker.proceed, 0);
+      } else {
+        blocker.reset();
+      }
+    }
+  }, [blocker]);
+}
+
+export function applyOldData<T extends IProjectScope>(nodeInfoList: NodeInfo<T>[], list: T[], oldData: NodeInfo<T>[] | undefined, hasWriteAccess: boolean, node: T): NodeInfo<T>[] {
+  if (hasWriteAccess) {
+    var prevNewGoal = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
+    var newNode = prevNewGoal && prevNewGoal.node.saving != 'saved' ? prevNewGoal.node : node;
+    nodeInfoList.push({ node: newNode });
+  }
+
+  var prevSibling = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'sibling');
+  if (hasWriteAccess && prevSibling) {
+    var index = oldData?.indexOf(prevSibling.source!);
+    if (index && index != -1)
+      nodeInfoList.insertAt(index + 1, prevSibling);
+  }
+
+  var prevChild = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'child');
+  if (hasWriteAccess && prevChild) {
+    var index = oldData?.indexOf(prevChild.source!);
+    if (index && index != -1)
+      nodeInfoList.insertAt(index + 1, prevChild);
+  }
+  return nodeInfoList;
 }

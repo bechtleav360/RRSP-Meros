@@ -241,7 +241,7 @@ public static class ProjectRiskLogic
             
             QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
 
-            UnitAttribute.UnitTranslations.Add("PD", () => ProjectRiskMessage.PD.NiceToString());
+            UnitAttribute.UnitTranslations.Add("PD", () => ProjectMessage.PD.NiceToString());
 
             ProjectRiskGraph.Register();
 

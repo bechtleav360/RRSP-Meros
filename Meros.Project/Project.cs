@@ -3,6 +3,8 @@ using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
+using Signum.Security;
+using System.Security.Authentication;
 
 namespace Meros.Project;
 
@@ -89,6 +91,8 @@ public class ProjectMemberEntity : Entity, IProjectMember
 
     public bool HasBillingAccess { get; set; }
     
+    public bool OnlySamePractice { get; set; }
+
     public ProjectAccessType ProjectAccess { get; set; }
 
     public bool OnlyForAccess { get; set; }
@@ -99,6 +103,14 @@ public class ProjectMemberEntity : Entity, IProjectMember
 
     [Description("Don't delete on Sync")]
     public bool DontDeleteOnSync { get; set; }
+
+    public static bool IsTimeApprover 
+    {
+        get
+        {
+            return ((bool?)UserHolder.Current?.GetClaim("IsTimeApprover")).GetValueOrDefault();
+        }
+    }
 
     protected override bool IsPropertyReadonly(PropertyInfo pi)
     {
@@ -353,7 +365,8 @@ public enum ProjectMessage
     Parents,
     Children,
     ShowChildren,
-    ChildProjects
+    ChildProjects,
+    PD
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

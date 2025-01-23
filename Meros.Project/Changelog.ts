@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-01-14": ["add Has Time Approver Access to Project Member"],
   "2024-11-25": ["add Create Child Project"],
   "2024-11-12": ["add Presale order position type"],
   "2024-10-25": ["rename Basic to Business Case"],

@@ -9,13 +9,21 @@ using Signum.Utilities.Reflection;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectConstraintEntity : Entity
+public class ProjectConstraintEntity : Entity, IProjectScope
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    public int? Number { get; set; }
+    public Lite<ProjectConstraintEntity>? Parent { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    Lite<IProjectScope>? IProjectScope.Parent => Parent;
+
+    [InTypeScript(false)]
+    public SqlHierarchyId Route { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? RouteId { get; set; }
+
+    [StringLengthValidator()]
     public string Title { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -34,10 +42,10 @@ public class ProjectConstraintEntity : Entity
     public Lite<EventEntity>? Event  { get; set; }
 
     [AutoExpressionField]
-    public string UniqID => As.Expression(() => $"C.{Number}");
+    public string UniqID => As.Expression(() => $"C.{RouteId}");
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Number} {Title}");
+    public override string ToString() => As.Expression(() => $"{RouteId} {Title}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -52,6 +60,8 @@ public class ProjectConstraintEntity : Entity
 public static class ProjectConstraintOperation
 {
     public static readonly ExecuteSymbol<ProjectConstraintEntity> Save;
+    public static readonly ExecuteSymbol<ProjectConstraintEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ProjectConstraintEntity> Move;
     public static readonly DeleteSymbol<ProjectConstraintEntity> Delete;
 }
 

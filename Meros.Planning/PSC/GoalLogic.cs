@@ -40,6 +40,8 @@ public static class GoalLogic
 
             new Execute(ProjectGoalOperation.CreateSibling)
             {
+                CanBeNew = true,
+                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectGoalEntity>>().Retrieve();

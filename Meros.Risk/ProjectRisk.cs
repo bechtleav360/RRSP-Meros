@@ -214,7 +214,6 @@ public enum ProjectRiskMessage
     TotalMeasuredRiskValue,
     InvalidDocumentFormat,
     InvalidProejctRiskDocumentFile,
-    PD,
     RiskRegister,
     RiskValuePercent,
     MeasuredRiskValuePercent,

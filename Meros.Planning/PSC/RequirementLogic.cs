@@ -54,6 +54,8 @@ public static class RequirementLogic
 
             new Execute(ProjectRequirementOperation.CreateSibling)
             {
+                CanBeNew = true,
+                CanBeModified = true,
                 Execute = (e, args) =>
                 {
                     var sibling = args.GetArg<Lite<ProjectRequirementEntity>>().Retrieve();

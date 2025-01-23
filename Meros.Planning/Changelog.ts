@@ -1,6 +1,9 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-01-21": ["PSC: add Sibling and Child with Empty title", "PSC: support Ctrl+Enter to create sibling", "PSC: support Esc to cancel new sibling or child"],
+  "2025-01-08": ["add Breadcrumb to PSC"],
+  "2025-01-03": ["new UI for PSC"],
   "2024-12-11": ["fix Project Charter"],
   "2024-11-29": ["Business Case changes"],
   "2024-11-26": ["fix Work Package Sprint"],
