@@ -204,7 +204,7 @@ function AbsenceOverview(p: {
   function getAbsenceDayBackground(plan: DayPlanEntity | null) {
     if (!plan)
       return undefined;
-    return plan.isHolidayFromCalendar || plan.outlookAbsenceTime > 0 || plan.otherAbsenceTime > 0 ? '#ffb6c180' : undefined;
+    return plan.isHolidayFromCalendar || plan.outlookAbsenceTime > 0 ? '#ffb6c180' : plan.otherAbsenceTime > 0 ? '#ffc107a6' : undefined;
   }
 
   return (
