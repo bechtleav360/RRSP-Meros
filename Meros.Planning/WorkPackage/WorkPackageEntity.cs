@@ -84,6 +84,8 @@ public class ProjectWorkPackageEntity : Entity
     
     public DateOnly? EndDate { get; set; }
 
+    public int EffectiveDuration { get; set; }
+
     [NumberBetweenValidator(0, 1), Format("p0")]
     public decimal Progress { get; set; }
 
@@ -229,6 +231,7 @@ public enum WorkPackageMessage
     [Description("Work Package Basic info (Start-Date, End-Date, Progress)")]
     WorkPackageBasicInfoStartDateEndDateProgress,
     DateIsInvalid,
+    Planner,
 }
 
 public class SavePlanModel : ModelEntity

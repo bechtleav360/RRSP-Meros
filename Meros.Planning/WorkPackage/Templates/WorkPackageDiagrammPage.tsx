@@ -17,7 +17,6 @@ import * as AppContext from '@framework/AppContext'
 import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageConfigurationEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import PSCModal from '../../PSC/Templates/PSCModal'
-import ProjectWorkPackages from './ProjectWorkPackages'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
@@ -90,7 +89,7 @@ export default function WorkPackageDiagrammPage(): React.JSX.Element {
 
   var workPackages = useAPI(() => project && Finder.fetchEntities({
     queryName: ProjectWorkPackageEntity,
-    filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.project), value: project }]
+    filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.projectPlan), value: project }]
   }), [project, refreshCount], { avoidReset: true });
 
 

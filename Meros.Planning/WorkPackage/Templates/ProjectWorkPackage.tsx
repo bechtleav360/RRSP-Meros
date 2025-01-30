@@ -1,17 +1,14 @@
 import React from "react";
-import { AutoLine, EntityLine, EntityStrip, FormGroup, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { AutoLine, EntityLine, EntityStrip, TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMessage } from "../Meros.Planning.WorkPackage";
-import { renderBorderedHtml } from "../../PSC/PSCClient";
 import { MultiFileLine, FileLine } from "../../../../Framework/Extensions/Signum.Files/Files";
 import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
 import { Finder } from "../../../../Framework/Signum/React/Finder";
-import { classes } from "../../../../Framework/Signum/React/Globals";
 import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
 import { ProjectRiskEntity } from "../../../Meros.Risk/Meros.Risk";
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
 import { ProjectRequirementEntity, ProjectDeliverableEntity } from "../../PSC/Meros.Planning.PSC";
 import { DateTime } from 'luxon'
-import { DropdownList } from 'react-widgets'
 
 interface SprintInfo {
   id: number | null;
@@ -23,7 +20,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
   const forceUpdate = useForceUpdate();
 
   const project = Finder.useInDB(p.ctx.value.projectPlan, ProjectPlanEntity.token(pp => pp.project));
-  const hasChild = Finder.useInDB(p.ctx.value, ProjectWorkPackageEntity.token(wp => wp.entity).expression("Children").any());
+  const hasChild = Finder.useInDB(p.ctx.value, ProjectWorkPackageEntity.token(wp => wp.entity).expression("HasChild"));
 
   var configuration = useAPI(() => Finder.fetchEntities({
     queryName: WorkPackageConfigurationEntity,
@@ -74,34 +71,49 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
               ]
             }}
           />
-          <FormGroup ctx={ctx.subCtx(wp => wp.sprintNumber)} >
-            {inputId =>
-              <DropdownList
-                id={inputId}
-                className={classes(ctx.formControlClass)}
-                data={sprints}
-                dataKey={'id'}
-                textField='name'
-                defaultValue={ctx.value.sprintNumber ? sprints?.single(sp => sp.id == ctx.value.sprintNumber).name : undefined}
-                onChange={value => {
-                  if (typeof value != 'string') {
-                    ctx.value.sprintNumber = value.id;
-                    ctx.value.modified = true;
-                    forceUpdate();
-                  }
-                }}
-              />}
-          </FormGroup>
-          <AutoLine ctx={ctx.subCtx(wp => wp.weekNumber)} onChange={e => {
-            if (ctx.value.weekNumber && configuration?.weeksPerSprint && ctx.value.weekNumber > configuration.weeksPerSprint)
-              ctx.value.weekNumber = configuration.weeksPerSprint;
-            forceUpdate();
-          }} />
-          <AutoLine ctx={ctx.subCtx(wp => wp.startDate)} readOnly />
-          <AutoLine ctx={ctx.subCtx(wp => wp.endDate)} readOnly />
+          <AutoLine ctx={ctx.subCtx(wp => wp.startDate)} readOnly={hasChild ? true : undefined} />
+          <AutoLine ctx={ctx.subCtx(wp => wp.endDate)} readOnly={hasChild ? true : undefined} />
+          {/*<FormGroup ctx={ctx.subCtx(wp => wp.sprintNumber)} >*/}
+          {/*  {inputId =>*/}
+          {/*    <DropdownList*/}
+          {/*      id={inputId}*/}
+          {/*      className={classes(ctx.formControlClass)}*/}
+          {/*      data={sprints}*/}
+          {/*      dataKey={'id'}*/}
+          {/*      textField='name'*/}
+          {/*      defaultValue={ctx.value.sprintNumber ? sprints?.single(sp => sp.id == ctx.value.sprintNumber).name : undefined}*/}
+          {/*      onChange={value => {*/}
+          {/*        if (typeof value != 'string') {*/}
+          {/*          ctx.value.sprintNumber = value.id;*/}
+          {/*          ctx.value.modified = true;*/}
+          {/*          forceUpdate();*/}
+          {/*        }*/}
+          {/*      }}*/}
+          {/*    />}*/}
+          {/*</FormGroup>*/}
+          {/*<AutoLine ctx={ctx.subCtx(wp => wp.weekNumber)} onChange={e => {*/}
+          {/*  if (ctx.value.weekNumber && configuration?.weeksPerSprint && ctx.value.weekNumber > configuration.weeksPerSprint)*/}
+          {/*    ctx.value.weekNumber = configuration.weeksPerSprint;*/}
+          {/*  forceUpdate();*/}
+          {/*}} />*/}
           <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} readOnly={hasChild ? true : undefined} />
           <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} readOnly={hasChild ? true : undefined} />
           <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} readOnly />
+          <AutoLine ctx={ctx.subCtx(wp => wp.progress)} readOnly={hasChild ? true : undefined} />
+          <EntityStrip ctx={ctx.subCtx(wp => wp.prerequisites)} vertical
+            onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
+            onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
+            findOptions={{
+              queryName: ProjectWorkPackageEntity,
+              orderOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
+              filterOptions: [
+                { token: ProjectWorkPackageEntity.token(wp => wp.projectPlan), value: ctx.value.projectPlan, frozen: true },
+                { token: ProjectWorkPackageEntity.token(wp => wp.entity).expression("Children").notAny(), value: ctx.value, frozen: true },
+                { token: ProjectWorkPackageEntity.token(wp => wp.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                { token: ProjectWorkPackageEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+              ]
+            }}
+          />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(wp => wp.type)} />
@@ -122,7 +134,6 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
               ]
             }}
           />
-          <AutoLine ctx={ctx.subCtx(wp => wp.progress)} />
           <AutoLine ctx={ctx.subCtx(wp => wp.status)} readOnly />
           <EntityStrip ctx={ctx.subCtx(wp => wp.deliverables)} vertical
             onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
@@ -143,20 +154,6 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
               queryName: ProjectRiskEntity,
               filterOptions: [
                 { token: ProjectRiskEntity.token(wp => wp.project), value: project, frozen: true },
-              ]
-            }}
-          />
-          <EntityStrip ctx={ctx.subCtx(wp => wp.prerequisites)} vertical
-            onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
-            onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
-            findOptions={{
-              queryName: ProjectWorkPackageEntity,
-              orderOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
-              filterOptions: [
-                { token: ProjectWorkPackageEntity.token(wp => wp.projectPlan), value: ctx.value.projectPlan, frozen: true },
-                { token: ProjectWorkPackageEntity.token(wp => wp.entity).expression("Children").notAny(), value: ctx.value, frozen: true },
-                { token: ProjectWorkPackageEntity.token(wp => wp.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
-                { token: ProjectWorkPackageEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]
             }}
           />

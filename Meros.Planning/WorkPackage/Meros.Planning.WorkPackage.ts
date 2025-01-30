@@ -51,6 +51,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
   startDate: string /*DateOnly*/ | null;
   endDate: string /*DateOnly*/ | null;
+  effectiveDuration: number;
   progress: number;
   status: WorkPackageStatus;
   attachments: Entities.MList<Files.FilePathEmbedded>;
@@ -173,6 +174,7 @@ export namespace WorkPackageMessage {
   export const WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask");
   export const WorkPackageBasicInfoStartDateEndDateProgress: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageBasicInfoStartDateEndDateProgress");
   export const DateIsInvalid: MessageKey = new MessageKey("WorkPackageMessage", "DateIsInvalid");
+  export const Planner: MessageKey = new MessageKey("WorkPackageMessage", "Planner");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

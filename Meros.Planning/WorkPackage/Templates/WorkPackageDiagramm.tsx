@@ -17,7 +17,6 @@ import * as AppContext from '@framework/AppContext'
 import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageConfigurationEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import PSCModal from '../../PSC/Templates/PSCModal'
-import ProjectWorkPackages from './ProjectWorkPackages'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
@@ -89,7 +88,7 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
 
   var workPackages = useAPI(() => project && Finder.fetchEntities({
     queryName: ProjectWorkPackageEntity,
-    filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.project), value: project }]
+    filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.projectPlan), value: project }]
   }), [project, refreshCount], { avoidReset: true });
 
 
@@ -270,7 +269,7 @@ export default function WorkPackageDiagramm(): React.JSX.Element {
           <h6>{project && <a href="#" className="" style={{ whiteSpace: 'nowrap' }} onClick={() => AppContext.navigate(Navigator.navigateRoute(project!))}>{getToString(project).etc(30)}</a>}</h6>
           <h6>{project && <a href="#" className="ms-3" onClick={e => {
             e.preventDefault();
-            PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={project!} innerRef={ref} />).then(res => setRefreshCount(i => i + 1));
+            //PSCModal.show(ProjectWorkPackageEntity.nicePluralName(), ref => <ProjectWorkPackages project={project!} innerRef={ref} />).then(res => setRefreshCount(i => i + 1));
           }}>{ProjectWorkPackageEntity.nicePluralName()}</a>}</h6>
         </div>
 

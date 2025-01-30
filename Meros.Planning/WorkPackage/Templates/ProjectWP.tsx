@@ -1,27 +1,22 @@
 import React from "react";
 import { TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
-import { SearchControlLoaded, SearchValueController, SearchValueLine } from "../../../../Framework/Signum/React/Search";
+import { SearchControl, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import { toLite } from "@framework/Signum.Entities";
-import { Finder } from "@framework/Finder";
 import { Navigator } from "@framework/Navigator";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { ProjectWorkPackageEntity, ProjectWorkPackageOperation, WorkPackageConfigurationEntity, WorkPackageMessage } from "../../WorkPackage/Meros.Planning.WorkPackage";
-import PSCModal from "../../PSC/Templates/PSCModal";
-import ProjectWorkPackages from "./ProjectWorkPackages";
+import { ProjectPlanEntity, ProjectWorkPackageOperation, WorkPackageConfigurationEntity, WorkPackageMessage } from "../../WorkPackage/Meros.Planning.WorkPackage";
 import { Constructor } from "../../../../Framework/Signum/React/Constructor";
 import * as AppContext from "@framework/AppContext"
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
 import { EntityOperationContext, Operations } from "../../../../Framework/Signum/React/Operations";
 import { OperationButton } from "../../../../Framework/Signum/React/Operations/EntityOperations";
-import { TypeHelpIcon } from "@extensions/Signum.Help/HelpWidget";
 
 export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
-  var ctx = p.ctx.subCtx({ labelColumns:6 })
+  var ctx = p.ctx.subCtx({ labelColumns: 6 })
   return (
 
-  <div className="">
-    <div className="col-sm-6">
+    <div className="">
+      <div className="col-sm-6">
         <fieldset>
           <legend>{WorkPackageMessage.WorkPackages.niceToString()}</legend>
           {<div className='mb-2 text-end'><OperationButton className='btn-sm' eoc={EntityOperationContext.fromTypeContext(ctx, ProjectWorkPackageOperation.SyncWorkPackages)}
@@ -53,8 +48,15 @@ export function ProjectWP(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Ele
           {/*/>}*/}
           <button className='btn btn-sm btn-outline-secondary' onClick={e => AppContext.pushOrOpenInTab(`/workPackageDiagramm/${ctx.value.id}`, e)}>{WorkPackageMessage.WorkPackageDiagramm.niceToString()}</button>
         </fieldset>
+      </div>
+      <h5>{ProjectPlanEntity.nicePluralName()}</h5>
+      <SearchControl
+        findOptions={{
+          queryName: ProjectPlanEntity,
+          filterOptions: [{ token: ProjectPlanEntity.token(pp => pp.project), value: p.ctx.value }]
+        }}
+      />
     </div>
-  </div>
 
   );
 }
