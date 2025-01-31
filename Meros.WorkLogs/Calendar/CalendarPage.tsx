@@ -6,7 +6,7 @@ import { SearchControl, FilterOperation, OrderType, SearchControlHandler } from 
 import { useForceUpdate, useAPIWithReload, useAPI } from '@framework/Hooks'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
-import { toLite } from '@framework/Signum.Entities'
+import { is, toLite } from '@framework/Signum.Entities'
 import { newLite, toNumberFormat } from '@framework/Reflection'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
@@ -101,7 +101,7 @@ export default function CalendarPage(): React.JSX.Element {
   var hasBillingAccess = BillingDocumentEntity.tryTypeInfo() != undefined;
   return (
     <div>
-      {hasRejectedWorkLogs && <MessageModal
+      {hasRejectedWorkLogs && is(model.user, AppContext.currentUser) && <MessageModal
         style={'warning'}
         size='lg'
         title={WorkLogMessage.RejectedWorkLogs.niceToString()}
