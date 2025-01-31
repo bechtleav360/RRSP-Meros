@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { unstable_useBlocker, useParams } from "react-router-dom"
 import { TypeContext, AutoLine } from '@framework/Lines'
-import { useAPI, useAPIWithReload, useForceUpdate, useSize, useThrottle, useUpdatedRef, useVersion } from '@framework/Hooks'
-import { Entity, EntityControlMessage, JavascriptMessage, Lite, OperationMessage, getToString, is, liteKey, toLite, toLiteFat } from '@framework/Signum.Entities'
+import { useAPI, useAPIWithReload, useForceUpdate, useUpdatedRef, useVersion } from '@framework/Hooks'
+import { EntityControlMessage, JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
@@ -26,13 +26,9 @@ import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.Ext
 import { WorkPackageClient } from '../WorkPackageClient'
 import { WorkPackagesSummary } from './WorkPackagesSummary'
 import { DateTime } from 'luxon'
-import { Color, Gradient } from '../../../../Framework/Signum/React/Basics/Color'
 import { Rule } from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/Rule'
 import { translate } from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
-import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { useEffect } from 'react'
-import { parseIcon } from '../../../../Framework/Signum/React/Components/IconTypeahead'
-import ErrorModal from '../../../../Framework/Signum/React/Modals/ErrorModal'
 
 interface NodeInfo {
   node: ProjectWorkPackageEntity;
@@ -61,6 +57,7 @@ const HEADER_COLOR = '#f8f9fa';
 const WP_DONE = '#75b798';
 const WP_DEFAULT = '#d1e7dd';
 const WEEK_DAY = '#6C757D';
+const DEPENDENCY = '#6C757D';
 
 export default function ProjectPlannerPage(): string | React.JSX.Element {
   const params = useParams() as { projectPlanId: string | undefined };
@@ -110,7 +107,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     console.log('useAPI Reload');
 
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var nodeInfoList = list.map(n => softCast<NodeInfo>({ node: n}));
+    var nodeInfoList = list.map(n => softCast<NodeInfo>({ node: n }));
 
     var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
@@ -139,9 +136,9 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     });
 
     if (hasWriteAccess) {
-      var prevNewGoal = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
-      var newNode = prevNewGoal && prevNewGoal.node.saving != 'saved' ? prevNewGoal.node : ProjectWorkPackageEntity.New({ projectPlan: toLite(projectPlan!) });
-      nodeInfoList.push({ node: newNode});
+      var prevNewNode = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
+      var newNode = prevNewNode && prevNewNode.node.saving != 'saved' ? prevNewNode.node : ProjectWorkPackageEntity.New({ projectPlan: toLite(projectPlan!) });
+      nodeInfoList.push({ node: newNode });
     }
 
     var prevSibling = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'sibling');
@@ -317,18 +314,18 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-9")} >
               <div className='ms-2'>
                 {WorkPackageMessage.Name.niceToString()}
-                <FontAwesomeIcon className='ms-1' icon='info-circle' style={{ fontSize: 10 }} title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()} />
+                <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10' title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()} />
               </div>
             </div>
             <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-3")}>
               <div className='ms-1'>
                 {WorkPackageMessage.Info.niceToString()}
-                <FontAwesomeIcon className='ms-1' icon='info-circle' style={{ fontSize: 10 }} title={WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateProgress.niceToString()} />
+                <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10' title={WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateProgress.niceToString()} />
               </div>
               {!isMobile && <button className='btn btn-sm border-0' onClick={e => {
                 e.preventDefault();
                 setIsInfoExpanded(a => !a);
-              }}><FontAwesomeIcon icon={isInfoExpanded ? 'chevron-double-left' : 'chevron-double-right'} /></button>}
+              }}><FontAwesomeIcon fontSize='10' icon={isInfoExpanded ? 'chevron-double-left' : 'chevron-double-right'} /></button>}
             </div>
           </div>
           {nodes?.filter(n => n.node.parent == null || expandedNodes.contains(Number(n.node.parent.id))).map((g, index) =>
@@ -375,7 +372,6 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             nodes={nodes}
             version={version}
             expandedNodes={expandedNodes}
-            onRefresh={updateVersion}
           />}
         </div>}
       </div>
@@ -406,6 +402,11 @@ function WorkPackageRow(p: {
   const [isClickInside, setIsClickInside] = React.useState(false);
   const rowDiv = React.useRef<HTMLDivElement>(null);
   const [disableAutoFocus, setDisableAutoFocus] = React.useState(false);
+  const [duration, setDuration] = React.useState<number | string>(workingDaysBetween(node.startDate, node.endDate) ?? '');
+  useEffect(() => {
+    var nd = workingDaysBetween(node.startDate, node.endDate) ?? '';
+    setDuration(nd);
+  }, [node.startDate, node.endDate]);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
@@ -564,9 +565,9 @@ function WorkPackageRow(p: {
               <small>{node.routeId!}</small>
             </div >
             <div style={{ flexGrow: 1, marginRight: 5 }}>
-              <AutoFocus  disabled={!is(node, p.focusedNode) || disableAutoFocus}>
+              <AutoFocus disabled={!is(node, p.focusedNode) || disableAutoFocus}>
                 <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} placeholderLabels
-                  valueHtmlAttributes={{                    
+                  valueHtmlAttributes={{
                     title: ctx.value.title,
                     style: { cursor: ctx.readOnly ? 'not-allowed' : undefined, border: 0 },
                     onKeyDown: key => {
@@ -585,7 +586,7 @@ function WorkPackageRow(p: {
                         }
                         else if (!node.isNew || nodeInfo.source != null) {
                           var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
-                          p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling'});
+                          p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                           p.onFocus(newSibling);
                         }
                       }
@@ -605,40 +606,32 @@ function WorkPackageRow(p: {
               <DateInput ctx={ctx.subCtx(wp => wp.startDate)} onRefresh={forceUpdate} readOnly={infoIsReadOnly} />
               <DateInput ctx={ctx.subCtx(wp => wp.endDate)} onRefresh={forceUpdate} readOnly={infoIsReadOnly} />
               <div className="d-flex align-items-center me-1" style={{ backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined, flexGrow: 1 }}>
-                <input className='form-control form-control-sm p-0' inputMode='numeric' min='0' style={{ height: 31, width: '100%', border: 0 }}
+                <input className='form-control form-control-sm px-1 me-1' inputMode='numeric'
                   readOnly={infoIsReadOnly}
                   disabled={infoIsReadOnly}
-                  value={workingDaysBetween(ctx.value.startDate, ctx.value.endDate)}
-                  onInput={e => {
+                  onChange={e => {
                     const input = e.currentTarget;
-                    if (!input.validity.valid || !ctx.value.startDate) {
+                    var value = parseInt(input.value);
+
+
+                    if (isNaN(value) || !ctx.value.startDate) {
+                      setDuration('');
                       input.value = '';
-                      ctx.value.endDate = null;
+                      ctx.value.endDate = '';
                       ctx.value.effectiveDuration = 0;
                     }
                     else {
-                      var value = parseInt(input.value);
+                      setDuration(value);
                       ctx.value.endDate = addWorkingDays(ctx.value.startDate, value);
                       ctx.value.effectiveDuration = value;
                     }
                     ctx.value.modified = true;
                     forceUpdate();
                   }}
-                  onChange={e => {
-
-                  //  if (!ctx.value.startDate || !e.target.value) {
-                  //    ctx.value.endDate = null;
-                  //    ctx.value.effectiveDuration = 0;
-                  //  }
-                  //  else {
-                  //    var value = parseInt(e.target.value);
-                  //    ctx.value.endDate = addWorkingDays(ctx.value.startDate, value);
-                  //    ctx.value.effectiveDuration = value;
-                  //  }
-                  //  ctx.value.modified = true;
-                  //  forceUpdate();
-                  }}
+                  value={duration}
+                  style={{ border: 0, height: 31 }}
                 />
+
                 <small className=''>{WorkPackageMessage.Days.niceToString()[0]}</small>
               </div>
             </div>}
@@ -652,7 +645,20 @@ function WorkPackageRow(p: {
                     onDragStart={handleDragStart}
                     onDragEnd={handleDragEnd}
                     style={{ cursor: 'move' }}
-                  ><FontAwesomeIcon icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
+                  ><FontAwesomeIcon fontSize={'small'} icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
+                </div>
+                <div className='ms-1 text-center'>
+                  <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                    onClick={e => {
+                      e.preventDefault();
+                      setDisableAutoFocus(true);
+                      Navigator.view(node).then(a => {
+                        setDisableAutoFocus(false);
+                        p.onReload();
+                      });
+                    }}>
+                    <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} />
+                  </a>
                 </div>
                 <div className='ms-1 text-center'>
                   <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
@@ -662,38 +668,24 @@ function WorkPackageRow(p: {
                     var child = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: toLite(node) } as any);
                     var lastChild = p.nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
-                    p.nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child'});
+                    p.nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
                     p.onFocus(child);
-                  }}><FontAwesomeIcon icon={"diagram-subtask"} />
+                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} />
                   </a>
                 </div>
                 <div className='ms-1 text-center'>
                   <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
                     e.preventDefault();
                     var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
-                    p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling'});
+                    p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                     p.onFocus(newSibling);
-                  }}><FontAwesomeIcon icon={"diagram-next"} />
-                  </a>
-                </div>
-                <div className='ms-1 text-center'>
-                  <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
-                    onClick={e =>
-                    //MessageModal.show({ message: 'hi', title: 'hi', buttons: 'ok' })
-                    {
-                      setDisableAutoFocus(true);
-                      Navigator.view(node).then(a => {
-                        setDisableAutoFocus(false);
-                        p.onReload();
-                      })
-                    }}>
-                    <FontAwesomeIcon icon={"arrow-up-right-from-square"} />
+                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} />
                   </a>
                 </div>
                 <div className='ms-1 text-center'>
                   <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
                     onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.onReload, p.connections, p.nodes.map(n => n.node))}>
-                    <FontAwesomeIcon icon={"trash-can"} />
+                    <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} />
                   </a>
                 </div>
               </div>}
@@ -777,35 +769,51 @@ interface DateInputProps {
 }
 
 function DateInput({ ctx, onRefresh, readOnly }: DateInputProps) {
-  var format = 'dd/MM/yyyy';
+  var format = 'dd.MM.yyyy';
+  const [date, setDate] = React.useState(ctx.value ? DateTime.fromISO(ctx.value).toFormat(format) : '');
+  const [error, setError] = React.useState('');
+
+  React.useEffect(() => {
+    setDate(ctx.value ? DateTime.fromISO(ctx.value).toFormat(format) : '');
+  }, [ctx.value]);
+
+  React.useEffect(() => {
+    if (date) {
+      var d = DateTime.fromFormat(date, format);
+      if (!d.isValid || d.weekday > 5)
+        setError(`${WorkPackageMessage.DateIsInvalid.niceToString()} ${!d.isValid ? '' : ': ' + d.toFormat('DDDD')}`);
+      else
+        setError('');
+    }
+    else
+      setError('');
+  }, [date]);
+
   return (<input className='form-control form-control-sm px-1 me-1' type='text'
     readOnly={readOnly}
     disabled={readOnly}
-    placeholder='dd/mm/yyyy'
-    onChange={onRefresh}
+    placeholder='dd.mm.yyyy'
+    onChange={e => {
+      setDate(e.target.value);
+    }}
+
     onBlur={e => {
       if (!e.target.value)
         return;
 
-      var d = DateTime.fromFormat(e.target.value, format);
-      if (!d.isValid) {
+      if (error) {
         e.preventDefault();
-        e.target.style.border = '1px solid red';
-        e.target.title = WorkPackageMessage.DateIsInvalid.niceToString();
-
         e.target.focus();
+        return;
       }
-      else {
-        e.target.style.border = '0';
-        e.target.title = '';
-        if (ctx.value != e.target.value) {
-          ctx.value = d.toISODate();
-          onRefresh();
-        }
-      }
+
+      ctx.value = DateTime.fromFormat(date, format).toISODate();
+      onRefresh();
     }}
-    value={ctx.value ? DateTime.fromISO(ctx.value).toFormat(format) : ''}
-    style={{ border: 0, height: 31, width: 103 }} />
+    value={date}
+    title={error}
+    style={{ border: error ? '1px solid red' : 0, height: 31, width: 103 }}
+  />
   );
 }
 
@@ -819,6 +827,17 @@ interface PlanDay {
   yearStart: string;
 }
 
+interface DependencyPoint {
+  node: ProjectWorkPackageEntity;
+  x: number;
+  y: number;
+}
+
+interface DependencyLine {
+  from: DependencyPoint;
+  to: DependencyPoint;
+}
+
 function ProjectWorkPackagesChart(p: {
   div: HTMLDivElement,
   svgRef: React.RefObject<SVGSVGElement>,
@@ -829,12 +848,11 @@ function ProjectWorkPackagesChart(p: {
   version: number;
   expandedNodes: number[],
   setStartDate: React.Dispatch<React.SetStateAction<DateTime>>,
-  setEndDate: React.Dispatch<React.SetStateAction<DateTime>>,
-  onRefresh: () => void,
+  setEndDate: React.Dispatch<React.SetStateAction<DateTime>>
 }) {
   const [mouseIsDown, setMouseIsDown] = React.useState(false);
   const [mouseIsMoved, setMouseIsMoved] = React.useState(false);
-  
+
   var viewDaysCount = p.endDate.diff(p.startDate, 'days').days;
 
   const planDays = React.useMemo<PlanDay[]>(() => {
@@ -870,6 +888,14 @@ function ProjectWorkPackagesChart(p: {
   }, []);
 
   var datePair = useUpdatedRef({ startDate: p.startDate, endDate: p.endDate });
+  var nodesMap = p.nodes.toMap(n => n.node.id, n => n.node);
+  const dependencies: Array<DependencyLine> = [];
+  p.nodes.filter(wpi => wpi.node.prerequisites.length > 0).forEach(wpi => {
+    wpi.node.prerequisites.forEach(pre => dependencies.push({
+      from: { node: nodesMap.get(pre.element.id)!, x: 0, y: 0 },
+      to: { node: wpi.node, x: 0, y: 0 }
+    }));
+  });
 
   function handleWheel(e: WheelEvent) {
     if (!e.ctrlKey && !e.altKey)
@@ -925,39 +951,49 @@ function ProjectWorkPackagesChart(p: {
     return days;
   }
 
-  //function handleMouseMove(e: React.MouseEvent<SVGElement, MouseEvent>) {
-  //  e.preventDefault();
-  //  e.stopPropagation();
+  function handleMouseMove(e: React.MouseEvent<SVGElement, MouseEvent>) {
+    e.preventDefault();
+    e.stopPropagation();
 
-  //  if (mouseIsDown) {
-  //    setMouseIsMoved(true);
+    if (mouseIsDown) {
+      setMouseIsMoved(true);
 
-  //    var movedDays = Math.round(e.movementX / dayWidth);
-  //    p.setStartDate(a => a.plus({ days: -movedDays }));
-  //    p.setEndDate(a => a.plus({ days: -movedDays }));
-  //  } else if (mouseIsMoved)
-  //    setMouseIsMoved(false);
-  //}
-
-  //var mouseCursor = mouseIsMoved && mouseIsDown ? undefined : "pointer";
-  var mouseCursor = "pointer";
+      var movedDays = Math.round(e.movementX / dayWidth);
+      p.setStartDate(a => a.plus({ days: -movedDays }));
+      p.setEndDate(a => a.plus({ days: -movedDays }));
+    } else if (mouseIsMoved)
+      setMouseIsMoved(false);
+  }
 
   var currentDate: DateTime | undefined = DateTime.now();
   if (currentDate < p.startDate || currentDate > p.endDate)
     currentDate = undefined;
-  var wpColor = 'green';
+
   var row = 0;
   console.log('== Chart refreshed');
   return (<svg xmlns="http://www.w3.org/2000/svg" ref={p.svgRef}
     width='100%'
     height={p.div.clientHeight}
     shapeRendering={'auto'}
-    //onMouseDown={e => { e.preventDefault(); setMouseIsDown(true); setMouseIsMoved(false); }}
-    //onMouseUp={e => { e.preventDefault(); setMouseIsDown(false); }}
-    //onMouseMove={handleMouseMove}
-    //onMouseLeave={e => { e.preventDefault(); setMouseIsDown(false); setMouseIsMoved(false); }}
-    //cursor={mouseIsMoved && mouseIsDown ? "all-scroll" : undefined}
+    onMouseDown={e => { e.preventDefault(); setMouseIsDown(true); setMouseIsMoved(false); }}
+    onMouseUp={e => { e.preventDefault(); setMouseIsDown(false); }}
+    onMouseMove={handleMouseMove}
+    onMouseLeave={e => { e.preventDefault(); setMouseIsDown(false); setMouseIsMoved(false); }}
+    cursor={mouseIsMoved && mouseIsDown ? "all-scroll" : undefined}
   >
+    <defs>
+      <marker
+        id="triangle"
+        viewBox="0 0 4 4"
+        refX="1"
+        refY="2"
+        markerUnits="strokeWidth"
+        markerWidth="4"
+        markerHeight="4"
+        orient="auto">
+        <path d="M 0 0 L 4 2 L 0 4 z" fill={DEPENDENCY} />
+      </marker>
+    </defs>
     <rect width={divWidth} height={80} fill={HEADER_COLOR} />
     {/* year */}
     {showYear && <g>
@@ -1055,13 +1091,15 @@ function ProjectWorkPackagesChart(p: {
     <g>
       {p.nodes.filter(wpi => wpi.node.parent == null || p.expandedNodes.contains(Number(wpi.node.parent.id))).map((wpi, j) => {
         var wp = wpi.node;
+        let wpHeight = yRule.size('wp');
+        let rowHeight = yRule.size('row');
         let wpStartY = yRule.start('row') + (row * 50);
         row++;
 
         if (!wp.startDate || !wp.endDate)
           return (
             <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
-              <line x1={0} y1={yRule.size('row')} x2={divWidth} y2={yRule.size('row')} strokeWidth={1} stroke={LINE_COLOR} />
+              <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} strokeWidth={1} stroke={LINE_COLOR} />
             </g>
           );
 
@@ -1071,37 +1109,62 @@ function ProjectWorkPackagesChart(p: {
         let wpEndX = posX(eDate);
         let wpWidth = wpEndX - wpStartX;
 
+        dependencies.filter(d => is(d.from.node, toLite(wp, wp.isNew))).forEach(d => {
+          d.from.x = wpEndX;
+          d.from.y = wpStartY + (rowHeight / 2);
+        });
+
+        dependencies.filter(d => is(d.to.node, toLite(wp, wp.isNew))).forEach(d => {
+          d.to.x = wpStartX;
+          d.to.y = wpStartY + (rowHeight / 2);
+        });
+
+        var isMilestone = wp.startDate == wp.endDate;
+        var milestoneSize = wpHeight * 1.4;
+
         return (
           <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
-            <line x1={0} y1={yRule.size('row')} x2={divWidth} y2={yRule.size('row')} stroke={LINE_COLOR} />
-            <g transform={translate(wpStartX, yRule.size('margin'))} onClick={e => {
-              Navigator.view(wp).then(a => p.onRefresh());
-            }}>
+            <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={LINE_COLOR} />
+
+            {isMilestone && <g transform={translate(wpStartX, (rowHeight - milestoneSize) / 2)} >
+              <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wp.progress == 1 ? WP_DONE : WP_DEFAULT} />
+            </g>}
+            {!isMilestone && <g transform={translate(wpStartX, yRule.size('margin'))} >
               {wp.progress < 1 && <rect
                 className="animated-rect"
                 transform={translate(0, 0)}
                 width={wpWidth}
-                height={yRule.size('wp')}
+                height={wpHeight}
                 strokeWidth="1"
                 fill={WP_DEFAULT}
-                cursor={mouseCursor}
                 rx={3}
               />}
-              {wp.progress < 1 && wpWidth > 4 && <StartRoundedRect width={wp.progress * wpWidth} height={yRule.size('wp')} />}
+              {wp.progress < 1 && wpWidth > 4 && <StartRoundedRect width={wp.progress * wpWidth} height={wpHeight} />}
               {wp.progress == 1 && <rect
                 className="animated-rect"
                 transform={translate(0, 0)}
                 width={wpWidth * wp.progress}
-                height={yRule.size('wp')}
+                height={wpHeight}
                 strokeWidth="1"
                 fill={WP_DONE}
-                cursor={mouseCursor}
                 rx={3}
               />}
-            </g>
+            </g>}
           </g>);
       })}
 
+    </g>
+    <g>
+      {dependencies.filter(d => (d.from.node.parent == null || p.expandedNodes.contains(Number(d.from.node.parent.id))) &&
+        (d.to.node.parent == null || p.expandedNodes.contains(Number(d.to.node.parent.id))))
+        .map(d => <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
+          points={`${d.from.x}, ${d.from.y} ${d.from.x + (d.to.x - d.from.x) / 2}, ${d.from.y}, ${d.from.x + (d.to.x - d.from.x) / 2}, ${d.to.y} ${d.to.x-2} ${d.to.y}`}
+          fill="none"
+          stroke={d.from.x < d.to.x ? DEPENDENCY : "red"}
+          strokeWidth="1"
+          markerEnd='url(#triangle)'
+        />
+        )}
     </g>
     {currentDate && <g transform={translate(posX(currentDate), 0)}>
       <line x1={0} y1={0} x2={0} y2={p.div.clientHeight} strokeDasharray="5" stroke='red' />
@@ -1131,7 +1194,7 @@ function addWorkingDays(date: string, daysToAdd: number) {
   return currentDate.toISODate();
 }
 
-function workingDaysBetween(start : string | null, end: string | null) {
+function workingDaysBetween(start: string | null, end: string | null) {
   if (!start || !end)
     return;
   let startDate = DateTime.fromISO(start);
