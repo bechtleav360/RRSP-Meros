@@ -1,7 +1,7 @@
 import { DateTime, Interval } from 'luxon'
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TypeContext, EntityLine, DateTimeLine } from '@framework/Lines'
+import { TypeContext, EntityLine, DateTimeLine, EnumLine } from '@framework/Lines'
 import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
 import {
   DayPlanEntity, ResourcePlanMessage,
@@ -10,8 +10,8 @@ import {
   AbsenceTimeEntity,
   AbsenceTimeState
 } from '../Meros.Planning'
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { getToString, is, JavascriptMessage, Lite, SearchMessage } from '@framework/Signum.Entities'
+import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
+import { getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage } from '@framework/Signum.Entities'
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Constructor } from '@framework/Constructor'
@@ -21,8 +21,8 @@ import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { PlanningClient } from '../PlanningClient'
-import { ProjectEntity, ProjectMemberEntity, PlanningGroupEntity } from '../../Meros.Project/Meros.Project'
+import { PlanningClient, UserAbsence } from '../PlanningClient'
+import { ProjectEntity, ProjectMemberEntity, PlanningGroupEntity, UserProjectMixin } from '../../Meros.Project/Meros.Project'
 
 export default function AbsenceOverviewPage(): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -33,8 +33,6 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
   const [absenceVersion, updateAbsenceVersion] = useVersion();
 
   const [showFilter, setShowFilter] = React.useState(true);
-
-  Navigator.useFillToString(model.userOrGroupOrProject);
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
@@ -60,9 +58,23 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
       {showFilter && <div className="row ">
         <div className="col-sm-2">
           <AutoFocus>
-            <EntityLine ctx={ctx.subCtx(m => m.userOrGroupOrProject)} readOnly={!PlanningGroupEntity.tryTypeInfo()} onChange={forceUpdate} />
+            <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} create={false} />
           </AutoFocus>
         </div>
+        <div className="col-sm-2">
+          <EntityLine ctx={ctx.subCtx(m => m.userGroup)} create={false} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
+          <EntityLine ctx={ctx.subCtx(m => m.project)} create={false} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
+          <EnumLine ctx={ctx.subCtx(m => m.organizationalUnit)} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
+          <EntityLine ctx={ctx.subCtx(m => m.practice)} create={false} onChange={forceUpdate} />
+        </div>
+      </div>}
+      {showFilter && <div className="row ">
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
             <a className="me-1" href="#" onClick={e => {
@@ -102,6 +114,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
             </a>
           </div>
         </div>
+        <div className="col-sm-2 "/>
         <div className="col-sm-4">
           <SearchValueLine ctx={ctx}
             onValueChanged={updateAbsenceVersion}            
@@ -173,43 +186,28 @@ function AbsenceOverview(p: {
     endDate: AbsenceTimeEntity.token(a => a.startDate),
   }, [model.startDate, model.endDate, p.absenceVersion], { avoidReset: true });
 
-  const users = useAPI(() => {
-    if (!model.userOrGroupOrProject)
-      return Promise.resolve(null);
+  const usersAbsences = useAPI(() => model.user == null && model.userGroup == null && model.project == null && model.organizationalUnit == null && model.practice == null ? Promise.resolve(null) :
+    PlanningClient.API.usersAbsences(model),
+    [model.user, model.userGroup, model.project, model.organizationalUnit, model.practice, model.startDate, model.endDate, p.absenceVersion], { avoidReset: true });
 
-    if (UserEntity.isLite(model.userOrGroupOrProject))
-      return [model.userOrGroupOrProject as Lite<UserEntity>];
+  const users = useAPI(() => usersAbsences && Finder.fetchLites({
+    queryName: UserEntity,
+    filterOptions: [{ token: UserEntity.token(u => u.entity), operation: 'IsIn', value: Object.keys(usersAbsences).map(key => parseLite(key)) }]
+  }), [usersAbsences]);
 
-    if (PlanningGroupEntity.isLite(model.userOrGroupOrProject)) {
-      return Navigator.API.fetch<PlanningGroupEntity>(model.userOrGroupOrProject).then(g => g.users.map(ml => ml.element))
-    }
-
-    if (ProjectEntity.isLite(model.userOrGroupOrProject)) {
-      return Finder.getResultTableTyped({
-        queryName: ProjectMemberEntity, filterOptions: [
-          { token: ProjectMemberEntity.token(pm => pm.project), value: model.userOrGroupOrProject },
-          { token: ProjectMemberEntity.token(pm => pm.entity.deleted), operation: 'DistinctTo', value: true },
-        ]
-      }, { user: ProjectMemberEntity.token(m => m.user) }).then(list => list.map(l => l.user));
-    }
-  }, [model.userOrGroupOrProject], { avoidReset: true });
-
-  const dayPlans = useAPI(() => model.userOrGroupOrProject == null ? Promise.resolve(null) :
-    PlanningClient.API.usersPlans(ResourcePlanRequest.New({ userOrGroup: model.userOrGroupOrProject, startDate: model.startDate, endDate: model.endDate })),
-    [model.userOrGroupOrProject, model.startDate, model.endDate, p.absenceVersion], { avoidReset: true });
-
-  if (absences === undefined || users === undefined || dayPlans === undefined)
+  if (absences === undefined || usersAbsences === undefined || users === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  function getAbsenceDayBackground(plan: DayPlanEntity | null) {
-    if (!plan)
+  function getAbsenceDayBackground(userAbsence: UserAbsence | null) {
+    if (!userAbsence)
       return undefined;
-    return plan.isHolidayFromCalendar || plan.outlookAbsenceTime > 0 || plan.otherAbsenceTime > 0 ? '#ffb6c180' : undefined;
+    debugger;
+    return userAbsence.isFullDay ? '#ffb6c180' : '#ffa50091';
   }
 
   return (
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
-      {users && days && days.length > 0 &&
+      {usersAbsences && users && days && days.length > 0 &&
         <table className="table fix-header-first-column" style={{ width: "initial" }}>
           <thead className="align-middle text-center" >
             <tr className="table-primary"  >
@@ -223,17 +221,17 @@ function AbsenceOverview(p: {
             </tr>
           </thead>
           <tbody>
-            {users.orderBy(u => getToString(u)).map(u => {
+            {users.map(u => {
               return (<tr key={u.id} className="table-light">
                 <td className="ps-5" >
                   <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                 </td>
 
-                {dayPlans && days.map(day => {
-                  var userPlan = dayPlans.singleOrNull(pl => is(pl.user, u) && pl.date == day);
+                {days.map(day => {
+                  var userAbsence = usersAbsences[liteKey(u)]?.singleOrNull(ua => ua.date == day);
                   return (
-                    <td key={day} className="align-middle text-center" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlan) }} >
-                      {is(u, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon icon="envelope" />}
+                    <td key={day} className="align-middle text-center" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userAbsence) }} >
+                      {is(user, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon icon="envelope" />}
                     </td>
                   )
                 })}

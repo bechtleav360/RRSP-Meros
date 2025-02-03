@@ -16,7 +16,11 @@ import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.S
 export const AbsenceOverviewModel: Type<AbsenceOverviewModel> = new Type<AbsenceOverviewModel>("AbsenceOverviewModel");
 export interface AbsenceOverviewModel extends Entities.ModelEntity {
   Type: "AbsenceOverviewModel";
-  userOrGroupOrProject: Entities.Lite<Entities.Entity>;
+  user: Entities.Lite<Authorization.UserEntity> | null;
+  userGroup: Entities.Lite<Project.PlanningGroupEntity> | null;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  organizationalUnit: Project.OrganizationalUnit | null;
+  practice: Entities.Lite<Project.PracticeEntity> | null;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
 }

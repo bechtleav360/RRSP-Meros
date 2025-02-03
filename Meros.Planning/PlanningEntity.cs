@@ -93,8 +93,11 @@ public class ResourcePlanModel : ModelEntity
 
 public class AbsenceOverviewModel : ModelEntity
 {
-    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(ProjectEntity))]
-    public Lite<Entity> UserOrGroupOrProject { get; set; }
+    public Lite<UserEntity>? User{ get; set; }
+    public Lite<PlanningGroupEntity>? UserGroup{ get; set; }
+    public Lite<ProjectEntity>? Project { get; set; }
+    public OrganizationalUnit? OrganizationalUnit { get; set; }   
+    public Lite<PracticeEntity>? Practice { get; set; }
 
     public DateOnly StartDate { get; set; }
 
