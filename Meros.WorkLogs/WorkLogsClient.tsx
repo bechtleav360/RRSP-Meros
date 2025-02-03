@@ -632,38 +632,18 @@ export namespace WorkLogsClient {
       contextual: { isVisible: () => true },
       icon: "right-left",
 
-      commonOnClick: eoc => eoc.getEntity().then(e => SelectorModal.chooseEnum(WorkLogBillingType, WorkLogBillingType.values(), {
-        size: 'sm',
-        title: WorkLogBillingType.niceTypeName(),
-        message: WorkLogBillingType.niceTypeName(),
-      }
-      ).then(async (t) => {
-        if (t == undefined)
+      commonOnClick: async eoc => {
+        var entity = await eoc.getEntity();
+        var project = await Finder.inDB(entity.task, TaskEntity.token(t => t.project));
+        if (project == null)
           return;
-        if (t == 'NotBillable')
-          return eoc.defaultClick(null);
-        if (t == 'Billable') {
-          var project = await Finder.inDB(e.task, TaskEntity.token(t => t.project));
-          if (project == null)
-            return;
-          return OrdersClient.findProjectOrderPosition(project).then(op => op && eoc.defaultClick(op));
-        }
-      })),
+        var op = await OrdersClient.findProjectOrderPosition(project);
+        return op && eoc.defaultClick(op);
+      },
 
       contextualFromMany: {
         isVisible: () => true,
-        onClick: coc => SelectorModal.chooseEnum(WorkLogBillingType, WorkLogBillingType.values(), {
-          size: 'sm',
-          title: WorkLogBillingType.niceTypeName(),
-          message: WorkLogBillingType.niceTypeName(),
-        }).then(t => {
-          if (t == undefined)
-            return;
-          if (t == 'NotBillable')
-            return coc.defaultClick(null);
-          if (t == 'Billable')
-            return findOrderPositionForLites(coc.context.lites as Lite<WorkLogEntity>[]).then(op => op && coc.defaultClick(op));
-        }),
+        onClick: coc => findOrderPositionForLites(coc.context.lites as Lite<WorkLogEntity>[]).then(op => op && coc.defaultClick(op)),
       }
     }));
 
