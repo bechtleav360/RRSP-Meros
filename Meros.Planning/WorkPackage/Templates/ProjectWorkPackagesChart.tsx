@@ -41,8 +41,8 @@ export function ProjectWorkPackagesChart(p: {
   projectPlan: ProjectPlanEntity | null;
   version: number;
   expandedNodes: number[];
-  setStartDate: React.Dispatch<React.SetStateAction<DateTime>>;
-  setEndDate: React.Dispatch<React.SetStateAction<DateTime>>;
+  setStartDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
+  setEndDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
   viewMode: PlannerView;
   wpInfoMap: Map<string | number, WPInfo> | null;
 }): React.JSX.Element {

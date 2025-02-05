@@ -731,18 +731,12 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                         foreach (var item in parents)
                         {
-                            //UpdateParentEffort(item);
                             UpdateParentData(item);
                         }
                     }
                 }
                 else
                 {
-                    //if (oldData!.MinimumEffort != e.MinimumEffort || oldData.RiskDrivenEffort != e.RiskDrivenEffort || oldData.PlannedEffort != e.PlannedEffort)
-                    //{
-                    //    e.StartDate = null;
-                    //    e.EndDate = null;
-                    //}
 
                     // update old parents
                     if (oldData!.Parent != null && !oldData.Parent.Is(e.Parent))
@@ -752,7 +746,6 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                         foreach (var item in parents)
                         {
-                            //UpdateParentEffort(item);
                             UpdateParentData(item);
                         }
                     }
@@ -932,7 +925,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
         }.Register();
     }
 
-    private static void UpdateParentData(ProjectWorkPackageEntity item)
+    public static void UpdateParentData(ProjectWorkPackageEntity item)
     {
         var children = Database.Query<ProjectWorkPackageEntity>().Where(s => s.Parent.Is(item) && s.StartDate.HasValue && s.EndDate.HasValue).Select(s => new
         {

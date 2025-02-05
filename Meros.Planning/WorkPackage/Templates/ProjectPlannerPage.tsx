@@ -163,18 +163,18 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     return nodeInfoList;
   }), [projectPlan], { avoidReset: true });
 
-  const [viewStartDate, setViewStartDate] = React.useState(DateTime.now().startOf('day').startOf('week'));
-  const [viewEndDate, setViewEndDate] = React.useState(DateTime.now().plus({ 'day': 30 }));
+  const [viewStartDate, setViewStartDate] = React.useState<DateTime>();
+  const [viewEndDate, setViewEndDate] = React.useState<DateTime>();
 
   React.useEffect(() => {
     if (!nodes)
       return;
 
     var sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!).startOf('day').startOf('week');
-    if (sDate.isValid && sDate < viewStartDate)
+    if (sDate.isValid && (!viewStartDate || sDate < viewStartDate))
       setViewStartDate(sDate);
     var eDate = DateTime.fromISO(nodes?.max(n => n.node.endDate)!).endOf('week');
-    if (eDate.isValid && eDate > viewEndDate)
+    if (eDate.isValid && (!viewEndDate ||eDate > viewEndDate))
       setViewEndDate(eDate);
   }, [nodes, version]);
 
@@ -545,7 +545,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
           )}
         </div>
         {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-6" : "col-xs-0 col-lg-8")} ref={divRef} >
-          {nodes && divRef?.current != null && svgRef != null && (model.selectedView != 'Effort' || wpInfos) && <ProjectWorkPackagesChart
+          {nodes && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectWorkPackagesChart
             div={divRef.current!}
             svgRef={svgRef}
             startDate={viewStartDate}
