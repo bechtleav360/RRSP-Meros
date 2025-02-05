@@ -37,10 +37,6 @@ public static class WorkPackageLogic
             .FirstOrDefault());
 
     [AutoExpressionField]
-    public static WorkPackageConfigurationEntity? WorkPackageConfiguration(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<WorkPackageConfigurationEntity>().SingleOrDefault(a => a.Project.Is(e)));
-
-    [AutoExpressionField]
     public static WPSyncConfigurationEntity? WorkPackageSyncConfiguration(this ProjectEntity e) =>
         As.Expression(() => Database.Query<WPSyncConfigurationEntity>().Where(a => a.Project.Is(e) || a.Project == null).OrderByDescending(s => s.Project).FirstOrDefault());
 
@@ -67,6 +63,7 @@ public static class WorkPackageLogic
             }
 
             sb.Include<ProjectPlanEntity>()
+                .WithConstruct(ProjectPlanOperation.Create)
                 .WithSave(ProjectPlanOperation.Save)
                 .WithDelete(ProjectPlanOperation.Delete)
                 .WithUniqueIndex(e => new { e.Project, e.Name })
@@ -75,10 +72,12 @@ public static class WorkPackageLogic
                     Entity = e,
                     e.Id,
                     e.Name,
+                    e.StartDate,
+                    e.EndDate,
                     e.Project,
                     Planner = e.Id.ToString()
                 });
-            
+
             sb.Include<ProjectWorkPackageEntity>()
                 .WithExpressionTo(wp => wp.Children())
                 .WithQuery(() => e => new
@@ -93,20 +92,6 @@ public static class WorkPackageLogic
             ProjectWorkPackageGraph.Register();
 
             QueryLogic.Expressions.Register((ProjectWorkPackageEntity wp) => wp.HasChild());
-
-            sb.Include<WorkPackageConfigurationEntity>()
-                  .WithExpressionFrom((ProjectEntity p) => p.WorkPackageConfiguration())
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Project,
-                      e.StartDate,
-                      e.WorkingDaysPerWeek,
-                      e.WeeksPerSprint,
-                      e.PlanTolerance
-                  });
-            WorkPackageConfigurationGraph.Register();
 
             sb.Include<ProjectWorkPackageTemplateEntity>()
                 .WithUniqueIndex(e => new { e.Project, e.Template })
@@ -426,67 +411,67 @@ public static class WorkPackageLogic
 
     //public static WorkPackageSyncModel GetConflicts(Lite<ProjectEntity> prj)
     //{
-        //ProjectEntity project = prj.RetrieveFromCache();
-        //var projectName = project.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
+    //ProjectEntity project = prj.RetrieveFromCache();
+    //var projectName = project.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
 
-        //if (projectName.IsNullOrEmpty())
-        //    throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => project.Mixin<ProjectTaskMixin>().SyncIntegration)));
+    //if (projectName.IsNullOrEmpty())
+    //    throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => project.Mixin<ProjectTaskMixin>().SyncIntegration)));
 
-        //var lastSync = Database.Query<WorkPackageSyncEntity>().Where(s => s.Project.Is(prj)).OrderByDescending(s => s.SyncTime).FirstOrDefault()?.SyncTime ?? Clock.Now.AddYears(-1);
+    //var lastSync = Database.Query<WorkPackageSyncEntity>().Where(s => s.Project.Is(prj)).OrderByDescending(s => s.SyncTime).FirstOrDefault()?.SyncTime ?? Clock.Now.AddYears(-1);
 
 
-        //var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(project)).OrderBy(wp => wp.RouteId).ToList();
+    //var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Project.Is(project)).OrderBy(wp => wp.RouteId).ToList();
 
-        //var syncType = project.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType;
-        
-        //var model = new WorkPackageSyncModel { StartTime = DateTime.Now.ToUniversalTime(), LastSyncTime = lastSync, SyncType = syncType };
+    //var syncType = project.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType;
 
-        //var syncConfig = prj.RetrieveFromCache().WorkPackageSyncConfiguration() ?? throw new ApplicationException(ValidationMessage._0IsEmpty.NiceToString(typeof(WPSyncConfigurationEntity).NiceName()));
+    //var model = new WorkPackageSyncModel { StartTime = DateTime.Now.ToUniversalTime(), LastSyncTime = lastSync, SyncType = syncType };
 
-        //if (syncType == ProjectSynchronizationType.JIRA || syncType == ProjectSynchronizationType.TFS)
-        //    ValidateWorkPackagesForSync(workPackages, syncType, syncConfig);
-        //else
-        //    throw new ApplicationException($"Unsupported Sync Type: {syncType}");
+    //var syncConfig = prj.RetrieveFromCache().WorkPackageSyncConfiguration() ?? throw new ApplicationException(ValidationMessage._0IsEmpty.NiceToString(typeof(WPSyncConfigurationEntity).NiceName()));
 
-        //var wpByIssue = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.IssueKey!);
+    //if (syncType == ProjectSynchronizationType.JIRA || syncType == ProjectSynchronizationType.TFS)
+    //    ValidateWorkPackagesForSync(workPackages, syncType, syncConfig);
+    //else
+    //    throw new ApplicationException($"Unsupported Sync Type: {syncType}");
 
-        //if (syncType == ProjectSynchronizationType.JIRA)
-        //{
-        //    WorkPackageJIRASynchronizer sync = new WorkPackageJIRASynchronizer(prj);
-        //    sync.CheckCustomFields();
+    //var wpByIssue = workPackages.Where(wp => wp.IssueKey.HasText()).ToDictionaryEx(wp => wp.IssueKey!);
 
-        //    var issueByKey = sync.GetIssues(lastSync.ToDateOnly(), Clock.Today).Result.ToFrozenDictionary(i => i.Key!);
-        //    var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && issueByKey.ContainsKey(wp.IssueKey!)).ToList();
+    //if (syncType == ProjectSynchronizationType.JIRA)
+    //{
+    //    WorkPackageJIRASynchronizer sync = new WorkPackageJIRASynchronizer(prj);
+    //    sync.CheckCustomFields();
 
-        //    model.Conflicts = conflicts.Select(wp => new WPSyncConflictEmbedded
-        //    {
-        //        WorkPackage = wp.ToLite(),
-        //        WPUpdatedOn = wp.LastOperationLog()!.Start,
-        //        IssueKey = wp.IssueKey!,
-        //        IssueUpdatedOn = DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!),
-        //        Source = wp.LastOperationLog()!.Start > DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!) ? SyncSource.Agile360 : SyncSource.JIRA,
-        //    }).ToMList();
-        //}
-        //else if (syncType == ProjectSynchronizationType.TFS)
-        //{
-        //    WorkPackageTFSSynchronizer sync = new WorkPackageTFSSynchronizer(prj);
+    //    var issueByKey = sync.GetIssues(lastSync.ToDateOnly(), Clock.Today).Result.ToFrozenDictionary(i => i.Key!);
+    //    var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && issueByKey.ContainsKey(wp.IssueKey!)).ToList();
 
-        //    sync.CheckCustomFields();
+    //    model.Conflicts = conflicts.Select(wp => new WPSyncConflictEmbedded
+    //    {
+    //        WorkPackage = wp.ToLite(),
+    //        WPUpdatedOn = wp.LastOperationLog()!.Start,
+    //        IssueKey = wp.IssueKey!,
+    //        IssueUpdatedOn = DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!),
+    //        Source = wp.LastOperationLog()!.Start > DateTime.Parse(issueByKey.GetOrThrow(wp.IssueKey!).Fields["updated"]!.ToString()!) ? SyncSource.Agile360 : SyncSource.JIRA,
+    //    }).ToMList();
+    //}
+    //else if (syncType == ProjectSynchronizationType.TFS)
+    //{
+    //    WorkPackageTFSSynchronizer sync = new WorkPackageTFSSynchronizer(prj);
 
-        //    var workItemsByKey = sync.GetAllWorkItems(lastSync.ToDateOnly(), Clock.Today).ToFrozenDictionary(i => i.Id.ToString()!);
-        //    var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && workItemsByKey.ContainsKey(wp.IssueKey!)).ToList();
+    //    sync.CheckCustomFields();
 
-        //    model.Conflicts = conflicts.Select(wp => new WPSyncConflictEmbedded
-        //    {
-        //        WorkPackage = wp.ToLite(),
-        //        WPUpdatedOn = wp.LastOperationLog()!.Start,
-        //        IssueKey = wp.IssueKey!,
-        //        IssueUpdatedOn = DateTime.Parse(workItemsByKey.GetOrThrow(wp.IssueKey!).Fields["System.ChangedDate"]!.ToString()!),
-        //        Source = wp.LastOperationLog()!.Start > DateTime.Parse(workItemsByKey.GetOrThrow(wp.IssueKey!).Fields["System.ChangedDate"]!.ToString()!) ? SyncSource.Agile360 : SyncSource.TFS,
-        //    }).ToMList();
-        //}
+    //    var workItemsByKey = sync.GetAllWorkItems(lastSync.ToDateOnly(), Clock.Today).ToFrozenDictionary(i => i.Id.ToString()!);
+    //    var conflicts = workPackages.Where(wp => wp.IssueKey.HasText() && wp.LastOperationLog() != null && wp.LastOperationLog()!.Start > lastSync && workItemsByKey.ContainsKey(wp.IssueKey!)).ToList();
 
-        //return model;
+    //    model.Conflicts = conflicts.Select(wp => new WPSyncConflictEmbedded
+    //    {
+    //        WorkPackage = wp.ToLite(),
+    //        WPUpdatedOn = wp.LastOperationLog()!.Start,
+    //        IssueKey = wp.IssueKey!,
+    //        IssueUpdatedOn = DateTime.Parse(workItemsByKey.GetOrThrow(wp.IssueKey!).Fields["System.ChangedDate"]!.ToString()!),
+    //        Source = wp.LastOperationLog()!.Start > DateTime.Parse(workItemsByKey.GetOrThrow(wp.IssueKey!).Fields["System.ChangedDate"]!.ToString()!) ? SyncSource.Agile360 : SyncSource.TFS,
+    //    }).ToMList();
+    //}
+
+    //return model;
     //}
 
     private static void ValidateWorkPackagesForSync(List<ProjectWorkPackageEntity> workPackages, ProjectSynchronizationType syncType, WPSyncConfigurationEntity config)
@@ -508,8 +493,8 @@ public static class WorkPackageLogic
             throw new InvalidOperationException(WorkPackageMessage.In0HeirarchyLevelCanNotBeMoreThan1Levels2.NiceToString(syncType.ToString(), maxLevel, moreThanMaxLevels.Select(wp => wp.UniqID).ToString("\n")));
 
         var isNotMappedTypes = syncType == ProjectSynchronizationType.JIRA ? config.JIRA!.WPTypes.Where(t => t.IsNotMapped).Select(t => t.WorkPackageType).ToList() : config.TFS!.WPTypes.Where(t => t.IsNotMapped).Select(t => t.WorkPackageType).ToList();
-        var WPwithNotMappedTypes = workPackages.Where(wp =>  isNotMappedTypes.Contains(wp.Type!.Value)).ToList();
-        if(WPwithNotMappedTypes.Count > 0)
+        var WPwithNotMappedTypes = workPackages.Where(wp => isNotMappedTypes.Contains(wp.Type!.Value)).ToList();
+        if (WPwithNotMappedTypes.Count > 0)
             throw new InvalidOperationException(WorkPackageMessage.WorkPackageTypes0AreNotMappedIn1Settings2.NiceToString(isNotMappedTypes.ToString(","), syncType.NiceToString(), WPwithNotMappedTypes.Select(wp => $"{wp.UniqID} {wp.Type}").ToString("\n")));
     }
 
@@ -653,7 +638,7 @@ public static class WorkPackageLogic
         return false;
     }
 
-    public static ProjectWorkPackageEntity SetRoute(this ProjectWorkPackageEntity node) 
+    public static ProjectWorkPackageEntity SetRoute(this ProjectWorkPackageEntity node)
     {
         var parentRoute = node.Parent != null ? node.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
         var lastChild = LastChild(parentRoute, node.ProjectPlan);
@@ -662,7 +647,7 @@ public static class WorkPackageLogic
         return node;
     }
 
-    public static SqlHierarchyId LastChild(SqlHierarchyId node, Lite<ProjectPlanEntity>? projectPlan) 
+    public static SqlHierarchyId LastChild(SqlHierarchyId node, Lite<ProjectPlanEntity>? projectPlan)
     {
         using (ExecutionMode.Global())
             return Database.Query<ProjectWorkPackageEntity>()
@@ -685,7 +670,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
             {
                 var oldData = e.IsNew ? null : e.InDB(n => new { n.Parent, n.MinimumEffort, n.RiskDrivenEffort, n.PlannedEffort, n.StartDate, n.EndDate, n.Progress });
                 var isNew = e.IsNew;
-                var project = e.ProjectPlan.Retrieve().Project.RetrieveFromCache();
+                var projectPlan = e.ProjectPlan.Retrieve();
 
                 if (!e.Type.HasValue)
                 {
@@ -700,7 +685,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                 if (e.MinimumEffort.HasValue && e.RiskDrivenEffort.HasValue)
                 {
-                    var riskWeight = project.WorkPackageConfiguration()?.RiskDrivenEffortWeight ?? 0.5M;
+                   var riskWeight = projectPlan.RiskDrivenEffortWeight;
                     var minimumWeight = 1 - riskWeight;
                     e.PlannedEffort = e.MinimumEffort.Value * minimumWeight + e.RiskDrivenEffort.Value * riskWeight;
                 }
@@ -747,7 +732,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         foreach (var item in parents)
                         {
                             //UpdateParentEffort(item);
-                            UpdateParentStartAndEndDates(item);
+                            UpdateParentData(item);
                         }
                     }
                 }
@@ -760,7 +745,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     //}
 
                     // update old parents
-                    if (oldData!.Parent != null && !oldData.Parent.Is(e.Parent)) 
+                    if (oldData!.Parent != null && !oldData.Parent.Is(e.Parent))
                     {
                         e.Save();
                         var parents = Database.Query<ProjectWorkPackageEntity>().Where(s => s.ProjectPlan.Is(e.ProjectPlan) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
@@ -768,26 +753,26 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         foreach (var item in parents)
                         {
                             //UpdateParentEffort(item);
-                            UpdateParentStartAndEndDates(item);
+                            UpdateParentData(item);
                         }
                     }
 
                     //update new parents
-                    if (e.Parent != null && 
-                        (oldData.StartDate != e.StartDate || 
-                         oldData.EndDate != e.EndDate || 
-                         oldData.Progress != e.Progress || 
-                         oldData.MinimumEffort != e.MinimumEffort || 
-                         oldData.RiskDrivenEffort != e.RiskDrivenEffort || 
-                         oldData.PlannedEffort != e.PlannedEffort || 
-                         !e.Parent.Is(oldData.Parent))) 
+                    if (e.Parent != null &&
+                        (oldData.StartDate != e.StartDate ||
+                         oldData.EndDate != e.EndDate ||
+                         oldData.Progress != e.Progress ||
+                         oldData.MinimumEffort != e.MinimumEffort ||
+                         oldData.RiskDrivenEffort != e.RiskDrivenEffort ||
+                         oldData.PlannedEffort != e.PlannedEffort ||
+                         !e.Parent.Is(oldData.Parent)))
                     {
                         e.Save();
                         var parents = Database.Query<ProjectWorkPackageEntity>().Where(s => !s.Is(e) && s.ProjectPlan.Is(e.ProjectPlan) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                         foreach (var item in parents)
                         {
-                            UpdateParentStartAndEndDates(item);
+                            UpdateParentData(item);
                             //UpdateParentEffort(item);
                         }
                     }
@@ -825,7 +810,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         WPRouteFixer.FixRoutes(e.ProjectPlan);
                     }
                 }
-                
+
                 if (e.Parent != null)
                 {
                     var parents = Database.Query<ProjectWorkPackageEntity>().Where(s => !s.Is(e) && s.ProjectPlan.Is(e.ProjectPlan) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
@@ -833,11 +818,11 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     foreach (var item in parents)
                     {
                         //UpdateParentEffort(item);
-                        UpdateParentStartAndEndDates(item);
+                        UpdateParentData(item);
                     }
                     parentIds.Add(e.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
                 }
-                
+
                 var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
                 pd.Add(hubKey, parentIds);
             },
@@ -884,7 +869,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     foreach (var item in parents)
                     {
                         //UpdateParentEffort(item);
-                        UpdateParentStartAndEndDates(item);
+                        UpdateParentData(item);
                     }
                     parentIds.Add(e.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
                 }
@@ -931,7 +916,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     parentIds.Add(e.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
 
                 pd.Add($"ProjectPlan{e.ProjectPlan.Id}", parentIds);
-                
+
                 if (e.Parent != null)
                 {
                     var parents = Database.Query<ProjectWorkPackageEntity>().Where(s => !s.Is(e) && s.ProjectPlan.Is(e.ProjectPlan) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
@@ -939,7 +924,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     foreach (var item in parents)
                     {
                         //UpdateParentEffort(item);
-                        UpdateParentStartAndEndDates(item);
+                        UpdateParentData(item);
                     }
                 }
             },
@@ -947,41 +932,38 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
         }.Register();
     }
 
-    private static void UpdateParentEffort(ProjectWorkPackageEntity item)
+    private static void UpdateParentData(ProjectWorkPackageEntity item)
     {
-        var children = Database.Query<ProjectWorkPackageEntity>().Where(s => s.Parent.Is(item)).Select(s => new { s.MinimumEffort, s.RiskDrivenEffort, s.PlannedEffort, s.Progress }).ToList();
-        var meSum = children.Sum(s => s.MinimumEffort) ?? 0;
-        var reSum = children.Sum(s => s.RiskDrivenEffort) ?? 0;
-        var peSum = children.Sum(s => s.PlannedEffort) ?? 0;
-        var progressSum = peSum > 0 ? (children.Sum(s => s.PlannedEffort * s.Progress) ?? 0) / peSum : 0;
-
-        if (meSum != item.MinimumEffort || reSum != item.RiskDrivenEffort || peSum != item.PlannedEffort || progressSum != item.Progress)
+        var children = Database.Query<ProjectWorkPackageEntity>().Where(s => s.Parent.Is(item) && s.StartDate.HasValue && s.EndDate.HasValue).Select(s => new
         {
-            item.InDB().UnsafeUpdate()
-                .Set(w => w.MinimumEffort, w => meSum)
-                .Set(w => w.RiskDrivenEffort, w => reSum)
-                .Set(w => w.PlannedEffort, w => peSum)
-                .Set(w => w.Progress, w => progressSum)
-                .Execute();
-        }
-    }
-
-    private static void UpdateParentStartAndEndDates(ProjectWorkPackageEntity item)
-    {
-        var children = Database.Query<ProjectWorkPackageEntity>().Where(s => s.Parent.Is(item) && s.StartDate.HasValue && s.EndDate.HasValue).Select(s => new {StartDate = s.StartDate!.Value, EndDate = s.EndDate!.Value, s.EffectiveDuration, s.Progress}).ToList();
+            StartDate = s.StartDate!.Value,
+            EndDate = s.EndDate!.Value,
+            s.EffectiveDuration,
+            s.MinimumEffort,
+            s.RiskDrivenEffort,
+            s.PlannedEffort,
+            s.Progress
+        }).ToList();
         var startDate = children.Min(s => s.StartDate);
         var endDate = children.Max(s => s.EndDate);
         var sumProgress = children.Sum(s => s.Progress * s.EffectiveDuration);
         var effectiveDuration = children.Sum(s => s.EffectiveDuration);
         var progress = sumProgress / effectiveDuration;
+        var meSum = children.Sum(s => s.MinimumEffort) ?? 0;
+        var reSum = children.Sum(s => s.RiskDrivenEffort) ?? 0;
+        var peSum = children.Sum(s => s.PlannedEffort) ?? 0;
 
-        if (startDate != item.StartDate|| endDate!= item.EndDate|| progress != item.Progress || effectiveDuration != item.EffectiveDuration)
+        if (startDate != item.StartDate || endDate != item.EndDate || progress != item.Progress || effectiveDuration != item.EffectiveDuration 
+            || meSum != item.MinimumEffort || reSum != item.RiskDrivenEffort || peSum != item.PlannedEffort)
         {
             item.InDB().UnsafeUpdate()
                 .Set(w => w.StartDate, w => startDate)
                 .Set(w => w.EndDate, w => endDate)
                 .Set(w => w.EffectiveDuration, w => effectiveDuration)
                 .Set(w => w.Progress, w => progress)
+                .Set(w => w.MinimumEffort, w => meSum)
+                .Set(w => w.RiskDrivenEffort, w => reSum)
+                .Set(w => w.PlannedEffort, w => peSum)
                 .Execute();
         }
     }
@@ -1001,29 +983,6 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
         }
 
         return workingDays;
-    }
-}
-
-public class WorkPackageConfigurationGraph : Graph<WorkPackageConfigurationEntity>
-{
-    public static void Register()
-    {
-        new Construct(WorkPackageConfigurationOperation.Create)
-        {
-            Construct = (_) => new WorkPackageConfigurationEntity { },
-        }.Register();
-
-        new Execute(WorkPackageConfigurationOperation.Save)
-        {
-            CanBeNew = true,
-            CanBeModified = true,
-            Execute = (e, _) => { },
-        }.Register();
-
-        new Delete(WorkPackageConfigurationOperation.Delete)
-        {
-            Delete = (e, _) => { e.Delete(); },
-        }.Register();
     }
 }
 
@@ -1084,7 +1043,7 @@ public static class WPRouteFixer
         }
     }
 
-    static void GetChanged(ObservableCollection<Node<ProjectWPNodeInfo>> tree, List<ProjectWPNodeInfo> list)        
+    static void GetChanged(ObservableCollection<Node<ProjectWPNodeInfo>> tree, List<ProjectWPNodeInfo> list)
     {
         foreach (var item in tree)
         {

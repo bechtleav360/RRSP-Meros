@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { JavascriptMessage, Lite, getToString, is } from '@framework/Signum.Entities';
-import { ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage';
+import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage';
 import { DateTime } from 'luxon';
 import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
@@ -11,7 +11,7 @@ import { classes, softCast } from '../../../../Framework/Signum/React/Globals';
 import { ProjectServiceEntity } from '../../PSC/Meros.Planning.PSC';
 import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
 
-export function WorkPackagesSummary(p: { projectId: string, workPackages: ProjectWorkPackageEntity[]; configuration: WorkPackageConfigurationEntity | null | undefined; }): React.JSX.Element {
+export function WorkPackagesSummary(p: { projectId: string, workPackages: ProjectWorkPackageEntity[]; projectPlan: ProjectPlanEntity | null | undefined; }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var roles = useAPI(() => Finder.fetchEntities({
@@ -37,8 +37,8 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
   var startDate = p.workPackages.min(wp => wp.startDate)!;
   var endDate = p.workPackages.max(wp => wp.endDate)!;
   var duration = Math.ceil(DateTime.fromISO(endDate).diff(DateTime.fromISO(startDate), 'weeks').weeks);
-  if (p.configuration?.planTolerance) {
-    endDate = DateTime.fromISO(endDate).plus({ 'weeks': p.configuration.planTolerance * duration }).endOf('week').toISODate()!;
+  if (p.projectPlan?.planTolerance) {
+    endDate = DateTime.fromISO(endDate).plus({ 'weeks': p.projectPlan.planTolerance * duration }).endOf('week').toISODate()!;
     duration = Math.ceil(DateTime.fromISO(endDate).diff(DateTime.fromISO(startDate), 'weeks').weeks);
   }
   var leaves = p.workPackages.filter(wp => !wp.isNew && !p.workPackages.some(l => is(l.parent, wp)));
@@ -67,7 +67,7 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
               <td className=""><strong>{leaves.sum(wp => wp.riskDrivenEffort ?? 5)}</strong></td>
             </tr>
             <tr>
-              <th className="table-primary">{WorkPackageMessage.EndDateWithBuffer0.niceToString().formatHtml(<small>{percentFormat.format(p.configuration?.planTolerance ?? 0)}</small>)}</th>
+              <th className="table-primary">{WorkPackageMessage.EndDateWithBuffer0.niceToString().formatHtml(<small>{percentFormat.format(p.projectPlan?.planTolerance ?? 0)}</small>)}</th>
               <td className=""><strong>{ISO2Local(endDate)}</strong></td>
               <th className="table-primary">{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.plannedEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className=""><strong>{leaves.sum(wp => wp.plannedEffort ?? 5)}</strong></td>
@@ -80,7 +80,7 @@ export function WorkPackagesSummary(p: { projectId: string, workPackages: Projec
             </tr>
             <tr>
               <th className="table-primary">{WorkPackageMessage.NumberOfIterations.niceToString()}</th>
-              <td className=""><strong>{Math.ceil(duration / (p.configuration?.weeksPerSprint ?? 3))}</strong></td>
+              <td className=""><strong>{Math.ceil(duration / (p.projectPlan?.weeksPerSprint ?? 3))}</strong></td>
               <td></td>
               <td></td>
             </tr>

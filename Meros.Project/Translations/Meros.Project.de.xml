@@ -220,6 +220,7 @@
     <Member Name="Order" Description="Auftrag" />
   </Type>
   <Type Name="OrganizationalUnit" Description="Organizational unit">
+    <Member Name="Aus" Description="Aus" />
     <Member Name="Biz" Description="Biz" />
     <Member Name="Dev" Description="Dev" />
     <Member Name="Ops" Description="Ops" />

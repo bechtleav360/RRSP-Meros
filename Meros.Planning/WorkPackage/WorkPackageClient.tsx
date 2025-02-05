@@ -2,7 +2,7 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageConfigurationEntity, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
+import { ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
 import { Lite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
@@ -17,18 +17,18 @@ export namespace WorkPackageClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
-    options.routes.push({ path: "/workPackageDiagramm/:projectId?", element: <ImportComponent onImport={() => import("./Templates/WorkPackageDiagramm")} /> });
     options.routes.push({ path: "/projectPlanner/:projectPlanId?", element: <ImportComponent onImport={() => import("./Templates/ProjectPlannerPage")} /> });
 
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage')));
-    Navigator.addSettings(new EntitySettings(WorkPackageConfigurationEntity, m => import('./Templates/WorkPackageConfiguration')));
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageTemplateEntity, m => import('./Templates/ProjectWorkPackageTemplate')));
     Navigator.addSettings(new EntitySettings(WPSyncConfigurationEntity, m => import('./Templates/WPSyncConfiguration')));
+    Navigator.addSettings(new EntitySettings(ProjectPlanEntity, m => import('./Templates/ProjectPlan')));
 
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Generate, {
       icon: 'gear',
       color: 'warning'
     }));
+
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.CreateSibling, { isVisible: e => false }));
     //Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Save, { isVisible: e => false }));
     //Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Delete, { isVisible: e => false }));

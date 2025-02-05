@@ -1,0 +1,386 @@
+import { is, toLite } from '@framework/Signum.Entities';
+import { DateTime } from 'luxon';
+import * as React from 'react';
+import { translate } from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/ChartUtils';
+import { Rule } from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/Rule';
+import { useUpdatedRef } from '../../../../Framework/Signum/React/Hooks';
+import { FontAwesomeIcon } from '../../../../Framework/Signum/React/Lines';
+import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity } from '../Meros.Planning.WorkPackage';
+import { NodeInfo, WPInfo } from './ProjectPlannerPage';
+
+export const PLAN_LINE_COLOR = '#e2e6e9';
+export const PLAN_HEADER_COLOR = '#f8f9fa';
+const PLAN_WP_DONE = '#75b798';
+const PLAN_WP_DEFAULT = '#d1e7dd';
+const PLAN_WEEK_DAY = '#6C757D';
+const PLAN_DEPENDENCY = '#6C757D';
+
+interface PlanDay {
+  day: string;
+  isSaturday: boolean;
+  weekStart: string;
+  monthStart: string;
+  quarterStart: string;
+  yearStart: string;
+}
+interface DependencyPoint {
+  node: ProjectWorkPackageEntity;
+  x: number;
+  y: number;
+}
+interface DependencyLine {
+  from: DependencyPoint;
+  to: DependencyPoint;
+}
+export function ProjectWorkPackagesChart(p: {
+  div: HTMLDivElement;
+  svgRef: React.RefObject<SVGSVGElement>;
+  nodes: NodeInfo[];
+  startDate: DateTime;
+  endDate: DateTime;
+  projectPlan: ProjectPlanEntity | null;
+  version: number;
+  expandedNodes: number[];
+  setStartDate: React.Dispatch<React.SetStateAction<DateTime>>;
+  setEndDate: React.Dispatch<React.SetStateAction<DateTime>>;
+  viewMode: PlannerView;
+  wpInfoMap: Map<string | number, WPInfo> | null;
+}): React.JSX.Element {
+  const [mouseIsDown, setMouseIsDown] = React.useState(false);
+  const [mouseIsMoved, setMouseIsMoved] = React.useState(false);
+
+  var viewDaysCount = p.endDate.diff(p.startDate, 'days').days;
+
+  const planDays = React.useMemo<PlanDay[]>(() => {
+    return allDays(p.startDate, p.endDate);
+  }, [p.startDate, p.endDate]);
+
+  var divWidth = p.div.clientWidth;
+
+  var dayWidth = divWidth / viewDaysCount;
+
+  const showDays = dayWidth > 15;
+  const showQuarter = !showDays;
+  const showYear = dayWidth < 1;
+
+  var yRule = Rule.create({
+    year: showDays ? 0 : 20,
+    quarter: showDays ? 0 : 20,
+    months: 20,
+    weeks: 20,
+    weekDays: showDays ? 20 : 0,
+    days: showDays ? 20 : 0,
+    row: 50,
+    margin: 17,
+    wp: 16
+  });
+
+  React.useEffect(() => {
+    p.div.addEventListener("wheel", handleWheel, { passive: false, capture: true });
+    return () => {
+      p.div.removeEventListener("wheel", handleWheel);
+    };
+  }, []);
+
+  var datePair = useUpdatedRef({ startDate: p.startDate, endDate: p.endDate });
+  var nodesMap = p.nodes.filter(n => !n.node.isNew).toMap(n => n.node.id, n => n.node);
+  const dependencies: Array<DependencyLine> = [];
+  p.nodes.filter(wpi => wpi.node.prerequisites.length > 0).forEach(wpi => {
+    wpi.node.prerequisites.forEach(pre => dependencies.push({
+      from: { node: nodesMap.get(pre.element.id)!, x: 0, y: 0 },
+      to: { node: wpi.node, x: 0, y: 0 }
+    }));
+  });
+
+  function handleWheel(e: WheelEvent) {
+    if (!e.ctrlKey && !e.altKey)
+      return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    var startDate = datePair.current.startDate;
+    var endDate = datePair.current.endDate;
+
+    let totalDays = endDate.diff(startDate, "days").days;
+
+    if (e.deltaY < 0 && totalDays <= 30) // min view size is one month
+      return;
+
+    if (e.deltaY > 0 && (divWidth / totalDays) < 0.3) // reached max view size
+      return;
+
+    let ne = e /*.nativeEvent*/ as MouseEvent;
+
+    let ratio = (ne.clientX - p.div.getBoundingClientRect().left) / divWidth;
+
+    const inc = 1.2;
+
+    let delta = 1 - (e.deltaY > 0 ? (1 / inc) : inc);
+
+    p.setStartDate(a => a.plus({ days: -Math.round(totalDays * delta * ratio) }));
+    p.setEndDate(a => a.plus({ days: Math.round(totalDays * delta * (1 - ratio)) }));
+  }
+
+  function posX(date: DateTime) {
+    var clamp = DateTime.min(DateTime.max(p.startDate, date), p.endDate);
+
+    return clamp.diff(p.startDate, "days").days * dayWidth;
+  }
+
+  function allDays(startDate: DateTime, endDate: DateTime): PlanDay[] {
+
+    const numDays = endDate.diff(startDate, 'days').days;
+    const days: Array<PlanDay> = [];
+    for (let i = 0; i <= numDays; i++) {
+      var d = startDate.plus({ day: i });
+      days.push({
+        isSaturday: d.weekday == 6,
+        day: startDate.plus({ day: i }).toISODate()!,
+        weekStart: d.startOf('week').toISODate()!,
+        monthStart: d.startOf('month').toISODate()!,
+        quarterStart: d.startOf('quarter').toISODate()!,
+        yearStart: d.startOf('year').toISODate()!,
+      });
+    }
+    return days;
+  }
+
+  function handleMouseMove(e: React.MouseEvent<SVGElement, MouseEvent>) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (mouseIsDown) {
+      setMouseIsMoved(true);
+
+      var movedDays = Math.round(e.movementX / dayWidth);
+      p.setStartDate(a => a.plus({ days: -movedDays }));
+      p.setEndDate(a => a.plus({ days: -movedDays }));
+    } else if (mouseIsMoved)
+      setMouseIsMoved(false);
+  }
+
+  var currentDate: DateTime | undefined = DateTime.now();
+  if (currentDate < p.startDate || currentDate > p.endDate)
+    currentDate = undefined;
+
+  var row = 0;
+
+  return (<svg xmlns="http://www.w3.org/2000/svg" ref={p.svgRef}
+    width='100%'
+    height={p.div.clientHeight}
+    shapeRendering={'auto'}
+    onMouseDown={e => { e.preventDefault(); setMouseIsDown(true); setMouseIsMoved(false); }}
+    onMouseUp={e => { e.preventDefault(); setMouseIsDown(false); }}
+    onMouseMove={handleMouseMove}
+    onMouseLeave={e => { e.preventDefault(); setMouseIsDown(false); setMouseIsMoved(false); }}
+    cursor={mouseIsMoved && mouseIsDown ? "all-scroll" : undefined}
+  >
+    <defs>
+      <marker
+        id="triangle"
+        viewBox="0 0 4 4"
+        refX="1"
+        refY="2"
+        markerUnits="strokeWidth"
+        markerWidth="4"
+        markerHeight="4"
+        orient="auto">
+        <path d="M 0 0 L 4 2 L 0 4 z" fill={PLAN_DEPENDENCY} />
+      </marker>
+    </defs>
+    <rect width={divWidth} height={80} fill={PLAN_HEADER_COLOR} />
+    {/* year */}
+    {showYear && <g>
+      {planDays.groupBy(p => p.yearStart).map((gr, i) => {
+        let date = DateTime.fromISO(gr.key);
+        let yearWidth = dayWidth > 0.15 ? 40 : 25;
+        let ignore = p.startDate.startOf('year').equals(date) && posX(p.startDate.endOf('year')) < yearWidth;
+        return (!ignore && <g key={"year" + gr.key} className="animated-rect">
+          <text className="animated-rect"
+            transform={translate(posX(date), yRule.start('year') + yRule.size('year') / 2 + 1)}
+            dominantBaseline="middle"
+          >{date.toFormat(dayWidth > 0.15 ? "yyyy" : "yy")}</text>
+        </g>);
+      })}
+    </g>}
+    {/* quarter */}
+    {showQuarter && <g>
+      {planDays.groupBy(p => p.quarterStart).map((gr, i) => {
+        let date = DateTime.fromISO(gr.key);
+        let quarterWidth = showYear ? 30 : 70;
+        let ignore = p.startDate.startOf('quarter').equals(date) && posX(p.startDate.endOf('quarter')) < quarterWidth;
+        return (!ignore && <g key={"quarter" + gr.key} className="animated-rect">
+          <text className="animated-rect"
+            transform={translate(posX(date), yRule.start('quarter') + yRule.size('quarter') / 2 + 1)}
+            dominantBaseline="middle"
+            fontSize={showYear ? "12" : undefined}
+          >{date.toFormat(showYear ? "Qq" : "yyyy Qq")}</text>
+        </g>);
+      })}
+    </g>}
+    {/* months */}
+    {dayWidth > 0.4 && <g>
+      {planDays.groupBy(p => p.monthStart).map((gr, i) => {
+        let date = DateTime.fromISO(gr.key);
+        let monthWidth = showDays ? 120 : dayWidth > 3 ? 90 : 30;
+        let ignore = p.startDate.startOf('month').equals(date) && posX(p.startDate.endOf('month')) < monthWidth;
+        return (!ignore && <g key={"month" + gr.key} className="animated-rect">
+          <text className="animated-rect"
+            transform={translate(posX(date), yRule.start('months') + yRule.size('months') / 2 + 1)}
+            dominantBaseline="middle"
+            fontSize={showYear ? "8" : showQuarter ? "12" : undefined}
+          >{date.toFormat(showDays ? "MMMM yyyy" : dayWidth > 3 ? "MMMM" : "MM")}</text>
+        </g>);
+      })}
+    </g>}
+    {/* week numbers */}
+    {dayWidth > 6 && <g>
+      {planDays.groupBy(p => p.weekStart).map((gr, i) => {
+        let date = DateTime.fromISO(gr.key);
+        let ignore = p.startDate.startOf('week').equals(date) && posX(p.startDate.endOf('week')) < 45;
+
+        return (!ignore && <g key={"week" + gr.key} className="animated-rect">
+          <text className="animated-rect"
+            transform={translate(posX(date), yRule.start('weeks') + yRule.size('weeks') / 2 + 1)}
+            dominantBaseline="middle"
+            fontSize={showQuarter ? '10' : '12'}
+            fill={showQuarter ? PLAN_WEEK_DAY : undefined}
+          >KW{date.weekNumber}</text>
+        </g>);
+      })}
+    </g>}
+    {/* week days*/}
+    {showDays && <g>
+      {planDays.map((di, i) => {
+        let date = DateTime.fromISO(di.day);
+
+        return (<g key={"weekday" + di.day} className="animated-rect">
+          <text className="animated-rect"
+            transform={translate(posX(date), yRule.start('weekDays') + yRule.size('weekDays') / 2 + 1)}
+            dominantBaseline="middle"
+            fontSize='8'
+            fill={PLAN_WEEK_DAY}
+          >{date.weekdayShort?.substring(0, 2)}</text>
+        </g>);
+      })}
+    </g>}
+
+    {/*days*/}
+    {showDays && <g>
+      {planDays.map((di, i) => {
+        let date = DateTime.fromISO(di.day);
+
+        return (<g key={"day" + di.day} className="animated-rect">
+          <text className="animated-rect"
+            transform={translate(posX(date), yRule.start('days') + yRule.size('days') / 2 + 1)}
+            dominantBaseline="middle"
+            fontSize='8'
+            fill={PLAN_WEEK_DAY}
+          >{date.day}</text>
+        </g>);
+      })}
+    </g>}
+
+    {/* workPackages  */}
+    <g>
+      {p.nodes.filter(wpi => wpi.node.parent == null || p.expandedNodes.contains(Number(wpi.node.parent.id))).map((wpi, j) => {
+        var wp = wpi.node;
+        let wpHeight = yRule.size('wp');
+        let rowHeight = yRule.size('row');
+        let wpStartY = yRule.start('row') + (row * 50);
+        row++;
+
+        let wpInfo = wp.isNew ? null : p.wpInfoMap?.get(wp.id!);
+
+        if (wp.isNew ||
+          (p.viewMode == 'Manual' && !wp.startDate || !wp.endDate) ||
+          (p.viewMode == 'Effort' && wpInfo == null))
+          return (
+            <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
+              <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} strokeWidth={1} stroke={PLAN_LINE_COLOR} />
+            </g>
+          );
+
+        let wpS = wp.startDate ? DateTime.fromISO(wp.startDate) : null;
+        let wpE = wp.endDate ? DateTime.fromISO(wp.endDate) : null;
+
+        let sDate = wpS ?? (wpInfo?.startDate)!;
+        let eDate = wpE ?? (wpInfo?.endDate)!;
+        let wpStartX = posX(sDate);
+        let wpEndX = posX(eDate);
+        let wpWidth = wpEndX - wpStartX;
+
+        dependencies.filter(d => is(d.from.node, toLite(wp, wp.isNew))).forEach(d => {
+          d.from.x = wpEndX;
+          d.from.y = wpStartY + (rowHeight / 2);
+        });
+
+        dependencies.filter(d => is(d.to.node, toLite(wp, wp.isNew))).forEach(d => {
+          d.to.x = wpStartX;
+          d.to.y = wpStartY + (rowHeight / 2);
+        });
+
+        var isMilestone = wp.startDate == wp.endDate;
+        var milestoneSize = wpHeight * 1.4;
+
+        return (
+          <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
+            {wpInfo && <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>}
+            <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={PLAN_LINE_COLOR} />
+
+            {isMilestone && <g transform={translate(wpStartX, (rowHeight - milestoneSize) / 2)}>
+              <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wp.progress == 1 ? PLAN_WP_DONE : PLAN_WP_DEFAULT} />
+            </g>}
+            {!isMilestone && <g transform={translate(wpStartX, yRule.size('margin'))}>
+              {wp.progress < 1 && <rect
+                className="animated-rect"
+                transform={translate(0, 0)}
+                width={wpWidth}
+                height={wpHeight}
+                strokeWidth="1"
+                fill={PLAN_WP_DEFAULT}
+                rx={3} />}
+              {wp.progress < 1 && wpWidth > 4 && <StartRoundedRect width={wp.progress * wpWidth} height={wpHeight} />}
+              {wp.progress == 1 && <rect
+                className="animated-rect"
+                transform={translate(0, 0)}
+                width={wpWidth * wp.progress}
+                height={wpHeight}
+                strokeWidth="1"
+                fill={PLAN_WP_DONE}
+                rx={3} />}
+            </g>}
+            {wpInfo && wpInfo.errors.length > 0 && <FontAwesomeIcon icon={"warning"} width={10} height={10} x={0} y={20} color={wpInfo.errors.some(s => s.type == 'Error') ? 'red' : 'orange'} />}
+          </g>);
+      })}
+
+    </g>
+    <g>
+      {dependencies.filter(d => (d.from.node.parent == null || p.expandedNodes.contains(Number(d.from.node.parent.id))) &&
+        (d.to.node.parent == null || p.expandedNodes.contains(Number(d.to.node.parent.id))))
+        .map(d => {
+          if (Math.abs(d.from.x - d.to.x) < 5)
+            return <line key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect" x1={d.from.x} y1={d.from.y} x2={d.to.x} y2={d.to.y} stroke={PLAN_DEPENDENCY} strokeWidth="1" />;
+          return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
+            points={`${d.from.x}, ${d.from.y} ${d.from.x + (d.to.x - d.from.x) / 2}, ${d.from.y}, ${d.from.x + (d.to.x - d.from.x) / 2}, ${d.to.y} ${d.to.x - 2} ${d.to.y}`}
+            fill="none"
+            stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
+            strokeWidth="1"
+            markerEnd={d.from.x + 5 < d.to.x ? 'url(#triangle)' : undefined} />;
+        }
+        )}
+    </g>
+    {currentDate && <g transform={translate(posX(currentDate), 0)}>
+      <line x1={0} y1={0} x2={0} y2={p.div.clientHeight} strokeDasharray="5" stroke='red' />
+      <path d='M 0 0 H 12 L 8 4 L 12 9 H 0 Z' fill='red' />
+    </g>}
+  </svg>
+  );
+}
+function StartRoundedRect({ width, height }: { width: number; height: number; }): React.ReactNode {
+  if (width <= 0)
+    return null;
+  var finalWidth = width <= 3 ? 0 : width - 3;
+  return <path d={`M0,3 q0,-3 3,-3 h${finalWidth} v${height} h-${finalWidth} q-3,0 -3,-3 v-${height - 6} z`} fill={PLAN_WP_DONE} />;
+}

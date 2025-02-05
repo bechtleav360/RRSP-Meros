@@ -18,6 +18,19 @@ public class ProjectPlanEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    public DateOnly StartDate { get; set; }
+
+    public DateOnly EndDate { get; set; }
+
+    public int WorkingDaysPerWeek { get; set; } = 5;
+    public int WeeksPerSprint { get; set; } = 3;
+
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal PlanTolerance { get; set; } = 0.2M;
+
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal RiskDrivenEffortWeight { get; set; } = 0.5M;
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -25,6 +38,7 @@ public class ProjectPlanEntity : Entity
 [AutoInit]
 public static class ProjectPlanOperation
 {
+    public static readonly ConstructSymbol<ProjectPlanEntity>.Simple Create;
     public static readonly ExecuteSymbol<ProjectPlanEntity> Save;
     public static readonly DeleteSymbol<ProjectPlanEntity> Delete;
 }
@@ -230,8 +244,26 @@ public enum WorkPackageMessage
     WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask,
     [Description("Work Package Basic info (Start-Date, End-Date, Progress)")]
     WorkPackageBasicInfoStartDateEndDateProgress,
+    [Description("Work Package Effort info (Assigned role, Minimum Effor, Risk based Effort and Planned Effort)")]
+    WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort,
     DateIsInvalid,
     Planner,
+    [Description("Error: Start date is not set, calculated value is {0}")]
+    ErrorStartDateIsNotSetCalculatedValueIs0,
+    [Description("Error: End date is not set, calculated value is {0}")]
+    ErrorEndDateIsNotSetCalculatedValueIs0,
+    [Description("Warning: Start date is samller than {0}")]
+    WarningStartDateIsSmallerThan0,
+    [Description("Warning: Start date is bigger than {0}")]
+    WarningStartDateIsBiggerThan0,
+    [Description("Warning: End date is bigger than {0}")]
+    WarningEndDateIsBiggerThan0,
+    [Description("Error: End date can not be smaller than {0}")]
+    ErrorEndDateCanNotBeSmallerThan0,
+    [Description("Error: Start date is smaller than plan start date {0}")]
+    ErrorStartDateIsSmallerThanPlanStartDate0,
+    [Description("Error: End date is bigger than plan end date {0}")]
+    ErrorEndDateIsBiggerThanPlanEndDate0,
 }
 
 public class SavePlanModel : ModelEntity
@@ -406,4 +438,17 @@ public class WPMoveModel : ModelEntity
 {
     public PSCMoveTo MoveTo { get; set; }
     public Lite<ProjectWorkPackageEntity> Sibling { get; set; }
+}
+
+public enum PlannerView
+{
+    Manual,
+    Effort,
+    Baseline
+}
+
+public class ProjectPlannerModel : ModelEntity
+{
+    public PlannerView SelectedView { get; set; }
+
 }

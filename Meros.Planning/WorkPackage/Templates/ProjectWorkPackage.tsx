@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityLine, EntityStrip, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageConfigurationEntity, WorkPackageMessage } from "../Meros.Planning.WorkPackage";
+import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from "../Meros.Planning.WorkPackage";
 import { MultiFileLine, FileLine } from "../../../../Framework/Extensions/Signum.Files/Files";
 import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
 import { Finder } from "../../../../Framework/Signum/React/Finder";
@@ -9,6 +9,7 @@ import { ProjectRiskEntity } from "../../../Meros.Risk/Meros.Risk";
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
 import { ProjectRequirementEntity, ProjectDeliverableEntity } from "../../PSC/Meros.Planning.PSC";
 import { DateTime } from 'luxon'
+import { Navigator } from '@framework/Navigator'
 
 interface SprintInfo {
   id: number | null;
@@ -22,28 +23,23 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
   const project = Finder.useInDB(p.ctx.value.projectPlan, ProjectPlanEntity.token(pp => pp.project));
   const hasChild = Finder.useInDB(p.ctx.value, ProjectWorkPackageEntity.token(wp => wp.entity).expression("HasChild"));
 
-  var configuration = useAPI(() => Finder.fetchEntities({
-    queryName: WorkPackageConfigurationEntity,
-    filterOptions: [
-      { token: WorkPackageConfigurationEntity.token(p => p.entity.project), value: project },
-    ],
-  }).then(list => list.singleOrNull()), [project]);
+  var projectPlan = Navigator.useFetchEntity(ProjectPlanEntity, p.ctx.value.projectPlan.id, undefined, [p.ctx.value.projectPlan]);
 
   var sprints = React.useMemo(() => {
-    if (configuration == null)
+    if (projectPlan == null)
       return [];
-    var start = configuration?.startDate ? DateTime.fromISO(configuration.startDate) : DateTime.now();
-    var end = configuration?.endDate ? DateTime.fromISO(configuration.endDate) : DateTime.now().plus({ 'year': 1 });
+    var start = projectPlan.startDate ? DateTime.fromISO(projectPlan.startDate) : DateTime.now();
+    var end = projectPlan.endDate ? DateTime.fromISO(projectPlan.endDate) : DateTime.now().plus({ 'year': 1 });
     var list: SprintInfo[] = [{ id: null, name: " - " }];
     var sn = 1;
     while (start < end) {
-      var sprintEnd = start.plus({ week: configuration?.weeksPerSprint }).minus({ day: 1 });
+      var sprintEnd = start.plus({ week: projectPlan.weeksPerSprint }).minus({ day: 1 });
       list.push({ id: sn, name: WorkPackageMessage.Sprint0From1To2.niceToString(sn, start.toLocaleString(), sprintEnd.toLocaleString()) });
       start = sprintEnd.plus({ day: 1 });
       sn++;
     };
     return list;
-  }, [configuration]);
+  }, [projectPlan]);
 
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 

@@ -204,6 +204,11 @@
     <Member Name="SoSo" Description="So so" />
     <Member Name="Worst" Description="Schlechteste" />
   </Type>
+  <Type Name="PlannerView" Description="Planer-Ansicht">
+    <Member Name="Baseline" Description="Grundlinie" />
+    <Member Name="Effort" Description="Aufwand" />
+    <Member Name="Manual" Description="Manuell" />
+  </Type>
   <Type Name="PlanningRoleEntity" Description="Planung Rolle">
     <Member Name="Allocated" Description="Zugewiesen" />
     <Member Name="CapacityPerWeek" Description="Kapazität pro Woche" />
@@ -426,6 +431,24 @@
     <Member Name="Project" Description="Projekt" />
     <Member Name="Time" Description="Zeit" />
   </Type>
+  <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektplen" Gender="m">
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="PlanTolerance" Description="Toleranz planen" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="RiskDrivenEffortWeight" Description="Risikogetriebenes Aufwandsgewicht" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="WeeksPerSprint" Description="Wochen pro Sprint" />
+    <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
+  </Type>
+  <Type Name="ProjectPlannerModel" Description="Projektplaner">
+    <Member Name="SelectedView" Description="Ausgewählte Ansicht" />
+  </Type>
+  <Type Name="ProjectPlanOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProjectProjectCharterTemplateEntity" Description="Projekt Projektcharta-Vorlage" PluralDescription="Projekt Projektcharta Vorlagen" Gender="n">
     <Member Name="Project" Description="Projekt" />
     <Member Name="Template" Description="Vorlage" />
@@ -534,6 +557,7 @@
     <Member Name="Attachments" Description="Anhänge" />
     <Member Name="Deliverables" Description="Lieferumfang" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="EffectiveDuration" Description="Effektive Dauer" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="IssueKey" Description="Ausgabeschlüssel" />
@@ -542,7 +566,7 @@
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
     <Member Name="Prerequisites" Description="Voraussetzungen" />
     <Member Name="Progress" Description="Fortschritt" />
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="ProjectPlan" Description="Projektplan" />
     <Member Name="Purpose" Description="Zweck" />
     <Member Name="Requirements" Description="Anforderungen" />
     <Member Name="RiskDrivenEffort" Description="Risikoorientierter Aufwand" />
@@ -590,7 +614,6 @@
     <Member Name="_0RowsAreImported" Description="{0} Zeilen werden importiert." />
     <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
     <Member Name="AddChild" Description="Kind hinzufügen" />
-    <Member Name="AddSibling" Description="Geschwister hinzufügen" />
     <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
     <Member Name="Chart" Description="Diagramm" />
     <Member Name="Child" Description="Kind" />
@@ -604,6 +627,7 @@
     <Member Name="HideDetail" Description="Detail ausblenden" />
     <Member Name="ImportFromExcel" Description="Import aus Excel" />
     <Member Name="ImportFromServiceTemplate" Description="Aus Servicevorlage importieren" />
+    <Member Name="InsertSibling" Description="Geschwistermodell einfügen" />
     <Member Name="ParentOf0NotFound" Description="Elternteil von {0} nicht gefunden" />
     <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
@@ -910,22 +934,6 @@
     <Member Name="NoChange" Description="Keine Änderung" />
     <Member Name="Updated" Description="Aktualisierte" />
   </Type>
-  <Type Name="WorkPackageConfigurationEntity" Description="Arbeitspaket-Konfiguration">
-    <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="HidePastSprints" Description="Vergangene Sprints ausblenden" />
-    <Member Name="HideWeekNumber" Description="Wochennummer ausblenden" />
-    <Member Name="PlanTolerance" Description="Plan-Toleranz" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="RiskDrivenEffortWeight" Description="Risikoabhängige Aufwandsgewichtung" />
-    <Member Name="StartDate" Description="Startdatum" />
-    <Member Name="WeeksPerSprint" Description="Wochen pro Sprint" />
-    <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
-  </Type>
-  <Type Name="WorkPackageConfigurationOperation">
-    <Member Name="Create" Description="Erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="WorkPackageFileType">
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="ReportFile" Description="Berichtsdatei" />
@@ -941,6 +949,9 @@
     <Member Name="Days" Description="Tage" />
     <Member Name="Duration" Description="Dauer (Wochen)" />
     <Member Name="EndDateWithBuffer0" Description="Enddatum mit Puffer ({0})" />
+    <Member Name="ErrorEndDateCanNotBeSmallerThan0" Description="Fehler: Enddatum kann nicht kleiner als {0} sein" />
+    <Member Name="ErrorEndDateIsNotSetCalculatedValueIs0" Description="Fehler: Das Enddatum ist nicht festgelegt, der berechnete Wert ist {0}" />
+    <Member Name="ErrorStartDateIsNotSetCalculatedValueIs0" Description="Fehler: Startdatum ist nicht festgelegt, berechneter Wert ist {0}" />
     <Member Name="Expand" Description="Erweitern" />
     <Member Name="For0InWeek1ThereIsNotEnoughResourceToAllocate" Description="Für {0} in Woche {1} gibt es nicht genug Ressourcen, um sie zuzuweisen" />
     <Member Name="For0PlannedEffortIsNotSet" Description="Für {0} geplanter Aufwand nicht festgelegt ist" />
@@ -956,6 +967,7 @@
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
     <Member Name="NumberOfWorkPackages" Description="Anzahl der Arbeitspakete" />
     <Member Name="Percent" Description="Prozent" />
+    <Member Name="Planner" Description="Planer" />
     <Member Name="PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram" Description="Planungsdaten nicht abgeschlossen sind, sichern Sie die Planung zunächst im Arbeitspaketdiagramm." />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
@@ -974,8 +986,12 @@
     <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
     <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
     <Member Name="TypeMustSetToTask0" Description="Der Typ muss auf Task festgelegt sein. &#xA; {0} " />
+    <Member Name="WarningEndDateIsBiggerThan0" Description="Warnung: Enddatum ist größer als {0}" />
+    <Member Name="WarningStartDateIsBiggerThan0" Description="Warnung: Startdatum ist größer als {0}" />
+    <Member Name="WarningStartDateIsSmallerThan0" Description="Warnung: Startdatum ist kleiner als {0}" />
     <Member Name="WorkPackageBasicInfoStartDateEndDateProgress" Description="Arbeitspaket Grundlegende Informationen (Startdatum, Enddatum, Fortschritt)" />
     <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
+    <Member Name="WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort" Description="Info zum Arbeitspaketaufwand (Zugewiesene Rolle, Mindestaufwand, Risikobasierter Aufwand und Geplanter Aufwand)" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />
     <Member Name="WorkPackagesAreChangedAfterSyncStart" Description="Arbeitspakete werden nach dem Sync-Start geändert" />
     <Member Name="WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty" Description="Die Konfiguration der Arbeitspaketsynchronisierung wurde nicht gefunden oder die Jira-Einstellung ist leer" />
@@ -1018,6 +1034,10 @@
     <Member Name="StartDateField" Description="Feld Startdatum" />
     <Member Name="WorkPackageIDField" Description="Feld Arbeitspaket-ID" />
     <Member Name="WPTypes" Description="WP-Typen" />
+  </Type>
+  <Type Name="WPMoveModel" Description="WP-Umzug">
+    <Member Name="MoveTo" Description="Verschieben nach" />
+    <Member Name="Sibling" Description="Geschwister" />
   </Type>
   <Type Name="WPSyncConfigurationEntity" Description="WP-Sync-Konfiguration">
     <Member Name="JIRA" Description="JIRA" />
