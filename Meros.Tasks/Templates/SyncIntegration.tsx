@@ -62,8 +62,7 @@ function FullProject(p: { ctx: TypeContext<SyncIntegrationEmbedded>, onRefresh: 
             return Navigator.view(pack!)
               .then(() => p.onRefresh());
           });
-          eoc.click();
-          return Promise.resolve();
+          return eoc.click();
         }}
       />
     </>

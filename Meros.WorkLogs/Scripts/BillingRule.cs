@@ -33,6 +33,14 @@ public class BillingRuleEntity : Entity, ICanBeOrdered
 
     [Ignore]
     public SqlHierarchyId? IfTaskRoute;
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(ThenOrderPosition) && ThenBehaviour == BillableBehaviour.Workable && ThenOrderPosition == null)
+            return BillingRuleMessage.WhenThenBehaviourIsWorkableOrderPositionCanNotBeEmpty.NiceToString();
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 [AllowUnathenticated]
@@ -54,6 +62,8 @@ public enum BillingRuleMessage
     [Description("Applicable to (conditions and priority)")]
     ApplicableToConditionsAndPriority,
     SaveChangesFirst,
-    NoRuleFound
+    NoRuleFound,
+    [Description("When Then behaviour is Workable, order position can not be empty.")]
+    WhenThenBehaviourIsWorkableOrderPositionCanNotBeEmpty
 }
 
