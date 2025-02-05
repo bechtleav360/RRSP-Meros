@@ -118,8 +118,8 @@ export function ProjectWorkPackagesChart(p: {
 
     let delta = 1 - (e.deltaY > 0 ? (1 / inc) : inc);
 
-    p.setStartDate(a => a.plus({ days: -Math.round(totalDays * delta * ratio) }));
-    p.setEndDate(a => a.plus({ days: Math.round(totalDays * delta * (1 - ratio)) }));
+    p.setStartDate(a => a!.plus({ days: -Math.round(totalDays * delta * ratio) }));
+    p.setEndDate(a => a!.plus({ days: Math.round(totalDays * delta * (1 - ratio)) }));
   }
 
   function posX(date: DateTime) {
@@ -154,8 +154,8 @@ export function ProjectWorkPackagesChart(p: {
       setMouseIsMoved(true);
 
       var movedDays = Math.round(e.movementX / dayWidth);
-      p.setStartDate(a => a.plus({ days: -movedDays }));
-      p.setEndDate(a => a.plus({ days: -movedDays }));
+      p.setStartDate(a => a!.plus({ days: -movedDays }));
+      p.setEndDate(a => a!.plus({ days: -movedDays }));
     } else if (mouseIsMoved)
       setMouseIsMoved(false);
   }
