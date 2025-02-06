@@ -264,6 +264,10 @@ public enum WorkPackageMessage
     ErrorStartDateIsSmallerThanPlanStartDate0,
     [Description("Error: End date is bigger than plan end date {0}")]
     ErrorEndDateIsBiggerThanPlanEndDate0,
+    [Description("Please confirm you want to delete work package {0} with all children!")]
+    PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren,
+    [Description("The work package {0} is used as prerequisite, please confirm you want to delete it with all its children and remove from prerequisites list!")]
+    TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList
 }
 
 public class SavePlanModel : ModelEntity

@@ -378,6 +378,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
   useSignalRCallback(signalRConnection, "ReloadNodes", () => {
     reloadNodes();
+    updateVersion();
   }, []);
 
   useSignalRCallback(signalRConnection, "UsersChanged", () => reloadConnections(), []);

@@ -893,10 +893,16 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
         {
             Delete = (e, _) =>
             {
-                Database.Query<ProjectWorkPackageEntity>()
+                var deletingItems = Database.Query<ProjectWorkPackageEntity>()
                     .Where(w => w.ProjectPlan.Is(e.ProjectPlan) && w.RouteId!.StartsWith(e.RouteId!)).OrderByDescending(w => w.Route)
-                    .ToList()
-                    .ForEach(w => w.Delete());
+                    .ToList();
+
+                Database.MListQuery((ProjectWorkPackageEntity wp) => wp.Prerequisites)
+                    .Where(p => deletingItems.Any(di => di.Is(p.Element)))
+                    .UnsafeDeleteMList();
+                
+                deletingItems.ForEach(w => w.Delete());
+
                 using (var ec = new EntityCache())
                 {
                     EntityCache.Add(e);

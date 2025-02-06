@@ -183,6 +183,8 @@ export namespace WorkPackageMessage {
   export const ErrorEndDateCanNotBeSmallerThan0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorEndDateCanNotBeSmallerThan0");
   export const ErrorStartDateIsSmallerThanPlanStartDate0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorStartDateIsSmallerThanPlanStartDate0");
   export const ErrorEndDateIsBiggerThanPlanEndDate0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorEndDateIsBiggerThanPlanEndDate0");
+  export const PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren: MessageKey = new MessageKey("WorkPackageMessage", "PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren");
+  export const TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList: MessageKey = new MessageKey("WorkPackageMessage", "TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

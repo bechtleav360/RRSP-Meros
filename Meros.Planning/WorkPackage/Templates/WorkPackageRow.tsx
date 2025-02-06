@@ -437,10 +437,13 @@ export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseE
     });
     return;
   }
+  var deleteing = nodes.filter(n => n.routeId?.startsWith(node.routeId!)).map(n => toLite(n));
+  var isPrerequisite = nodes.flatMap(n => n.prerequisites).some(p => deleteing.some(d => is(p.element, d)));
 
   var result = await MessageModal.show({
     title: OperationMessage.Confirm.niceToString(),
-    message: PSCMessage.PleaseConfirmYouWantToDeleteNode0WithAllSubNodes.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(node)}</strong>),
+    message: isPrerequisite ? WorkPackageMessage.TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(node)}</strong>) :
+      WorkPackageMessage.PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(node)}</strong>),
     buttons: "yes_no",
     icon: "warning",
     style: "warning",
