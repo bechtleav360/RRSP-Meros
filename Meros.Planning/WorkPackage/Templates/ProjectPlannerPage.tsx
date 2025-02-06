@@ -25,7 +25,12 @@ import { DateTime } from 'luxon'
 import { useEffect } from 'react'
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 import { DraggedOverInfo, WorkPackageRow } from './WorkPackageRow'
-import { PLAN_HEADER_COLOR, ProjectWorkPackagesChart } from './ProjectWorkPackagesChart'
+import { PLAN_HEADER_COLOR, ProjectPlanChart } from './ProjectPlanChart'
+
+export interface NodePack {
+  loadTime: string;
+  nodes: NodeInfo[];
+}
 
 export interface NodeInfo {
   node: ProjectWorkPackageEntity;
@@ -37,6 +42,11 @@ export interface ManualDateError {
   message: string;
   type: "Error" | "Warning";
   source: "Start" | "End" | "Effort" | "Role";
+}
+
+interface ResourcePack {
+  resouceVersion: number;
+  resources: ResourceWeeklyInfo[];
 }
 
 interface AllocationInfo {
@@ -105,7 +115,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   var hasWriteAccess = React.useMemo(() => ProjectWorkPackageEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = React.useMemo(() => new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }), []);
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo[] | null) => projectPlan == null ? null : Finder.fetchEntities({
+  const [nodesPack, reloadNodes] = useAPIWithReload<NodePack | null>((signal, oldData?: NodePack | null) => projectPlan == null ? null : Finder.fetchEntities({
     queryName: ProjectWorkPackageEntity,
     filterOptions: [
       { token: ProjectWorkPackageEntity.token(p => p.entity.projectPlan), value: projectPlan },
@@ -115,7 +125,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
     var nodeInfoList = list.map(n => softCast<NodeInfo>({ node: n }));
 
-    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
+    var modifiedNodes = oldData?.nodes.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
       var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
@@ -142,45 +152,50 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     });
 
     if (hasWriteAccess) {
-      var prevNewNode = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
+      var prevNewNode = oldData?.nodes.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
       var newNode = prevNewNode && prevNewNode.node.saving != 'saved' ? prevNewNode.node : ProjectWorkPackageEntity.New({ projectPlan: toLite(projectPlan!) });
       nodeInfoList.push({ node: newNode });
     }
 
-    var prevSibling = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'sibling');
+    var prevSibling = oldData?.nodes.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'sibling');
     if (hasWriteAccess && prevSibling) {
-      var index = oldData?.indexOf(prevSibling.source!);
+      var index = oldData?.nodes.indexOf(prevSibling.source!);
       if (index && index != -1)
         nodeInfoList.insertAt(index + 1, prevSibling);
     }
 
-    var prevChild = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'child');
+    var prevChild = oldData?.nodes.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'child');
     if (hasWriteAccess && prevChild) {
-      var index = oldData?.indexOf(prevChild.source!);
+      var index = oldData?.nodes.indexOf(prevChild.source!);
       if (index && index != -1)
         nodeInfoList.insertAt(index + 1, prevChild);
     }
-    return nodeInfoList;
+    return softCast<NodePack>({ loadTime: DateTime.now().toISO(), nodes: nodeInfoList });
   }), [projectPlan], { avoidReset: true });
 
   const [viewStartDate, setViewStartDate] = React.useState<DateTime>();
   const [viewEndDate, setViewEndDate] = React.useState<DateTime>();
 
   React.useEffect(() => {
-    if (!nodes)
+    if (!nodesPack)
       return;
 
-    var sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!).startOf('day').startOf('week');
+    var sDate = DateTime.fromISO(nodesPack.nodes.min(n => n.node.startDate)!).startOf('day').startOf('week');
     if (sDate.isValid && (!viewStartDate || sDate < viewStartDate))
       setViewStartDate(sDate);
-    var eDate = DateTime.fromISO(nodes?.max(n => n.node.endDate)!).endOf('week');
+    var eDate = DateTime.fromISO(nodesPack?.nodes.max(n => n.node.endDate)!).endOf('week');
     if (eDate.isValid && (!viewEndDate ||eDate > viewEndDate))
       setViewEndDate(eDate);
-  }, [nodes, version]);
+  }, [nodesPack?.loadTime, version]);
 
-  const planStartDate = React.useMemo(() => projectPlan == null ? null : DateTime.fromISO(projectPlan.startDate).startOf('day'), [projectPlan]);
+  const planStartDate = React.useMemo(() => {
+    if (projectPlan == null || nodesPack == null)
+      return null;
+    var minStartDate = nodesPack.nodes.filter(n => n.node.startDate).min(n => n.node.startDate)!;
+    return DateTime.fromISO(minStartDate > projectPlan.startDate ? projectPlan.startDate : minStartDate).startOf('day');
+  }, [projectPlan, nodesPack?.loadTime, version]); 
 
-  var resources = useAPI(() => projectPlan && planStartDate && Finder.fetchEntities({
+  var resourcePack = useAPI<ResourcePack | null | undefined>(() => projectPlan && planStartDate && Finder.fetchEntities({
     queryName: PlanningRoleEntity,
     filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: projectPlan.project }]
   }).then(list => {
@@ -204,16 +219,16 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       })
     });
 
-    return rwi.map(r => r);
-  }), [projectPlan, planStartDate, version], { avoidReset: true });
+    return softCast<ResourcePack>({resouceVersion: version, resources: rwi.map(r => r)});
+  }), [planStartDate, version, nodesPack?.loadTime], { avoidReset: true });
 
   const wpInfos = useAPI(() => {
     let wpiList = new Map<number | string, WPInfo>();
 
-    if (nodes == null || projectPlan == null || planStartDate == null)
+    if (nodesPack == null || projectPlan == null || planStartDate == null)
       return null;
 
-    const workPackagesMap = nodes.filter(n => !n.node.isNew).toMap(a => a.node.id!, a => a.node);
+    const workPackagesMap = nodesPack.nodes.filter(n => !n.node.isNew).toMap(a => a.node.id!, a => a.node);
 
     function nodeAndParentsPrerequisities(wp: ProjectWorkPackageEntity) {
 
@@ -254,7 +269,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       let prerequisites = nodeAndParentsPrerequisities(wp);
       prerequisites.forEach(pre => calculateInfo(pre, infoMap));
 
-      var children = nodes!.filter(l => is(l.node.parent, wp)).map(n => n.node);
+      var children = nodesPack!.nodes.filter(l => is(l.node.parent, wp)).map(n => n.node);
       children.forEach(child => calculateInfo(child, infoMap));
 
       let sprintNumber = nodeAndParentsSprintNumber(wp);
@@ -276,21 +291,23 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
           errors.push({ message: WorkPackageMessage.For0PlannedEffortIsNotSet.niceToString(wp.routeId), type: "Warning", source: "Effort" });
         }
 
-        if (wp.assignedTo != null && resources?.some(r => is(r.role, wp.assignedTo))) {
+        if (wp.assignedTo != null && resourcePack?.resources.some(r => is(r.role, wp.assignedTo))) {
           let unAllocated = effort;
           let week = wpStartDate;
           while (unAllocated > 0) {
 
-            let weekResources = resources.filter(r => week >= r.weekStart && week < r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0);
+            let weekResources = resourcePack.resources.filter(r => week >= r.weekStart && week < r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0);
             let remainedCapacity = weekResources.sum(r => r.remained);
 
             if (unAllocated <= remainedCapacity) {
               while (unAllocated > 0) {
                 let remainedResources = weekResources.filter(r => r.remained > 0 && !r.allocated.some(a => is(a.wp, wp)));
-                let resource = remainedResources.orderBy(r => r.remained).first();
-                let allocate = remainedResources.length == 1 ? unAllocated : Math.min(resource.remained, Math.round(unAllocated / remainedResources.length));
-                resource.allocated.push({ wp: wp, amount: allocate });
-                resource.remained -= allocate;
+                let resource = remainedResources.orderBy(r => r.remained).firstOrNull();
+                if (!resource)
+                  debugger;
+                let allocate = remainedResources.length == 1 ? unAllocated : Math.min(resource!.remained, Math.round(unAllocated / remainedResources.length));
+                resource!.allocated.push({ wp: wp, amount: allocate });
+                resource!.remained -= allocate;
                 unAllocated -= allocate;
               }
 
@@ -321,7 +338,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       }
     }
 
-    nodes.filter(wp => wp.node.parent == null && !wp.node.isNew).forEach(wp => calculateInfo(wp.node, wpiList));
+    nodesPack.nodes.filter(wp => wp.node.parent == null && !wp.node.isNew).forEach(wp => calculateInfo(wp.node, wpiList));
 
     var dateFormat = "dd.MM.yyyy HH:mm";
     wpiList.forEach(wpInfo => {
@@ -352,9 +369,9 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     });
 
     return wpiList;
-  }, [resources, planStartDate, version], { avoidReset: true });
+  }, [resourcePack?.resouceVersion], { avoidReset: true });
 
-  var newNode = React.useMemo(() => nodes?.single(n => n.node.isNew && n.newMode == null).node, [nodes]);
+  var newNode = React.useMemo(() => nodesPack?.nodes.single(n => n.node.isNew && n.newMode == null).node, [nodesPack]);
   React.useEffect(() => {
     if (newNode && focused && focused.id == null)
       setFocused(toLite(newNode, true));
@@ -367,8 +384,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   const [connections, reloadConnections] = useAPIWithReload(() => signalRConnection && signalRConnection.state == HubConnectionState.Connected ?
     signalRConnection?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [signalRConnection?.state, hubKey], { avoidReset: true });
 
-  useBeforeUnload(Boolean(nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise))));
-  useLooseChanges(Boolean(nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise))));
+  useBeforeUnload(Boolean(nodesPack?.nodes.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise))));
+  useLooseChanges(Boolean(nodesPack?.nodes.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise))));
 
   useSignalRGroup(signalRConnection, {
     enterGroup: co => co.send("EnterPlanner", hubKey, user),
@@ -383,10 +400,10 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
   useSignalRCallback(signalRConnection, "UsersChanged", () => reloadConnections(), []);
 
-  if (connections === undefined || nodes === undefined || projectPlan == undefined || model === undefined || wpInfos === undefined || planStartDate === undefined)
+  if (connections === undefined || nodesPack === undefined || projectPlan == undefined || model === undefined || wpInfos === undefined || planStartDate === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  var focusedNode = nodes?.singleOrNull(n => is(n.node, focused))?.node;
+  var focusedNode = nodesPack?.nodes.singleOrNull(n => is(n.node, focused))?.node;
   const modelCtx = TypeContext.root<ProjectPlannerModel>(model);
   var isMobile = window.innerWidth < 768;
 
@@ -402,10 +419,10 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       return;
 
     if (focusedNode && !is(focusedNode, node)) {
-      var nodeInfo = nodes!.singleOrNull(n => is(n.node, focused));
+      var nodeInfo = nodesPack!.nodes.singleOrNull(n => is(n.node, focused));
       if (nodeInfo) {
         if (nodeInfo.newMode != null && nodeInfo.node.title == null) {
-          nodes!.remove(nodeInfo);
+          nodesPack!.nodes.remove(nodeInfo);
         }
         else {
           handleSaveAndRemoveLock(nodeInfo);
@@ -433,9 +450,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     if (node.isNew || GraphExplorer.hasChanges(cloned)) {
       node.saving = Operations.API.executeEntity(cloned, ni.newMode == 'sibling' ? ProjectWorkPackageOperation.CreateSibling : ProjectWorkPackageOperation.Save,
         ni.newMode == 'sibling' ? toLite(ni.source!.node, ni.source!.node.isNew) : null).then(g => {
-          nodes!.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity);
+          nodesPack!.nodes.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity);
           node.saving = "saved";
-          updateVersion();
           if (lite.id) {
             signalRConnection?.send("RemoveLock", hubKey, lite);
           }
@@ -444,7 +460,6 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             GraphExplorer.setModelState(node, error.modelState, "");
           }
           node.saving = "error";
-          updateVersion();
         });
     } else {
       if (node.modified)
@@ -474,11 +489,11 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             e.preventDefault();
             WorkPackageClient.API.exportWorkPackagesToExcel(toLite(projectPlan!));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
-          {projectPlan && nodes && <button className="btn btn-sm btn-outline-primary mx-2" onClick={e => {
+          {projectPlan && nodesPack && <button className="btn btn-sm btn-outline-primary mx-2" onClick={e => {
             e.preventDefault();
             MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
-              message: <WorkPackagesSummary projectId={projectPlan!.id?.toString()!} workPackages={nodes.map(n => n.node)} projectPlan={projectPlan} />,
+              message: <WorkPackagesSummary projectId={projectPlan!.id?.toString()!} workPackages={nodesPack.nodes.map(n => n.node)} projectPlan={projectPlan} />,
               size: 'lg',
               style: 'info',
               buttons: 'ok'
@@ -511,7 +526,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               }}><FontAwesomeIcon fontSize='10' icon={isInfoExpanded ? 'chevron-double-left' : 'chevron-double-right'} /></button>}
             </div>
           </div>
-          {nodes?.filter(n => n.node.parent == null || expandedNodes.contains(Number(n.node.parent.id))).map((g, index) =>
+          {nodesPack?.nodes.filter(n => n.node.parent == null || expandedNodes.contains(Number(n.node.parent.id))).map((g, index) =>
             <WorkPackageRow
               key={g.node.id ?? g.node.temporalId}
               wpTreeHandle={{
@@ -522,14 +537,14 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               }}
               hasWriteAccess={hasWriteAccess}
               node={g.node}
-              nodes={nodes}
+              nodes={nodesPack.nodes}
               focusedNode={focused}
               onFocus={e => handleFocus(e)}
               onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
               connections={connections ?? []}
               onReload={() => {
-                updateVersion();
                 reloadNodes();
+                updateVersion();
               }}
               isInfoExpanded={isInfoExpanded}
               expandedNodes={expandedNodes}
@@ -542,11 +557,12 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               }}
               wpInfoMap={wpInfos}
               viewMode={model.selectedView}
+              project={projectPlan!.project}
             />
           )}
         </div>
         {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-6" : "col-xs-0 col-lg-8")} ref={divRef} >
-          {nodes && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectWorkPackagesChart
+          {nodesPack && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectPlanChart
             div={divRef.current!}
             svgRef={svgRef}
             startDate={viewStartDate}
@@ -554,7 +570,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             setStartDate={setViewStartDate}
             setEndDate={setViewEndDate}
             projectPlan={projectPlan}
-            nodes={nodes}
+            nodes={nodesPack.nodes}
             version={version}
             expandedNodes={expandedNodes}
             viewMode={model.selectedView}

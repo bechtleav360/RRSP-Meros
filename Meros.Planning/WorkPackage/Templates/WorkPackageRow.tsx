@@ -17,7 +17,9 @@ import { NodeInfo, WPInfo, ManualDateError } from './ProjectPlannerPage';
 import { DateTime } from 'luxon'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.External';
-import { PLAN_LINE_COLOR } from './ProjectWorkPackagesChart';
+import { PLAN_LINE_COLOR } from './ProjectPlanChart';
+import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
+import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -37,305 +39,310 @@ interface WPTreeHandle {
 
 
 export function WorkPackageRow(p: {
-    wpTreeHandle: WPTreeHandle;
-    hasWriteAccess: boolean;
-    node: ProjectWorkPackageEntity;
-    nodes: NodeInfo[];
-    focusedNode?: Lite<ProjectWorkPackageEntity>;
-    onFocus: (n: ProjectWorkPackageEntity) => void;
-    onSaveAndRemoveLock: (n: NodeInfo) => void;
-    onReload: () => void;
-    connections: PSCClient.PSCConnection[];
-    isInfoExpanded: boolean;
-    expandedNodes: number[];
-    setExpanded: (node: ProjectWorkPackageEntity) => void;
-    wpInfoMap: Map<string | number, WPInfo> | null;
-    viewMode: PlannerView;
+  wpTreeHandle: WPTreeHandle;
+  hasWriteAccess: boolean;
+  node: ProjectWorkPackageEntity;
+  nodes: NodeInfo[];
+  focusedNode?: Lite<ProjectWorkPackageEntity>;
+  onFocus: (n: ProjectWorkPackageEntity) => void;
+  onSaveAndRemoveLock: (n: NodeInfo) => void;
+  onReload: () => void;
+  connections: PSCClient.PSCConnection[];
+  isInfoExpanded: boolean;
+  expandedNodes: number[];
+  setExpanded: (node: ProjectWorkPackageEntity) => void;
+  wpInfoMap: Map<string | number, WPInfo> | null;
+  viewMode: PlannerView;
+  project: Lite<ProjectEntity>;
 }): React.JSX.Element {
-    var node = p.node;
-    const forceUpdate = useForceUpdate();
-    const children = p.nodes.filter(n => is(n.node.parent, node));
-    const hasChild = children.length > 0;
-    var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || node.isNew);
+  var node = p.node;
+  const forceUpdate = useForceUpdate();
+  const children = p.nodes.filter(n => is(n.node.parent, node));
+  const hasChild = children.length > 0;
+  var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || node.isNew);
 
-    const [isClickInside, setIsClickInside] = React.useState(false);
-    const rowDiv = React.useRef<HTMLDivElement>(null);
-    const [disableAutoFocus, setDisableAutoFocus] = React.useState(false);
-    const [duration, setDuration] = React.useState<number | string>(workingDaysBetween(node.startDate, node.endDate) ?? '');
-    useEffect(() => {
-        var nd = workingDaysBetween(node.startDate, node.endDate) ?? '';
-        setDuration(nd);
-    }, [node.startDate, node.endDate]);
+  const [isClickInside, setIsClickInside] = React.useState(false);
+  const rowDiv = React.useRef<HTMLDivElement>(null);
+  const [disableAutoFocus, setDisableAutoFocus] = React.useState(false);
+  const [duration, setDuration] = React.useState<number | string>(workingDaysBetween(node.startDate, node.endDate) ?? '');
+  useEffect(() => {
+    var nd = workingDaysBetween(node.startDate, node.endDate) ?? '';
+    setDuration(nd);
+  }, [node.startDate, node.endDate]);
 
-    var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
-    var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
-    var isExpanded = node.id && p.expandedNodes.contains(Number(node.id));
-    var nodeInfo = p.nodes.single(n => is(n.node, node));
-    const level = nodeInfo.newMode != null ? (nodeInfo.source!.node.routeId?.match(/\./g)!.length ?? 1) : node.isNew ? 1 : node.routeId!.match(/\./g)!.length;
-    var index = p.nodes.indexOf(nodeInfo);
-    var infoIsReadOnly = ctx.readOnly || children.length > 0 ? true : undefined;
-    const wpInfo = node.isNew ? undefined : p.wpInfoMap?.get(node.id!);
-    function handleDragStart(e: React.DragEvent<any>) {
-        e.dataTransfer.setData('text', "start"); //cannot be empty string
-        e.dataTransfer.effectAllowed = "move";
-        p.wpTreeHandle.setDraggedNode(p.node);
+  var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
+  var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
+  var isExpanded = node.id && p.expandedNodes.contains(Number(node.id));
+  var nodeInfo = p.nodes.single(n => is(n.node, node));
+  const level = nodeInfo.newMode != null ? (nodeInfo.source!.node.routeId?.match(/\./g)!.length ?? 1) : node.isNew ? 1 : node.routeId!.match(/\./g)!.length;
+  var index = p.nodes.indexOf(nodeInfo);
+  var infoIsReadOnly = ctx.readOnly || children.length > 0 ? true : undefined;
+  const wpInfo = node.isNew ? undefined : p.wpInfoMap?.get(node.id!);
+  function handleDragStart(e: React.DragEvent<any>) {
+    e.dataTransfer.setData('text', "start"); //cannot be empty string
+    e.dataTransfer.effectAllowed = "move";
+    p.wpTreeHandle.setDraggedNode(p.node);
+  }
+
+  function handleDragOver(e: React.DragEvent<any>) {
+    e.preventDefault();
+    const de = e.nativeEvent as DragEvent;
+    const span = e.currentTarget as HTMLElement;
+    const newPosition = getOffset(de.pageY, span.getBoundingClientRect());
+    const newError = getError(newPosition);
+    if (de.dataTransfer)
+      de.dataTransfer.dropEffect = newError == "Error" ? "none" : "move";
+
+    const tree = p.wpTreeHandle;
+
+    if (tree.draggedOver == null ||
+      !is(tree.draggedOver.node, p.node) ||
+      tree.draggedOver.position != newPosition ||
+      tree.draggedOver.error != newError) {
+
+      p.wpTreeHandle.setDraggedOver({
+        node: p.node,
+        position: newPosition,
+        error: newError
+      });
     }
+  }
 
-    function handleDragOver(e: React.DragEvent<any>) {
-        e.preventDefault();
-        const de = e.nativeEvent as DragEvent;
-        const span = e.currentTarget as HTMLElement;
-        const newPosition = getOffset(de.pageY, span.getBoundingClientRect());
-        const newError = getError(newPosition);
-        if (de.dataTransfer)
-            de.dataTransfer.dropEffect = newError == "Error" ? "none" : "move";
+  function getOffset(pageY: number, rect: DOMRect): DraggedPosition {
+    var margin = Math.min(50, rect.height / 2);
 
-        const tree = p.wpTreeHandle;
+    const height = rect.height;
+    const offsetY = pageY - rect.top;
 
-        if (tree.draggedOver == null ||
-            !is(tree.draggedOver.node, p.node) ||
-            tree.draggedOver.position != newPosition ||
-            tree.draggedOver.error != newError) {
+    if (offsetY < margin)
+      return "Top";
+    return "Bottom";
+  }
 
-            p.wpTreeHandle.setDraggedOver({
-                node: p.node,
-                position: newPosition,
-                error: newError
-            });
-        }
-    }
+  function getError(position: DraggedPosition): DraggedError {
+    var dragging = p.wpTreeHandle.draggedNode;
+    var over = p.wpTreeHandle.draggedOver?.node;
 
-    function getOffset(pageY: number, rect: DOMRect): DraggedPosition {
-        var margin = Math.min(50, rect.height / 2);
+    if (is(dragging, over))
+      return 'Error';
 
-        const height = rect.height;
-        const offsetY = pageY - rect.top;
+    if (over?.isNew && position == 'Bottom')
+      return 'Error';
 
-        if (offsetY < margin)
-            return "Top";
-        return "Bottom";
-    }
+    if (dragging && over && !over.isNew && over.routeId!.startsWith(dragging.routeId!))
+      return 'Error';
 
-    function getError(position: DraggedPosition): DraggedError {
-        var dragging = p.wpTreeHandle.draggedNode;
-        var over = p.wpTreeHandle.draggedOver?.node;
+    return "Ok";
+  }
 
-        if (is(dragging, over))
-            return 'Error';
+  function handleDragEnd(e: React.DragEvent<any>) {
+    p.wpTreeHandle.setDraggedOver(undefined);
+    p.wpTreeHandle.setDraggedNode(undefined);
+  }
 
-        if (over?.isNew && position == 'Bottom')
-            return 'Error';
+  function handleDrop(e: React.DragEvent<any>) {
+    const dragged = p.wpTreeHandle.draggedNode!;
+    const over = p.wpTreeHandle.draggedOver!;
 
-        if (dragging && over && !over.isNew && over.routeId!.startsWith(dragging.routeId!))
-            return 'Error';
+    p.wpTreeHandle.setDraggedOver(undefined);
+    p.wpTreeHandle.setDraggedNode(undefined);
 
-        return "Ok";
-    }
+    if (over.error == "Error")
+      return;
 
-    function handleDragEnd(e: React.DragEvent<any>) {
-        p.wpTreeHandle.setDraggedOver(undefined);
-        p.wpTreeHandle.setDraggedNode(undefined);
-    }
+    var model = WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
+    Operations.API.executeEntity(dragged, ProjectWorkPackageOperation.Move, model).then(g => p.onReload());
+  }
 
-    function handleDrop(e: React.DragEvent<any>) {
-        const dragged = p.wpTreeHandle.draggedNode!;
-        const over = p.wpTreeHandle.draggedOver!;
+  function draggingStyle(): React.CSSProperties | undefined {
+    var over = p.wpTreeHandle.draggedOver;
+    if (!over || !is(over.node, p.node))
+      return;
 
-        p.wpTreeHandle.setDraggedOver(undefined);
-        p.wpTreeHandle.setDraggedNode(undefined);
+    var borderStyle = `8px solid ${over.error == 'Error' ? 'red' : 'lightgray'}`;
 
-        if (over.error == "Error")
-            return;
+    return over.position == 'Top' ? { borderTop: borderStyle } : { borderBottom: borderStyle };
+  }
 
-        var model = WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
-        Operations.API.executeEntity(dragged, ProjectWorkPackageOperation.Move, model).then(g => p.onReload());
-    }
-
-    function draggingStyle(): React.CSSProperties | undefined {
-        var over = p.wpTreeHandle.draggedOver;
-        if (!over || !is(over.node, p.node))
-            return;
-
-        var borderStyle = `8px solid ${over.error == 'Error' ? 'red' : 'lightgray'}`;
-
-        return over.position == 'Top' ? { borderTop: borderStyle } : { borderBottom: borderStyle };
-    }
-    console.log(disableAutoFocus);
-    return (
-        <div style={{ position: 'relative' }}>
-            {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -14, right: 0 }}>
-                <div className='d-flex align-items-center'>
-                    {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
-                </div>
-            </div>}
-            <div ref={rowDiv} className={classes('row pscrow m-0', editMode ? 'editing' : undefined)}
-                style={{
-                  minHeight: 50, borderBottom: `1px solid ${PLAN_LINE_COLOR}`, backgroundColor: !node.isNew && editMode ? '#add8e666' : ctx.readOnly ? '#bfbfbf66' : undefined,
-                    flexGrow: 1,
-                    alignItems: 'center',
-                    ...draggingStyle()
-                }}
-
-                {...{ 'data-psc-id': node.id }}
-
-                onDragEnter={handleDragOver}
-                onDragOver={handleDragOver}
-                onDrop={handleDrop}
-
-                onMouseDown={e => setIsClickInside(Boolean(rowDiv.current?.contains(e.target as Node)))}
-                onMouseLeave={e => setIsClickInside(false)}
-
-                onBlur={e => {
-                    var targetRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
-                    var isModal = DomUtils.closest(e.relatedTarget as HTMLElement, ".modal");
-
-                    if (!isClickInside && (targetRow == null || targetRow.dataset.pscId != node.id)) {
-                        p.onSaveAndRemoveLock(nodeInfo);
-                    }
-
-                    if (!isModal && targetRow) {
-                        setDisableAutoFocus(false);
-                    }
-                    console.log(disableAutoFocus, e);
-                }}
-
-                onClick={e => {
-                    p.onFocus(ctx.value);
-                }}
-
-                onFocus={e => {
-                    setDisableAutoFocus(true);
-                    p.onFocus(ctx.value);
-                }}
-            >
-                <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-6' : 'col-sm-9')}>
-                    <a href="#" style={{ marginLeft: (level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'black' }}
-                        onClick={e => {
-                            e.preventDefault();
-                            p.setExpanded(node);
-                        }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: !(ctx.readOnly || ctx.value.error || node.modified || editMode) ? 4 : 2,
-                        boxSizing: 'border-box',
-                        cursor: ctx.readOnly ? 'not-allowed' : undefined,
-                        flexGrow: 1,
-                    }}>
-                        <div className='mx-1' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined }}>
-                            <small>{node.routeId!}</small>
-                        </div>
-                        <div style={{ flexGrow: 1, marginRight: 5 }}>
-                            <AutoFocus disabled={disableAutoFocus || !is(node, p.focusedNode)}>
-                                <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} placeholderLabels
-                                    valueHtmlAttributes={{
-                                        title: ctx.value.title,
-                                        style: { cursor: ctx.readOnly ? 'not-allowed' : undefined, border: 0 },
-                                        onKeyDown: key => {
-                                            if (key.key == KeyNames.esc && nodeInfo.newMode != null) {
-                                                key.preventDefault();
-                                                key.stopPropagation();
-                                                var sn = p.nodes.single(n => is(n.node, nodeInfo.source!.node));
-                                                p.nodes.remove(nodeInfo);
-                                                p.onFocus(sn.node);
-                                            }
-                                            else if (key.ctrlKey && key.key == KeyNames.enter) {
-                                                key.preventDefault();
-                                                key.stopPropagation();
-                                                if (node.isNew && nodeInfo.newMode == null) {
-                                                    p.onSaveAndRemoveLock(nodeInfo);
-                                                }
-                                                else if (!node.isNew || nodeInfo.source != null) {
-                                                    var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
-                                                    p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
-                                                    p.onFocus(newSibling);
-                                                }
-                                            }
-                                        }
-                                    }} />
-                            </AutoFocus>
-                            <span style={{ position: 'absolute', marginTop: -15 }}>{errorMsg(node, ctx.memberInfo(n => n.title))}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div className={classes('d-flex align-items-center p-0', p.isInfoExpanded ? 'col-sm-6' : 'col-sm-3')}>
-                    <div className="d-flex p-0">
-                        {p.isInfoExpanded && p.viewMode == 'Manual' && <div className="d-flex p-0">
-                            <DateInput ctx={ctx.subCtx(wp => wp.startDate)} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []} />
-                            <DateInput ctx={ctx.subCtx(wp => wp.endDate)} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'End') : []} />
-                            <Duration readOnly={infoIsReadOnly} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} />
-                        </div>}
-                        {p.isInfoExpanded && p.viewMode == 'Effort' && <div className="d-flex p-0">
-                            <EntityCombo ctx={ctx.subCtx(wp => wp.assignedTo)}
-                                selectHtmlAttributes={{ style: { minWidth: 150, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
-                            <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} unit={''}
-                                valueHtmlAttributes={{ style: { marginLeft: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
-                            <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} unit={''}
-                                valueHtmlAttributes={{ style: { marginLeft: 5, marginRight: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
-                        </div>}
-                        <div className={classes("d-flex p-0 align-items-center")}>
-                            {p.viewMode == PlannerView.value('Manual') && <AutoLine ctx={ctx.subCtx(wp => wp.progress)}
-                                valueHtmlAttributes={{ className: 'px-0', style: { border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
-                            {p.viewMode == PlannerView.value('Effort') && <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} unit={''}
-                                valueHtmlAttributes={{ style: { width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
-                            {<div className='d-flex row-actions mx-1' style={{ visibility: ctx.readOnly || ctx.value.isNew ? 'hidden' : undefined }}>
-                                <div style={{ opacity: ctx.value.modified ? 0.2 : 1 }}>
-                                    <div
-                                        draggable={!node.isNew}
-                                        onDragStart={handleDragStart}
-                                        onDragEnd={handleDragEnd}
-                                        style={{ cursor: 'move' }}
-                                    ><FontAwesomeIcon fontSize={'small'} icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
-                                </div>
-                                <div className='ms-1 text-center'>
-                                    <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
-                                        onClick={e => {
-                                            e.preventDefault();
-                                            setDisableAutoFocus(true);
-                                            Navigator.view(node).then(a => {
-                                                setDisableAutoFocus(false);
-                                                p.onReload();
-                                            });
-                                        }}>
-                                        <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} />
-                                    </a>
-                                </div>
-                                <div className='ms-1 text-center'>
-                                    <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
-                                        e.preventDefault();
-                                        if (!isExpanded)
-                                            p.setExpanded(node);
-                                        var child = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: toLite(node) } as any);
-                                        var lastChild = p.nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
-                                        var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
-                                        p.nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
-                                        p.onFocus(child);
-                                    }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} />
-                                    </a>
-                                </div>
-                                <div className='ms-1 text-center'>
-                                    <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
-                                        e.preventDefault();
-                                        var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
-                                        p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
-                                        p.onFocus(newSibling);
-                                    }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} />
-                                    </a>
-                                </div>
-                                <div className='ms-1 text-center'>
-                                    <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
-                                        onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.onReload, p.connections, p.nodes.map(n => n.node))}>
-                                        <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} />
-                                    </a>
-                                </div>
-                            </div>}
-                        </div>
-                    </div>
-                </div>
-            </div>
+  return (
+    <div style={{ position: 'relative' }}>
+      {focusedUsers.length > 0 && <div style={{ position: 'absolute', top: -14, right: 0 }}>
+        <div className='d-flex align-items-center'>
+          {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)}
         </div>
-    );
+      </div>}
+      <div ref={rowDiv} className={classes('row pscrow m-0', editMode ? 'editing' : undefined)}
+        style={{
+          minHeight: 50, borderBottom: `1px solid ${PLAN_LINE_COLOR}`, backgroundColor: !node.isNew && editMode ? '#add8e666' : ctx.readOnly ? '#bfbfbf66' : undefined,
+          flexGrow: 1,
+          alignItems: 'center',
+          ...draggingStyle()
+        }}
+
+        {...{ 'data-psc-id': node.id }}
+
+        onDragEnter={handleDragOver}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+
+        onMouseDown={e => setIsClickInside(Boolean(rowDiv.current?.contains(e.target as Node)))}
+        onMouseLeave={e => setIsClickInside(false)}
+
+        onBlur={e => {
+          var targetRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
+          var isModal = DomUtils.closest(e.relatedTarget as HTMLElement, ".modal");
+
+          if (!isClickInside && (targetRow == null || targetRow.dataset.pscId != node.id)) {
+            p.onSaveAndRemoveLock(nodeInfo);
+          }
+
+          if (!isModal && targetRow) {
+            setDisableAutoFocus(false);
+          }
+          console.log(disableAutoFocus, e);
+        }}
+
+        onClick={e => {
+          p.onFocus(ctx.value);
+        }}
+
+        onFocus={e => {
+          setDisableAutoFocus(true);
+          p.onFocus(ctx.value);
+        }}
+      >
+        <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-6' : 'col-sm-9')}>
+          <a href="#" style={{ marginLeft: (level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'black' }}
+            onClick={e => {
+              e.preventDefault();
+              p.setExpanded(node);
+            }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            padding: !(ctx.readOnly || ctx.value.error || node.modified || editMode) ? 4 : 2,
+            boxSizing: 'border-box',
+            cursor: ctx.readOnly ? 'not-allowed' : undefined,
+            flexGrow: 1,
+          }}>
+            <div className='mx-1' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined }}>
+              <small>{node.routeId!}</small>
+            </div>
+            <div style={{ flexGrow: 1, marginRight: 5 }}>
+              <AutoFocus disabled={disableAutoFocus || !is(node, p.focusedNode)}>
+                <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} placeholderLabels
+                  valueHtmlAttributes={{
+                    title: ctx.value.title,
+                    style: { cursor: ctx.readOnly ? 'not-allowed' : undefined, border: 0 },
+                    onKeyDown: key => {
+                      if (key.key == KeyNames.esc && nodeInfo.newMode != null) {
+                        key.preventDefault();
+                        key.stopPropagation();
+                        var sn = p.nodes.single(n => is(n.node, nodeInfo.source!.node));
+                        p.nodes.remove(nodeInfo);
+                        p.onFocus(sn.node);
+                      }
+                      else if (key.ctrlKey && key.key == KeyNames.enter) {
+                        key.preventDefault();
+                        key.stopPropagation();
+                        if (node.isNew && nodeInfo.newMode == null) {
+                          p.onSaveAndRemoveLock(nodeInfo);
+                        }
+                        else if (!node.isNew || nodeInfo.source != null) {
+                          var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
+                          p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                          p.onFocus(newSibling);
+                        }
+                      }
+                    }
+                  }} />
+              </AutoFocus>
+              <span style={{ position: 'absolute', marginTop: -15 }}>{errorMsg(node, ctx.memberInfo(n => n.title))}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={classes('d-flex align-items-center p-0', p.isInfoExpanded ? 'col-sm-6' : 'col-sm-3')}>
+          <div className="d-flex p-0">
+            {p.isInfoExpanded && p.viewMode == 'Manual' && <div className="d-flex p-0">
+              <DateInput ctx={ctx.subCtx(wp => wp.startDate)} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []} />
+              <DateInput ctx={ctx.subCtx(wp => wp.endDate)} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'End') : []} />
+              <Duration readOnly={infoIsReadOnly} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} />
+            </div>}
+            {p.isInfoExpanded && p.viewMode == 'Effort' && <div className="d-flex p-0">
+              <EntityCombo ctx={ctx.subCtx(wp => wp.assignedTo)}
+                findOptions={{
+                  queryName: PlanningRoleEntity,
+                  filterOptions: [{ token: PlanningRoleEntity.token(pr => pr.project), value: p.project }]
+                }}
+                selectHtmlAttributes={{ style: { minWidth: 150, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+              <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} unit={''}
+                valueHtmlAttributes={{ style: { marginLeft: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+              <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} unit={''}
+                valueHtmlAttributes={{ style: { marginLeft: 5, marginRight: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+            </div>}
+            <div className={classes("d-flex p-0 align-items-center")}>
+              {p.viewMode == PlannerView.value('Manual') && <AutoLine ctx={ctx.subCtx(wp => wp.progress)}
+                valueHtmlAttributes={{ className: 'px-0', style: { border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
+              {p.viewMode == PlannerView.value('Effort') && <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} unit={''}
+                valueHtmlAttributes={{ style: { width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
+              {<div className='d-flex row-actions mx-1' style={{ visibility: ctx.readOnly || ctx.value.isNew ? 'hidden' : undefined }}>
+                <div style={{ opacity: ctx.value.modified ? 0.2 : 1 }}>
+                  <div
+                    draggable={!node.isNew}
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
+                    style={{ cursor: 'move' }}
+                  ><FontAwesomeIcon fontSize={'small'} icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
+                </div>
+                <div className='ms-1 text-center'>
+                  <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                    onClick={e => {
+                      e.preventDefault();
+                      setDisableAutoFocus(true);
+                      Navigator.view(node).then(a => {
+                        setDisableAutoFocus(false);
+                        p.onReload();
+                      });
+                    }}>
+                    <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} />
+                  </a>
+                </div>
+                <div className='ms-1 text-center'>
+                  <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                    e.preventDefault();
+                    if (!isExpanded)
+                      p.setExpanded(node);
+                    var child = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: toLite(node) } as any);
+                    var lastChild = p.nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
+                    var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
+                    p.nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
+                    p.onFocus(child);
+                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} />
+                  </a>
+                </div>
+                <div className='ms-1 text-center'>
+                  <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
+                    e.preventDefault();
+                    var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
+                    p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                    p.onFocus(newSibling);
+                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} />
+                  </a>
+                </div>
+                <div className='ms-1 text-center'>
+                  <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                    onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.onReload, p.connections, p.nodes.map(n => n.node))}>
+                    <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} />
+                  </a>
+                </div>
+              </div>}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 interface DateInputProps {

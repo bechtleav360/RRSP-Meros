@@ -32,7 +32,7 @@ interface DependencyLine {
   from: DependencyPoint;
   to: DependencyPoint;
 }
-export function ProjectWorkPackagesChart(p: {
+export function ProjectPlanChart(p: {
   div: HTMLDivElement;
   svgRef: React.RefObject<SVGSVGElement>;
   nodes: NodeInfo[];
@@ -351,7 +351,11 @@ export function ProjectWorkPackagesChart(p: {
                 fill={PLAN_WP_DONE}
                 rx={3} />}
             </g>}
-            {wpInfo && wpInfo.errors.length > 0 && <FontAwesomeIcon icon={"warning"} width={10} height={10} x={0} y={20} color={wpInfo.errors.some(s => s.type == 'Error') ? 'red' : 'orange'} />}
+            {wpInfo && wpInfo.errors.length > 0 && <rect width={10} height={10} x={0} y={20} fill='white' strokeWidth='0' opacity={0}>
+              <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>
+            </rect>}
+            {wpInfo && wpInfo.errors.length > 0 && <FontAwesomeIcon icon={"warning"} title={wpInfo.errors.map(e => e.message).join('\n')}
+              width={10} height={10} x={0} y={20} color={wpInfo.errors.some(s => s.type == 'Error') ? 'red' : 'orange'} />}
           </g>);
       })}
 
