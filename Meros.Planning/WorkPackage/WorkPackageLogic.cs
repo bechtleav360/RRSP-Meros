@@ -943,6 +943,10 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
             s.PlannedEffort,
             s.Progress
         }).ToList();
+
+        if (children.Count == 0)
+            return;
+
         var startDate = children.Min(s => s.StartDate);
         var endDate = children.Max(s => s.EndDate);
         var sumProgress = children.Sum(s => s.Progress * s.EffectiveDuration);
