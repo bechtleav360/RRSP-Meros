@@ -47,7 +47,7 @@ export function SkillLevelLine(p: {
         transition: "all 0.2s ease",
         textAlign: "left"
       }}>{getKeywordsMarkdown(p.skill, level, p.practice)}</div>}>
-      {id => <div id={id}><div 
+      {id => <div id={id}><div
         className={classes("level-rating",
           "mx-auto",
           p.ctx.value == null && p.ctx.propertyRoute?.member?.required && "sf-mandatory",
@@ -456,7 +456,7 @@ export function SkillLevelEdit(p: {
           <p className="lead">{getToString(p.skill)} {hover ?? p.level}:</p>
           {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
             getKeywordsMarkdown(p.skill, hover ?? p.level ?? 0, p.practice)}
-      </Tooltip>}>
+        </Tooltip>}>
       <span style={{ display: "inline-flex" }} className={p.mandatory && !p.level ? "sf-mandatory" : undefined}>
         {stars}
       </span>
@@ -466,7 +466,7 @@ export function SkillLevelEdit(p: {
 
 
 export function SkillLevelAgreement(p: {
-  userLevel: number  | null
+  userLevel: number | null
   planningLevel: number | null,
   readOnly: boolean,
   skill: SkillEntity,
@@ -477,7 +477,7 @@ export function SkillLevelAgreement(p: {
   const [hover, setHover] = React.useState<null | number>(null);
   const forceUpdate = useForceUpdate();
   const editable = !p.readOnly;
-  
+
   var stars = <span className={classes("level-rating")}>
     {Array.range(1, p.skill.numLevels + 1).map(i => {
       return (
@@ -526,12 +526,55 @@ export function getPractice(practiceOrUser: Lite<PracticeEntity> | Lite<UserEnti
 }
 
 
+export function SkillLevelTooltip3Way(p: {
+  userSkill: UserSkillEntity,
+  practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null,
+}): React.JSX.Element {
+
+  var skill = p.userSkill.skill;
+  var practice = getPractice(p.practiceOrUser);
+
+
+  const [state, setState] = React.useState<"Talent" | "Principal" | undefined>(undefined)
+
+  const level = state == "Principal" ? p.userSkill.skillLevelFromPrincipal :
+    state == "Talent" ? p.userSkill.skillLevelFromTalent :
+      p.userSkill.skillLevel;
+
+
+  return (
+    <OverlayTrigger overlay={
+      <Tooltip className="skill-tooltip">
+        {skill === undefined ? JavascriptMessage.loading.niceToString() :
+          <div className="d-flex flex-row">{
+            <div>
+              <p className="lead">{getToString(skill)} {level} {state && ("(" + state + ")")}:</p>
+              {level && getKeywordsMarkdown(skill!, level, practice)}
+            </div>
+          }
+          </div>
+        }
+      </Tooltip>}>
+      <div className={classes("level-rating")}>
+        {Array.range(1, skill.numLevels + 1).map(i => <div key={i} className="d-flex">
+          {i == p.userSkill.skillLevelFromTalent && <div className='level-rating-up' onMouseEnter={() => setState("Talent")} onMouseLeave={() => setState(undefined)}><FontAwesomeIcon icon="caret-down" /></div>}
+          {getLevelDiv(p.userSkill.skillLevel ?? 0, i, {})}
+          {i == p.userSkill.skillLevelFromPrincipal && <div className='level-rating-down' onMouseEnter={() => setState("Principal")} onMouseLeave={() => setState(undefined)}><FontAwesomeIcon icon="caret-up" /></div>}
+        </div>
+        )}
+      </div>
+    </OverlayTrigger>
+  );
+
+}
+
+
 export function SkillLevelTooltip(p: {
   level: number,
   skill: SkillEntity | Lite<SkillEntity> | undefined,
   practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null,
   userLevel?: number,
-  iconNormal: IconProp,
+  iconNormal?: IconProp,
   isOther?: boolean,
 }): React.JSX.Element {
 
@@ -546,12 +589,12 @@ export function SkillLevelTooltip(p: {
       <Tooltip className="skill-tooltip">
         {skill === undefined ? JavascriptMessage.loading.niceToString() :
           <div className="d-flex flex-row">{
-            [p.userLevel, p.level].notNull().distinctBy(a => a).orderBy(a=>a)
+            [p.userLevel, p.level].notNull().distinctBy(a => a).orderBy(a => a)
               .map(level =>
                 <div>
                   <p className="lead">
                     {p.userLevel == level && <FontAwesomeIcon icon="user" className="me-2" />}
-                    {p.level == level && p.userLevel != null && <FontAwesomeIcon icon={p.iconNormal} className="me-2" />}
+                    {p.level == level && p.userLevel != null && <FontAwesomeIcon icon={p.iconNormal!}  className="me-2" />}
                     {getToString(p.skill)} {level}:</p>
                   {getKeywordsMarkdown(skill!, level, practice)}
                 </div>
@@ -569,10 +612,10 @@ export function SkillLevelTooltip(p: {
 }
 
 export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel?: number, isOther?: boolean }): React.JSX.Element {
-  
+
   return (
     <span className={classes("level-rating")}>
-      {Array.range(1, p.skill.numLevels + 1).map(i => <span key={i} className='level-rating'>
+      {Array.range(1, p.skill.numLevels + 1).map(i => <span key={i}>
         {getLevelDiv(p.level, i, { userValue: p.userLevel, isOther: p.isOther })}
       </span>
       )}

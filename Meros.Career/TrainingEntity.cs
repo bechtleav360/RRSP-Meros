@@ -67,7 +67,7 @@ public class UserTrainingEntity : Entity
     public FilePathEmbedded? AssistanceCertificateFile { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{this.Training} - {this.User}");
+    public override string ToString() => As.Expression(() => $"{this.Training}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
