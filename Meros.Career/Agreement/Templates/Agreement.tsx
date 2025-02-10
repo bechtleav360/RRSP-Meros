@@ -193,9 +193,12 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                 <div className='d-inline-flex'>
                   <SkillLevelTooltip level={isOther ? userSkill:  sd?.level ?? 0} skill={skill}
                     userLevel={isOther ? undefined : userSkill}
+                    iconNormal="bullseye"
                     isOther={isOther}
                     practiceOrUser={practice ?? null} />
-                  <small className={classes('ms-1')} style={{ color: sd != null && isDone(sd) ? "#ddd" : undefined }}>{getToString(skill)} <EntityLink lite={skill}>{EntityBaseController.getViewIcon()}</EntityLink></small>
+                  <small className={classes('ms-1')} style={{ color: sd != null && isDone(sd) ? "#ddd" : undefined }}>
+                    {getToString(skill)} <EntityLink lite={skill}>{EntityBaseController.getViewIcon()}</EntityLink>
+                  </small>
                 </div>
               );
             }}

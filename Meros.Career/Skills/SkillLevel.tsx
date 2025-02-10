@@ -1,7 +1,8 @@
 import * as React from 'react'
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { FontAwesomeIcon, FontAwesomeIconProps } from '@fortawesome/react-fontawesome'
+import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { FormGroup, PropertyRoute, TypeContext } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { SkillClient } from '../SkillClient';
@@ -390,6 +391,7 @@ export function SkillLevelUser(p: {
     var starts = level == null ? <SkillLevel level={level ?? 0} skill={skill} /> :
       <OverlayTrigger
         overlay={<Tooltip className="skill-tooltip">
+          <p className="lead">{getToString(skill)} {level}:</p>
           {getKeywordsMarkdown(skill, level, p.practice)}
         </Tooltip>}>
         <span>
@@ -451,6 +453,7 @@ export function SkillLevelEdit(p: {
     <OverlayTrigger
       overlay={
         <Tooltip className="skill-tooltip">
+          <p className="lead">{getToString(p.skill)} {hover ?? p.level}:</p>
           {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
             getKeywordsMarkdown(p.skill, hover ?? p.level ?? 0, p.practice)}
       </Tooltip>}>
@@ -499,6 +502,7 @@ export function SkillLevelAgreement(p: {
     <OverlayTrigger
       overlay={
         <Tooltip className="skill-tooltip">
+          <p className="lead">{getToString(p.skill)} {hover}:</p>
           {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
             getKeywordsMarkdown(p.skill, hover ?? 0, p.practice)}
         </Tooltip>}>
@@ -527,6 +531,7 @@ export function SkillLevelTooltip(p: {
   skill: SkillEntity | Lite<SkillEntity> | undefined,
   practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null,
   userLevel?: number,
+  iconNormal: IconProp,
   isOther?: boolean,
 }): React.JSX.Element {
 
@@ -539,8 +544,21 @@ export function SkillLevelTooltip(p: {
   return (
     <OverlayTrigger overlay={
       <Tooltip className="skill-tooltip">
-        {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
-          getKeywordsMarkdown(skill, p.level, practice)}
+        {skill === undefined ? JavascriptMessage.loading.niceToString() :
+          <div className="d-flex flex-row">{
+            [p.userLevel, p.level].notNull().distinctBy(a => a).orderBy(a=>a)
+              .map(level =>
+                <div>
+                  <p className="lead">
+                    {p.userLevel == level && <FontAwesomeIcon icon="user" className="me-2" />}
+                    {p.level == level && p.userLevel != null && <FontAwesomeIcon icon={p.iconNormal} className="me-2" />}
+                    {getToString(p.skill)} {level}:</p>
+                  {getKeywordsMarkdown(skill!, level, practice)}
+                </div>
+              )
+          }
+          </div>
+        }
       </Tooltip>}>
       <div>
         <SkillLevel level={p.level} skill={skill} userLevel={p.userLevel} isOther={p.isOther} />
