@@ -11,9 +11,15 @@
     margin-right: -3px;
 }
 
+.level-link-matrix {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
 
 .dark-transparent {
-    color:#0000008f;
+    color: #0000008f;
     display: block;
     text-decoration: none;
 }
@@ -22,3 +28,22 @@
     text-decoration: underline;
 }
 
+.level-rating-up{
+    position: relative;
+}
+
+    .level-rating-up svg {
+        position: absolute;
+        top: -11px;
+        left: 5.5px;
+    }
+
+.level-rating-down {
+    position: relative;
+}
+
+    .level-rating-down svg {
+        position: absolute;
+        top: 16px;
+        left: -14.5px;
+    }

@@ -4,7 +4,7 @@ import { DropdownButton, Dropdown } from 'react-bootstrap'
 import { TypeContext, EntityLine, CheckboxLine, EntityStrip } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { EntityControlMessage, getToString, is, Lite, liteKey, parseLite, SearchMessage, toMList } from '@framework/Signum.Entities'
+import { EntityControlMessage, getToString, is, Lite, liteKey, parseLite, SearchMessage, toLite, toMList } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { classes } from '@framework/Globals'
@@ -19,7 +19,7 @@ import {
 import { FilterOption } from '@framework/FindOptions'
 import { EntityLink } from '@framework/Search'
 import "./SkillMatrix.css"
-import { SkillLevelTooltip } from './SkillLevel'
+import { SkillLevelTooltip, SkillLevelTooltip3Way } from './SkillLevel'
 import { QueryTokenString } from '@framework/Reflection'
 
 export default function SkillMatrixPage(): React.JSX.Element {
@@ -152,26 +152,19 @@ export default function SkillMatrixPage(): React.JSX.Element {
     }),
     [refreshCount, careerPathForUsers, model.user, model.onlyActiveUsers], { avoidReset: true });
 
-  const userSkills = useAPI(signal => Finder.getResultTableTyped({
+  const userSkills = useAPI(signal => Finder.fetchEntities({
     queryName: UserSkillEntity,
     filterOptions: [
       filterUser(UserSkillEntity.token(a => a.user.entity!)),
       filterSkill(UserSkillEntity.token(a => a.skill))
     ]
-  }, {
-    user: UserSkillEntity.token(a => a.user),
- 
-    skill: UserSkillEntity.token(a => a.skill),
-    interest: UserSkillEntity.token(a => a.entity.interestFromTalent),
-    skillLevel: UserSkillEntity.token(a => a.skillLevel),
-    userSkill: UserSkillEntity.token(a => a.entity),
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length, model.includeGeneralSkills], { avoidReset: true });
 
 
 
   var finalSkills = [
     ...(model.includeGeneralSkills ? generalSkills : undefined) ?? [],
-    ...(model.skills.length == 0 && careerPathForSkills == null ? userSkills?.map(a => a.skill).distinctBy(a => a.id as string) : skills) ?? []
+    ...(model.skills.length == 0 && careerPathForSkills == null ? userSkills?.map(a => toLite(a.skill)).distinctBy(a => a.id as string) : skills) ?? []
   ].distinctBy(a => a.id as string);
 
   var finalUsers = model.user == null && careerPathForUsers == null ? userSkills?.map(a => ({
@@ -286,18 +279,18 @@ export default function SkillMatrixPage(): React.JSX.Element {
                     return (
                       <td key={skill.id} scope="col" >
                         {ski2 ?
-                          <a href="#" className="level-link" title={UserSkillEntity.nicePropertyName(a => a.skillLevel) + " " + ski2.skillLevel}
+                          <a href="#" className="level-link-matrix" title={UserSkillEntity.nicePropertyName(a => a.skillLevel) + " " + ski2.skillLevel}
                             onClick={async e => {
                               e.preventDefault();
-                              await Navigator.view(ski2.userSkill);
+                              await Navigator.view(ski2);
                               refresh();
                             }}>
-                            <FontAwesomeIcon className="me-1" opacity={ski2.interest == null ? 0 : undefined}
-                              icon={ski2.interest == "High" ? "arrow-circle-up" : ski2.interest == "Low" ? "arrow-circle-down" : "circle"}
-                            />
-                            {ski2.skillLevel ? <SkillLevelTooltip level={ski2.skillLevel} skill={skill} practiceOrUser={practice ?? null} /> :
-                              ski2.userSkill ? <span className="text-danger">Not set</span> : null
-                            }
+                                <SkillLevelTooltip3Way
+                                  userSkill={ski2}
+                                  practiceOrUser={practice ?? null} />
+                                <FontAwesomeIcon className="me-1" opacity={ski2.interestFromTalent == null ? 0 : undefined}
+                                  icon={ski2.interestFromTalent == "High" ? "arrow-circle-up" : ski2.interestFromTalent == "Low" ? "arrow-circle-down" : "circle"}
+                                />
                           </a> :
                           <a href="#" className={classes("level-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
                             e.preventDefault();
