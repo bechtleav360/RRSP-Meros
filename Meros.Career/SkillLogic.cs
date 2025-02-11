@@ -436,6 +436,7 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
 
                 Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((ExperienceEntity cp) => cp.UsedSkills).Where(a => a.Element.Is(s)).UnsafeDeleteMList();
                 //UserSkills, Trainings and Certificates should be removed manually
                 s.Delete();
             },
