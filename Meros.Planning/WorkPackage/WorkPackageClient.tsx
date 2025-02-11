@@ -30,9 +30,7 @@ export namespace WorkPackageClient {
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.CreateSibling, { isVisible: e => false }));
-    //Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Save, { isVisible: e => false }));
-    //Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Delete, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.SavePlanning, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.UpdateManualByEffort, { isVisible: e => false}));
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.SyncWorkPackages,
       {

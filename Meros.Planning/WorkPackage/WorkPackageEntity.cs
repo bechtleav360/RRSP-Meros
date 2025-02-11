@@ -94,11 +94,11 @@ public class ProjectWorkPackageEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
 
-    public DateOnly? StartDate { get; set; }
+    public DateTime? StartDate { get; set; }
     
-    public DateOnly? EndDate { get; set; }
+    public DateTime? EndDate { get; set; }
 
-    public int EffectiveDuration { get; set; }
+    public decimal EffectiveDuration { get; set; }
 
     [NumberBetweenValidator(0, 1), Format("p0")]
     public decimal Progress { get; set; }
@@ -147,8 +147,9 @@ public static class ProjectWorkPackageOperation
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> CreateSibling;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Move;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Generate;
+    public static readonly ExecuteSymbol<ProjectWorkPackageEntity> UpdateDependentWorkPackages;
+    public static readonly ExecuteSymbol<ProjectPlanEntity> UpdateManualByEffort;
     public static readonly ExecuteSymbol<ProjectEntity> SyncWorkPackages;
-    public static readonly ExecuteSymbol<ProjectEntity> SavePlanning;
     public static readonly DeleteSymbol<ProjectWorkPackageEntity> Delete;
 }
 
@@ -267,16 +268,20 @@ public enum WorkPackageMessage
     [Description("Please confirm you want to delete work package {0} with all children!")]
     PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren,
     [Description("The work package {0} is used as prerequisite, please confirm you want to delete it with all its children and remove from prerequisites list!")]
-    TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList
+    TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList,
+    [Description("Do you want dependent work packages to be moved by the same amount?")]
+    DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount,
+    UpdateManualByEffort,
+    AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView
 }
 
 public class SavePlanModel : ModelEntity
 {
     public Lite<ProjectWorkPackageEntity> WorkPackage { get; set; }
 
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
-    public DateOnly EndDate { get; set; }
+    public DateTime EndDate { get; set; }
 }
 
 [AutoInit]

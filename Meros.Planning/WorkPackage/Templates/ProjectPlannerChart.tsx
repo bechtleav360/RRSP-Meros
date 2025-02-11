@@ -12,6 +12,7 @@ export const PLAN_LINE_COLOR = '#e2e6e9';
 export const PLAN_HEADER_COLOR = '#f8f9fa';
 const PLAN_WP_DONE = '#75b798';
 const PLAN_WP_DEFAULT = '#d1e7dd';
+const PLAN_WP_LACK_OF_RESOURCE = '#ffa50057';
 const PLAN_WEEK_DAY = '#6C757D';
 const PLAN_DEPENDENCY = '#6C757D';
 
@@ -32,14 +33,13 @@ interface DependencyLine {
   from: DependencyPoint;
   to: DependencyPoint;
 }
-export function ProjectPlanChart(p: {
+export function ProjectPlannerChart(p: {
   div: HTMLDivElement;
   svgRef: React.RefObject<SVGSVGElement>;
   nodes: NodeInfo[];
   startDate: DateTime;
   endDate: DateTime;
   projectPlan: ProjectPlanEntity | null;
-  version: number;
   expandedNodes: number[];
   setStartDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
   setEndDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
@@ -72,7 +72,8 @@ export function ProjectPlanChart(p: {
     days: showDays ? 20 : 0,
     row: 50,
     margin: 17,
-    wp: 16
+    wp: 16,
+    milestone: 22,
   });
 
   React.useEffect(() => {
@@ -176,6 +177,9 @@ export function ProjectPlanChart(p: {
     onMouseLeave={e => { e.preventDefault(); setMouseIsDown(false); setMouseIsMoved(false); }}
     cursor={mouseIsMoved && mouseIsDown ? "all-scroll" : undefined}
   >
+    <pattern id="diagonalHatch" patternUnits="userSpaceOnUse" width="4" height="4">
+      <path d="M-1,1 l2,-2 M0,4 l4,-4 M3,5 l2,-2" stroke={PLAN_WP_LACK_OF_RESOURCE} strokeWidth="1" />
+    </pattern>
     <defs>
       <marker
         id="triangle"
@@ -294,7 +298,7 @@ export function ProjectPlanChart(p: {
         let wpInfo = wp.isNew ? null : p.wpInfoMap?.get(wp.id!);
 
         if (wp.isNew ||
-          (p.viewMode == 'Manual' && !wp.startDate || !wp.endDate) ||
+          (p.viewMode == 'Manual' && (!wp.startDate || !wp.endDate)) ||
           (p.viewMode == 'Effort' && wpInfo == null))
           return (
             <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
@@ -302,14 +306,15 @@ export function ProjectPlanChart(p: {
             </g>
           );
 
-        let wpS = wp.startDate ? DateTime.fromISO(wp.startDate) : null;
-        let wpE = wp.endDate ? DateTime.fromISO(wp.endDate) : null;
+        let sDate = p.viewMode == 'Manual' ? DateTime.fromISO(wp.startDate!) : wpInfo!.startDate;
+        let eDate = p.viewMode == 'Manual' ? DateTime.fromISO(wp.endDate!) : wpInfo!.endDate;
+        let realStartX = wpInfo?.realStartDate ? posX(wpInfo.realStartDate) : undefined;
 
-        let sDate = wpS ?? (wpInfo?.startDate)!;
-        let eDate = wpE ?? (wpInfo?.endDate)!;
         let wpStartX = posX(sDate);
         let wpEndX = posX(eDate);
-        let wpWidth = wpEndX - wpStartX;
+
+        let wpWidth = realStartX ? wpEndX - realStartX : wpEndX - wpStartX;
+        let lackOfResourceWidth = realStartX ? realStartX - wpStartX : 0;
 
         dependencies.filter(d => is(d.from.node, toLite(wp, wp.isNew))).forEach(d => {
           d.from.x = wpEndX;
@@ -321,41 +326,53 @@ export function ProjectPlanChart(p: {
           d.to.y = wpStartY + (rowHeight / 2);
         });
 
-        var isMilestone = wp.startDate == wp.endDate;
-        var milestoneSize = wpHeight * 1.4;
+        var isMilestone = p.viewMode == 'Manual' ? wp.startDate == wp.endDate : wp.plannedEffort == 0;
+
+        var milestoneSize = yRule.size('milestone');
 
         return (
           <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
-            {wpInfo && <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>}
+            {p.viewMode == 'Manual' && wpInfo && <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>}
             <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={PLAN_LINE_COLOR} />
 
             {isMilestone && <g transform={translate(wpStartX, (rowHeight - milestoneSize) / 2)}>
               <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wp.progress == 1 ? PLAN_WP_DONE : PLAN_WP_DEFAULT} />
             </g>}
+
             {!isMilestone && <g transform={translate(wpStartX, yRule.size('margin'))}>
-              {wp.progress < 1 && <rect
+              {lackOfResourceWidth && <rect
                 className="animated-rect"
                 transform={translate(0, 0)}
+                width={lackOfResourceWidth}
+                height={wpHeight}
+                strokeWidth="1"
+                fill="url(#diagonalHatch)"
+                rx={3} />}
+              {wp.progress < 1 && <rect
+                className="animated-rect"
+                transform={translate(lackOfResourceWidth, 0)}
                 width={wpWidth}
                 height={wpHeight}
                 strokeWidth="1"
                 fill={PLAN_WP_DEFAULT}
                 rx={3} />}
-              {wp.progress < 1 && wpWidth > 4 && <StartRoundedRect width={wp.progress * wpWidth} height={wpHeight} />}
+              {wp.progress < 1 && wpWidth > 4 && <g transform={translate(lackOfResourceWidth, 0)}><StartRoundedRect width={wp.progress * wpWidth} height={wpHeight} /></g>}
               {wp.progress == 1 && <rect
                 className="animated-rect"
-                transform={translate(0, 0)}
-                width={wpWidth * wp.progress}
+                transform={translate(lackOfResourceWidth, 0)}
+                width={wpWidth}
                 height={wpHeight}
                 strokeWidth="1"
                 fill={PLAN_WP_DONE}
                 rx={3} />}
             </g>}
-            {wpInfo && wpInfo.errors.length > 0 && <rect width={10} height={10} x={0} y={20} fill='white' strokeWidth='0' opacity={0}>
-              <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>
-            </rect>}
-            {wpInfo && wpInfo.errors.length > 0 && <FontAwesomeIcon icon={"warning"} title={wpInfo.errors.map(e => e.message).join('\n')}
-              width={10} height={10} x={0} y={20} color={wpInfo.errors.some(s => s.type == 'Error') ? 'red' : 'orange'} />}
+            {p.viewMode == 'Manual' && wpInfo && wpInfo.errors.length > 0 && <g transform={translate(0, 20)}>
+              <rect width={10} height={10} x={0} y={0} fill='white' strokeWidth='0' opacity={0}>
+                <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>
+              </rect>
+              <FontAwesomeIcon icon={"warning"} title={wpInfo.errors.map(e => e.message).join('\n')}
+                width={10} height={10} x={0} y={0} color={wpInfo.errors.some(s => s.type == 'Error') ? 'red' : 'orange'} />
+            </g>}
           </g>);
       })}
 
@@ -364,6 +381,18 @@ export function ProjectPlanChart(p: {
       {dependencies.filter(d => (d.from.node.parent == null || p.expandedNodes.contains(Number(d.from.node.parent.id))) &&
         (d.to.node.parent == null || p.expandedNodes.contains(Number(d.to.node.parent.id))))
         .map(d => {
+          var toIsMilestone = d.to.node.plannedEffort == 0 || d.to.node.startDate == d.to.node.endDate;
+          if (toIsMilestone) {
+            let milestoneSize = yRule.size('milestone') / 2;
+            return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
+              points={`${d.from.x}, ${d.from.y} ${d.to.x + milestoneSize}, ${d.from.y}, ${d.to.x + milestoneSize}, ${d.to.y - milestoneSize}`}
+              fill="none"
+              stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
+              strokeWidth="1"
+              markerEnd={'url(#triangle)'}
+            />;
+          }
+
           if (Math.abs(d.from.x - d.to.x) < 5)
             return <line key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect" x1={d.from.x} y1={d.from.y} x2={d.to.x} y2={d.to.y} stroke={PLAN_DEPENDENCY} strokeWidth="1" />;
           return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
