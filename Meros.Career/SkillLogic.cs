@@ -83,7 +83,13 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
             sb.Include<SkillEntity>()
                 .WithUniqueIndex(s => new { s.Name })
                 .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
-                .WithLiteModel(sk => new SkillLiteModel { Name = sk.Name, IsGeneral = sk.IsGeneral, NumLevels = sk.NumLevels })
+                .WithLiteModel(sk => new SkillLiteModel
+                {
+                    Name = sk.Name,
+                    IsGeneral = sk.IsGeneral,
+                    NumLevels = sk.NumLevels,
+                    State = sk.State,
+                })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -195,8 +201,6 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                 },
             }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
 
-        
-
             sb.Include<UserCertificateEntity>()
                  .WithSave(UserCertificateOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Certificate.Retrieve().SkillLevels))
                  .WithDelete(UserCertificateOperation.Delete)
@@ -207,11 +211,11 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                  {
                      Entity = e,
                      e.Id,
-                     e.User,
-                     e.Certificate,
                      e.Date,
                      e.ExpireDate,
                      e.CetificationCode,
+                     e.User,
+                     e.Certificate,
                      e.CertificateFile,
                  });
 
@@ -271,10 +275,10 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                  {
                      Entity = e,
                      e.Id,
-                     e.User,
-                     e.Training,
                      e.StartDate,
                      e.EndDate,
+                     e.User,
+                     e.Training,
                      e.AssistanceCertificateFile,
                  });
 
@@ -396,23 +400,33 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
             Execute = (e, _) => { },
         }.Register();
 
-        new Execute(SkillOperation.Lock)
+        new Execute(SkillOperation.Accept)
         {
-            FromStates = { SkillState.Open },
-            ToStates = { SkillState.Locked },
+            FromStates = { SkillState.Draft },
+            ToStates = { SkillState.Accepted },
             Execute = (e, _) =>
             {
-                e.State = SkillState.Locked;
+                e.State = SkillState.Accepted;
             },
         }.Register();
 
-        new Execute(SkillOperation.Unlock)
+        new Execute(SkillOperation.Reject)
         {
-            FromStates = { SkillState.Locked },
-            ToStates = { SkillState.Open },
+            FromStates = { SkillState.Draft },
+            ToStates = { SkillState.Rejected },
             Execute = (e, _) =>
             {
-                e.State = SkillState.Open;
+                e.State = SkillState.Rejected;
+            },
+        }.Register();
+
+        new Execute(SkillOperation.Rollback)
+        {
+            FromStates = { SkillState.Accepted, SkillState.Rejected },
+            ToStates = { SkillState.Draft },
+            Execute = (e, _) =>
+            {
+                e.State = SkillState.Draft;
             },
         }.Register();
 

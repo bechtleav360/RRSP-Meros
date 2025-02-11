@@ -1,4 +1,14 @@
 ﻿
+
+.skill-open {
+    opacity: .8
+}
+
+.skill-deprecated {
+    color: #ff0039;
+}
+
+
 .level-rating {
     display: inline-flex;
     user-select: none;

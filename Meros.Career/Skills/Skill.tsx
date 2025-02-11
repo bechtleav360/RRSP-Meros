@@ -32,6 +32,16 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
     return (
 
       <div>
+        {ctx.value.isNew && <div className="alert alert-warning" role="alert">
+          You are creating a new skill that will be seen by anyone, avoid creating skills that are:
+          <ul>
+            <li>Too general (i.e. Mathematics)</li>
+            <li>Too old (i.e. MS Office 95)</li>
+            <li>Too unrelated with our core business (i.e. Woodworking)</li>
+          </ul>
+          Use the ChatGPT buttons to fill the descriptions/level descriptions and correct if needed. 
+        </div>}
+
         {!p.ctx.readOnly && <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
           <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
         </a>

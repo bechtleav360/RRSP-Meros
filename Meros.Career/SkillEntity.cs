@@ -53,6 +53,8 @@ public class SkillEntity : Entity, ICanBeOrdered
     public bool IsGeneral { get; set; }
 
     public int Order { get; set; }
+
+    [NumberBetweenValidator(1, 7)]
     public int NumLevels { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -79,8 +81,9 @@ public class SkillEntity : Entity, ICanBeOrdered
 
 public enum SkillState
 {
-    Open,
-    Locked,
+    Draft,
+    Accepted,
+    Rejected,
 }
 
 public class SkillLevelDescriptionEmbedded : EmbeddedEntity
@@ -97,8 +100,9 @@ public class SkillLevelDescriptionEmbedded : EmbeddedEntity
 public static class SkillOperation
 {
     public static readonly ExecuteSymbol<SkillEntity> Save;
-    public static readonly ExecuteSymbol<SkillEntity> Lock;
-    public static readonly ExecuteSymbol<SkillEntity> Unlock;
+    public static readonly ExecuteSymbol<SkillEntity> Accept;
+    public static readonly ExecuteSymbol<SkillEntity> Reject;
+    public static readonly ExecuteSymbol<SkillEntity> Rollback;
     public static readonly DeleteSymbol<SkillEntity> Delete;
 }
 
@@ -109,6 +113,8 @@ public class SkillLiteModel : ModelEntity
     public bool IsGeneral { get; set; }
 
     public int NumLevels { get; set; }
+
+    public SkillState State { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

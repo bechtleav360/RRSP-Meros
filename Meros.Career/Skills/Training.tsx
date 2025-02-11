@@ -23,7 +23,11 @@ export default function Training(p: { ctx: TypeContext<TrainingEntity> }): React
 
   return (
     <div>
-
+      {ctx.value.isNew && <div className="alert alert-warning" role="alert">
+        You are creating a new Training type that will be seen by anyone.<br />
+        Avoid creating Trainings that are too unrelated with our core business. <br />
+        Try to fill all the information that you know, including the skill levels that you think this training provides, not the ones you currently have.
+      </div>}
       <div className="row">
         <div className="col-sm-8">
           <div className="row">

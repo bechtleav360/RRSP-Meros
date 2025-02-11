@@ -4,7 +4,7 @@ using Signum.Files;
 
 namespace Meros.Career;
 
-[EntityKind(EntityKind.Main, EntityData.Master)]
+[EntityKind(EntityKind.Shared, EntityData.Master)]
 public class TrainingEntity : Entity
 {
     [UniqueIndex]
