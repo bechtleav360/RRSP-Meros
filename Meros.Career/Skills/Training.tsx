@@ -18,7 +18,7 @@ export default function Training(p: { ctx: TypeContext<TrainingEntity> }): React
         Try to fill all the information that you know, including the skill levels that you think this training provides, not the ones you currently have.
       </div>}
 
-      {ctx.readOnly && <Alert variant="info">
+      {p.ctx.readOnly && <Alert variant="info">
         Only Principals can change this Training because it is in state Accepted or it is already in use by other Talents.
       </Alert>}
       <div className="row">

@@ -153,7 +153,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         Use the ChatGPT buttons to fill the descriptions/level descriptions and correct if needed.
       </Alert>}
 
-      {ctx.readOnly && <Alert variant="info">
+      {p.ctx.readOnly && <Alert variant="info">
         Only Principals can change this Skill because it is in state Accepted or it is already in use by other Talents.
       </Alert>}
 
