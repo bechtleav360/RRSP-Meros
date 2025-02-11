@@ -25,7 +25,7 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
       </div>}
 
       {ctx.readOnly && <Alert variant="info">
-        Only Principals can change this Certificate because it is in state Accepted or it already in use by other Talents.
+        Only Principals can change this Certificate because it is in state Accepted or it is already in use by other Talents.
       </Alert>}
       <div className="row">
         <div className="col-sm-8">

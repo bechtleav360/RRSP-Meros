@@ -19,7 +19,7 @@ export default function Training(p: { ctx: TypeContext<TrainingEntity> }): React
       </div>}
 
       {ctx.readOnly && <Alert variant="info">
-        Only Principals can change this Training because it is in state Accepted or it already in use by other Talents.
+        Only Principals can change this Training because it is in state Accepted or it is already in use by other Talents.
       </Alert>}
       <div className="row">
         <div className="col-sm-8">

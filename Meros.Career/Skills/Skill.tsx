@@ -154,7 +154,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
       </Alert>}
 
       {ctx.readOnly && <Alert variant="info">
-        Only Principals can change this Skill because it is in state Accepted or it already in use by other Talents.
+        Only Principals can change this Skill because it is in state Accepted or it is already in use by other Talents.
       </Alert>}
 
       {ctx.value.isNew && renderMain()}
