@@ -141,6 +141,7 @@
     <Member Name="NoRuleFound" Description="Keine Regel gefunden" />
     <Member Name="Result" Description="Ergebnis" />
     <Member Name="SaveChangesFirst" Description="Erst Änderungen speichern" />
+    <Member Name="WhenThenBehaviourIsWorkableOrderPositionCanNotBeEmpty" Description="Wenn dann das Verhalten Workable ist, kann die Auftragsposition nicht leer sein." />
   </Type>
   <Type Name="BillingScriptEntity" Description="Abrechnungsskript" PluralDescription="Abrechnungsskripts" Gender="n">
     <Member Name="BillingRules" Description="Regeln für die Rechnungsstellung" />

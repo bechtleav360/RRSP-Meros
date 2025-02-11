@@ -44,8 +44,7 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.capacityPerWeek)} onChange={s => updateAllocated()}
             helpText={<span>{PlanningRoleMessage.RequiresAtLeast0Persons.niceToString(Math.ceil(ctx.value.capacityPerWeek / 5))}</span>} />
-          <AutoLine ctx={ctx.subCtx(s => s.allocated)} readOnly
-            helpText={ctx.value.allocated > 0 && ctx.value.unallocated > 0 && <span className='text-warning'> {PlanningRoleMessage.AllocatedCapacityOverwritesCapacityPerWeek.niceToString()}</span>} />
+          <AutoLine ctx={ctx.subCtx(s => s.allocated)} readOnly />
           
           <AutoLine ctx={ctx.subCtx(s => s.unallocated)} readOnly />
         </div>

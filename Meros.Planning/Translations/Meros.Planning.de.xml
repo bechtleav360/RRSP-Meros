@@ -2,8 +2,12 @@
 <Translations>
   <Type Name="AbsenceOverviewModel" Description="Abwesenheitsübersicht">
     <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="OrganizationalUnit" Description="Organizational unit" />
+    <Member Name="Practice" Description="Practice" />
+    <Member Name="Project" Description="Projekt" />
     <Member Name="StartDate" Description="Startdatum" />
-    <Member Name="UserOrGroupOrProject" Description="Benutzer, Gruppe oder Projekt" />
+    <Member Name="User" Description="Benutzer" />
+    <Member Name="UserGroup" Description="Benutzergruppe" />
   </Type>
   <Type Name="AbsenceTimeAlert">
     <Member Name="AbsenceTimeCreated" Description="Abwesenheitszeit erstellt" />
@@ -160,7 +164,7 @@
     <Member Name="IsHolidayFromCalendar" Description="Ist Urlaub vom Kalender" />
     <Member Name="OtherAbsenceTime" Description="Sonstige Abwesenheitszeiten" />
     <Member Name="OutlookAbsenceTime" Description="Outlook-Abwesenheitszeit" />
-    <Member Name="ProjectPlans" Description="Projektpläne" />
+    <Member Name="ProjectPlans" Description="Projektplans" />
     <Member Name="RemainingTime" Description="Verbleibende Zeit" />
     <Member Name="UpcomingProjectsTime" Description="Zeit für anstehende Projekte" />
     <Member Name="User" Description="Benutzer" />
@@ -431,7 +435,7 @@
     <Member Name="Project" Description="Projekt" />
     <Member Name="Time" Description="Zeit" />
   </Type>
-  <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektplen" Gender="m">
+  <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektplans" Gender="m">
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="Name" Description="Name" />
     <Member Name="PlanTolerance" Description="Toleranz planen" />
@@ -587,8 +591,9 @@
     <Member Name="Generate" Description="Generieren" />
     <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
-    <Member Name="SavePlanning" Description="Planung speichern" />
     <Member Name="SyncWorkPackages" Description="Arbeitspakete synchronisieren" />
+    <Member Name="UpdateDependentWorkPackages" Description="Abhängige Arbeitspakete aktualisieren" />
+    <Member Name="UpdateManualByEffort" Description="Manuelles Update nach Aufwand" />
   </Type>
   <Type Name="ProjectWorkPackageTemplateEntity" Description="Vorlage für Projektarbeitspakete" PluralDescription="Vorlagen für Projektarbeitspakete">
     <Member Name="Project" Description="Projekt" />
@@ -940,6 +945,7 @@
   </Type>
   <Type Name="WorkPackageMessage">
     <Member Name="AllocatedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
+    <Member Name="AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView" Description="Sind Sie sicher, dass Sie manuelle Daten durch berechnete Daten in der Aufwandsansicht überschreiben möchten?" />
     <Member Name="AssignedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
     <Member Name="BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet" Description="Beide Konfigurationen sind leer, mindestens eine davon sollte gesetzt werden" />
     <Member Name="ChildWorkPackageTypeIsNotValidAccordingToTheParentType" Description="Der Typ des untergeordneten Arbeitspakets ist gemäß dem Typ des übergeordneten Arbeitspakets nicht gültig. &#xA; {0} " />
@@ -947,11 +953,14 @@
     <Member Name="CycleDetectedInPredecessors" Description="Zyklus in Vorgängern erkannt" />
     <Member Name="DateIsInvalid" Description="Datum ist ungültig" />
     <Member Name="Days" Description="Tage" />
+    <Member Name="DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount" Description="Möchten Sie, dass abhängige Arbeitspakete um denselben Betrag verschoben werden?" />
     <Member Name="Duration" Description="Dauer (Wochen)" />
     <Member Name="EndDateWithBuffer0" Description="Enddatum mit Puffer ({0})" />
     <Member Name="ErrorEndDateCanNotBeSmallerThan0" Description="Fehler: Enddatum kann nicht kleiner als {0} sein" />
+    <Member Name="ErrorEndDateIsBiggerThanPlanEndDate0" Description="Fehler: Enddatum ist größer als Planenddatum {0}" />
     <Member Name="ErrorEndDateIsNotSetCalculatedValueIs0" Description="Fehler: Das Enddatum ist nicht festgelegt, der berechnete Wert ist {0}" />
     <Member Name="ErrorStartDateIsNotSetCalculatedValueIs0" Description="Fehler: Startdatum ist nicht festgelegt, berechneter Wert ist {0}" />
+    <Member Name="ErrorStartDateIsSmallerThanPlanStartDate0" Description="Fehler: Startdatum ist kleiner als Planstartdatum {0}" />
     <Member Name="Expand" Description="Erweitern" />
     <Member Name="For0InWeek1ThereIsNotEnoughResourceToAllocate" Description="Für {0} in Woche {1} gibt es nicht genug Ressourcen, um sie zuzuweisen" />
     <Member Name="For0PlannedEffortIsNotSet" Description="Für {0} geplanter Aufwand nicht festgelegt ist" />
@@ -969,6 +978,7 @@
     <Member Name="Percent" Description="Prozent" />
     <Member Name="Planner" Description="Planer" />
     <Member Name="PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram" Description="Planungsdaten nicht abgeschlossen sind, sichern Sie die Planung zunächst im Arbeitspaketdiagramm." />
+    <Member Name="PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren" Description="Bitte bestätigen Sie, dass Sie das Arbeitspaket {0} mit allen Kindern löschen möchten!" />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="PushToJira" Description="Push zu Jira" />
@@ -983,9 +993,11 @@
     <Member Name="TFSWorkItemsAreChangedAfterSyncStart" Description="TFS-Arbeitsaufgaben werden nach dem Start der Synchronisierung geändert" />
     <Member Name="ThereIsNotAnyMappingFor0" Description="Es gibt keine Abbildung für {0}" />
     <Member Name="TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource" Description="Diese Arbeitspakete werden sowohl in Agile360 als auch in {0} aktualisiert, bitte wählen Sie die Sync-Quelle:" />
+    <Member Name="TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList" Description="Das Arbeitspaket {0} wird als Voraussetzung verwendet, bitte bestätigen Sie, dass Sie es mit all seinen Kindern löschen und aus der Liste der Voraussetzungen entfernen möchten!" />
     <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
     <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
     <Member Name="TypeMustSetToTask0" Description="Der Typ muss auf Task festgelegt sein. &#xA; {0} " />
+    <Member Name="UpdateManualByEffort" Description="Manuelles Update nach Aufwand" />
     <Member Name="WarningEndDateIsBiggerThan0" Description="Warnung: Enddatum ist größer als {0}" />
     <Member Name="WarningStartDateIsBiggerThan0" Description="Warnung: Startdatum ist größer als {0}" />
     <Member Name="WarningStartDateIsSmallerThan0" Description="Warnung: Startdatum ist kleiner als {0}" />

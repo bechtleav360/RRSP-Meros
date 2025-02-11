@@ -1,0 +1,19 @@
+﻿div.pscrow .row-actions {
+    visibility: hidden;    
+}
+
+div.pscrow:hover .row-actions {
+    visibility: visible;
+}
+
+div.pscrow.editing .row-actions {
+    visibility: visible;
+}
+
+input[type=number].planner-duration::-webkit-inner-spin-button,
+input[type=number].planner-duration::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0;
+}

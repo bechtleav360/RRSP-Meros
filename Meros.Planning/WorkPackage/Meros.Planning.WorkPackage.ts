@@ -68,8 +68,8 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   weekNumber: number | null;
   prerequisites: Entities.MList<Entities.Lite<ProjectWorkPackageEntity>>;
   risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
-  startDate: string /*DateOnly*/ | null;
-  endDate: string /*DateOnly*/ | null;
+  startDate: string /*DateTime*/ | null;
+  endDate: string /*DateTime*/ | null;
   effectiveDuration: number;
   progress: number;
   status: WorkPackageStatus;
@@ -83,8 +83,9 @@ export namespace ProjectWorkPackageOperation {
   export const CreateSibling : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Move");
   export const Generate : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Generate");
+  export const UpdateDependentWorkPackages : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.UpdateDependentWorkPackages");
+  export const UpdateManualByEffort : Operations.ExecuteSymbol<ProjectPlanEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.UpdateManualByEffort");
   export const SyncWorkPackages : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SyncWorkPackages");
-  export const SavePlanning : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SavePlanning");
   export const Delete : Operations.DeleteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Delete");
 }
 
@@ -104,8 +105,8 @@ export const SavePlanModel: Type<SavePlanModel> = new Type<SavePlanModel>("SaveP
 export interface SavePlanModel extends Entities.ModelEntity {
   Type: "SavePlanModel";
   workPackage: Entities.Lite<ProjectWorkPackageEntity>;
-  startDate: string /*DateOnly*/;
-  endDate: string /*DateOnly*/;
+  startDate: string /*DateTime*/;
+  endDate: string /*DateTime*/;
 }
 
 export const SyncSource: EnumType<SyncSource> = new EnumType<SyncSource>("SyncSource");
@@ -185,6 +186,9 @@ export namespace WorkPackageMessage {
   export const ErrorEndDateIsBiggerThanPlanEndDate0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorEndDateIsBiggerThanPlanEndDate0");
   export const PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren: MessageKey = new MessageKey("WorkPackageMessage", "PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren");
   export const TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList: MessageKey = new MessageKey("WorkPackageMessage", "TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList");
+  export const DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount: MessageKey = new MessageKey("WorkPackageMessage", "DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount");
+  export const UpdateManualByEffort: MessageKey = new MessageKey("WorkPackageMessage", "UpdateManualByEffort");
+  export const AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView: MessageKey = new MessageKey("WorkPackageMessage", "AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

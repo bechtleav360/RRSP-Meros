@@ -17,9 +17,10 @@ import { NodeInfo, WPInfo, ManualDateError } from './ProjectPlannerPage';
 import { DateTime } from 'luxon'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.External';
-import { PLAN_LINE_COLOR } from './ProjectPlanChart';
+import { PLAN_LINE_COLOR } from './ProjectPlannerChart';
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
+import './ProjectPlanner.css';
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -38,7 +39,7 @@ interface WPTreeHandle {
 }
 
 
-export function WorkPackageRow(p: {
+export function ProjectPlannerRow(p: {
   wpTreeHandle: WPTreeHandle;
   hasWriteAccess: boolean;
   node: ProjectWorkPackageEntity;
@@ -65,9 +66,14 @@ export function WorkPackageRow(p: {
   const rowDiv = React.useRef<HTMLDivElement>(null);
   const [disableAutoFocus, setDisableAutoFocus] = React.useState(false);
   const [duration, setDuration] = React.useState<number | string>(workingDaysBetween(node.startDate, node.endDate) ?? '');
+
   useEffect(() => {
     var nd = workingDaysBetween(node.startDate, node.endDate) ?? '';
     setDuration(nd);
+    if (typeof nd == 'number') {
+      node.effectiveDuration = nd;
+      node.modified = true;
+    }
   }, [node.startDate, node.endDate]);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
@@ -403,12 +409,14 @@ export function DateInput({ ctx, onChange, readOnly, errors }: DateInputProps): 
 
 export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { readOnly: boolean | undefined, ctx: TypeContext<ProjectWorkPackageEntity>, setDuration: React.Dispatch<React.SetStateAction<string | number>>, refresh: () => void, duration: string | number }): React.JSX.Element {
   return <div className="d-flex align-items-center me-1" style={{ minWidth: 50, backgroundColor: readOnly ? '#e9ecef' : undefined }}>
-    <input className='form-control form-control-sm px-1 me-1' inputMode='numeric'
+    <input className='form-control form-control-sm px-1 me-1 planner-duration'
+      type='number'
+      step="0.01"
       readOnly={readOnly}
       disabled={readOnly}
       onChange={e => {
-        const input = e.currentTarget
-        var value = parseInt(input.value)
+        const input = e.currentTarget;
+        var value = parseFloat(input.value);
         if (isNaN(value) || !ctx.value.startDate) {
           setDuration('')
           input.value = ''
@@ -416,7 +424,7 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { re
           ctx.value.effectiveDuration = 0
         }
         else {
-          setDuration(value)
+          setDuration(value);
           ctx.value.endDate = addWorkingDays(ctx.value.startDate, value)
           ctx.value.effectiveDuration = value
         }
@@ -424,7 +432,7 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { re
         refresh()
       }}
       value={duration}
-      style={{ border: 0, height: 31 }} />
+      style={{ border: 0, height: 31,  }} />
 
     <small className=''>{WorkPackageMessage.Days.niceToString()[0]}</small>
   </div>
@@ -464,31 +472,33 @@ export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseE
   }
 }
 
-function addWorkingDays(date: string, daysToAdd: number) {
+export function addWorkingDays(date: string, daysToAdd: number): string | null {
   let currentDate = DateTime.fromISO(date);
   let addedDays = 0;
 
   while (addedDays < daysToAdd) {
-    currentDate = currentDate.plus({ days: 1 });
+    currentDate = currentDate.plus({ days: Math.min(1, daysToAdd - addedDays) });
     if (currentDate.weekday < 6) { // Weekday (Monday-Friday)
       addedDays++;
     }
   }
-  return currentDate.toISODate();
+  return currentDate.toISO();
 }
 
 export function workingDaysBetween(start: string | null, end: string | null): number | undefined {
   if (!start || !end)
     return;
+
   let startDate = DateTime.fromISO(start);
   const endDate = DateTime.fromISO(end);
   let workingDays = 0;
 
   while (startDate < endDate) {
+    var step = Math.min(1, endDate.diff(startDate, 'days').days);
     if (startDate.weekday < 6) { // Weekday (Monday-Friday)
-      workingDays++;
+      workingDays += step;
     }
-    startDate = startDate.plus({ days: 1 });
+    startDate = startDate.plus({ days: step });
   }
-  return workingDays;
+  return Math.round(workingDays * 100) / 100;
 }
