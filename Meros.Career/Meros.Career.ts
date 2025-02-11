@@ -326,6 +326,7 @@ export interface SkillLiteModel extends Entities.ModelEntity {
   name: string;
   isGeneral: boolean;
   numLevels: number;
+  state: SkillState;
 }
 
 export const SkillMatrixModel: Type<SkillMatrixModel> = new Type<SkillMatrixModel>("SkillMatrixModel");
@@ -341,15 +342,17 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
 
 export namespace SkillOperation {
   export const Save : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Save");
-  export const Lock : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Lock");
-  export const Unlock : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Unlock");
+  export const Accept : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Accept");
+  export const Reject : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Reject");
+  export const Rollback : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Rollback");
   export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
 }
 
 export const SkillState: EnumType<SkillState> = new EnumType<SkillState>("SkillState");
 export type SkillState =
-  "Open" |
-  "Locked";
+  "Draft" |
+  "Accepted" |
+  "Rejected";
 
 export const SkillWithGroupEmbedded: Type<SkillWithGroupEmbedded> = new Type<SkillWithGroupEmbedded>("SkillWithGroupEmbedded");
 export interface SkillWithGroupEmbedded extends Entities.EmbeddedEntity {
