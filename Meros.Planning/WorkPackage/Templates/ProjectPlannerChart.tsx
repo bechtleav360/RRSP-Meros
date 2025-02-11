@@ -86,7 +86,8 @@ export function ProjectPlannerChart(p: {
   var datePair = useUpdatedRef({ startDate: p.startDate, endDate: p.endDate });
   var nodesMap = p.nodes.filter(n => !n.node.isNew).toMap(n => n.node.id, n => n.node);
   const dependencies: Array<DependencyLine> = [];
-  p.nodes.filter(wpi => wpi.node.prerequisites.length > 0).forEach(wpi => {
+  p.nodes.filter(wpi => wpi.node.prerequisites.length > 0 &&
+    ((p.viewMode == 'Manual' && wpi.node.startDate && wpi.node.endDate) || (p.viewMode == 'Effort' && wpi.node.plannedEffort != null))).forEach(wpi => {
     wpi.node.prerequisites.forEach(pre => dependencies.push({
       from: { node: nodesMap.get(pre.element.id)!, x: 0, y: 0 },
       to: { node: wpi.node, x: 0, y: 0 }
@@ -316,6 +317,10 @@ export function ProjectPlannerChart(p: {
         let wpWidth = realStartX ? wpEndX - realStartX : wpEndX - wpStartX;
         let lackOfResourceWidth = realStartX ? realStartX - wpStartX : 0;
 
+        var isMilestone = p.viewMode == 'Manual' ? wp.startDate == wp.endDate : wp.plannedEffort == 0;
+
+        var milestoneSize = yRule.size('milestone');
+
         dependencies.filter(d => is(d.from.node, toLite(wp, wp.isNew))).forEach(d => {
           d.from.x = wpEndX;
           d.from.y = wpStartY + (rowHeight / 2);
@@ -326,9 +331,6 @@ export function ProjectPlannerChart(p: {
           d.to.y = wpStartY + (rowHeight / 2);
         });
 
-        var isMilestone = p.viewMode == 'Manual' ? wp.startDate == wp.endDate : wp.plannedEffort == 0;
-
-        var milestoneSize = yRule.size('milestone');
 
         return (
           <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
@@ -381,26 +383,28 @@ export function ProjectPlannerChart(p: {
       {dependencies.filter(d => (d.from.node.parent == null || p.expandedNodes.contains(Number(d.from.node.parent.id))) &&
         (d.to.node.parent == null || p.expandedNodes.contains(Number(d.to.node.parent.id))))
         .map(d => {
-          var toIsMilestone = d.to.node.plannedEffort == 0 || d.to.node.startDate == d.to.node.endDate;
-          if (toIsMilestone) {
-            let milestoneSize = yRule.size('milestone') / 2;
-            return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
-              points={`${d.from.x}, ${d.from.y} ${d.to.x + milestoneSize}, ${d.from.y}, ${d.to.x + milestoneSize}, ${d.to.y - milestoneSize}`}
-              fill="none"
-              stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
-              strokeWidth="1"
-              markerEnd={'url(#triangle)'}
-            />;
-          }
+          let milestoneSize = yRule.size('milestone');
+          let fromIsMilestone = d.from.node.plannedEffort == 0 || d.from.node.startDate == d.from.node.endDate;
+          let toIsMilestone = d.to.node.plannedEffort == 0 || d.to.node.startDate == d.to.node.endDate;
+          let isVertical = Math.abs(d.from.x - d.to.x) < 5;
+          var startPoint = fromIsMilestone && isVertical ? `${d.from.x + milestoneSize / 2} ${d.from.y + milestoneSize / 2 - 2}` :
+            fromIsMilestone ? `${d.from.x + milestoneSize} ${d.from.y}` :
+              `${d.from.x} ${d.from.y}`;
+          var secondPoint = fromIsMilestone && isVertical ? '' :
+            toIsMilestone && isVertical ? `${d.from.x + milestoneSize / 2} ${d.from.y}` :
+              isVertical ? `${d.from.x + 4} ${d.from.y}` :
+                `${d.from.x + (d.to.x - d.from.x) / 2} ${d.from.y}`;
+          var thirdPoint = isVertical ? '' : `${d.from.x + (d.to.x - d.from.x) / 2}, ${d.to.y}`;
+          var endPoint = toIsMilestone && isVertical ? `${d.to.x + milestoneSize / 2} ${d.to.y - milestoneSize / 2}` :
+            isVertical ? `${d.to.x + 4} ${d.to.y - yRule.size('wp') / 2}` :
+              `${d.to.x - 2} ${d.to.y}`;
 
-          if (Math.abs(d.from.x - d.to.x) < 5)
-            return <line key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect" x1={d.from.x} y1={d.from.y} x2={d.to.x} y2={d.to.y} stroke={PLAN_DEPENDENCY} strokeWidth="1" />;
           return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
-            points={`${d.from.x}, ${d.from.y} ${d.from.x + (d.to.x - d.from.x) / 2}, ${d.from.y}, ${d.from.x + (d.to.x - d.from.x) / 2}, ${d.to.y} ${d.to.x - 2} ${d.to.y}`}
+            points={`${startPoint} ${secondPoint} ${thirdPoint} ${endPoint}`}
             fill="none"
             stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
             strokeWidth="1"
-            markerEnd={d.from.x + 5 < d.to.x ? 'url(#triangle)' : undefined} />;
+            markerEnd={'url(#triangle)'} />;
         }
         )}
     </g>

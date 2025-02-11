@@ -14,7 +14,7 @@ import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorizatio
 import * as AppContext from '@framework/AppContext'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
-import './ProjectPlannerPage.css'
+import './ProjectPlanner.css'
 import { ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { CollaboratedUsers, isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient'
 import { PSCMessage } from '../../PSC/Meros.Planning.PSC'
@@ -267,7 +267,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             let weekResource = resources.filter(r => week >= r.weekStart && week < r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0).singleOrNull();
             if (weekResource) {
               if (!realStartDate)
-                realStartDate = addWorkingDays(week, weekResource.allocated.filter(r => !wp.prerequisites.some(pre => is(pre.element, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
+                realStartDate = addWorkingDays(week, weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
 
               let remainedCapacity = weekResource.remained;
 
@@ -275,7 +275,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
                 weekResource.allocated.push({ wp: wp, amount: unAllocated });
                 weekResource.remained -= unAllocated;
-                let wpEndDate = addWorkingDays(week, weekResource.allocated.filter(r => !wp.prerequisites.some(pre => is(pre.element, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
+                let wpEndDate = addWorkingDays(week, weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
                 infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, realStartDate: realStartDate.equals(wpStartDate) ? undefined : realStartDate, endDate: wpEndDate, children: [], errors: errors });
                 unAllocated = 0;
 

@@ -20,7 +20,7 @@ import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.Ext
 import { PLAN_LINE_COLOR } from './ProjectPlannerChart';
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import './ProjectPlannerPage.css';
+import './ProjectPlanner.css';
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -411,6 +411,7 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { re
   return <div className="d-flex align-items-center me-1" style={{ minWidth: 50, backgroundColor: readOnly ? '#e9ecef' : undefined }}>
     <input className='form-control form-control-sm px-1 me-1 planner-duration'
       type='number'
+      step="0.01"
       readOnly={readOnly}
       disabled={readOnly}
       onChange={e => {
@@ -423,7 +424,6 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { re
           ctx.value.effectiveDuration = 0
         }
         else {
-          debugger;
           setDuration(value);
           ctx.value.endDate = addWorkingDays(ctx.value.startDate, value)
           ctx.value.effectiveDuration = value
@@ -500,5 +500,5 @@ export function workingDaysBetween(start: string | null, end: string | null): nu
     }
     startDate = startDate.plus({ days: step });
   }
-  return workingDays;
+  return Math.round(workingDays * 100) / 100;
 }
