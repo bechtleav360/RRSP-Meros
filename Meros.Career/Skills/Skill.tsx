@@ -1,6 +1,6 @@
 import * as React from 'react'
 import Markdown from 'react-markdown';
-import { Overlay, Tooltip } from "react-bootstrap";
+import { Alert, Overlay, Tooltip } from "react-bootstrap";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController, FormGroup, TextAreaLineController } from '@framework/Lines'
 import { CareerPathEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, CertificateEntity, CareerPathStepEntity } from '../Meros.Career';
@@ -32,15 +32,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
     return (
 
       <div>
-        {ctx.value.isNew && <div className="alert alert-warning" role="alert">
-          You are creating a new skill that will be seen by anyone, avoid creating skills that are:
-          <ul>
-            <li>Too general (i.e. Mathematics)</li>
-            <li>Too old (i.e. MS Office 95)</li>
-            <li>Too unrelated with our core business (i.e. Woodworking)</li>
-          </ul>
-          Use the ChatGPT buttons to fill the descriptions/level descriptions and correct if needed. 
-        </div>}
+      
 
         {!p.ctx.readOnly && <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
           <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
@@ -151,6 +143,20 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
   return (
     <div>
 
+      {ctx.value.isNew && <Alert variant="warning">
+        You are creating a new skill that will be seen by anyone, avoid creating skills that are:
+        <ul>
+          <li>Too general (i.e. Mathematics)</li>
+          <li>Too old (i.e. MS Office 95)</li>
+          <li>Too unrelated with our core business (i.e. Woodworking)</li>
+        </ul>
+        Use the ChatGPT buttons to fill the descriptions/level descriptions and correct if needed.
+      </Alert>}
+
+      {ctx.readOnly && <Alert variant="info">
+        Only Principals can change this Skill because it is in state Accepted or it already in use by other Talents.
+      </Alert>}
+
       {ctx.value.isNew && renderMain()}
       {!ctx.value.isNew && <Tabs defaultActiveKey="main">
         <Tab eventKey="main" title={<span>Main</span>} >
@@ -161,7 +167,10 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           queryName: UserSkillEntity,
           filterOptions: [
             { token: UserSkillEntity.token(a => a.skill), value: ctx.value },
-            { token: UserSkillEntity.token(a => a.entity).expression<boolean>("IsLevelSet"), value: true },
+          ],
+          columnOptions: [
+            { token: UserSkillEntity.token(a => a.entity.skillLevelFromTalent) },
+            { token: UserSkillEntity.token(a => a.entity.skillLevelFromPrincipal) },
           ],
           orderOptions: [{
             token: UserSkillEntity.token(a => a.skillLevel),

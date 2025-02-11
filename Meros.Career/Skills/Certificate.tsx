@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Alert } from 'react-bootstrap'
 import { TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { CertificateEntity, TrainingEntity, UserCertificateEntity, UserTrainingEntity } from '../Meros.Career';
@@ -22,6 +23,10 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
         Avoid creating certificates that are too unrelated with our core business. <br/>
         Try to fill all the information that you know, including the skill levels that you think this certificate provides, not the ones you currently have.
       </div>}
+
+      {ctx.readOnly && <Alert variant="info">
+        Only Principals can change this Certificate because it is in state Accepted or it already in use by other Talents.
+      </Alert>}
       <div className="row">
         <div className="col-sm-8">
           <div className="row">

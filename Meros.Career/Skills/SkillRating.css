@@ -1,11 +1,16 @@
 ﻿
 
-.skill-open {
-    opacity: .8
+.skill-draft {
+    opacity: .7
 }
 
-.skill-deprecated {
+.skill-rejected {
     color: #ff0039;
+    --bs-table-color: #ff0039;
+}
+
+.table-hover > tbody > tr.skill-rejected:hover > * {
+    --bs-table-color-state: #ff0039;
 }
 
 

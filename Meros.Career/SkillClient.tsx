@@ -28,7 +28,7 @@ export namespace SkillClient {
 
     function getSkillClass(state: SkillState) {
       return state == "Rejected" ? "skill-rejected" :
-        state == "Draft" ? "skill-open" : undefined
+        state == "Draft" ? "skill-draft" : undefined
     }
 
     Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill'), {
@@ -36,6 +36,15 @@ export namespace SkillClient {
       renderEntity: e => <span className={getSkillClass(e.state)}>{e.name}</span>,
       renderLite: e => <span className={getSkillClass((e.model as SkillLiteModel).state)} title={(e.model as SkillLiteModel).state}>{(e.model as SkillLiteModel).name}</span>,
     }));
+
+    Finder.addSettings({
+      queryName: SkillEntity,
+      rowAttributes: (r, sc) => {
+        const state = (r.entity?.model as SkillLiteModel)?.state;
+        return state && { className: getSkillClass(state) };
+      }
+    })
+
     Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
     Navigator.addSettings(new EntitySettings(TrainingEntity, m => import('./Skills/Training'), { autocompleteConstructor: "name" }));
@@ -136,7 +145,7 @@ export namespace SkillClient {
 
     Operations.addSettings(new EntityOperationSettings(SkillOperation.Reject, {
       hideOnCanExecute: true,
-      icon: "check",
+      icon: "ban",
       color: "danger"
     }));
 
