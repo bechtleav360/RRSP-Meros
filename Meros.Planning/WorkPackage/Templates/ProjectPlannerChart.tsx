@@ -396,8 +396,9 @@ export function ProjectPlannerChart(p: {
                 `${d.from.x + (d.to.x - d.from.x) / 2} ${d.from.y}`;
           var thirdPoint = isVertical ? '' : `${d.from.x + (d.to.x - d.from.x) / 2}, ${d.to.y}`;
           var endPoint = toIsMilestone && isVertical ? `${d.to.x + milestoneSize / 2} ${d.to.y - milestoneSize / 2}` :
-            isVertical ? `${d.to.x + 4} ${d.to.y - yRule.size('wp') / 2}` :
-              `${d.to.x - 2} ${d.to.y}`;
+            fromIsMilestone && isVertical ? `${d.to.x + milestoneSize / 2} ${d.to.y - yRule.size('wp') / 2}` :
+              isVertical ? `${d.to.x + 4} ${d.to.y - yRule.size('wp') / 2}` :
+                `${d.to.x - 2} ${d.to.y}`;
 
           return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
             points={`${startPoint} ${secondPoint} ${thirdPoint} ${endPoint}`}

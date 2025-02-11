@@ -361,6 +361,7 @@ interface DateInputProps {
 export function DateInput({ ctx, onChange, readOnly, errors }: DateInputProps): React.JSX.Element {
   var format = 'dd.MM.yyyy';
   const [date, setDate] = React.useState(ctx.value ? DateTime.fromISO(ctx.value).toFormat(format) : '');
+  const originalDate = React.useMemo(() => ctx.value ? DateTime.fromISO(ctx.value) : undefined, []);
   const [dateError, setDateError] = React.useState('');
 
   React.useEffect(() => {
@@ -396,8 +397,11 @@ export function DateInput({ ctx, onChange, readOnly, errors }: DateInputProps): 
         e.target.focus();
         return;
       }
+      let newDate = DateTime.fromFormat(date, format);
 
-      ctx.value = DateTime.fromFormat(date, format).toISODate();
+      if (originalDate)
+        newDate = newDate.set({ hour: originalDate.hour, minute: originalDate.minute });
+      ctx.value = newDate.toISO()!;
       onChange();
     }}
     value={date}
