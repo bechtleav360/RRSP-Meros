@@ -267,7 +267,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             let weekResource = resources.filter(r => week >= r.weekStart && week < r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0).singleOrNull();
             if (weekResource) {
               if (!realStartDate)
-                realStartDate = addWorkingDays(week, weekResource.allocated.sum(r => r.amount)! * 5 / weekResource.capacity)!;
+                realStartDate = addWorkingDays(week, weekResource.allocated.filter(r => !wp.prerequisites.some(pre => is(pre.element, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
 
               let remainedCapacity = weekResource.remained;
 
@@ -275,7 +275,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
                 weekResource.allocated.push({ wp: wp, amount: unAllocated });
                 weekResource.remained -= unAllocated;
-                let wpEndDate = addWorkingDays(week, weekResource.allocated.sum(r => r.amount)! * 5 / weekResource.capacity)!;
+                let wpEndDate = addWorkingDays(week, weekResource.allocated.filter(r => !wp.prerequisites.some(pre => is(pre.element, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
                 infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, realStartDate: realStartDate.equals(wpStartDate) ? undefined : realStartDate, endDate: wpEndDate, children: [], errors: errors });
                 unAllocated = 0;
 
@@ -634,7 +634,7 @@ export function useLooseChanges(hasChanges: boolean): void {
 }
 
 function addWorkingDays(date: DateTime, daysToAdd: number): DateTime | null {
-  let currentDate = DateTime.fromISO(date.toISODate()!);
+  let currentDate = DateTime.fromISO(date.toISO()!);
   let addedDays = 0;
 
   while (addedDays < daysToAdd) {
