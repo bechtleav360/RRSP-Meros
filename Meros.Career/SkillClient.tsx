@@ -5,7 +5,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
 import { SkillLevelTooltip, SkillLevelMaster, SkillLevelUser, SkillLevelUserSide } from "./Skills/SkillLevel";
-import { getMixin, Lite } from "@framework/Signum.Entities";
+import { EngineMessage, EntityControlMessage, getMixin, Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { CellOperationContext, ContextualOperationContext, EntityOperationContext, EntityOperationSettings, Operations } from "@framework/Operations";
 import Experience from "./Skills/Experience";
@@ -34,7 +34,9 @@ export namespace SkillClient {
     Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill'), {
       autocompleteConstructor: "name",
       renderEntity: e => <span className={getSkillClass(e.state)}>{e.name}</span>,
-      renderLite: e => <span className={getSkillClass((e.model as SkillLiteModel).state)} title={(e.model as SkillLiteModel).state}>{(e.model as SkillLiteModel).name}</span>,
+      renderLite: e => SkillLiteModel.isInstance(e.model) ? 
+        <span className={getSkillClass(e.model.state)} title={e.model.state}>{e.model.name}</span> :
+        typeof e.model == "string" ? e.model : EngineMessage.EntityWithType0AndId1NotFound.niceToString(e.EntityType, e.id),
     }));
 
     Finder.addSettings({
