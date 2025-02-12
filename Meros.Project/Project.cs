@@ -366,7 +366,8 @@ public enum ProjectMessage
     Children,
     ShowChildren,
     ChildProjects,
-    PD
+    PD,
+    DownloadChart,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

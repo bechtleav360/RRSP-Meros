@@ -291,6 +291,7 @@ export function ProjectPlannerChart(p: {
     <g>
       {p.nodes.filter(wpi => wpi.node.parent == null || p.expandedNodes.contains(Number(wpi.node.parent.id))).map((wpi, j) => {
         var wp = wpi.node;
+        let wpColor = wp.color ?? PLAN_WP_DONE;
         let wpHeight = yRule.size('wp');
         let rowHeight = yRule.size('row');
         let wpStartY = yRule.start('row') + (row * 50);
@@ -356,16 +357,17 @@ export function ProjectPlannerChart(p: {
                 width={wpWidth}
                 height={wpHeight}
                 strokeWidth="1"
-                fill={PLAN_WP_DEFAULT}
+                fill={wpColor}
+                opacity={0.3}
                 rx={3} />}
-              {wp.progress < 1 && wpWidth > 4 && <g transform={translate(lackOfResourceWidth, 0)}><StartRoundedRect width={wp.progress * wpWidth} height={wpHeight} /></g>}
+              {wp.progress < 1 && wpWidth > 4 && <g transform={translate(lackOfResourceWidth, 0)}><StartRoundedRect width={wp.progress * wpWidth} height={wpHeight} color={wpColor} /></g>}
               {wp.progress == 1 && <rect
                 className="animated-rect"
                 transform={translate(lackOfResourceWidth, 0)}
                 width={wpWidth}
                 height={wpHeight}
                 strokeWidth="1"
-                fill={PLAN_WP_DONE}
+                fill={wpColor}
                 rx={3} />}
             </g>}
             {p.viewMode == 'Manual' && wpInfo && wpInfo.errors.length > 0 && <g transform={translate(0, 20)}>
@@ -384,8 +386,8 @@ export function ProjectPlannerChart(p: {
         (d.to.node.parent == null || p.expandedNodes.contains(Number(d.to.node.parent.id))))
         .map(d => {
           let milestoneSize = yRule.size('milestone');
-          let fromIsMilestone = d.from.node.plannedEffort == 0 || d.from.node.startDate == d.from.node.endDate;
-          let toIsMilestone = d.to.node.plannedEffort == 0 || d.to.node.startDate == d.to.node.endDate;
+          let fromIsMilestone = d.from.node.plannedEffort == 0 || (d.from.node.startDate && d.from.node.endDate && d.from.node.startDate == d.from.node.endDate);
+          let toIsMilestone = d.to.node.plannedEffort == 0 || (d.to.node.startDate && d.to.node.endDate && d.to.node.startDate == d.to.node.endDate);
           let isVertical = Math.abs(d.from.x - d.to.x) < 5;
           var startPoint = fromIsMilestone && isVertical ? `${d.from.x + milestoneSize / 2} ${d.from.y + milestoneSize / 2 - 2}` :
             fromIsMilestone ? `${d.from.x + milestoneSize} ${d.from.y}` :
@@ -416,9 +418,9 @@ export function ProjectPlannerChart(p: {
   </svg>
   );
 }
-function StartRoundedRect({ width, height }: { width: number; height: number; }): React.ReactNode {
+function StartRoundedRect({ width, height, color }: { width: number; height: number; color: string}): React.ReactNode {
   if (width <= 0)
     return null;
   var finalWidth = width <= 3 ? 0 : width - 3;
-  return <path d={`M0,3 q0,-3 3,-3 h${finalWidth} v${height} h-${finalWidth} q-3,0 -3,-3 v-${height - 6} z`} fill={PLAN_WP_DONE} />;
+  return <path d={`M0,3 q0,-3 3,-3 h${finalWidth} v${height} h-${finalWidth} q-3,0 -3,-3 v-${height - 6} z`} fill={color} />;
 }

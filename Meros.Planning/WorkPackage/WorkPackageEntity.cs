@@ -115,6 +115,9 @@ public class ProjectWorkPackageEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string? IssueKey { get; set; }
 
+    [StringLengthValidator(Max = 10)]
+    public string? Color { get; set; }
+
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"WP.{RouteId}");
 
@@ -186,8 +189,8 @@ public enum WorkPackageMessage
     For0PlannedEffortIsNotSet,
     SavePlanning,
     Summary,
-    [Description("Planning data is not completed, first save planning in the Work package diagram.")]
-    PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram,
+    [Description("To get summary, start date, end date and planned effort of all nodes should be set.")]
+    ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet,
     [Description("Duration (weeks)")]
     Duration,
     RequiredCapacity,
@@ -249,6 +252,7 @@ public enum WorkPackageMessage
     WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort,
     DateIsInvalid,
     Planner,
+    OpenDetailView,
     [Description("Error: Start date is not set, calculated value is {0}")]
     ErrorStartDateIsNotSetCalculatedValueIs0,
     [Description("Error: End date is not set, calculated value is {0}")]

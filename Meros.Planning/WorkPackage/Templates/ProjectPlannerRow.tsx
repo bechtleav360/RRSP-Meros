@@ -13,7 +13,7 @@ import { Operations } from '../../../../Framework/Signum/React/Operations';
 import { PSCMoveTo, PSCMessage } from '../../PSC/Meros.Planning.PSC';
 import { PSCClient, isLockedByUser, isReadOnly, errorMsg } from '../../PSC/PSCClient';
 import { ProjectWorkPackageEntity, PlannerView, WPMoveModel, ProjectWorkPackageOperation, WorkPackageMessage } from '../Meros.Planning.WorkPackage';
-import { NodeInfo, WPInfo, ManualDateError } from './ProjectPlannerPage';
+import { NodeInfo, WPInfo, ManualDateError, roundUpToNearestHalf } from './ProjectPlannerPage';
 import { DateTime } from 'luxon'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.External';
@@ -283,9 +283,23 @@ export function ProjectPlannerRow(p: {
                 }}
                 selectHtmlAttributes={{ style: { minWidth: 150, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
               <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} unit={''}
-                valueHtmlAttributes={{ style: { marginLeft: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+                onChange={e => {
+                  if (!ctx.value.minimumEffort)
+                    return;
+                  ctx.value.minimumEffort = roundUpToNearestHalf(ctx.value.minimumEffort!);
+                }}
+                valueHtmlAttributes={{
+                  style: { marginLeft: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined },
+                }}
+                readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
               <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} unit={''}
-                valueHtmlAttributes={{ style: { marginLeft: 5, marginRight: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+                onChange={e => {
+                  if (!ctx.value.riskDrivenEffort)
+                    return;
+                  ctx.value.riskDrivenEffort = roundUpToNearestHalf(ctx.value.riskDrivenEffort!);
+                }}
+                valueHtmlAttributes={{ style: { marginLeft: 5, marginRight: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }}
+                readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
             </div>}
             <div className={classes("d-flex p-0 align-items-center")}>
               {p.viewMode == PlannerView.value('Manual') && <AutoLine ctx={ctx.subCtx(wp => wp.progress)}
@@ -302,7 +316,7 @@ export function ProjectPlannerRow(p: {
                   ><FontAwesomeIcon fontSize={'small'} icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
                 </div>
                 <div className='ms-1 text-center'>
-                  <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                  <a href='#' className='' title={WorkPackageMessage.OpenDetailView.niceToString()}
                     onClick={e => {
                       e.preventDefault();
                       setDisableAutoFocus(true);
@@ -436,7 +450,8 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { re
         refresh()
       }}
       value={duration}
-      style={{ border: 0, height: 31,  }} />
+      style={{ border: 0, height: 31, }}
+    />
 
     <small className=''>{WorkPackageMessage.Days.niceToString()[0]}</small>
   </div>
@@ -502,7 +517,7 @@ export function workingDaysBetween(start: string | null, end: string | null): nu
     if (startDate.weekday < 6) { // Weekday (Monday-Friday)
       workingDays += step;
     }
-    startDate = startDate.plus({ days: step });
+    startDate = startDate.plus({ days: 1 });
   }
-  return Math.round(workingDays * 100) / 100;
+  return roundUpToNearestHalf(workingDays);
 }

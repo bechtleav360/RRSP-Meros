@@ -1,5 +1,5 @@
 import React from "react";
-import { AutoLine, EntityLine, EntityStrip, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { AutoLine, ColorLine, EntityLine, EntityStrip, TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from "../Meros.Planning.WorkPackage";
 import { MultiFileLine, FileLine } from "../../../../Framework/Extensions/Signum.Files/Files";
 import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
@@ -113,7 +113,9 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(wp => wp.type)} />
+          <ColorLine ctx={ctx.subCtx(wp => wp.color)} />
           <EntityLine ctx={ctx.subCtx(wp => wp.assignedTo)}
+            create
             readOnly={hasChild ? true : undefined}
             itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
             findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: project, frozen: true }] }}
@@ -144,6 +146,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
             }}
           />
           <EntityStrip ctx={ctx.subCtx(wp => wp.risks)} vertical
+            create
             onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
             onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
             findOptions={{

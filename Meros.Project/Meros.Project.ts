@@ -278,6 +278,7 @@ export namespace ProjectMessage {
   export const ShowChildren: MessageKey = new MessageKey("ProjectMessage", "ShowChildren");
   export const ChildProjects: MessageKey = new MessageKey("ProjectMessage", "ChildProjects");
   export const PD: MessageKey = new MessageKey("ProjectMessage", "PD");
+  export const DownloadChart: MessageKey = new MessageKey("ProjectMessage", "DownloadChart");
 }
 
 export namespace ProjectOperation {

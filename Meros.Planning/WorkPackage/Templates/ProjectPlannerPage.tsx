@@ -26,6 +26,8 @@ import { useEffect } from 'react'
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 import { DraggedOverInfo, ProjectPlannerRow } from './ProjectPlannerRow'
 import { PLAN_HEADER_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
+import { downloadSVG } from '../../../Meros.Project/ProjectClient'
+import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
 
 export interface NodeInfo {
   node: ProjectWorkPackageEntity;
@@ -275,7 +277,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
                 weekResource.allocated.push({ wp: wp, amount: unAllocated });
                 weekResource.remained -= unAllocated;
-                let wpEndDate = addWorkingDays(week, weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
+                let duration = roundUpToNearestHalf(weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity);
+                let wpEndDate = addWorkingDays(week, duration)!;
                 infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, realStartDate: realStartDate.equals(wpStartDate) ? undefined : realStartDate, endDate: wpEndDate, children: [], errors: errors });
                 unAllocated = 0;
 
@@ -364,7 +367,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         setViewStartDate(planStartDate.startOf('day').startOf('week'));
 
       let endDate = wpInfos.size > 0 ? Array.from(wpInfos.values()).max(wpi => wpi.endDate)! : planStartDate.plus({ month: 1 });
-      if (!viewEndDate || viewEndDate > endDate)
+      if (!viewEndDate || endDate > viewEndDate)
         setViewEndDate(endDate.endOf('week'));
     }
 
@@ -486,7 +489,15 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         </div>
         <div className="col-sm-9 p-0 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
-          {projectPlan && <button className='btn btn-sm btn-outline-secondary' onClick={e => {
+          {projectPlan && <button className="btn btn-sm btn-outline-secondary" onClick={e => {
+            if (!svgRef.current)
+              return;
+
+            downloadSVG(svgRef.current, `${ProjectPlanEntity.niceName()} ${projectPlan!.name}`);
+          }}>
+            <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
+          </button>}
+          {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
             e.preventDefault();
             WorkPackageClient.API.exportWorkPackagesToExcel(toLite(projectPlan!));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
@@ -512,7 +523,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             e.preventDefault();
             MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
-              message: <WorkPackagesSummary projectId={projectPlan!.id?.toString()!} workPackages={nodes.map(n => n.node)} projectPlan={projectPlan} />,
+              message: <WorkPackagesSummary workPackages={nodes.map(n => n.node)} projectPlan={projectPlan} />,
               size: 'lg',
               style: 'info',
               buttons: 'ok'
@@ -644,4 +655,8 @@ function addWorkingDays(date: DateTime, daysToAdd: number): DateTime | null {
     }
   }
   return currentDate;
+}
+
+export function roundUpToNearestHalf(value: number): number {
+  return Math.ceil(value * 2) / 2;
 }

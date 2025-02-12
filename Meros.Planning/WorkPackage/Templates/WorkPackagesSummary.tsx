@@ -11,28 +11,28 @@ import { classes, softCast } from '../../../../Framework/Signum/React/Globals';
 import { ProjectServiceEntity } from '../../PSC/Meros.Planning.PSC';
 import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
 
-export function WorkPackagesSummary(p: { projectId: string, workPackages: ProjectWorkPackageEntity[]; projectPlan: ProjectPlanEntity | null | undefined; }): React.JSX.Element {
+export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[]; projectPlan: ProjectPlanEntity | null | undefined; }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var roles = useAPI(() => Finder.fetchEntities({
     queryName: PlanningRoleEntity,
-    filterOptions: [{ token: PlanningRoleEntity.token(pr => pr.project.id), value: p.projectId }]
-  }).then(list => list.toMap(l => l.id!)), [p.projectId], { avoidReset: true });
+    filterOptions: [{ token: PlanningRoleEntity.token(pr => pr.project), value: p.projectPlan?.project }]
+  }).then(list => list.toMap(l => l.id!)), [p.projectPlan], { avoidReset: true });
 
   var services = useAPI(() => Finder.fetchEntities({
     queryName: ProjectServiceEntity,
     filterOptions: [
-      { token: ProjectServiceEntity.token(s => s.project.id), value: p.projectId },
+      { token: ProjectServiceEntity.token(s => s.project), value: p.projectPlan?.project },
       { token: ProjectServiceEntity.token(s => s.entity.parent), value: null},
     ],
-  }), [p.projectId], { avoidReset: true });
+  }), [p.projectPlan], { avoidReset: true });
 
   if (roles === undefined || services === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
 
-  if (p.workPackages.filter(wp => !wp.isNew).some(wp => !wp.startDate || !wp.endDate))
-    return <div className='alert alert-warning'>{WorkPackageMessage.PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram.niceToString()}</div>;
+  if (p.workPackages.filter(wp => !wp.isNew).some(wp => !wp.startDate || !wp.endDate || wp.plannedEffort == null))
+    return <div className='alert alert-warning'>{WorkPackageMessage.ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet.niceToString()}</div>;
 
   var startDate = p.workPackages.min(wp => wp.startDate)!;
   var endDate = p.workPackages.max(wp => wp.endDate)!;

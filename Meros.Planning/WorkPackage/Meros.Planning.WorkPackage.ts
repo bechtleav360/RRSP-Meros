@@ -76,6 +76,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   attachments: Entities.MList<Files.FilePathEmbedded>;
   generatedFile: Files.FilePathEmbedded | null;
   issueKey: string | null;
+  color: string | null;
 }
 
 export namespace ProjectWorkPackageOperation {
@@ -133,7 +134,7 @@ export namespace WorkPackageMessage {
   export const For0PlannedEffortIsNotSet: MessageKey = new MessageKey("WorkPackageMessage", "For0PlannedEffortIsNotSet");
   export const SavePlanning: MessageKey = new MessageKey("WorkPackageMessage", "SavePlanning");
   export const Summary: MessageKey = new MessageKey("WorkPackageMessage", "Summary");
-  export const PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram: MessageKey = new MessageKey("WorkPackageMessage", "PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram");
+  export const ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet: MessageKey = new MessageKey("WorkPackageMessage", "ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet");
   export const Duration: MessageKey = new MessageKey("WorkPackageMessage", "Duration");
   export const RequiredCapacity: MessageKey = new MessageKey("WorkPackageMessage", "RequiredCapacity");
   export const AssignedCapacityPD: MessageKey = new MessageKey("WorkPackageMessage", "AssignedCapacityPD");
@@ -176,6 +177,7 @@ export namespace WorkPackageMessage {
   export const WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort");
   export const DateIsInvalid: MessageKey = new MessageKey("WorkPackageMessage", "DateIsInvalid");
   export const Planner: MessageKey = new MessageKey("WorkPackageMessage", "Planner");
+  export const OpenDetailView: MessageKey = new MessageKey("WorkPackageMessage", "OpenDetailView");
   export const ErrorStartDateIsNotSetCalculatedValueIs0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorStartDateIsNotSetCalculatedValueIs0");
   export const ErrorEndDateIsNotSetCalculatedValueIs0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorEndDateIsNotSetCalculatedValueIs0");
   export const WarningStartDateIsSmallerThan0: MessageKey = new MessageKey("WorkPackageMessage", "WarningStartDateIsSmallerThan0");

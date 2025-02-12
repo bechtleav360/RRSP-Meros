@@ -139,6 +139,7 @@ public static class WorkPackageLogic
                         .UnsafeUpdate()
                         .Set(wp => wp.StartDate, wp => item.StartDate)
                         .Set(wp => wp.EndDate, wp => item.EndDate)
+                        .Set(wp => wp.EffectiveDuration, wp => WorkingDaysBetween(item.StartDate, item.EndDate))
                         .Execute();
                     }
                 },
@@ -153,6 +154,114 @@ public static class WorkPackageLogic
             }.Register();
         }
 
+    }
+
+    public static void SetPlannedEffort(ProjectWorkPackageEntity e)
+    {
+        var projectPlan = e.ProjectPlan.Retrieve();
+
+        if (e.MinimumEffort.HasValue && e.RiskDrivenEffort.HasValue)
+        {
+            var riskWeight = projectPlan.RiskDrivenEffortWeight;
+            var minimumWeight = 1 - riskWeight;
+            e.PlannedEffort = RoundUpToNearestHalf(e.MinimumEffort.Value * minimumWeight + e.RiskDrivenEffort.Value * riskWeight);
+        }
+        else
+            e.PlannedEffort = null;
+    }
+
+    public static void UpdateParentManualData(ProjectWorkPackageEntity item)
+    {
+        var children = Database.Query<ProjectWorkPackageEntity>().Where(s => s.Parent.Is(item)).Select(s => new
+        {
+            s.StartDate,
+            s.EndDate,
+            s.EffectiveDuration,
+            s.Progress
+        }).ToList();
+
+        if (children.Count == 0)
+            return;
+
+        var startDate = children.Min(s => s.StartDate);
+        var endDate = children.Max(s => s.EndDate);
+        var sumProgress = children.Sum(s => s.Progress * s.EffectiveDuration);
+        var effectiveDuration = children.Sum(s => s.EffectiveDuration);
+        var progress = effectiveDuration > 0 ? sumProgress / effectiveDuration : 0;
+
+        if (startDate != item.StartDate || endDate != item.EndDate || progress != item.Progress || effectiveDuration != item.EffectiveDuration)
+        {
+            item.InDB().UnsafeUpdate()
+                .Set(w => w.StartDate, w => startDate)
+                .Set(w => w.EndDate, w => endDate)
+                .Set(w => w.EffectiveDuration, w => effectiveDuration)
+                .Set(w => w.Progress, w => progress)
+                .Execute();
+        }
+    }
+
+    public static void UpdateParentEffortData(ProjectWorkPackageEntity item)
+    {
+        var children = Database.Query<ProjectWorkPackageEntity>().Where(s => s.Parent.Is(item)).Select(s => new
+        {
+            s.MinimumEffort,
+            s.RiskDrivenEffort,
+            s.PlannedEffort,
+        }).ToList();
+
+        if (children.Count == 0)
+            return;
+
+        var meSum = children.Sum(s => s.MinimumEffort);
+        var reSum = children.Sum(s => s.RiskDrivenEffort);
+        var peSum = children.Sum(s => s.PlannedEffort);
+
+        if (meSum != item.MinimumEffort || reSum != item.RiskDrivenEffort || peSum != item.PlannedEffort)
+        {
+            item.InDB().UnsafeUpdate()
+                .Set(w => w.MinimumEffort, w => meSum)
+                .Set(w => w.RiskDrivenEffort, w => reSum)
+                .Set(w => w.PlannedEffort, w => peSum)
+                .Execute();
+        }
+    }
+
+    public static decimal WorkingDaysBetween(DateTime startDate, DateTime endDate)
+    {
+        decimal workingDays = 0;
+
+        while (startDate < endDate)
+        {
+            if (startDate.DayOfWeek != DayOfWeek.Saturday && startDate.DayOfWeek != DayOfWeek.Sunday)
+            {
+                workingDays += (decimal)Math.Min(1, (endDate - startDate).TotalDays);
+            }
+
+            startDate = startDate.AddDays(1);
+        }
+
+        return RoundUpToNearestHalf(workingDays);
+    }
+
+    public static DateTime AddWorkingDays(DateTime startDate, decimal daysToAdd)
+    {
+        var currentDate = startDate;
+        var addedDays = 0;
+
+        while (addedDays < daysToAdd)
+        {
+            currentDate = currentDate.AddDays((double)Math.Min(1, daysToAdd - addedDays));
+            if (currentDate.DayOfWeek != DayOfWeek.Saturday || currentDate.DayOfWeek != DayOfWeek.Sunday)
+            { // Weekday (Monday-Friday)
+                addedDays++;
+            }
+        }
+        return currentDate;
+    }
+
+    public static decimal RoundUpToNearestHalf(decimal value)
+    {
+        return Math.Ceiling(value * 2) / 2;
     }
 
     private static void SyncWorkPackages(ProjectEntity e, object?[]? args)
@@ -677,7 +786,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     }
                 }
 
-                SetPlannedEffort(e);
+                WorkPackageLogic.SetPlannedEffort(e);
 
                 var hubKey = $"ProjectPlan{e.ProjectPlan.Id}";
                 List<string> parentIds = [e.Parent?.Id.ToString() ?? "Null"];
@@ -722,9 +831,9 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                             foreach (var item in parents)
                             {
                                 if (manualData)
-                                    UpdateParentManualData(item);
+                                    WorkPackageLogic.UpdateParentManualData(item);
                                 if (efforData)
-                                    UpdateParentEffortData(item);
+                                    WorkPackageLogic.UpdateParentEffortData(item);
                             }
                         }
                     }
@@ -740,8 +849,8 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                         foreach (var item in parents)
                         {
-                            UpdateParentManualData(item);
-                            UpdateParentEffortData(item);
+                            WorkPackageLogic.UpdateParentManualData(item);
+                            WorkPackageLogic.UpdateParentEffortData(item);
                         }
                     }
 
@@ -759,9 +868,9 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         foreach (var item in parents)
                         {
                             if (parentChanged || manualData)
-                                UpdateParentManualData(item);
+                                WorkPackageLogic.UpdateParentManualData(item);
                             if (parentChanged || effortData)
-                                UpdateParentEffortData(item);
+                                WorkPackageLogic.UpdateParentEffortData(item);
                         }
                     }
                 }
@@ -788,7 +897,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                 e.Route = parentRoute.GetDescendant(sibling.Route, nextRoute);
                 e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
-                SetPlannedEffort(e);
+                WorkPackageLogic.SetPlannedEffort(e);
                 e.Save();
 
                 if (!nextRoute.Equals(SqlHierarchyId.Null))
@@ -812,9 +921,9 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         foreach (var item in parents)
                         {
                             if (manualData)
-                                UpdateParentManualData(item);
+                                WorkPackageLogic.UpdateParentManualData(item);
                             if (efforData)
-                                UpdateParentEffortData(item);
+                                WorkPackageLogic.UpdateParentEffortData(item);
                         }
                         parentIds.Add(e.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
                     }
@@ -865,8 +974,8 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                     foreach (var item in parents)
                     {
-                        UpdateParentManualData(item);
-                        UpdateParentEffortData(item);
+                        WorkPackageLogic.UpdateParentManualData(item);
+                        WorkPackageLogic.UpdateParentEffortData(item);
                     }
                     parentIds.Add(e.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
                 }
@@ -951,116 +1060,13 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                     foreach (var item in parents)
                     {
-                        UpdateParentManualData(item);
-                        UpdateParentEffortData(item);
+                        WorkPackageLogic.UpdateParentManualData(item);
+                        WorkPackageLogic.UpdateParentEffortData(item);
                     }
                 }
             },
 
         }.Register();
-    }
-
-    private static void SetPlannedEffort( ProjectWorkPackageEntity e)
-    {
-        var projectPlan = e.ProjectPlan.Retrieve();
-
-        if (e.MinimumEffort.HasValue && e.RiskDrivenEffort.HasValue)
-        {
-            var riskWeight = projectPlan.RiskDrivenEffortWeight;
-            var minimumWeight = 1 - riskWeight;
-            e.PlannedEffort = e.MinimumEffort.Value * minimumWeight + e.RiskDrivenEffort.Value * riskWeight;
-        }
-        else
-            e.PlannedEffort = null;
-    }
-
-    public static void UpdateParentManualData(ProjectWorkPackageEntity item)
-    {
-        var children = Database.Query<ProjectWorkPackageEntity>().Where(s => s.Parent.Is(item)).Select(s => new
-        {
-            s.StartDate,
-            s.EndDate,
-            s.EffectiveDuration,
-            s.Progress
-        }).ToList();
-
-        if (children.Count == 0)
-            return;
-
-        var startDate = children.Min(s => s.StartDate);
-        var endDate = children.Max(s => s.EndDate);
-        var sumProgress = children.Sum(s => s.Progress * s.EffectiveDuration);
-        var effectiveDuration = children.Sum(s => s.EffectiveDuration);
-        var progress = effectiveDuration > 0 ? sumProgress / effectiveDuration : 0;
-
-        if (startDate != item.StartDate || endDate != item.EndDate || progress != item.Progress || effectiveDuration != item.EffectiveDuration)
-        {
-            item.InDB().UnsafeUpdate()
-                .Set(w => w.StartDate, w => startDate)
-                .Set(w => w.EndDate, w => endDate)
-                .Set(w => w.EffectiveDuration, w => effectiveDuration)
-                .Set(w => w.Progress, w => progress)
-                .Execute();
-        }
-    }
-
-    public static void UpdateParentEffortData(ProjectWorkPackageEntity item)
-    {
-        var children = Database.Query<ProjectWorkPackageEntity>().Where(s => s.Parent.Is(item)).Select(s => new
-        {
-            s.MinimumEffort,
-            s.RiskDrivenEffort,
-            s.PlannedEffort,
-        }).ToList();
-
-        if (children.Count == 0)
-            return;
-
-        var meSum = children.Sum(s => s.MinimumEffort);
-        var reSum = children.Sum(s => s.RiskDrivenEffort);
-        var peSum = children.Sum(s => s.PlannedEffort);
-
-        if (meSum != item.MinimumEffort || reSum != item.RiskDrivenEffort || peSum != item.PlannedEffort)
-        {
-            item.InDB().UnsafeUpdate()
-                .Set(w => w.MinimumEffort, w => meSum)
-                .Set(w => w.RiskDrivenEffort, w => reSum)
-                .Set(w => w.PlannedEffort, w => peSum)
-                .Execute();
-        }
-    }
-
-    public static decimal WorkingDaysBetween(DateTime startDate, DateTime endDate)
-    {
-        decimal workingDays = 0;
-
-        while (startDate < endDate)
-        {
-            if (startDate.DayOfWeek != DayOfWeek.Saturday && startDate.DayOfWeek != DayOfWeek.Sunday)
-            {
-                workingDays++;
-            }
-
-            startDate = startDate.AddDays(1);
-        }
-
-        return workingDays;
-    }
-
-    public static DateTime AddWorkingDays(DateTime startDate, decimal daysToAdd)
-    {
-        var currentDate = startDate;
-        var addedDays = 0;
-
-        while (addedDays < daysToAdd)
-        {
-            currentDate = currentDate.AddDays((double)Math.Min(1, daysToAdd - addedDays));
-            if (currentDate.DayOfWeek  != DayOfWeek.Saturday || currentDate.DayOfWeek != DayOfWeek.Sunday)
-            { // Weekday (Monday-Friday)
-                addedDays++;
-            }
-        }
-        return currentDate;
     }
 }
 
@@ -1141,3 +1147,4 @@ internal class ProjectWPNodeInfo
     public SqlHierarchyId OldRoute { get; set; }
     public SqlHierarchyId NewRoute { get; set; }
 }
+
