@@ -391,7 +391,7 @@ export function SkillLevelUser(p: {
     var starts = level == null ? <SkillLevel level={level ?? 0} skill={skill} /> :
       <OverlayTrigger
         overlay={<Tooltip className="skill-tooltip">
-          <p className="lead">{getToString(skill)} {level}:</p>
+          <p className="lead">{getToString(skill)} (Level {level}):</p>
           {getKeywordsMarkdown(skill, level, p.practice)}
         </Tooltip>}>
         <span>
@@ -453,7 +453,7 @@ export function SkillLevelEdit(p: {
     <OverlayTrigger
       overlay={
         <Tooltip className="skill-tooltip">
-          <p className="lead">{getToString(p.skill)} {hover ?? p.level}:</p>
+          <p className="lead">{getToString(p.skill)} {(hover ?? p.level) != null && <span>(Level {hover ?? p.level})</span>}:</p>
           {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
             getKeywordsMarkdown(p.skill, hover ?? p.level ?? 0, p.practice)}
         </Tooltip>}>
@@ -502,7 +502,7 @@ export function SkillLevelAgreement(p: {
     <OverlayTrigger
       overlay={
         <Tooltip className="skill-tooltip">
-          <p className="lead">{getToString(p.skill)} {hover}:</p>
+          <p className="lead">{getToString(p.skill)} {hover != null && <span>(Level {hover})</span>}:</p>
           {p.skill === undefined ? JavascriptMessage.loading.niceToString() :
             getKeywordsMarkdown(p.skill, hover ?? 0, p.practice)}
         </Tooltip>}>
@@ -548,8 +548,8 @@ export function SkillLevelTooltip3Way(p: {
         {skill === undefined ? JavascriptMessage.loading.niceToString() :
           <div className="d-flex flex-row">{
             <div>
-              <p className="lead">{getToString(skill)} {level} {state && ("(" + state + ")")}:</p>
-              {level && getKeywordsMarkdown(skill!, level, practice)}
+              <p className="lead">{getToString(skill)}{level != null && <small> (Level {level}{state && (" " + state)})</small>}:</p>
+              {level ? getKeywordsMarkdown(skill!, level, practice) : "Not set" }
             </div>
           }
           </div>
@@ -595,7 +595,7 @@ export function SkillLevelTooltip(p: {
                   <p className="lead">
                     {p.userLevel == level && <FontAwesomeIcon icon="user" className="me-2" />}
                     {p.level == level && p.userLevel != null && <FontAwesomeIcon icon={p.iconNormal!}  className="me-2" />}
-                    {getToString(p.skill)} {level}:</p>
+                    {getToString(p.skill)} (Level {level}):</p>
                   {getKeywordsMarkdown(skill!, level, practice)}
                 </div>
               )
