@@ -34,13 +34,13 @@ public class BillingRuleEntity : Entity, ICanBeOrdered
     [Ignore]
     public SqlHierarchyId? IfTaskRoute;
 
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(ThenOrderPosition) && ThenBehaviour == BillableBehaviour.Workable && ThenOrderPosition == null)
-            return BillingRuleMessage.WhenThenBehaviourIsWorkableOrderPositionCanNotBeEmpty.NiceToString();
+    //protected override string? PropertyValidation(PropertyInfo pi)
+    //{
+    //    if (pi.Name == nameof(ThenOrderPosition) && ThenBehaviour == BillableBehaviour.Workable && ThenOrderPosition == null)
+    //        return BillingRuleMessage.WhenThenBehaviourIsWorkableOrderPositionCanNotBeEmpty.NiceToString();
 
-        return base.PropertyValidation(pi);
-    }
+    //    return base.PropertyValidation(pi);
+    //}
 }
 
 [AllowUnathenticated]

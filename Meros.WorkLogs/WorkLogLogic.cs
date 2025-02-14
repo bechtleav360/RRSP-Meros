@@ -723,33 +723,36 @@ Comment After: {wl.Comment}" : null,
 
                         var position = AuthLogic.Disable().Using(_ => WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position);
 
-                        if(position == null)
-                            throw new InvalidOperationException("Order position is not set for this task and this user, contact your Project Manager");
-
-
-                        var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments }));
-
-                        if (p.BannedWordsInComments != null)
+                        if (position != null)
                         {
-                            BannedWordListLogic.AssertWords(p.BannedWordsInComments, wl.Comment);
-                        }
+                            var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments }));
 
-                        wl.Billable = new BillableEmbedded()
-                        {
-                            Order = p.Order,
-                            OrderPosition = position!,
-                            TimeCategory = p.Order.DefaultOrderTimeCategory().ToLite(),
-                        };
-
-                        if (wl.IsFicticious && wl.FicticiousFrom != null)
-                        {
-                            using (AuthLogic.Disable())
+                            if (p.BannedWordsInComments != null)
                             {
-                                wl.FicticiousFrom.InDB().UnsafeUpdate(ffwl => ffwl.Billable, ffwl => null);
+                                BannedWordListLogic.AssertWords(p.BannedWordsInComments, wl.Comment);
                             }
-                        }
 
-                        wl.Save();
+                            wl.Billable = new BillableEmbedded()
+                            {
+                                Order = p.Order,
+                                OrderPosition = position!,
+                                TimeCategory = p.Order.DefaultOrderTimeCategory().ToLite(),
+                            };
+
+                            if (wl.IsFicticious && wl.FicticiousFrom != null)
+                            {
+                                using (AuthLogic.Disable())
+                                {
+                                    wl.FicticiousFrom.InDB().UnsafeUpdate(ffwl => ffwl.Billable, ffwl => null);
+                                }
+                            }
+
+                            wl.Save();
+                        }
+                        else
+                        {
+                            wl.Billable = null;
+                        }
                     }
                     else
                     {
@@ -765,6 +768,7 @@ Comment After: {wl.Comment}" : null,
                     using (AuthLogic.Disable())
                         WorkLogLogic.GetWarnings(wl, task).FixWarnings();
                     wl.Save();
+
                 },
             }.Register();
 
