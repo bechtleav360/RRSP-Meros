@@ -271,7 +271,14 @@ export function ProjectPlannerRow(p: {
         <div className={classes('d-flex align-items-center p-0', p.isInfoExpanded ? 'col-sm-6' : 'col-sm-3')}>
           <div className="d-flex p-0">
             {p.isInfoExpanded && p.viewMode == 'Manual' && <div className="d-flex p-0">
-              <DateInput ctx={ctx.subCtx(wp => wp.startDate)} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []} />
+              <DateInput ctx={ctx.subCtx(wp => wp.startDate)}
+                onChange={() => {
+                if (node.startDate && node.endDate) {
+                  node.endDate = addWorkingDays(node.startDate, node.effectiveDuration);
+                  forceUpdate();
+                }
+                forceUpdate();
+              }} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []} />
               <DateInput ctx={ctx.subCtx(wp => wp.endDate)} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'End') : []} />
               <Duration readOnly={infoIsReadOnly} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} />
             </div>}
@@ -321,6 +328,7 @@ export function ProjectPlannerRow(p: {
                       e.preventDefault();
                       setDisableAutoFocus(true);
                       Navigator.view(node).then(a => {
+                        p.nodes.remove(nodeInfo);
                         setDisableAutoFocus(false);
                         p.onReload();
                       });
@@ -373,18 +381,18 @@ interface DateInputProps {
 }
 
 export function DateInput({ ctx, onChange, readOnly, errors }: DateInputProps): React.JSX.Element {
-  var format = 'dd.MM.yyyy';
-  const [date, setDate] = React.useState(ctx.value ? DateTime.fromISO(ctx.value).toFormat(format) : '');
-  const originalDate = React.useMemo(() => ctx.value ? DateTime.fromISO(ctx.value) : undefined, []);
+  const format = 'dd.MM.yyyy';
+  const [date, setDate] = React.useState(ctx.value ? DateTime.fromISO(ctx.value, { zone: 'utc' }).toFormat(format) : '');
+  const originalDate = React.useMemo(() => ctx.value ? DateTime.fromISO(ctx.value, {zone: 'utc'}) : undefined, []);
   const [dateError, setDateError] = React.useState('');
 
   React.useEffect(() => {
-    setDate(ctx.value ? DateTime.fromISO(ctx.value).toFormat(format) : '');
+    setDate(ctx.value ? DateTime.fromISO(ctx.value, { zone: 'utc' }).toFormat(format) : '');
   }, [ctx.value]);
 
   React.useEffect(() => {
     if (date) {
-      var d = DateTime.fromFormat(date, format);
+      var d = DateTime.fromFormat(date, format, { zone: 'utc' });
       if (!d.isValid || d.weekday > 5)
         setDateError(`${WorkPackageMessage.DateIsInvalid.niceToString()} ${!d.isValid ? '' : ': ' + d.toFormat('DDDD')}`);
       else
@@ -411,7 +419,7 @@ export function DateInput({ ctx, onChange, readOnly, errors }: DateInputProps): 
         e.target.focus();
         return;
       }
-      let newDate = DateTime.fromFormat(date, format);
+      let newDate = DateTime.fromFormat(date, format, { zone: 'utc' });
 
       if (originalDate)
         newDate = newDate.set({ hour: originalDate.hour, minute: originalDate.minute });
@@ -484,7 +492,7 @@ export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseE
   });
 
   if (result == 'yes') {
-    Operations.API.deleteEntity(node, operationKey).then(() => {
+    Operations.API.deleteLite(toLite(node), operationKey).then(() => {
       Operations.notifySuccess();
       onRefresh();
     });
@@ -492,7 +500,7 @@ export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseE
 }
 
 export function addWorkingDays(date: string, daysToAdd: number): string | null {
-  let currentDate = DateTime.fromISO(date);
+  let currentDate = DateTime.fromISO(date, { zone: 'utc' });
   let addedDays = 0;
 
   while (addedDays < daysToAdd) {
@@ -508,8 +516,8 @@ export function workingDaysBetween(start: string | null, end: string | null): nu
   if (!start || !end)
     return;
 
-  let startDate = DateTime.fromISO(start);
-  const endDate = DateTime.fromISO(end);
+  let startDate = DateTime.fromISO(start, {zone: 'utc'});
+  const endDate = DateTime.fromISO(end, { zone: 'utc' });
   let workingDays = 0;
 
   while (startDate < endDate) {

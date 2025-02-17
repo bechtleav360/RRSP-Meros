@@ -6,7 +6,7 @@ import { Rule } from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Co
 import { useUpdatedRef } from '../../../../Framework/Signum/React/Hooks';
 import { FontAwesomeIcon } from '../../../../Framework/Signum/React/Lines';
 import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity } from '../Meros.Planning.WorkPackage';
-import { NodeInfo, WPInfo } from './ProjectPlannerPage';
+import { minusWorkingDays, NodeInfo, WPInfo } from './ProjectPlannerPage';
 
 export const PLAN_LINE_COLOR = '#e2e6e9';
 export const PLAN_HEADER_COLOR = '#f8f9fa';
@@ -88,10 +88,14 @@ export function ProjectPlannerChart(p: {
   const dependencies: Array<DependencyLine> = [];
   p.nodes.filter(wpi => wpi.node.prerequisites.length > 0 &&
     ((p.viewMode == 'Manual' && wpi.node.startDate && wpi.node.endDate) || (p.viewMode == 'Effort' && wpi.node.plannedEffort != null))).forEach(wpi => {
-    wpi.node.prerequisites.forEach(pre => dependencies.push({
-      from: { node: nodesMap.get(pre.element.id)!, x: 0, y: 0 },
-      to: { node: wpi.node, x: 0, y: 0 }
-    }));
+      wpi.node.prerequisites.forEach(pre => {
+        let preNode = nodesMap.get(pre.element.id)!;
+        if (preNode && (p.viewMode == 'Manual' && preNode.startDate && preNode.endDate) || (p.viewMode == 'Effort' && preNode.plannedEffort != null))
+          dependencies.push({
+            from: { node: preNode, x: 0, y: 0 },
+            to: { node: wpi.node, x: 0, y: 0 }
+          });
+      });
   });
 
   function handleWheel(e: WheelEvent) {
@@ -198,7 +202,7 @@ export function ProjectPlannerChart(p: {
     {/* year */}
     {showYear && <g>
       {planDays.groupBy(p => p.yearStart).map((gr, i) => {
-        let date = DateTime.fromISO(gr.key);
+        let date = DateTime.fromISO(gr.key, { zone: 'utc' });
         let yearWidth = dayWidth > 0.15 ? 40 : 25;
         let ignore = p.startDate.startOf('year').equals(date) && posX(p.startDate.endOf('year')) < yearWidth;
         return (!ignore && <g key={"year" + gr.key} className="animated-rect">
@@ -212,7 +216,7 @@ export function ProjectPlannerChart(p: {
     {/* quarter */}
     {showQuarter && <g>
       {planDays.groupBy(p => p.quarterStart).map((gr, i) => {
-        let date = DateTime.fromISO(gr.key);
+        let date = DateTime.fromISO(gr.key, { zone: 'utc' });
         let quarterWidth = showYear ? 30 : 70;
         let ignore = p.startDate.startOf('quarter').equals(date) && posX(p.startDate.endOf('quarter')) < quarterWidth;
         return (!ignore && <g key={"quarter" + gr.key} className="animated-rect">
@@ -227,7 +231,7 @@ export function ProjectPlannerChart(p: {
     {/* months */}
     {dayWidth > 0.4 && <g>
       {planDays.groupBy(p => p.monthStart).map((gr, i) => {
-        let date = DateTime.fromISO(gr.key);
+        let date = DateTime.fromISO(gr.key, { zone: 'utc' });
         let monthWidth = showDays ? 120 : dayWidth > 3 ? 90 : 30;
         let ignore = p.startDate.startOf('month').equals(date) && posX(p.startDate.endOf('month')) < monthWidth;
         return (!ignore && <g key={"month" + gr.key} className="animated-rect">
@@ -242,7 +246,7 @@ export function ProjectPlannerChart(p: {
     {/* week numbers */}
     {dayWidth > 6 && <g>
       {planDays.groupBy(p => p.weekStart).map((gr, i) => {
-        let date = DateTime.fromISO(gr.key);
+        let date = DateTime.fromISO(gr.key, { zone: 'utc' });
         let ignore = p.startDate.startOf('week').equals(date) && posX(p.startDate.endOf('week')) < 45;
 
         return (!ignore && <g key={"week" + gr.key} className="animated-rect">
@@ -258,7 +262,7 @@ export function ProjectPlannerChart(p: {
     {/* week days*/}
     {showDays && <g>
       {planDays.map((di, i) => {
-        let date = DateTime.fromISO(di.day);
+        let date = DateTime.fromISO(di.day, { zone: 'utc' });
 
         return (<g key={"weekday" + di.day} className="animated-rect">
           <text className="animated-rect"
@@ -274,7 +278,7 @@ export function ProjectPlannerChart(p: {
     {/*days*/}
     {showDays && <g>
       {planDays.map((di, i) => {
-        let date = DateTime.fromISO(di.day);
+        let date = DateTime.fromISO(di.day, { zone: 'utc' });
 
         return (<g key={"day" + di.day} className="animated-rect">
           <text className="animated-rect"
@@ -308,9 +312,11 @@ export function ProjectPlannerChart(p: {
             </g>
           );
 
-        let sDate = p.viewMode == 'Manual' ? DateTime.fromISO(wp.startDate!) : wpInfo!.startDate;
-        let eDate = p.viewMode == 'Manual' ? DateTime.fromISO(wp.endDate!) : wpInfo!.endDate;
-        let realStartX = wpInfo?.realStartDate ? posX(wpInfo.realStartDate) : undefined;
+        let sDate = p.viewMode == 'Manual' && wp.waitingDuration ? minusWorkingDays(DateTime.fromISO(wp.startDate!, { zone: 'utc' }), wp.waitingDuration)! :
+          p.viewMode == 'Manual' ? DateTime.fromISO(wp.startDate!, { zone: 'utc' }) : wpInfo!.startDate;
+        let eDate = p.viewMode == 'Manual' ? DateTime.fromISO(wp.endDate!, { zone: 'utc' }) : wpInfo!.endDate;
+        let realStartX = p.viewMode == 'Effort' && wpInfo?.realStartDate ? posX(wpInfo.realStartDate) :
+          p.viewMode == 'Manual' && wp.waitingDuration > 0 ? posX(DateTime.fromISO(wp.startDate!, { zone: 'utc' })) : undefined;
 
         let wpStartX = posX(sDate);
         let wpEndX = posX(eDate);
@@ -418,6 +424,7 @@ export function ProjectPlannerChart(p: {
   </svg>
   );
 }
+
 function StartRoundedRect({ width, height, color }: { width: number; height: number; color: string}): React.ReactNode {
   if (width <= 0)
     return null;

@@ -96,6 +96,8 @@ public class ProjectWorkPackageEntity : Entity
 
     public DateTime? StartDate { get; set; }
     
+    public int WaitingDuration { get; set; }
+
     public DateTime? EndDate { get; set; }
 
     public decimal EffectiveDuration { get; set; }
@@ -246,8 +248,8 @@ public enum WorkPackageMessage
     Days,
     [Description("Work Package (WP) Name with Hierarchy (Project / Phase / Work Package (WP) / Milestone (MS) / User Story (US) / Task)")]
     WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask,
-    [Description("Work Package Basic info (Start-Date, End-Date, Progress)")]
-    WorkPackageBasicInfoStartDateEndDateProgress,
+    [Description("Work Package Basic info (Start-Date, End-Date, Work Duration, Progress)")]
+    WorkPackageBasicInfoStartDateEndDateWorkDurationProgress,
     [Description("Work Package Effort info (Assigned role, Minimum Effor, Risk based Effort and Planned Effort)")]
     WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort,
     DateIsInvalid,

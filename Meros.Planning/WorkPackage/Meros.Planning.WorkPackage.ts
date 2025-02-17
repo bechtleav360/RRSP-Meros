@@ -69,6 +69,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   prerequisites: Entities.MList<Entities.Lite<ProjectWorkPackageEntity>>;
   risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
   startDate: string /*DateTime*/ | null;
+  waitingDuration: number;
   endDate: string /*DateTime*/ | null;
   effectiveDuration: number;
   progress: number;
@@ -173,7 +174,7 @@ export namespace WorkPackageMessage {
   export const Info: MessageKey = new MessageKey("WorkPackageMessage", "Info");
   export const Days: MessageKey = new MessageKey("WorkPackageMessage", "Days");
   export const WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask");
-  export const WorkPackageBasicInfoStartDateEndDateProgress: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageBasicInfoStartDateEndDateProgress");
+  export const WorkPackageBasicInfoStartDateEndDateWorkDurationProgress: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageBasicInfoStartDateEndDateWorkDurationProgress");
   export const WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort");
   export const DateIsInvalid: MessageKey = new MessageKey("WorkPackageMessage", "DateIsInvalid");
   export const Planner: MessageKey = new MessageKey("WorkPackageMessage", "Planner");

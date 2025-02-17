@@ -171,7 +171,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   const planStartDate = React.useMemo(() => {
     if (projectPlan == null)
       return null;
-    return projectPlan?.startDate ? DateTime.fromISO(projectPlan.startDate).startOf('day') : DateTime.now().startOf('day');
+    return projectPlan?.startDate ? DateTime.fromISO(projectPlan.startDate, { zone: 'utc' }).startOf('day') : DateTime.now().toUTC().startOf('day');
   }, [projectPlan?.startDate]);
 
   var resources = useAPI(() => projectPlan && planStartDate && Finder.fetchEntities({
@@ -237,8 +237,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       if (infoMap.has(wp.id!) || wp.plannedEffort == null)
         return;
 
-      let prerequisites = nodeAndParentsPrerequisities(wp);
-      prerequisites.filter(n => n.plannedEffort != null).forEach(pre => calculateInfo(pre, infoMap));
+      let prerequisites = nodeAndParentsPrerequisities(wp).filter(n => n.plannedEffort != null);
+      prerequisites.forEach(pre => calculateInfo(pre, infoMap));
 
       var children = nodes!.filter(n => is(n.node.parent, wp) && n.node.plannedEffort != null).map(n => n.node);
       children.forEach(child => calculateInfo(child, infoMap));
@@ -269,7 +269,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             let weekResource = resources.filter(r => week >= r.weekStart && week < r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0).singleOrNull();
             if (weekResource) {
               if (!realStartDate)
-                realStartDate = addWorkingDays(week, weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
+                realStartDate = plusWorkingDays(week, weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
 
               let remainedCapacity = weekResource.remained;
 
@@ -278,7 +278,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
                 weekResource.allocated.push({ wp: wp, amount: unAllocated });
                 weekResource.remained -= unAllocated;
                 let duration = roundUpToNearestHalf(weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity);
-                let wpEndDate = addWorkingDays(week, duration)!;
+                let wpEndDate = plusWorkingDays(week, duration)!;
                 infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, realStartDate: realStartDate.equals(wpStartDate) ? undefined : realStartDate, endDate: wpEndDate, children: [], errors: errors });
                 unAllocated = 0;
 
@@ -296,7 +296,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         } else {
           // role is not assigned
           errors.push({ message: WorkPackageMessage.For0RoleIsNotAssigned.niceToString(wp.routeId), type: 'Warning', source: 'Role' });
-          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: addWorkingDays(wpStartDate, effort)!, children: [], errors: errors });
+          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: plusWorkingDays(wpStartDate, effort)!, children: [], errors: errors });
         }
       }
     }
@@ -305,11 +305,11 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
     var dateFormat = "dd.MM.yyyy HH:mm";
     wpiList.forEach(wpInfo => {
-      var planS = DateTime.fromISO(projectPlan!.startDate);
-      var planE = DateTime.fromISO(projectPlan!.endDate);
+      var planS = DateTime.fromISO(projectPlan!.startDate, {zone: 'utc'});
+      var planE = DateTime.fromISO(projectPlan!.endDate, {zone: 'utc'});
       var wp = wpInfo.wp;
-      var wpS = wp.startDate ? DateTime.fromISO(wp.startDate) : null;
-      var wpE = wp.endDate ? DateTime.fromISO(wp.endDate) : null;
+      var wpS = wp.startDate ? DateTime.fromISO(wp.startDate, {zone: 'utc'}) : null;
+      var wpE = wp.endDate ? DateTime.fromISO(wp.endDate, {zone: 'utc'}) : null;
       var errors = wpInfo.errors;
 
       if (!wpS)
@@ -340,14 +340,14 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       if (!nodes)
         return;
 
-      let sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!).startOf('day').startOf('week');
+      let sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!, {zone: 'utc'}).startOf('day').startOf('week');
       if (!sDate.isValid && planStartDate && (!viewStartDate || planStartDate < viewStartDate))
         setViewStartDate(planStartDate.startOf('day').startOf('week'));
 
       if (sDate.isValid && (!viewStartDate || sDate < viewStartDate))
         setViewStartDate(sDate);
 
-      let eDate = DateTime.fromISO(nodes.max(n => n.node.endDate)!).endOf('week');
+      let eDate = DateTime.fromISO(nodes.max(n => n.node.endDate)!, { zone: 'utc' }).endOf('week');
 
       if (!eDate.isValid && planStartDate) {
         let endDate = sDate.isValid ? sDate.plus({ month: 2 }) : planStartDate.plus({ month: 1 });
@@ -489,11 +489,91 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         </div>
         <div className="col-sm-9 p-0 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
-          {projectPlan && <button className="btn btn-sm btn-outline-secondary" onClick={e => {
+          {projectPlan && false && <button className="btn btn-sm btn-outline-secondary" onClick={e => {
             if (!svgRef.current)
               return;
 
-            downloadSVG(svgRef.current, `${ProjectPlanEntity.niceName()} ${projectPlan!.name}`);
+            const originalSVG = svgRef.current;
+            const workPackages = nodes!.filter(wpi => wpi.node.parent == null || expandedNodes.contains(Number(wpi.node.parent.id))).map(wpi => wpi.node);
+
+            const clonedSVG = originalSVG.cloneNode(true) as SVGSVGElement;
+            clonedSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+
+            const svgNS = "http://www.w3.org/2000/svg";
+            const lineHeight = 16; // Line spacing
+            const minChartPadding = 20; // Minimum gap between text and chart
+
+            // Measure text width using Canvas API
+            const measureTextWidth = (text: string, fontSize = "14px") => {
+              const canvas = document.createElement("canvas");
+              const ctx = canvas.getContext("2d");
+              if (!ctx) return 0;
+              ctx.font = `${fontSize} Arial`;
+              return ctx.measureText(text).width;
+            };
+
+            // Determine column widths
+            let maxIdWidth = measureTextWidth("ID") + 10;
+            let maxTitleWidth = measureTextWidth("Title") + 20;
+            let maxStartDateWidth = measureTextWidth("Start Date") + 10;
+            let maxEndDateWidth = measureTextWidth("End Date") + 10;
+
+            workPackages.forEach((wp) => {
+              maxIdWidth = Math.max(maxIdWidth, measureTextWidth(wp.routeId?? ''));
+              maxTitleWidth = Math.max(maxTitleWidth, measureTextWidth(wp.title));
+              maxStartDateWidth = Math.max(maxStartDateWidth, measureTextWidth(wp.startDate?? ''));
+              maxEndDateWidth = Math.max(maxEndDateWidth, measureTextWidth(wp.endDate?? ''));
+            });
+
+            const columnSpacing = 10; // Space between columns
+            const idX = 10;
+            const titleX = idX + maxIdWidth + columnSpacing;
+            const startDateX = titleX + maxTitleWidth + columnSpacing;
+            const endDateX = startDateX + maxStartDateWidth + columnSpacing;
+            const chartOffsetX = endDateX + maxEndDateWidth + minChartPadding; // Move chart to the right
+
+            // Adjust original chart elements
+            clonedSVG.querySelectorAll("*").forEach((el) => {
+              if (el instanceof SVGGraphicsElement) {
+                const x = parseFloat(el.getAttribute("x") || "0");
+                el.setAttribute("x", (x + chartOffsetX).toString()); // Shift elements right
+              }
+            });
+
+            // Add column headers
+            const headers = ["ID", "Title", "Start Date", "End Date"];
+            const headerXPositions = [idX, titleX, startDateX, endDateX];
+
+            headers.forEach((header, i) => {
+              const text = document.createElementNS(svgNS, "text");
+              text.setAttribute("x", headerXPositions[i].toString());
+              text.setAttribute("y", "30"); // Header row
+              text.setAttribute("font-size", "14");
+              text.setAttribute("font-weight", "bold");
+              text.setAttribute("fill", "black");
+              text.textContent = header;
+              clonedSVG.appendChild(text);
+            });
+
+            // Add work package data in rows
+            workPackages.forEach((wp, index) => {
+              const yStart = 50 + index * 30; // Adjust vertical positioning
+
+              const textData = [wp.routeId, wp.title, wp.startDate, wp.endDate];
+              const textXPositions = [idX, titleX, startDateX, endDateX];
+
+              textData.forEach((text, i) => {
+                const textElement = document.createElementNS(svgNS, "text");
+                textElement.setAttribute("x", textXPositions[i].toString());
+                textElement.setAttribute("y", yStart.toString());
+                textElement.setAttribute("font-size", "14");
+                textElement.setAttribute("fill", "black");
+                textElement.textContent = text;
+                clonedSVG.appendChild(textElement);
+              });
+            });
+
+            downloadSVG(clonedSVG, `${ProjectPlanEntity.niceName()} ${projectPlan!.name}`);
           }}>
             <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
           </button>}
@@ -545,7 +625,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               <div className='ms-1'>
                 {WorkPackageMessage.Info.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10'
-                  title={model.selectedView == 'Manual' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateProgress.niceToString() :
+                  title={model.selectedView == 'Manual' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationProgress.niceToString() :
                     model.selectedView == 'Effort' ? WorkPackageMessage.WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort.niceToString() :
                       undefined}
                 />
@@ -644,8 +724,8 @@ export function useLooseChanges(hasChanges: boolean): void {
   }, [blocker]);
 }
 
-function addWorkingDays(date: DateTime, daysToAdd: number): DateTime | null {
-  let currentDate = DateTime.fromISO(date.toISO()!);
+export function plusWorkingDays(date: DateTime, daysToAdd: number): DateTime | null {
+  let currentDate = DateTime.fromISO(date.toUTC().toISO()!, { zone: 'utc' });
   let addedDays = 0;
 
   while (addedDays < daysToAdd) {
@@ -657,6 +737,44 @@ function addWorkingDays(date: DateTime, daysToAdd: number): DateTime | null {
   return currentDate;
 }
 
+export function minusWorkingDays(date: DateTime, daysToDecrease: number): DateTime | null {
+  let currentDate = DateTime.fromISO(date.toUTC().toISO()!, { zone: 'utc' });
+  let addedDays = 0;
+
+  while (addedDays < daysToDecrease) {
+    currentDate = currentDate.minus({ days: Math.min(1, daysToDecrease - addedDays) });
+    if (currentDate.weekday < 6) { // Weekday (Monday-Friday)
+      addedDays++;
+    }
+  }
+  return currentDate;
+}
+
 export function roundUpToNearestHalf(value: number): number {
   return Math.ceil(value * 2) / 2;
 }
+
+const wrapText = (text: string, maxWidth: number, fontSize = 14) => {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return [text];
+
+  ctx.font = `${fontSize}px Arial`;
+  const words = text.split(" ");
+  let line = "";
+  const lines: string[] = [];
+
+  words.forEach((word) => {
+    const testLine = line ? `${line} ${word}` : word;
+    const textWidth = ctx.measureText(testLine).width;
+    if (textWidth > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = testLine;
+    }
+  });
+
+  if (line) lines.push(line);
+  return lines;
+};
