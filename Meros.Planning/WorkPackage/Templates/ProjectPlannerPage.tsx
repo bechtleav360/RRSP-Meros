@@ -25,7 +25,7 @@ import { DateTime } from 'luxon'
 import { useEffect } from 'react'
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 import { DraggedOverInfo, ProjectPlannerRow } from './ProjectPlannerRow'
-import { PLAN_HEADER_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
 
@@ -489,7 +489,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         </div>
         <div className="col-sm-9 p-0 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
-          {projectPlan && false && <button className="btn btn-sm btn-outline-secondary" onClick={e => {
+          {projectPlan && <button className="btn btn-sm btn-outline-secondary" onClick={e => {
             if (!svgRef.current)
               return;
 
@@ -498,31 +498,33 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
             const clonedSVG = originalSVG.cloneNode(true) as SVGSVGElement;
             clonedSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-
             const svgNS = "http://www.w3.org/2000/svg";
-            const lineHeight = 16; // Line spacing
-            const minChartPadding = 20; // Minimum gap between text and chart
+            const headerHeight = 80; 
+            const rowHeight = 50; 
 
-            // Measure text width using Canvas API
-            const measureTextWidth = (text: string, fontSize = "14px") => {
+            // Measure text widths dynamically
+            const measureTextWidth = (text: string, fontSize = "12px") => {
               const canvas = document.createElement("canvas");
               const ctx = canvas.getContext("2d");
               if (!ctx) return 0;
-              ctx.font = `${fontSize} Arial`;
+              ctx.font = `${fontSize}`;
               return ctx.measureText(text).width;
             };
+            var idNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.id);
+            var titleNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.title);
+            var startDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate);
+            var endDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate);
 
-            // Determine column widths
-            let maxIdWidth = measureTextWidth("ID") + 10;
-            let maxTitleWidth = measureTextWidth("Title") + 20;
-            let maxStartDateWidth = measureTextWidth("Start Date") + 10;
-            let maxEndDateWidth = measureTextWidth("End Date") + 10;
+            let maxIdWidth = measureTextWidth(idNiceName) + 10;
+            let maxTitleWidth = measureTextWidth(titleNiceName) + 20;
+            let maxStartDateWidth = measureTextWidth(startDateNiceName) + 10;
+            let maxEndDateWidth = measureTextWidth(endDateNiceName) + 10;
 
             workPackages.forEach((wp) => {
-              maxIdWidth = Math.max(maxIdWidth, measureTextWidth(wp.routeId?? ''));
+              maxIdWidth = Math.max(maxIdWidth, measureTextWidth(wp.routeId ?? ''));
               maxTitleWidth = Math.max(maxTitleWidth, measureTextWidth(wp.title));
-              maxStartDateWidth = Math.max(maxStartDateWidth, measureTextWidth(wp.startDate?? ''));
-              maxEndDateWidth = Math.max(maxEndDateWidth, measureTextWidth(wp.endDate?? ''));
+              maxStartDateWidth = Math.max(maxStartDateWidth, measureTextWidth(wp.startDate ?? ''));
+              maxEndDateWidth = Math.max(maxEndDateWidth, measureTextWidth(wp.endDate ?? ''));
             });
 
             const columnSpacing = 10; // Space between columns
@@ -530,50 +532,79 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             const titleX = idX + maxIdWidth + columnSpacing;
             const startDateX = titleX + maxTitleWidth + columnSpacing;
             const endDateX = startDateX + maxStartDateWidth + columnSpacing;
-            const chartOffsetX = endDateX + maxEndDateWidth + minChartPadding; // Move chart to the right
+            const listWidth = endDateX + maxEndDateWidth; // Total list width
 
-            // Adjust original chart elements
-            clonedSVG.querySelectorAll("*").forEach((el) => {
-              if (el instanceof SVGGraphicsElement) {
-                const x = parseFloat(el.getAttribute("x") || "0");
-                el.setAttribute("x", (x + chartOffsetX).toString()); // Shift elements right
-              }
-            });
+            // Calculate final SVG size
+            const chartBBox = originalSVG.getBBox(); // Get chart width/height
+            const finalWidth = listWidth + chartBBox.width;
+            const finalHeight = Math.max(chartBBox.height, headerHeight + (workPackages.length + 1) * rowHeight);
 
-            // Add column headers
-            const headers = ["ID", "Title", "Start Date", "End Date"];
+            // Create new SVG element
+            const newSVG = document.createElementNS(svgNS, "svg");
+            newSVG.setAttribute("width", finalWidth.toString());
+            newSVG.setAttribute("height", finalHeight.toString());
+            newSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+            newSVG.setAttribute("shape-rendering", "crispedges");
+
+            const textGroup = document.createElementNS(svgNS, "g");
+
+            const headers = [idNiceName, titleNiceName, startDateNiceName, endDateNiceName];
             const headerXPositions = [idX, titleX, startDateX, endDateX];
 
+            const headerRect = document.createElementNS(svgNS, "rect");
+            headerRect.setAttribute("width", listWidth.toString());
+            headerRect.setAttribute("height", headerHeight.toString());
+            headerRect.setAttribute("fill", PLAN_HEADER_COLOR);
+            textGroup.appendChild(headerRect);
+          
             headers.forEach((header, i) => {
               const text = document.createElementNS(svgNS, "text");
               text.setAttribute("x", headerXPositions[i].toString());
-              text.setAttribute("y", "30"); // Header row
+              text.setAttribute("y", (headerHeight / 2).toString());
               text.setAttribute("font-size", "14");
               text.setAttribute("font-weight", "bold");
               text.setAttribute("fill", "black");
               text.textContent = header;
-              clonedSVG.appendChild(text);
+              textGroup.appendChild(text);
             });
 
-            // Add work package data in rows
-            workPackages.forEach((wp, index) => {
-              const yStart = 50 + index * 30; // Adjust vertical positioning
+            var format = 'dd.MM.yyyy';
 
-              const textData = [wp.routeId, wp.title, wp.startDate, wp.endDate];
+            workPackages.forEach((wp, index) => {
+              const textY = headerHeight + index * rowHeight + rowHeight / 2;
+              const lineY = headerHeight + (index + 1) * rowHeight;
+
+              const textData = [wp.routeId, wp.title, wp.startDate ? DateTime.fromISO(wp.startDate, { zone: 'utc' }).toFormat(format) : '', wp.endDate ? DateTime.fromISO(wp.endDate, { zone: 'utc' }).toFormat(format) : ''];
               const textXPositions = [idX, titleX, startDateX, endDateX];
 
               textData.forEach((text, i) => {
                 const textElement = document.createElementNS(svgNS, "text");
                 textElement.setAttribute("x", textXPositions[i].toString());
-                textElement.setAttribute("y", yStart.toString());
-                textElement.setAttribute("font-size", "14");
+                textElement.setAttribute("y", textY.toString());
+                textElement.setAttribute("font-size", "12");
                 textElement.setAttribute("fill", "black");
                 textElement.textContent = text;
-                clonedSVG.appendChild(textElement);
+                textGroup.appendChild(textElement);
+
+                const line = document.createElementNS(svgNS, "line");
+                line.setAttribute("x1", '0');
+                line.setAttribute("x2", listWidth.toString());
+                line.setAttribute("y1", lineY.toString());
+                line.setAttribute("y2", lineY.toString());
+                line.setAttribute("stroke", PLAN_LINE_COLOR);
+                //line.setAttribute("stroke-width", '1');
+                textGroup.appendChild(line);
               });
             });
+            newSVG.appendChild(textGroup);
 
-            downloadSVG(clonedSVG, `${ProjectPlanEntity.niceName()} ${projectPlan!.name}`);
+            // Move the chart to the right and append it
+            const chartGroup = document.createElementNS(svgNS, "g");
+            chartGroup.setAttribute("transform", `translate(${listWidth}, 0)`);
+            chartGroup.innerHTML = clonedSVG.innerHTML;
+            newSVG.appendChild(chartGroup);
+
+            downloadSVG(newSVG, `${ProjectPlanEntity.niceName()} ${projectPlan!.name}`);
           }}>
             <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
           </button>}
