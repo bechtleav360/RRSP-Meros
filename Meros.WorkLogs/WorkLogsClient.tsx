@@ -827,21 +827,21 @@ export namespace WorkLogsClient {
           return <div className="text-center"> <RenderWorkLogState state={cell} title={rejectComment} /></div>;
         }, true)
       },
-      rowAttributes: (row, columns) => {
-        var index = columns.indexOf("Entity.Warning");
-        var warning = row.columns[index] as DayLogWarning | undefined;
-        var isFicticious = row.columns[columns.indexOf("Entity.IsFicticious")] as boolean | undefined;
+      rowAttributes: (row, sc) => {
+        var warning = sc.tryGetRowValue(row, WorkLogEntity.token(a => a.entity.warning));
+        var isFicticious = sc.tryGetRowValue(row, WorkLogEntity.token(a => a.entity.isFicticious));
 
         function warningClasses() {
-          return warning == undefined ? undefined : warning == "Overlapping" ? "text-danger fw-bold" :
-            warning == "ExceedsConsecutiveTimeLimit" ? "text-warning fw-bold" :
-              warning == "ExceedsCustomerLimitPerDay" ? "text-info fw-bold" :
-                "fw-bold";
+          return warning == undefined ? undefined :
+            warning.value == "Overlapping" ? "text-danger fw-bold" :
+              warning.value == "ExceedsConsecutiveTimeLimit" ? "text-warning fw-bold" :
+                warning.value == "ExceedsCustomerLimitPerDay" ? "text-info fw-bold" :
+                  "fw-bold";
         }
 
         return {
-          className: classes(warningClasses(), isFicticious ? "opacity-50" : ""),
-          title: warning == undefined ? undefined : DayLogWarning.niceToString(warning),
+          className: classes(warningClasses(), isFicticious?.value ? "opacity-50" : ""),
+          title: warning?.value == undefined ? undefined : DayLogWarning.niceToString(warning.value),
         };
       }
     });
