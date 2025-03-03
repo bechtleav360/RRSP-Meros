@@ -199,7 +199,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                   multiple={true}
                   dragAndDrop={true}
                   fileType={AttachmentFileType.Attachment}
-                  onFileLoaded={handleFileLoaded}
+                  onFileCreated={handleFileLoaded}
                   typeName={FilePathEmbedded.typeName}
                   buttonCss={ctx.buttonClass}
                   divHtmlAttributes={{ className: "sf-file-line-new" }} />

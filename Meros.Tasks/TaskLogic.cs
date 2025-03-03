@@ -430,13 +430,14 @@ public static class TaskLogic
     public static SqlHierarchyId LastChild(SqlHierarchyId node, Lite<ProjectEntity> project)
     {
         using (ExecutionMode.Global())
-            return Database.Query<TaskEntity>()
+        {           
+            var r = Database.Query<TaskEntity>()
                  .Where(t => t.Project.Is(project) && (bool)(t.Route.GetAncestor(1) == node))
-                .Select(c => (SqlHierarchyId?)c.Route)
-                .OrderByDescending(n => n).FirstOrDefault() ?? SqlHierarchyId.Null;
+                .Select(c => c.Route).ToList();
+            
+            return r.Count > 0 ? r.OrderByDescending(n => n).First() : SqlHierarchyId.Null;
+        }
     }
-
-
 }
 
 
