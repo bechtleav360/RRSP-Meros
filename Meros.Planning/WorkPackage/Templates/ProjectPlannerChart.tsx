@@ -334,7 +334,7 @@ export function ProjectPlannerChart(p: {
         });
 
         dependencies.filter(d => is(d.to.node, toLite(wp, wp.isNew))).forEach(d => {
-          d.to.x = wpStartX;
+          d.to.x = p.viewMode == 'Manual' && wp.waitingDuration ? posX(DateTime.fromISO(wp.startDate!, { zone: 'utc' })) : wpStartX;
           d.to.y = wpStartY + (rowHeight / 2);
         });
 
@@ -345,7 +345,7 @@ export function ProjectPlannerChart(p: {
             <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={PLAN_LINE_COLOR} />
 
             {isMilestone && <g transform={translate(wpStartX, (rowHeight - milestoneSize) / 2)}>
-              <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wp.progress == 1 ? PLAN_WP_DONE : PLAN_WP_DEFAULT} />
+              <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wpColor} opacity={wp.progress < 1 ? 0.3 : 1} />
             </g>}
 
             {!isMilestone && <g transform={translate(wpStartX, yRule.size('margin'))}>
