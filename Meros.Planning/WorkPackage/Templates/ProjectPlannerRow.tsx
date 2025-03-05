@@ -21,6 +21,7 @@ import { PLAN_LINE_COLOR } from './ProjectPlannerChart';
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import './ProjectPlanner.css';
+import { ValidationMessage } from '../../../../Framework/Signum/React/Signum.Entities.Validation';
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -278,8 +279,8 @@ export function ProjectPlannerRow(p: {
                   forceUpdate();
                 }
                 forceUpdate();
-              }} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []} />
-              <DateInput ctx={ctx.subCtx(wp => wp.endDate)} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'End') : []} />
+                }} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []} />
+              <DateInput ctx={ctx.subCtx(wp => wp.endDate)} minDate={node.startDate} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'End') : []} />
               <Duration readOnly={infoIsReadOnly} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} />
             </div>}
             {p.isInfoExpanded && p.viewMode == 'Effort' && <div className="d-flex p-0">
@@ -375,16 +376,19 @@ export function ProjectPlannerRow(p: {
 
 interface DateInputProps {
   ctx: TypeContext<string | null>;
-  onChange: () => void
-  errors: ManualDateError[]
-  readOnly?: boolean,
+  onChange: () => void;
+  errors: ManualDateError[];
+  readOnly?: boolean;
+  minDate?: string | null;
+  maxDate?: string | null;
 }
 
-export function DateInput({ ctx, onChange, readOnly, errors }: DateInputProps): React.JSX.Element {
+export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate }: DateInputProps): React.JSX.Element {
   const format = 'dd.MM.yyyy';
   const [date, setDate] = React.useState(ctx.value ? DateTime.fromISO(ctx.value, { zone: 'utc' }).toFormat(format) : '');
   const originalDate = React.useMemo(() => ctx.value ? DateTime.fromISO(ctx.value, {zone: 'utc'}) : undefined, []);
   const [dateError, setDateError] = React.useState('');
+
 
   React.useEffect(() => {
     setDate(ctx.value ? DateTime.fromISO(ctx.value, { zone: 'utc' }).toFormat(format) : '');
@@ -393,8 +397,14 @@ export function DateInput({ ctx, onChange, readOnly, errors }: DateInputProps): 
   React.useEffect(() => {
     if (date) {
       var d = DateTime.fromFormat(date, format, { zone: 'utc' });
+      var mind = minDate ? DateTime.fromISO(minDate, { zone: 'utc' }).startOf('day') : undefined;
+      var maxd = maxDate ? DateTime.fromISO(maxDate, { zone: 'utc' }).startOf('day') : undefined;
       if (!d.isValid || d.weekday > 5)
         setDateError(`${WorkPackageMessage.DateIsInvalid.niceToString()} ${!d.isValid ? '' : ': ' + d.toFormat('DDDD')}`);
+      else if (mind && d.startOf('day') < mind)
+        setDateError(ValidationMessage._0ShouldBeGreaterThanOrEqual1.niceToString(d.toFormat('DDDD'), mind.toFormat('DDDD')))
+      else if (maxd && maxd < d.startOf('day'))
+        setDateError(ValidationMessage._0ShouldBeLessThanOrEqual1.niceToString(d.toFormat('DDDD'), maxd.toFormat('DDDD')))
       else
         setDateError('');
     }

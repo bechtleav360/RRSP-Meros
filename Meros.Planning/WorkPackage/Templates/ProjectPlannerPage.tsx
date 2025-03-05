@@ -690,7 +690,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               expandedNodes={expandedNodes}
               setExpanded={node => {
                 if (expandedNodes.contains(Number(node.id))) {
-                  setExpandedNodes(list => list.filter(n => n != node.id))
+                  var nodeAndChildren = nodes.filter(n => n.node.routeId?.startsWith(node.routeId!)).map(n => n.node.id);
+                  setExpandedNodes(list => list.filter(n => !nodeAndChildren.contains(n)));
                 } else {
                   setExpandedNodes(list => [...list, Number(node.id)]);
                 }

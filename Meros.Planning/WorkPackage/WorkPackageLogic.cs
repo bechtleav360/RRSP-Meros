@@ -172,46 +172,6 @@ public static class WorkPackageLogic
             e.PlannedEffort = null;
     }
 
-    public static void UpdateParentDataRecursively(Lite<ProjectWorkPackageEntity> parent,
-        Dictionary<PrimaryKey, ProjectWorkPackageEntity> workPackageLookup,
-        Dictionary<PrimaryKey, List<ProjectWorkPackageEntity>> childrenLookup)
-    {
-        var item = workPackageLookup.GetOrThrow(parent.Id);
-
-        if(childrenLookup.TryGetValue(parent.Id, out var children))
-        {
-            var startDate = children.Min(s => s.StartDate);
-            var endDate = children.Max(s => s.EndDate);
-            var sumProgress = children.Sum(s => s.Progress * s.EffectiveDuration);
-            var effectiveDuration = children.Sum(s => s.EffectiveDuration);
-            var progress = effectiveDuration > 0 ? sumProgress / effectiveDuration : 0;
-
-            var meSum = children.Sum(s => s.MinimumEffort);
-            var reSum = children.Sum(s => s.RiskDrivenEffort);
-            var peSum = children.Sum(s => s.PlannedEffort);
-
-            if (meSum != item.MinimumEffort || reSum != item.RiskDrivenEffort || peSum != item.PlannedEffort)
-            {
-                item.MinimumEffort = meSum;
-                item.RiskDrivenEffort = reSum;
-                item.PlannedEffort = peSum;
-            }
-
-            if (startDate != item.StartDate || endDate != item.EndDate || progress != item.Progress || effectiveDuration != item.EffectiveDuration)
-            {
-                item.StartDate = startDate;
-                item.EndDate = endDate;
-                item.EffectiveDuration = effectiveDuration;
-                item.Progress = progress;
-            }
-
-            item.AssignedTo = null;
-        }
-
-        if (item.Parent != null)
-            UpdateParentDataRecursively(item.Parent, workPackageLookup, childrenLookup);
-    }
-
     public static decimal WorkingDaysBetween(DateTime startDate, DateTime endDate)
     {
         decimal workingDays = 0;
@@ -826,15 +786,8 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     // update old parents
                     if (oldData!.Parent != null && !oldData.Parent.Is(e.Parent))
                     {
-                        e.Save();
                         var oldRootParent = oldData.Parent.InDB(n => n.RouteId)!.Before('.') + '.';
                         UpdateParentsData(e, oldData.Parent, oldRootParent);
-                    }
-
-                    if (oldData.StartDate != e.StartDate || oldData.EndDate != e.EndDate)
-                    {
-                        e.Save();
-                        ApplyDateChangeToRelatedWorkPackages(e);
                     }
                     
                     var effortData = oldData.MinimumEffort != e.MinimumEffort || oldData.RiskDrivenEffort != e.RiskDrivenEffort || oldData.PlannedEffort != e.PlannedEffort;
@@ -842,9 +795,13 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     //update new parents
                     if (e.Parent != null && (!e.Parent.Is(oldData.Parent) || oldData.Progress != e.Progress || effortData))
                     {
-                        e.Save();
                         var rootParent = e.RouteId!.Before('.') + '.';
                         UpdateParentsData(e, e.Parent, rootParent);
+                    }
+
+                    if (oldData != null && (oldData.StartDate != e.StartDate || oldData.EndDate != e.EndDate))
+                    {
+                        ApplyDateChangeToRelatedWorkPackages(e);
                     }
                 }
 
@@ -1004,13 +961,50 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
         }.Register();
     }
 
+    private static void UpdateParentDataRecursively(Lite<ProjectWorkPackageEntity> parent,
+        Dictionary<PrimaryKey, ProjectWorkPackageEntity> workPackageLookup,
+        Dictionary<PrimaryKey, List<ProjectWorkPackageEntity>> childrenLookup)
+    {
+        var item = workPackageLookup.GetOrThrow(parent.Id);
+
+        if (childrenLookup.TryGetValue(parent.Id, out var children))
+        {
+            var startDate = children.Min(s => s.StartDate);
+            var endDate = children.Max(s => s.EndDate);
+            var sumProgress = children.Sum(s => s.Progress * Math.Max(0.000001M, s.EffectiveDuration));
+            var effectiveDuration = children.Sum(s => Math.Max(0.000001M, s.EffectiveDuration));
+            var progress = effectiveDuration > 0 ? sumProgress / effectiveDuration : 0;
+
+            var meSum = children.Sum(s => s.MinimumEffort);
+            var reSum = children.Sum(s => s.RiskDrivenEffort);
+            var peSum = children.Sum(s => s.PlannedEffort);
+
+            item.MinimumEffort = meSum;
+            item.RiskDrivenEffort = reSum;
+            item.PlannedEffort = peSum;            
+
+            item.StartDate = startDate;
+            item.EndDate = endDate;
+            item.WaitingDuration = 0;
+            item.Progress = progress;
+
+            if(startDate.HasValue && endDate.HasValue)
+                item.EffectiveDuration = WorkPackageLogic.WorkingDaysBetween(startDate.Value, endDate.Value);
+
+            item.AssignedTo = null;
+        }
+
+        if (item.Parent != null)
+            UpdateParentDataRecursively(item.Parent, workPackageLookup, childrenLookup);
+    }
+
     private static void UpdateParentsData(ProjectWorkPackageEntity e, Lite<ProjectWorkPackageEntity> parent, string rootParentRoutId)
     {
         var allWorkPackages = Database.Query<ProjectWorkPackageEntity>().Where(s => s.ProjectPlan.Is(e.ProjectPlan) && s.RouteId!.StartsWith(rootParentRoutId)).ToList();
         var workPackageLookup = allWorkPackages.ToDictionary(wp => wp.Id);
         var childrenLookup = allWorkPackages.Where(l => l.Parent != null).GroupBy(l => l.Parent!.Id)
             .ToDictionary(g => g.Key, g => g.ToList());
-        WorkPackageLogic.UpdateParentDataRecursively(parent, workPackageLookup, childrenLookup);
+        UpdateParentDataRecursively(parent, workPackageLookup, childrenLookup);
         allWorkPackages.Where(l => !l.Is(e)).SaveList();
     }
 
@@ -1028,14 +1022,15 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
         if (!workPackage.StartDate.HasValue || !workPackage.EndDate.HasValue)
             return;
 
-        if(dependentLookup.TryGetValue(workPackage.Id, out var dependents))
+        if (dependentLookup.TryGetValue(workPackage.Id, out var dependents))
             foreach (var dependent in dependents)
             {
                 var maxPrerequisiteEndDate = dependent.Prerequisites.Select(pre => workPackageLookup.GetOrThrow(pre.Id).EndDate).Max()!.Value;
                 if (dependent.WaitingDuration > 0)
                     maxPrerequisiteEndDate = WorkPackageLogic.PlusWorkingDays(maxPrerequisiteEndDate, dependent.WaitingDuration);
-                if (maxPrerequisiteEndDate != dependent.StartDate)
+                if (dependent.StartDate.HasValue && dependent.EndDate.HasValue && maxPrerequisiteEndDate != dependent.StartDate)
                 {
+                    dependent.EffectiveDuration = WorkPackageLogic.WorkingDaysBetween(dependent.StartDate.Value, dependent.EndDate.Value);
                     dependent.StartDate = maxPrerequisiteEndDate;
                     dependent.EndDate = WorkPackageLogic.PlusWorkingDays(maxPrerequisiteEndDate, dependent.EffectiveDuration);
                     UpdateRelated(dependent, workPackageLookup, dependentLookup, childrenLookup, updatedWorkPackages);
@@ -1043,10 +1038,13 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
             }
 
         if (childrenLookup.TryGetValue(workPackage.Id, out var children))
+        {
+            var minDate = children.Min(a => a.StartDate);
+
             foreach (var child in children)
             {
                 var affected = false;
-                if (child.StartDate < workPackage.StartDate)
+                if (child.StartDate < workPackage.StartDate || child.StartDate == minDate)
                 {
                     child.StartDate = workPackage.StartDate;
                     child.EndDate = WorkPackageLogic.PlusWorkingDays(workPackage.StartDate.Value, child.EffectiveDuration);
@@ -1063,6 +1061,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 if (affected)
                     UpdateRelated(child, workPackageLookup, dependentLookup, childrenLookup, updatedWorkPackages);
             }
+        }
 
         if (workPackage.Parent == null)
             return;
@@ -1077,6 +1076,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
         {
             parent.StartDate = childMinDate;
             parent.EndDate = childMaxDate;
+            parent.WaitingDuration = 0;
             UpdateRelated(parent, workPackageLookup, dependentLookup, childrenLookup, updatedWorkPackages);
         }
     }
@@ -1096,6 +1096,8 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
             var maxPrerequisiteEndDate = workPackage.Prerequisites.Select(pre => workPackageLookup.GetOrThrow(pre.Id).EndDate).Max()!.Value;
             if (workPackage.StartDate.HasValue && maxPrerequisiteEndDate != workPackage.StartDate)
                 workPackage.WaitingDuration = (int)(workPackage.StartDate.Value - maxPrerequisiteEndDate).TotalDays;
+            else
+                workPackage.WaitingDuration = 0;
         }
 
         HashSet<PrimaryKey> updatedWorkPackages = [];

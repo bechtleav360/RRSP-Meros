@@ -67,8 +67,11 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
               ]
             }}
           />
-          <AutoLine ctx={ctx.subCtx(wp => wp.startDate)} readOnly={hasChild ? true : undefined} />
+          <AutoLine ctx={ctx.subCtx(wp => wp.startDate)} readOnly={hasChild ? true : undefined}
+            helpText={<AutoLine ctx={ctx.subCtx(wp => wp.waitingDuration, { formGroupStyle: 'LabelColumns', labelColumns: 6})} readOnly={hasChild ? true : undefined} />}
+          />
           <AutoLine ctx={ctx.subCtx(wp => wp.endDate)} readOnly={hasChild ? true : undefined} />
+          
           {/*<FormGroup ctx={ctx.subCtx(wp => wp.sprintNumber)} >*/}
           {/*  {inputId =>*/}
           {/*    <DropdownList*/}
