@@ -3,7 +3,7 @@ import * as React from 'react'
 import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, AutoLine, EntityLine, EnumLine, OptionItem, CheckboxLine, DateTimeLine } from '@framework/Lines'
-import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
 import {
   DayPlanEntity, ProjectPlanEmbedded, ResourcePlanModel, ResourcePlanMessage,
   ResourcePlanValueType, ResourcePlanViewType, ResourcePlanRequest, DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanOperation
@@ -79,6 +79,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
     queryName: ProjectMemberEntity, filterOptions: [
       { token: ProjectMemberEntity.token(pm => pm.project), value: model.userOrGroup },
       { token: ProjectMemberEntity.token(pm => pm.entity.deleted), operation: 'DistinctTo', value: true },
+      { token: ProjectMemberEntity.token(pm => pm.entity.onlyForAccess), operation: 'DistinctTo', value: true },
     ]
   }), [model.userOrGroup], { avoidReset: true });
 
@@ -417,7 +418,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
         contracts={contracts!}
         dayPlans={dayPlans!.dictionary}
         showWorkLog={ctx.value.showWorkLog}
-        users={users}
+        users={users.orderBy(u => getToString(u))}
         group={group}
         currentSprints={currentSprints}
         reloadGroup={reloadGroup}
@@ -470,7 +471,9 @@ function ResourcePlanner(p: {
 
   const forceUpdate = useForceUpdate();
   const viewType = p.model.viewType;
-  const [refreshKey, setRefreshKey] = React.useState(0);
+
+  const [version, updateVersion] = useVersion();
+
   const days = allDays(p.model.startDate, p.model.endDate);
 
   const canSeeOrders = React.useMemo(() => Navigator.isViewable(OrderPositionEntity), []);
@@ -514,9 +517,9 @@ function ResourcePlanner(p: {
 
   const workLogs = useAPI(() => p.showWorkLog == null ? Promise.resolve(null) :
     getWorkLogs(p.users, p.model.startDate, p.model.endDate, Navigator.isViewable(OrderPositionEntity)),
-    [p.model.userOrGroup, p.model.startDate, p.model.endDate, refreshKey, p.showWorkLog]);
+    [p.model.userOrGroup, p.model.startDate, p.model.endDate, version, p.showWorkLog]);
 
-  const projectLabels = useAPI(() => getProjectsAndLabels(p.users, p.group, ProjectEntity.isLite(p.model.userOrGroup) ? p.model.userOrGroup : null), [p.model.userOrGroup, refreshKey]);
+  const projectLabels = useAPI(() => getProjectsAndLabels(p.users, p.group, ProjectEntity.isLite(p.model.userOrGroup) ? p.model.userOrGroup : null), [p.model.userOrGroup, version]);
 
   const [showDetail, setShowDetail] = React.useState<{ [title: string]: Boolean }>({});
 
@@ -1454,7 +1457,7 @@ function ResourcePlanner(p: {
                         e.preventDefault();
                         removeProject(projectLabel.project).then(r => {
                           if (r) {
-                            setRefreshKey(refreshKey + 1);
+                            updateVersion();
                             recalculateAllRemaining();
                           }
                         });
@@ -1788,7 +1791,7 @@ function ResourcePlanner(p: {
               <th style={{ minWidth: '250px' }} scope="col">{ProjectEntity.nicePluralName()}&nbsp;
                 {!ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" onClick={e => {
                   e.preventDefault();
-                  addProjects().then(r => r && setRefreshKey(refreshKey + 1))
+                  addProjects().then(r => r && updateVersion())
                 }}
                   style={{ marginLeft: "5px", color: "navy" }}>
                   <FontAwesomeIcon icon="circle-plus" />
