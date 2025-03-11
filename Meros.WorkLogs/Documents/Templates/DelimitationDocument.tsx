@@ -30,7 +30,7 @@ export default function DelimitationDocument(p: { ctx: TypeContext<DelimitationD
             groupResults: true,
             columnOptions: [
               { token: WorkLogEntity.token(a => a.user) },
-              { token: WorkLogEntity.token(a => a.billable!.orderPosition) },
+              { token: WorkLogEntity.token(a => a.entity.billable!.orderPosition) },
               { token: WorkLogEntity.token(a => a.duration).sum() },
             ],
             columnOptionsMode: "ReplaceAll"
