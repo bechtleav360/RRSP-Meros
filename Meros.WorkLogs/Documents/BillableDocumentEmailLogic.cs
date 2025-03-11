@@ -46,7 +46,7 @@ public static class BillingDocumentEmailLogic
                 Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
                 {
                     Subject = "DLN @[Order.Customer.InternalName] @[StartTime:MMMM yyyy]",
-                    Text = Encoding.UTF8.GetString(typeof(BillingDocumentEmailLogic).Assembly.GetManifestResourceStream("Meros.WorkLogs.Billings.AccountingEmail.html")!.ReadAllBytes()),
+                    Text = Encoding.UTF8.GetString(typeof(BillingDocumentEmailLogic).Assembly.GetManifestResourceStream("Meros.WorkLogs.Documents.AccountingEmail.html")!.ReadAllBytes()),
                 }).ToMList()
             });
         }
