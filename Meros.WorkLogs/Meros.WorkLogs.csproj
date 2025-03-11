@@ -9,10 +9,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <None Remove="Documents\AccountingEmail.html" />
+	  <None Remove="Documents\SignatureEmail.html" />
 	  <None Remove="WorkLogReminderEmailByWeek.html" />
 	</ItemGroup>
 
 	<ItemGroup>
+	  <EmbeddedResource Include="Documents\AccountingEmail.html" />
+	  <EmbeddedResource Include="Documents\SignatureEmail.html" />
 	  <EmbeddedResource Include="WorkLogReminderEmailByWeek.html" />
 	</ItemGroup>
 
