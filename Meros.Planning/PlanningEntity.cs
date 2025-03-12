@@ -54,7 +54,7 @@ public class DayPlanEntity : Entity
 
 public class ProjectPlanEmbedded : EmbeddedEntity
 {
-    [Unit("Hours"), NumberIsValidator(ComparisonType.GreaterThan, 0)]
+    [Unit("Hours"), NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 0)]
     public decimal Time { get; set; }
 
     public Lite<ProjectEntity> Project { get; set; }
