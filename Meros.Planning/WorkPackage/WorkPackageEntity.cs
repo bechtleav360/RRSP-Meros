@@ -18,9 +18,9 @@ public class ProjectPlanEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public DateOnly StartDate { get; set; }
+    public DateOnly StartDate { get; set; } = Clock.Today;
 
-    public DateOnly EndDate { get; set; }
+    public DateOnly EndDate { get; set; } = Clock.Today.AddMonths(3);
 
     public int WorkingDaysPerWeek { get; set; } = 5;
     public int WeeksPerSprint { get; set; } = 3;

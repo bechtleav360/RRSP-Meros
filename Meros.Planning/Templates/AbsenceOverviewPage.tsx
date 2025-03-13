@@ -85,7 +85,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
               <FontAwesomeIcon icon="circle-arrow-left" />
             </a>
 
-            <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
+            <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
             <a href="#" onClick={e => {
               e.preventDefault();
               model.startDate = DateTime.fromISO(model.startDate).plus({ day: 1 }).toISODate()!;
@@ -114,7 +114,6 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
             </a>
           </div>
         </div>
-        <div className="col-sm-2 "/>
         <div className="col-sm-4">
           <SearchValueLine ctx={ctx}
             onValueChanged={updateAbsenceVersion}            
