@@ -832,7 +832,7 @@ export namespace WorkLogsClient {
         var isFicticious = sc.tryGetRowValue(row, WorkLogEntity.token(a => a.entity.isFicticious));
 
         function warningClasses() {
-          return warning == undefined ? undefined :
+          return warning?.value == null ? undefined :
             warning.value == "Overlapping" ? "text-danger fw-bold" :
               warning.value == "ExceedsConsecutiveTimeLimit" ? "text-warning fw-bold" :
                 warning.value == "ExceedsCustomerLimitPerDay" ? "text-info fw-bold" :
