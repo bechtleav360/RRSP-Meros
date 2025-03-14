@@ -15,8 +15,8 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.shortName)} />
-          <AutoLine ctx={ctx.subCtx(s => s.practiceLead)} />
           <AutoLine ctx={ctx.subCtx(s => s.principalForNotifications)} />
+          <EntityStrip ctx={ctx.subCtx(s => s.practiceLeads)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.organizationalUnit)} />

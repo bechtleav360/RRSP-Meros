@@ -13,6 +13,7 @@ import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import {
+    AbsenceOverviewModel,
   AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ProjectRASCIMatrixEntity,
   ProjectRASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity, ResourcePlanRequest,
   TaskAbsenceMixin
@@ -175,6 +176,10 @@ export namespace PlanningClient {
   }
   
   export namespace API {
+    export function usersAbsences(model: AbsenceOverviewModel): Promise<{ [key: string]: Array<UserAbsence> }> {
+      return ajaxPost({ url: "/api/planning/usersAbsences" }, model);
+    }
+
     export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
       return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     }
@@ -215,4 +220,10 @@ export namespace PlanningClient {
   export function getAdditionalRecipients(user: Lite<UserEntity>): Promise<Lite<UserEntity>[]> {
     return Promise.resolve([]);
   }
+}
+
+export interface UserAbsence {
+  user: Lite<UserEntity>;
+  date: string;
+  isFullDay: boolean;
 }

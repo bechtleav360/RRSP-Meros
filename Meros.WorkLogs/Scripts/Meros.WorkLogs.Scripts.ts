@@ -62,6 +62,7 @@ export namespace BillingRuleMessage {
   export const ApplicableToConditionsAndPriority: MessageKey = new MessageKey("BillingRuleMessage", "ApplicableToConditionsAndPriority");
   export const SaveChangesFirst: MessageKey = new MessageKey("BillingRuleMessage", "SaveChangesFirst");
   export const NoRuleFound: MessageKey = new MessageKey("BillingRuleMessage", "NoRuleFound");
+  export const WhenThenBehaviourIsWorkableOrderPositionCanNotBeEmpty: MessageKey = new MessageKey("BillingRuleMessage", "WhenThenBehaviourIsWorkableOrderPositionCanNotBeEmpty");
 }
 
 export const BillingScriptEntity: Type<BillingScriptEntity> = new Type<BillingScriptEntity>("BillingScript");

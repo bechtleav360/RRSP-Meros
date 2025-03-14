@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { TypeContext, FormGroup, FormControlReadonly, TextBoxLine, FindOptionsAutocompleteConfig, EntityStrip } from '@framework/Lines'
 import { ExperienceMessage, SkillLevelEmbedded, SkillEntity, UserSkillEntity, UserCareerMixin } from '../Meros.Career';
 import { Finder } from '@framework/Finder';
@@ -215,10 +216,17 @@ export function SkillLevelAgreementStrip(p: { ctx: TypeContext<MList<SkillLevelE
 
 
 
-export function SkillLevelUserStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>, user: Lite<UserEntity>, deps: React.DependencyList, onUserSkillChange?: () => void }): React.JSX.Element {
+export function SkillLevelUserStrip(p: {
+  ctx: TypeContext<MList<SkillLevelEmbedded>>,
+  user: Lite<UserEntity>,
+  deps: React.DependencyList,
+  iconNormal: IconProp
+
+  onUserSkillChange?: () => void
+}): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
-  const practice = Finder.useInDB(p.user ?? null, UserEntity.token(u => u.entity).mixin(UserCareerMixin).append(um => um.practice));
+  const practice = Finder.useInDB(p.user ?? null, UserEntity.token(u => u.entity).mixin(UserCareerMixin).append(um => um.practice), undefined, { avoidReset : true });
 
   const levels = Finder.useResultTableTyped({
     queryName: UserSkillEntity,
@@ -229,17 +237,16 @@ export function SkillLevelUserStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedd
   }, {
     skill: UserSkillEntity.token(a => a.skill),
     level: UserSkillEntity.token(a => a.skillLevel),
-  }, p.deps)?.toMap(a => a.skill.id, a => a.level);
+  }, p.deps, { avoidReset: true })?.toMap(a => a.skill.id, a => a.level);
 
   return (
     <EntityStrip ctx={p.ctx}
-      labelColumns={2}
       vertical
       readOnly
       view={false}
       onRenderItem={e => {
         return (<div className="d-flex gap-1 align-items-center">
-          <SkillLevelTooltip skill={e.skill} level={e.level} practiceOrUser={practice ?? null} userLevel={levels?.get(e.skill.id) ?? undefined} /> :
+          <SkillLevelTooltip skill={e.skill} level={e.level} practiceOrUser={practice ?? null} userLevel={levels?.get(e.skill.id) ?? undefined} iconNormal={p.iconNormal} /> :
           <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />
           <EntityLink lite={toLite(e.skill)} />
         </div>)

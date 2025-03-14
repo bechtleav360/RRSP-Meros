@@ -1,6 +1,14 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-03-13": ["fix absence overview start date calendar", "fix project plan default dates"],
+  "2025-02-17": ["fix exporting the chart"],
+  "2025-02-12": ["Planner changes: add color to WP, export chart, fix summary, rounding up the duration and efforts to half day"],
+  "2025-02-05": ["add Project Plan"],
+  "2025-02-03": ["add OU and Practice to Absence overview"],
+  "2025-01-21": ["PSC: add Sibling and Child with Empty title", "PSC: support Ctrl+Enter to create sibling", "PSC: support Esc to cancel new sibling or child"],
+  "2025-01-08": ["add Breadcrumb to PSC"],
+  "2025-01-03": ["new UI for PSC"],
   "2024-12-11": ["fix Project Charter"],
   "2024-11-29": ["Business Case changes"],
   "2024-11-26": ["fix Work Package Sprint"],

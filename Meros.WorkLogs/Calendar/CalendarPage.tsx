@@ -3,10 +3,10 @@ import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { TypeContext, AutoLine, EntityLine, DateTimeLine } from '@framework/Lines'
 import { SearchControl, FilterOperation, OrderType, SearchControlHandler } from '@framework/Search'
-import { useForceUpdate, useAPIWithReload } from '@framework/Hooks'
+import { useForceUpdate, useAPIWithReload, useAPI } from '@framework/Hooks'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
-import { toLite } from '@framework/Signum.Entities'
+import { is, toLite } from '@framework/Signum.Entities'
 import { newLite, toNumberFormat } from '@framework/Reflection'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
@@ -19,11 +19,12 @@ import { Navigator } from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
 import { getOrderPositionTypeToColor, renderWorkLocationIcon } from '../Templates/WorkLog'
-import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation } from '../Meros.WorkLogs'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState } from '../Meros.WorkLogs'
 import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
-import { isPermissionAuthorized }from '@framework/AppContext'
+import { isPermissionAuthorized } from '@framework/AppContext'
+import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
 
 
 
@@ -32,7 +33,7 @@ function startDateCalendar(month: DateTime) {
 }
 
 function endDateCalendar(month: DateTime) {
-  return month.endOf('month').plus({ 'week': 1}).set({ weekday: 1 /*next monday*/ });
+  return month.endOf('month').plus({ 'week': 1 }).set({ weekday: 1 /*next monday*/ });
 }
 
 
@@ -72,7 +73,7 @@ export default function CalendarPage(): React.JSX.Element {
     if (model.startDate != null && model.user != null) {
       var date = model.currentMonth;
       if (date != url.date || model.user.id != url.userId)
-        AppContext.navigate(`/calendar/${model.user.id}/${date}`, { replace : true });
+        AppContext.navigate(`/calendar/${model.user.id}/${date}`, { replace: true });
     }
   }, [model.currentMonth, model.user]);
 
@@ -83,13 +84,13 @@ export default function CalendarPage(): React.JSX.Element {
   var [billingLogs, reloadBL] = useAPIWithReload(signal => WorkLogsClient.API.billableWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   var [productiveLogs, reloadPL] = useAPIWithReload(signal => WorkLogsClient.API.productiveWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   var [dayStates, reloadDS] = useAPIWithReload(signal => WorkLogsClient.API.dayStates(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-
+  const hasRejectedWorkLogs = Finder.useInDB(model.user, UserEntity.token(u => u.entity).expression<boolean>("HasRejectedWorkLogs"), [model.user]);
 
   function fetchUser(orderType: OrderType, filterOperation?: FilterOperation, filterValue?: number | string) {
     return Finder.fetchLites({
       queryName: UserEntity,
       filterOptions: filterOperation ? [
-        { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: "Deactivated"},
+        { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: "Deactivated" },
         { token: UserEntity.token(a => a.id), operation: filterOperation, value: filterValue }
       ] : [],
       orderOptions: [{ token: UserEntity.token(a => a.id), orderType }],
@@ -100,7 +101,32 @@ export default function CalendarPage(): React.JSX.Element {
   var hasBillingAccess = BillingDocumentEntity.tryTypeInfo() != undefined;
   return (
     <div>
-
+      {hasRejectedWorkLogs && is(model.user, AppContext.currentUser) && <MessageModal
+        style={'warning'}
+        size='lg'
+        title={WorkLogMessage.RejectedWorkLogs.niceToString()}
+        message={
+          <div>
+            <h6 className='mt-5'>{WorkLogMessage.TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause.niceToString()}</h6>
+            <fieldset className='my-3'>
+              <legend>{WorkLogMessage.RejectedWorkLogs.niceToString()}</legend>
+              <SearchControl                
+                showHeader={false}
+                showFooter={false}
+                findOptions={{
+                  queryName: WorkLogEntity,
+                  filterOptions: [
+                    { token: WorkLogEntity.token(wl => wl.user), value: model.user },
+                    { token: WorkLogEntity.token(wl => wl.state), value: WorkLogState.value('Rejected') },
+                    { token: WorkLogEntity.token(wl => wl.date), operation: 'GreaterThanOrEqual', value: DateTime.now().minus({ 'months': 3}) }
+                  ]
+                }}
+              />
+            </fieldset>
+          </div>}
+        buttons={'ok'}
+        onExited={() => null}
+      />}
       <div className="row">
         <div className="col-sm-3">
           <div style={{ display: "flex", marginBottom: "15px" }}>
@@ -189,7 +215,7 @@ function CalendarTable(p: {
   billingLogs: { [date: string]: number } | undefined | null,
   productiveLogs: { [date: string]: number } | undefined | null,
   dayStates: { [date: string]: WorkLogsClient.DayState } | undefined | null,
-  showProgressbar : boolean,
+  showProgressbar: boolean,
   reload: () => void
 }) {
 
@@ -296,7 +322,7 @@ function CalendarTable(p: {
     } else {
       Operations.API.deleteEntity(wl, WorkLocationLogOperation.Delete)
         .then(() => p.reload());
-    }    
+    }
   }
 
   function handleLockDayClick(e: React.MouseEvent<any>, date: DateTime) {
@@ -390,17 +416,17 @@ function CalendarTable(p: {
                             onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
                             style={{ width: "20px", display: "inline-block", textAlign: "center" }}
                             className={workLocation != null ? "" : "calendar-create-hour"}>
-                            {renderWorkLocationIcon(workLocation)}                           
+                            {renderWorkLocationIcon(workLocation)}
                           </a>}
                         </div>
-                        <div style={{ minWidth:60 }}>
+                        <div style={{ minWidth: 60 }}>
                           {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' && !isPermissionAuthorized(WorklogPermission.UnlockApprovedDay) ? <FontAwesomeIcon icon="lock" color="black" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
                             <a href="#"
                               title={dayState?.exceedsConsecutiveTime ? DayLogWarning.niceToString('ExceedsConsecutiveTimeLimit') :
                                 dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null ? WorkLogMessage.UnlockTheDay.niceToString() :
                                   dayState?.userDayState?.locked ? WorkLogMessage.UnlockTheDay.niceToString() : WorkLogMessage.LockTheDay.niceToString()}
 
-                              onClick={dayState?.exceedsConsecutiveTime ? undefined :  e => handleLockDayClick(e, day)}
+                              onClick={dayState?.exceedsConsecutiveTime ? undefined : e => handleLockDayClick(e, day)}
                               onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
                               style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
                             >
@@ -410,7 +436,7 @@ function CalendarTable(p: {
                           <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>
                         <div>
-                          <div style={{ minWidth:26 }}>
+                          <div style={{ minWidth: 26 }}>
                             {!dayState?.userDayState?.locked && <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
                               <FontAwesomeIcon icon="plus" />
                             </a>}
@@ -423,16 +449,16 @@ function CalendarTable(p: {
                         </div>
                         {
                           !p.showProgressbar && <div className="d-flex justify-items-between ">
-                          <div className="billing-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Billable.niceToString()} >
-                            {
-                              p.billingLogs && hoursToDuration(p.billingLogs![dayFormatted])
-                            }
-                          </div>
-                          <div className="productive-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Productive.niceToString()} >
-                            {
-                              p.productiveLogs && hoursToDuration(p.productiveLogs![dayFormatted])
-                            }
-                          </div>
+                            <div className="billing-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Billable.niceToString()} >
+                              {
+                                p.billingLogs && hoursToDuration(p.billingLogs![dayFormatted])
+                              }
+                            </div>
+                            <div className="productive-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Productive.niceToString()} >
+                              {
+                                p.productiveLogs && hoursToDuration(p.productiveLogs![dayFormatted])
+                              }
+                            </div>
                           </div>
                         }
                         {
@@ -495,7 +521,7 @@ function CalendarTable(p: {
                           columnOptionsMode: hasBilling ? "ReplaceAll" : "Add",
                           columnOptions: hasBilling ? [
                             { token: WorkLogEntity.token(a => a.id) },
-                            { token: "Locked"},
+                            { token: "Locked" },
                             { token: WorkLogEntity.token(a => a.state) },
                             { token: WorkLogEntity.token(a => a.date) },
                             { token: WorkLogEntity.token(a => a.startTime) },

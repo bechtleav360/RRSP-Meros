@@ -407,11 +407,10 @@ export namespace TasksClient {
         { token: TaskEntity.token(t => t.entity.state) },
         { token: TaskEntity.token(t => t.entity).expression("DueDateState") },
       ],
-      rowAttributes: (row, columns) => {
-        const dueDateState = row.columns[columns.indexOf("Entity.DueDateState")] as DueDateState | null;
-        var closed = row.columns[columns.indexOf(TaskEntity.token(t => t.entity.state).toString())] != TaskState.value('Active');
-  
-        const className = dueDateStateClass(dueDateState);
+      rowAttributes: (row, sc) => {
+        const dueDateState = sc.tryGetRowValue(row, TaskEntity.token(a => a.entity).expression<DueDateState>("DueDateState"));
+
+        const className = dueDateState != null && dueDateStateClass(dueDateState.value);
   
         return className ? { className: className } : undefined;
       },

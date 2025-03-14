@@ -13,21 +13,21 @@ namespace Meros.Planning.WorkPackage;
 public class WorkPackageController : ControllerBase
 {
     [HttpPost("api/wp/exportWorkPackagesToExcel")]
-    public FileStreamResult ExportWorkPackagesToExcel([FromBody, Required] Lite<ProjectEntity> project)
+    public FileStreamResult ExportWorkPackagesToExcel([FromBody, Required] Lite<ProjectPlanEntity> projectPlan)
     {
-        byte[] binaryFile = WorkPackageLogic.CreateExcel(project);
+        byte[] binaryFile = WorkPackageLogic.CreateExcel(projectPlan);
 
-        var fileName = $"{project} Arbeitspakete.xlsx";
+        var fileName = $"{projectPlan} Arbeitspakete.xlsx";
 
         return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
     }
 
-    [HttpGet("api/wp/getConflicts/{projectId}")]
-    public WorkPackageSyncModel GetConflicts(int projectId)
-    {
-        var project = Lite.Create<ProjectEntity>(projectId);
-        return WorkPackageLogic.GetConflicts(project);
-    }
+    //[HttpGet("api/wp/getConflicts/{projectId}")]
+    //public WorkPackageSyncModel GetConflicts(int projectId)
+    //{
+    //    var project = Lite.Create<ProjectEntity>(projectId);
+    //    return WorkPackageLogic.GetConflicts(project);
+    //}
 
     [HttpGet("api/wp/getCustomFields/{projectId}")]
     public List<JiraField> GetCustomFields(int projectId)

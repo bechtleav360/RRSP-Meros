@@ -17,10 +17,41 @@ export interface ProjectWorkPackageEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export const ProjectWorkPackageEntity: Type<ProjectWorkPackageEntity> = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
-export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectScope {
-  Type: "ProjectWorkPackage";
+export const PlannerView: EnumType<PlannerView> = new EnumType<PlannerView>("PlannerView");
+export type PlannerView =
+  "Manual" |
+  "Effort" |
+  "Baseline";
+
+export const ProjectPlanEntity: Type<ProjectPlanEntity> = new Type<ProjectPlanEntity>("ProjectPlan");
+export interface ProjectPlanEntity extends Entities.Entity {
+  Type: "ProjectPlan";
   project: Entities.Lite<Project.ProjectEntity>;
+  name: string;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+  workingDaysPerWeek: number;
+  weeksPerSprint: number;
+  planTolerance: number;
+  riskDrivenEffortWeight: number;
+}
+
+export const ProjectPlannerModel: Type<ProjectPlannerModel> = new Type<ProjectPlannerModel>("ProjectPlannerModel");
+export interface ProjectPlannerModel extends Entities.ModelEntity {
+  Type: "ProjectPlannerModel";
+  selectedView: PlannerView;
+}
+
+export namespace ProjectPlanOperation {
+  export const Create : Operations.ConstructSymbol_Simple<ProjectPlanEntity> = registerSymbol("Operation", "ProjectPlanOperation.Create");
+  export const Save : Operations.ExecuteSymbol<ProjectPlanEntity> = registerSymbol("Operation", "ProjectPlanOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectPlanEntity> = registerSymbol("Operation", "ProjectPlanOperation.Delete");
+}
+
+export const ProjectWorkPackageEntity: Type<ProjectWorkPackageEntity> = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
+export interface ProjectWorkPackageEntity extends Entities.Entity {
+  Type: "ProjectWorkPackage";
+  projectPlan: Entities.Lite<ProjectPlanEntity>;
   parent: Entities.Lite<ProjectWorkPackageEntity> | null;
   routeId: string | null;
   title: string;
@@ -37,13 +68,16 @@ export interface ProjectWorkPackageEntity extends Entities.Entity, PSC.IProjectS
   weekNumber: number | null;
   prerequisites: Entities.MList<Entities.Lite<ProjectWorkPackageEntity>>;
   risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
-  startDate: string /*DateOnly*/ | null;
-  endDate: string /*DateOnly*/ | null;
+  startDate: string /*DateTime*/ | null;
+  waitingDuration: number;
+  endDate: string /*DateTime*/ | null;
+  effectiveDuration: number;
   progress: number;
   status: WorkPackageStatus;
   attachments: Entities.MList<Files.FilePathEmbedded>;
   generatedFile: Files.FilePathEmbedded | null;
   issueKey: string | null;
+  color: string | null;
 }
 
 export namespace ProjectWorkPackageOperation {
@@ -51,8 +85,9 @@ export namespace ProjectWorkPackageOperation {
   export const CreateSibling : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Move");
   export const Generate : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Generate");
+  export const UpdateDependentWorkPackages : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.UpdateDependentWorkPackages");
+  export const UpdateManualByEffort : Operations.ExecuteSymbol<ProjectPlanEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.UpdateManualByEffort");
   export const SyncWorkPackages : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SyncWorkPackages");
-  export const SavePlanning : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SavePlanning");
   export const Delete : Operations.DeleteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Delete");
 }
 
@@ -72,8 +107,8 @@ export const SavePlanModel: Type<SavePlanModel> = new Type<SavePlanModel>("SaveP
 export interface SavePlanModel extends Entities.ModelEntity {
   Type: "SavePlanModel";
   workPackage: Entities.Lite<ProjectWorkPackageEntity>;
-  startDate: string /*DateOnly*/;
-  endDate: string /*DateOnly*/;
+  startDate: string /*DateTime*/;
+  endDate: string /*DateTime*/;
 }
 
 export const SyncSource: EnumType<SyncSource> = new EnumType<SyncSource>("SyncSource");
@@ -81,26 +116,6 @@ export type SyncSource =
   "Agile360" |
   "JIRA" |
   "TFS";
-
-export const WorkPackageConfigurationEntity: Type<WorkPackageConfigurationEntity> = new Type<WorkPackageConfigurationEntity>("WorkPackageConfiguration");
-export interface WorkPackageConfigurationEntity extends Entities.Entity {
-  Type: "WorkPackageConfiguration";
-  project: Entities.Lite<Project.ProjectEntity>;
-  workingDaysPerWeek: number;
-  weeksPerSprint: number;
-  startDate: string /*DateOnly*/ | null;
-  endDate: string /*DateOnly*/ | null;
-  planTolerance: number;
-  riskDrivenEffortWeight: number;
-  hideWeekNumber: boolean;
-  hidePastSprints: boolean;
-}
-
-export namespace WorkPackageConfigurationOperation {
-  export const Create : Operations.ConstructSymbol_Simple<WorkPackageConfigurationEntity> = registerSymbol("Operation", "WorkPackageConfigurationOperation.Create");
-  export const Save : Operations.ExecuteSymbol<WorkPackageConfigurationEntity> = registerSymbol("Operation", "WorkPackageConfigurationOperation.Save");
-  export const Delete : Operations.DeleteSymbol<WorkPackageConfigurationEntity> = registerSymbol("Operation", "WorkPackageConfigurationOperation.Delete");
-}
 
 export namespace WorkPackageFileType {
   export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "WorkPackageFileType.ReportFile");
@@ -120,7 +135,7 @@ export namespace WorkPackageMessage {
   export const For0PlannedEffortIsNotSet: MessageKey = new MessageKey("WorkPackageMessage", "For0PlannedEffortIsNotSet");
   export const SavePlanning: MessageKey = new MessageKey("WorkPackageMessage", "SavePlanning");
   export const Summary: MessageKey = new MessageKey("WorkPackageMessage", "Summary");
-  export const PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram: MessageKey = new MessageKey("WorkPackageMessage", "PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram");
+  export const ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet: MessageKey = new MessageKey("WorkPackageMessage", "ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet");
   export const Duration: MessageKey = new MessageKey("WorkPackageMessage", "Duration");
   export const RequiredCapacity: MessageKey = new MessageKey("WorkPackageMessage", "RequiredCapacity");
   export const AssignedCapacityPD: MessageKey = new MessageKey("WorkPackageMessage", "AssignedCapacityPD");
@@ -130,7 +145,6 @@ export namespace WorkPackageMessage {
   export const RoleName: MessageKey = new MessageKey("WorkPackageMessage", "RoleName");
   export const NotAssignedToAnyRole: MessageKey = new MessageKey("WorkPackageMessage", "NotAssignedToAnyRole");
   export const EndDateWithBuffer0: MessageKey = new MessageKey("WorkPackageMessage", "EndDateWithBuffer0");
-  export const PD: MessageKey = new MessageKey("WorkPackageMessage", "PD");
   export const Percent: MessageKey = new MessageKey("WorkPackageMessage", "Percent");
   export const NumberOfServices: MessageKey = new MessageKey("WorkPackageMessage", "NumberOfServices");
   export const ProjectSummary: MessageKey = new MessageKey("WorkPackageMessage", "ProjectSummary");
@@ -156,6 +170,28 @@ export namespace WorkPackageMessage {
   export const TFSWorkItemsAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "TFSWorkItemsAreChangedAfterSyncStart");
   export const TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound");
   export const WorkPackageTypes0AreNotMappedIn1Settings2: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypes0AreNotMappedIn1Settings2");
+  export const Name: MessageKey = new MessageKey("WorkPackageMessage", "Name");
+  export const Info: MessageKey = new MessageKey("WorkPackageMessage", "Info");
+  export const Days: MessageKey = new MessageKey("WorkPackageMessage", "Days");
+  export const WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask");
+  export const WorkPackageBasicInfoStartDateEndDateWorkDurationProgress: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageBasicInfoStartDateEndDateWorkDurationProgress");
+  export const WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort");
+  export const DateIsInvalid: MessageKey = new MessageKey("WorkPackageMessage", "DateIsInvalid");
+  export const Planner: MessageKey = new MessageKey("WorkPackageMessage", "Planner");
+  export const OpenDetailView: MessageKey = new MessageKey("WorkPackageMessage", "OpenDetailView");
+  export const ErrorStartDateIsNotSetCalculatedValueIs0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorStartDateIsNotSetCalculatedValueIs0");
+  export const ErrorEndDateIsNotSetCalculatedValueIs0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorEndDateIsNotSetCalculatedValueIs0");
+  export const WarningStartDateIsSmallerThan0: MessageKey = new MessageKey("WorkPackageMessage", "WarningStartDateIsSmallerThan0");
+  export const WarningStartDateIsBiggerThan0: MessageKey = new MessageKey("WorkPackageMessage", "WarningStartDateIsBiggerThan0");
+  export const WarningEndDateIsBiggerThan0: MessageKey = new MessageKey("WorkPackageMessage", "WarningEndDateIsBiggerThan0");
+  export const ErrorEndDateCanNotBeSmallerThan0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorEndDateCanNotBeSmallerThan0");
+  export const ErrorStartDateIsSmallerThanPlanStartDate0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorStartDateIsSmallerThanPlanStartDate0");
+  export const ErrorEndDateIsBiggerThanPlanEndDate0: MessageKey = new MessageKey("WorkPackageMessage", "ErrorEndDateIsBiggerThanPlanEndDate0");
+  export const PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren: MessageKey = new MessageKey("WorkPackageMessage", "PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren");
+  export const TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList: MessageKey = new MessageKey("WorkPackageMessage", "TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList");
+  export const DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount: MessageKey = new MessageKey("WorkPackageMessage", "DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount");
+  export const UpdateManualByEffort: MessageKey = new MessageKey("WorkPackageMessage", "UpdateManualByEffort");
+  export const AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView: MessageKey = new MessageKey("WorkPackageMessage", "AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
@@ -202,6 +238,13 @@ export interface WPCustomFieldConfigurationEmbedded extends Entities.EmbeddedEnt
   startDateField: string;
   endDateField: string;
   wPTypes: Entities.MList<WPTypeMapEmbedded>;
+}
+
+export const WPMoveModel: Type<WPMoveModel> = new Type<WPMoveModel>("WPMoveModel");
+export interface WPMoveModel extends Entities.ModelEntity {
+  Type: "WPMoveModel";
+  moveTo: PSC.PSCMoveTo;
+  sibling: Entities.Lite<ProjectWorkPackageEntity>;
 }
 
 export const WPSyncConfigurationEntity: Type<WPSyncConfigurationEntity> = new Type<WPSyncConfigurationEntity>("WPSyncConfiguration");

@@ -47,7 +47,6 @@ export namespace RoadmapMessage {
   export const NewTopic: MessageKey = new MessageKey("RoadmapMessage", "NewTopic");
   export const NewEvent: MessageKey = new MessageKey("RoadmapMessage", "NewEvent");
   export const NewMilestone: MessageKey = new MessageKey("RoadmapMessage", "NewMilestone");
-  export const DownloadChart: MessageKey = new MessageKey("RoadmapMessage", "DownloadChart");
   export const SecondRenderMode: MessageKey = new MessageKey("RoadmapMessage", "SecondRenderMode");
 }
 

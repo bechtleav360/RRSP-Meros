@@ -11,15 +11,44 @@ using Signum.Word;
 namespace Meros.Planning.WorkPackage;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectWorkPackageEntity : Entity, IProjectScope
+public class ProjectPlanEntity : Entity
 {
     public Lite<ProjectEntity> Project { get; set; }
 
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public DateOnly StartDate { get; set; } = Clock.Today;
+
+    public DateOnly EndDate { get; set; } = Clock.Today.AddMonths(3);
+
+    public int WorkingDaysPerWeek { get; set; } = 5;
+    public int WeeksPerSprint { get; set; } = 3;
+
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal PlanTolerance { get; set; } = 0.2M;
+
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal RiskDrivenEffortWeight { get; set; } = 0.5M;
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class ProjectPlanOperation
+{
+    public static readonly ConstructSymbol<ProjectPlanEntity>.Simple Create;
+    public static readonly ExecuteSymbol<ProjectPlanEntity> Save;
+    public static readonly DeleteSymbol<ProjectPlanEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectWorkPackageEntity : Entity
+{   
+    public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
+
     public Lite<ProjectWorkPackageEntity>? Parent { get; set; }
-
-
-    Lite<IProjectScope>? IProjectScope.Parent => Parent;
-
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
@@ -27,7 +56,7 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator()]
     public string Title { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -65,9 +94,13 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
 
-    public DateOnly? StartDate { get; set; }
+    public DateTime? StartDate { get; set; }
     
-    public DateOnly? EndDate { get; set; }
+    public int WaitingDuration { get; set; }
+
+    public DateTime? EndDate { get; set; }
+
+    public decimal EffectiveDuration { get; set; }
 
     [NumberBetweenValidator(0, 1), Format("p0")]
     public decimal Progress { get; set; }
@@ -83,6 +116,9 @@ public class ProjectWorkPackageEntity : Entity, IProjectScope
 
     [StringLengthValidator(Max = 100)]
     public string? IssueKey { get; set; }
+
+    [StringLengthValidator(Max = 10)]
+    public string? Color { get; set; }
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"WP.{RouteId}");
@@ -116,8 +152,9 @@ public static class ProjectWorkPackageOperation
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> CreateSibling;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Move;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Generate;
+    public static readonly ExecuteSymbol<ProjectWorkPackageEntity> UpdateDependentWorkPackages;
+    public static readonly ExecuteSymbol<ProjectPlanEntity> UpdateManualByEffort;
     public static readonly ExecuteSymbol<ProjectEntity> SyncWorkPackages;
-    public static readonly ExecuteSymbol<ProjectEntity> SavePlanning;
     public static readonly DeleteSymbol<ProjectWorkPackageEntity> Delete;
 }
 
@@ -154,8 +191,8 @@ public enum WorkPackageMessage
     For0PlannedEffortIsNotSet,
     SavePlanning,
     Summary,
-    [Description("Planning data is not completed, first save planning in the Work package diagram.")]
-    PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram,
+    [Description("To get summary, start date, end date and planned effort of all nodes should be set.")]
+    ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet,
     [Description("Duration (weeks)")]
     Duration,
     RequiredCapacity,
@@ -169,7 +206,6 @@ public enum WorkPackageMessage
     NotAssignedToAnyRole,
     [Description("End date with buffer ({0})")]
     EndDateWithBuffer0,
-    PD,
     Percent,
     NumberOfServices,
     ProjectSummary,
@@ -207,15 +243,51 @@ public enum WorkPackageMessage
     TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound,
     [Description("Work package types {0}, are not mapped in {1}. \n {2}")]
     WorkPackageTypes0AreNotMappedIn1Settings2,
+    Name,
+    Info,
+    Days,
+    [Description("Work Package (WP) Name with Hierarchy (Project / Phase / Work Package (WP) / Milestone (MS) / User Story (US) / Task)")]
+    WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask,
+    [Description("Work Package Basic info (Start-Date, End-Date, Work Duration, Progress)")]
+    WorkPackageBasicInfoStartDateEndDateWorkDurationProgress,
+    [Description("Work Package Effort info (Assigned role, Minimum Effor, Risk based Effort and Planned Effort)")]
+    WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort,
+    DateIsInvalid,
+    Planner,
+    OpenDetailView,
+    [Description("Error: Start date is not set, calculated value is {0}")]
+    ErrorStartDateIsNotSetCalculatedValueIs0,
+    [Description("Error: End date is not set, calculated value is {0}")]
+    ErrorEndDateIsNotSetCalculatedValueIs0,
+    [Description("Warning: Start date is samller than {0}")]
+    WarningStartDateIsSmallerThan0,
+    [Description("Warning: Start date is bigger than {0}")]
+    WarningStartDateIsBiggerThan0,
+    [Description("Warning: End date is bigger than {0}")]
+    WarningEndDateIsBiggerThan0,
+    [Description("Error: End date can not be smaller than {0}")]
+    ErrorEndDateCanNotBeSmallerThan0,
+    [Description("Error: Start date is smaller than plan start date {0}")]
+    ErrorStartDateIsSmallerThanPlanStartDate0,
+    [Description("Error: End date is bigger than plan end date {0}")]
+    ErrorEndDateIsBiggerThanPlanEndDate0,
+    [Description("Please confirm you want to delete work package {0} with all children!")]
+    PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren,
+    [Description("The work package {0} is used as prerequisite, please confirm you want to delete it with all its children and remove from prerequisites list!")]
+    TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList,
+    [Description("Do you want dependent work packages to be moved by the same amount?")]
+    DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount,
+    UpdateManualByEffort,
+    AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView
 }
 
 public class SavePlanModel : ModelEntity
 {
     public Lite<ProjectWorkPackageEntity> WorkPackage { get; set; }
 
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
-    public DateOnly EndDate { get; set; }
+    public DateTime EndDate { get; set; }
 }
 
 [AutoInit]
@@ -375,4 +447,23 @@ public class WPTypeMapEmbedded : EmbeddedEntity
 
         return base.PropertyValidation(pi);
     }
+}
+
+public class WPMoveModel : ModelEntity
+{
+    public PSCMoveTo MoveTo { get; set; }
+    public Lite<ProjectWorkPackageEntity> Sibling { get; set; }
+}
+
+public enum PlannerView
+{
+    Manual,
+    Effort,
+    Baseline
+}
+
+public class ProjectPlannerModel : ModelEntity
+{
+    public PlannerView SelectedView { get; set; }
+
 }

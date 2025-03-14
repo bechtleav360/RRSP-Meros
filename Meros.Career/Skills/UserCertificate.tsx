@@ -52,7 +52,9 @@ export default function UserCertificate(p: { ctx: TypeContext<UserCertificateEnt
                   </div>
 
 
-                  {ctx.value.user && <SkillLevelUserStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, userSkillVersion]} onUserSkillChange={updateUserSkills} />}
+                  {ctx.value.user && <SkillLevelUserStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, userSkillVersion]} onUserSkillChange={updateUserSkills}
+                    iconNormal="certificate"
+                  />}
                 </div>
               );
             }} />

@@ -1,0 +1,812 @@
+import * as React from 'react'
+import { unstable_useBlocker, useParams } from "react-router-dom"
+import { TypeContext, EnumLine } from '@framework/Lines'
+import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
+import { JavascriptMessage, Lite, getToString, is, toLite } from '@framework/Signum.Entities'
+import { Operations } from '@framework/Operations'
+import { Finder } from '@framework/Finder'
+import { Navigator } from '@framework/Navigator'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
+import { GraphExplorer, newLite } from '@framework/Reflection'
+import { HubConnectionState } from '@microsoft/signalr'
+import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as AppContext from '@framework/AppContext'
+import { ValidationError } from '../../../../Framework/Signum/React/Services'
+import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
+import './ProjectPlanner.css'
+import { ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
+import { CollaboratedUsers, isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient'
+import { PSCMessage } from '../../PSC/Meros.Planning.PSC'
+import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
+import { WorkPackageClient } from '../WorkPackageClient'
+import { WorkPackagesSummary } from './WorkPackagesSummary'
+import { DateTime } from 'luxon'
+import { useEffect } from 'react'
+import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
+import { DraggedOverInfo, ProjectPlannerRow } from './ProjectPlannerRow'
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
+import { downloadSVG } from '../../../Meros.Project/ProjectClient'
+import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
+
+export interface NodeInfo {
+  node: ProjectWorkPackageEntity;
+  source?: NodeInfo;
+  newMode?: "sibling" | "child";
+}
+
+export interface ManualDateError {
+  message: string;
+  type: "Error" | "Warning";
+  source: "Start" | "End" | "Effort" | "Role";
+}
+
+interface AllocationInfo {
+  wp: ProjectWorkPackageEntity;
+  amount: number;
+}
+
+interface ResourceWeeklyInfo {
+  weekStart: DateTime,
+  weekEnd: DateTime,
+  role: PlanningRoleEntity;
+  capacity: number;
+  allocated: AllocationInfo[];
+  remained: number;
+}
+
+export interface WPInfo {
+  wp: ProjectWorkPackageEntity;
+  startDate: DateTime;
+  realStartDate?: DateTime;
+  endDate: DateTime;
+  children: WPInfo[];
+
+  errors: ManualDateError[];
+
+  localRow?: number;
+  globalRow?: number;
+  height?: number;
+}
+
+export default function ProjectPlannerPage(): string | React.JSX.Element {
+  const params = useParams() as { projectPlanId: string | undefined };
+  const forceUpdate = useForceUpdate();
+  const model = React.useMemo(() => { return ProjectPlannerModel.New({ selectedView: 'Manual' }) }, []);
+  const svgRef = React.useRef<SVGSVGElement>(null);
+
+  const [version1, updateVersion] = useVersion();
+
+  const [expandedNodes, setExpandedNodes] = React.useState<number[]>([]);
+  const divRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (divRef.current) {
+
+      const observer = new ResizeObserver((entries) => {
+        for (let entry of entries) {
+          updateVersion();
+        }
+      });
+
+      observer.observe(divRef.current);
+
+      return () => {
+        observer.disconnect();
+      };
+    }
+  }, [divRef?.current]);
+
+  const [projectPlan, reloadProjectPlan] = useAPIWithReload(() => Navigator.API.fetch(newLite(ProjectPlanEntity, params.projectPlanId!)), [params.projectPlanId]);
+
+  const [draggedNode, setDraggedNode] = React.useState<ProjectWorkPackageEntity | undefined>(undefined);
+  const [draggedOver, setDraggedOver] = React.useState<DraggedOverInfo | undefined>(undefined);
+
+  const [isInfoExpanded, setIsInfoExpanded] = React.useState(true);
+  const [focused, setFocused] = React.useState<Lite<ProjectWorkPackageEntity> | undefined>(undefined);
+  var hasWriteAccess = React.useMemo(() => ProjectWorkPackageEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+
+  const collator = React.useMemo(() => new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }), []);
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo[] | null) => projectPlan == null ? null : Finder.fetchEntities({
+    queryName: ProjectWorkPackageEntity,
+    filterOptions: [
+      { token: ProjectWorkPackageEntity.token(p => p.entity.projectPlan), value: projectPlan },
+    ],
+  }).then(list => {
+
+    list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
+    var nodeInfoList = list.map(n => softCast<NodeInfo>({ node: n }));
+
+    var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
+    modifiedNodes?.forEach(oldItem => {
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
+      if (newItem) {
+        newItem.title = oldItem.node.title;
+        newItem.parent = oldItem.node.parent;
+        newItem.description = oldItem.node.description;
+        newItem.purpose = oldItem.node.purpose;
+        newItem.requirements = [...oldItem.node.requirements];
+        newItem.minimumEffort = oldItem.node.minimumEffort;
+        newItem.riskDrivenEffort = oldItem.node.riskDrivenEffort;
+        newItem.plannedEffort = oldItem.node.plannedEffort;
+        newItem.assignedTo = oldItem.node.assignedTo;
+        newItem.deliverables = [...oldItem.node.deliverables];
+        newItem.prerequisites = [...oldItem.node.prerequisites];
+        newItem.risks = [...oldItem.node.risks];
+        newItem.type = oldItem.node.type;
+        newItem.sprintNumber = oldItem.node.sprintNumber;
+        newItem.weekNumber = oldItem.node.weekNumber;
+        newItem.mixins = structuredClone(oldItem.node.mixins);
+        newItem.error = structuredClone(oldItem.node.error);
+        newItem.saving = oldItem.node.saving;
+        newItem.modified = true;
+      }
+    });
+
+    if (hasWriteAccess) {
+      var prevNewNode = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
+      var newNode = prevNewNode && prevNewNode.node.saving != 'saved' ? prevNewNode.node : ProjectWorkPackageEntity.New({ projectPlan: toLite(projectPlan!) });
+      nodeInfoList.push({ node: newNode });
+    }
+
+    var prevSibling = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'sibling');
+    if (hasWriteAccess && prevSibling) {
+      var index = oldData?.indexOf(prevSibling.source!);
+      if (index && index != -1)
+        nodeInfoList.insertAt(index + 1, prevSibling);
+    }
+
+    var prevChild = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'child');
+    if (hasWriteAccess && prevChild) {
+      var index = oldData?.indexOf(prevChild.source!);
+      if (index && index != -1)
+        nodeInfoList.insertAt(index + 1, prevChild);
+    }
+    return nodeInfoList;
+  }), [projectPlan], { avoidReset: true });
+
+  const [viewStartDate, setViewStartDate] = React.useState<DateTime>();
+  const [viewEndDate, setViewEndDate] = React.useState<DateTime>();
+
+  const planStartDate = React.useMemo(() => {
+    if (projectPlan == null)
+      return null;
+    return projectPlan?.startDate ? DateTime.fromISO(projectPlan.startDate, { zone: 'utc' }).startOf('day') : DateTime.now().toUTC().startOf('day');
+  }, [projectPlan?.startDate]);
+
+  var resources = useAPI(() => projectPlan && planStartDate && Finder.fetchEntities({
+    queryName: PlanningRoleEntity,
+    filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: projectPlan.project }]
+  }).then(list => {
+    var weeks: DateTime[] = [];
+    for (var i = 0; i < 600; i++)
+      weeks.push(planStartDate.plus({ 'week': i }));
+
+    var rwi: ResourceWeeklyInfo[] = [];
+    weeks.forEach(w => {
+      list.forEach(pr => {
+        rwi.push(softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({ 'week': 1 }), allocated: [], role: pr, capacity: pr.capacityPerWeek, remained: pr.capacityPerWeek }));
+      })
+    });
+
+    return rwi;
+  }), [planStartDate, nodes], { avoidReset: true });
+
+  const wpInfos = useAPI(() => {
+
+    let wpiList = new Map<number | string, WPInfo>();
+
+    if (nodes == null || projectPlan == null || planStartDate == null)
+      return null;
+
+    const workPackagesMap = nodes.filter(n => !n.node.isNew).toMap(a => a.node.id!, a => a.node);
+
+    function nodeAndParentsPrerequisities(wp: ProjectWorkPackageEntity) {
+
+      var result: ProjectWorkPackageEntity[] = [];
+      var c: ProjectWorkPackageEntity | null = wp;
+      while (c != null) {
+        result.push(...c.prerequisites.map(l => workPackagesMap.get(l.element.id!)!));
+        c = c.parent == null ? null : workPackagesMap.get(c.parent.id!)!;
+      }
+
+      return result;
+    }
+
+    interface SprintWeek {
+      sprint: number;
+      week: number
+    }
+
+    function nodeAndParentsSprintNumber(wp: ProjectWorkPackageEntity): SprintWeek {
+
+      var result: SprintWeek = { sprint: 0, week: 1 };
+      var c: ProjectWorkPackageEntity | null = wp;
+      while (c != null) {
+        if (c.sprintNumber && c.sprintNumber > result.sprint) {
+          result.sprint = c.sprintNumber;
+          result.week = c.weekNumber ?? 1;
+        }
+        c = c.parent == null ? null : workPackagesMap.get(c.parent.id!)!;
+      }
+
+      return result;
+    }
+
+    function calculateInfo(wp: ProjectWorkPackageEntity, infoMap: Map<number | string, WPInfo>) {
+      if (infoMap.has(wp.id!) || wp.plannedEffort == null)
+        return;
+
+      let prerequisites = nodeAndParentsPrerequisities(wp).filter(n => n.plannedEffort != null);
+      prerequisites.forEach(pre => calculateInfo(pre, infoMap));
+
+      var children = nodes!.filter(n => is(n.node.parent, wp) && n.node.plannedEffort != null).map(n => n.node);
+      children.forEach(child => calculateInfo(child, infoMap));
+
+      let sprintNumber = nodeAndParentsSprintNumber(wp);
+      let sprintStartDate = (sprintNumber.sprint && projectPlan!.weeksPerSprint ? planStartDate!.plus({ week: (sprintNumber.sprint - 1) * projectPlan!.weeksPerSprint! + (sprintNumber.week - 1) }) : planStartDate!);
+      let lastPrerequisiteEndDate = prerequisites.max(pre => infoMap.get(pre.id!)!.endDate) ?? sprintStartDate;
+
+      if (children.length > 0) {
+        let minChildStartDate = children.min(child => infoMap.get(child.id!)!.startDate)!;
+        let maxChildEndDate = children.max(child => infoMap.get(child.id!)!.endDate)!;
+        infoMap.set(wp.id!, { wp: wp, startDate: minChildStartDate, endDate: maxChildEndDate, children: children.map(c => infoMap.get(c.id!)!), errors: children.flatMap(c => infoMap.get(c.id!)!.errors) });
+      }
+      else {
+        let wpStartDate = DateTime.max(sprintStartDate, lastPrerequisiteEndDate);
+        let realStartDate: DateTime | undefined = undefined;
+        let errors: ManualDateError[] = [];
+        let effort = wp.plannedEffort!;
+
+        if (effort == 0) // milestone
+        {
+          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpStartDate, children: [], errors: [] });
+        } else if (wp.assignedTo != null && resources?.some(r => is(r.role, wp.assignedTo))) {
+          let unAllocated = effort;
+          let week = wpStartDate;
+          while (unAllocated > 0) {
+
+            let weekResource = resources.filter(r => week >= r.weekStart && week < r.weekEnd && is(r.role, wp.assignedTo) && r.remained > 0).singleOrNull();
+            if (weekResource) {
+              if (!realStartDate)
+                realStartDate = plusWorkingDays(week, weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity)!;
+
+              let remainedCapacity = weekResource.remained;
+
+              if (unAllocated <= remainedCapacity) {
+
+                weekResource.allocated.push({ wp: wp, amount: unAllocated });
+                weekResource.remained -= unAllocated;
+                let duration = roundUpToNearestHalf(weekResource.allocated.filter(r => !prerequisites.some(pre => is(pre, r.wp))).sum(r => r.amount)! * 5 / weekResource.capacity);
+                let wpEndDate = plusWorkingDays(week, duration)!;
+                infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, realStartDate: realStartDate.equals(wpStartDate) ? undefined : realStartDate, endDate: wpEndDate, children: [], errors: errors });
+                unAllocated = 0;
+
+              } else if (remainedCapacity > 0) {
+
+                weekResource.allocated.push({ wp: wp, amount: remainedCapacity });
+                weekResource.remained = 0;
+                unAllocated -= remainedCapacity;
+
+              }
+            }
+
+            week = week.plus({ week: 1 });
+          } // end of while
+        } else {
+          // role is not assigned
+          errors.push({ message: WorkPackageMessage.For0RoleIsNotAssigned.niceToString(wp.routeId), type: 'Warning', source: 'Role' });
+          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: plusWorkingDays(wpStartDate, effort)!, children: [], errors: errors });
+        }
+      }
+    }
+
+    nodes.filter(wp => wp.node.parent == null && !wp.node.isNew).forEach(wp => calculateInfo(wp.node, wpiList));
+
+    var dateFormat = "dd.MM.yyyy HH:mm";
+    wpiList.forEach(wpInfo => {
+      var planS = DateTime.fromISO(projectPlan!.startDate, {zone: 'utc'});
+      var planE = DateTime.fromISO(projectPlan!.endDate, {zone: 'utc'});
+      var wp = wpInfo.wp;
+      var wpS = wp.startDate ? DateTime.fromISO(wp.startDate, {zone: 'utc'}) : null;
+      var wpE = wp.endDate ? DateTime.fromISO(wp.endDate, {zone: 'utc'}) : null;
+      var errors = wpInfo.errors;
+
+      if (!wpS)
+        errors.push({ message: WorkPackageMessage.ErrorStartDateIsNotSetCalculatedValueIs0.niceToString(wpInfo.startDate.toFormat(dateFormat)), source: 'Start', type: 'Error' });
+      else if (wpS < planS)
+        errors.push({ message: WorkPackageMessage.ErrorStartDateIsSmallerThanPlanStartDate0.niceToString(planS.toFormat(dateFormat)), source: 'Start', type: 'Error' });
+      else if (wpS < wpInfo.startDate)
+        errors.push({ message: WorkPackageMessage.WarningStartDateIsSmallerThan0.niceToString(wpInfo.startDate.toFormat(dateFormat)), source: 'Start', type: 'Warning' });
+      else if (wpS > wpInfo.startDate)
+        errors.push({ message: WorkPackageMessage.WarningStartDateIsBiggerThan0.niceToString(wpInfo.startDate.toFormat(dateFormat)), source: 'Start', type: 'Warning' });
+
+      if (!wpE)
+        errors.push({ message: WorkPackageMessage.ErrorEndDateIsNotSetCalculatedValueIs0.niceToString(wpInfo.endDate.toFormat(dateFormat)), source: 'End', type: 'Error' });
+      else if (wpE > planE)
+        errors.push({ message: WorkPackageMessage.ErrorEndDateIsBiggerThanPlanEndDate0.niceToString(planE.toFormat(dateFormat)), source: 'End', type: 'Error' });
+      else if (wpE > wpInfo.endDate)
+        errors.push({ message: WorkPackageMessage.WarningEndDateIsBiggerThan0.niceToString(wpInfo.endDate.toFormat(dateFormat)), source: 'End', type: 'Warning' });
+      else if (wpE < wpInfo.endDate)
+        errors.push({ message: WorkPackageMessage.ErrorEndDateCanNotBeSmallerThan0.niceToString(wpInfo.endDate.toFormat(dateFormat)), source: 'End', type: 'Error' });
+    });
+
+    return wpiList;
+  }, [resources], { avoidReset: true });
+
+  React.useEffect(() => {
+
+    if (model.selectedView == 'Manual') {
+      if (!nodes)
+        return;
+
+      let sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!, {zone: 'utc'}).startOf('day').startOf('week');
+      if (!sDate.isValid && planStartDate && (!viewStartDate || planStartDate < viewStartDate))
+        setViewStartDate(planStartDate.startOf('day').startOf('week'));
+
+      if (sDate.isValid && (!viewStartDate || sDate < viewStartDate))
+        setViewStartDate(sDate);
+
+      let eDate = DateTime.fromISO(nodes.max(n => n.node.endDate)!, { zone: 'utc' }).endOf('week');
+
+      if (!eDate.isValid && planStartDate) {
+        let endDate = sDate.isValid ? sDate.plus({ month: 2 }) : planStartDate.plus({ month: 1 });
+        if (!viewEndDate || endDate > viewEndDate)
+          setViewEndDate(endDate.endOf('week'));
+      }
+      if (eDate.isValid && (!viewEndDate || eDate > viewEndDate))
+        setViewEndDate(eDate);
+
+    }
+    else if (model.selectedView == 'Effort') {
+
+      if (!wpInfos || !planStartDate)
+        return;
+
+      if (!viewStartDate || planStartDate < viewStartDate)
+        setViewStartDate(planStartDate.startOf('day').startOf('week'));
+
+      let endDate = wpInfos.size > 0 ? Array.from(wpInfos.values()).max(wpi => wpi.endDate)! : planStartDate.plus({ month: 1 });
+      if (!viewEndDate || endDate > viewEndDate)
+        setViewEndDate(endDate.endOf('week'));
+    }
+
+  }, [nodes, wpInfos, model.selectedView, planStartDate]);
+
+  var newNode = React.useMemo(() => nodes?.single(n => n.node.isNew && n.newMode == null).node, [nodes]);
+  React.useEffect(() => {
+    if (newNode && focused && focused.id == null)
+      setFocused(toLite(newNode, true));
+  }, [newNode?.temporalId]);
+
+  const user = toLite(AppContext.currentUser! as UserEntity);
+  const hubKey = `ProjectPlan${params.projectPlanId}`;
+
+  const signalRConnection = useSignalRConnection("/api/wphub");
+  const [connections, reloadConnections] = useAPIWithReload(() => signalRConnection && signalRConnection.state == HubConnectionState.Connected ?
+    signalRConnection?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [signalRConnection?.state, hubKey], { avoidReset: true });
+
+  useBeforeUnload(Boolean(nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise))));
+  useLooseChanges(Boolean(nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise))));
+
+  useSignalRGroup(signalRConnection, {
+    enterGroup: co => co.send("EnterPlanner", hubKey, user),
+    exitGroup: co => co.send("ExitPlanner", hubKey),
+    deps: []
+  });
+
+  useSignalRCallback(signalRConnection, "ReloadNodes", () => {
+    reloadNodes();
+  }, []);
+
+  useSignalRCallback(signalRConnection, "UsersChanged", () => reloadConnections(), []);
+
+  if (connections === undefined || nodes === undefined || projectPlan == undefined || model === undefined || resources === undefined || wpInfos === undefined || planStartDate === undefined)
+    return JavascriptMessage.loading.niceToString();
+
+  var focusedNode = nodes?.singleOrNull(n => is(n.node, focused))?.node;
+  const modelCtx = TypeContext.root<ProjectPlannerModel>(model);
+  var isMobile = window.innerWidth < 768;
+
+  function handleFocus(node: ProjectWorkPackageEntity) {
+
+    if (!hasWriteAccess)
+      return;
+
+    var readOnly = isReadOnly(node, connections ?? []);
+    var lockedByMe = isLockedByUser(node, connections ?? []);
+
+    if (is(focusedNode, node) && (lockedByMe || readOnly))
+      return;
+
+    if (focusedNode && !is(focusedNode, node)) {
+      var nodeInfo = nodes!.singleOrNull(n => is(n.node, focused));
+      if (nodeInfo) {
+        if (nodeInfo.newMode != null && nodeInfo.node.title == null) {
+          nodes!.remove(nodeInfo);
+        }
+        else {
+          handleSaveAndRemoveLock(nodeInfo);
+        }
+      }
+    }
+
+    setFocused(toLite(node, node.isNew));
+
+    if (!(node.isNew || readOnly)) {
+      signalRConnection?.send("AddLock", hubKey, toLite(node));
+    }
+
+  }
+
+  function handleSaveAndRemoveLock(ni: NodeInfo) {
+    var node = ni.node;
+    var lite = toLite(node, node.isNew);
+
+    var { saving, ...cloned } = node;
+
+    if (typeof saving == "object")
+      return;
+
+    if (node.isNew || GraphExplorer.hasChanges(cloned)) {
+      node.saving = Operations.API.executeEntity(cloned, ni.newMode == 'sibling' ? ProjectWorkPackageOperation.CreateSibling : ProjectWorkPackageOperation.Save,
+        ni.newMode == 'sibling' ? toLite(ni.source!.node, ni.source!.node.isNew) : null).then(g => {
+          nodes!.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity);
+          node.saving = "saved";
+          if (lite.id) {
+            signalRConnection?.send("RemoveLock", hubKey, lite);
+          }
+        }, error => {
+          if (error instanceof ValidationError) {
+            GraphExplorer.setModelState(node, error.modelState, "");
+          }
+          node.saving = "error";
+        });
+    } else {
+      if (node.modified)
+        node.modified = false;
+      signalRConnection?.send("RemoveLock", hubKey, lite);
+    }
+  }
+
+  return (
+    <div>
+      {projectPlan && <div>
+        <a href='#' onClick={e => {
+          e.preventDefault();
+          AppContext.navigate(Navigator.navigateRoute(projectPlan!.project))
+        }}>{getToString(projectPlan.project)}</a>
+        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
+        <a href='#' onClick={e => {
+          e.preventDefault();
+          Navigator.view(projectPlan).then(plan => reloadProjectPlan());
+        }}>{projectPlan?.name}</a>
+        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
+        {ProjectWorkPackageEntity.nicePluralName()}
+      </div>}
+      <div className="d-flex mb-2">
+        <div className="col-sm-3">
+        </div>
+        <div className="col-sm-9 p-0 d-flex justify-content-end">
+          <CollaboratedUsers connections={connections} />
+          {projectPlan && <button className="btn btn-sm btn-outline-secondary" onClick={e => {
+            if (!svgRef.current)
+              return;
+
+            const originalSVG = svgRef.current;
+            const workPackages = nodes!.filter(wpi => wpi.node.parent == null || expandedNodes.contains(Number(wpi.node.parent.id))).map(wpi => wpi.node);
+
+            const clonedSVG = originalSVG.cloneNode(true) as SVGSVGElement;
+            clonedSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+            const svgNS = "http://www.w3.org/2000/svg";
+            const headerHeight = 80; 
+            const rowHeight = 50; 
+
+            // Measure text widths dynamically
+            const measureTextWidth = (text: string, fontSize = "12px") => {
+              const canvas = document.createElement("canvas");
+              const ctx = canvas.getContext("2d");
+              if (!ctx) return 0;
+              ctx.font = `${fontSize}`;
+              return ctx.measureText(text).width;
+            };
+            var idNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.id);
+            var titleNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.title);
+            var startDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate);
+            var endDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate);
+
+            let maxIdWidth = measureTextWidth(idNiceName) + 10;
+            let maxTitleWidth = measureTextWidth(titleNiceName) + 20;
+            let maxStartDateWidth = measureTextWidth(startDateNiceName) + 10;
+            let maxEndDateWidth = measureTextWidth(endDateNiceName) + 10;
+
+            workPackages.forEach((wp) => {
+              maxIdWidth = Math.max(maxIdWidth, measureTextWidth(wp.routeId ?? ''));
+              maxTitleWidth = Math.max(maxTitleWidth, measureTextWidth(wp.title));
+              maxStartDateWidth = Math.max(maxStartDateWidth, measureTextWidth(wp.startDate ?? ''));
+              maxEndDateWidth = Math.max(maxEndDateWidth, measureTextWidth(wp.endDate ?? ''));
+            });
+
+            const columnSpacing = 10; // Space between columns
+            const idX = 10;
+            const titleX = idX + maxIdWidth + columnSpacing;
+            const startDateX = titleX + maxTitleWidth + columnSpacing;
+            const endDateX = startDateX + maxStartDateWidth + columnSpacing;
+            const listWidth = endDateX + maxEndDateWidth; // Total list width
+
+            // Calculate final SVG size
+            const chartBBox = originalSVG.getBBox(); // Get chart width/height
+            const finalWidth = listWidth + chartBBox.width;
+            const finalHeight = Math.max(chartBBox.height, headerHeight + (workPackages.length + 1) * rowHeight);
+
+            // Create new SVG element
+            const newSVG = document.createElementNS(svgNS, "svg");
+            newSVG.setAttribute("width", finalWidth.toString());
+            newSVG.setAttribute("height", finalHeight.toString());
+            newSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+            newSVG.setAttribute("shape-rendering", "crispedges");
+
+            const textGroup = document.createElementNS(svgNS, "g");
+
+            const headers = [idNiceName, titleNiceName, startDateNiceName, endDateNiceName];
+            const headerXPositions = [idX, titleX, startDateX, endDateX];
+
+            const headerRect = document.createElementNS(svgNS, "rect");
+            headerRect.setAttribute("width", listWidth.toString());
+            headerRect.setAttribute("height", headerHeight.toString());
+            headerRect.setAttribute("fill", PLAN_HEADER_COLOR);
+            textGroup.appendChild(headerRect);
+          
+            headers.forEach((header, i) => {
+              const text = document.createElementNS(svgNS, "text");
+              text.setAttribute("x", headerXPositions[i].toString());
+              text.setAttribute("y", (headerHeight / 2).toString());
+              text.setAttribute("font-size", "14");
+              text.setAttribute("font-weight", "bold");
+              text.setAttribute("fill", "black");
+              text.textContent = header;
+              textGroup.appendChild(text);
+            });
+
+            var format = 'dd.MM.yyyy';
+
+            workPackages.forEach((wp, index) => {
+              const textY = headerHeight + index * rowHeight + rowHeight / 2;
+              const lineY = headerHeight + (index + 1) * rowHeight;
+
+              const textData = [wp.routeId, wp.title, wp.startDate ? DateTime.fromISO(wp.startDate, { zone: 'utc' }).toFormat(format) : '', wp.endDate ? DateTime.fromISO(wp.endDate, { zone: 'utc' }).toFormat(format) : ''];
+              const textXPositions = [idX, titleX, startDateX, endDateX];
+
+              textData.forEach((text, i) => {
+                const textElement = document.createElementNS(svgNS, "text");
+                textElement.setAttribute("x", textXPositions[i].toString());
+                textElement.setAttribute("y", textY.toString());
+                textElement.setAttribute("font-size", "12");
+                textElement.setAttribute("fill", "black");
+                textElement.textContent = text;
+                textGroup.appendChild(textElement);
+
+                const line = document.createElementNS(svgNS, "line");
+                line.setAttribute("x1", '0');
+                line.setAttribute("x2", listWidth.toString());
+                line.setAttribute("y1", lineY.toString());
+                line.setAttribute("y2", lineY.toString());
+                line.setAttribute("stroke", PLAN_LINE_COLOR);
+                //line.setAttribute("stroke-width", '1');
+                textGroup.appendChild(line);
+              });
+            });
+            newSVG.appendChild(textGroup);
+
+            // Move the chart to the right and append it
+            const chartGroup = document.createElementNS(svgNS, "g");
+            chartGroup.setAttribute("transform", `translate(${listWidth}, 0)`);
+            chartGroup.innerHTML = clonedSVG.innerHTML;
+            newSVG.appendChild(chartGroup);
+
+            downloadSVG(newSVG, `${ProjectPlanEntity.niceName()} ${projectPlan!.name}`);
+          }}>
+            <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
+          </button>}
+          {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+            e.preventDefault();
+            WorkPackageClient.API.exportWorkPackagesToExcel(toLite(projectPlan!));
+          }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
+          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary ms-2" onClick={async e => {
+            e.preventDefault();
+            var res = await MessageModal.show({
+              title: WorkPackageMessage.Summary.niceToString(),
+              message: WorkPackageMessage.AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView.niceToString(),
+              size: 'md',
+              style: 'info',
+              buttons: 'yes_no'
+            });
+            if (res != 'yes')
+              return;
+            var model = Array.from(wpInfos.values()).filter(wpi => wpi.startDate != null && wpi.endDate != null)
+              .map(wpi => SavePlanModel.New({ workPackage: toLite(wpi.wp), startDate: wpi.startDate.toISO()!, endDate: wpi.endDate.toISO()! }));
+            Operations.API.executeEntity(projectPlan, ProjectWorkPackageOperation.UpdateManualByEffort.key, model).then(() => {
+              Operations.notifySuccess();
+              reloadNodes();
+            });
+          }}><FontAwesomeIcon className='mx-1' icon='arrows-retweet' /> {WorkPackageMessage.UpdateManualByEffort.niceToString()}</button>}
+          {projectPlan && nodes && <button className="btn btn-sm btn-outline-secondary mx-2" onClick={e => {
+            e.preventDefault();
+            MessageModal.show({
+              title: WorkPackageMessage.Summary.niceToString(),
+              message: <WorkPackagesSummary workPackages={nodes.map(n => n.node)} projectPlan={projectPlan} />,
+              size: 'lg',
+              style: 'info',
+              buttons: 'ok'
+            })
+          }}>{WorkPackageMessage.Summary.niceToString()}</button>}
+          <EnumLine ctx={modelCtx.subCtx(m => m.selectedView, { formGroupStyle: 'None' })} onChange={forceUpdate} />
+        </div>
+      </div>
+      <div className='d-flex border p-0'>
+        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-6" : "col-sm-4")} >
+          <div className='d-flex align-items-center' style={{ height: 80, backgroundColor: PLAN_HEADER_COLOR }}>
+            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-9")} >
+              <div className='ms-2'>
+                {WorkPackageMessage.Name.niceToString()}
+                <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10' title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()} />
+              </div>
+            </div>
+            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-3")}>
+              <div className='ms-1'>
+                {WorkPackageMessage.Info.niceToString()}
+                <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10'
+                  title={model.selectedView == 'Manual' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationProgress.niceToString() :
+                    model.selectedView == 'Effort' ? WorkPackageMessage.WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort.niceToString() :
+                      undefined}
+                />
+              </div>
+              {!isMobile && <button className='btn btn-sm border-0' onClick={e => {
+                e.preventDefault();
+                setIsInfoExpanded(a => !a);
+              }}><FontAwesomeIcon fontSize='10' icon={isInfoExpanded ? 'chevron-double-left' : 'chevron-double-right'} /></button>}
+            </div>
+          </div>
+          {nodes?.filter(n => n.node.parent == null || expandedNodes.contains(Number(n.node.parent.id))).map((g, index) =>
+            <ProjectPlannerRow
+              key={g.node.id ?? g.node.temporalId}
+              wpTreeHandle={{
+                draggedOver,
+                draggedNode,
+                setDraggedOver,
+                setDraggedNode
+              }}
+              hasWriteAccess={hasWriteAccess}
+              node={g.node}
+              nodes={nodes}
+              focusedNode={focused}
+              onFocus={e => handleFocus(e)}
+              onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
+              connections={connections ?? []}
+              onReload={() => {
+                reloadNodes();
+              }}
+              isInfoExpanded={isInfoExpanded}
+              expandedNodes={expandedNodes}
+              setExpanded={node => {
+                if (expandedNodes.contains(Number(node.id))) {
+                  var nodeAndChildren = nodes.filter(n => n.node.routeId?.startsWith(node.routeId!)).map(n => n.node.id);
+                  setExpandedNodes(list => list.filter(n => !nodeAndChildren.contains(n)));
+                } else {
+                  setExpandedNodes(list => [...list, Number(node.id)]);
+                }
+              }}
+              wpInfoMap={wpInfos}
+              viewMode={model.selectedView}
+              project={projectPlan!.project}
+            />
+          )}
+        </div>
+        {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-6" : "col-xs-0 col-lg-8")} ref={divRef} >
+          {nodes && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectPlannerChart
+            div={divRef.current!}
+            svgRef={svgRef}
+            startDate={viewStartDate}
+            endDate={viewEndDate}
+            setStartDate={setViewStartDate}
+            setEndDate={setViewEndDate}
+            projectPlan={projectPlan}
+            nodes={nodes}
+            expandedNodes={expandedNodes}
+            viewMode={model.selectedView}
+            wpInfoMap={wpInfos}
+          />}
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+function useBeforeUnload(shouldWarn: boolean) {
+  React.useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (shouldWarn) {
+        event.preventDefault();
+        // For some browsers, setting a returnValue is necessary.
+        event.returnValue = "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [shouldWarn]);
+}
+
+export function useLooseChanges(hasChanges: boolean): void {
+
+  let blocker = unstable_useBlocker(() => hasChanges);
+
+  React.useEffect(() => {
+    if (blocker.state === "blocked") {
+      let proceed = window.confirm(JavascriptMessage.loseCurrentChanges.niceToString());
+      if (proceed) {
+        window.setTimeout(blocker.proceed, 0);
+      } else {
+        blocker.reset();
+      }
+    }
+  }, [blocker]);
+}
+
+export function plusWorkingDays(date: DateTime, daysToAdd: number): DateTime | null {
+  let currentDate = DateTime.fromISO(date.toUTC().toISO()!, { zone: 'utc' });
+  let addedDays = 0;
+
+  while (addedDays < daysToAdd) {
+    currentDate = currentDate.plus({ days: Math.min(1, daysToAdd - addedDays) });
+    if (currentDate.weekday < 6) { // Weekday (Monday-Friday)
+      addedDays++;
+    }
+  }
+  return currentDate;
+}
+
+export function minusWorkingDays(date: DateTime, daysToDecrease: number): DateTime | null {
+  let currentDate = DateTime.fromISO(date.toUTC().toISO()!, { zone: 'utc' });
+  let addedDays = 0;
+
+  while (addedDays < daysToDecrease) {
+    currentDate = currentDate.minus({ days: Math.min(1, daysToDecrease - addedDays) });
+    if (currentDate.weekday < 6) { // Weekday (Monday-Friday)
+      addedDays++;
+    }
+  }
+  return currentDate;
+}
+
+export function roundUpToNearestHalf(value: number): number {
+  return Math.ceil(value * 2) / 2;
+}
+
+const wrapText = (text: string, maxWidth: number, fontSize = 14) => {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return [text];
+
+  ctx.font = `${fontSize}px Arial`;
+  const words = text.split(" ");
+  let line = "";
+  const lines: string[] = [];
+
+  words.forEach((word) => {
+    const testLine = line ? `${line} ${word}` : word;
+    const textWidth = ctx.measureText(testLine).width;
+    if (textWidth > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = testLine;
+    }
+  });
+
+  if (line) lines.push(line);
+  return lines;
+};

@@ -141,7 +141,7 @@ export namespace InvestmentClient {
           findOptions={{
             queryName: InvestmentEntity,
             filterOptions: [
-              { token: InvestmentEntity.token(i => i.orderProject), value: ctx.value.order },
+              { token: InvestmentEntity.token(i => i.entity.orderProject), value: ctx.value.order },
               { token: InvestmentEntity.token(i => i.entity.state), value: InvestmentState.value('Approved') }
             ]
           }}

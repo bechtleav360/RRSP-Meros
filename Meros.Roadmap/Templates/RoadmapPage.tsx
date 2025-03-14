@@ -212,7 +212,7 @@ export default function Roadmap(): React.JSX.Element | null {
 
               downloadSVG(svgRef.current, `${RoadmapEntity.niceName()} ${roadmap!.name}`);
             }}>
-              <FontAwesomeIcon icon="download" className="me-1" title={RoadmapMessage.DownloadChart.niceToString()} />{RoadmapMessage.DownloadChart.niceToString()}
+              <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
             </button>
             <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
               e.preventDefault();

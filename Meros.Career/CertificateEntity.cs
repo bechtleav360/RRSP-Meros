@@ -4,7 +4,7 @@ using Signum.Files;
 
 namespace Meros.Career;
 
-[EntityKind(EntityKind.Main, EntityData.Master)]
+[EntityKind(EntityKind.Shared, EntityData.Master)]
 public class CertificateEntity : Entity
 {
     [UniqueIndex]
@@ -82,7 +82,7 @@ public class UserCertificateEntity : Entity
     public FilePathEmbedded? CertificateFile { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{this.Certificate} - {User}");
+    public override string ToString() => As.Expression(() => $"{this.Certificate}");
 }
 
 [AutoInit]

@@ -54,7 +54,9 @@ export default function UserTraining(p: { ctx: TypeContext<UserTrainingEntity> }
                   </div>
 
 
-                  <SkillLevelUserStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, userSkillVersion]} onUserSkillChange={updateUserSkills} />
+                  <SkillLevelUserStrip ctx={tctx2.subCtx(a => a.skillLevels)} user={ctx.value.user} deps={[ctx.frame!.refreshCount, userSkillVersion]} onUserSkillChange={updateUserSkills}
+                    iconNormal="graduation-cap"
+                  />
                 </div>
               );
             }} />

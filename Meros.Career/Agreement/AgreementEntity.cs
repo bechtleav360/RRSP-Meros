@@ -38,7 +38,7 @@ public class AgreementTargetEntity : Entity, ICanBeOrdered
     public AgreementTargetType Type { get; set; }
     public DateOnly Deadline { get; set; }
     public bool Completed { get; set; }
-    [StringLengthValidator(Max = int.MaxValue)]
+    [StringLengthValidator(MultiLine = true)]
     public string? Text { get; set; }    
     public int Order { get; set; }
     public Lite<CertificateEntity>? Certificate { get; set; }

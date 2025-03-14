@@ -5,6 +5,7 @@ using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Files;
 using Signum.Security;
+using Signum.Utilities.ExpressionTrees;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Linq.Expressions;
@@ -131,6 +132,13 @@ public static class ProjectLogic
                     e.Deleted,
                     e.Project,
                 });
+
+            UserWithClaims.FillClaims += (userWithClaims, user) =>
+            {
+                using(AuthLogic.Disable())
+                    if(Database.Query<ProjectMemberEntity>().Any(pm => pm.User.Is(user) && !pm.Deleted && pm.OnlySamePractice))
+                        userWithClaims.Claims["IsTimeApprover"] = true;
+            };
 
             getEmailRecepients += project => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(project) && !pm.Deleted && pm.User.Entity.Email.HasText())
                     .Select(pm => new ProjectEmailRecipientEmbedded

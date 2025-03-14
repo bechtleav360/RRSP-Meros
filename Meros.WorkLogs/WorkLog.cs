@@ -141,10 +141,10 @@ public class BillableEmbedded : EmbeddedEntity
 
 public class OulookEventInfoEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Max = 300), DbType(Collation = "Latin1_General_CS_AS")]
+    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS")]
     public string EventID { get; set; }
 
-    [StringLengthValidator(Max = 300), DbType(Collation = "Latin1_General_CS_AS")]
+    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS")]
     public string? EventSeriesMasterID { get; set; }
 
     [StringLengthValidator(Max = 300), Description("iCalUId")]
@@ -153,7 +153,7 @@ public class OulookEventInfoEmbedded : EmbeddedEntity
     [StringLengthValidator(Max = 300)]
     public string Subject { get; set; }
 
-    [StringLengthValidator(Max = 300), DbType(Collation = "Latin1_General_CS_AS")]
+    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS")]
     public string WebUrl { get; set; }
 }
 
@@ -230,7 +230,11 @@ public enum WorkLogMessage
     OrderPositionBookableToDoesntAllowToBookAfter0,
     WorkLogIsAssignedToBillableDocuments,
     YouCanNotChangeAnApprovedWorkLog,
-    OnlyAllowedUsersCanCreateWorkLogOnSelectedTask
+    OnlyAllowedUsersCanCreateWorkLogOnSelectedTask,
+
+    RejectedWorkLogs,
+    [Description("The following work logs are rejected. Please edit them according to the rejection cause.")]
+    TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause
 }
 
 [AutoInit]

@@ -141,6 +141,7 @@
     <Member Name="NoRuleFound" Description="Keine Regel gefunden" />
     <Member Name="Result" Description="Ergebnis" />
     <Member Name="SaveChangesFirst" Description="Erst Änderungen speichern" />
+    <Member Name="WhenThenBehaviourIsWorkableOrderPositionCanNotBeEmpty" Description="Wenn dann das Verhalten Workable ist, kann die Auftragsposition nicht leer sein." />
   </Type>
   <Type Name="BillingScriptEntity" Description="Abrechnungsskript" PluralDescription="Abrechnungsskripts" Gender="n">
     <Member Name="BillingRules" Description="Regeln für die Rechnungsstellung" />
@@ -431,6 +432,8 @@
     <Member Name="Productive" Description="Produktiv" />
     <Member Name="ProgressBar" Description="Fortschrittsbalken" />
     <Member Name="ProjectDoesNotAllowToCreateWorkLogOnClosedTask" Description="Project erlaubt es nicht, ein Arbeitsprotokoll für eine geschlossene Aufgabe zu erstellen" />
+    <Member Name="RejectedWorkLogs" Description="Abgelehnte Arbeitsprotokolle" />
+    <Member Name="TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause" Description="Die folgenden Arbeitsprotokolle werden abgelehnt. Bitte bearbeiten Sie sie entsprechend der Ablehnungsursache." />
     <Member Name="TheTask0IsNotBillableCheckLabelsOrProjectBillingRules" Description="Die Aufgabe {0} ist nicht abrechenbar. Überprüfen Sie die Beschriftungen oder die abrechenbaren Projektregeln" />
     <Member Name="TheWorkLogsBelongToDifferentProjects" Description="Die Arbeitszeiten gehören zu verschiedenen Projekten" />
     <Member Name="TranslateToGerman" Description="Übersetzen in Deutsch" />

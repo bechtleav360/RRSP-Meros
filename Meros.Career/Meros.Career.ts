@@ -160,8 +160,8 @@ export interface PracticeEntity extends Entities.Entity {
   shortName: string;
   fullName: string;
   order: number;
-  practiceLead: Entities.Lite<Authorization.UserEntity> | null;
   principalForNotifications: Entities.Lite<Authorization.UserEntity> | null;
+  practiceLeads: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
   description: string | null;
   goals: string | null;
@@ -326,6 +326,7 @@ export interface SkillLiteModel extends Entities.ModelEntity {
   name: string;
   isGeneral: boolean;
   numLevels: number;
+  state: SkillState;
 }
 
 export const SkillMatrixModel: Type<SkillMatrixModel> = new Type<SkillMatrixModel>("SkillMatrixModel");
@@ -341,15 +342,17 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
 
 export namespace SkillOperation {
   export const Save : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Save");
-  export const Lock : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Lock");
-  export const Unlock : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Unlock");
+  export const Accept : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Accept");
+  export const Reject : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Reject");
+  export const Rollback : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Rollback");
   export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
 }
 
 export const SkillState: EnumType<SkillState> = new EnumType<SkillState>("SkillState");
 export type SkillState =
-  "Open" |
-  "Locked";
+  "Draft" |
+  "Accepted" |
+  "Rejected";
 
 export const SkillWithGroupEmbedded: Type<SkillWithGroupEmbedded> = new Type<SkillWithGroupEmbedded>("SkillWithGroupEmbedded");
 export interface SkillWithGroupEmbedded extends Entities.EmbeddedEntity {
@@ -405,6 +408,7 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   entryDate: string /*DateOnly*/ | null;
   candidateFor: CandidateFor | null;
   skillEvaluationStatus: SkillEvaluationStatus;
+  receiverFromRolesInterest: boolean;
 }
 
 export namespace UserCareerOperation {

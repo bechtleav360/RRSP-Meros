@@ -31,6 +31,8 @@ public class UserCareerMixin : MixinEntity
     public CandidateFor? CandidateFor { get; set; }
 
     public SkillEvaluationStatus SkillEvaluationStatus { get; set; }
+
+    public bool ReceiverFromRolesInterest { get; set; }
 }
 
 public class CareerPathEmbedded : EmbeddedEntity

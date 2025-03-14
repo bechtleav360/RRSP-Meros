@@ -49,7 +49,7 @@ public enum PSCMessage
     DownloadTemplate,
     ImportFromServiceTemplate,
     AddChild,
-    AddSibling,
+    InsertSibling,
     Child,
     Sibling,
     [Description("Child of {0}")]
@@ -58,6 +58,12 @@ public enum PSCMessage
     SiblingOf0,
     Chart,
     RootNode,
+    ShowDetail,
+    HideDetail,
+    ScopeCatalogue,
+    Show,
+    Hide,
+    SelectAnotherRowToSaveTheChanges
 }
 
 public class PSCConnection
@@ -92,7 +98,7 @@ public class PSCMoveModel : ModelEntity
 {
     public PSCMoveTo MoveTo { get; set; }
     [ImplementedBy(typeof(ProjectDeliverableEntity), typeof(ProjectGoalEntity), typeof(ProjectRequirementEntity), 
-        typeof(ProjectServiceEntity), typeof(ServiceTemplateEntity), typeof(ProjectWorkPackageEntity))]
+        typeof(ProjectServiceEntity), typeof(ServiceTemplateEntity), typeof(ProjectWorkPackageEntity), typeof(ProjectAssumptionEntity), typeof(ProjectConstraintEntity))]
     public Lite<IProjectScope> Sibling { get; set; }
 }
 
@@ -108,4 +114,16 @@ public enum PSCMoveTo
 {
     Before,
     After,
+}
+
+[InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
+public enum PSCType
+{
+    Goals,
+    Requirements,
+    Assumptions,
+    Constraints,
+    Deliverables,
+    Services,
+    ChangeRequests,
 }

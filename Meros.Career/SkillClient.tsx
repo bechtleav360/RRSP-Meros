@@ -1,11 +1,11 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation, ExperienceEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, SkillOperation, TrainingEntity, TrainingOperation, UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
+import { CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation, ExperienceEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, SkillLiteModel, SkillOperation, SkillState, TrainingEntity, TrainingOperation, UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
 import { SkillLevelTooltip, SkillLevelMaster, SkillLevelUser, SkillLevelUserSide } from "./Skills/SkillLevel";
-import { getMixin, Lite } from "@framework/Signum.Entities";
+import { EngineMessage, EntityControlMessage, getMixin, Lite } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { CellOperationContext, ContextualOperationContext, EntityOperationContext, EntityOperationSettings, Operations } from "@framework/Operations";
 import Experience from "./Skills/Experience";
@@ -15,6 +15,7 @@ import MessageModal from "@framework/Modals/MessageModal";
 import { useVersion } from "@framework/Hooks";
 import { classes } from "@framework/Globals";
 import { SearchValue, SearchValueController } from "@framework/Search";
+import { Constructor } from "@framework/Constructor";
 
 export namespace SkillClient {
   
@@ -22,14 +23,35 @@ export namespace SkillClient {
 
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
 
+    Constructor.registerConstructor(SkillEntity, props => SkillEntity.New({ numLevels: 5, ...props }));
+
+
+    function getSkillClass(state: SkillState) {
+      return state == "Rejected" ? "skill-rejected" :
+        state == "Draft" ? "skill-draft" : undefined
+    }
+
     Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill'), {
-      autocompleteConstructor: "name"
+      autocompleteConstructor: "name",
+      renderEntity: e => <span className={getSkillClass(e.state)}>{e.name}</span>,
+      renderLite: e => SkillLiteModel.isInstance(e.model) ? 
+        <span className={getSkillClass(e.model.state)} title={e.model.state}>{e.model.name}</span> :
+        typeof e.model == "string" ? e.model : EngineMessage.EntityWithType0AndId1NotFound.niceToString(e.EntityType, e.id),
     }));
+
+    Finder.addSettings({
+      queryName: SkillEntity,
+      rowAttributes: (r, sc) => {
+        const state = (r.entity?.model as SkillLiteModel)?.state;
+        return state && { className: getSkillClass(state) };
+      }
+    })
+
     Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
-    Navigator.addSettings(new EntitySettings(TrainingEntity, m => import('./Skills/Training')));
+    Navigator.addSettings(new EntitySettings(TrainingEntity, m => import('./Skills/Training'), { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(UserTrainingEntity, m => import('./Skills/UserTraining')));
-    Navigator.addSettings(new EntitySettings(CertificateEntity, m => import('./Skills/Certificate')));
+    Navigator.addSettings(new EntitySettings(CertificateEntity, m => import('./Skills/Certificate'), { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(UserCertificateEntity, m => import('./Skills/UserCertificate')));
 
 
@@ -117,16 +139,22 @@ export namespace SkillClient {
 
     Finder.registerPropertyFormatter(CareerPathStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
 
-    Operations.addSettings(new EntityOperationSettings(SkillOperation.Unlock, {
+    Operations.addSettings(new EntityOperationSettings(SkillOperation.Accept, {
       hideOnCanExecute: true,
-      icon: "lock-open",
-      color: "warning"
+      icon: "check",
+      color: "success"
     }));
 
-    Operations.addSettings(new EntityOperationSettings(SkillOperation.Lock, {
+    Operations.addSettings(new EntityOperationSettings(SkillOperation.Reject, {
       hideOnCanExecute: true,
-      icon: "lock",
-      color: "success"
+      icon: "ban",
+      color: "danger"
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(SkillOperation.Rollback, {
+      hideOnCanExecute: true,
+      icon: "undo",
+      color: "warning"
     }));
 
     Operations.addSettings(new EntityOperationSettings(TrainingOperation.ConvertInCertificate, {
