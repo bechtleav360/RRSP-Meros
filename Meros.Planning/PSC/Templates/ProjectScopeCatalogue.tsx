@@ -27,7 +27,7 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): R
   <div className="">
     <div className="col-sm-6">                  
         <fieldset>
-          <legend>{PSCMessage.ProjectScopeCatalogue.niceToString()}</legend>
+          <legend>{PSCMessage.ScopeCatalogue.niceToString()}</legend>
           {Navigator.isCreable(ServiceTemplateEntity, { customComponent: true, isEmbedded: true }) && <button className='btn btn-sm btn-outline-secondary' onClick={e => {
             e.preventDefault();
             PSCModal.show(ServiceTemplateEntity.nicePluralName(), ref => <ServiceTemplates innerRef={ref} />)

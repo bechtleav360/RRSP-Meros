@@ -22,7 +22,6 @@ public interface IProjectScope : IEntity
 
 public enum PSCMessage
 {
-    ProjectScopeCatalogue,
     [Description("Expand level {0}")]
     ExpandLevel0,
     [Description("Collapse level {0}")]

@@ -317,7 +317,6 @@ export interface PSCImportResultModel extends Entities.ModelEntity {
 }
 
 export namespace PSCMessage {
-  export const ProjectScopeCatalogue: MessageKey = new MessageKey("PSCMessage", "ProjectScopeCatalogue");
   export const ExpandLevel0: MessageKey = new MessageKey("PSCMessage", "ExpandLevel0");
   export const CollapseLevel0: MessageKey = new MessageKey("PSCMessage", "CollapseLevel0");
   export const PleaseConfirmYouWantToDeleteNode0WithAllSubNodes: MessageKey = new MessageKey("PSCMessage", "PleaseConfirmYouWantToDeleteNode0WithAllSubNodes");

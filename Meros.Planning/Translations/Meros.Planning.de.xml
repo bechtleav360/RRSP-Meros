@@ -164,7 +164,7 @@
     <Member Name="IsHolidayFromCalendar" Description="Ist Urlaub vom Kalender" />
     <Member Name="OtherAbsenceTime" Description="Sonstige Abwesenheitszeiten" />
     <Member Name="OutlookAbsenceTime" Description="Outlook-Abwesenheitszeit" />
-    <Member Name="ProjectPlans" Description="Projektplans" />
+    <Member Name="ProjectPlans" Description="Projektpläne" />
     <Member Name="RemainingTime" Description="Verbleibende Zeit" />
     <Member Name="UpcomingProjectsTime" Description="Zeit für anstehende Projekte" />
     <Member Name="User" Description="Benutzer" />
@@ -435,7 +435,7 @@
     <Member Name="Project" Description="Projekt" />
     <Member Name="Time" Description="Zeit" />
   </Type>
-  <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektplans" Gender="m">
+  <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektpläne" Gender="m">
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="Name" Description="Name" />
     <Member Name="PlanTolerance" Description="Toleranz planen" />
@@ -638,7 +638,7 @@
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
     <Member Name="ProjectScopeCatalogue" Description="Katalog des Projektumfangs" />
     <Member Name="RootNode" Description="Stammknoten" />
-    <Member Name="ScopeCatalogue" Description="Scope catalogue" />
+    <Member Name="ScopeCatalogue" Description="Leistungsumfangskatalog" />
     <Member Name="SelectAnotherRowToSaveTheChanges" Description="Wählen Sie eine weitere Zeile, um die Änderungen zu speichern." />
     <Member Name="Show" Description="Zeigen" />
     <Member Name="ShowDetail" Description="Detail anzeigen" />
