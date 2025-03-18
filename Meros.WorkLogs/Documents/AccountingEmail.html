@@ -138,45 +138,5 @@
         </thead>
     </table>
     <br />
-    <table cellpadding="8" cellspacing="0">
-        <!--@foreach[Entity.DelimitationLines.Element] as $sl-->
-        <tr>
-            <td style='border: 1px solid black; background-color: @[$sl.OrderPosition.Order.WordTemplate.ColorForBilling]'>
-                @[$sl.OrderPosition.Order.WordTemplate.AccountingKeyword]
-            </td>
-            <td style='border:1px solid black'>
-                @[$sl.OrderPosition.Order.Customer.NameForBilling]
-            </td>
-            <td style='border:1px solid black'>
-                @[$sl.OrderPosition.Order.NavisionOrderNumber]
-            </td>
-            <td style='border:1px solid black'>
-                @[$sl.User.LastNameFirstName]
-            </td>
-            <td style='border:1px solid black'>
-                @[$sl.User.ResourceNumber]
-            </td>
-            <td style='border:1px solid black'>
-                376
-            </td>
-            <td style='border:1px solid black'>
-                @[$sl.SumHours]
-            </td>
-            <td style='border:1px solid black'>
-                Std.
-            </td>
-            <td style='border:1px solid black'>
-                @[$sl.OrderPosition.PricePerHour:N2] €/Std.
-            </td>
-            <td style='border:1px solid black'>
-                @[$sl.TotalCost:N2] €
-            </td>
-            <td style='border:1px solid black'>
-                @[$sl.DelimitationDocument.GeneratedOn:MMM yyyy]
-            </td>
-        </tr>
-        <!--@endforeach-->
-    </table>
-    <br />
 </body>
 </html>
