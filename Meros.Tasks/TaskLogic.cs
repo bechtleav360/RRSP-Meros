@@ -243,7 +243,7 @@ public static class TaskLogic
             getConfig = getTaskConfig;
 
             sb.Include<TaskEntity>()
-              .WithUniqueIndex((TaskEntity e) => new { e.Column, e.Order }, e => e.Column != null)
+              .WithUniqueIndex((TaskEntity e) => new { e.Column, e.Order }, e => e.Column != null && e.DisableOrderIndex != true)
               .WithUniqueIndex((TaskEntity e) => new { e.Project, e.Route })
               .WithUniqueIndex((TaskEntity e) => new { e.TaskNumber, e.Project}, includeFields: t => new { t.ProjectPrefix, t.Title })
               .WithUniqueIndex((TaskEntity e) => new { e.TaskNumber, e.ProjectPrefix})
@@ -1072,7 +1072,15 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             Database.Query<TaskEntity>()
                 .Where(a => a.Column.Is(ops.Column))
                 .Where(a => a.Order >= c.Order)
-                .UnsafeUpdate(a => a.Order, a => a.Order + 1);
+                .UnsafeUpdate()
+                .Set(a => a.DisableOrderIndex, a => true)
+                .Set(a => a.Order, a => a.Order + 1)
+                .Execute();
+
+            Database.Query<TaskEntity>()
+                .Where(a => a.Column.Is(ops.Column))
+                .Where(a => a.Order >= c.Order)
+                .UnsafeUpdate(a => a.DisableOrderIndex, a => false);
         }
     }
  

@@ -48,6 +48,8 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
     public decimal? Order { get; set; }
 
+    public bool DisableOrderIndex { get; set; }
+
     [DateTimePrecisionValidator(DateTimePrecision.Minutes)]
     public DateTime? DueDate { get; set; }
 

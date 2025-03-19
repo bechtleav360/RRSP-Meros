@@ -419,6 +419,7 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   state: TaskState;
   archivedOn: string /*DateTime*/ | null;
   order: number | null;
+  disableOrderIndex: boolean;
   dueDate: string /*DateTime*/ | null;
   priority: TaskPriority | null;
   effort: number | null;
