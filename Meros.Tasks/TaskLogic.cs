@@ -1079,7 +1079,6 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
             Database.Query<TaskEntity>()
                 .Where(a => a.Column.Is(ops.Column))
-                .Where(a => a.Order >= c.Order)
                 .UnsafeUpdate(a => a.DisableOrderIndex, a => false);
         }
     }
