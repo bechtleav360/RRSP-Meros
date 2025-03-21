@@ -12,7 +12,7 @@ export default function Synchronization(p: { ctx: TypeContext<SynchronizationEnt
 
   function getChanges(ctx: TypeContext<SynchronizationEntity>, query: QueryKey | PseudoType, filterOptions: FilterOption[], columns?: ColumnOption[]) {
 
-    var mo = DateTime.fromISO(ctx.value.transactionStart);
+      var mo = DateTime.fromISO(ctx.value.transactionStart, { zone: 'utc' });
 
     const startDate = mo.plus({ second: -10 }).toISO()!;
     const endDate = mo.plus({ second: 10 }).toISO()!;
