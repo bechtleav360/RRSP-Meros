@@ -75,7 +75,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   const model = React.useMemo(() => { return ProjectPlannerModel.New({ selectedView: 'Manual' }) }, []);
   const svgRef = React.useRef<SVGSVGElement>(null);
 
-  const [version1, updateVersion] = useVersion();
+  const [version, updateVersion] = useVersion();
 
   const [expandedNodes, setExpandedNodes] = React.useState<number[]>([]);
   const divRef = React.useRef<HTMLDivElement>(null);
@@ -260,7 +260,12 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
         if (effort == 0) // milestone
         {
-          infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpStartDate, children: [], errors: [] });
+          if (wp.prerequisites.length == 0 && wp.startDate && wp.startDate == wp.endDate) {
+            let date = DateTime.fromISO(wp.startDate, { zone: 'utc' });
+            infoMap.set(wp.id!, { wp: wp, startDate: date, endDate: date, children: [], errors: [] });
+          }
+          else
+            infoMap.set(wp.id!, { wp: wp, startDate: wpStartDate, endDate: wpStartDate, children: [], errors: [] });
         } else if (wp.assignedTo != null && resources?.some(r => is(r.role, wp.assignedTo))) {
           let unAllocated = effort;
           let week = wpStartDate;
