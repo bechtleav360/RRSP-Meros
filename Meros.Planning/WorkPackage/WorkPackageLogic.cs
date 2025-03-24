@@ -979,9 +979,9 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
             var reSum = children.Sum(s => s.RiskDrivenEffort);
             var peSum = children.Sum(s => s.PlannedEffort);
 
-            item.MinimumEffort = meSum;
-            item.RiskDrivenEffort = reSum;
-            item.PlannedEffort = peSum;            
+            item.MinimumEffort = children.Any(c => c.MinimumEffort.HasValue) ? meSum : null; 
+            item.RiskDrivenEffort = children.Any(c => c.RiskDrivenEffort.HasValue) ? reSum : null;
+            item.PlannedEffort = children.Any(c => c.PlannedEffort.HasValue) ? peSum : null;
 
             item.StartDate = startDate;
             item.EndDate = endDate;
