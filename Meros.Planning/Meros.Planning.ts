@@ -331,6 +331,7 @@ export const UserWorkLoadModel: Type<UserWorkLoadModel> = new Type<UserWorkLoadM
 export interface UserWorkLoadModel extends Entities.ModelEntity {
   Type: "UserWorkLoadModel";
   userOrGroup: Entities.Lite<Entities.Entity> | null;
+  organizationalUnit: Project.OrganizationalUnit | null;
   viewType: string;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;

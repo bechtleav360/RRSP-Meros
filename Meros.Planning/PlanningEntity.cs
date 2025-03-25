@@ -144,6 +144,8 @@ public class UserWorkLoadModel : ModelEntity
     [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity))]
     public Lite<Entity>? UserOrGroup { get; set; }
 
+    public OrganizationalUnit? OrganizationalUnit { get; set; }
+
     public string ViewType { get; set; }
 
     public DateOnly StartDate { get; set; }

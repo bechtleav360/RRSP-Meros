@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, AutoLine, EntityLine, DateTimeLine, EnumLine, OptionItem } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
+import { getMixin, getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
@@ -19,7 +19,7 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
 import { DayPlanEntity, ResourcePlanMessage, ResourcePlanViewType, UserWorkLoadModel } from '../Meros.Planning'
 import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, PlanningGroupEntity, UserProjectMixin } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnit } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
 
@@ -66,9 +66,9 @@ export default function WorkLoadPage(): React.JSX.Element {
       UserEntity.isLite(model.userOrGroup) ? [model.userOrGroup] :
         group ? group.users.map(a => a.element) : []; 
 
-    return getUsers(userLites);
+    return getUsers(userLites, model.organizationalUnit);
 
-  }, [model.userOrGroup, group]);
+  }, [model.userOrGroup, group, model.organizationalUnit]);
 
   const holidays = useAPI(() => getHolidays(model), [model.startDate, model.endDate]);
 
@@ -79,6 +79,7 @@ export default function WorkLoadPage(): React.JSX.Element {
     filterOptions: [
       { token: DayPlanEntity.token(dp => dp.date), operation: 'GreaterThanOrEqual', value: model.startDate },
       { token: DayPlanEntity.token(dp => dp.date), operation: 'LessThanOrEqual', value: model.endDate },
+      model.organizationalUnit ? { token: DayPlanEntity.token(dp => dp.user).mixin(UserProjectMixin).append(u => u.organizationlUnit), value: model.organizationalUnit } : undefined
     ]
   }).then(array => {
     var result: PlanPack = {
@@ -233,6 +234,9 @@ export default function WorkLoadPage(): React.JSX.Element {
           <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()} onChange={reloadGroup} />
         </div>
         <div className="col-sm-2">
+          <EnumLine ctx={ctx.subCtx(m => m.organizationalUnit)} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
           <EnumLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
             try {
               window.localStorage.setItem("PlanningViewType", ResourcePlanViewType.isDefined(val.newValue) ? val.newValue : "Monthly");
@@ -246,8 +250,6 @@ export default function WorkLoadPage(): React.JSX.Element {
               label: "Sprints from " + getToString(v.project) + " level: " + v.level
             })) ?? [] 
           ]} />
-        </div>
-        <div className="col-sm-2">
         </div>
         <div className="col-sm-2">
         </div>
@@ -400,10 +402,10 @@ function WorkLoad(p: {
   }
 
   return (
-    <div className={classes("mt-3")} >
+    <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto' }} >
       {ranges && ranges.length > 0 &&
         <table className="table table-hover-soft" style={{ width: "initial" }}>
-          <thead className="align-middle text-center" style={{ position: 'sticky', top: 55 }}>
+          <thead className="align-middle text-center" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
             <tr className="table-primary">
               <th style={{ minWidth: '250px' }} scope="col">{UserEntity.nicePluralName()}&nbsp;
               </th>
@@ -516,9 +518,10 @@ function getModelFromSearch(search: string): UserWorkLoadModel {
     startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate()!,
     endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
     viewType: p.viewType as ResourcePlanViewType ?? (viewType || "Monthly"),
+    organizationalUnit: getMixin(AuthClient.currentUser(), UserProjectMixin).organizationlUnit,
     userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(AuthClient.currentUser()) : undefined,
   });
-
+  
   return model;
 }
 
@@ -536,11 +539,12 @@ interface UserInfo {
   contract: number;
 }
 
-async function getUsers(users: Lite<UserEntity>[]): Promise<UserInfo[]> {
+async function getUsers(users: Lite<UserEntity>[], ou: OrganizationalUnit | null): Promise<UserInfo[]> {
   var rows = Finder.getResultTable({
     queryName: UserEntity,
     filterOptions: [
       { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: 'Deactivated' },
+      ou ? { token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.organizationlUnit), value: ou } : undefined,
       users.length ? {
         token: UserEntity.token(a => a.entity),
         operation: 'IsIn',
