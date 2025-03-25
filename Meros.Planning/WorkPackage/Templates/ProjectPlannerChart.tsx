@@ -318,15 +318,14 @@ export function ProjectPlannerChart(p: {
         let realStartX = p.viewMode == 'Effort' && wpInfo?.realStartDate ? posX(wpInfo.realStartDate) :
           p.viewMode == 'Manual' && wp.waitingDuration > 0 ? posX(DateTime.fromISO(wp.startDate!, { zone: 'utc' })) : undefined;
 
+        var isMilestone = p.viewMode == 'Manual' ? wp.startDate == wp.endDate : wp.plannedEffort == 0;
+        var milestoneSize = yRule.size('milestone');
+
         let wpStartX = posX(sDate);
         let wpEndX = posX(eDate);
 
         let wpWidth = realStartX ? wpEndX - realStartX : wpEndX - wpStartX;
         let lackOfResourceWidth = realStartX ? realStartX - wpStartX : 0;
-
-        var isMilestone = p.viewMode == 'Manual' ? wp.startDate == wp.endDate : wp.plannedEffort == 0;
-
-        var milestoneSize = yRule.size('milestone');
 
         dependencies.filter(d => is(d.from.node, toLite(wp, wp.isNew))).forEach(d => {
           d.from.x = wpEndX;
@@ -338,13 +337,12 @@ export function ProjectPlannerChart(p: {
           d.to.y = wpStartY + (rowHeight / 2);
         });
 
-
         return (
           <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
             {p.viewMode == 'Manual' && wpInfo && <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>}
             <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={PLAN_LINE_COLOR} />
 
-            {isMilestone && <g transform={translate(wpStartX, (rowHeight - milestoneSize) / 2)}>
+            {isMilestone && <g transform={translate(wpStartX - milestoneSize / 2, (rowHeight - milestoneSize) / 2)}>
               <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wpColor} opacity={wp.progress < 1 ? 0.3 : 1} />
             </g>}
 
@@ -391,25 +389,51 @@ export function ProjectPlannerChart(p: {
       {dependencies.filter(d => (d.from.node.parent == null || p.expandedNodes.contains(Number(d.from.node.parent.id))) &&
         (d.to.node.parent == null || p.expandedNodes.contains(Number(d.to.node.parent.id))))
         .map(d => {
+
           let milestoneSize = yRule.size('milestone');
           let fromIsMilestone = d.from.node.plannedEffort == 0 || (d.from.node.startDate && d.from.node.endDate && d.from.node.startDate == d.from.node.endDate);
           let toIsMilestone = d.to.node.plannedEffort == 0 || (d.to.node.startDate && d.to.node.endDate && d.to.node.startDate == d.to.node.endDate);
-          let isVertical = Math.abs(d.from.x - d.to.x) < 5;
-          var startPoint = fromIsMilestone && isVertical ? `${d.from.x + milestoneSize / 2} ${d.from.y + milestoneSize / 2 - 2}` :
-            fromIsMilestone ? `${d.from.x + milestoneSize} ${d.from.y}` :
-              `${d.from.x} ${d.from.y}`;
-          var secondPoint = fromIsMilestone && isVertical ? '' :
-            toIsMilestone && isVertical ? `${d.from.x + milestoneSize / 2} ${d.from.y}` :
-              isVertical ? `${d.from.x + 4} ${d.from.y}` :
-                `${d.from.x + (d.to.x - d.from.x) / 2} ${d.from.y}`;
-          var thirdPoint = isVertical ? '' : `${d.from.x + (d.to.x - d.from.x) / 2}, ${d.to.y}`;
-          var endPoint = toIsMilestone && isVertical ? `${d.to.x + milestoneSize / 2} ${d.to.y - milestoneSize / 2}` :
-            fromIsMilestone && isVertical ? `${d.to.x + milestoneSize / 2} ${d.to.y - yRule.size('wp') / 2}` :
-              isVertical ? `${d.to.x + 4} ${d.to.y - yRule.size('wp') / 2}` :
-                `${d.to.x - 2} ${d.to.y}`;
 
+          if (fromIsMilestone && toIsMilestone)
+            return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
+              points={`${d.from.x} ${d.from.y + milestoneSize / 2 - 2}, ${d.from.x} ${d.from.y + (d.to.y - d.from.y) / 2} ${d.to.x} ${d.from.y + (d.to.y - d.from.y) / 2} ${d.to.x} ${d.to.y - (milestoneSize / 2)}`}
+              fill="none"
+              stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
+              strokeWidth="1"
+              markerEnd={'url(#triangle)'} />;
+
+          if (fromIsMilestone && d.to.x < d.from.x + milestoneSize) {
+            return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
+              points={`${d.from.x} ${d.from.y + milestoneSize / 2 - 2}, ${d.from.x} ${d.to.y} ${d.to.x} ${d.to.y}`}
+              fill="none"
+              stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
+              strokeWidth="1"
+              markerEnd={'url(#triangle)'} />;
+          }
+
+          if (toIsMilestone && d.to.x < d.from.x + milestoneSize) {
+            return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
+              points={`${d.from.x} ${d.from.y}, ${d.to.x} ${d.from.y} ${d.to.x} ${d.to.y - milestoneSize / 2}`}
+              fill="none"
+              stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
+              strokeWidth="1"
+              markerEnd={'url(#triangle)'} />;
+          }
+
+          if (d.to.x < d.from.x + 5) {
+            return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
+              points={`${d.from.x} ${d.from.y}, ${d.from.x + 2} ${d.from.y} ${d.from.x + 2} ${d.to.y - yRule.size('milestone') / 2}`}
+              fill="none"
+              stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
+              strokeWidth="1"
+              markerEnd={'url(#triangle)'} />;
+          }
+
+          let x1 = fromIsMilestone ? d.from.x + milestoneSize / 2 : d.from.x;
+          let x2 = toIsMilestone ? d.to.x - milestoneSize / 2 : d.to.x;
+          
           return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
-            points={`${startPoint} ${secondPoint} ${thirdPoint} ${endPoint}`}
+            points={`${x1} ${d.from.y} ${x1 + (x2 - x1) / 2} ${d.from.y} ${x1 + (x2 - x1) / 2} ${d.to.y} ${x2 - 2} ${d.to.y}`}
             fill="none"
             stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
             strokeWidth="1"
