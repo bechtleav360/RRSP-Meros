@@ -458,8 +458,7 @@ public class WPMoveModel : ModelEntity
 public enum PlannerView
 {
     Manual,
-    Effort,
-    Baseline
+    Effort
 }
 
 public class ProjectPlannerModel : ModelEntity

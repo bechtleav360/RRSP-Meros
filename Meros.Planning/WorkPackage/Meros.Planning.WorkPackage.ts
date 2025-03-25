@@ -20,8 +20,7 @@ export interface ProjectWorkPackageEntity {
 export const PlannerView: EnumType<PlannerView> = new EnumType<PlannerView>("PlannerView");
 export type PlannerView =
   "Manual" |
-  "Effort" |
-  "Baseline";
+  "Effort";
 
 export const ProjectPlanEntity: Type<ProjectPlanEntity> = new Type<ProjectPlanEntity>("ProjectPlan");
 export interface ProjectPlanEntity extends Entities.Entity {
