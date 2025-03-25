@@ -19,14 +19,12 @@ import { Navigator } from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
 import { getOrderPositionTypeToColor, renderWorkLocationIcon } from '../Templates/WorkLog'
-import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState } from '../Meros.WorkLogs'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState, UserWorkLogMixin } from '../Meros.WorkLogs'
 import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized } from '@framework/AppContext'
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
-
-
 
 function startDateCalendar(month: DateTime) {
   return month.startOf('month').set({ weekday: 1 /*this monday*/ });
@@ -220,6 +218,7 @@ function CalendarTable(p: {
 }) {
 
   var hasBilling = Navigator.isViewable(BillingDocumentEntity);
+  const averageWorkDay = Finder.useInDB(p.calendarModel.user, UserEntity.token(u => u.entity).mixin(UserWorkLogMixin).append(u => u.contract?.entity?.averageWorkDay), [p.calendarModel.user]);
 
   React.useEffect(() => {
     setDaySelected(null);
@@ -236,6 +235,7 @@ function CalendarTable(p: {
   const end = DateTime.fromISO(p.calendarModel.endDate);
   const today = DateTime.local().startOf("day");
 
+  console.log(averageWorkDay);
   function weekDays(monday: DateTime): string[] {
     const result: string[] = [];
     for (let wd = 1; wd <= 7; wd++) {
@@ -468,7 +468,7 @@ function CalendarTable(p: {
                             billable={p.billingLogs![dayFormatted] ?? 0}
                             productive={p.productiveLogs![dayFormatted] ?? 0}
                             total={p.workingLogs![dayFormatted] ?? 0}
-                            max={8}
+                            max={averageWorkDay ?? 8}
                           />
                         }
                       </div>
@@ -496,7 +496,7 @@ function CalendarTable(p: {
                       billable={weekDays(monday).sum(d => p.billingLogs![d] ?? 0)}
                       productive={weekDays(monday).sum(d => p.productiveLogs![d] ?? 0)}
                       total={weekDays(monday).sum(d => p.workingLogs![d] ?? 0)}
-                      max={40}
+                      max={(averageWorkDay ?? 8 ) * 5}
                     />
                   }
                 </td>
