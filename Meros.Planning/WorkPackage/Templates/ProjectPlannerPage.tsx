@@ -507,6 +507,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             const svgNS = "http://www.w3.org/2000/svg";
             const headerHeight = 80; 
             const rowHeight = 50; 
+            clonedSVG.querySelectorAll(".exclude-from-export").forEach(el => el.remove());
 
             // Measure text widths dynamically
             const measureTextWidth = (text: string, fontSize = "12px") => {
@@ -522,7 +523,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             var endDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate);
 
             let maxIdWidth = measureTextWidth(idNiceName) + 10;
-            let maxTitleWidth = measureTextWidth(titleNiceName) + 20;
+            let maxTitleWidth = 200;
             let maxStartDateWidth = measureTextWidth(startDateNiceName) + 10;
             let maxEndDateWidth = measureTextWidth(endDateNiceName) + 10;
 
@@ -579,11 +580,14 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             workPackages.forEach((wp, index) => {
               const textY = headerHeight + index * rowHeight + rowHeight / 2;
               const lineY = headerHeight + (index + 1) * rowHeight;
-
-              const textData = [wp.routeId, wp.title, wp.startDate ? DateTime.fromISO(wp.startDate, { zone: 'utc' }).toFormat(format) : '', wp.endDate ? DateTime.fromISO(wp.endDate, { zone: 'utc' }).toFormat(format) : ''];
+              let level = wp.isNew ? 0 : wp.routeId!.split('.').length - 2;
+              const textData = [wp.routeId, wp.title?.etc(70 - level * 3), wp.startDate ? DateTime.fromISO(wp.startDate, { zone: 'utc' }).toFormat(format) : '', wp.endDate ? DateTime.fromISO(wp.endDate, { zone: 'utc' }).toFormat(format) : ''];
               const textXPositions = [idX, titleX, startDateX, endDateX];
-
+              const indent =  level * 20;
               textData.forEach((text, i) => {
+                if(i < 2)
+                  textXPositions[i] += indent;
+
                 const textElement = document.createElementNS(svgNS, "text");
                 textElement.setAttribute("x", textXPositions[i].toString());
                 textElement.setAttribute("y", textY.toString());

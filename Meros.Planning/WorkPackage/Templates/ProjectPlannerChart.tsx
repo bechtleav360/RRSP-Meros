@@ -11,7 +11,6 @@ import { minusWorkingDays, NodeInfo, WPInfo } from './ProjectPlannerPage';
 export const PLAN_LINE_COLOR = '#e2e6e9';
 export const PLAN_HEADER_COLOR = '#f8f9fa';
 const PLAN_WP_DONE = '#75b798';
-const PLAN_WP_DEFAULT = '#d1e7dd';
 const PLAN_WP_LACK_OF_RESOURCE = '#ffa50057';
 const PLAN_WEEK_DAY = '#6C757D';
 const PLAN_DEPENDENCY = '#6C757D';
@@ -348,7 +347,7 @@ export function ProjectPlannerChart(p: {
 
             {!isMilestone && <g transform={translate(wpStartX, yRule.size('margin'))}>
               {lackOfResourceWidth && <rect
-                className="animated-rect"
+                className="animated-rect exclude-from-export"
                 transform={translate(0, 0)}
                 width={lackOfResourceWidth}
                 height={wpHeight}
@@ -374,7 +373,7 @@ export function ProjectPlannerChart(p: {
                 fill={wpColor}
                 rx={3} />}
             </g>}
-            {p.viewMode == 'Manual' && wpInfo && wpInfo.errors.length > 0 && <g transform={translate(0, 20)}>
+            {p.viewMode == 'Manual' && wpInfo && wpInfo.errors.length > 0 && <g transform={translate(0, 20)} className='exclude-from-export'>
               <rect width={10} height={10} x={0} y={0} fill='white' strokeWidth='0' opacity={0}>
                 <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>
               </rect>
