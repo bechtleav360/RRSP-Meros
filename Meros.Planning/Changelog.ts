@@ -1,7 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
-  "2025-03-25": ["fix project planner exported svg and saving issues", "add ou filter to work load"],
+  "2025-03-25": ["fix project planner exported svg and saving issues", "add ou filter to work load", "fix resource planning exception"],
   "2025-03-13": ["fix absence overview start date calendar", "fix project plan default dates"],
   "2025-02-17": ["fix exporting the chart"],
   "2025-02-12": ["Planner changes: add color to WP, export chart, fix summary, rounding up the duration and efforts to half day"],

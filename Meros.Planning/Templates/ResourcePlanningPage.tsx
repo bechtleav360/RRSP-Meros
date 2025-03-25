@@ -1712,7 +1712,7 @@ function ResourcePlanner(p: {
           <td className="align-middle text-end" style={{ padding: "2px" }}>
             <div className="px-1"
               style={{
-                backgroundColor: gradient.getColor(defaultRemained / defaultAvailable).toString(),
+                backgroundColor: gradient.getColor(defaultAvailable && defaultRemained ? defaultRemained / defaultAvailable : 0).toString(),
                 border: "1px solid black"
               }}>
               <strong>{format.format(toValueType(defaultRemained, p.users.length, 5))}</strong>
@@ -1752,7 +1752,7 @@ function ResourcePlanner(p: {
             <td className="align-middle text-end" style={{ padding: "2px" }}>
               <div className="px-1"
                 style={{
-                  backgroundColor: gradient.getColor(userDefaultRemained / userDefaultAvailable).toString(),
+                  backgroundColor: gradient.getColor(userDefaultAvailable && userDefaultRemained ? userDefaultRemained / userDefaultAvailable : 0).toString(),
                   border: "1px solid black"
                 }}>
                 <strong>{format.format(userDefaultRemained)}</strong>
@@ -2064,7 +2064,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
   }));
 
   for (var d of withLabel) {
-    var s = simple.single(a => a.date == d.date && is(a.project, d.project) && is(a.user, d.user));
+    var s = simple.single(a => a.date == d.date && is(a.project, d.project) && is(a.user, d.user) && a.isAbsence == d.isAbsence);
     s.duration -= d.duration;
     if (getCost)
       s.cost -= d.cost;
