@@ -769,6 +769,10 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         }
                     }
                 }
+
+                if (e.StartDate.HasValue && e.EndDate.HasValue && e.StartDate == e.EndDate)
+                    e.WaitingDuration = 0;
+
                 e.Save();
 
                 if (isNew && e.Parent != null)
@@ -893,14 +897,14 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                 if (oldParent != null)
                 {
-                    var rootParent = oldParent.InDB(n => n.RouteId)!.Before('.') + '.';
-                    UpdateParentsData(e, oldParent, rootParent);
+                    var oldRootParent = oldParent.InDB(n => n.RouteId)!.Before('.') + '.';
+                    UpdateParentsData(e, oldParent, oldRootParent);
                 }
 
                 if (e.Parent != null)
                 {
-                    var rootParent = e.RouteId!.Before('.') + '.';
-                    UpdateParentsData(e, e.Parent, rootParent);
+                    var newRootParent = e.RouteId!.Before('.') + '.';
+                    UpdateParentsData(e, e.Parent, newRootParent);
                 }
 
                 var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
@@ -1072,7 +1076,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
         var childMinDate = childWorkPackages.Select(c => c.StartDate).NotNull().Min();
         var childMaxDate = childWorkPackages.Select(c => c.EndDate).NotNull().Max();
-        if(childMinDate != parent.StartDate || childMaxDate != parent.EndDate)
+        if(childMinDate != parent.StartDate || childMaxDate != parent.EndDate || parent.WaitingDuration != 0)
         {
             parent.StartDate = childMinDate;
             parent.EndDate = childMaxDate;
@@ -1098,7 +1102,9 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 workPackage.WaitingDuration = (int)(workPackage.StartDate.Value - maxPrerequisiteEndDate).TotalDays;
             else
                 workPackage.WaitingDuration = 0;
-        }
+        } 
+        else
+            workPackage.WaitingDuration = 0;
 
         HashSet<PrimaryKey> updatedWorkPackages = [];
 

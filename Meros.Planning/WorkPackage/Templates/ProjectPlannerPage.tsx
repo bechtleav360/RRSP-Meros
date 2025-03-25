@@ -179,7 +179,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: projectPlan.project }]
   }).then(list => {
     var weeks: DateTime[] = [];
-    for (var i = 0; i < 600; i++)
+    let maxDurationByWeek = 52 * 15;
+    for (var i = 0; i < maxDurationByWeek; i++)
       weeks.push(planStartDate.plus({ 'week': i }));
 
     var rwi: ResourceWeeklyInfo[] = [];
@@ -688,9 +689,6 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               onFocus={e => handleFocus(e)}
               onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
               connections={connections ?? []}
-              onReload={() => {
-                reloadNodes();
-              }}
               isInfoExpanded={isInfoExpanded}
               expandedNodes={expandedNodes}
               setExpanded={node => {

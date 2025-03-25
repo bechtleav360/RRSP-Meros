@@ -7,7 +7,7 @@ import { KeyNames } from '../../../../Framework/Signum/React/Components';
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus';
 import { classes, DomUtils } from '../../../../Framework/Signum/React/Globals';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { FontAwesomeIcon, AutoLine, EntityCombo } from '../../../../Framework/Signum/React/Lines';
+import { FontAwesomeIcon, AutoLine, EntityCombo, DateTimeLine } from '../../../../Framework/Signum/React/Lines';
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { Operations } from '../../../../Framework/Signum/React/Operations';
 import { PSCMoveTo, PSCMessage } from '../../PSC/Meros.Planning.PSC';
@@ -48,7 +48,6 @@ export function ProjectPlannerRow(p: {
   focusedNode?: Lite<ProjectWorkPackageEntity>;
   onFocus: (n: ProjectWorkPackageEntity) => void;
   onSaveAndRemoveLock: (n: NodeInfo) => void;
-  onReload: () => void;
   connections: PSCClient.PSCConnection[];
   isInfoExpanded: boolean;
   expandedNodes: number[];
@@ -71,12 +70,11 @@ export function ProjectPlannerRow(p: {
   useEffect(() => {
     var nd = workingDaysBetween(node.startDate, node.endDate) ?? '';
     setDuration(nd);
-    if (typeof nd == 'number') {
+    if (typeof nd == 'number' && node.effectiveDuration != nd) {
       node.effectiveDuration = nd;
       node.modified = true;
     }
   }, [node.startDate, node.endDate]);
-
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = node.id && p.expandedNodes.contains(Number(node.id));
@@ -158,7 +156,7 @@ export function ProjectPlannerRow(p: {
       return;
 
     var model = WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
-    Operations.API.executeEntity(dragged, ProjectWorkPackageOperation.Move, model).then(g => p.onReload());
+    Operations.API.executeEntity(dragged, ProjectWorkPackageOperation.Move, model);
   }
 
   function draggingStyle(): React.CSSProperties | undefined {
@@ -206,7 +204,7 @@ export function ProjectPlannerRow(p: {
           if (!isModal && targetRow) {
             setDisableAutoFocus(false);
           }
-          console.log(disableAutoFocus, e);
+
         }}
 
         onClick={e => {
@@ -329,9 +327,7 @@ export function ProjectPlannerRow(p: {
                       e.preventDefault();
                       setDisableAutoFocus(true);
                       Navigator.view(node).then(a => {
-                        p.nodes.remove(nodeInfo);
                         setDisableAutoFocus(false);
-                        p.onReload();
                       });
                     }}>
                     <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} />
@@ -361,7 +357,7 @@ export function ProjectPlannerRow(p: {
                 </div>
                 <div className='ms-1 text-center'>
                   <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
-                    onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.onReload, p.connections, p.nodes.map(n => n.node))}>
+                    onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.connections, p.nodes.map(n => n.node))}>
                     <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} />
                   </a>
                 </div>
@@ -384,11 +380,10 @@ interface DateInputProps {
 }
 
 export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate }: DateInputProps): React.JSX.Element {
-  const format = 'dd.MM.yyyy';
+  const format = 'yyyy-MM-dd';
   const [date, setDate] = React.useState(ctx.value ? DateTime.fromISO(ctx.value, { zone: 'utc' }).toFormat(format) : '');
   const originalDate = React.useMemo(() => ctx.value ? DateTime.fromISO(ctx.value, {zone: 'utc'}) : undefined, []);
   const [dateError, setDateError] = React.useState('');
-
 
   React.useEffect(() => {
     setDate(ctx.value ? DateTime.fromISO(ctx.value, { zone: 'utc' }).toFormat(format) : '');
@@ -412,10 +407,9 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate }:
       setDateError('');
   }, [date]);
 
-  return (<input className='form-control form-control-sm px-1 me-1' type='text'
+  return (<input className='form-control form-control-sm px-1 me-1' type='date'
     readOnly={readOnly}
     disabled={readOnly}
-    placeholder='dd.mm.yyyy'
     onChange={e => {
       setDate(e.target.value);
     }}
@@ -438,7 +432,7 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate }:
     }}
     value={date}
     title={dateError + '\n' + errors.map(e => e.message).join('\n')}
-    style={{ border: dateError || errors.some(e => e.type == 'Error') ? '1px solid red' : errors.some(e => e.type == 'Warning') ? '1px solid orange' : 0, height: 31, width: 103 }}
+    style={{ border: dateError || errors.some(e => e.type == 'Error') ? '1px solid red' : errors.some(e => e.type == 'Warning') ? '1px solid orange' : 0, height: 31, width: 105 }}
   />
   );
 }
@@ -475,7 +469,7 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { re
   </div>
 }
 
-export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, node: ProjectWorkPackageEntity, operationKey: string, onRefresh: () => void, connections: PSCClient.PSCConnection[] | null, nodes: ProjectWorkPackageEntity[]): Promise<void> {
+export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, node: ProjectWorkPackageEntity, operationKey: string, connections: PSCClient.PSCConnection[] | null, nodes: ProjectWorkPackageEntity[]): Promise<void> {
   e.preventDefault();
   var locked = connections!.flatMap(c => c.locked);
   var lockedChilds = nodes.filter(n => !n.isNew && !is(n, toLite(node)) && locked.some(l => is(l, toLite(n))) && n.routeId!.startsWith(node.routeId!));
@@ -504,7 +498,6 @@ export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseE
   if (result == 'yes') {
     Operations.API.deleteLite(toLite(node), operationKey).then(() => {
       Operations.notifySuccess();
-      onRefresh();
     });
   }
 }
@@ -539,3 +532,4 @@ export function workingDaysBetween(start: string | null, end: string | null): nu
   }
   return roundUpToNearestHalf(workingDays);
 }
+
