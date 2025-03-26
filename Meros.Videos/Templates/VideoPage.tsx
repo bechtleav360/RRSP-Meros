@@ -40,31 +40,31 @@ export default function VideoPage(): React.JSX.Element {
         {mainVideo === null ? ` Not Found!` : mainVideo === undefined ? JavascriptMessage.loading.niceToString() : mainVideo.name}
       </h1>
 
-      {mainVideo == null ? null : mainVideo.content ? <div className="mt-4">
+      {mainVideo == null ? null : mainVideo.content ? <div className="mt-4" >
         <CustomHtmlViewer text={mainVideo.content} imagePr={DocumentationImageEntity.propertyRouteAssert(a => a.file)} />
-        </div> : mainVideo.video?.fileName.toLowerCase().endsWith("pdf") ? <PdfViewer doc={mainVideo} /> :        
+      </div> : mainVideo.video?.fileName.toLowerCase().endsWith("pdf") ? <PdfViewer doc={mainVideo} /> :
         <div className="row">
-        <div className="col-sm-8">
-          <VideoViewer video={mainVideo} refresh={reloadLogViews} />
-        </div>
-        <div className="col-sm-4">
-          {videos &&
-            <div style={{ maxHeight: "1000px", overflowY: "auto", scrollBehavior: "smooth" }} id="thumbContainer">
-              {
-                videos.groupBy(vi => vi.category, c => c.id!.toString())
-                  .map(gr =>
-                    <div key={gr.key.id} className="mb-3">
-                      <h5>{getToString(gr.key)}</h5>
-                      {gr.elements.map(vi => <VideoThumbnail key={vi.id} video={vi}
-                        selected={vi.id == params.videoId}
-                        isNew={videoLogViews != null && videoLogViews[vi.id!.toString()] == null} />)}
-                    </div>
-                  )
-              }
-            </div>
-          }
-        </div>
-      </div>}
+          <div className="col-sm-8">
+            <VideoViewer video={mainVideo} refresh={reloadLogViews} />
+          </div>
+          <div className="col-sm-4">
+            {videos &&
+              <div style={{ maxHeight: "1000px", overflowY: "auto", scrollBehavior: "smooth" }} id="thumbContainer">
+                {
+                  videos.groupBy(vi => vi.category, c => c.id!.toString())
+                    .map(gr =>
+                      <div key={gr.key.id} className="mb-3">
+                        <h5>{getToString(gr.key)}</h5>
+                        {gr.elements.map(vi => <VideoThumbnail key={vi.id} video={vi}
+                          selected={vi.id == params.videoId}
+                          isNew={videoLogViews != null && videoLogViews[vi.id!.toString()] == null} />)}
+                      </div>
+                    )
+                }
+              </div>
+            }
+          </div>
+        </div>}
     </div>
   );
 }
@@ -111,7 +111,7 @@ export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean, selected
 export function VideoViewer(p: {
   video: VideoEntity;
   refresh: () => void;
-}) : React.JSX.Element {
+}): React.JSX.Element {
 
   function handleOnPlay() {
     VideoClient.API.setVideoStarted(toLite(p.video)).then(p.refresh);
@@ -148,13 +148,15 @@ export function VideoViewer(p: {
   );
 }
 
-export function PdfViewer(p: {doc: VideoEntity}): React.JSX.Element {
+export function PdfViewer(p: { doc: VideoEntity }): React.JSX.Element {
   var url = AppContext.toAbsoluteUrl(p.doc.video!.fullWebPath!);
 
   return (
-    <object data={url} type="application/pdf" className="w-100 h-100">
-      <embed src={url} type="application/pdf" />
-    </object>
+    <div style={{ height: window.innerHeight - 130}}>
+      <object data={url} type="application/pdf" className="w-100 h-100">
+        <embed src={url} type="application/pdf" />
+      </object>
+    </div>
   );
 
 }
