@@ -526,11 +526,18 @@ public static class InvestmentLogic
                         Project = project.ToLite(),
                     }.Execute(ColumnOperation.Save);
 
+                    var column2 = new ColumnEntity
+                    {
+                        Name = "Done",
+                        Project = project.ToLite(),
+                        ArchiveTasksOlderThan = 10,
+                    }.Execute(ColumnOperation.Save);
+
                     new BoardEntity
                     {
                         Name = "Board",
                         Project = project.ToLite(),
-                        Columns = new List<Lite<ColumnEntity>> { column.ToLite() }.ToMList(),
+                        Columns = new List<Lite<ColumnEntity>> { column.ToLite(), column2.ToLite() }.ToMList(),
                     }.Execute(BoardOperation.Save);
 
                     var order = new OrderProjectEntity
