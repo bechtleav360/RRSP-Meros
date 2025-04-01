@@ -62,7 +62,6 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): Rea
                 small
                 readOnly={opt.ctx.readOnly}
                 toolbarButtons={() => null}
-                spellCheck
               /></div>}
             </div>);
           }} />}

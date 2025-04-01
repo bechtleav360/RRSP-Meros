@@ -3,16 +3,16 @@ import { TypeContext, EntityDetail, AutoLine, DateTimeLine } from '@framework/Li
 import { SearchControl } from '@framework/Search'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { ProjectSprintMixin, SprintEntity, SprintMessage } from '../Meros.Planning.Sprint';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
+import { Finder } from '@framework/Finder';
 import { DateTime } from 'luxon'
-import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
+import MessageModal from '@framework/Modals/MessageModal';
 import { JavascriptMessage } from '@framework/Signum.Entities';
-import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine';
-import ListCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin';
-import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin';
-import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin';
+import { useForceUpdate } from '@framework/Hooks';
+import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base';
+import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension';
+import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
+import { AutoLinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension/AutoLinkExtension';
 
 export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -20,9 +20,9 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
   var ctxBasic = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   var sprintCount = Finder.useInDB(ctx.value, ProjectEntity.token(p => p.entity).expression<SprintEntity[]>("Sprints").count(), [p.ctx.value]);
   var plugins = [
-    new ListCommandsPlugin(),
-    new BasicCommandsPlugin(),
-    new LinksPlugin(),
+    new ListExtension(),
+    new BasicCommandsExtensions(),
+    new AutoLinkExtension(),
   ];
 
   return (

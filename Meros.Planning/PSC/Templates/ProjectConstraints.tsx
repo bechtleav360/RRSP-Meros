@@ -96,13 +96,11 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
         <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)}
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
       </div>}

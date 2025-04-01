@@ -82,7 +82,6 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
                 htmlAttributes={{ style: { width: "100%", backgroundColor: opt.ctx.readOnly ? "#e9ecef" : "" } }}
                 readOnly={opt.ctx.readOnly}
                 toolbarButtons={() => <div />}
-                spellCheck
                 mandatory
               /></div>}
             </div>);

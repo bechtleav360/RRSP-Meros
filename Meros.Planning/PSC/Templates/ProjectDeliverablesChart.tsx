@@ -27,6 +27,7 @@ import { AutoLine, CheckboxLine, EntityLine, TextAreaLine, TextBoxLine } from "@
 import { TypeHelpEntity } from '@extensions/Signum.Help/Signum.Help'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
+import { ListExtension } from '../../../../Framework/Extensions/Signum.HtmlEditor/Extensions/ListExtension'
 
 export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
@@ -232,12 +233,13 @@ function NodeDetail(p: {
         readOnly={ctx.readOnly ? true : undefined}
         small
         toolbarButtons={() => null}
-        spellCheck />
+      />
       <HtmlEditorLine ctx={ctx.subCtx(n => n.otherInformation)}
         readOnly={ctx.readOnly ? true : undefined}
+        plugins={[new ListExtension()]}
         small
         toolbarButtons={() => null}
-        spellCheck />
+      />
     </div>
   );
 }

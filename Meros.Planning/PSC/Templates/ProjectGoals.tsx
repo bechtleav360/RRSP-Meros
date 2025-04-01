@@ -97,19 +97,16 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)} 
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
         <HtmlEditorLine ctx={ctx.subCtx(g => g.keyResults)}
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
         <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)}
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
       </div>}

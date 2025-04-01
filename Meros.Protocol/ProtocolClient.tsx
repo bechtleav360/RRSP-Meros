@@ -12,7 +12,7 @@ import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
 import ProtocolPointFilter from './Templates/ProtocolPointFilter';
-import { FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
+import { TypeContext } from '@framework/Lines';
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import { OverlayTrigger } from 'react-bootstrap'
 import { Popover } from 'react-bootstrap'
@@ -20,20 +20,18 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { onWidgets } from '@framework/Frames/Widgets'
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services'
 import MessageModal from '@framework/Modals/MessageModal'
-import { ImportComponent } from '@framework/ImportComponent'
-import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
-import { TypeaheadOptions } from '@framework/Components/Typeahead'
-import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon, useCryptoKey } from '../Meros.Project/Cryptography'
 import { useAPI } from '@framework/Hooks'
-import { MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolMixin, ProjectProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel, ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded } from './Meros.Protocol'
+import {
+  MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
+  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded
+} from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, ProjectEntity, ProjectMemberEntity, ProtocolAccess } from '../Meros.Project/Meros.Project'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { DateTime } from 'luxon'
-import ProtocolPoint from './Templates/ProtocolPoint'
-import { QueryToken } from '@framework/FindOptions'
+
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
 export namespace ProtocolClient {

@@ -45,7 +45,6 @@ export default function TextBlock(p: { ctx: TypeContext<TextBlockEntity> }): Rea
       <HtmlEditorLine
         ctx={ctx.subCtx(t => t.text)}
         readOnly={ctx.readOnly}
-        spellCheck
       />
     </div>
   );

@@ -174,13 +174,11 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
       <HtmlEditorLine ctx={ctx.subCtx(wp => wp.description)}
         small
         toolbarButtons={() => null}
-        spellCheck
         htmlAttributes={{ style: { minHeight: 140 } }}
       />
       <HtmlEditorLine ctx={ctx.subCtx(wp => wp.purpose)}
         small
         toolbarButtons={() => null}
-        spellCheck
         htmlAttributes={{ style: { minHeight: 140 } }}
       />
     </div>

@@ -27,13 +27,12 @@ import { IFile, FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { LabelCombo, ExtraLabelsStrip } from './LabelBuilder';
 import { classes, softCast } from '@framework/Globals';
 import SelectorModal from '@framework/SelectorModal';
-import * as draftjs from 'draft-js';
 import { PrioIcon } from '../Board/PrioritySelector';
 import { DateTime } from 'luxon';
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { FilterConditionOption, FilterGroupOption } from '@framework/FindOptions';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-
+import { LexicalEditor } from 'lexical'
 
 export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element {
 
@@ -56,7 +55,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
 
   const newCommentRef = React.useRef<CommentEntity>(CommentEntity.New());
 
-  const commentEditorRef = React.useRef<draftjs.Editor>(null);
+  const commentEditorRef = React.useRef<LexicalEditor>(null);
   const forceUpdate = useForceUpdate();
 
   function handleCreateComment() {

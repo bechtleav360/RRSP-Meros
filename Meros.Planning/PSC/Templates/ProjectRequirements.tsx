@@ -155,14 +155,12 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
             readOnly={ctx.readOnly}
             small
             toolbarButtons={() => null}
-            spellCheck
             htmlAttributes={{ style: { minHeight: 140 } }}
           />
           <HtmlEditorLine ctx={ctx.subCtx(r => r.testCase)} 
             readOnly={ctx.readOnly}
             small
             toolbarButtons={() => <div />}
-            spellCheck
             htmlAttributes={{ style: { minHeight: 140 } }}
           />
 

@@ -6,10 +6,7 @@ import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/
 import { ProtocolEmailRecipientsModel, ProtocolMessage } from '../Meros.Protocol';
 import { ProjectMessage } from '../../Meros.Project/Meros.Project';
 import AutoLineModal from '@framework/AutoLineModal';
-import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import { KeyNames } from '../../../Framework/Signum/React/Components';
-import { getDefaultKeyBinding } from 'draft-js';
 
 export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEmailRecipientsModel> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -38,22 +35,23 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
 
         (ctx.value.participants.length == 0 && ctx.value.stakeholders.length == 0) ? <div>{ProtocolMessage.ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol.niceToString()} </div> :
           <div>
-            <AutoLine ctx={ctx.subCtx(m => m.emailTemplateType)} labelColumns={4} onChange={forceUpdate} helpText={ctx.value.emailTemplateType && <button className='btn btn-sm btn-primary mt-1' onClick={async () => {              
-                var text = ctx.value.text ?? await ProtocolClient.API.getProtocolEmailBody(ProtocolEmailRecipientsModel.New({protocol : ctx.value.protocol, emailTemplateType : ctx.value.emailTemplateType}));
-                if(text) {
-                  ctx.value.text = text;
-                  await AutoLineModal.show({
-                    type: { name: "string" },
-                    message:'',
-                    doNotCloseByEnter: true,
-                    customComponent: props => <HtmlEditorLine
-                      ctx={ctx.subCtx(c => c.text, { formGroupStyle: 'None' })}                      
-
-                      htmlAttributes={{ style: { width: "100%" } }} />,
-                    modalSize: "lg",
-                    title: ProtocolMessage.EmailText.niceToString(),
-                  });                
-                }}}>{ProtocolMessage.EditEmailText.niceToString()}</button>} />            
+            <AutoLine ctx={ctx.subCtx(m => m.emailTemplateType)} labelColumns={4} onChange={forceUpdate} helpText={ctx.value.emailTemplateType && <button className='btn btn-sm btn-primary mt-1' onClick={async () => {
+              var text = ctx.value.text ?? await ProtocolClient.API.getProtocolEmailBody(ProtocolEmailRecipientsModel.New({ protocol: ctx.value.protocol, emailTemplateType: ctx.value.emailTemplateType }));
+              if (text) {
+                ctx.value.text = text;
+                await AutoLineModal.show({
+                  type: { name: "string" },
+                  message: '',
+                  doNotCloseByEnter: true,
+                  customComponent: props => <HtmlEditorLine
+                    ctx={ctx.subCtx(c => c.text, { formGroupStyle: 'None' })}
+                    htmlAttributes={{ style: { width: "100%" } }}
+                  />,
+                  modalSize: "lg",
+                  title: ProtocolMessage.EmailText.niceToString(),
+                });
+              }
+            }}>{ProtocolMessage.EditEmailText.niceToString()}</button>} />
             <p>{ProtocolMessage.PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists.niceToString()}</p>
             {ctx.value.participants.length > 0 &&
               <div>

@@ -10,33 +10,33 @@ import { useParams } from 'react-router'
 import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
 import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
-import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { EntityLink, SearchValueLine } from '../../../../Framework/Signum/React/Search'
+import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
+import { EntityLink, SearchValueLine } from '@framework/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
-import { AuthClient } from '../../../../Framework/Extensions/Signum.Authorization/AuthClient'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { DayPlanEntity, RASCIRoleEntity } from '../../Meros.Planning'
-import { AutoLine, EntityCombo, EntityLine, TypeContext } from '../../../../Framework/Signum/React/Lines'
+import { AutoLine, EntityCombo, EntityLine, TypeContext } from '@framework/Lines'
 import { QueryTokenString, newLite } from '@framework/Reflection'
 import { useLocation } from 'react-router'
-import { QueryString } from '../../../../Framework/Signum/React/QueryString'
+import { QueryString } from '@framework/QueryString'
 import * as AppContext from '@framework/AppContext'
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
-import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
+import MessageModal from '@framework/Modals/MessageModal'
 import HtmlViewer from '../../../Meros.Project/Templates/HtmlViewer'
-import { Color, Gradient } from '../../../../Framework/Signum/React/Basics/Color'
-import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import ListCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin'
-import BasicCommandsPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin'
-import LinksPlugin from '../../../../Framework/Extensions/Signum.HtmlEditor/Plugins/LinksPlugin'
+import { Color, Gradient } from '@framework/Basics/Color'
+import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { ProjectClient } from '../../../Meros.Project/ProjectClient'
-import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import SelectorModal from '../../../../Framework/Signum/React/SelectorModal'
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
+import SelectorModal from '@framework/SelectorModal'
 import { DragDropContext, Draggable, Droppable, DroppableProvided, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
 import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../../../Meros.Roadmap/Meros.Roadmap'
 import TaskFilter from './TaskFilter'
+import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension'
+import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension'
+import { AutoLinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension/AutoLinkExtension'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -787,9 +787,9 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
         title: ctx.niceName(),
         message: <div>
           <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx} plugins={[
-            new ListCommandsPlugin(),
-            new BasicCommandsPlugin(),
-            new LinksPlugin(),
+            new ListExtension(),
+            new BasicCommandsExtensions(),
+            new AutoLinkExtension(),
           ]} />
         </div>,
         buttons: 'ok_cancel',

@@ -1,32 +1,36 @@
 import * as React from 'react'
-import * as draftjs from 'draft-js';
-import { IBinding, Binding, PropertyRoute, getSymbol } from '@framework/Reflection';
-import HtmlEditor, { HtmlEditorProps, HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditor';
-import BasicCommandsPlugin from '@extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin';
-import ImagePlugin, { ImageConverter } from '@extensions/Signum.HtmlEditor/Plugins/ImagePlugin';
-import LinksPlugin from '@extensions/Signum.HtmlEditor/Plugins/LinksPlugin';
-import { FileUploader, toFileEntity } from '@extensions/Signum.Files/Components/FileUploader';
-import { TaskEntity, AttachmentEntity, CommentEntity, AttachmentFileType } from '../Meros.Tasks';
-import { Lite, MList, ModifiableEntity, toLite } from '@framework/Signum.Entities';
+import { PropertyRoute, getSymbol } from '@framework/Reflection';
+import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
+import { toFileEntity } from '@extensions/Signum.Files/Components/FileUploader';
+import { AttachmentEntity } from '../Meros.Tasks';
+import { ModifiableEntity } from '@framework/Signum.Entities';
 import { FilePathEmbedded, FileTypeSymbol, IFile } from '@extensions/Signum.Files/Signum.Files';
 import { FileImage, ImageModal } from '@extensions/Signum.Files/Files';
 import { TypeContext, ReadonlyBinding } from '@framework/Lines';
 import { ErrorBoundary } from '@framework/Components';
 import "./Task.css"
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
+import { LexicalEditor } from "lexical";
+import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
+import { AutoLinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension/AutoLinkExtension';
+import { ImageConverter } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
+import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
+import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension';
+
 
 export default function TaskHtmlEditor(p: {
   ctx: TypeContext<string | undefined | null>;
   readonly?: boolean
-  innerRef?: React.Ref<draftjs.Editor>;
+  innerRef?: React.Ref<LexicalEditor>;
 }): React.JSX.Element {
 
   return (
     <ErrorBoundary>
       <HtmlEditorLine ctx={p.ctx} readOnly={p.readonly} innerRef={p.innerRef} plugins={[
-        new LinksPlugin(),
-        new BasicCommandsPlugin(),
-        new ImagePlugin(new AttachmentImageConverter())
+        new ListExtension(),
+        new BasicCommandsExtensions(),
+        new AutoLinkExtension(),
+        new ImageExtension(new AttachmentImageConverter())
       ]} />
     </ErrorBoundary>
   );
@@ -43,9 +47,10 @@ export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAtt
           binding={binding}
           htmlAttributes={p.htmlAttributes}
           toolbarButtons={c => null} plugins={[
-          new LinksPlugin(),
-          new BasicCommandsPlugin(),
-          new ImagePlugin(new AttachmentImageConverter())
+            new ListExtension(),
+            new BasicCommandsExtensions(),
+            new AutoLinkExtension(),
+            new ImageExtension(new AttachmentImageConverter())
         ]} />
       </ErrorBoundary>
     </div>
@@ -65,6 +70,19 @@ export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
     this.pr = AttachmentEntity.propertyRouteAssert(a => a.file);
   }
 
+  toElement(val: ImageInfo): HTMLElement | undefined {
+    const img = document.createElement("img");
+    if (val.binaryFile) {
+      img.setAttribute("data-binary-file", val.binaryFile);
+      img.setAttribute("data-file-name", val.fileName || "");
+      return img;
+    }
+
+    if (val.attachmentId) {
+      img.setAttribute("data-attachment-id", val.attachmentId);
+      return img;
+    }
+  }
   uploadData(blob: Blob): Promise<ImageInfo> {
 
     var file = blob instanceof File ? blob :

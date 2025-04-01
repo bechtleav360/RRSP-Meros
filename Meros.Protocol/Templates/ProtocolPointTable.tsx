@@ -15,7 +15,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '@framework/Modals/MessageModal';
 import { DomUtils, classes } from '@framework/Globals';
 import { Followers } from './ProtocolPoint';
-import { getDefaultKeyBinding } from 'draft-js';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { KeyNames } from '@framework/Components';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
@@ -26,6 +25,7 @@ import { HubConnectionState } from '@microsoft/signalr'
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { ValidationError } from '../../../Framework/Signum/React/Services';
 import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+
 
 
 export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }): React.JSX.Element {
@@ -431,31 +431,23 @@ export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, 
                     small
                     readOnly={ectx.readOnly || isReadOnly(ectx.value)}
                     toolbarButtons={() => <div />}
-                    spellCheck
                     mandatory={true}
                     initiallyFocused={ectx.value.isNew ? 300 : undefined}
-                    handleKeyCommand={command => {
-                      if (command === 'create-last-row') {
-                        tableRef.current!.createLastRow();
-                        return 'handled';
-                      }
-                      return 'not-handled';
-                    }}
-                    keyBindingFn={e => {
+                    handleKeybindings={e => {
+                      console.log('key bindings registered');
                       if (e.ctrlKey) {
                         if(e.key == 's' || e.key == 'S') {
-                          e.preventDefault();
-                          e.stopPropagation();
                           handleSaveAndKeepLock(ectx.value);
                           eocSaveMP?.click();
-                        } else if(e.key == KeyNames.enter) {
+                          return true;
+                        } else if (e.key == KeyNames.enter) {
+                          console.log('key handled');
                           e.preventDefault();
-                          e.stopPropagation();
-                          return "create-last-row";
+                          tableRef.current!.createLastRow();
+                          return true;
                         }
-
                       } 
-                      return getDefaultKeyBinding(e);
+                      return false;
                     }}
 
                   />{errorMsg(ectx.value, ProtocolPointEntity.memberInfo(pp => pp.description))}</div>}

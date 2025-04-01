@@ -109,13 +109,11 @@ export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React
         <HtmlEditorLine ctx={ctx.subCtx(s => s.description)}
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
         <HtmlEditorLine ctx={ctx.subCtx(s => s.otherInformation)}
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
       </div>}

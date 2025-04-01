@@ -103,14 +103,12 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
 
         <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)}
           small
           toolbarButtons={() => null}
-          spellCheck
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
 

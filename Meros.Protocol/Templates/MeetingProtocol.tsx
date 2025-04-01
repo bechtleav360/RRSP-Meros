@@ -18,8 +18,6 @@ import MessageModal from '@framework/Modals/MessageModal';
 import { DomUtils, classes } from '@framework/Globals';
 import { Followers } from './ProtocolPoint';
 import { FileLine } from '@extensions/Signum.Files/Files';
-import { HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditor';
-import { getDefaultKeyBinding } from 'draft-js';
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
@@ -252,7 +250,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                       small
                       readOnly={ectx.readOnly}
                       toolbarButtons={() => null}
-                      spellCheck
                       mandatory={true}
                     /></div>}
                   </div>

@@ -1,5 +1,4 @@
 import * as React from 'react'
-import * as draftjs from 'draft-js';
 import { TypeContext } from '@framework/TypeContext';
 import { ErrorBoundary } from '@framework/Components';
 import { classes } from '@framework/Globals';

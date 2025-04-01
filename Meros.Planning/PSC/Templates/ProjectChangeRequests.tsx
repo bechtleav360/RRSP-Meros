@@ -122,35 +122,30 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
             <HtmlEditorLine ctx={ctx.subCtx(cr => cr.summary)}
               small
               toolbarButtons={() => null}
-              spellCheck
               htmlAttributes={{ style: { minHeight: 140 } }}
             />
 
             <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)}
               small
               toolbarButtons={() => null}
-              spellCheck
               htmlAttributes={{ style: { minHeight: 140 } }}
             />
 
             <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedThirdPartySystems)}
               small
               toolbarButtons={() => null}
-              spellCheck
               htmlAttributes={{ style: { minHeight: 140 } }}
             />
 
             <HtmlEditorLine ctx={ctx.subCtx(cr => cr.implementationRisks)}
               small
               toolbarButtons={() => null}
-              spellCheck
               htmlAttributes={{ style: { minHeight: 140 } }}
             />
 
             <HtmlEditorLine ctx={ctx.subCtx(cr => cr.nonImplementationRisks)}
               small
               toolbarButtons={() => null}
-              spellCheck
               htmlAttributes={{ style: { minHeight: 140 } }}
             />
           </div>
