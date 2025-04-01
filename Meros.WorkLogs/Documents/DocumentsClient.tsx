@@ -12,7 +12,7 @@ import {
   OrderTemplateMixin,
   ResourceLedgerEntity, ResourceLedgerMoveHourModel, ResourceLedgerOperation
 } from './Meros.WorkLogs.Documents';
-import { Lite, Entity } from '@framework/Signum.Entities';
+import { Lite, Entity, SearchMessage } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { BillingQuery, CustomerMixin, WorkLogEntity } from '../Meros.WorkLogs';
 import { ajaxPostRaw, saveFile } from '@framework/Services';
@@ -254,6 +254,29 @@ export namespace DocumentsClient {
         }}>{a}</div >;
   
       }, false)); 
+
+    Finder.addSettings({
+      queryName: BillingDocumentEntity,
+      defaultFilters: [
+        {
+          groupOperation: "Or",
+          pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
+          filters: [
+            { token: "Entity.ToString", operation: "Contains" },
+            { token: "Entity.Id", operation: "EqualTo" },
+          ]
+        },
+        {
+          token: BillingDocumentEntity.token(bd => bd.order),
+          pinned: { row: 0, column: 1, active: "WhenHasValue" }
+        },
+        {
+          token: BillingDocumentEntity.token(bd => bd.order.entity?.customer),
+          pinned: { row: 0, column: 2, active: "WhenHasValue" }
+        },
+      ],
+
+    });
   }
   
   export module API {  
