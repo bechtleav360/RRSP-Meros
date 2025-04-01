@@ -46,6 +46,7 @@ public static class AccessTokenTask
 {
     public static readonly AccessTokenTypeSymbol TFS;
     public static readonly AccessTokenTypeSymbol JIRA;
+    public static readonly AccessTokenTypeSymbol GitLab;
 }
 
 public class UserSyncMixin : MixinEntity

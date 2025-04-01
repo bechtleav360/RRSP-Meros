@@ -71,10 +71,14 @@ public class SyncIntegrationEmbedded : EmbeddedEntity
 
     [StringLengthValidator(Max = 100)]
     public string ProjectName { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? Domain { get; set; }
 }
 
 public enum ProjectSynchronizationType
 {
     TFS,
     JIRA,
+    GITLAB,
 }

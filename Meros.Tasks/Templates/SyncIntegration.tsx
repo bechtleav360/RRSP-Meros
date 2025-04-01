@@ -36,7 +36,7 @@ export default function SyncIntegration(p: { ctx: TypeContext<SyncIntegrationEmb
               token: AccessTokenEntity.token(a => a.accessTokenType),
               operation: "EqualTo",
               value: ctx.value.synchronizationType == "JIRA" ? AccessTokenTask.JIRA :
-                ctx.value.synchronizationType == "TFS" ? AccessTokenTask.TFS : null
+                ctx.value.synchronizationType == "TFS" ? AccessTokenTask.TFS : ctx.value.synchronizationType == "GITLAB" ? AccessTokenTask.GitLab : null
             }
           ],
       }} />

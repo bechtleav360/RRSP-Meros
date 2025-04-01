@@ -90,8 +90,8 @@ public partial class JIRASynchronizer
             var username = new[] { firstName, lastName }.NotNull().ToString(".").Replace(" ", "").ToLower();
             var usernameDE = GermanCharacters.RemoveDiacritics(username);
 
-            var user = userByUserName.TryGetC(username + "@bechtle.com") ?? 
-            userByUserName.TryGetC(usernameDE + "@bechtle.com") ?? 
+            var user = userByUserName.TryGetC(username + "@" + this.Domain) ??
+            userByUserName.TryGetC(usernameDE + "@" + this.Domain) ??
             userByUserName.TryGetC(username) ?? 
             userByUserName.GetOrCreate(usernameDE, uniqueName =>
             {

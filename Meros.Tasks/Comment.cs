@@ -12,7 +12,7 @@ public class CommentEntity : Entity, ITextWithImagesEntity
 
     public Lite<TaskEntity> Task { get; set; }
 
-    public int? LegacyId { get; set; }
+    public long? LegacyId { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string Text { get; set; }

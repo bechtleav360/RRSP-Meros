@@ -70,6 +70,7 @@ public static class SynchronizationLogic
 
             AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.TFS);
             AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.JIRA);
+            AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.GitLab);
 
             sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
             {
@@ -111,7 +112,11 @@ public static class SynchronizationLogic
                             JIRASynchronizer importer = new JIRASynchronizer(pro.ToLite());
                             sync.NumChanges = importer.SyncJIRA(minDate, sync.MaxDate);
                         }
-
+                        else if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.GITLAB)
+                        {
+                            GitLabSynchronizer importer = new GitLabSynchronizer(pro.ToLite());
+                            sync.NumChanges = importer.SyncGitLab(minDate, sync.MaxDate);
+                        }
                         return sync.Save();
                     }
                 }

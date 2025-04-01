@@ -99,7 +99,7 @@ export namespace TasksClient {
       Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration))
         .then(si => si!.url + "/" + si!.projectName + "/_workitems/edit/" + getToString(ctx.lite)?.between("-", " - ")),
       {
-        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration)).then(si => si != null),
+        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration)).then(si => si?.synchronizationType == 'TFS'),
         icon: "square-up-right",
         group: null,
         iconColor: "rgba(0, 120, 212, 1)",
@@ -397,7 +397,7 @@ export namespace TasksClient {
           pinned: { column: 2, active: "WhenHasValue", label: () => LabelEntity.niceName() }
         },
         {
-          pinned: { label: TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Unchecked", column: 3 },
+          pinned: { label: TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 3 },
           token: TaskEntity.token(a => a.state),
           value: TaskState.value("Active"),
         }

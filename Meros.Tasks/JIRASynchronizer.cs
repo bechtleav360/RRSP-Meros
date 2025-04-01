@@ -13,6 +13,7 @@ public partial class JIRASynchronizer
     ProjectEntity project;
     SyncState currentSyncState = null!;
     HttpClient client = new HttpClient();
+    string Domain = "";
 
     public JiraProject JiraProject { get; private set; } = null!;
 
@@ -21,6 +22,7 @@ public partial class JIRASynchronizer
         this.project = proj.Retrieve();
 
         this.baseURL = project.Mixin<ProjectTaskMixin>().SyncIntegration!.Url;
+        this.Domain = project.Mixin<ProjectTaskMixin>().SyncIntegration!.Domain ?? "bechtle.com";
 
         this.currentSyncState = new SyncState();
 

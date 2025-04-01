@@ -432,7 +432,7 @@ public partial class JIRASynchronizer
                 var commentChanges = Synchronize(
                 "SyncComments",
                   newDictionary: should.ToDictionaryEx(n => n.LegacyId),
-                  oldDictionary: current.ToDictionaryEx(o => o.LegacyId!.Value),
+                  oldDictionary: current.ToDictionaryEx(o => (int)o.LegacyId!.Value),
                   createNew: (k, np) =>
                   {
                       var n = new CommentEntity

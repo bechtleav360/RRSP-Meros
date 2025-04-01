@@ -19,6 +19,7 @@ export interface IDynamicTaskScript {}
 export namespace AccessTokenTask {
   export const TFS : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.TFS");
   export const JIRA : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.JIRA");
+  export const GitLab : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.GitLab");
 }
 
 export namespace AttachmentAlert {
@@ -269,7 +270,8 @@ export type NotificationType =
 export const ProjectSynchronizationType: EnumType<ProjectSynchronizationType> = new EnumType<ProjectSynchronizationType>("ProjectSynchronizationType");
 export type ProjectSynchronizationType =
   "TFS" |
-  "JIRA";
+  "JIRA" |
+  "GITLAB";
 
 export const ProjectTaskMixin: Type<ProjectTaskMixin> = new Type<ProjectTaskMixin>("ProjectTaskMixin");
 export interface ProjectTaskMixin extends Entities.MixinEntity {
@@ -330,6 +332,7 @@ export interface SyncIntegrationEmbedded extends Entities.EmbeddedEntity {
   synchronizationType: ProjectSynchronizationType;
   url: string;
   projectName: string;
+  domain: string | null;
 }
 
 export namespace TaskAlert {
