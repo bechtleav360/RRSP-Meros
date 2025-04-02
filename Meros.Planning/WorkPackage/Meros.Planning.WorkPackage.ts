@@ -159,7 +159,7 @@ export namespace WorkPackageMessage {
   export const WorkPackagesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackagesAreChangedAfterSyncStart");
   export const JiraIssuesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "JiraIssuesAreChangedAfterSyncStart");
   export const SelectSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "SelectSyncSource");
-  export const BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet: MessageKey = new MessageKey("WorkPackageMessage", "BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet");
+  export const AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet: MessageKey = new MessageKey("WorkPackageMessage", "AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet");
   export const WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty");
   export const WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty");
   export const JiraProjectSettingsErrorCustomField0InIssueType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "JiraProjectSettingsErrorCustomField0InIssueType1NotFound");
@@ -249,9 +249,11 @@ export interface WPMoveModel extends Entities.ModelEntity {
 export const WPSyncConfigurationEntity: Type<WPSyncConfigurationEntity> = new Type<WPSyncConfigurationEntity>("WPSyncConfiguration");
 export interface WPSyncConfigurationEntity extends Entities.Entity {
   Type: "WPSyncConfiguration";
-  project: Entities.Lite<Project.ProjectEntity> | null;
+  project: Entities.Lite<Project.ProjectEntity>;
+  projectPlan: Entities.Lite<ProjectPlanEntity>;
   jIRA: WPCustomFieldConfigurationEmbedded | null;
   tFS: WPCustomFieldConfigurationEmbedded | null;
+  gitLab: WPCustomFieldConfigurationEmbedded | null;
 }
 
 export namespace WPSyncConfigurationOperation {

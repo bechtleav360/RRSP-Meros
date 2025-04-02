@@ -227,7 +227,7 @@ public enum WorkPackageMessage
     WorkPackagesAreChangedAfterSyncStart,
     JiraIssuesAreChangedAfterSyncStart,
     SelectSyncSource,
-    BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet,
+    AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet,
     WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty,
     WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty,
     [Description("JIRA Project Settings Error: Custom Field {0} in Issue type {1} not found.")]
@@ -368,19 +368,23 @@ public class WPSyncConfigurationEntity : Entity
     }
 
     [UniqueIndex]
-    public Lite<ProjectEntity>? Project { get; set; }
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
 
     [BindParent]
     public WPCustomFieldConfigurationEmbedded? JIRA { get; set; }
     [BindParent]
     public WPCustomFieldConfigurationEmbedded? TFS { get; set; }
+    [BindParent]
+    public WPCustomFieldConfigurationEmbedded? GitLab { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(JIRA))
         {
-            if(JIRA == null && TFS == null)
-                return WorkPackageMessage.BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet.NiceToString();
+            if(JIRA == null && TFS == null && GitLab == null)
+                return WorkPackageMessage.AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet.NiceToString();
         }
 
         return base.PropertyValidation(pi);
