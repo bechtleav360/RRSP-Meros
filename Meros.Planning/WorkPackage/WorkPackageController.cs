@@ -22,18 +22,19 @@ public class WorkPackageController : ControllerBase
         return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
     }
 
-    //[HttpGet("api/wp/getConflicts/{projectId}")]
-    //public WorkPackageSyncModel GetConflicts(int projectId)
-    //{
-    //    var project = Lite.Create<ProjectEntity>(projectId);
-    //    return WorkPackageLogic.GetConflicts(project);
-    //}
+    [HttpGet("api/wp/getConflicts/{projectId}")]
+    public WorkPackageSyncModel GetConflicts(int projectId)
+    {
+        var project = Lite.Create<ProjectEntity>(projectId);
+        return WorkPackageLogic.GetConflicts(project);
+    }
 
     [HttpGet("api/wp/getCustomFields/{projectId}")]
     public List<JiraField> GetCustomFields(int projectId)
     {
         var project = Lite.Create<ProjectEntity>(projectId);
-        var sync = new WorkPackageJIRASynchronizer(project);
+        var syncConfig = Database.Query<WPSyncConfigurationEntity>().Where(c => c.Project.Is(project)).SingleOrDefault() ?? throw new InvalidOperationException(WorkPackageMessage.WorkPackageSyncConfigurationNotFound.NiceToString());
+        var sync = new WorkPackageJIRASynchronizer(project, syncConfig);
 
         var fields = sync.GetFields().Result;
         return fields.Where(f => f.Custom).ToList();

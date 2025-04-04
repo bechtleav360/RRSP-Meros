@@ -236,11 +236,11 @@ export namespace DocumentsClient {
     );
   
     Finder.registerPropertyFormatter(WordTemplateEntity.tryMixinPropertyRoute(OrderTemplateMixin, ot => ot.accountingKeyword),
-      new Finder.CellFormatter((a, ctx, token) => {
+      new Finder.CellFormatter((a, ctx, cp) => {
         if (a == null)
           return a;
-  
-        var colorToken = token.fullKey.before("AccountingKeyword") + "ColorForBilling";
+
+        var colorToken = cp.column.token!.fullKey.before("AccountingKeyword") + "ColorForBilling";
   
         var index = ctx.columns.indexOf(colorToken);
   

@@ -30,7 +30,7 @@ public partial class WorkPackageTFSSynchronizer
     ProjectEntity project;
     VssConnection connection;
 
-    public WorkPackageTFSSynchronizer(Lite<ProjectEntity> proj)
+    public WorkPackageTFSSynchronizer(Lite<ProjectEntity> proj, WPSyncConfigurationEntity syncConfig)
     {
         this.project = proj.Retrieve();
 
@@ -39,11 +39,10 @@ public partial class WorkPackageTFSSynchronizer
 
         projectName = project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName;
 
-        var configuration = Database.Query<WPSyncConfigurationEntity>().Where(s => s.Project.Is(proj) || s.Project == null).OrderByDescending(s => s.Project).FirstOrDefault();
-        if (configuration == null || configuration.TFS == null)
-            throw new ApplicationException(WorkPackageMessage.WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty.NiceToString());
+        if (syncConfig.TFS == null)
+            throw new ApplicationException(WorkPackageMessage.TFSSettingInSyncConfigurationIsEmpty.NiceToString());
 
-        config = configuration;
+        config = syncConfig;
 
         //OAuth not allowed onPremise https://docs.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops
         var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType.Is(AccessTokenTask.TFS)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();

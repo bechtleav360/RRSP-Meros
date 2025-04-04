@@ -22,7 +22,7 @@ public partial class WorkPackageJIRASynchronizer
 
     public JiraProject jiraProject { get; private set; } = null!;
 
-    public WorkPackageJIRASynchronizer(Lite<ProjectEntity> proj)
+    public WorkPackageJIRASynchronizer(Lite<ProjectEntity> proj, WPSyncConfigurationEntity syncConfig)
     {
         this.project = proj.Retrieve();
 
@@ -33,11 +33,10 @@ public partial class WorkPackageJIRASynchronizer
         if (pat == null)
             throw new ApplicationException($"No {typeof(AccessTokenEntity).NiceName()} found for user {UserEntity.Current} compatible with project {project}");
 
-        var configuration = Database.Query<WPSyncConfigurationEntity>().Where(s => s.Project.Is(proj) || s.Project == null).OrderByDescending(s => s.Project).FirstOrDefault();
-        if (configuration == null || configuration.JIRA == null)
-            throw new ApplicationException(WorkPackageMessage.WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty.NiceToString());
+        if (syncConfig.JIRA == null)
+            throw new ApplicationException(WorkPackageMessage.JiraSettingInSyncConfigIsEmpty.NiceToString());
 
-        config = configuration;
+        config = syncConfig;
 
         string credentials = string.Format("{0}:{1}", pat.Email, pat.PersonalAccessToken);
         byte[] byteCredentials = UTF8Encoding.UTF8.GetBytes(credentials);

@@ -17,7 +17,7 @@ import { NodeInfo, WPInfo, ManualDateError, roundUpToNearestHalf } from './Proje
 import { DateTime } from 'luxon'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.External';
-import { PLAN_LINE_COLOR } from './ProjectPlannerChart';
+import { PLAN_LINE_COLOR, PLAN_ROW_EDITING, PLAN_ROW_READONLY, PLAN_TEXT_READONLY } from './ProjectPlannerChart';
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import './ProjectPlanner.css';
@@ -83,6 +83,8 @@ export function ProjectPlannerRow(p: {
   var index = p.nodes.indexOf(nodeInfo);
   var infoIsReadOnly = ctx.readOnly || children.length > 0 ? true : undefined;
   const wpInfo = node.isNew ? undefined : p.wpInfoMap?.get(node.id!);
+  var rowBG = !node.isNew && editMode ? PLAN_ROW_EDITING : ctx.readOnly ? PLAN_ROW_READONLY : undefined;
+
   function handleDragStart(e: React.DragEvent<any>) {
     e.dataTransfer.setData('text', "start"); //cannot be empty string
     e.dataTransfer.effectAllowed = "move";
@@ -178,7 +180,9 @@ export function ProjectPlannerRow(p: {
       </div>}
       <div ref={rowDiv} className={classes('row pscrow m-0', editMode ? 'editing' : undefined)}
         style={{
-          minHeight: 50, borderBottom: `1px solid ${PLAN_LINE_COLOR}`, backgroundColor: !node.isNew && editMode ? '#add8e666' : ctx.readOnly ? '#bfbfbf66' : undefined,
+          minHeight: 50,
+          borderBottom: `1px solid ${PLAN_LINE_COLOR}`,
+          backgroundColor: rowBG,
           flexGrow: 1,
           alignItems: 'center',
           ...draggingStyle()
@@ -221,7 +225,7 @@ export function ProjectPlannerRow(p: {
             onClick={e => {
               e.preventDefault();
               p.setExpanded(node);
-            }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
+            }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -230,7 +234,10 @@ export function ProjectPlannerRow(p: {
             cursor: ctx.readOnly ? 'not-allowed' : undefined,
             flexGrow: 1,
           }}>
-            <div className='mx-1' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined }}>
+            <div className='mx-1' style={{
+              backgroundColor: ctx.readOnly ? PLAN_ROW_READONLY : undefined,
+              color: ctx.readOnly ? PLAN_TEXT_READONLY : undefined,
+            }}>
               <small>{node.routeId!}</small>
             </div>
             <div style={{ flexGrow: 1, marginRight: 5 }}>
@@ -238,7 +245,12 @@ export function ProjectPlannerRow(p: {
                 <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} placeholderLabels
                   valueHtmlAttributes={{
                     title: ctx.value.title,
-                    style: { cursor: ctx.readOnly ? 'not-allowed' : undefined, border: 0 },
+                    style: {
+                      cursor: ctx.readOnly ? 'not-allowed' : undefined,
+                      color: ctx.readOnly ? PLAN_TEXT_READONLY : undefined,
+                      border: 0,
+                      backgroundColor: rowBG
+                    },
                     onKeyDown: key => {
                       if (key.key == KeyNames.esc && nodeInfo.newMode != null) {
                         key.preventDefault();
@@ -269,17 +281,29 @@ export function ProjectPlannerRow(p: {
 
         <div className={classes('d-flex align-items-center p-0', p.isInfoExpanded ? 'col-sm-6' : 'col-sm-3')}>
           <div className="d-flex p-0">
-            {p.isInfoExpanded && p.viewMode == 'Manual' && <div className="d-flex p-0">
+            {p.isInfoExpanded && (p.viewMode == 'Manual' || p.viewMode == 'Baseline') && <div className="d-flex p-0">
               <DateInput ctx={ctx.subCtx(wp => wp.startDate)}
                 onChange={() => {
-                if (node.startDate && node.endDate) {
-                  node.endDate = addWorkingDays(node.startDate, node.effectiveDuration);
+                  if (node.startDate && node.endDate) {
+                    node.endDate = addWorkingDays(node.startDate, node.effectiveDuration);
+                    forceUpdate();
+                  }
                   forceUpdate();
-                }
-                forceUpdate();
-                }} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []} />
-              <DateInput ctx={ctx.subCtx(wp => wp.endDate)} minDate={node.startDate} onChange={forceUpdate} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'End') : []} />
-              <Duration readOnly={infoIsReadOnly} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} />
+                }} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []}
+                rowBackgroundColor={rowBG}
+              />
+              <Divider marginTop={9} />
+              <DateInput
+                ctx={ctx.subCtx(wp => wp.endDate)}
+                minDate={node.startDate}
+                onChange={forceUpdate}
+                readOnly={infoIsReadOnly}
+                errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'End') : []}
+                rowBackgroundColor={rowBG}
+              />
+              <Divider marginTop={9} />
+              <Duration readOnly={infoIsReadOnly} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} rowBackgroundColor={rowBG} />
+              <Divider marginTop={9} />
             </div>}
             {p.isInfoExpanded && p.viewMode == 'Effort' && <div className="d-flex p-0">
               <EntityCombo ctx={ctx.subCtx(wp => wp.assignedTo)}
@@ -287,7 +311,17 @@ export function ProjectPlannerRow(p: {
                   queryName: PlanningRoleEntity,
                   filterOptions: [{ token: PlanningRoleEntity.token(pr => pr.project), value: p.project }]
                 }}
-                selectHtmlAttributes={{ style: { minWidth: 150, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+                selectHtmlAttributes={{
+                  style: {
+                    minWidth: 150,
+                    border: 0,
+                    cursor: infoIsReadOnly ? 'not-allowed' : undefined,
+                    backgroundColor: rowBG,
+                    color: infoIsReadOnly ? PLAN_TEXT_READONLY : undefined,
+                  }
+                }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly}
+              />
+              <Divider marginTop={9} />
               <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} unit={''}
                 onChange={e => {
                   if (!ctx.value.minimumEffort)
@@ -295,23 +329,56 @@ export function ProjectPlannerRow(p: {
                   ctx.value.minimumEffort = roundUpToNearestHalf(ctx.value.minimumEffort!);
                 }}
                 valueHtmlAttributes={{
-                  style: { marginLeft: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined },
+                  style: {
+                    width: 50,
+                    border: 0,
+                    cursor: infoIsReadOnly ? 'not-allowed' : undefined,
+                    backgroundColor: rowBG,
+                    color: infoIsReadOnly ? PLAN_TEXT_READONLY : undefined,
+                  },
                 }}
-                readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+                readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly}
+              />
+              <Divider marginTop={9} />
               <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} unit={''}
                 onChange={e => {
                   if (!ctx.value.riskDrivenEffort)
                     return;
                   ctx.value.riskDrivenEffort = roundUpToNearestHalf(ctx.value.riskDrivenEffort!);
                 }}
-                valueHtmlAttributes={{ style: { marginLeft: 5, marginRight: 5, width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }}
-                readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+                valueHtmlAttributes={{
+                  style: {
+                    width: 50,
+                    border: 0,
+                    cursor: infoIsReadOnly ? 'not-allowed' : undefined,
+                    backgroundColor: rowBG,
+                    color: infoIsReadOnly ? PLAN_TEXT_READONLY : undefined,
+                  }
+                }}
+                readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly}
+              />
+              <Divider marginTop={9} />
             </div>}
             <div className={classes("d-flex p-0 align-items-center")}>
-              {p.viewMode == PlannerView.value('Manual') && <AutoLine ctx={ctx.subCtx(wp => wp.progress)}
-                valueHtmlAttributes={{ className: 'px-0', style: { border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
+              {(p.viewMode == 'Manual' || p.viewMode == 'Baseline') && <AutoLine ctx={ctx.subCtx(wp => wp.progress)}
+                valueHtmlAttributes={{
+                  className: 'px-0', style: {
+                    border: 0,
+                    backgroundColor: rowBG,
+                    cursor: infoIsReadOnly ? 'not-allowed' : undefined,
+                    color: infoIsReadOnly ? PLAN_TEXT_READONLY : undefined,
+                  }
+                }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
               {p.viewMode == PlannerView.value('Effort') && <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} unit={''}
-                valueHtmlAttributes={{ style: { width: 50, border: 0, backgroundColor: infoIsReadOnly ? '#e9ecef' : undefined } }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
+                valueHtmlAttributes={{
+                  style: {
+                    width: 50,
+                    border: 0,
+                    cursor: 'not-allowed',
+                    color: PLAN_TEXT_READONLY,
+                    backgroundColor: rowBG ?? 'white'
+                  }
+                }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
               {<div className='d-flex row-actions mx-1' style={{ visibility: ctx.readOnly || ctx.value.isNew ? 'hidden' : undefined }}>
                 <div style={{ opacity: ctx.value.modified ? 0.2 : 1 }}>
                   <div
@@ -330,7 +397,7 @@ export function ProjectPlannerRow(p: {
                         setDisableAutoFocus(false);
                       });
                     }}>
-                    <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} />
+                    <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} color='black' />
                   </a>
                 </div>
                 <div className='ms-1 text-center'>
@@ -343,7 +410,7 @@ export function ProjectPlannerRow(p: {
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
                     p.nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
                     p.onFocus(child);
-                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} />
+                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} color='black' />
                   </a>
                 </div>
                 <div className='ms-1 text-center'>
@@ -352,13 +419,13 @@ export function ProjectPlannerRow(p: {
                     var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
                     p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                     p.onFocus(newSibling);
-                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} />
+                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} color='black' />
                   </a>
                 </div>
                 <div className='ms-1 text-center'>
                   <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
                     onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.connections, p.nodes.map(n => n.node))}>
-                    <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} />
+                    <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} color='black' />
                   </a>
                 </div>
               </div>}
@@ -374,12 +441,17 @@ interface DateInputProps {
   ctx: TypeContext<string | null>;
   onChange: () => void;
   errors: ManualDateError[];
+  rowBackgroundColor: string | undefined;
   readOnly?: boolean;
   minDate?: string | null;
   maxDate?: string | null;
 }
 
-export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate }: DateInputProps): React.JSX.Element {
+function Divider({ marginTop, marginRight }: { marginTop?: number, marginRight?: number}) {
+  return <div className='mx-1' style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: marginTop, marginRight: marginRight }}></div>;
+}
+
+export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate, rowBackgroundColor }: DateInputProps): React.JSX.Element {
   const format = 'yyyy-MM-dd';
   const [date, setDate] = React.useState(ctx.value ? DateTime.fromISO(ctx.value, { zone: 'utc' }).toFormat(format) : '');
   const originalDate = React.useMemo(() => ctx.value ? DateTime.fromISO(ctx.value, {zone: 'utc'}) : undefined, []);
@@ -407,7 +479,7 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate }:
       setDateError('');
   }, [date]);
 
-  return (<input className='form-control form-control-sm px-1 me-1' type='date'
+  return (<input className='form-control form-control-sm p-0' type='date'
     readOnly={readOnly}
     disabled={readOnly}
     onChange={e => {
@@ -432,14 +504,21 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate }:
     }}
     value={date}
     title={dateError + '\n' + errors.map(e => e.message).join('\n')}
-    style={{ border: dateError || errors.some(e => e.type == 'Error') ? '1px solid red' : errors.some(e => e.type == 'Warning') ? '1px solid orange' : 0, height: 31, width: 105 }}
+    style={{
+      backgroundColor: rowBackgroundColor ?? (readOnly ? 'white' : undefined),
+      color: dateError || errors.some(e => e.type == 'Error') ? 'red' : errors.some(e => e.type == 'Warning') ? 'orange' : readOnly ? PLAN_TEXT_READONLY : undefined,
+      border: 0,
+      cursor: readOnly ? 'not-allowed' : undefined,
+      height: 31,
+      width: 100
+    }}
   />
   );
 }
 
-export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { readOnly: boolean | undefined, ctx: TypeContext<ProjectWorkPackageEntity>, setDuration: React.Dispatch<React.SetStateAction<string | number>>, refresh: () => void, duration: string | number }): React.JSX.Element {
-  return <div className="d-flex align-items-center me-1" style={{ minWidth: 50, backgroundColor: readOnly ? '#e9ecef' : undefined }}>
-    <input className='form-control form-control-sm px-1 me-1 planner-duration'
+export function Duration({ readOnly, ctx, setDuration, refresh, duration, rowBackgroundColor }: { readOnly: boolean | undefined, ctx: TypeContext<ProjectWorkPackageEntity>, setDuration: React.Dispatch<React.SetStateAction<string | number>>, refresh: () => void, duration: string | number, rowBackgroundColor: string | undefined }): React.JSX.Element {
+  return <div className="d-flex align-items-center me-1" style={{ minWidth: 50 }}>
+    <input className='form-control form-control-sm p-0 planner-duration'
       type='number'
       step="0.01"
       readOnly={readOnly}
@@ -462,10 +541,18 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration }: { re
         refresh()
       }}
       value={duration}
-      style={{ border: 0, height: 31, }}
+      style={{
+        border: 0, height: 31,
+        backgroundColor: rowBackgroundColor ?? (readOnly ? 'white' : undefined),
+        color: readOnly ? PLAN_TEXT_READONLY : undefined,
+        cursor: readOnly ? 'not-allowed' : undefined,
+      }}
     />
 
-    <small className=''>{WorkPackageMessage.Days.niceToString()[0]}</small>
+    <small style={{
+      color: readOnly ? PLAN_TEXT_READONLY : undefined,
+      cursor: readOnly ? 'not-allowed' : undefined,
+    } }>{WorkPackageMessage.Days.niceToString()[0]}</small>
   </div>
 }
 

@@ -44,6 +44,29 @@ public static class ProjectPlanOperation
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class PlanBaselineEntity : Entity
+{
+    public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
+
+    public DateTime Date { get; set; }
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public int Version { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Name}" );
+}
+
+[AutoInit]
+public static class PlanBaselineOperation
+{
+    public static readonly ConstructSymbol<PlanBaselineEntity>.From<ProjectPlanEntity> Create;
+    public static readonly ExecuteSymbol<PlanBaselineEntity> Save;
+    public static readonly DeleteSymbol<PlanBaselineEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectWorkPackageEntity : Entity
 {   
     public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
@@ -158,6 +181,8 @@ public static class ProjectWorkPackageOperation
     public static readonly DeleteSymbol<ProjectWorkPackageEntity> Delete;
 }
 
+
+
 public enum WorkPackageType
 {
     Epic,
@@ -228,8 +253,8 @@ public enum WorkPackageMessage
     JiraIssuesAreChangedAfterSyncStart,
     SelectSyncSource,
     AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet,
-    WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty,
-    WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty,
+    JiraSettingInSyncConfigIsEmpty,
+    TFSSettingInSyncConfigurationIsEmpty,
     [Description("JIRA Project Settings Error: Custom Field {0} in Issue type {1} not found.")]
     JiraProjectSettingsErrorCustomField0InIssueType1NotFound,
     [Description("There is not any mapping for {0}")]
@@ -278,7 +303,9 @@ public enum WorkPackageMessage
     [Description("Do you want dependent work packages to be moved by the same amount?")]
     DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount,
     UpdateManualByEffort,
-    AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView
+    AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView,
+    WorkPackageSyncConfigurationNotFound,
+    NewBaseline
 }
 
 public class SavePlanModel : ModelEntity
@@ -462,11 +489,13 @@ public class WPMoveModel : ModelEntity
 public enum PlannerView
 {
     Manual,
-    Effort
+    Effort,
+    Baseline
 }
 
 public class ProjectPlannerModel : ModelEntity
 {
     public PlannerView SelectedView { get; set; }
 
+    public Lite<PlanBaselineEntity>? CompareWith { get; set; }
 }

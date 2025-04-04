@@ -17,10 +17,26 @@ export interface ProjectWorkPackageEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
+export const PlanBaselineEntity: Type<PlanBaselineEntity> = new Type<PlanBaselineEntity>("PlanBaseline");
+export interface PlanBaselineEntity extends Entities.Entity {
+  Type: "PlanBaseline";
+  projectPlan: Entities.Lite<ProjectPlanEntity>;
+  date: string /*DateTime*/;
+  name: string;
+  version: number;
+}
+
+export namespace PlanBaselineOperation {
+  export const Create : Operations.ConstructSymbol_From<PlanBaselineEntity, ProjectPlanEntity> = registerSymbol("Operation", "PlanBaselineOperation.Create");
+  export const Save : Operations.ExecuteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Delete");
+}
+
 export const PlannerView: EnumType<PlannerView> = new EnumType<PlannerView>("PlannerView");
 export type PlannerView =
   "Manual" |
-  "Effort";
+  "Effort" |
+  "Baseline";
 
 export const ProjectPlanEntity: Type<ProjectPlanEntity> = new Type<ProjectPlanEntity>("ProjectPlan");
 export interface ProjectPlanEntity extends Entities.Entity {
@@ -39,6 +55,7 @@ export const ProjectPlannerModel: Type<ProjectPlannerModel> = new Type<ProjectPl
 export interface ProjectPlannerModel extends Entities.ModelEntity {
   Type: "ProjectPlannerModel";
   selectedView: PlannerView;
+  compareWith: Entities.Lite<PlanBaselineEntity> | null;
 }
 
 export namespace ProjectPlanOperation {
@@ -160,8 +177,8 @@ export namespace WorkPackageMessage {
   export const JiraIssuesAreChangedAfterSyncStart: MessageKey = new MessageKey("WorkPackageMessage", "JiraIssuesAreChangedAfterSyncStart");
   export const SelectSyncSource: MessageKey = new MessageKey("WorkPackageMessage", "SelectSyncSource");
   export const AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet: MessageKey = new MessageKey("WorkPackageMessage", "AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet");
-  export const WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty");
-  export const WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty");
+  export const JiraSettingInSyncConfigIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "JiraSettingInSyncConfigIsEmpty");
+  export const TFSSettingInSyncConfigurationIsEmpty: MessageKey = new MessageKey("WorkPackageMessage", "TFSSettingInSyncConfigurationIsEmpty");
   export const JiraProjectSettingsErrorCustomField0InIssueType1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "JiraProjectSettingsErrorCustomField0InIssueType1NotFound");
   export const ThereIsNotAnyMappingFor0: MessageKey = new MessageKey("WorkPackageMessage", "ThereIsNotAnyMappingFor0");
   export const WorkPackageTypeIsNotDefined0: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageTypeIsNotDefined0");
@@ -191,6 +208,8 @@ export namespace WorkPackageMessage {
   export const DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount: MessageKey = new MessageKey("WorkPackageMessage", "DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount");
   export const UpdateManualByEffort: MessageKey = new MessageKey("WorkPackageMessage", "UpdateManualByEffort");
   export const AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView: MessageKey = new MessageKey("WorkPackageMessage", "AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView");
+  export const WorkPackageSyncConfigurationNotFound: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFound");
+  export const NewBaseline: MessageKey = new MessageKey("WorkPackageMessage", "NewBaseline");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { unstable_useBlocker, useParams } from "react-router-dom"
-import { TypeContext, EnumLine } from '@framework/Lines'
+import { TypeContext, EnumLine, EntityCombo } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
 import { JavascriptMessage, Lite, getToString, is, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
@@ -15,7 +15,7 @@ import * as AppContext from '@framework/AppContext'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
-import { ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
+import { PlanBaselineEntity, PlanBaselineOperation, ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { CollaboratedUsers, isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient'
 import { PSCMessage } from '../../PSC/Meros.Planning.PSC'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
@@ -28,6 +28,8 @@ import { DraggedOverInfo, ProjectPlannerRow } from './ProjectPlannerRow'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
+import { Constructor } from '../../../../Framework/Signum/React/Constructor'
+import { SystemTimeMode } from '../../../../Framework/Signum/React/Signum.DynamicQuery'
 
 export interface NodeInfo {
   node: ProjectWorkPackageEntity;
@@ -67,6 +69,15 @@ export interface WPInfo {
   localRow?: number;
   globalRow?: number;
   height?: number;
+}
+
+export interface PreviousVersionInfo {
+  id: number;
+  startDate: string | null;
+  endDate: string | null;
+  title: string;
+  duration: number;
+  progress: number;
 }
 
 export default function ProjectPlannerPage(): string | React.JSX.Element {
@@ -164,6 +175,33 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     }
     return nodeInfoList;
   }), [projectPlan], { avoidReset: true });
+  const baseline = useAPI(() => model.compareWith == null || model.selectedView != 'Baseline' ? null : Navigator.API.fetch(model.compareWith),
+    [model.compareWith, model.selectedView], { avoidReset: true });
+
+  const [previousVersion, reloadPreviousVersion] = useAPIWithReload(() => baseline && Finder.getResultTableTyped({
+    queryName: ProjectWorkPackageEntity,   
+    filterOptions: [      
+      { token: ProjectWorkPackageEntity.token(p => p.entity.projectPlan), value: projectPlan },      
+    ],
+    systemTime: {
+      mode: 'AsOf',
+      startDate: baseline.date
+    }
+  }, {
+    id: ProjectWorkPackageEntity.token(wp => wp.id),
+    startDate: ProjectWorkPackageEntity.token(wp => wp.entity.startDate),
+    endDate: ProjectWorkPackageEntity.token(wp => wp.entity.endDate),
+    title: ProjectWorkPackageEntity.token(wp => wp.title),
+    effectiveDuration: ProjectWorkPackageEntity.token(wp => wp.entity.effectiveDuration),
+    progress: ProjectWorkPackageEntity.token(wp => wp.entity.progress),
+  }).then(list => list.toMap(l => l.id as number, l => softCast < PreviousVersionInfo >({
+    id: l.id as number,
+    startDate: l.startDate,
+    endDate: l.endDate,
+    title: l.title,
+    duration: l.effectiveDuration,
+    progress: l.progress
+  }))), [baseline], { avoidReset: true });
 
   const [viewStartDate, setViewStartDate] = React.useState<DateTime>();
   const [viewEndDate, setViewEndDate] = React.useState<DateTime>();
@@ -376,8 +414,34 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       if (!viewEndDate || endDate > viewEndDate)
         setViewEndDate(endDate.endOf('week'));
     }
+    else if (model.selectedView == 'Baseline') {
+      if (!nodes || !previousVersion)
+        return;
 
-  }, [nodes, wpInfos, model.selectedView, planStartDate]);
+      let prevWP = Array.from(previousVersion.values()).filter(pwp => nodes.some(n => n.node.id == pwp.id));
+
+      let sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!, { zone: 'utc' }).startOf('day').startOf('week');
+      let prevSDate = DateTime.fromISO(prevWP.min(n => n.startDate)!, { zone: 'utc' }).startOf('day').startOf('week');
+      let minDate = sDate > prevSDate ? prevSDate : sDate;
+      if (!minDate.isValid && planStartDate && (!viewStartDate || planStartDate < viewStartDate))
+        setViewStartDate(planStartDate.startOf('day').startOf('week'));
+
+      if (minDate.isValid && (!viewStartDate || minDate < viewStartDate))
+        setViewStartDate(minDate);
+
+      let eDate = DateTime.fromISO(nodes.max(n => n.node.endDate)!, { zone: 'utc' }).endOf('week');
+      let prevEDate = DateTime.fromISO(prevWP.max(n => n.endDate)!, { zone: 'utc' }).endOf('week');
+      let maxDate = prevEDate > eDate ? prevEDate : eDate;
+
+      if (!maxDate.isValid && planStartDate) {
+        let endDate = minDate.isValid ? minDate.plus({ month: 2 }) : planStartDate.plus({ month: 1 });
+        if (!viewEndDate || endDate > viewEndDate)
+          setViewEndDate(endDate.endOf('week'));
+      }
+      if (maxDate.isValid && (!viewEndDate || maxDate > viewEndDate))
+        setViewEndDate(maxDate);
+    }
+  }, [nodes, wpInfos, previousVersion, model.selectedView, planStartDate]);
 
   var newNode = React.useMemo(() => nodes?.single(n => n.node.isNew && n.newMode == null).node, [nodes]);
   React.useEffect(() => {
@@ -407,7 +471,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
   useSignalRCallback(signalRConnection, "UsersChanged", () => reloadConnections(), []);
 
-  if (connections === undefined || nodes === undefined || projectPlan == undefined || model === undefined || resources === undefined || wpInfos === undefined || planStartDate === undefined)
+  if (connections === undefined || nodes === undefined || projectPlan == undefined || model === undefined || resources === undefined ||
+    wpInfos === undefined || planStartDate === undefined || baseline === undefined || previousVersion === undefined)
     return JavascriptMessage.loading.niceToString();
 
   var focusedNode = nodes?.singleOrNull(n => is(n.node, focused))?.node;
@@ -490,135 +555,23 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         <FontAwesomeIcon className='mx-2' icon='chevron-right' />
         {ProjectWorkPackageEntity.nicePluralName()}
       </div>}
-      <div className="d-flex mb-2">
-        <div className="col-sm-3">
+      <div className="d-flex my-2">
+        <div className="col-sm-2">
+          <EntityCombo ctx={modelCtx.subCtx(m => m.compareWith, { labelColumns: 6 })}
+            onChange={forceUpdate}
+            findOptions={{
+              queryName: PlanBaselineEntity,
+              filterOptions: [{ token: PlanBaselineEntity.token(b => b.projectPlan), value: projectPlan }],
+              orderOptions: [{ token: PlanBaselineEntity.token(b => b.date), orderType: 'Descending' }]
+            }}
+          />
         </div>
-        <div className="col-sm-9 p-0 d-flex justify-content-end">
+        <div className="col-sm-10 p-0 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
-          {projectPlan && <button className="btn btn-sm btn-outline-secondary" onClick={e => {
-            if (!svgRef.current)
-              return;
-
-            const originalSVG = svgRef.current;
-            const workPackages = nodes!.filter(wpi => wpi.node.parent == null || expandedNodes.contains(Number(wpi.node.parent.id))).map(wpi => wpi.node);
-
-            const clonedSVG = originalSVG.cloneNode(true) as SVGSVGElement;
-            clonedSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-            const svgNS = "http://www.w3.org/2000/svg";
-            const headerHeight = 80; 
-            const rowHeight = 50; 
-            clonedSVG.querySelectorAll(".exclude-from-export").forEach(el => el.remove());
-
-            // Measure text widths dynamically
-            const measureTextWidth = (text: string, fontSize = "12px") => {
-              const canvas = document.createElement("canvas");
-              const ctx = canvas.getContext("2d");
-              if (!ctx) return 0;
-              ctx.font = `${fontSize}`;
-              return ctx.measureText(text).width;
-            };
-            var idNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.id);
-            var titleNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.title);
-            var startDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate);
-            var endDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate);
-
-            let maxIdWidth = measureTextWidth(idNiceName) + 10;
-            let maxTitleWidth = 200;
-            let maxStartDateWidth = measureTextWidth(startDateNiceName) + 10;
-            let maxEndDateWidth = measureTextWidth(endDateNiceName) + 10;
-
-            workPackages.forEach((wp) => {
-              maxIdWidth = Math.max(maxIdWidth, measureTextWidth(wp.routeId ?? ''));
-              maxTitleWidth = Math.max(maxTitleWidth, measureTextWidth(wp.title));
-              maxStartDateWidth = Math.max(maxStartDateWidth, measureTextWidth(wp.startDate ?? ''));
-              maxEndDateWidth = Math.max(maxEndDateWidth, measureTextWidth(wp.endDate ?? ''));
-            });
-
-            const columnSpacing = 10; // Space between columns
-            const idX = 10;
-            const titleX = idX + maxIdWidth + columnSpacing;
-            const startDateX = titleX + maxTitleWidth + columnSpacing;
-            const endDateX = startDateX + maxStartDateWidth + columnSpacing;
-            const listWidth = endDateX + maxEndDateWidth; // Total list width
-
-            // Calculate final SVG size
-            const chartBBox = originalSVG.getBBox(); // Get chart width/height
-            const finalWidth = listWidth + chartBBox.width;
-            const finalHeight = Math.max(chartBBox.height, headerHeight + (workPackages.length + 1) * rowHeight);
-
-            // Create new SVG element
-            const newSVG = document.createElementNS(svgNS, "svg");
-            newSVG.setAttribute("width", finalWidth.toString());
-            newSVG.setAttribute("height", finalHeight.toString());
-            newSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-            newSVG.setAttribute("shape-rendering", "crispedges");
-
-            const textGroup = document.createElementNS(svgNS, "g");
-
-            const headers = [idNiceName, titleNiceName, startDateNiceName, endDateNiceName];
-            const headerXPositions = [idX, titleX, startDateX, endDateX];
-
-            const headerRect = document.createElementNS(svgNS, "rect");
-            headerRect.setAttribute("width", listWidth.toString());
-            headerRect.setAttribute("height", headerHeight.toString());
-            headerRect.setAttribute("fill", PLAN_HEADER_COLOR);
-            textGroup.appendChild(headerRect);
-          
-            headers.forEach((header, i) => {
-              const text = document.createElementNS(svgNS, "text");
-              text.setAttribute("x", headerXPositions[i].toString());
-              text.setAttribute("y", (headerHeight / 2).toString());
-              text.setAttribute("font-size", "14");
-              text.setAttribute("font-weight", "bold");
-              text.setAttribute("fill", "black");
-              text.textContent = header;
-              textGroup.appendChild(text);
-            });
-
-            var format = 'dd.MM.yyyy';
-
-            workPackages.forEach((wp, index) => {
-              const textY = headerHeight + index * rowHeight + rowHeight / 2;
-              const lineY = headerHeight + (index + 1) * rowHeight;
-              let level = wp.isNew ? 0 : wp.routeId!.split('.').length - 2;
-              const textData = [wp.routeId, wp.title?.etc(70 - level * 3), wp.startDate ? DateTime.fromISO(wp.startDate, { zone: 'utc' }).toFormat(format) : '', wp.endDate ? DateTime.fromISO(wp.endDate, { zone: 'utc' }).toFormat(format) : ''];
-              const textXPositions = [idX, titleX, startDateX, endDateX];
-              const indent =  level * 20;
-              textData.forEach((text, i) => {
-                if(i < 2)
-                  textXPositions[i] += indent;
-
-                const textElement = document.createElementNS(svgNS, "text");
-                textElement.setAttribute("x", textXPositions[i].toString());
-                textElement.setAttribute("y", textY.toString());
-                textElement.setAttribute("font-size", "12");
-                textElement.setAttribute("fill", "black");
-                textElement.textContent = text;
-                textGroup.appendChild(textElement);
-
-                const line = document.createElementNS(svgNS, "line");
-                line.setAttribute("x1", '0');
-                line.setAttribute("x2", listWidth.toString());
-                line.setAttribute("y1", lineY.toString());
-                line.setAttribute("y2", lineY.toString());
-                line.setAttribute("stroke", PLAN_LINE_COLOR);
-                //line.setAttribute("stroke-width", '1');
-                textGroup.appendChild(line);
-              });
-            });
-            newSVG.appendChild(textGroup);
-
-            // Move the chart to the right and append it
-            const chartGroup = document.createElementNS(svgNS, "g");
-            chartGroup.setAttribute("transform", `translate(${listWidth}, 0)`);
-            chartGroup.innerHTML = clonedSVG.innerHTML;
-            newSVG.appendChild(chartGroup);
-
-            downloadSVG(newSVG, `${ProjectPlanEntity.niceName()} ${projectPlan!.name}`);
-          }}>
+          {projectPlan && <button className="btn btn-sm btn-outline-secondary py-0" style={{ height: 31 }} onClick={handleDownloadChartClick(svgRef, nodes, expandedNodes, projectPlan)}>
             <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
           </button>}
-          {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+          {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2 py-0' style={{ height: 31 }} onClick={e => {
             e.preventDefault();
             WorkPackageClient.API.exportWorkPackagesToExcel(toLite(projectPlan!));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
@@ -640,7 +593,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               reloadNodes();
             });
           }}><FontAwesomeIcon className='mx-1' icon='arrows-retweet' /> {WorkPackageMessage.UpdateManualByEffort.niceToString()}</button>}
-          {projectPlan && nodes && <button className="btn btn-sm btn-outline-secondary mx-2" onClick={e => {
+          {projectPlan && nodes && <button className="btn btn-sm btn-outline-secondary mx-2 py-0" style={{ height: 31 }} onClick={e => {
             e.preventDefault();
             MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
@@ -650,6 +603,13 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               buttons: 'ok'
             })
           }}>{WorkPackageMessage.Summary.niceToString()}</button>}
+          {projectPlan && wpInfos && model.selectedView == 'Baseline' && <button className="btn btn-sm btn-outline-secondary me-2 py-0" style={{ height: 31 }} onClick={async e => {
+            e.preventDefault();
+            var baseline = await Operations.API.constructFromEntity(projectPlan, PlanBaselineOperation.Create);
+            if (!baseline)
+              return;
+            Navigator.view(baseline).then(r => reloadPreviousVersion());
+          }}><FontAwesomeIcon className='mx-1' icon='plus' /> {WorkPackageMessage.NewBaseline.niceToString()}</button>}
           <EnumLine ctx={modelCtx.subCtx(m => m.selectedView, { formGroupStyle: 'None' })} onChange={forceUpdate} />
         </div>
       </div>
@@ -661,17 +621,18 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
                 {WorkPackageMessage.Name.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10' title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()} />
               </div>
+              <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 5, marginRight: 15 }}></div>
             </div>
             <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-3")}>
               <div className='ms-1'>
                 {WorkPackageMessage.Info.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10'
-                  title={model.selectedView == 'Manual' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationProgress.niceToString() :
+                  title={model.selectedView == 'Manual' || model.selectedView == 'Baseline' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationProgress.niceToString() :
                     model.selectedView == 'Effort' ? WorkPackageMessage.WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort.niceToString() :
                       undefined}
                 />
               </div>
-              {!isMobile && <button className='btn btn-sm border-0' onClick={e => {
+              {!isMobile && <button className='btn btn-sm border-0 p-0' onClick={e => {
                 e.preventDefault();
                 setIsInfoExpanded(a => !a);
               }}><FontAwesomeIcon fontSize='10' icon={isInfoExpanded ? 'chevron-double-left' : 'chevron-double-right'} /></button>}
@@ -713,6 +674,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
           {nodes && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectPlannerChart
             div={divRef.current!}
             svgRef={svgRef}
+            connections={connections ?? []}
             startDate={viewStartDate}
             endDate={viewEndDate}
             setStartDate={setViewStartDate}
@@ -722,11 +684,137 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             expandedNodes={expandedNodes}
             viewMode={model.selectedView}
             wpInfoMap={wpInfos}
+            previousVersionMap={previousVersion}
           />}
         </div>}
       </div>
     </div>
   );
+}
+
+function handleDownloadChartClick(svgRef: React.RefObject<SVGSVGElement>, nodes: NodeInfo[] | null, expandedNodes: number[], projectPlan: ProjectPlanEntity): React.MouseEventHandler<HTMLButtonElement> | undefined {
+    return e => {
+        if (!svgRef.current)
+            return
+
+        const originalSVG = svgRef.current
+        const workPackages = nodes!.filter(wpi => wpi.node.parent == null || expandedNodes.contains(Number(wpi.node.parent.id))).map(wpi => wpi.node)
+
+        const clonedSVG = originalSVG.cloneNode(true) as SVGSVGElement
+        clonedSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg")
+        const svgNS = "http://www.w3.org/2000/svg"
+        const headerHeight = 80
+        const rowHeight = 50
+        clonedSVG.querySelectorAll(".exclude-from-export").forEach(el => el.remove())
+
+        // Measure text widths dynamically
+        const measureTextWidth = (text: string, fontSize = "12px") => {
+            const canvas = document.createElement("canvas")
+            const ctx = canvas.getContext("2d")
+            if (!ctx) return 0
+            ctx.font = `${fontSize}`
+            return ctx.measureText(text).width
+        }
+        var idNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.id)
+        var titleNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.title)
+        var startDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate)
+        var endDateNiceName = ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate)
+
+        let maxIdWidth = measureTextWidth(idNiceName) + 10
+        let maxTitleWidth = 200
+        let maxStartDateWidth = measureTextWidth(startDateNiceName) + 10
+        let maxEndDateWidth = measureTextWidth(endDateNiceName) + 10
+
+        workPackages.forEach((wp) => {
+            maxIdWidth = Math.max(maxIdWidth, measureTextWidth(wp.routeId ?? ''))
+            maxTitleWidth = Math.max(maxTitleWidth, measureTextWidth(wp.title))
+            maxStartDateWidth = Math.max(maxStartDateWidth, measureTextWidth(wp.startDate ?? ''))
+            maxEndDateWidth = Math.max(maxEndDateWidth, measureTextWidth(wp.endDate ?? ''))
+        })
+
+        const columnSpacing = 10 // Space between columns
+        const idX = 10
+        const titleX = idX + maxIdWidth + columnSpacing
+        const startDateX = titleX + maxTitleWidth + columnSpacing
+        const endDateX = startDateX + maxStartDateWidth + columnSpacing
+        const listWidth = endDateX + maxEndDateWidth // Total list width
+
+
+        // Calculate final SVG size
+        const chartBBox = originalSVG.getBBox() // Get chart width/height
+        const finalWidth = listWidth + chartBBox.width
+        const finalHeight = Math.max(chartBBox.height, headerHeight + (workPackages.length + 1) * rowHeight)
+
+        // Create new SVG element
+        const newSVG = document.createElementNS(svgNS, "svg")
+        newSVG.setAttribute("width", finalWidth.toString())
+        newSVG.setAttribute("height", finalHeight.toString())
+        newSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg")
+        newSVG.setAttribute("shape-rendering", "crispedges")
+
+        const textGroup = document.createElementNS(svgNS, "g")
+
+        const headers = [idNiceName, titleNiceName, startDateNiceName, endDateNiceName]
+        const headerXPositions = [idX, titleX, startDateX, endDateX]
+
+        const headerRect = document.createElementNS(svgNS, "rect")
+        headerRect.setAttribute("width", listWidth.toString())
+        headerRect.setAttribute("height", headerHeight.toString())
+        headerRect.setAttribute("fill", PLAN_HEADER_COLOR)
+        textGroup.appendChild(headerRect)
+
+        headers.forEach((header, i) => {
+            const text = document.createElementNS(svgNS, "text")
+            text.setAttribute("x", headerXPositions[i].toString())
+            text.setAttribute("y", (headerHeight / 2).toString())
+            text.setAttribute("font-size", "14")
+            text.setAttribute("font-weight", "bold")
+            text.setAttribute("fill", "black")
+            text.textContent = header
+            textGroup.appendChild(text)
+        })
+
+        var format = 'dd.MM.yyyy'
+
+        workPackages.forEach((wp, index) => {
+            const textY = headerHeight + index * rowHeight + rowHeight / 2
+            const lineY = headerHeight + (index + 1) * rowHeight
+            let level = wp.isNew ? 0 : wp.routeId!.split('.').length - 2
+            const textData = [wp.routeId, wp.title?.etc(70 - level * 3), wp.startDate ? DateTime.fromISO(wp.startDate, { zone: 'utc' }).toFormat(format) : '', wp.endDate ? DateTime.fromISO(wp.endDate, { zone: 'utc' }).toFormat(format) : '']
+            const textXPositions = [idX, titleX, startDateX, endDateX]
+            const indent = level * 20
+            textData.forEach((text, i) => {
+                if (i < 2)
+                    textXPositions[i] += indent
+
+                const textElement = document.createElementNS(svgNS, "text")
+                textElement.setAttribute("x", textXPositions[i].toString())
+                textElement.setAttribute("y", textY.toString())
+                textElement.setAttribute("font-size", "12")
+                textElement.setAttribute("fill", "black")
+                textElement.textContent = text
+                textGroup.appendChild(textElement)
+
+                const line = document.createElementNS(svgNS, "line")
+                line.setAttribute("x1", '0')
+                line.setAttribute("x2", listWidth.toString())
+                line.setAttribute("y1", lineY.toString())
+                line.setAttribute("y2", lineY.toString())
+                line.setAttribute("stroke", PLAN_LINE_COLOR)
+                //line.setAttribute("stroke-width", '1');
+                textGroup.appendChild(line)
+            })
+        })
+        newSVG.appendChild(textGroup)
+
+        // Move the chart to the right and append it
+        const chartGroup = document.createElementNS(svgNS, "g")
+        chartGroup.setAttribute("transform", `translate(${listWidth}, 0)`)
+        chartGroup.innerHTML = clonedSVG.innerHTML
+        newSVG.appendChild(chartGroup)
+
+        downloadSVG(newSVG, `${ProjectPlanEntity.niceName()} ${projectPlan!.name}`)
+    }
 }
 
 function useBeforeUnload(shouldWarn: boolean) {

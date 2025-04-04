@@ -1,11 +1,11 @@
 import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines'
-import { ProjectPlanEntity } from '../Meros.Planning.WorkPackage';
+import { PlanBaselineEntity, ProjectPlanEntity } from '../Meros.Planning.WorkPackage';
 import { SearchControl } from '../../../../Framework/Signum/React/Search';
 import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
 
 export default function ProjectPlan(p: { ctx: TypeContext<ProjectPlanEntity> }): React.JSX.Element {
-  var ctx = p.ctx.subCtx({ labelColumns: 4 });
+  var ctx = p.ctx.subCtx({ labelColumns: 6 });
 
   return (
     <div>
@@ -23,6 +23,7 @@ export default function ProjectPlan(p: { ctx: TypeContext<ProjectPlanEntity> }):
           <AutoLine ctx={ctx.subCtx(s => s.planTolerance)} />
         </div>
       </div>
+      <SearchControl showTitle='h5' findOptions={{ queryName: PlanBaselineEntity, filterOptions: [{ token: PlanBaselineEntity.token(pr => pr.projectPlan), value: ctx.value }] }} />
       <SearchControl showTitle='h5' findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(pr => pr.project), value: ctx.value.project }] }} />
     </div>
   );
