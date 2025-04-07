@@ -384,9 +384,9 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       if (!nodes)
         return;
 
-      let sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!, {zone: 'utc'}).startOf('day').startOf('week');
+      let sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!, { zone: 'utc' }).startOf('day').minus({ 'week' : 1}).startOf('week');
       if (!sDate.isValid && planStartDate && (!viewStartDate || planStartDate < viewStartDate))
-        setViewStartDate(planStartDate.startOf('day').startOf('week'));
+        setViewStartDate(planStartDate.startOf('day').minus({ 'week': 1 }).startOf('week'));
 
       if (sDate.isValid && (!viewStartDate || sDate < viewStartDate))
         setViewStartDate(sDate);
@@ -408,7 +408,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         return;
 
       if (!viewStartDate || planStartDate < viewStartDate)
-        setViewStartDate(planStartDate.startOf('day').startOf('week'));
+        setViewStartDate(planStartDate.startOf('day').minus({ 'week': 1 }).startOf('week'));
 
       let endDate = wpInfos.size > 0 ? Array.from(wpInfos.values()).max(wpi => wpi.endDate)! : planStartDate.plus({ month: 1 });
       if (!viewEndDate || endDate > viewEndDate)
@@ -420,18 +420,18 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
       let prevWP = Array.from(previousVersion.values()).filter(pwp => nodes.some(n => n.node.id == pwp.id));
 
-      let sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!, { zone: 'utc' }).startOf('day').startOf('week');
-      let prevSDate = DateTime.fromISO(prevWP.min(n => n.startDate)!, { zone: 'utc' }).startOf('day').startOf('week');
-      let minDate = sDate > prevSDate ? prevSDate : sDate;
+      let sDate = DateTime.fromISO(nodes.min(n => n.node.startDate)!, { zone: 'utc' }).startOf('day').minus({ 'week': 1 }).startOf('week');
+      let prevSDate = DateTime.fromISO(prevWP.min(n => n.startDate)!, { zone: 'utc' }).startOf('day').minus({ 'week': 1 }).startOf('week');
+      let minDate = DateTime.min(sDate, prevSDate);
       if (!minDate.isValid && planStartDate && (!viewStartDate || planStartDate < viewStartDate))
-        setViewStartDate(planStartDate.startOf('day').startOf('week'));
+        setViewStartDate(planStartDate.startOf('day').minus({ 'week': 1 }).startOf('week'));
 
       if (minDate.isValid && (!viewStartDate || minDate < viewStartDate))
         setViewStartDate(minDate);
 
       let eDate = DateTime.fromISO(nodes.max(n => n.node.endDate)!, { zone: 'utc' }).endOf('week');
       let prevEDate = DateTime.fromISO(prevWP.max(n => n.endDate)!, { zone: 'utc' }).endOf('week');
-      let maxDate = prevEDate > eDate ? prevEDate : eDate;
+      let maxDate = DateTime.max(prevEDate, eDate);
 
       if (!maxDate.isValid && planStartDate) {
         let endDate = minDate.isValid ? minDate.plus({ month: 2 }) : planStartDate.plus({ month: 1 });
