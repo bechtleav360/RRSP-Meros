@@ -2,7 +2,7 @@ import * as React from 'react'
 import { getToString, Lite } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import ContextMenu, { ContextMenuPosition } from '@framework/SearchControl/ContextMenu';
+import ContextMenu, { ContextMenuPosition, getPositionElement } from '@framework/SearchControl/ContextMenu';
 import { Dropdown } from 'react-bootstrap';
 import { BoardMessage } from '../Meros.Tasks';
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto';
@@ -27,13 +27,10 @@ export function UserSelector({ user, onChange, users, onOpen }: UserSelectorProp
     if (contextMenu)
       setContextMenu(undefined);
     else
-      setContextMenu(ContextMenu.getPositionElement(e.currentTarget));
+      setContextMenu(getPositionElement(e.currentTarget));
   }
 
-  function handleOnHide(e: MouseEvent | TouchEvent) {
-    if (aRef.current!.contains(e.target as Element) || e.target == aRef.current)
-      return;
-
+  function handleOnHide() {
     setContextMenu(undefined)
   }
 

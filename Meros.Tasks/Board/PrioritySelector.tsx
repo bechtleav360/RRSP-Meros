@@ -3,7 +3,7 @@ import { JavascriptMessage, Lite, SearchMessage } from '@framework/Signum.Entiti
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Color } from '@framework/Basics/Color';
-import ContextMenu, { ContextMenuPosition } from '@framework/SearchControl/ContextMenu';
+import ContextMenu, { ContextMenuPosition, getPositionElement } from '@framework/SearchControl/ContextMenu';
 import { Dropdown } from 'react-bootstrap';
 import { BoardMessage, TaskEntity, TaskPriority } from '../Meros.Tasks';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
@@ -26,13 +26,10 @@ export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelecto
     if (contextMenu)
       setContextMenu(undefined);
     else
-      setContextMenu(ContextMenu.getPositionElement(e.currentTarget, true));
+      setContextMenu(getPositionElement(e.currentTarget, true));
   }
 
-  function handleOnHide(e: MouseEvent | TouchEvent) {
-    if (aRef.current!.contains(e.target as Element) || e.target == aRef.current)
-      return;
-
+  function handleOnHide() {
     setContextMenu(undefined)
   }
 
