@@ -480,7 +480,7 @@ export function ProjectPlannerChart(p: {
 
           if (d.to.x < d.from.x + 5) {
             return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"
-              points={`${d.from.x} ${d.from.y}, ${d.from.x + 2} ${d.from.y} ${d.from.x + 2} ${d.to.y - yRule.size('milestone') / 2}`}
+              points={`${d.from.x} ${d.from.y}, ${d.from.x + 2} ${d.from.y} ${d.from.x + 2} ${d.to.y > d.from.y ? d.to.y - yRule.size('milestone') / 2 : d.to.y + yRule.size('milestone') / 2}`}
               fill="none"
               stroke={d.from.x <= d.to.x ? PLAN_DEPENDENCY : "red"}
               strokeWidth="1"
