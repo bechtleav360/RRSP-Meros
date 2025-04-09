@@ -21,14 +21,24 @@ import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import * as AppContext from '@framework/AppContext'
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../Framework/Signum/React/useSignalR';
-import { HubConnectionState } from '@microsoft/signalr'
+import { HubConnection, HubConnectionState } from '@microsoft/signalr'
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { ValidationError } from '../../../Framework/Signum/React/Services';
 import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 
 
 
-export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, model: ProtocolModel, meetingProtocol: MeetingProtocolEntity, isEncrypted: boolean, isReadOnly: boolean, confluence: PushConfluenceEmbedded | null, extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[] }): React.JSX.Element {
+export function ProtocolPointTable(p: {
+  ctx: TypeContext<MeetingProtocolEntity>,
+  hubConnection: HubConnection,
+  model: ProtocolModel,
+  meetingProtocol: MeetingProtocolEntity,
+  isEncrypted: boolean,
+  isReadOnly: boolean,
+  confluence: PushConfluenceEmbedded | null,
+  extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[]
+}): React.JSX.Element {
+  const conn = p.hubConnection;
   const forceUpdate = useForceUpdate();
 
   var modelCtx = TypeContext.root(p.model).subCtx({ formGroupStyle: 'Basic', readOnly: p.ctx.readOnly });
@@ -54,7 +64,6 @@ export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, 
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const hubKey = liteKey(toLite(p.meetingProtocol));
-  const conn = useSignalRConnection("/api/protocolhub");
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<ProtocolClient.ProtocolConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
 
@@ -118,7 +127,7 @@ export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, 
   const tableRef = React.useRef<EntityTableController<ProtocolPointEntity, unknown>>(null);
 
   function handleFocus(node: ProtocolPointEntity) {
-    if (!node.isNew && conn?.state == 'Connected') 
+    if (!node.isNew && conn.state == 'Connected') 
       conn.send("AddLock", hubKey, toLite(node));
   }
 
