@@ -47,7 +47,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   }, [ctx.value.project]);
 
   const forceUpdate = useForceUpdate();
-
+  const conn = useSignalRConnection("/api/protocolhub");
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => model.protocolPoints.some(a => a.element.saving == "error" || a.element.saving instanceof Promise) ? true : undefined
   }), [p.innerRef])
@@ -261,7 +261,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
         ]}
       />
-      {ctx.value.isNew || projectSetting?.isEncrypted == null || <ProtocolPointTable ctx={ctx} model={model}
+      {ctx.value.isNew || projectSetting?.isEncrypted == null || conn == null || <ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
         meetingProtocol={ctx.value} isEncrypted={projectSetting.isEncrypted} isReadOnly={ctx.readOnly} confluence={projectSetting.pushConfluence} />}
     </div>
   );
