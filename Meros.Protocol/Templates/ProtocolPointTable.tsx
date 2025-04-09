@@ -118,7 +118,7 @@ export function ProtocolPointTable(p: {ctx: TypeContext<MeetingProtocolEntity>, 
   const tableRef = React.useRef<EntityTableController<ProtocolPointEntity, unknown>>(null);
 
   function handleFocus(node: ProtocolPointEntity) {
-    if (!node.isNew && conn) 
+    if (!node.isNew && conn?.state == 'Connected') 
       conn.send("AddLock", hubKey, toLite(node));
   }
 
