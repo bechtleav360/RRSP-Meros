@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { AutoLine, TypeContext, EntityTabRepeater, EntityStrip } from '@framework/Lines'
-import { useForceUpdate } from '@framework/Hooks';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { ContractDocumentEntity, ContractEntity, ContractMessage, ContractProductEntity } from '../Meros.Contract';
 import './Contract.css';
 import ContractProduct from './ContractProduct';
@@ -9,9 +9,11 @@ import { SearchControl } from '../../../Framework/Signum/React/Search';
 import { DateTime } from 'luxon';
 import { AuthClient } from '../../../Framework/Extensions/Signum.Authorization/AuthClient';
 import { AuthAdminClient } from '../../../Framework/Extensions/Signum.Authorization/AuthAdminClient';
-import { is, toLite } from '../../../Framework/Signum/React/Signum.Entities';
+import { is, Lite, toLite } from '../../../Framework/Signum/React/Signum.Entities';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { Navigator } from '@framework/Navigator'
+import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
+import { ContractClient } from '../ContractClient';
 
 export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ labelColumns: 3 });
@@ -25,10 +27,26 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
   }
 
   function getTerminationText() {
-    if (ctx.value.terminationPeriod! >= 0 && ctx.value.runTime && ((ctx.value.orderDate && (ctx.value.purchaseDateEqualsStartDate == true)) || ctx.value.startDate)) {
-      var startdate = DateTime.fromISO(ctx.value.purchaseDateEqualsStartDate ? ctx.value.orderDate : ctx.value.startDate!.valueOf());
-      var datetime = DateTime.fromISO(startdate.plus({ months: ctx.value.runTime }).minus({ months: ctx.value.terminationPeriod! }).toString()).toFormat("dd.MM.yyyy");
-      return ContractMessage.TheContractMustBeTerminatedBy0AtTheLatest.niceToString(datetime);
+    if (ctx.value.status != "Draft" && ctx.value.terminationPeriod! >= 0 && ctx.value.runTime && ((ctx.value.orderDate && (ctx.value.purchaseDateEqualsStartDate == true)) || ctx.value.startDate)) {
+      var startDate = DateTime.fromISO((ctx.value.purchaseDateEqualsStartDate ? ctx.value.orderDate : ctx.value.startDate!.valueOf())!);
+      var exDate = startDate;
+      var checkDate = startDate;
+      do {
+        exDate = DateTime.fromISO(exDate.plus({ months: ctx.value.runTime }).toString());
+        if (ctx.value.terminationPeriodUnit == "Day")
+          checkDate = exDate.minus({ days: ctx.value.terminationPeriod! })
+        else if (ctx.value.terminationPeriodUnit == "Week")
+          checkDate = exDate.minus({ weeks: ctx.value.terminationPeriod! })
+        else if (ctx.value.terminationPeriodUnit == "Month")
+          checkDate = exDate.minus({ months: ctx.value.terminationPeriod! })
+        else if (ctx.value.terminationPeriodUnit == "Year")
+          checkDate = exDate.minus({ years: ctx.value.terminationPeriod! })
+        else
+          return "Not expected TerminationPeriodUnit";
+
+        console.log(DateTime.fromISO(checkDate.toString()).toFormat("dd.MM.yyyy"));
+      } while (checkDate < DateTime.now())
+      return ContractMessage.TheContractMustBeTerminatedBy0AtTheLatest.niceToString(DateTime.fromISO(checkDate.toString()).toFormat("dd.MM.yyyy"));
     }
     return "";
   }
@@ -36,16 +54,23 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
   var [interval, setInterval] = React.useState(false);
   var [currency, setCurrency] = React.useState("€");
   var [readOnly, setReadOnly] = React.useState(ctx.subCtx(a => a.contractname).isMemberReadOnly());
+  var [mandatory, setMandatory] = React.useState(!ctx.value.isNew || !(ctx.value.status == "Draft"));
   var [hidden, setHidden] = React.useState(ctx.subCtx(a => a.optionalData).isMemberHidden());
+  var [lastUpdate, setLastUpdate] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     ctx.value.notificationOnStatusChange = true;
     updateIssuer();
+    //ContractClient.API.updateByLastUser(toLite(ctx.value)).then(u => setLastUpdate(u));
   }, []);
 
   React.useEffect(() => {
     setInterval(ctx.value.contractType == "Subscription" || ctx.value.contractType == "VolumeLicensing");
   }, [ctx.value.contractType]);
+
+  React.useEffect(() => {
+    getTerminationText();
+  }, [ctx.value.terminationPeriod, ctx.value.terminationPeriodUnit, ctx.value.orderDate, ctx.value.purchaseDateEqualsStartDate, ctx.value.startDate, ctx.value.runTime]);
 
   function updateIssuer() {
     if (ctx.value.issuer != null) {
@@ -60,41 +85,62 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
     <Tabs unmountOnExit mountOnEnter>
       <Tab eventKey="data" title={ContractMessage.Data.niceToString()}>
         <div className="ContractModule">
+          {lastUpdate != null && lastUpdate != undefined &&
+              <div className="alert alter-info" role="alert">
+                {ContractMessage.LastUpdatedBy0.niceToString(lastUpdate)}
+            </div>}
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(a => a.contractname)} mandatory readOnly={readOnly} />
+              <AutoLine ctx={ctx.subCtx(a => a.contractname)} mandatory={mandatory} readOnly={readOnly} />
             </div>
             <div className="col-sm-6"></div>
           </div>
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(a => a.issuer)} mandatory onChange={updateIssuer} readOnly={readOnly} />
-              <AutoLine ctx={ctx.subCtx(a => a.orderDate)} mandatory readOnly={readOnly} />
+              <AutoLine ctx={ctx.subCtx(a => a.issuer)} mandatory={mandatory} onChange={updateIssuer} readOnly={readOnly} />
+              <AutoLine ctx={ctx.subCtx(a => a.issuerEqualsContractPartner)} onChange={forceUpdate} readOnly={readOnly} />
+              <AutoLine ctx={ctx.subCtx(a => a.orderDate)} mandatory={mandatory} readOnly={readOnly} />
               <AutoLine ctx={ctx.subCtx(a => a.purchaseDateEqualsStartDate)} onChange={forceUpdate} readOnly={readOnly} />
             </div>
             <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(a => a.contractPartner)} mandatory readOnly={readOnly} />
-              {!ctx.value.purchaseDateEqualsStartDate && <AutoLine ctx={ctx.subCtx(a => a.startDate)} mandatory onChange={forceUpdate} readOnly={readOnly} />}
+              {!ctx.value.issuerEqualsContractPartner && <AutoLine ctx={ctx.subCtx(a => a.contractPartner)} mandatory={mandatory} onChange={forceUpdate} readOnly={readOnly} />}
+              {!ctx.value.purchaseDateEqualsStartDate && <AutoLine ctx={ctx.subCtx(a => a.startDate)} mandatory={mandatory} onChange={forceUpdate} readOnly={readOnly} />}
             </div>
           </div>
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(a => a.contractType)} mandatory onChange={forceUpdate} readOnly={readOnly} />
-              {interval && <AutoLine ctx={ctx.subCtx(a => a.renewType)} mandatory readOnly={readOnly} />}
-              {interval && <AutoLine ctx={ctx.subCtx(a => a.runTime)} mandatory readOnly={readOnly} />}
+              <AutoLine ctx={ctx.subCtx(a => a.contractType)} mandatory={mandatory} onChange={forceUpdate} readOnly={readOnly} />
+              {interval && <AutoLine ctx={ctx.subCtx(a => a.renewType)} mandatory={mandatory} readOnly={readOnly} />}
+              {interval && <AutoLine ctx={ctx.subCtx(a => a.runTime)} mandatory={mandatory} onChange={forceUpdate} readOnly={readOnly} />}
               {interval && <AutoLine ctx={ctx.subCtx(a => a.paymentMethod)} readOnly={readOnly} />}
               {interval && <AutoLine ctx={ctx.subCtx(a => a.alternativePaymentMethod)} readOnly={readOnly} />}
-              {interval && <AutoLine ctx={ctx.subCtx(a => a.terminationPeriod)} mandatory onChange={forceUpdate} readOnly={readOnly} />}
+            </div>
+            <div className="col-sm-6">
+              {interval && <AutoLine ctx={ctx.subCtx(a => a.paymentInterval)} mandatory={mandatory} onChange={forceUpdate} readOnly={readOnly} />}
+            </div>
+          </div>
+          {interval &&
+            <div className="row">
+                <div className="col-sm-6">
+                  <div className="row">
+                    <div className="col-sm-10 custom-fordropdown-contract">
+                    <AutoLine ctx={ctx.subCtx(a => a.terminationPeriod)} mandatory={mandatory} onChange={forceUpdate} readOnly={readOnly} />
+                  </div>
+                  <div className="col-sm-2 custom-dropdown-contract">
+                    <AutoLine ctx={ctx.subCtx(a => a.terminationPeriodUnit)} onChange={forceUpdate} readOnly={readOnly} label={false} />
+                  </div>
+                </div>
+              </div>
+            </div>}
+          <div className="row">
+            <div className="col-sm-6">
               {(interval && ctx.value.terminationPeriod != null) && <span style={{ color: "orange", fontSize: "80%" }}>{getTerminationText()}</span>}
-              <EntityStrip ctx={ctx.subCtx(a => a.personInCharge)} mandatory vertical readOnly={readOnly} />
-              <EntityStrip ctx={ctx.subCtx(a => a.projects)} mandatory vertical readOnly={readOnly} />
-              <AutoLine ctx={ctx.subCtx(a => a.sum)} mandatory format="currency" unit={currency} readOnly={readOnly} />
+              <EntityStrip ctx={ctx.subCtx(a => a.personInCharge)} mandatory={mandatory} vertical readOnly={readOnly} />
+              <EntityStrip ctx={ctx.subCtx(a => a.projects)} mandatory={mandatory} vertical readOnly={readOnly} />
+              <AutoLine ctx={ctx.subCtx(a => a.sum)} mandatory={mandatory} format="currency" unit={currency} readOnly={readOnly} />
               <AutoLine ctx={ctx.subCtx(a => a.invoiceURL)} readOnly={readOnly} />
               <AutoLine ctx={ctx.subCtx(a => a.notificationOnStatusChange)} readOnly={readOnly} />
               <AutoLine ctx={ctx.subCtx(a => a.notificationViaEmail)} readOnly={readOnly} />
-            </div>
-            <div className="col-sm-6">
-              {interval && <AutoLine ctx={ctx.subCtx(a => a.paymentInterval)} mandatory onChange={forceUpdate} readOnly={readOnly} />}
             </div>
           </div>
         </div>

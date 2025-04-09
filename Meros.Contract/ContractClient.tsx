@@ -9,12 +9,14 @@ import { Constructor } from '../../Framework/Signum/React/Constructor'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import './Templates/Contract.css';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
-import { toLite } from '@framework/Signum.Entities'
+import { Lite, toLite } from '@framework/Signum.Entities'
 import { DateTime } from 'luxon';
 import MessageModal from '../../Framework/Signum/React/Modals/MessageModal'
 
 import { TypeContext } from '@framework/Lines'
 import { TypeAllowedBasic, QueryAllowed, PropertyAllowed } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
+import { UserEntity } from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import { ajaxPost } from '../../Framework/Signum/React/Services'
 
 export namespace ContractClient {
 
@@ -22,7 +24,7 @@ export namespace ContractClient {
 
     ChangeLogClient.registerChangeLogModule("Meros.Contract", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(ContractEntity, a => import('./Templates/Contract'), {avoidPopup: false}));
+    Navigator.addSettings(new EntitySettings(ContractEntity, a => import('./Templates/Contract'), {avoidPopup: true}));
     Constructor.registerConstructor(ContractEntity, props => ContractEntity.New({ optionalData: OptionalProductDataEmbedded.New(), ...props }));
     Navigator.addSettings(new EntitySettings(ContractProductEntity, a => import('./Templates/ContractProduct')));
     Constructor.registerConstructor(ContractProductEntity, props => ContractProductEntity.New({ physicalPlace: ProductPhysicalPlaceEmbedded.New(), ...props }));
@@ -33,7 +35,9 @@ export namespace ContractClient {
     Constructor.registerConstructor(ContractDocumentEntity, props => ContractDocumentEntity.New({ user: toLite(AuthClient.currentUser()), uploadDate: DateTime.now().toString(), ...props }));
 
     Operations.addSettings(new EntityOperationSettings(ContractOperation.Deactivate, { color: "warning", hideOnCanExecute: false }));
+    Operations.addSettings(new EntityOperationSettings(ContractOperation.Activate, { color: "primary", hideOnCanExecute: false }));
     Operations.addSettings(new EntityOperationSettings(ContractOperation.Reactivate, { color: "warning", hideOnCanExecute: true }));
+    Operations.addSettings(new EntityOperationSettings(ContractOperation.Draft, { color: "secondary"}));
 
     Operations.addSettings(new EntityOperationSettings(ContractOperation.MarkAsAboutToExpire, { color: "danger", isVisible: eoc => false }));
     Operations.addSettings(new EntityOperationSettings(ContractOperation.MarkAsExpired, { color: "danger", isVisible: eoc => false }));
@@ -59,14 +63,16 @@ export namespace ContractClient {
 
   export function ColorBadge(p: { status: ContractStatus | undefined }): React.JSX.Element {
     let color = p.status == ContractStatus.value("Active") ? "#198754" :
-      p.status == ContractStatus.value("Expired") ? "#DC3545" :
-        p.status == ContractStatus.value("Deactivated") ? "#6C757D" :
-          p.status == ContractStatus.value("AboutToExpire") ? "#FFC107" : "grey";
+      p.status == ContractStatus.value("Draft") ? "#454545" :
+        p.status == ContractStatus.value("Expired") ? "#DC3545" :
+          p.status == ContractStatus.value("Deactivated") ? "#6C757D" :
+            p.status == ContractStatus.value("AboutToExpire") ? "#FFC107" : "grey";
 
     let badge = p.status == ContractStatus.value("Active") ? <FontAwesomeIcon icon="check-circle" /> :
-      p.status == ContractStatus.value("Expired") ? <FontAwesomeIcon icon="xmark-circle" /> :
-        p.status == ContractStatus.value("Deactivated") ? <FontAwesomeIcon icon="circle-stop" /> :
-          p.status == ContractStatus.value("AboutToExpire") ? <FontAwesomeIcon icon="clock" /> : <></>;
+      p.status == ContractStatus.value("Draft") ? <FontAwesomeIcon icon="pencil" /> :
+        p.status == ContractStatus.value("Expired") ? <FontAwesomeIcon icon="xmark-circle" /> :
+          p.status == ContractStatus.value("Deactivated") ? <FontAwesomeIcon icon="circle-stop" /> :
+            p.status == ContractStatus.value("AboutToExpire") ? <FontAwesomeIcon icon="clock" /> : <></>;
 
     return (
       <div className="rounded-badge-contract" style={{ backgroundColor: color, }} >
@@ -79,6 +85,8 @@ export namespace ContractClient {
   }
 
   export module API {
-
+    export function updateByLastUser(contract: Lite<ContractEntity>): Promise<string | null> {
+      return ajaxPost({ url: "api/contract/updateByLastUser" }, contract);
+    }
   }
 }
