@@ -14,17 +14,18 @@ public class ContractEntity : Entity
     [StringLengthValidator(Max = 150)]
     public string Contractname { get; set; }
 
-    public Lite<ProductIssuerEntity> Issuer { get; set; }
+    public Lite<ProductIssuerEntity>? Issuer { get; set; }
 
-    public Lite<ProductIssuerEntity> ContractPartner { get; set; }
+    public Lite<ProductIssuerEntity>? ContractPartner { get; set; }
 
-    public DateOnly OrderDate { get; set; }
+    public DateOnly? OrderDate { get; set; }
 
     public DateOnly? StartDate { get; set; }
 
     public bool PurchaseDateEqualsStartDate { get; set; }
+    public bool IssuerEqualsContractPartner { get; set; }
 
-    public ContractType ContractType { get; set; }
+    public ContractType? ContractType { get; set; }
 
     public RenewType? RenewType { get; set; }
 
@@ -36,27 +37,28 @@ public class ContractEntity : Entity
     [Unit("Months"), NumberBetweenValidator(1, 100)]
     public int? PaymentInterval { get; set; }
 
-    [Unit("Months"), NumberBetweenValidator(0, 100)]
+    [NumberBetweenValidator(0, 100)]
     public int? TerminationPeriod { get; set; }
+    public TerminationPeriodUnit TerminationPeriodUnit {  get; set; }
 
     [Unit("Months"), NumberBetweenValidator(1, 100)]
     public int? RunTime { get; set; }
 
-    [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
+    [PreserveOrder, NoRepeatValidator]
     public MList<Lite<UserEntity>> PersonInCharge { get; set; } = new MList<Lite<UserEntity>>();
 
-    [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 0)]
+    [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectEntity>> Projects { get; set; } = new MList<Lite<ProjectEntity>>();
 
     [DecimalsValidator]
-    public decimal Sum { get; set; }
+    public decimal? Sum { get; set; }
 
     public string? InvoiceURL { get; set; }
 
     public bool NotificationOnStatusChange { get; set; }
     public bool NotificationViaEmail { get; set; }
 
-    public ContractStatus Status { get; set; } = ContractStatus.Active;
+    public ContractStatus Status { get; set; } = ContractStatus.Draft;
 
     [Ignore, QueryableProperty] //virtual Mlist
     public MList<ContractDocumentEntity> Documents { get; set; } = new MList<ContractDocumentEntity>();
@@ -72,29 +74,48 @@ public class ContractEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(PaymentInterval) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
-
-        if (pi.Name == nameof(RenewType) && RenewType == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
-
-        if (pi.Name == nameof(PaymentMethod) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName() + "/" + ContractEntity.NicePropertyName((ContractEntity c) => c.AlternativePaymentMethod), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
-
-        if (pi.Name == nameof(TerminationPeriod) && TerminationPeriod == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
-
-        if (pi.Name == nameof(RunTime) && RunTime == null && (ContractType == ContractType.Subscription || ContractType == ContractType.VolumeLicensing))
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{ContractType.Subscription.NiceToString()},{ContractType.VolumeLicensing.NiceToString()}");
-
-        if (pi.Name == nameof(RunTime) && RunTime != null)
+        if (Status != ContractStatus.Draft)
         {
-            if (TerminationPeriod > RunTime)
-                return ValidationMessage._0ShouldBeLessThan1.NiceToString(NicePropertyName(() => TerminationPeriod), NicePropertyName(() => RunTime));
+            if (pi.Name == nameof(ContractType) && ContractType == null)
+                return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
 
-            if (PaymentInterval > RunTime)
-                return ValidationMessage._0ShouldBeLessThan1.NiceToString(NicePropertyName(() => PaymentInterval), NicePropertyName(() => RunTime));
+            if (pi.Name == nameof(PaymentInterval) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
+
+            if (pi.Name == nameof(RenewType) && RenewType == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
+
+            if (pi.Name == nameof(PaymentMethod) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName() + "/" + ContractEntity.NicePropertyName((ContractEntity c) => c.AlternativePaymentMethod), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
+
+            if (pi.Name == nameof(TerminationPeriod) && TerminationPeriod == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
+
+            if (pi.Name == nameof(RunTime) && RunTime == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
+
+            if (pi.Name == nameof(RunTime) && RunTime != null)
+            {
+                if (TerminationPeriod > RunTime)
+                    return ValidationMessage._0ShouldBeLessThan1.NiceToString(NicePropertyName(() => TerminationPeriod), NicePropertyName(() => RunTime));
+
+                if (PaymentInterval > RunTime)
+                    return ValidationMessage._0ShouldBeLessThan1.NiceToString(NicePropertyName(() => PaymentInterval), NicePropertyName(() => RunTime));
+            }
         }
+
+        if(Status != ContractStatus.Draft && (
+            (pi.Name == nameof(Issuer) && Issuer == null) || 
+            (pi.Name == nameof(ContractPartner) && ContractPartner == null) || 
+            (pi.Name == nameof(OrderDate) && OrderDate == null) || 
+            (pi.Name == nameof(ContractType) && ContractType == null) || 
+            (pi.Name == nameof(Sum) && Sum == null)))
+                return ValidationMessage._0IsNecessaryOnState1.NiceToString(NicePropertyName(() => PaymentInterval), ContractStatus.Draft.NiceToString());
+
+        if(Status != ContractStatus.Draft && (
+            (pi.Name == nameof(PersonInCharge) && PersonInCharge.Count < 1) || 
+            (pi.Name == nameof(Projects) && Projects.Count < 1)))
+                return ValidationMessage.TheNumberOfElementsOf0HasToBe12.NiceToString(pi.NiceName(), ComparisonType.GreaterThan.NiceToString(), 0);
 
         return base.PropertyValidation(pi);
     }
@@ -110,7 +131,10 @@ public static class ContractFileType
 [AutoInit]
 public static class ContractOperation
 {
+    public static readonly ConstructSymbol<ContractEntity>.Simple Create;
     public static readonly ExecuteSymbol<ContractEntity> Save;
+    public static readonly ExecuteSymbol<ContractEntity> Draft;
+    public static readonly ExecuteSymbol<ContractEntity> Activate;
     public static readonly ExecuteSymbol<ContractEntity> Deactivate;
     public static readonly ExecuteSymbol<ContractEntity> Reactivate;
     public static readonly ExecuteSymbol<ContractEntity> MarkAsAboutToExpire; //System
@@ -184,12 +208,21 @@ public enum RenewType
     ManualRenew,
 }
 
+public enum TerminationPeriodUnit
+{
+    Day,
+    Week,
+    Month,
+    Year,
+}
+
 public enum ContractStatus
 {
     Active,
     AboutToExpire,
     Expired,
-    Deactivated
+    Deactivated,
+    Draft
 }
 
 public enum ContractMessage
@@ -218,11 +251,18 @@ public enum ContractMessage
     ThereIsCurrentlyNoDocumentToShow,
     [Description("{0} for {1}")]
     Contract0ForIssuer1,
+    [Description("Last updated by {0}")]
+    LastUpdatedBy0,
+    LastUpdateFrom,
+    [Description("Unexpected Contract in status 'Draft' : {0}")]
+    UnexpectedContractInDraft0,
+    NoUsers,
 }
 
 [AutoInit]
 public static class ContractAlert
 {
+    public static readonly AlertTypeSymbol ContractActivated;
     public static readonly AlertTypeSymbol ContractDeactivated;
     public static readonly AlertTypeSymbol ContractReactivated;
     public static readonly AlertTypeSymbol ContractAboutToExpire;
@@ -236,6 +276,8 @@ public static class ContractAlert
 
 public enum ContractAlertMessage
 {
+    [Description("Contract [Target] was activated")]
+    ContractTargetWasActivated,
     [Description("Contract [Target] was deactivated")]
     ContractTargetWasDeactivated,
     [Description("Contract [Target] was reactivated")]

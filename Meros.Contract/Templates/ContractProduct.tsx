@@ -3,7 +3,7 @@ import { AutoLine, EntityStrip, RenderEntity, TypeContext } from '@framework/Lin
 import { ContractMessage, ContractProductEntity, ContractProductMessage, ProductActivationEntity, ProductPhysicalPlaceEmbedded } from '../Meros.Contract';
 import { Tabs, Tab } from 'react-bootstrap';
 import { SearchControl, SearchValueLine } from '../../../Framework/Signum/React/Search';
-import { useAPI } from '../../../Framework/Signum/React/Hooks';
+import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 
@@ -21,6 +21,16 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
     columnOptionsMode: 'ReplaceAll',
     columnOptions: [{ token: ContractProductEntity.token(c => c.entity.physicalPlace!.users).count() }]
   }).then(result => result.rows.first().columns[0] as number), []);
+
+  var [userTab, setUserTab] = React.useState(false);
+  React.useEffect(() => {
+    if (ctx.value.productType == "Publication")
+      setUserTab(true);
+    else if (ctx.value.accessType == "SSO" || ctx.value.accessType == "LoginInformation" || ctx.value.accessType == "PhysicalDevice")
+      setUserTab(true);
+    else
+      setUserTab(false);
+  }, [ctx.value.accessType, ctx.value.productType]);
 
   return (
     <div>
@@ -54,40 +64,17 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
               </div>
             </div>
           </Tab>
-        }
-        {ctx.value.productType == "Publication" &&
-          <Tab eventKey="user" title={ContractProductMessage.Users.niceToString()}>
-            <div className="row">
-                <div className="col-sm-6">
-                  {(ctx.value.physicalPlace && ctx.value.physicalPlace!.users.length >= 10) &&
-                    <SearchValueLine ctx={ctx.subCtx({ labelColumns: 8 })}
-                      initialValue={initialValue}
-                      findOptions={{
-                        queryName: UserEntity,
-                        filterOptions: [
-                          {token: UserEntity.token(c => c.entity).expression("ContractProducts").any(), value: ctx.value},
-                        ],
-                        columnOptions: [
-                          {token: UserEntity.token(c => c.entity.userName) },
-                        ],
-                        columnOptionsMode: "ReplaceAll"
-                      }} />
-                    }
-                    <EntityStrip ctx={ctxBasic.subCtx(a => a.physicalPlace!.users)} vertical />
-              </div>
-            </div>
-          </Tab>
-        }
+          }
         {ctx.value.productType != "Publication" &&
           <Tab eventKey="data" title={ContractProductMessage.Data.niceToString()}>
             <div className="row">
               <div className="col-sm-12">
-                <AutoLine ctx={ctxBasic.subCtx(a => a.accessType)} mandatory />
+                  <AutoLine ctx={ctxBasic.subCtx(a => a.accessType)} mandatory onChange={useForceUpdate()} />
               </div>
             </div>
           </Tab>
-        }
-        {ctx.value.productType != "Publication" &&
+          }
+          {ctx.value.productType != "Publication" && !userTab &&
           <Tab eventKey="activation" title={ContractProductMessage.ProductActivation.niceToString()}>
             <div className="row">
               <div className="col-sm-6">
@@ -102,7 +89,30 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
               </div>
             </div>
           </Tab>
-        }
+          }
+          {userTab &&
+            <Tab eventKey="user" title={ContractProductMessage.Users.niceToString()}>
+              <div className="row">
+                <div className="col-sm-6">
+                  {(ctx.value.physicalPlace && ctx.value.physicalPlace!.users.length >= 10) &&
+                    <SearchValueLine ctx={ctx.subCtx({ labelColumns: 8 })}
+                      initialValue={initialValue}
+                      findOptions={{
+                        queryName: UserEntity,
+                        filterOptions: [
+                          { token: UserEntity.token(c => c.entity).expression("ContractProducts").any(), value: ctx.value },
+                        ],
+                        columnOptions: [
+                          { token: UserEntity.token(c => c.entity.userName) },
+                        ],
+                        columnOptionsMode: "ReplaceAll"
+                      }} />
+                  }
+                  <EntityStrip ctx={ctxBasic.subCtx(a => a.physicalPlace!.users)} vertical />
+                </div>
+              </div>
+            </Tab>
+          }
       </Tabs>
       }
   </div>

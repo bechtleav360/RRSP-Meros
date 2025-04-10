@@ -24,6 +24,7 @@ export type AccessType =
   "CertificateOrToken";
 
 export namespace ContractAlert {
+  export const ContractActivated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ContractAlert.ContractActivated");
   export const ContractDeactivated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ContractAlert.ContractDeactivated");
   export const ContractReactivated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ContractAlert.ContractReactivated");
   export const ContractAboutToExpire : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ContractAlert.ContractAboutToExpire");
@@ -36,6 +37,7 @@ export namespace ContractAlert {
 }
 
 export namespace ContractAlertMessage {
+  export const ContractTargetWasActivated: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWasActivated");
   export const ContractTargetWasDeactivated: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWasDeactivated");
   export const ContractTargetWasReactivated: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWasReactivated");
   export const ContractTargetWillExpireOn0: MessageKey = new MessageKey("ContractAlertMessage", "ContractTargetWillExpireOn0");
@@ -64,21 +66,23 @@ export const ContractEntity: Type<ContractEntity> = new Type<ContractEntity>("Co
 export interface ContractEntity extends Entities.Entity {
   Type: "Contract";
   contractname: string;
-  issuer: Entities.Lite<ProductIssuerEntity>;
-  contractPartner: Entities.Lite<ProductIssuerEntity>;
-  orderDate: string /*DateOnly*/;
+  issuer: Entities.Lite<ProductIssuerEntity> | null;
+  contractPartner: Entities.Lite<ProductIssuerEntity> | null;
+  orderDate: string /*DateOnly*/ | null;
   startDate: string /*DateOnly*/ | null;
   purchaseDateEqualsStartDate: boolean;
-  contractType: ContractType;
+  issuerEqualsContractPartner: boolean;
+  contractType: ContractType | null;
   renewType: RenewType | null;
   paymentMethod: PaymentMethodEntity | null;
   alternativePaymentMethod: string | null;
   paymentInterval: number | null;
   terminationPeriod: number | null;
+  terminationPeriodUnit: TerminationPeriodUnit;
   runTime: number | null;
   personInCharge: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
   projects: Entities.MList<Entities.Lite<Project.ProjectEntity>>;
-  sum: number;
+  sum: number | null;
   invoiceURL: string | null;
   notificationOnStatusChange: boolean;
   notificationViaEmail: boolean;
@@ -109,10 +113,17 @@ export namespace ContractMessage {
   export const ExpirationDate0CannotBeInThePast: MessageKey = new MessageKey("ContractMessage", "ExpirationDate0CannotBeInThePast");
   export const ThereIsCurrentlyNoDocumentToShow: MessageKey = new MessageKey("ContractMessage", "ThereIsCurrentlyNoDocumentToShow");
   export const Contract0ForIssuer1: MessageKey = new MessageKey("ContractMessage", "Contract0ForIssuer1");
+  export const LastUpdatedBy0: MessageKey = new MessageKey("ContractMessage", "LastUpdatedBy0");
+  export const LastUpdateFrom: MessageKey = new MessageKey("ContractMessage", "LastUpdateFrom");
+  export const UnexpectedContractInDraft0: MessageKey = new MessageKey("ContractMessage", "UnexpectedContractInDraft0");
+  export const NoUsers: MessageKey = new MessageKey("ContractMessage", "NoUsers");
 }
 
 export namespace ContractOperation {
+  export const Create : Operations.ConstructSymbol_Simple<ContractEntity> = registerSymbol("Operation", "ContractOperation.Create");
   export const Save : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Save");
+  export const Draft : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Draft");
+  export const Activate : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Activate");
   export const Deactivate : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Deactivate");
   export const Reactivate : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Reactivate");
   export const MarkAsAboutToExpire : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.MarkAsAboutToExpire");
@@ -158,7 +169,8 @@ export type ContractStatus =
   "Active" |
   "AboutToExpire" |
   "Expired" |
-  "Deactivated";
+  "Deactivated" |
+  "Draft";
 
 export namespace ContractTask {
   export const ContractStatusReminder : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "ContractTask.ContractStatusReminder");
@@ -219,8 +231,8 @@ export namespace PaymentMethodOperation {
 export const ProductActivationEntity: Type<ProductActivationEntity> = new Type<ProductActivationEntity>("ProductActivation");
 export interface ProductActivationEntity extends Entities.Entity {
   Type: "ProductActivation";
-  key: string;
-  users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+  key: string | null;
+  users: Entities.MList<Entities.Lite<Authorization.UserEntity>> | null;
   product: Entities.Lite<ContractProductEntity>;
 }
 
@@ -271,4 +283,11 @@ export const RenewType: EnumType<RenewType> = new EnumType<RenewType>("RenewType
 export type RenewType =
   "AutomaticRenew" |
   "ManualRenew";
+
+export const TerminationPeriodUnit: EnumType<TerminationPeriodUnit> = new EnumType<TerminationPeriodUnit>("TerminationPeriodUnit");
+export type TerminationPeriodUnit =
+  "Day" |
+  "Week" |
+  "Month" |
+  "Year";
 

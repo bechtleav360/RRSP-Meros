@@ -28,3 +28,19 @@
     border: 1px solid #8080803b;
     margin-left: 0px !important;
 }
+
+.custom-dropdown-contract {
+    margin-left: auto;
+}
+
+.custom-dropdown-contract label {
+    padding: 0px !important;
+}
+
+.custom-fordropdown-contract {
+    width: 83.3% !important;
+}
+
+.custom-fordropdown-contract .col-sm-9 {
+    padding-left: 60px;
+}
