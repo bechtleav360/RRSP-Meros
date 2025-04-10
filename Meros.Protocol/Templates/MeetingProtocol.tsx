@@ -1,22 +1,15 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
 import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, TextBoxLine, CheckboxLine, NumberLine } from '@framework/Lines'
-import { EntityLink } from '@framework/Search';
-import { CorruptMixin, getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, OperationMessage, toLite, toLiteFat, toMList } from '@framework/Signum.Entities';
-import { Navigator } from '@framework/Navigator';
+import { JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { Operations } from '@framework/Operations';
-import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
-import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity, ProtocolExcelImportModel, MeetingProtocolOperation, ProjectProtocolMixin, ProtocolModel, ProtocolPointOperation, ProtocolPointMoveModel, ProtocolPointAlert } from '../Meros.Protocol';
+import { useForceUpdate } from '@framework/Hooks';
+import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointEntity, MeetingProtocolOperation, ProjectProtocolMixin, ProtocolModel } from '../Meros.Protocol';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
-import { EntityTableColumn, EntityTableController, EntityTableRowHandle } from '@framework/Lines/EntityTable';
-import { ProtocolClient, HTMLEditorHelp } from '../ProtocolClient';
-import { GraphExplorer, newLite } from '@framework/Reflection';
-import { assignServerChanges } from '@framework/EntityAssigner';
+import { HTMLEditorHelp } from '../ProtocolClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import MessageModal from '@framework/Modals/MessageModal';
-import { DomUtils, classes } from '@framework/Globals';
-import { Followers } from './ProtocolPoint';
+import { classes } from '@framework/Globals';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
@@ -24,16 +17,8 @@ import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from 
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 import OutlookEventSelectorModal from './OutlookEventSelectorModal';
-import { KeyNames } from '@framework/Components';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
-import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
-import * as AppContext from '@framework/AppContext'
-import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../Framework/Signum/React/useSignalR';
-import { HubConnectionState } from '@microsoft/signalr'
-import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { AutoFocus } from '../../../Framework/Signum/React/Components/AutoFocus';
-import { ValidationError } from '../../../Framework/Signum/React/Services';
-import Project from '../../Meros.Project/Templates/Project';
+import { useSignalRConnection } from '../../../Framework/Signum/React/useSignalR';
 import { ProtocolPointTable } from './ProtocolPointTable';
 import { IHasChanges } from '../../../Framework/Signum/React/TypeContext';
 
@@ -44,7 +29,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   var projectSetting = Finder.useInDBMany(ctx.value.project, {
     pushConfluence: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.pushConfluence),
     isEncrypted: ProjectEntity.token(p => p.entity.enableEncryption)
-  }, [ctx.value.project]);
+  }, [ctx.value.project], { avoidReset : true });
 
   const forceUpdate = useForceUpdate();
   const conn = useSignalRConnection("/api/protocolhub");
@@ -249,7 +234,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                       ctx={opt.ctx}
                       small
                       readOnly={ectx.readOnly}
-                      toolbarButtons={() => null}
                       mandatory={true}
                     /></div>}
                   </div>
@@ -261,7 +245,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
         ]}
       />
-      {ctx.value.isNew || projectSetting?.isEncrypted == null || conn == null || <ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
+      {ctx.value.isNew || projectSetting?.isEncrypted == null || conn?.state != 'Connected' || <ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
         meetingProtocol={ctx.value} isEncrypted={projectSetting.isEncrypted} isReadOnly={ctx.readOnly} confluence={projectSetting.pushConfluence} />}
     </div>
   );

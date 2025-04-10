@@ -6,7 +6,7 @@ import { getToString, is, JavascriptMessage, Lite, liteKey, MListElement, ModelS
 import { Navigator } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
 import { EntityOperationContext, Operations } from '@framework/Operations';
-import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
+import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks';
 import { AgendaPointEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolExcelImportModel, MeetingProtocolOperation, ProtocolModel, ProtocolPointOperation, ProtocolPointMoveModel, ProtocolPointTypeEntity, PushConfluenceEmbedded } from '../Meros.Protocol';
 import { EntityTableColumn, EntityTableController, EntityTableRowHandle } from '@framework/Lines/EntityTable';
 import { ProtocolClient, HTMLEditorHelp } from '../ProtocolClient';
@@ -66,8 +66,8 @@ export function ProtocolPointTable(p: {
   const hubKey = liteKey(toLite(p.meetingProtocol));
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<ProtocolClient.ProtocolConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
-
-  const [protocolPoints, reloadProtocolPoints] = useAPIWithReload((signal, oldData?: ProtocolPointEntity[]) => /*delay().then(() =>*/ Finder.fetchEntities({
+  
+  const [pp, reloadProtocolPoints] = useAPIWithReload((signal, oldData?: ProtocolPointEntity[]) => /*delay().then(() =>*/ Finder.fetchEntities({
     queryName: ProtocolPointEntity,
     filterOptions: [{ token: ProtocolPointEntity.token(pp => pp.meetingProtocol), value: p.meetingProtocol }],
     orderOptions: [
@@ -120,14 +120,14 @@ export function ProtocolPointTable(p: {
     deps: [hubKey]
   });
 
-  useSignalRCallback(conn, "ReloadEntities", () => reloadProtocolPoints(), [conn]);
+  useSignalRCallback(conn, "ReloadEntities", () => reloadProtocolPoints(), []);
 
-  useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), [conn]);
+  useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
   const tableRef = React.useRef<EntityTableController<ProtocolPointEntity, unknown>>(null);
 
   function handleFocus(node: ProtocolPointEntity) {
-    if (!node.isNew && conn.state == 'Connected') 
+    if (!node.isNew) 
       conn.send("AddLock", hubKey, toLite(node));
   }
 
@@ -278,7 +278,7 @@ export function ProtocolPointTable(p: {
     return focusedUsers && focusedUsers.length > 0 && <div className='d-flex' > {focusedUsers.map(u => <SmallProfilePhoto className='me-1' key={u.user.id} user={u.user} />)} </div>;
   }
 
-  if (protocolPoints === undefined || connections === undefined) {
+  if (pp === undefined || connections === undefined) {
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
   }
 
@@ -303,7 +303,7 @@ export function ProtocolPointTable(p: {
           }));
         }}
         onMove={(e, oldIndex, newIndex) => {
-          Operations.API.executeEntity(protocolPoints[oldIndex], ProtocolPointOperation.Move, ProtocolPointMoveModel.New({ oldIndex: oldIndex, newIndex: newIndex.index }))
+          Operations.API.executeEntity(p.model.protocolPoints[oldIndex].element, ProtocolPointOperation.Move, ProtocolPointMoveModel.New({ oldIndex: oldIndex, newIndex: newIndex.index }))
             .then(res => reloadProtocolPoints());
         }}
         onFindMany={handleFindProtocols}
@@ -439,18 +439,15 @@ export function ProtocolPointTable(p: {
                     htmlAttributes={{ style: { minHeight: 60, width: "100%" } }}
                     small
                     readOnly={ectx.readOnly || isReadOnly(ectx.value)}
-                    toolbarButtons={() => <div />}
                     mandatory={true}
-                    initiallyFocused={ectx.value.isNew ? 300 : undefined}
+                    initiallyFocused={ectx.value.isNew ? 300 : false}
                     handleKeybindings={e => {
-                      console.log('key bindings registered');
                       if (e.ctrlKey) {
                         if(e.key == 's' || e.key == 'S') {
                           handleSaveAndKeepLock(ectx.value);
                           eocSaveMP?.click();
                           return true;
                         } else if (e.key == KeyNames.enter) {
-                          console.log('key handled');
                           e.preventDefault();
                           tableRef.current!.createLastRow();
                           return true;
