@@ -11,12 +11,12 @@ public static class ContractLogic
 {
     [AutoExpressionField]
     public static string? LastUpdatedByUser(this ContractEntity ce)
-    => As.Expression(() => Database.Query<OperationLogEntity>().Any(log => log.Target != null && log.Target.Entity == ce) ?
-        Database.Query<OperationLogEntity>()
-        .Where(log => log.Target != null && log.Target.Entity == ce)
+    => As.Expression(() => 
+        ce.OperationLogs()
+        .DisableQueryFilter()
         .OrderByDescending(log => log.End)
-        .Select(log => log.User.Entity)
-        .First().ToString() : "");
+        .Select(log => log.User.ToString())
+        .FirstOrDefault());
 
     [AutoExpressionField]
     public static string ConcatenatedPersonInCharge(this ContractEntity ce) => As.Expression(() => ce.PersonInCharge.ToString(", "));
