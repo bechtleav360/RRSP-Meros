@@ -48,7 +48,7 @@ public partial class GitLabSynchronizer
         int page = 1;
         while (true)
         {
-            var members = await GetJson<List<GitLabMember>>($"{baseURL}/api/v4/projects/{this.GitLabProject.Id}/members/all?per_page=100&page={page}");
+            var members = await GetJson<List<GitLabMember>>($"{baseURL}/api/v4/groups/{this.GroupId}/members/all?per_page=100&page={page}");
 
             if (members.Count == 0)
                 break;

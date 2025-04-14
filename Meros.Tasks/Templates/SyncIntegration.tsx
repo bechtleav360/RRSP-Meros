@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
-import { AccessTokenTask, ProjectWorkingOperation, SynchronizationEntity, SyncIntegrationEmbedded } from '../Meros.Tasks'
+import { AccessTokenTask, ProjectSynchronizationType, ProjectWorkingOperation, SynchronizationEntity, SyncIntegrationEmbedded } from '../Meros.Tasks'
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { Finder } from '@framework/Finder'
@@ -17,11 +17,17 @@ export default function SyncIntegration(p: { ctx: TypeContext<SyncIntegrationEmb
   var proj = p.ctx.findParent(ProjectEntity);
 
   var ctx = p.ctx;
+  var isGitLab = ctx.value.synchronizationType == ProjectSynchronizationType.value('GITLAB');
   return (
     <div>
       <AutoLine ctx={ctx.subCtx(b => b.synchronizationType)} onChange={() => { ctx.value.modified = true; forceUpdate(); p.onForceUpdate(); }} />
       <AutoLine ctx={ctx.subCtx(b => b.url)} helpText={ctx.value.synchronizationType && `example: ${(ctx.value.synchronizationType == "JIRA" ? "https://start.atlassian.com/" : "https://dev.azure.com/av360")}`} />
       <AutoLine ctx={ctx.subCtx(b => b.projectName)} helpText={`example: ${proj.name}`} />
+      {isGitLab && <div>
+        <AutoLine ctx={ctx.subCtx(b => b.groupId)} mandatory={isGitLab} />
+        <AutoLine ctx={ctx.subCtx(b => b.epicInternalId)} mandatory={isGitLab} />
+      </div>}
+
       <SearchValueLine ctx={ctx} findOptions={{
         queryName: AccessTokenEntity, filterOptions:
           [

@@ -1,3 +1,4 @@
+using Signum.Utilities.Reflection;
 using System.Text.RegularExpressions;
 
 namespace Meros.Tasks;
@@ -74,6 +75,22 @@ public class SyncIntegrationEmbedded : EmbeddedEntity
 
     [StringLengthValidator(Max = 100)]
     public string? Domain { get; set; }
+
+    public long? GroupId { get; set; }
+    public long? EpicInternalId { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(GroupId) && (!GroupId.HasValue || GroupId.Value == 0) && SynchronizationType == ProjectSynchronizationType.GITLAB)
+            return ValidationMessage._0IsMandatoryWhen1IsSetTo2.NiceToString(pi.NiceName(), 
+                    ReflectionTools.GetPropertyInfo((SyncIntegrationEmbedded s) => s.SynchronizationType).NiceName(), ProjectSynchronizationType.GITLAB.NiceToString());
+
+        if (pi.Name == nameof(EpicInternalId) && (!EpicInternalId.HasValue || EpicInternalId.Value == 0) && SynchronizationType == ProjectSynchronizationType.GITLAB)
+            return ValidationMessage._0IsMandatoryWhen1IsSetTo2.NiceToString(pi.NiceName(),
+                    ReflectionTools.GetPropertyInfo((SyncIntegrationEmbedded s) => s.SynchronizationType).NiceName(), ProjectSynchronizationType.GITLAB.NiceToString());
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 public enum ProjectSynchronizationType

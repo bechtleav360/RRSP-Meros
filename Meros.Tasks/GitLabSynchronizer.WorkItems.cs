@@ -261,7 +261,7 @@ public partial class GitLabSynchronizer
         int page = 1;
         while (true)
         {
-            var issues = await GetJson<List<GitLabIssue>>($"{baseURL}/api/v4/projects/{this.GitLabProject.Id}/issues?scope=all&per_page=100&page={page}&updated_after={minDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&updated_before={maxDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+            var issues = await GetJson<List<GitLabIssue>>($"{baseURL}/api/v4/groups/{this.GroupId}/epics/{this.EpicId}/issues?scope=all&per_page=100&page={page}&updated_after={minDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&updated_before={maxDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
 
             if (issues.Count == 0)
                 break;

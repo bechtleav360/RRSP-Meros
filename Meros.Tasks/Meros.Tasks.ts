@@ -333,6 +333,8 @@ export interface SyncIntegrationEmbedded extends Entities.EmbeddedEntity {
   url: string;
   projectName: string;
   domain: string | null;
+  groupId: number | null;
+  epicInternalId: number | null;
 }
 
 export namespace TaskAlert {

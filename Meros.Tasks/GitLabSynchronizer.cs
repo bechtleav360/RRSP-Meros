@@ -14,6 +14,8 @@ public partial class GitLabSynchronizer
     SyncState currentSyncState = null!;
     HttpClient client = new HttpClient();
     string Domain = "";
+    long GroupId = 0;
+    long EpicId = 0;
 
     public GitLabProject GitLabProject { get; private set; } = null!;
 
@@ -23,6 +25,8 @@ public partial class GitLabSynchronizer
 
         this.baseURL = project.Mixin<ProjectTaskMixin>().SyncIntegration!.Url;
         this.Domain = project.Mixin<ProjectTaskMixin>().SyncIntegration!.Domain ?? "bechtle.com";
+        this.GroupId = project.Mixin<ProjectTaskMixin>().SyncIntegration!.GroupId!.Value;
+        this.EpicId = project.Mixin<ProjectTaskMixin>().SyncIntegration!.EpicInternalId!.Value;
 
         this.currentSyncState = new SyncState();
 
