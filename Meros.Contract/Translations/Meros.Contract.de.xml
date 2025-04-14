@@ -12,6 +12,7 @@
   <Type Name="ContractAlert">
     <Member Name="ContractAboutToExpire" Description="Vertrag läuft bald ab" />
     <Member Name="ContractAboutToExpireSecondWarning" Description="Vertrag kurz vor Ablauf. Zweiten Warnung" />
+    <Member Name="ContractActivated" Description="Vertrag aktiviert" />
     <Member Name="ContractAutomaticallyRenewed" Description="Vertrag wurde automatisch verlängert" />
     <Member Name="ContractComingTermination" Description="Kommende Vertragsbeendigung" />
     <Member Name="ContractDeactivated" Description="Vertrag deaktiviert" />
@@ -25,6 +26,7 @@
     <Member Name="ContractTargetHasBeenDeletet" Description="Vertrag [Ziel] wurde gelöscht" />
     <Member Name="ContractTargetHasBeenManuallyRenewed" Description="Vertrag [Target] wurde manuell verlängert." />
     <Member Name="ContractTargetHasExpiredOn0" Description="Vertrag [Target] ist am {0} ausgelaufen" />
+    <Member Name="ContractTargetWasActivated" Description="Vertrag [Ziel] wurde aktiviert" />
     <Member Name="ContractTargetWasDeactivated" Description="Vertrag [Target] wurde deaktiviert" />
     <Member Name="ContractTargetWasReactivated" Description="Vertrag [Target] wurde reaktiviert" />
     <Member Name="ContractTargetWillBeTerminated" Description="Vertrag [Target] wird gekündigt" />
@@ -48,6 +50,7 @@
     <Member Name="Documents" Description="Dokumente" />
     <Member Name="InvoiceURL" Description="URL der Rechnung" />
     <Member Name="Issuer" Description="Aussteller" />
+    <Member Name="IssuerEqualsContractPartner" Description="Aussteller ist gleich Vertragspartner" />
     <Member Name="NotificationOnStatusChange" Description="Benachrichtigung bei Statusänderung" />
     <Member Name="NotificationViaEmail" Description="Benachrichtigung per E-Mail" />
     <Member Name="OptionalData" Description="Optionale Daten" />
@@ -64,11 +67,13 @@
     <Member Name="Status" Description="Status" />
     <Member Name="Sum" Description="Summe" />
     <Member Name="TerminationPeriod" Description="Kündigungsfrist" />
+    <Member Name="TerminationPeriodUnit" Description="Einheit der Kündigungsfrist" />
   </Type>
   <Type Name="ContractFileType">
     <Member Name="ContractAttachmentFileType" Description="Vertragsanhang Dateityp" />
   </Type>
   <Type Name="ContractMessage">
+    <Member Name="Contract0ForIssuer1" Description="{0} für {1}" />
     <Member Name="ContractCantExpireBecauseThereIsNoPaymentInterval" Description="Der Vertrag kann nicht ablaufen, da es kein Zahlungsintervall gibt" />
     <Member Name="Data" Description="Daten" />
     <Member Name="Documents" Description="Dokumente" />
@@ -76,19 +81,27 @@
     <Member Name="ExpirationDate0CannotBeInThePast" Description="Ablaufdatum {0} darf nicht in der Vergangenheit liegen" />
     <Member Name="ExpirationDate0IsOlderThanStartDate1" Description="Ablaufdatum {0} ist älter als das Startdatum {1}" />
     <Member Name="HaveYouChangedTheOrderDateAfterTheManualRenew" Description="Haben Sie das Bestelldatum nach der manuellen Verlängerung geändert?" />
+    <Member Name="LastUpdatedBy0" Description="Zuletzt aktualisiert von {0}" />
+    <Member Name="LastUpdateFrom" Description="Letzte Aktualisierung von" />
     <Member Name="ManualRenew" Description="Manuelle Verlängerung" />
+    <Member Name="NoUsers" Description="Keine Benutzer" />
     <Member Name="OptionalData" Description="Optionale Daten" />
     <Member Name="PersonInCharge" Description="Verantwortlicher" />
     <Member Name="PleaseSaveFirstBeforeAccessing0" Description="Bitte speichern Sie, bevor Sie auf {0} zugreifen" />
     <Member Name="TheContractMustBeTerminatedBy0AtTheLatest" Description="Der Vertrag muss bis spätestens {0} gekündigt werden" />
     <Member Name="ThereIsCurrentlyNoDocumentToShow" Description="Es gibt derzeit kein Dokument zum Anzeigen" />
+    <Member Name="UnexpectedContractInDraft0" Description="Unerwarteter Vertrag im Status 'Entwurf' : {0}" />
     <Member Name="UnexpectedExpirationDate0" Description="Unerwartetes Ablaufdatum : {0}" />
     <Member Name="Users" Description="Benutzer" />
   </Type>
   <Type Name="ContractOperation">
+    <Member Name="Activate" Description="Aktivieren" />
     <Member Name="AutomaticRenew" Description="Automatische Verlängerung" />
+    <Member Name="Create" Description="Erstellen" />
     <Member Name="Deactivate" Description="Deaktivieren" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Draft" Description="Entwurf " />
+    <Member Name="Duplicate" Description="Duplizieren" />
     <Member Name="ManualRenew" Description="Manuelle Verlängerung" />
     <Member Name="MarkAsAboutToExpire" Description="Als demnächst ablaufend markieren" />
     <Member Name="MarkAsExpired" Description="Als abgelaufen markieren" />
@@ -123,6 +136,7 @@
     <Member Name="AboutToExpire" Description="Demnächst ablaufend" />
     <Member Name="Active" Description="Aktiv" />
     <Member Name="Deactivated" Description="Deaktiviert" />
+    <Member Name="Draft" Description="Entwurf " />
     <Member Name="Expired" Description="Abgelaufen" />
   </Type>
   <Type Name="ContractTask">
@@ -143,6 +157,10 @@
   <Type Name="ContractUseCaseOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="Currency" Description="Währung">
+    <Member Name="EUR" Description="EUR" />
+    <Member Name="USD" Description="USD" />
   </Type>
   <Type Name="OptionalProductDataEmbedded" Description="Optionale Produktdaten">
     <Member Name="AccountAdmin" Description="Konto-Administrator" />
@@ -174,6 +192,7 @@
   </Type>
   <Type Name="ProductIssuerEntity" Description="Produktaussteller" PluralDescription="Aussteller von Produkten" Gender="m">
     <Member Name="Address" Description="Adresse" />
+    <Member Name="Currency" Description="Währung" />
     <Member Name="Email" Description="E-Mail" />
     <Member Name="Name" Description="Name" />
     <Member Name="Telefonnumber" Description="Telefonnummer" />
@@ -203,5 +222,11 @@
   <Type Name="RenewType" Description="Typ erneuern">
     <Member Name="AutomaticRenew" Description="Automatische Verlängerung" />
     <Member Name="ManualRenew" Description="Manuelle Verlängerung" />
+  </Type>
+  <Type Name="TerminationPeriodUnit" Description="Einheit der Kündigungsfrist">
+    <Member Name="Day" Description="Tag" />
+    <Member Name="Month" Description="Monat" />
+    <Member Name="Week" Description="Woche" />
+    <Member Name="Year" Description="Jahr" />
   </Type>
 </Translations>
