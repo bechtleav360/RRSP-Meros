@@ -36,7 +36,7 @@ import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity }
 import TaskFilter from './TaskFilter'
 import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension'
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension'
-import { AutoLinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension/AutoLinkExtension'
+import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -789,7 +789,7 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
           <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx} plugins={[
             new ListExtension(),
             new BasicCommandsExtensions(),
-            new AutoLinkExtension(),
+            new LinkExtension(),
           ]} />
         </div>,
         buttons: 'ok_cancel',

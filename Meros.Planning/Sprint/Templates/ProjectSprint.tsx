@@ -12,7 +12,7 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base';
 import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension';
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
-import { AutoLinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension/AutoLinkExtension';
+import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
 
 export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -22,7 +22,7 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
   var plugins = [
     new ListExtension(),
     new BasicCommandsExtensions(),
-    new AutoLinkExtension(),
+    new LinkExtension(),
   ];
 
   return (

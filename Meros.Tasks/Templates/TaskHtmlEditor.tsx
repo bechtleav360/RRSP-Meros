@@ -12,7 +12,7 @@ import "./Task.css"
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { LexicalEditor } from "lexical";
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
-import { AutoLinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension/AutoLinkExtension';
+import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
 import { ImageConverter } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
 import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension';
@@ -29,7 +29,7 @@ export default function TaskHtmlEditor(p: {
       <HtmlEditorLine ctx={p.ctx} readOnly={p.readonly} innerRef={p.innerRef} plugins={[
         new ListExtension(),
         new BasicCommandsExtensions(),
-        new AutoLinkExtension(),
+        new LinkExtension(),
         new ImageExtension(new AttachmentImageConverter())
       ]} />
     </ErrorBoundary>
@@ -46,10 +46,11 @@ export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAtt
         <HtmlEditor readOnly
           binding={binding}
           htmlAttributes={p.htmlAttributes}
-          toolbarButtons={c => null} plugins={[
+          small
+          plugins={[
             new ListExtension(),
             new BasicCommandsExtensions(),
-            new AutoLinkExtension(),
+            new LinkExtension(),
             new ImageExtension(new AttachmentImageConverter())
         ]} />
       </ErrorBoundary>

@@ -3,7 +3,7 @@ import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { ErrorBoundary } from '@framework/Components';
 import { ReadonlyBinding } from '@framework/Lines';
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
-import { AutoLinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension/AutoLinkExtension';
+import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
 import './HtmlViewer.css'
 
 export default function HtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }): React.JSX.Element {
@@ -17,9 +17,9 @@ export default function HtmlViewer(p: { text: string; htmlAttributes?: React.HTM
           readOnly
           binding={binding}
           htmlAttributes={p.htmlAttributes}
-          toolbarButtons={c => null}
+          small
           plugins={[
-            new AutoLinkExtension(),
+            new LinkExtension(),
           ]} />
       </ErrorBoundary>
     </div>

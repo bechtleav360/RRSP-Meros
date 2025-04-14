@@ -11,7 +11,7 @@ import "./Videos.css"
 import { toFileEntity } from '@extensions/Signum.Files/Components/FileUploader';
 import { LexicalEditor } from "lexical";
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
-import { AutoLinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension/AutoLinkExtension';
+import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
 import { ImageConverter } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
 
@@ -25,7 +25,7 @@ export function CustomHtmlEditor(p: {
   return (
     <ErrorBoundary>
       <HtmlEditor binding={p.ctx.binding} readOnly={p.ctx.readOnly} innerRef={p.innerRef} mandatory={p.ctx.propertyRoute?.member?.required} plugins={[
-        new AutoLinkExtension(),
+        new LinkExtension(),
         new BasicCommandsExtensions(),
         new ImageExtension(new InlineImageConverter(p.imagePr))
       ]} />
@@ -40,8 +40,8 @@ export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }): R
   return (
     <div className="html-viewer" >
       <ErrorBoundary>
-        <HtmlEditor readOnly binding={binding} toolbarButtons={c => null} plugins={[
-          new AutoLinkExtension(),
+        <HtmlEditor readOnly binding={binding} small plugins={[
+          new LinkExtension(),
           new BasicCommandsExtensions(),
           new ImageExtension(new InlineImageConverter(p.imagePr))
         ]} />
