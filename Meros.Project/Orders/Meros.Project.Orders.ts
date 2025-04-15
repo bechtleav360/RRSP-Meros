@@ -11,6 +11,18 @@ import * as Authorization from '../../../Framework/Extensions/Signum.Authorizati
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
+export const BillingTypeEntity: Type<BillingTypeEntity> = new Type<BillingTypeEntity>("BillingType");
+export interface BillingTypeEntity extends Entities.Entity {
+  Type: "BillingType";
+  name: string;
+  type: OrderPositionType;
+}
+
+export namespace BillingTypeOperation {
+  export const Save : Operations.ExecuteSymbol<BillingTypeEntity> = registerSymbol("Operation", "BillingTypeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<BillingTypeEntity> = registerSymbol("Operation", "BillingTypeOperation.Delete");
+}
+
 export const ExternalBillableConceptEntity: Type<ExternalBillableConceptEntity> = new Type<ExternalBillableConceptEntity>("ExternalBillableConcept");
 export interface ExternalBillableConceptEntity extends Entities.Entity {
   Type: "ExternalBillableConcept";
@@ -109,7 +121,7 @@ export interface OrderPositionEntity extends Entities.Entity {
   totalPrice: number | null;
   remarks: string | null;
   state: OrderPositionState;
-  type: OrderPositionType;
+  type: BillingTypeEntity;
   isLegacy: boolean;
   responsible: Entities.Lite<Authorization.UserEntity> | null;
   bookableFrom: string /*DateOnly*/ | null;
@@ -131,6 +143,7 @@ export type OrderPositionState =
 export const OrderPositionType: EnumType<OrderPositionType> = new EnumType<OrderPositionType>("OrderPositionType");
 export type OrderPositionType =
   "Billable" |
+  "EBOF" |
   "Productive" |
   "NotBillable" |
   "Presale";

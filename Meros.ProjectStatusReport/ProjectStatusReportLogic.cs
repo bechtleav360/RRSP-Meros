@@ -350,7 +350,7 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
     {
         var result = Database.Query<OrderPositionEntity>()
         .Where(ope => ope.Order.Entity.Projects.Contains(e.Project) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
-            (e.IncludeNonBillableOrderPositions || ope.Type == OrderPositionType.Billable))
+            (e.IncludeNonBillableOrderPositions || ope.Type.Type == OrderPositionType.Billable))
         .Select(ope => new
         {
             Lite = ope.ToLite(),

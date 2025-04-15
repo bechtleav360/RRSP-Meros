@@ -19,7 +19,7 @@ public static class WorkLogLogic
 {
     [AutoExpressionField]
     public static OrderPositionType BillingType(this WorkLogEntity wl) =>
-        As.Expression(() => (wl.Billable == null ? OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type).InSql());
+        As.Expression(() => (wl.Billable == null ? OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type.Type).InSql());
 
     [AutoExpressionField]
     public static DateTime? MyLastWorkLog(this TaskEntity task) =>
@@ -68,11 +68,11 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static decimal BillableTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static decimal ProductiveTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Productive ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderPositionEntity op) =>
@@ -107,7 +107,7 @@ public static class WorkLogLogic
     [AutoExpressionField]
     public static decimal ThisYearBillableAndProductive(this UserEntity e) =>
         As.Expression(() => e.WorkLogs().Where(wl => wl.Date.YearStart() == Clock.Today.YearStart() && wl.Billable != null && 
-            (wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive))
+            (wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Productive))
             .Sum(wl => wl.Duration));
 
     [AutoExpressionField]
@@ -553,7 +553,7 @@ public static class WorkLogLogic
                     a.Task.Entity.AvoidConsecutiveWorkLimit,
                     a.IsFicticious,
                     a.Warning,
-                    a.Billable != null && a.Billable!.OrderPosition.Entity.Type == OrderPositionType.Billable ? a.Billable!.Order : null
+                    a.Billable != null && a.Billable!.OrderPosition.Entity.Type.Type == OrderPositionType.Billable ? a.Billable!.Order : null
                 )
                 {
                     CustomerGroups = a.Billable!.Order.Entity.Customer.Entity.Groups.ToList()
@@ -1045,7 +1045,7 @@ public class WarningProxy
         IsFicticious = entity.IsFicticious;
         AvoidConsecutiveTimeLimit = avoidConsecutiveTimeLimit;
         OriginalWarning = entity.Warning;
-        Order = entity.Billable?.OrderPosition.InDB(op => op.Type) == OrderPositionType.Billable ? entity.Billable.Order : null;
+        Order = entity.Billable?.OrderPosition.InDB(op => op.Type.Type) == OrderPositionType.Billable ? entity.Billable.Order : null;
     }
 
     public List<CustomerGroupEntity>? CustomerGroups { get; set; }

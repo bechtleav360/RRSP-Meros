@@ -240,11 +240,6 @@ export interface WorkLogAssessmentModel extends Entities.ModelEntity {
   rejectComment: string;
 }
 
-export const WorkLogBillingType: EnumType<WorkLogBillingType> = new EnumType<WorkLogBillingType>("WorkLogBillingType");
-export type WorkLogBillingType =
-  "Billable" |
-  "NotBillable";
-
 export const WorkLogEntity: Type<WorkLogEntity> = new Type<WorkLogEntity>("WorkLog");
 export interface WorkLogEntity extends Entities.Entity {
   Type: "WorkLog";

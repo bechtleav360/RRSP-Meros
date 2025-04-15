@@ -76,7 +76,7 @@ public class WorkLogController : ControllerBase
     {
         var billingLogs = Database.Query<WorkLogEntity>()
             .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User)
-                && wl.Billable != null && wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable)
+                && wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable)
             .GroupBy(wl => wl.Date)
             .Select(gr => KeyValuePair.Create(gr.Key.ToString("o"), gr.Sum(w => w.Duration)))
             .ToDictionaryEx();
@@ -89,7 +89,7 @@ public class WorkLogController : ControllerBase
     {
         var productiveLogs = Database.Query<WorkLogEntity>()
             .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User)
-                && wl.Billable != null && wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive)
+                && wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Productive)
             .GroupBy(wl => wl.Date)
             .Select(gr => KeyValuePair.Create(gr.Key.ToString("o"), gr.Sum(w => w.Duration)))
             .ToDictionaryEx();
@@ -150,7 +150,7 @@ public class WorkLogController : ControllerBase
     {
         return Database.Query<WorkLogEntity>()
             .Where(wl => wl.Date == workDayRequestModel.Date && wl.User.Is(workDayRequestModel.User))
-            .Select(wl => new WorkLogProject { WorkLog = wl, Project = wl.Task.Entity.Project, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type })
+            .Select(wl => new WorkLogProject { WorkLog = wl, Project = wl.Task.Entity.Project, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type.Type })
             .ToList();
     }
 }

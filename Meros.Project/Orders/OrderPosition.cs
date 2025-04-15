@@ -3,6 +3,25 @@ using Signum.Files;
 
 namespace Meros.Project.Orders;
 
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class BillingTypeEntity : Entity
+{
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public OrderPositionType Type { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class BillingTypeOperation
+{
+    public static readonly ExecuteSymbol<BillingTypeEntity> Save;
+    public static readonly DeleteSymbol<BillingTypeEntity> Delete;
+}
+
 [EntityKind(EntityKind.Shared, EntityData.Master)]
 public class OrderPositionEntity : Entity
 {
@@ -40,7 +59,7 @@ public class OrderPositionEntity : Entity
 
     public OrderPositionState State { get; set; }
 
-    public OrderPositionType Type { get; set; }
+    public BillingTypeEntity Type { get; set; }
 
     public bool IsLegacy { get; set; }
 
@@ -54,12 +73,12 @@ public class OrderPositionEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(PricePerHour) && !IsLegacy && Type == OrderPositionType.Billable && (PricePerHour == null || PricePerHour <= 1))
+        if (pi.Name == nameof(PricePerHour) && !IsLegacy && Type.Type == OrderPositionType.Billable && (PricePerHour == null || PricePerHour <= 1))
         {
             return ValidationMessage._0ShouldBeGreaterThan1.NiceToString(pi.NiceName(), 1);
         }
 
-        if (pi.Name == nameof(TotalMaxTime) && Type != OrderPositionType.Billable && (TotalMaxTime == null || TotalMaxTime <= 0))
+        if (pi.Name == nameof(TotalMaxTime) && Type.Type != OrderPositionType.Billable && (TotalMaxTime == null || TotalMaxTime <= 0))
         {
             return ValidationMessage._0ShouldBeGreaterThan1.NiceToString(pi.NiceName(), 0);
         }
@@ -94,6 +113,7 @@ public enum OrderPositionState
 public enum OrderPositionType
 {
     Billable,
+    EBOF,
     Productive,
     NotBillable,
     Presale
