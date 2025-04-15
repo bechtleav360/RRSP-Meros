@@ -419,7 +419,7 @@ public class UserProjectMixin : MixinEntity
 
     public Lite<UserEntity>? PrincipalForNotification { get; set; }
 
-    public OrganizationalUnit? OrganizationlUnit { get; set; }
+    public OrganizationalUnitEntity? OrganizationlUnit { get; set; }
 
     public PracticeEntity? Practice { get; set; }
 }

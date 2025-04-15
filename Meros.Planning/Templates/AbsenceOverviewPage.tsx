@@ -1,7 +1,7 @@
 import { DateTime, Interval } from 'luxon'
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TypeContext, EntityLine, DateTimeLine, EnumLine } from '@framework/Lines'
+import { TypeContext, EntityLine, DateTimeLine, EnumLine, EntityCombo } from '@framework/Lines'
 import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
 import {
   DayPlanEntity, ResourcePlanMessage,
@@ -68,7 +68,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
           <EntityLine ctx={ctx.subCtx(m => m.project)} create={false} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
-          <EnumLine ctx={ctx.subCtx(m => m.organizationalUnit)} onChange={forceUpdate} />
+          <EntityCombo ctx={ctx.subCtx(m => m.organizationalUnit)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(m => m.practice)} create={false} onChange={forceUpdate} />

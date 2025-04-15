@@ -96,7 +96,7 @@ public class AbsenceOverviewModel : ModelEntity
     public Lite<UserEntity>? User{ get; set; }
     public Lite<PlanningGroupEntity>? UserGroup{ get; set; }
     public Lite<ProjectEntity>? Project { get; set; }
-    public OrganizationalUnit? OrganizationalUnit { get; set; }   
+    public OrganizationalUnitEntity? OrganizationalUnit { get; set; }   
     public Lite<PracticeEntity>? Practice { get; set; }
 
     public DateOnly StartDate { get; set; }
@@ -144,7 +144,7 @@ public class UserWorkLoadModel : ModelEntity
     [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity))]
     public Lite<Entity>? UserOrGroup { get; set; }
 
-    public OrganizationalUnit? OrganizationalUnit { get; set; }
+    public OrganizationalUnitEntity? OrganizationalUnit { get; set; }
 
     public string ViewType { get; set; }
 
