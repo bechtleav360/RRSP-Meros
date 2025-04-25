@@ -117,6 +117,7 @@ export namespace ContractMessage {
   export const LastUpdateFrom: MessageKey = new MessageKey("ContractMessage", "LastUpdateFrom");
   export const UnexpectedContractInDraft0: MessageKey = new MessageKey("ContractMessage", "UnexpectedContractInDraft0");
   export const NoUsers: MessageKey = new MessageKey("ContractMessage", "NoUsers");
+  export const SaveAsDraft: MessageKey = new MessageKey("ContractMessage", "SaveAsDraft");
 }
 
 export namespace ContractOperation {

@@ -257,6 +257,7 @@ public enum ContractMessage
     [Description("Unexpected Contract in status 'Draft' : {0}")]
     UnexpectedContractInDraft0,
     NoUsers,
+    SaveAsDraft,
 }
 
 [AutoInit]

@@ -37,7 +37,7 @@ export namespace ContractClient {
     Operations.addSettings(new EntityOperationSettings(ContractOperation.Deactivate, { color: "warning", hideOnCanExecute: false }));
     Operations.addSettings(new EntityOperationSettings(ContractOperation.Activate, { color: "primary", hideOnCanExecute: false }));
     Operations.addSettings(new EntityOperationSettings(ContractOperation.Reactivate, { color: "warning", hideOnCanExecute: true }));
-    Operations.addSettings(new EntityOperationSettings(ContractOperation.Draft, { color: "secondary"}));
+    Operations.addSettings(new EntityOperationSettings(ContractOperation.Draft, { color: "primary", text: () => ContractMessage.SaveAsDraft.niceToString() }));
 
     Operations.addSettings(new EntityOperationSettings(ContractOperation.MarkAsAboutToExpire, { color: "danger", isVisible: eoc => false }));
     Operations.addSettings(new EntityOperationSettings(ContractOperation.MarkAsExpired, { color: "danger", isVisible: eoc => false }));
