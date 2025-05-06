@@ -84,8 +84,8 @@ export namespace SkillClient {
     }
 
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevel), true);
-    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal));
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromTalent), true);
+    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal));
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.newSkillLevel));
 
     
