@@ -3,18 +3,15 @@ import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo, EnumLine, 
 import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator'
 import { FileLine } from '@extensions/Signum.Files/Files';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import ProgressBar from '@framework/Components/ProgressBar';
 import { SearchValueLine } from '@framework/Search';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { toNumberFormat } from '@framework/Reflection';
-import { getToString, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
-import { ProjectStatusReportEntity, ProjectStatusReportMessage, RiskOrIssueEmbedded, MilestoneEmbedded, CompletedActivityEmbedded, NextActivityEmbedded, PendingDecisionEmbedded, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded } from '../Meros.ProjectStatusReport';
+import { getToString, Lite, toLite } from '@framework/Signum.Entities';
+import { ProjectStatusReportEntity, ProjectStatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded } from '../Meros.ProjectStatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProjectProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
+import { ColorCircle, getStatusColor } from '../ProjectStatusReportClient';
 
 export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -314,139 +311,6 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded> }) {
       <td> <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
       <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
-  );
-}
-
-function getStatusColor(status: ProjectProgressType | undefined): string {
-  return status == "Ok" ? "#6BB700" :
-    status == "Warning" ? "#FFAA44" :
-      status == "Danger" ? "#E4032E" : "white"
-}
-
-interface ColorCircleProps extends React.HTMLAttributes<HTMLDivElement> {
-  status: ProjectProgressType | undefined;
-}
-
-export function ColorCircle({status, ...props} : ColorCircleProps ): React.JSX.Element {
-
-  return (<div className="rounded-circle" {...props}
-    style={{
-      width: "20px",
-      height: "20px",
-      marginLeft: "auto",
-      marginRight: "auto",
-      backgroundColor: getStatusColor(status)
-    }}
-  />);
-
-}
-
-export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): React.JSX.Element {
-  return (
-    <OverlayTrigger
-      placement={"bottom-end"}
-      overlay={
-        <Tooltip >
-          < div >
-            {p.cell.comment || ProjectStatusReportMessage.NoComment.niceToString()}
-          </div>
-        </Tooltip>
-      }>
-      <div style={{ display: "inline-block", color: getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
-    </OverlayTrigger>
-  );
-}
-
-export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded }): React.JSX.Element {
-  return (
-    <OverlayTrigger
-      placement={"bottom"}
-      overlay={
-        <Tooltip >
-          < div >
-            {p.cell.comment || ProjectStatusReportMessage.NoComment.niceToString()}
-          </div>
-        </Tooltip>
-      }>
-      <div style={{ display: "inline-flex", alignItems: "center" }}>
-        <div style={{ color: getStatusColor(p.cell.status), marginRight: "4px" }}><FontAwesomeIcon icon="circle" /></div>
-        <ProgressBar value={p.cell.progress} showPercentageInMessage="P0"
-          containerHtmlAttributes={{ style: { width: "100px", height: "13px" } }}
-          progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: getStatusColor(p.cell.status) } }}
-        />
-      </div>
-    </OverlayTrigger>
-  );
-}
-
-export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }): React.JSX.Element {
-  var numFormat = toNumberFormat("#,");
-  
-  return (
-    <OverlayTrigger
-      placement={"bottom"}
-      overlay={
-        <Tooltip >
-          <div style={{ color: 'black' }}> 
-            {<table className="table table-sm bg-light m-0">
-              <tbody>
-                <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedTime.maxTime)}</td>
-                  <td className="numeric-cell">{p.cell.maxTime == null ? " - " : numFormat.format(p.cell.maxTime) + " hrs"}</td>
-                </tr>
-                <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedTime.consumedTime)}</td>
-                  <td className="numeric-cell">{numFormat.format(p.cell.consumedTime) + " hrs"}</td>
-                </tr>
-                <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedTime.billedTime)}</td>
-                  <td className="numeric-cell">{numFormat.format(p.cell.billedTime) + " hrs"}</td>
-                </tr>
-              </tbody>
-            </table>}
-          </div>
-        </Tooltip>
-      }>
-      <div>
-        <StackedProgressBar maxValue={p.cell.maxTime} values={[{ forgroundValue: p.cell.billedTime, backgroundValue: p.cell.consumedTime, color: "primary" }]} />
-      </div>
-    </OverlayTrigger>
-  );
-}
-
-export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): React.JSX.Element {
-
-  var numFormat = toNumberFormat("c");
-
-  return (
-    <OverlayTrigger
-      placement={"bottom"}
-      overlay={
-        <Tooltip >
-          <div style={{ color: 'black' }}> 
-            <table className="table table-sm bg-light m-0">
-              <tbody>
-                <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedCost!.maxCost)}</td>
-                  <td className="numeric-cell">{p.cell.maxCost == null ? " - " : numFormat.format(p.cell.maxCost) + " €"}</td>
-                </tr>
-                <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedCost!.consumedCost)}</td>
-                  <td className="numeric-cell">{numFormat.format(p.cell.consumedCost) + " €"}</td>
-                </tr>
-                <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedCost!.billedCost)}</td>
-                  <td className="numeric-cell">{numFormat.format(p.cell.billedCost) + " €"}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </Tooltip>
-      }>
-      <div>
-        <StackedProgressBar maxValue={p.cell.maxCost} values={[{ forgroundValue: p.cell.billedCost, backgroundValue: p.cell.consumedCost, color: "success" }]} />
-      </div>
-    </OverlayTrigger>
   );
 }
 

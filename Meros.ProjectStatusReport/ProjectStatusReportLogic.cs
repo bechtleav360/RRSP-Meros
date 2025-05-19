@@ -58,8 +58,8 @@ public static class ProjectStatusReportLogic
             getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
             sb.Include<ProjectStatusReportEntity>()
-                .WithUniqueIndex(a => new { a.Project, a.Customer, a.ReportDate })
-                .WithUniqueIndex(a => new { a.Project, a.Customer }, a => a.IsLast == true)
+                .WithUniqueIndex(a => new { a.Project, a.ReportDate })
+                .WithUniqueIndex(a => new { a.Project }, a => a.IsLast == true)
                 .WithExpressionTo(psr => psr.OrderPositions())
                 .WithExpressionFrom((ProjectEntity prj) => prj.StatusReports())
                 .WithExpressionFrom((ProjectEntity m) => m.LastProjectStatusReport())

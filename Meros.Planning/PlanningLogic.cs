@@ -29,6 +29,9 @@ public static class PlanningLogic
     public static bool IsAbsence(this DayPlanEntity e) => As.Expression(() => e.IsHolidayFromCalendar || e.OutlookAbsenceTime > 0 || e.OtherAbsenceTime > 0);
 
     [AutoExpressionField]
+    public static decimal PlannedPercentage(this DayPlanEntity e) => As.Expression(() => 1 - e.RemainingTime / e.AvailableTime);
+
+    [AutoExpressionField]
     public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
         e.ProjectPlans.Any(pp => pp.Project.Entity.State == ProjectState.Archived && pp.Project.Entity.LastOperationLog()!.Start.ToDateOnly() < e.Date));
 
@@ -58,6 +61,7 @@ public static class PlanningLogic
 
             QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.IsAbsence());
             QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.HasArchivedProject());
+            QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.PlannedPercentage()).Do(dp => dp.ForceUnit = "p");
 
             OperationLogic.FindExecute(ProjectOperation.Archive).OverrideExecute(baseCall => (e, args) =>
             {
