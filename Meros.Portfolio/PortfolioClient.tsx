@@ -2,7 +2,7 @@ import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { PortfolioEntity, PotentialProjectEntity } from './Meros.Portfolio'
+import { PortfolioEntity } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -14,7 +14,6 @@ export namespace PortfolioClient {
   
     ChangeLogClient.registerChangeLogModule("Meros.Portfolio", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(PotentialProjectEntity, a => import('./Templates/PotentialProject')));
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio')));
 
     Finder.formatRules.push({
