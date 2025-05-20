@@ -44,7 +44,7 @@ export interface MeetingProtocolEntity extends Entities.Entity {
   Type: "MeetingProtocol";
   previous: Entities.Lite<MeetingProtocolEntity> | null;
   creationDate: string /*DateTime*/;
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Entities.Entity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   title: string | null;
   type: ProtocolTypeEntity;
@@ -67,7 +67,7 @@ export namespace MeetingProtocolFileType {
 }
 
 export namespace MeetingProtocolOperation {
-  export const CreateMeetingProtocolFromProject : Operations.ConstructSymbol_From<MeetingProtocolEntity, Project.ProjectEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateMeetingProtocolFromProject");
+  export const CreateMeetingProtocolFromProject : Operations.ConstructSymbol_From<MeetingProtocolEntity, Entities.Entity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateMeetingProtocolFromProject");
   export const CreateNextFromMeetingProtocol : Operations.ConstructSymbol_From<MeetingProtocolEntity, MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateNextFromMeetingProtocol");
   export const MigrateToAnotherProject : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.MigrateToAnotherProject");
   export const Save : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Save");
@@ -237,6 +237,7 @@ export namespace ProtocolMessage {
   export const TheMeetingProtocol0IsFollowingThisMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "TheMeetingProtocol0IsFollowingThisMeetingProtocol");
   export const DoYouWantToCreateAFollowUpMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "DoYouWantToCreateAFollowUpMeetingProtocol");
   export const ThereIsAMeetingProtocolWithThisTypeAndCustomer: MessageKey = new MessageKey("ProtocolMessage", "ThereIsAMeetingProtocolWithThisTypeAndCustomer");
+  export const NeedsAProject: MessageKey = new MessageKey("ProtocolMessage", "NeedsAProject");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");
@@ -281,7 +282,7 @@ export namespace ProtocolPointDecisionOperation {
 export const ProtocolPointEntity: Type<ProtocolPointEntity> = new Type<ProtocolPointEntity>("ProtocolPoint");
 export interface ProtocolPointEntity extends Entities.Entity {
   Type: "ProtocolPoint";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Entities.Entity>;
   meetingProtocol: Entities.Lite<MeetingProtocolEntity> | null;
   pointType: Entities.Lite<ProtocolTypeEntity>;
   decision: Entities.Lite<ProtocolPointDecisionEntity> | null;

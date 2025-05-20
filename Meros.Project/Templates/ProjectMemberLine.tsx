@@ -1,12 +1,12 @@
 import React from "react";
 import { EntityLine, LineBaseProps, TypeContext } from "@framework/Lines";
-import { Lite } from "@framework/Signum.Entities";
+import { Entity, Lite } from "@framework/Signum.Entities";
 import { Finder } from "@framework/Finder";
 import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity } from "../Meros.Project";
 import { EntityLineProps } from "../../../Framework/Signum/React/Lines/EntityLine";
 import { OrderProjectEntity } from "../Orders/Meros.Project.Orders";
 
-export default function ProjectMemberLine<T extends IProjectMember | Lite<IProjectMember> | null>({ project, ...p }: EntityLineProps<T> & { project: Lite<ProjectEntity> }): React.JSX.Element {
+export default function ProjectMemberLine<T extends IProjectMember | Lite<IProjectMember> | null>({ project, ...p }: EntityLineProps<T> & { project: Lite<Entity> }): React.JSX.Element {
   return (
     <EntityLine {...p as EntityLineProps<T>}
       findOptionsDictionary={{

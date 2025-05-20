@@ -123,17 +123,21 @@ public static class ProjectStatusReportLogic
                 CanBeModified = true,
                 CanExecute = e =>
                 {
-                    var psr = e.Project.RetrieveFromCache().LastProjectStatusReport();
-                    if (psr == null)
-                        return ProjectStatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
-                    if (psr.GeneratedFile == null)
-                        return ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString();
-                    return null;
+                    if(e.Project is Lite<ProjectEntity> prj)
+                    {
+                        var psr = prj.RetrieveFromCache().LastProjectStatusReport();
+                        if (psr == null)
+                            return ProjectStatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
+                        if (psr.GeneratedFile == null)
+                            return ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString();
+                        return null;
+                    }
+                    return ProtocolMessage.NeedsAProject.NiceToString();
                 },
 
                 Execute = (e, _) =>
                 {
-                    var psr = e.Project.RetrieveFromCache().LastProjectStatusReport();
+                    var psr = ((Lite<ProjectEntity>)e.Project).RetrieveFromCache().LastProjectStatusReport();
                     if (psr == null || psr.GeneratedFile == null)
                         throw new InvalidOperationException(ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString());
 

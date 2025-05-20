@@ -8,7 +8,7 @@ import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueri
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, ProjectStatusReportEntity, ProjectStatusReportMessage, ProjectStatusReportOperation, ProjectStatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.ProjectStatusReport'
-import { ProjectProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -41,7 +41,7 @@ export namespace ProjectStatusReportClient {
     Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
       
       var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, ProjectStatusReportOperation.AddProjectStatusReport);
-      if (eocAddProjectStatusReport && !rep.ctx.readOnly)
+      if (ProjectEntity.isLite(rep.ctx.value.project) && eocAddProjectStatusReport && !rep.ctx.readOnly)
         rep.insertAfterLine(mp => mp.attachments, ctx => [
           <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
         ]);

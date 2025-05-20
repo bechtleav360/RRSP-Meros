@@ -150,7 +150,8 @@ public static class ProjectMemberOperation
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class ExternalProjectMemberEntity : Entity, IProjectMember
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<Entity> Project { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string FirstName { get; set; }

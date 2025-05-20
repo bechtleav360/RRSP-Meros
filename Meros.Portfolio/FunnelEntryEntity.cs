@@ -6,12 +6,13 @@ namespace Meros.Portfolio;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class FunnelEntryEntity : Entity
 {
-    public Lite<CustomerEntity> Customer { get; set; }
+    [StringLengthValidator(Max = 100)]
+    public string Customer { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public ProjectState Status { get; set; }
+    public FunnelStatus Status { get; set; }
 
     public ProjectProgressType RiskAssessment { get; set; }
 
@@ -20,7 +21,7 @@ public class FunnelEntryEntity : Entity
 }
 
 [AutoInit]
-public static class PotentialProjectOperation
+public static class FunnelEntryOperation
 {
     public static readonly ExecuteSymbol<FunnelEntryEntity> Save;
     public static readonly DeleteSymbol<FunnelEntryEntity> Delete;

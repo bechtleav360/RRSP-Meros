@@ -5,7 +5,7 @@ import { Finder } from '@framework/Finder'
 import { Constructor } from '@framework/Constructor'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
-import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite, is } from '@framework/Signum.Entities'
+import { Lite, JavascriptMessage, getToString, EntityPack, getMixin, CorruptMixin, toLite, is, Entity } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { EntityLink, FilterOption, SearchValue } from '@framework/Search';
@@ -223,13 +223,18 @@ export namespace ProtocolClient {
   
       if (type == null)
         return undefined;
+
+      var cus: Lite<CustomerEntity> | undefined = undefined;
+
+      if (ProjectEntity.isLite(proj)) {
+
+        var customers = await ProjectClient.getProjectCustomers(proj);
   
-      var customers = await ProjectClient.getProjectCustomers(proj);
+        cus = await SelectorModal.chooseLite(CustomerEntity, customers);
   
-      var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
-  
-      if (cus == null && customers.length > 0)
-        return;
+        if (cus == null && customers.length > 0)
+          return;
+      }
 
       var last = await Finder.fetchLites({
         queryName: MeetingProtocolEntity,
@@ -268,7 +273,6 @@ export namespace ProtocolClient {
     Finder.addSettings({
       queryName: MeetingProtocolEntity,
       hiddenColumns: [
-        { token: MeetingProtocolEntity.token(a => a.project.entity?.enableEncryption) },
         { token: MeetingProtocolEntity.token(a => a.project) }
       ],
       defaultFilters: [{
@@ -277,7 +281,13 @@ export namespace ProtocolClient {
         filters: [
           { token: MeetingProtocolEntity.token(a => a.title), operation: "Contains" },
           { token: MeetingProtocolEntity.token(a => a.type.name), operation: "Contains" },
-          { token: MeetingProtocolEntity.token(a => a.project.entity?.name), operation: "Contains" },
+          //{
+          //  groupOperation: 'And',
+          //  filters: [
+          //    { token: MeetingProtocolEntity.token(a => a.project.EntityType), value: ProjectEntity.typeName },
+          //    { token: MeetingProtocolEntity.token(a => a.project.entity).cast(ProjectEntity).append(p => p.name), operation: "Contains" },
+          //  ]
+          //},          
           { token: MeetingProtocolEntity.token(a => a.customer?.entity?.internalName), operation: "Contains" },
         ]
       },
@@ -303,7 +313,6 @@ export namespace ProtocolClient {
     Finder.addSettings({
       queryName: ProtocolPointEntity,
       hiddenColumns: [
-        { token: ProtocolPointEntity.token(a => a.project.entity?.enableEncryption) },
         { token: ProtocolPointEntity.token(a => a.project) },
         { token: ProtocolPointEntity.token(a => a.entity.isAll) }
       ],
@@ -361,7 +370,7 @@ export namespace ProtocolClient {
       new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
   }
   
-  export function selectProtocolType(proj: Lite<ProjectEntity>): Promise<Lite<ProtocolTypeEntity> | undefined> {
+  export function selectProtocolType(proj: Lite<Entity>): Promise<Lite<ProtocolTypeEntity> | undefined> {
     return Finder.fetchLites({
       queryName: ProtocolTypeEntity,
       filterOptions: [{ token: ProtocolTypeEntity.token(a => a.forProtocolPoint), value: false }]
@@ -411,18 +420,27 @@ export namespace ProtocolClient {
       },
     ]).filter(a => a) as FilterOption[];
   }
-  
-  function getOtherProjectFromProtocol(sourceProject?: Lite<ProjectEntity> | undefined, onlyUnEncrypted?: boolean) {
+
+  function getOtherProjectFromProtocol(sourceProject?: Lite<Entity> | undefined, onlyUnEncrypted?: boolean) {
     if (!sourceProject)
       return Promise.resolve();
-  
+
+    if (ProjectEntity.isLite(sourceProject))
+      return Finder.find<ProjectEntity>({
+        queryName: ProjectEntity,
+        filterOptions: [
+          { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true },
+          !onlyUnEncrypted ? undefined : { token: ProjectEntity.token(a => a.entity.enableEncryption), operation: 'DistinctTo', value: true, frozen: true }
+        ]
+      });
+
     return Finder.find<ProjectEntity>({
       queryName: ProjectEntity,
       filterOptions: [
-        { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true },
-        !onlyUnEncrypted ? undefined : {token: ProjectEntity.token(a => a.entity.enableEncryption), operation: 'DistinctTo', value: true, frozen: true}
+        { token: ProjectEntity.token(a => a.entity.enableEncryption), operation: 'DistinctTo', value: true, frozen: true }
       ]
     });
+
   }  
  
   export namespace API {
@@ -502,6 +520,30 @@ export namespace ProtocolClient {
 export function ShowFormattedDescription(p: {
   data: any,
   ctx?: Finder.CellFormatterContext,
+  project?: Lite<Entity>,
+  htmlAttributes?: React.HTMLAttributes<HTMLDivElement>,
+  width?: number,
+}): React.JSX.Element | null {
+
+  if (!p.data)
+    return null;
+
+  if (!p.ctx && !p.project)
+    return null;
+
+  var project = p.project === undefined ? p.ctx?.row.columns[p.ctx.columns.indexOf("Project")] as Lite<Entity> : p.project;
+
+  var minW = p.width ?? 800;
+
+  if (ProjectEntity.isLite(project))
+    return <ShowEncryptedFormattedDescription data={p.data} ctx={p.ctx} project={p.project as Lite<ProjectEntity>} htmlAttributes={p.htmlAttributes} width={p.width} />
+
+  return (<div style={{ minWidth: minW }}><HtmlViewer text={p.data} htmlAttributes={p.htmlAttributes} /></div>);
+}
+
+export function ShowEncryptedFormattedDescription(p: {
+  data: any,
+  ctx?: Finder.CellFormatterContext,
   project?: Lite<ProjectEntity>,
   htmlAttributes?: React.HTMLAttributes<HTMLDivElement>,
   width?: number,
@@ -514,11 +556,9 @@ export function ShowFormattedDescription(p: {
     return null;
 
   var minW = p.width ?? 800;
-  var token = MeetingProtocolEntity.token(a => a.project.entity?.enableEncryption).token;
-  var isEncrypted = p.ctx ? p.ctx.row.columns[p.ctx.columns.indexOf(token)] as boolean : undefined;
-
   var project = p.project === undefined ? p.ctx?.row.columns[p.ctx.columns.indexOf("Project")] as Lite<ProjectEntity> : p.project;
-  var cryptoKey = useCryptoKey(project, isEncrypted);
+
+  var cryptoKey = useCryptoKey(project, undefined);
   var decryptedData = useAPI(() => p.data == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, p.data, project), [p.data, cryptoKey]);
 
   if (cryptoKey === undefined || decryptedData === undefined)

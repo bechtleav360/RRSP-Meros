@@ -285,7 +285,7 @@ public static class ProjectRiskLogic
                     var customer = protocol.MeetingProtocol?.InDB(mp => mp.Customer);
                     return new ProjectRiskEntity
                     {
-                        Project = protocol.Project,
+                        Project = (Lite<ProjectEntity>)protocol.Project,
                         Customer = customer,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,

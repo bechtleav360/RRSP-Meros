@@ -4,7 +4,7 @@ import { AutoLine, EntityLine, EntityCombo, TypeContext, EntityTable, TextBoxLin
 import { JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { Operations } from '@framework/Operations';
-import { useForceUpdate } from '@framework/Hooks';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointEntity, MeetingProtocolOperation, ProjectProtocolMixin, ProtocolModel } from '../Meros.Protocol';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { HTMLEditorHelp } from '../ProtocolClient';
@@ -26,10 +26,10 @@ import { IHasChanges } from '../../../Framework/Signum/React/TypeContext';
 export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEntity>, initiallyFocused?: Lite<ProtocolPointEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
-  var projectSetting = Finder.useInDBMany(ctx.value.project, {
+  var projectSetting = useAPI(() => ProjectEntity.isLite(p.ctx.value.project) == false ? Promise.resolve(null) : Finder.inDBMany(ctx.value.project, {
     pushConfluence: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.pushConfluence),
     isEncrypted: ProjectEntity.token(p => p.entity.enableEncryption)
-  }, [ctx.value.project], { avoidReset : true });
+  }), [ctx.value.project], { avoidReset: true });     
 
   const forceUpdate = useForceUpdate();
   const conn = useSignalRConnection("/api/protocolhub");
@@ -132,10 +132,10 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             </div>
           </div>
 
-          <EntityCombo ctx={ctx3.subCtx(w => w.customer)} findOptions={{
+          {ProjectEntity.isLite(ctx.value.project) && <EntityCombo ctx={ctx3.subCtx(w => w.customer)} findOptions={{
             queryName: CustomerEntity,
             filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }]
-          }} />
+          }} />}
 
         </div>
         <div className="col-sm-4">
@@ -219,7 +219,13 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
           {
             property: p => p.description,
-            template: (ectx, row) => projectSetting === undefined || ctx.value.project == null ? undefined : <DecryptCtx
+            template: (ectx, row) => ctx.value.project && !ProjectEntity.isLite(ctx.value.project) ? <HtmlEditorLine
+              ctx={ectx.subCtx(pp => pp.description)}
+              small
+              readOnly={ectx.readOnly}
+              mandatory={true}
+            /> :
+              projectSetting === undefined || ctx.value.project == null ? undefined : <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
               project={ctx.value.project}
             >
@@ -229,7 +235,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
                 return (
                   <div className="d-flex align-items-baseline">
-                    {opt.isEncryped && <LockedContent project={ctx.value.project} unlocked={opt.ctx !== undefined} />}
+                    {opt.isEncryped && <LockedContent project={ctx.value.project as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
                     {opt.ctx && <div style={{ flexGrow: 1 }}><HtmlEditorLine
                       ctx={opt.ctx}
                       small
@@ -245,8 +251,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
         ]}
       />
-      {ctx.value.isNew || projectSetting?.isEncrypted == null || conn?.state != 'Connected' || <ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
-        meetingProtocol={ctx.value} isEncrypted={projectSetting.isEncrypted} isReadOnly={ctx.readOnly} confluence={projectSetting.pushConfluence} />}
+      {ctx.value.isNew || (ProjectEntity.isLite(ctx.value.project) && projectSetting?.isEncrypted == null) || conn?.state != 'Connected' || <ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
+        meetingProtocol={ctx.value} isEncrypted={ProjectEntity.isLite(ctx.value.project) ? projectSetting!.isEncrypted : false} isReadOnly={ctx.readOnly} confluence={ProjectEntity.isLite(ctx.value.project) ? projectSetting!.pushConfluence : null} />}
     </div>
   );
 }

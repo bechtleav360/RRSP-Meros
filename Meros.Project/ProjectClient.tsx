@@ -3,7 +3,7 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, OperationMessage } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, OperationMessage, Entity } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
@@ -203,15 +203,15 @@ export namespace ProjectClient {
   
     return firstName + lastName;
   }
-  
-  export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined): Promise<Lite<ProjectEntity> | undefined> {
+
+  export function getOtherProject(sourceProject?: Lite<Entity> | undefined): Promise<Lite<ProjectEntity> | undefined> {
     if (!sourceProject)
       return Promise.resolve(undefined);
   
     return Finder.find<ProjectEntity>({
       queryName: ProjectEntity,
       filterOptions: [
-        { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true }
+        ProjectEntity.isLite(sourceProject) ? { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true } : undefined
       ]
     });
   }

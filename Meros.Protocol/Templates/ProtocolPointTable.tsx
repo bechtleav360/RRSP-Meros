@@ -24,7 +24,7 @@ import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../..
 import { HubConnection, HubConnectionState } from '@microsoft/signalr'
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { ValidationError } from '../../../Framework/Signum/React/Services';
-import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+import { ExternalProjectMemberEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 
 
@@ -426,14 +426,14 @@ export function ProtocolPointTable(p: {
           },
           {
             property: p => p.description,
-            template: (ectx, row) => p.meetingProtocol.project && <DecryptCtx
+            template: (ectx, row) => !p.meetingProtocol.project ? null : ProjectEntity.isLite(p.meetingProtocol.project) ? <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
               project={p.meetingProtocol.project}
               children={opt => {
                 if (opt.isLoading)
                   return <>{JavascriptMessage.loading.niceToString()}</>;
                 return (<div className="d-flex align-items-baseline">
-                  {opt.isEncryped && <LockedContent project={p.meetingProtocol.project} unlocked={opt.ctx !== undefined} />}
+                  {opt.isEncryped && <LockedContent project={p.meetingProtocol.project as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
                   {opt.ctx !== undefined && <div className='d-flex w-100 flex-column'><HtmlEditorLine
                     ctx={opt.ctx}
                     htmlAttributes={{ style: { minHeight: 60, width: "100%" } }}
@@ -458,7 +458,29 @@ export function ProtocolPointTable(p: {
 
                   />{errorMsg(ectx.value, ProtocolPointEntity.memberInfo(pp => pp.description))}</div>}
                 </div>);
-              }} />,
+              }} /> : <div className='d-flex w-100 flex-column'><HtmlEditorLine
+                ctx={ectx.subCtx(pp => pp.description)}
+                htmlAttributes={{ style: { minHeight: 60, width: "100%" } }}
+                small
+                readOnly={ectx.readOnly || isReadOnly(ectx.value)}
+                mandatory={true}
+                initiallyFocused={ectx.value.isNew ? 300 : false}
+                handleKeybindings={e => {
+                  if (e.ctrlKey) {
+                    if (e.key == 's' || e.key == 'S') {
+                      handleSaveAndKeepLock(ectx.value);
+                      eocSaveMP?.click();
+                      return true;
+                    } else if (e.key == KeyNames.enter) {
+                      e.preventDefault();
+                      tableRef.current!.createLastRow();
+                      return true;
+                    }
+                  }
+                  return false;
+                }}
+
+              />{errorMsg(ectx.value, ProtocolPointEntity.memberInfo(pp => pp.description))}</div>,
             //cellHtmlAttributes: ctx=> ({
             //  className: ctx.value.saving == "error" ? "bg-danger" : ctx.value.saving == "saved" ? "bg-success" : (ctx.value.saving instanceof Promise) ? "opacity-50" : undefined,
             //}),

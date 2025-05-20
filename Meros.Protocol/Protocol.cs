@@ -11,7 +11,8 @@ public class MeetingProtocolEntity : Entity
 
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<Entity> Project { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -67,7 +68,7 @@ public class MeetingProtocolEntity : Entity
 [AutoInit]
 public static class MeetingProtocolOperation
 {
-    public static readonly ConstructSymbol<MeetingProtocolEntity>.From<ProjectEntity> CreateMeetingProtocolFromProject;
+    public static readonly ConstructSymbol<MeetingProtocolEntity>.From<Entity> CreateMeetingProtocolFromProject;
     public static readonly ConstructSymbol<MeetingProtocolEntity>.From<MeetingProtocolEntity> CreateNextFromMeetingProtocol;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> MigrateToAnotherProject;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Save;
@@ -236,7 +237,8 @@ public enum ProtocolMessage
     TheMeetingProtocol0IsFollowingThisMeetingProtocol,
     [Description("Do you want to create a follow up meeting protocol?")]
     DoYouWantToCreateAFollowUpMeetingProtocol,
-    ThereIsAMeetingProtocolWithThisTypeAndCustomer
+    ThereIsAMeetingProtocolWithThisTypeAndCustomer,
+    NeedsAProject
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]

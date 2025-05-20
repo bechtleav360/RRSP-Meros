@@ -265,7 +265,7 @@ public static class ProtocolLogic
         public static void Register()
         {
 
-            int GetNextSubIndex(Lite<ProjectEntity> pr)
+            int GetNextSubIndex(Lite<Signum.Entities.Entity> pr)
             {
                 return (Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(pr) && pp.AgendaIndex == 0).Max(a => (int?)a.SubIndex) ?? 0) + 1;
             }
@@ -409,7 +409,7 @@ public static class ProtocolLogic
 
             new Execute(ProtocolPointOperation.MigrateToAnotherProject)
             {
-                CanExecute = e => e.MeetingProtocol != null ? ProtocolMessage.MigrateRelatedProtocol.NiceToString() : e.Project.IsEncrypted() ?
+                CanExecute = e => e.MeetingProtocol != null ? ProtocolMessage.MigrateRelatedProtocol.NiceToString() : e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ?
                     ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
                 Execute = (pp, args) =>
                 {
@@ -557,7 +557,7 @@ public static class ProtocolLogic
     {
         public static void Register()
         {
-            new ConstructFrom<ProjectEntity>(MeetingProtocolOperation.CreateMeetingProtocolFromProject)
+            new ConstructFrom<Signum.Entities.Entity>(MeetingProtocolOperation.CreateMeetingProtocolFromProject)
             {
                 Construct = (pr, args) =>
                 {
@@ -569,7 +569,7 @@ public static class ProtocolLogic
 
                     if (createFollowUp)
                     {
-                        var last = pr.MeetingProtocols().Where(a => a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
+                        var last = Database.Query<MeetingProtocolEntity>().Where(a => a.Project.Is(pr) && a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
                         return last.ConstructFrom(MeetingProtocolOperation.CreateNextFromMeetingProtocol);
                     }
 
@@ -646,7 +646,7 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.MigrateToAnotherProject)
             {
-                CanExecute = e => e.Project.IsEncrypted() ? ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
+                CanExecute = e => e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
                 Execute = (mp, args) =>
                 {
                     var project = args.GetArg<Lite<ProjectEntity>>();
@@ -698,7 +698,7 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.Generate)
             {
-                CanExecute = e => e.Project.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
+                CanExecute = e => e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
 
                 Execute = (pr, _) =>
                 {
@@ -712,8 +712,10 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.SendToConfluence)
             {
-                CanExecute = (pr) => pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
-                        pr.Project.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
+                CanExecute = (pr) => pr.Project is Lite<ProjectEntity> ? (
+                    pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
+                        pr.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null) : 
+                    ProtocolMessage.NeedsAProject.NiceToString(),
 
                 Execute = (pr, _) =>
                 {
@@ -768,9 +770,11 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.SendEmail)
             {
-                CanExecute = (pr) => pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
+                CanExecute = (pr) => pr.Project is Lite<ProjectEntity> ? (
+                    pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
                          pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
-                            ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null,
+                            ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null) : 
+                  ProtocolMessage.NeedsAProject.NiceToString(),
 
                 Execute = (pr, args) =>
                 {
@@ -984,7 +988,7 @@ public static class ProtocolLogic
 
     public static string? GetProtocolEmailBody(ProtocolEmailRecipientsModel model)
     {
-        var project = model.Protocol.InDB(p => p.Project).RetrieveFromCache();
+        var project = ((Lite<ProjectEntity>)model.Protocol.InDB(p => p.Project)).RetrieveFromCache();
         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
             project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate :
             project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate;

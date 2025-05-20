@@ -3,7 +3,7 @@ import { AutoLine, EntityLine, EntityCombo, TypeContext, FormGroup, CheckboxLine
 import { EntityLink, SearchValueLine } from '@framework/Search';
 import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
-import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
+import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
 import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolTypeEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
@@ -68,14 +68,22 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
 
       <span >
         <label className="label-sm">{ProtocolPointEntity.nicePropertyName(pp => pp.description)}</label> <HTMLEditorHelp hideNewItem={true} />
-        {ctx.value.project && <DecryptCtx
+        {ctx.value.project && !ProjectEntity.isLite(ctx.value.project) && <div style={{ flexGrow: 1 }}><HtmlEditorLine
+          ctx={ctx.subCtx(pp => pp.description, { formGroupStyle: 'None' })}
+          small
+          htmlAttributes={{ style: { width: "100%", backgroundColor: ctx.readOnly ? "#e9ecef" : "" } }}
+          readOnly={ctx.readOnly}
+          toolbarButtons={() => <div />}
+          mandatory
+        /></div> }
+        {ctx.value.project && ProjectEntity.isLite(ctx.value.project) && <DecryptCtx
           ctx={ctx.subCtx(t => t.description)}
           project={ctx.value.project}
           children={opt => {
             if (opt.isLoading)
               return <>{JavascriptMessage.loading.niceToString()}</>;
             return (<div className="d-flex align-items-baseline">
-              {opt.isEncryped && <LockedContent project={ctx.value.project} unlocked={opt.ctx !== undefined} />}
+              {opt.isEncryped && <LockedContent project={ctx.value.project as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
               {opt.ctx !== undefined && <div style={{ flexGrow: 1 }}><HtmlEditorLine
                 ctx={opt.ctx.subCtx({ formGroupStyle: 'None' })}
                 small

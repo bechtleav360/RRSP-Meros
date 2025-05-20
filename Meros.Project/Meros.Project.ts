@@ -46,7 +46,7 @@ export namespace CompanyOperation {
 export const ExternalProjectMemberEntity: Type<ExternalProjectMemberEntity> = new Type<ExternalProjectMemberEntity>("ExternalProjectMember");
 export interface ExternalProjectMemberEntity extends Entities.Entity, IProjectMember {
   Type: "ExternalProjectMember";
-  project: Entities.Lite<ProjectEntity>;
+  project: Entities.Lite<Entities.Entity>;
   firstName: string;
   lastName: string;
   abbreviation: string;

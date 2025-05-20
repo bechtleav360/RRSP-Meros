@@ -5,7 +5,6 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
-import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
@@ -13,11 +12,23 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 export const FunnelEntryEntity: Type<FunnelEntryEntity> = new Type<FunnelEntryEntity>("FunnelEntry");
 export interface FunnelEntryEntity extends Entities.Entity {
   Type: "FunnelEntry";
-  customer: Entities.Lite<Customers.CustomerEntity>;
+  customer: string;
   name: string;
-  status: Project.ProjectState;
+  status: FunnelStatus;
   riskAssessment: Project.ProjectProgressType;
 }
+
+export namespace FunnelEntryOperation {
+  export const Save : Operations.ExecuteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "FunnelEntryOperation.Save");
+  export const Delete : Operations.DeleteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "FunnelEntryOperation.Delete");
+}
+
+export const FunnelStatus: EnumType<FunnelStatus> = new EnumType<FunnelStatus>("FunnelStatus");
+export type FunnelStatus =
+  "Discussions" |
+  "Opportunity" |
+  "Offer" |
+  "Approved";
 
 export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>("Portfolio");
 export interface PortfolioEntity extends Entities.Entity {
@@ -44,11 +55,6 @@ export interface PortfolioProjectEntity extends Entities.Entity {
 
 export namespace PortfolioQuery {
   export const PortfolioProjectStatusReports: QueryKey = new QueryKey("PortfolioQuery", "PortfolioProjectStatusReports");
-}
-
-export namespace PotentialProjectOperation {
-  export const Save : Operations.ExecuteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "PotentialProjectOperation.Save");
-  export const Delete : Operations.DeleteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "PotentialProjectOperation.Delete");
 }
 
 export const ProjectCategoryEntity: Type<ProjectCategoryEntity> = new Type<ProjectCategoryEntity>("ProjectCategory");

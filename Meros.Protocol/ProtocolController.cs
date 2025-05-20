@@ -86,7 +86,7 @@ public class ProtocolController : ControllerBase
                     Source = protocol.ToLite()
                 }).ToMList();
 
-            model.Stakeholders = ProjectLogic.EmailRecepients(protocol.Project)
+            model.Stakeholders = ProjectLogic.EmailRecepients((Lite<ProjectEntity>)protocol.Project)
                 .Where(e => !(e is Lite<ProjectMemberEntity> || e is Lite<ExternalProjectMemberEntity>))
                 .Select(e => new ProjectEmailRecipientEmbedded
                 {
