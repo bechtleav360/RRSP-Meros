@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
   <Type Name="AccessTokenTask">
+    <Member Name="GitLab" Description="GitLab" />
     <Member Name="JIRA" Description="JIRA" />
     <Member Name="TFS" Description="TFS" />
   </Type>
@@ -196,6 +197,7 @@
     <Member Name="Unarchived" Description="Unarchiviert" />
   </Type>
   <Type Name="ProjectSynchronizationType" Description="Projektsynchronisierungstyp">
+    <Member Name="GITLAB" Description="GITLAB" />
     <Member Name="JIRA" Description="Jira" />
     <Member Name="TFS" Description="Tfs" />
   </Type>
@@ -240,6 +242,9 @@
     <Member Name="ApplicationConfigurationEntity" Description="Entität zur Anwendungskonfiguration" />
   </Type>
   <Type Name="SyncIntegrationEmbedded" Description="Sync-Integration">
+    <Member Name="Domain" Description="Domain" />
+    <Member Name="EpicInternalId" Description="Epic interne ID" />
+    <Member Name="GroupId" Description="Gruppen-ID" />
     <Member Name="ProjectName" Description="Projektname" />
     <Member Name="SynchronizationType" Description="Synchronisierungstyp" />
     <Member Name="Url" Description="URL" />
@@ -320,6 +325,7 @@
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="DisableOrderIndex" Description="Orderindex deaktivieren" />
     <Member Name="DueDate" Description="Fälligkeitsdatum" />
     <Member Name="DueDateState" Description="Fälligkeitsdatums Status" />
     <Member Name="Effort" Description="Aufwand" />

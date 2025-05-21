@@ -1,3 +1,50 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="FunnelEntryEntity" Description="Funnel-Eintrag" PluralDescription="Funnel-Einträge" Gender="m">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="RiskAssessment" Description="Risikobewertung" />
+    <Member Name="Status" Description="Status" />
+  </Type>
+  <Type Name="FunnelEntryOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="FunnelStatus" Description="Status des Funnel">
+    <Member Name="Approved" Description="Genehmigt" />
+    <Member Name="Discussions" Description="Diskussionen" />
+    <Member Name="Offer" Description="Angebot" />
+    <Member Name="Opportunity" Description="Gelegenheit" />
+  </Type>
+  <Type Name="PortfolioEntity" Description="Portfolio" PluralDescription="Portfolios" Gender="n">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Projects" Description="Projekte" />
+    <Member Name="Responsible" Description="Verantwortlich" />
+  </Type>
+  <Type Name="PortfolioOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PortfolioProjectEntity" Description="Portfolio-Projekt" PluralDescription="Portfolio-Projekte" Gender="n">
+    <Member Name="Category" Description="Kategorie" />
+    <Member Name="Complexity" Description="Komplexität" />
+    <Member Name="Priority" Description="Priorität" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Value" Description="Wert" />
+  </Type>
+  <Type Name="PortfolioQuery">
+    <Member Name="PortfolioProjectStatusReports" Description="Portfolio-Projektstatusberichte" />
+  </Type>
+  <Type Name="ProjectCategoryEntity" Description="Projektkategorie" PluralDescription="Projekt-Kategorien">
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="ProjectCategoryOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectPriority" Description="Priorität des Projekts">
+    <Member Name="High" Description="Hoch" />
+    <Member Name="Low" Description="Niedrig" />
+    <Member Name="Medium" Description="Mittel" />
+  </Type>
 </Translations>

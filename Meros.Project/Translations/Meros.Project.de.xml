@@ -329,6 +329,7 @@
     <Member Name="CurrentUserHasNotAnyAzureId" Description="Aktueller Benutzer hat keine Azure-ID" />
     <Member Name="DataEncryptionPassword" Description="Passwort für die Datenverschlüsselung" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="DownloadChart" Description="Diagramm herunterladen" />
     <Member Name="DoYouWantToOpenTheTargetProject0" Description="Möchten Sie das Zielprojekt ({0}) öffnen?" />
     <Member Name="DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain" Description="Möchten Sie das gespeicherte Passwort entfernen und den Inhalt wieder sperren?" />
     <Member Name="Execution" Description="Ausführung" />

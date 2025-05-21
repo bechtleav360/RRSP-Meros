@@ -208,6 +208,17 @@
     <Member Name="SoSo" Description="So so" />
     <Member Name="Worst" Description="Schlechteste" />
   </Type>
+  <Type Name="PlanBaselineEntity" Description="Plan-Baseline" PluralDescription="Planen von Baselines">
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="ProjectPlan" Description="Projektplan" />
+    <Member Name="Version" Description="Version" />
+  </Type>
+  <Type Name="PlanBaselineOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="PlannerView" Description="Planer-Ansicht">
     <Member Name="Baseline" Description="Grundlinie" />
     <Member Name="Effort" Description="Aufwand" />
@@ -446,6 +457,7 @@
     <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
   </Type>
   <Type Name="ProjectPlannerModel" Description="Projektplaner">
+    <Member Name="CompareWith" Description="Vergleiche mit" />
     <Member Name="SelectedView" Description="Ausgewählte Ansicht" />
   </Type>
   <Type Name="ProjectPlanOperation">
@@ -559,6 +571,7 @@
   <Type Name="ProjectWorkPackageEntity" Description="Projektarbeitspaket" PluralDescription="Projektarbeitspakete" Gender="n">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Attachments" Description="Anhänge" />
+    <Member Name="Color" Description="Farbe" />
     <Member Name="Deliverables" Description="Lieferumfang" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EffectiveDuration" Description="Effektive Dauer" />
@@ -583,6 +596,7 @@
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
     <Member Name="UniqID" Description="Uniq-ID" />
+    <Member Name="WaitingDuration" Description="Wartezeit" />
     <Member Name="WeekNumber" Description="Wochennummer" />
   </Type>
   <Type Name="ProjectWorkPackageOperation">
@@ -636,7 +650,6 @@
     <Member Name="ParentOf0NotFound" Description="Elternteil von {0} nicht gefunden" />
     <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
-    <Member Name="ProjectScopeCatalogue" Description="Katalog des Projektumfangs" />
     <Member Name="RootNode" Description="Stammknoten" />
     <Member Name="ScopeCatalogue" Description="Leistungsumfangskatalog" />
     <Member Name="SelectAnotherRowToSaveTheChanges" Description="Wählen Sie eine weitere Zeile, um die Änderungen zu speichern." />
@@ -929,6 +942,7 @@
   </Type>
   <Type Name="UserWorkLoadModel" Description="Arbeitsauslastung der Benutzer">
     <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="OrganizationalUnit" Description="Organizational unit" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />
     <Member Name="ViewType" Description="Ansichtstyp" />
@@ -944,10 +958,10 @@
     <Member Name="ReportFile" Description="Berichtsdatei" />
   </Type>
   <Type Name="WorkPackageMessage">
+    <Member Name="AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet" Description="Alle Konfigurationen sind leer, mindestens eine davon sollte gesetzt sein" />
     <Member Name="AllocatedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
     <Member Name="AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView" Description="Sind Sie sicher, dass Sie manuelle Daten durch berechnete Daten in der Aufwandsansicht überschreiben möchten?" />
     <Member Name="AssignedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
-    <Member Name="BothConfigurationAreEmptyAtLeastOneOfThemShouldBeSet" Description="Beide Konfigurationen sind leer, mindestens eine davon sollte gesetzt werden" />
     <Member Name="ChildWorkPackageTypeIsNotValidAccordingToTheParentType" Description="Der Typ des untergeordneten Arbeitspakets ist gemäß dem Typ des übergeordneten Arbeitspakets nicht gültig. &#xA; {0} " />
     <Member Name="Collapse" Description="Einklappen" />
     <Member Name="CycleDetectedInPredecessors" Description="Zyklus in Vorgängern erkannt" />
@@ -970,14 +984,16 @@
     <Member Name="Info" Description="Info" />
     <Member Name="JiraIssuesAreChangedAfterSyncStart" Description="Jira-Issues werden nach dem Sync-Start geändert" />
     <Member Name="JiraProjectSettingsErrorCustomField0InIssueType1NotFound" Description="JIRA Projekt Einstellungen Fehler: Benutzerdefiniertes Feld {0} in Issue-Typ {1} nicht gefunden." />
+    <Member Name="JiraSettingInSyncConfigIsEmpty" Description="Jira-Einstellung in der Sync-Konfiguration ist leer" />
     <Member Name="Name" Description="Name" />
+    <Member Name="NewBaseline" Description="Neue Basislinie" />
     <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
     <Member Name="NumberOfIterations" Description="Anzahl der Iterationen" />
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
     <Member Name="NumberOfWorkPackages" Description="Anzahl der Arbeitspakete" />
+    <Member Name="OpenDetailView" Description="Detailansicht öffnen" />
     <Member Name="Percent" Description="Prozent" />
     <Member Name="Planner" Description="Planer" />
-    <Member Name="PlanningDataIsNotCompletedFirstSavePlanningInTheWorkPackageDiagram" Description="Planungsdaten nicht abgeschlossen sind, sichern Sie die Planung zunächst im Arbeitspaketdiagramm." />
     <Member Name="PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren" Description="Bitte bestätigen Sie, dass Sie das Arbeitspaket {0} mit allen Kindern löschen möchten!" />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
@@ -990,10 +1006,12 @@
     <Member Name="Sprint0From1To2" Description="Sprint {0} von {1} nach {2}" />
     <Member Name="Summary" Description="Zusammenfassung" />
     <Member Name="TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound" Description="TFS Projekteinstellungen Fehler: Benutzerdefiniertes Feld {0} in Arbeitsaufgabe Typ {1} nicht gefunden." />
+    <Member Name="TFSSettingInSyncConfigurationIsEmpty" Description="TFS-Einstellung in der Sync-Konfiguration ist leer" />
     <Member Name="TFSWorkItemsAreChangedAfterSyncStart" Description="TFS-Arbeitsaufgaben werden nach dem Start der Synchronisierung geändert" />
     <Member Name="ThereIsNotAnyMappingFor0" Description="Es gibt keine Abbildung für {0}" />
     <Member Name="TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource" Description="Diese Arbeitspakete werden sowohl in Agile360 als auch in {0} aktualisiert, bitte wählen Sie die Sync-Quelle:" />
     <Member Name="TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList" Description="Das Arbeitspaket {0} wird als Voraussetzung verwendet, bitte bestätigen Sie, dass Sie es mit all seinen Kindern löschen und aus der Liste der Voraussetzungen entfernen möchten!" />
+    <Member Name="ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet" Description="Um eine Zusammenfassung zu erhalten, sollten Startdatum, Enddatum und geplanter Aufwand für alle Knoten festgelegt werden." />
     <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
     <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
     <Member Name="TypeMustSetToTask0" Description="Der Typ muss auf Task festgelegt sein. &#xA; {0} " />
@@ -1001,13 +1019,12 @@
     <Member Name="WarningEndDateIsBiggerThan0" Description="Warnung: Enddatum ist größer als {0}" />
     <Member Name="WarningStartDateIsBiggerThan0" Description="Warnung: Startdatum ist größer als {0}" />
     <Member Name="WarningStartDateIsSmallerThan0" Description="Warnung: Startdatum ist kleiner als {0}" />
-    <Member Name="WorkPackageBasicInfoStartDateEndDateProgress" Description="Arbeitspaket Grundlegende Informationen (Startdatum, Enddatum, Fortschritt)" />
+    <Member Name="WorkPackageBasicInfoStartDateEndDateWorkDurationProgress" Description="Arbeitspaket Grundlegende Informationen (Startdatum, Enddatum, Arbeitsdauer, Fortschritt)" />
     <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
     <Member Name="WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort" Description="Info zum Arbeitspaketaufwand (Zugewiesene Rolle, Mindestaufwand, Risikobasierter Aufwand und Geplanter Aufwand)" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />
     <Member Name="WorkPackagesAreChangedAfterSyncStart" Description="Arbeitspakete werden nach dem Sync-Start geändert" />
-    <Member Name="WorkPackageSyncConfigurationNotFoundOrJiraSettingIsEmpty" Description="Die Konfiguration der Arbeitspaketsynchronisierung wurde nicht gefunden oder die Jira-Einstellung ist leer" />
-    <Member Name="WorkPackageSyncConfigurationNotFoundOrTFSSettingIsEmpty" Description="Die Konfiguration der Arbeitspaketsynchronisierung wurde nicht gefunden, oder die TFS-Einstellung ist leer" />
+    <Member Name="WorkPackageSyncConfigurationNotFound" Description="Arbeitspaket-Synchronisationskonfiguration nicht gefunden" />
     <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
     <Member Name="WorkPackageTypeIsNotDefined0" Description="Der Arbeitspakettyp ist nicht definiert. &#xA; {0} " />
     <Member Name="WorkPackageTypes0AreNotMappedIn1Settings2" Description="Arbeitspaket-Typen {0}, werden nicht in {1} abgebildet.&#xA; {2}" />
@@ -1052,8 +1069,10 @@
     <Member Name="Sibling" Description="Geschwister" />
   </Type>
   <Type Name="WPSyncConfigurationEntity" Description="WP-Sync-Konfiguration">
+    <Member Name="GitLab" Description="GitLab" />
     <Member Name="JIRA" Description="JIRA" />
     <Member Name="Project" Description="Projekt" />
+    <Member Name="ProjectPlan" Description="Projektplan" />
     <Member Name="TFS" Description="TFS" />
   </Type>
   <Type Name="WPSyncConfigurationOperation">

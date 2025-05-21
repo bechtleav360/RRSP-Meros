@@ -145,6 +145,7 @@
     <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
+    <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
     <Member Name="OpenLink" Description="Link öffnen" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
