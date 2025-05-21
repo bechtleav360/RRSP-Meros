@@ -8,7 +8,8 @@ namespace Meros.Stakeholder;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StakeholderEntity : Entity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<Entity> Project { get; set; }
 
     [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
     public Lite<IProjectMember>? ProjectMember { get; set; }

@@ -27,6 +27,7 @@
     { "path": "../../Framework/Extensions/Signum.Processes" },
     { "path": "../../Framework/Extensions/Signum.Authorization" },
     { "path": "../Meros.Project" },
-    { "path": "../Meros.ProjectStatusReport" }
+    { "path": "../Meros.ProjectStatusReport" },
+    { "path": "../Meros.Stakeholder" }
   ]
 }

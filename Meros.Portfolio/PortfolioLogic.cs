@@ -3,6 +3,7 @@ using Meros.Project;
 using Meros.Project.Orders;
 using Meros.ProjectStatusReport;
 using Meros.Protocol;
+using Meros.Stakeholder;
 using Meros.Tasks;
 using Meros.WorkLogs.Scripts;
 using Signum.Alerts;
@@ -37,6 +38,19 @@ public static class PortfolioLogic
         As.Expression(() => e.Projects.Any(p => p.Project is Lite<ProjectEntity> && ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport() != null) ? 
             (ProjectProgressType?)(int)Math.Round(e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
                 .Average(p => (int)((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.RisksAndIssues.Status)) : null);
+
+    [AutoExpressionField]
+    public static IQueryable<StakeholderEntity> BechtleContacts(this FunnelEntryEntity e) =>
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
+
+    [AutoExpressionField]
+    public static IQueryable<StakeholderEntity> CustomerContacts(this FunnelEntryEntity e) =>
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
+
+    [AutoExpressionField]
+    public static IQueryable<StakeholderEntity> SupplierContacts(this FunnelEntryEntity e) =>
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
+
 
     public static void Start(SchemaBuilder sb)
     {
@@ -92,6 +106,10 @@ public static class PortfolioLogic
                       e.RiskAssessment
                   });
             FunnelEntryGraph.Register();
+         
+            QueryLogic.Expressions.Register((FunnelEntryEntity e) => e.BechtleContacts());
+            QueryLogic.Expressions.Register((FunnelEntryEntity e) => e.CustomerContacts());
+            QueryLogic.Expressions.Register((FunnelEntryEntity e) => e.SupplierContacts());
         }
     }
 
@@ -158,6 +176,7 @@ public static class PortfolioLogic
                     Database.Query<MeetingProtocolEntity>().Where(mp => mp.Project.Is(e)).UnsafeUpdate(mp => mp.Project, mp => project.ToLite());
                     Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(e)).UnsafeUpdate(pp => pp.Project, pp => project.ToLite());
                     Database.Query<ExternalProjectMemberEntity>().Where(epm => epm.Project.Is(e)).UnsafeUpdate(epm => epm.Project, epm => project.ToLite());
+                    Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e)).UnsafeUpdate(s => s.Project, s => project.ToLite());
 
                     Database.MListQuery((PortfolioEntity p) => p.Projects).Where(p => p.Element.Project.Is(e)).UnsafeUpdateMList(mle => mle.Element.Project, mle => project.ToLite());
                     e.Delete();

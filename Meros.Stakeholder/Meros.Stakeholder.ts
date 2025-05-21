@@ -65,7 +65,7 @@ export type StakeholderDegreeOfAffectedness =
 export const StakeholderEntity: Type<StakeholderEntity> = new Type<StakeholderEntity>("Stakeholder");
 export interface StakeholderEntity extends Entities.Entity {
   Type: "Stakeholder";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Entities.Entity>;
   projectMember: Entities.Lite<Project.IProjectMember> | null;
   name: string;
   role: string;
