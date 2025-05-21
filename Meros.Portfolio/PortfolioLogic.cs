@@ -1,6 +1,10 @@
+using DocumentFormat.OpenXml.EMMA;
 using Meros.Project;
+using Meros.Project.Orders;
 using Meros.ProjectStatusReport;
 using Meros.Protocol;
+using Meros.Tasks;
+using Meros.WorkLogs.Scripts;
 using Signum.Alerts;
 using Signum.Authorization;
 
@@ -10,23 +14,29 @@ public static class PortfolioLogic
 {
     [AutoExpressionField]
     public static ProjectProgressType? Status(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects.Any(p => p.Project.Entity.LastProjectStatusReport() != null) ? (ProjectProgressType?)(int)Math.Round(e.Projects.Average(p => (int)p.Project.Entity.LastProjectStatusReport()!.OverallProgress.Status)) : null);
+        As.Expression(() => e.Projects.Any(p => p.Project is Lite<ProjectEntity> && ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport() != null) ? 
+            (ProjectProgressType?)(int)Math.Round(e.Projects.Where(p => p.Project is Lite<ProjectEntity>).Average(p => (int)((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.OverallProgress.Status)) : null);
 
     [AutoExpressionField]
     public static decimal? Budget(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects.Sum(p => p.Project.Entity.LastProjectStatusReport()!.ConsumedCost!.MaxCost));
+        As.Expression(() => e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
+            .Sum(p => ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.ConsumedCost!.MaxCost));
 
     [AutoExpressionField]
     public static decimal Consumed(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects.Sum(p => p.Project.Entity.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost));
+        As.Expression(() => e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
+            .Sum(p => ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost));
 
     [AutoExpressionField]
     public static decimal? Progress(this PortfolioEntity e) =>
-        As.Expression(() => e.Budget() == 0 ? null : e.Projects.Sum(p => p.Project.Entity.LastProjectStatusReport()!.OverallProgress!.Progress * p.Project.Entity.LastProjectStatusReport()!.ConsumedCost!.MaxCost) / e.Budget());
+        As.Expression(() => e.Budget() == 0 ? null : e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
+            .Sum(p => ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.OverallProgress!.Progress * ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.ConsumedCost!.MaxCost) / e.Budget());
 
     [AutoExpressionField]
     public static ProjectProgressType? Risk(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects.Any(p => p.Project.Entity.LastProjectStatusReport() != null) ? (ProjectProgressType?)(int)Math.Round(e.Projects.Average(p => (int)p.Project.Entity.LastProjectStatusReport()!.RisksAndIssues.Status)) : null);
+        As.Expression(() => e.Projects.Any(p => p.Project is Lite<ProjectEntity> && ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport() != null) ? 
+            (ProjectProgressType?)(int)Math.Round(e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
+                .Average(p => (int)((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.RisksAndIssues.Status)) : null);
 
     public static void Start(SchemaBuilder sb)
     {
@@ -57,7 +67,7 @@ public static class PortfolioLogic
                 from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart(), TimeSeriesUnit.Month.ToString(), 1)
                 from p in Database.Query<PortfolioEntity>()
                 from pro in p.Projects
-                let lastSR = pro.Project.Entity.StatusReports().Where(a => a.ReportDate < ms.Date.ToDateOnly().AddMonths(1)).OrderByDescending(a=>a.ReportDate).FirstOrDefault()
+                let lastSR = ((Lite<ProjectEntity>)pro.Project).Entity.StatusReports().Where(a => a.ReportDate < ms.Date.ToDateOnly().AddMonths(1)).OrderByDescending(a=>a.ReportDate).FirstOrDefault()
                 select new
                 {
                     Entity = lastSR,
@@ -73,8 +83,6 @@ public static class PortfolioLogic
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
 
             sb.Include<FunnelEntryEntity>()
-                  .WithSave(FunnelEntryOperation.Save)
-                  .WithDelete(FunnelEntryOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -83,6 +91,83 @@ public static class PortfolioLogic
                       e.Status,
                       e.RiskAssessment
                   });
+            FunnelEntryGraph.Register();
+        }
+    }
+
+
+    public class FunnelEntryGraph : Graph<FunnelEntryEntity>
+    {
+        public static void Register()
+        {
+            new Execute(FunnelEntryOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, _) => { },
+            }.Register();
+
+            new Execute(FunnelEntryOperation.MoveToProject)
+            {
+                CanExecute = e => e.Status == FunnelStatus.Offer || e.Status == FunnelStatus.Approved ? null : FunnelMessage.IsNotAllowedOnStatus0.NiceToString(e.Status.NiceToString()),
+                Execute = (e, _) => 
+                {
+                    var project = new ProjectEntity
+                    {
+                        Name = e.Name,
+                        ProjectManager = UserEntity.Current,
+                    };
+                    project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";
+                    project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
+
+                    project.Execute(ProjectOperation.Save);
+
+                    new ProjectMemberEntity
+                    {
+                        Project = project.ToLite(),
+                        User = UserEntity.Current,
+                        ProjectAccess = ProjectAccessType.Admin,
+                        ProtocolAccess = ProtocolAccess.Write,
+                    }.Execute(ProjectMemberOperation.Save);
+
+                    var billingScript = new BillingScriptEntity
+                    {
+                        Project = project.ToLite(),
+                    };
+
+                    var column = new ColumnEntity
+                    {
+                        Name = "To Do",
+                        Project = project.ToLite(),
+                    }.Execute(ColumnOperation.Save);
+
+                    var column2 = new ColumnEntity
+                    {
+                        Name = "Done",
+                        Project = project.ToLite(),
+                        ArchiveTasksOlderThan = 10,
+                    }.Execute(ColumnOperation.Save);
+
+                    new BoardEntity
+                    {
+                        Name = "Board",
+                        Project = project.ToLite(),
+                        Columns = new List<Lite<ColumnEntity>> { column.ToLite(), column2.ToLite() }.ToMList(),
+                    }.Execute(BoardOperation.Save);
+
+                    Database.Query<MeetingProtocolEntity>().Where(mp => mp.Project.Is(e)).UnsafeUpdate(mp => mp.Project, mp => project.ToLite());
+                    Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(e)).UnsafeUpdate(pp => pp.Project, pp => project.ToLite());
+                    Database.Query<ExternalProjectMemberEntity>().Where(epm => epm.Project.Is(e)).UnsafeUpdate(epm => epm.Project, epm => project.ToLite());
+
+                    Database.MListQuery((PortfolioEntity p) => p.Projects).Where(p => p.Element.Project.Is(e)).UnsafeUpdateMList(mle => mle.Element.Project, mle => project.ToLite());
+                    e.Delete();
+                },
+            }.Register();
+
+            new Delete(FunnelEntryOperation.Delete)
+            {
+                Delete = (e, _) => { e.Delete(); },
+            }.Register();
         }
     }
 }

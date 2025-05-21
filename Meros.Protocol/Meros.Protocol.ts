@@ -324,7 +324,7 @@ export interface ProtocolPointMoveModel extends Entities.ModelEntity {
 
 export namespace ProtocolPointOperation {
   export const CreateProtocolPointFromMeetingProtocol : Operations.ConstructSymbol_From<ProtocolPointEntity, MeetingProtocolEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol");
-  export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
+  export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Entities.Entity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
   export const CreateNextFromProtocolPoint : Operations.ConstructSymbol_From<ProtocolPointEntity, ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateNextFromProtocolPoint");
   export const Save : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Save");
   export const Move : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Move");

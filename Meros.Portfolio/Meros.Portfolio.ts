@@ -20,7 +20,12 @@ export interface FunnelEntryEntity extends Entities.Entity {
 
 export namespace FunnelEntryOperation {
   export const Save : Operations.ExecuteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "FunnelEntryOperation.Save");
+  export const MoveToProject : Operations.ExecuteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "FunnelEntryOperation.MoveToProject");
   export const Delete : Operations.DeleteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "FunnelEntryOperation.Delete");
+}
+
+export namespace FunnelMessage {
+  export const IsNotAllowedOnStatus0: MessageKey = new MessageKey("FunnelMessage", "IsNotAllowedOnStatus0");
 }
 
 export const FunnelStatus: EnumType<FunnelStatus> = new EnumType<FunnelStatus>("FunnelStatus");
@@ -35,7 +40,7 @@ export interface PortfolioEntity extends Entities.Entity {
   Type: "Portfolio";
   name: string;
   responsible: Entities.Lite<Authorization.UserEntity>;
-  projects: Entities.MList<PortfolioProjectEntity>;
+  projects: Entities.MList<PortfolioProjectEmbedded>;
 }
 
 export namespace PortfolioOperation {
@@ -43,10 +48,10 @@ export namespace PortfolioOperation {
   export const Delete : Operations.DeleteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Delete");
 }
 
-export const PortfolioProjectEntity: Type<PortfolioProjectEntity> = new Type<PortfolioProjectEntity>("PortfolioProject");
-export interface PortfolioProjectEntity extends Entities.Entity {
-  Type: "PortfolioProject";
-  project: Entities.Lite<Project.ProjectEntity>;
+export const PortfolioProjectEmbedded: Type<PortfolioProjectEmbedded> = new Type<PortfolioProjectEmbedded>("PortfolioProjectEmbedded");
+export interface PortfolioProjectEmbedded extends Entities.EmbeddedEntity {
+  Type: "PortfolioProjectEmbedded";
+  project: Entities.Lite<Entities.Entity>;
   priority: ProjectPriority;
   category: Entities.Lite<ProjectCategoryEntity>;
   value: number;

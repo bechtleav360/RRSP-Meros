@@ -12,7 +12,7 @@ public class PortfolioEntity : Entity
     public Lite<UserEntity> Responsible { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<PortfolioProjectEntity> Projects { get; set; } = new MList<PortfolioProjectEntity>();
+    public MList<PortfolioProjectEmbedded> Projects { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -42,10 +42,11 @@ public static class ProjectCategoryOperation
     public static readonly DeleteSymbol<ProjectCategoryEntity> Delete;
 }
 
-[EntityKind(EntityKind.Part, EntityData.Transactional)]
-public class PortfolioProjectEntity : Entity
+public class PortfolioProjectEmbedded : EmbeddedEntity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(FunnelEntryEntity))]
+    public Lite<Entity> Project { get; set; }
+
     public ProjectPriority Priority { get; set; }
 
     public Lite<ProjectCategoryEntity> Category { get; set; }

@@ -270,7 +270,7 @@ public static class ProtocolLogic
                 return (Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(pr) && pp.AgendaIndex == 0).Max(a => (int?)a.SubIndex) ?? 0) + 1;
             }
 
-            new ConstructFrom<ProjectEntity>(ProtocolPointOperation.CreateProtocolPointFromProject)
+            new ConstructFrom<Signum.Entities.Entity>(ProtocolPointOperation.CreateProtocolPointFromProject)
             {
                 Construct = (pr, args) =>
                 {

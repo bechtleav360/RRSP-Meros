@@ -2,11 +2,12 @@ import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { FunnelEntryEntity, PortfolioEntity } from './Meros.Portfolio'
+import { FunnelEntryEntity, FunnelEntryOperation, PortfolioEntity } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ProjectProgressType } from '../Meros.Project/Meros.Project';
+import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 
 export namespace PortfolioClient {
   
@@ -24,6 +25,24 @@ export namespace PortfolioClient {
         return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}><FontAwesomeIcon icon={"circle"} /></div> : undefined, false, "centered-cell");      
       }
     });
+
+    Operations.addSettings(new EntityOperationSettings(FunnelEntryOperation.MoveToProject, {
+      hideOnCanExecute: true,
+      icon: 'circle-right',
+      color: 'info',
+      commonOnClick: async oc => {
+        return oc.defaultClick().then(r => {
+          if (oc instanceof EntityOperationContext)
+            oc.frame?.onClose()
+        });
+      },
+      contextualFromMany: {
+        isVisible: e => !e.canExecute,
+        onClick: async oc => {
+          return oc.defaultClick();
+        }
+      },
+    }));
   }
   
   export namespace API {

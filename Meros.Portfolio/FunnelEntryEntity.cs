@@ -24,6 +24,7 @@ public class FunnelEntryEntity : Entity
 public static class FunnelEntryOperation
 {
     public static readonly ExecuteSymbol<FunnelEntryEntity> Save;
+    public static readonly ExecuteSymbol<FunnelEntryEntity> MoveToProject;
     public static readonly DeleteSymbol<FunnelEntryEntity> Delete;
 }
 
@@ -33,4 +34,10 @@ public enum FunnelStatus
     Opportunity,
     Offer,
     Approved
+}
+
+public enum FunnelMessage
+{
+    [Description("Is not allowed on status {0}")]
+    IsNotAllowedOnStatus0
 }
