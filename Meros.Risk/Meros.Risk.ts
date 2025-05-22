@@ -30,7 +30,7 @@ export type PESTELCategoryType =
 export const ProjectRiskEntity: Type<ProjectRiskEntity> = new Type<ProjectRiskEntity>("ProjectRisk");
 export interface ProjectRiskEntity extends Entities.Entity {
   Type: "ProjectRisk";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.IProjectRisk>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   riskLibrary: Entities.Lite<RiskLibraryEntity> | null;
   date: string /*DateOnly*/;
@@ -129,7 +129,7 @@ export interface ProjectRiskModel extends Entities.ModelEntity {
 }
 
 export namespace ProjectRiskOperation {
-  export const CreateProjectRiskFromProject : Operations.ConstructSymbol_From<ProjectRiskEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectRiskOperation.CreateProjectRiskFromProject");
+  export const CreateProjectRiskFromProject : Operations.ConstructSymbol_From<ProjectRiskEntity, Project.IProjectRisk> = registerSymbol("Operation", "ProjectRiskOperation.CreateProjectRiskFromProject");
   export const CreateRiskFromProtocolPoint : Operations.ConstructSymbol_From<ProjectRiskEntity, Protocol.ProtocolPointEntity> = registerSymbol("Operation", "ProjectRiskOperation.CreateRiskFromProtocolPoint");
   export const CreateRiskFromMilestone : Operations.ConstructSymbol_From<ProjectRiskEntity, Protocol.MilestoneEntity> = registerSymbol("Operation", "ProjectRiskOperation.CreateRiskFromMilestone");
   export const CopyToAnotherProject : Operations.ConstructSymbol_From<ProjectRiskEntity, ProjectRiskEntity> = registerSymbol("Operation", "ProjectRiskOperation.CopyToAnotherProject");

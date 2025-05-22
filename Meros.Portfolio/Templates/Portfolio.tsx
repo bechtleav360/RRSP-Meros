@@ -1,6 +1,8 @@
 import React from "react";
-import { AutoLine, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
+import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
 import { PortfolioEntity } from "../Meros.Portfolio";
+import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
+import PortfolioRiskManagement from "./PortfolioRiskManagement";
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
@@ -11,8 +13,11 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(a => a.name)} />
         </div>
-        <div className="col-sm-6">
+        <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.responsible)} />
+        </div>
+        <div className="col-sm-3">
+          <AutoLine ctx={ctx.subCtx(a => a.averageDailyRate)} />
         </div>
       </div>
       <EntityTable ctx={ctx.subCtx(a => a.projects)}
@@ -45,6 +50,27 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
         ]}
 
       />
+
+      <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
+        getComponent={rctx => {
+          return (
+            <div style={{ overflowX: 'hidden' }}>
+              <div className="row">
+                <div className="col-sm-6">
+                  <AutoLine ctx={rctx.subCtx(a => a.riskManager)} />
+                  <AutoLine ctx={rctx.subCtx(a => a.projectOverallValue)} />
+                </div>
+                <div className="col-sm-6">
+                  <AutoLine ctx={rctx.subCtx(a => a.riskCategoryTable)} mandatory />
+                  <AutoLine ctx={rctx.subCtx(a => a.chanceCategoryTable)} mandatory />
+                </div>
+              </div>
+            </div>
+          );
+        }}
+      />
+
+      {!ctx.value.isNew && <PortfolioRiskManagement portfoli={ctx.value} />}
     </div>
   );
 }

@@ -27,7 +27,7 @@ public static class ProjectRiskLogic
 
     [AutoExpressionField]
     public static decimal? ImpactValue(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Project.InDB(p => (decimal?)p.Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) * e.Impact);
+        e.Project.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) * e.Impact);
 
     [AutoExpressionField]
     public static decimal? RiskValue(this ProjectRiskEntity e) => As.Expression(() => e.ImpactValue() * e.Probability);
@@ -49,13 +49,13 @@ public static class ProjectRiskLogic
 
     [AutoExpressionField]
     public static decimal? PreventiveReducedRiskValuePercent(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Preventive != null && e.Project.InDB(p => (decimal?)p.Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
-            e.Preventive.ReducedRiskValue / e.Project.InDB(p => p.Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : (decimal?)null);
+        e.Preventive != null && e.Project.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
+            e.Preventive.ReducedRiskValue / e.Project.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : (decimal?)null);
 
     [AutoExpressionField]
     public static decimal? CorrectiveReducedRiskValuePercent(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Corrective != null && e.Project.InDB(p => (decimal?)p.Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
-            e.Corrective.ReducedRiskValue / e.Project.InDB(p => p.Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : (decimal?)null);
+        e.Corrective != null && e.Project.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
+            e.Corrective.ReducedRiskValue / e.Project.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : (decimal?)null);
 
     [AutoExpressionField]
     public static decimal? CorrectiveTotalValue(this ProjectRiskEntity e) => As.Expression(() =>
@@ -67,8 +67,8 @@ public static class ProjectRiskLogic
 
     [AutoExpressionField]
     public static decimal? CostOfMeasurePercent(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Project.InDB(p => (decimal?)p.Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
-            e.CostOfMeasure() / e.Project.InDB(p => p.Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : null);
+        e.Project.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
+            e.CostOfMeasure() / e.Project.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : null);
 
     [AutoExpressionField]
     public static string? MeasureDescription(this ProjectRiskEntity e) => As.Expression(() =>
@@ -84,7 +84,7 @@ public static class ProjectRiskLogic
 
     [AutoExpressionField]
     public static decimal MeasuredImpactValue(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Project.InDB(p => p.Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) * e.MeasuredImpact ?? 0);
+        e.Project.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) * e.MeasuredImpact ?? 0);
 
     [AutoExpressionField]
     public static decimal? MeasuredRiskValue(this ProjectRiskEntity e) => As.Expression(() => e.MeasuredImpactValue() * e.MeasuredProbability);
@@ -202,10 +202,10 @@ public static class ProjectRiskLogic
                         proj.Save();
                         proj.RisksAndChances()
                         .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Risk)
-                        .UnsafeUpdate(r => r.Category, r => r.Project.Entity.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Project.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
                         proj.RisksAndChances()
                         .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Chance)
-                        .UnsafeUpdate(r => r.Category, r => r.Project.Entity.Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Project.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
                     }
                 }
             };
@@ -265,7 +265,7 @@ public static class ProjectRiskLogic
     {
         public static void Register()
         {
-            new ConstructFrom<ProjectEntity>(ProjectRiskOperation.CreateProjectRiskFromProject)
+            new ConstructFrom<IProjectRisk>(ProjectRiskOperation.CreateProjectRiskFromProject)
             {
                 Construct = (proj, args) =>
                 {
@@ -289,7 +289,7 @@ public static class ProjectRiskLogic
                         Customer = customer,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,
-                        RiskNumber = (Database.Query<ProjectRiskEntity>().Where(pr => pr.Project.Is(protocol.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                        RiskNumber = (Database.Query<ProjectRiskEntity>().Where(pr => ((Lite<Entity>)pr.Project).Is(protocol.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         ProtocolPoint = protocol.ToLite(),
                         Status = RiskStatusType.Draft,
                     }.Save();
@@ -387,12 +387,15 @@ public static class ProjectRiskLogic
 
                     if (e.Probability.HasValue && e.Impact.HasValue)
                     {
-                        var rm = e.Project.RetrieveFromCache().Mixin<ProjectRiskMixin>().RiskManagement;
-                        if (rm != null && rm.RiskCategoryTable != null)
+                        if(e.Project is Lite<ProjectEntity> pr)
                         {
-                            var rct = rm.RiskCategoryTable!.RetrieveFromCache();
+                            var rm = pr.RetrieveFromCache().Mixin<ProjectRiskMixin>().RiskManagement;
+                            if (rm != null && rm.RiskCategoryTable != null)
+                            {
+                                var rct = rm.RiskCategoryTable!.RetrieveFromCache();
 
-                            e.SetReadonly(a => a.Category, rct.GetRiskCategory(e.Probability.Value, e.Impact.Value));
+                                e.SetReadonly(a => a.Category, rct.GetRiskCategory(e.Probability.Value, e.Impact.Value));
+                            }
                         }
                     }
                 },

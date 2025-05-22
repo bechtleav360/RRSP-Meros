@@ -3,6 +3,7 @@ using Meros.Project;
 using Meros.Project.Orders;
 using Meros.ProjectStatusReport;
 using Meros.Protocol;
+using Meros.Risk;
 using Meros.Stakeholder;
 using Meros.Tasks;
 using Meros.WorkLogs.Scripts;
@@ -51,11 +52,21 @@ public static class PortfolioLogic
     public static IQueryable<StakeholderEntity> SupplierContacts(this FunnelEntryEntity e) =>
     As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
+    [AutoExpressionField]
+    public static IQueryable<PortfolioEntity> PortfolioAsRisk(this RiskCategoryTableEntity e) =>
+    As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
+
+    [AutoExpressionField]
+    public static IQueryable<PortfolioEntity> PortfolioAsChance(this RiskCategoryTableEntity e) =>
+        As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable.Is(e)));
+
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(ProjectRiskMixin));
+
             sb.Include<PortfolioEntity>()
                   .WithSave(PortfolioOperation.Save)
                   .WithDelete(PortfolioOperation.Delete)
@@ -66,6 +77,9 @@ public static class PortfolioLogic
                       e.Name,
                       e.Responsible
                   });
+
+            QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
+            QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
 
             sb.Include<ProjectCategoryEntity>()
                   .WithSave(ProjectCategoryOperation.Save)
@@ -103,7 +117,8 @@ public static class PortfolioLogic
                       e.Id,
                       e.Name,
                       e.Status,
-                      e.RiskAssessment
+                      e.RiskAssessment,
+                      ShortCuts = e.Id
                   });
             FunnelEntryGraph.Register();
          

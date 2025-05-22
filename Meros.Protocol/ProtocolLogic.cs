@@ -715,7 +715,7 @@ public static class ProtocolLogic
                 CanExecute = (pr) => pr.Project is Lite<ProjectEntity> ? (
                     pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
                         pr.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null) : 
-                    ProtocolMessage.NeedsAProject.NiceToString(),
+                    ProjectMessage.NeedsAProject.NiceToString(),
 
                 Execute = (pr, _) =>
                 {
@@ -774,7 +774,7 @@ public static class ProtocolLogic
                     pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
                          pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
                             ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null) : 
-                  ProtocolMessage.NeedsAProject.NiceToString(),
+                  ProjectMessage.NeedsAProject.NiceToString(),
 
                 Execute = (pr, args) =>
                 {

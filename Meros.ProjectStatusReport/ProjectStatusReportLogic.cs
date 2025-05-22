@@ -132,7 +132,7 @@ public static class ProjectStatusReportLogic
                             return ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString();
                         return null;
                     }
-                    return ProtocolMessage.NeedsAProject.NiceToString();
+                    return ProjectMessage.NeedsAProject.NiceToString();
                 },
 
                 Execute = (e, _) =>

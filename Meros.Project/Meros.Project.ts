@@ -68,6 +68,10 @@ export interface IProjectMember extends Entities.Entity {
   abbreviation: string | null;
 }
 
+export interface IProjectRisk extends Entities.Entity {
+  averageDailyRate: number;
+}
+
 export const MissingMembersModel: Type<MissingMembersModel> = new Type<MissingMembersModel>("MissingMembersModel");
 export interface MissingMembersModel extends Entities.ModelEntity {
   Type: "MissingMembersModel";
@@ -162,7 +166,7 @@ export interface ProjectEmailRecipientEmbedded extends Entities.EmbeddedEntity {
 }
 
 export const ProjectEntity: Type<ProjectEntity> = new Type<ProjectEntity>("Project");
-export interface ProjectEntity extends Entities.Entity {
+export interface ProjectEntity extends Entities.Entity, IProjectRisk {
   Type: "Project";
   name: string;
   parent: Entities.Lite<ProjectEntity> | null;
@@ -279,6 +283,7 @@ export namespace ProjectMessage {
   export const ChildProjects: MessageKey = new MessageKey("ProjectMessage", "ChildProjects");
   export const PD: MessageKey = new MessageKey("ProjectMessage", "PD");
   export const DownloadChart: MessageKey = new MessageKey("ProjectMessage", "DownloadChart");
+  export const NeedsAProject: MessageKey = new MessageKey("ProjectMessage", "NeedsAProject");
 }
 
 export namespace ProjectOperation {

@@ -237,7 +237,6 @@ export namespace ProtocolMessage {
   export const TheMeetingProtocol0IsFollowingThisMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "TheMeetingProtocol0IsFollowingThisMeetingProtocol");
   export const DoYouWantToCreateAFollowUpMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "DoYouWantToCreateAFollowUpMeetingProtocol");
   export const ThereIsAMeetingProtocolWithThisTypeAndCustomer: MessageKey = new MessageKey("ProtocolMessage", "ThereIsAMeetingProtocolWithThisTypeAndCustomer");
-  export const NeedsAProject: MessageKey = new MessageKey("ProtocolMessage", "NeedsAProject");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");

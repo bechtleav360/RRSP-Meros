@@ -238,7 +238,6 @@ public enum ProtocolMessage
     [Description("Do you want to create a follow up meeting protocol?")]
     DoYouWantToCreateAFollowUpMeetingProtocol,
     ThereIsAMeetingProtocolWithThisTypeAndCustomer,
-    NeedsAProject
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]

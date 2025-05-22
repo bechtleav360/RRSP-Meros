@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Binding, EntityDetail, EntityLine, EntityTable, FetchAndRemember, TypeContext, AutoLine } from '@framework/Lines';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { Finder } from '@framework/Finder';
+import { Navigator } from '@framework/Navigator';
 import { EntityLink, SearchValueLine } from '@framework/Search';
 import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -22,12 +23,6 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
   const forceUpdate = useForceUpdate();
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
-  var riskCategoryTable = useAPI(() => Finder.fetchEntities({
-    queryName: RiskCategoryTableEntity,
-    filterOptions: [
-      { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAs" + ctx.value.type).any(), value: ctx.value.project },
-    ],
-  }), [ctx.value.project, ctx.value.type]);
 
   var riskCategory = useAPI(() => ctx.value.probability == null || ctx.value.impact == null ? Promise.resolve(null) :
     RiskClient.API.getRiskCategory(ctx.value.project.id?.toString()!, ctx.value.probability, ctx.value.impact).then(category => {
@@ -38,8 +33,13 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
   var projectDetail = Finder.useInDBMany(ctx.value.project, {
     averageDailyRate: ProjectEntity.token(p => p.entity.averageDailyRate),
     overallValue: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.projectOverallValue),
+    riskCategoryTable: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.riskCategoryTable),
+    chanceCategoryTable: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.chanceCategoryTable),
   }, [ctx.value.project]);
 
+  var riskCT = useAPI(() => projectDetail?.riskCategoryTable && Navigator.API.fetch(projectDetail?.riskCategoryTable), [projectDetail?.riskCategoryTable]);
+  var changeCT = useAPI(() => projectDetail?.chanceCategoryTable && Navigator.API.fetch(projectDetail?.chanceCategoryTable), [projectDetail?.chanceCategoryTable]);
+  var categoryTable = ctx.value.type == 'Risk' ? riskCT : changeCT;
   async function getFromLibrary(): Promise<boolean> {
 
     var libraryLite = await Finder.find<RiskLibraryEntity>({
@@ -204,7 +204,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
             </div>
           </div>
           <br />
-          {riskCategoryTable && riskCategoryTable[0] && <RiskCategoryTableViewer entity={riskCategoryTable[0]} cellContent={cc => <div style={{ color: (cc.category?.fontColor ?? undefined) }}>
+          {categoryTable && <RiskCategoryTableViewer entity={categoryTable} cellContent={cc => <div style={{ color: (cc.category?.fontColor ?? undefined) }}>
             {is(cc.category, ctx.value.category) && ctx.value.probability != null && ctx.value.impact != null &&
               ctx.value.probability >= cc.probability.minValue && ctx.value.probability <= cc.probability.maxValue &&
               ctx.value.impact >= cc.impact.minValue && ctx.value.impact <= cc.impact.maxValue &&

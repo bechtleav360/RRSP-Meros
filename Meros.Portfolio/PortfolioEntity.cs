@@ -4,12 +4,15 @@ using Signum.Authorization;
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PortfolioEntity : Entity
+public class PortfolioEntity : Entity, IProjectRisk
 {
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
     public Lite<UserEntity> Responsible { get; set; }
+
+    [Unit("€")]
+    public decimal AverageDailyRate { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioProjectEmbedded> Projects { get; set; } = [];

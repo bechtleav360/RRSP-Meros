@@ -9,7 +9,7 @@ using System.Security.Authentication;
 namespace Meros.Project;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class ProjectEntity : Entity
+public class ProjectEntity : Entity, IProjectRisk
 {
     [UniqueIndex]
     [StringLengthValidator(Min = 3, Max = 100)]
@@ -369,6 +369,7 @@ public enum ProjectMessage
     ChildProjects,
     PD,
     DownloadChart,
+    NeedsAProject
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
@@ -459,4 +460,10 @@ public static class ProjectPermission
 public static class ProjectFileType
 {
     public static readonly FileTypeSymbol ChartFile;
+}
+
+public interface IProjectRisk : IEntity
+{
+    [Unit("€")]
+    public decimal AverageDailyRate { get; set; }
 }

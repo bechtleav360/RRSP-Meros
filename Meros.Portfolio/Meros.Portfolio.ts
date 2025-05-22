@@ -36,10 +36,11 @@ export type FunnelStatus =
   "Approved";
 
 export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>("Portfolio");
-export interface PortfolioEntity extends Entities.Entity {
+export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   Type: "Portfolio";
   name: string;
   responsible: Entities.Lite<Authorization.UserEntity>;
+  averageDailyRate: number;
   projects: Entities.MList<PortfolioProjectEmbedded>;
 }
 

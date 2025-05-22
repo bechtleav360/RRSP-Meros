@@ -8,7 +8,8 @@ namespace Meros.Risk;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectRiskEntity : Entity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<IProjectRisk> Project { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -101,7 +102,7 @@ public class ProjectRiskEntity : Entity
 [AutoInit]
 public static class ProjectRiskOperation
 {
-    public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectEntity> CreateProjectRiskFromProject;
+    public static readonly ConstructSymbol<ProjectRiskEntity>.From<IProjectRisk> CreateProjectRiskFromProject;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProtocolPointEntity> CreateRiskFromProtocolPoint;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<MilestoneEntity> CreateRiskFromMilestone;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectRiskEntity> CopyToAnotherProject;

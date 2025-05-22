@@ -26,6 +26,18 @@ export namespace PortfolioClient {
       }
     });
 
+//    Finder.addSettings({
+//      queryName: FunnelEntryEntity,
+//      formatters: {
+//        'ShortCuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
+//          <div>
+//            <FontAwesomeIcon icon='handshake' />
+//          </div>, false)
+//}
+//    });
+
+
+
     Operations.addSettings(new EntityOperationSettings(FunnelEntryOperation.MoveToProject, {
       hideOnCanExecute: true,
       icon: 'circle-right',
