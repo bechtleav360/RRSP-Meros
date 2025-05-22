@@ -27,6 +27,13 @@ export default function FunnelEntry(p: { ctx: TypeContext<FunnelEntryEntity> }):
           <EnumLine ctx={ctx.subCtx(a => a.riskAssessment)} onRenderDropDownListItem={op => <div className='d-flex' style={{ marginTop:2 }}><ColorCircle status={op.value as ProjectProgressType | undefined} /></div>} />
         </div>
         <div className="col-sm-2">
+          <AutoLine ctx={ctx.subCtx(a => a.priority)} />
+          {!ctx.value.isNew && <SearchValueLine ctx={ctx} create findOptions={{
+            queryName: ExternalProjectMemberEntity,
+            filterOptions: [{ token: ExternalProjectMemberEntity.token(m => m.project), value: ctx.value }]
+          }} />}
+        </div>
+        <div className="col-sm-2">
           {!ctx.value.isNew && <SearchValueLine ctx={ctx} create findOptions={{
             queryName: MeetingProtocolEntity,
             filterOptions: [{ token: MeetingProtocolEntity.token(m => m.project), value: ctx.value }]
@@ -39,16 +46,11 @@ export default function FunnelEntry(p: { ctx: TypeContext<FunnelEntryEntity> }):
             ]
           }} />}
         </div>
-        <div className="col-sm-2">
-          {!ctx.value.isNew && <SearchValueLine ctx={ctx} create findOptions={{
-            queryName: ExternalProjectMemberEntity,
-            filterOptions: [{ token: ExternalProjectMemberEntity.token(m => m.project), value: ctx.value }]
-          }} />}
-        </div>
       </div>
 
       {!ctx.value.isNew && <div className='mt-3'>
         <SearchControl
+          showTitle="h5"
           hideFullScreenButton
           create
           findOptions={{

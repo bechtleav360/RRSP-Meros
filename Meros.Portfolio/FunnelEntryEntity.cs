@@ -16,6 +16,8 @@ public class FunnelEntryEntity : Entity
 
     public ProjectProgressType RiskAssessment { get; set; }
 
+    public ProjectPriority Priority { get; set; }
+    
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }

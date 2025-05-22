@@ -79,6 +79,9 @@
     <Member Name="Abbreviation" Description="Abkürzung" />
     <Member Name="Company" Description="Firma" />
   </Type>
+  <Type Name="IProjectRisk">
+    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+  </Type>
   <Type Name="MissingMembersModel" Description="Fehlende Mitglieder">
     <Member Name="ExternalMembers" Description="Externe Mitglieder" />
     <Member Name="Members" Description="Mitglieder" />
@@ -341,6 +344,7 @@
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
     <Member Name="MyProjects" Description="Meine Projekte" />
+    <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
     <Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyForMe" Description="Nur für mich" />

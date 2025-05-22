@@ -30,6 +30,10 @@ public static class PortfolioLogic
             .Sum(p => ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost));
 
     [AutoExpressionField]
+    public static decimal? Remained(this PortfolioEntity e) =>
+        As.Expression(() => e.Budget() - e.Consumed());
+
+    [AutoExpressionField]
     public static decimal? Progress(this PortfolioEntity e) =>
         As.Expression(() => e.Budget() == 0 ? null : e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
             .Sum(p => ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.OverallProgress!.Progress * ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.ConsumedCost!.MaxCost) / e.Budget());

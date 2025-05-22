@@ -3,12 +3,17 @@
   <Type Name="FunnelEntryEntity" Description="Funnel-Eintrag" PluralDescription="Funnel-Einträge" Gender="m">
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Name" Description="Name" />
+    <Member Name="Priority" Description="Priorität" />
     <Member Name="RiskAssessment" Description="Risikobewertung" />
     <Member Name="Status" Description="Status" />
   </Type>
   <Type Name="FunnelEntryOperation">
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="MoveToProject" Description="Zu Projekt verschieben" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="FunnelMessage">
+    <Member Name="IsNotAllowedOnStatus0" Description="Ist bei Status {0} nicht erlaubt" />
   </Type>
   <Type Name="FunnelStatus" Description="Status des Funnel">
     <Member Name="Approved" Description="Genehmigt" />
@@ -17,6 +22,7 @@
     <Member Name="Opportunity" Description="Gelegenheit" />
   </Type>
   <Type Name="PortfolioEntity" Description="Portfolio" PluralDescription="Portfolios" Gender="n">
+    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="Name" Description="Name" />
     <Member Name="Projects" Description="Projekte" />
     <Member Name="Responsible" Description="Verantwortlich" />
@@ -25,7 +31,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="PortfolioProjectEntity" Description="Portfolio-Projekt" PluralDescription="Portfolio-Projekte" Gender="n">
+  <Type Name="PortfolioProjectEmbedded" Description="Portfolio-Projekt">
     <Member Name="Category" Description="Kategorie" />
     <Member Name="Complexity" Description="Komplexität" />
     <Member Name="Priority" Description="Priorität" />

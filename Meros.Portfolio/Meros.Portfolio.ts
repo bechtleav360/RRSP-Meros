@@ -16,6 +16,7 @@ export interface FunnelEntryEntity extends Entities.Entity {
   name: string;
   status: FunnelStatus;
   riskAssessment: Project.ProjectProgressType;
+  priority: ProjectPriority;
 }
 
 export namespace FunnelEntryOperation {
