@@ -122,6 +122,7 @@ public static class PortfolioLogic
                       e.Name,
                       e.Status,
                       e.RiskAssessment,
+                      e.Priority,
                       ShortCuts = e.Id
                   });
             FunnelEntryGraph.Register();

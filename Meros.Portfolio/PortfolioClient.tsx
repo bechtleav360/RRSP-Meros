@@ -8,6 +8,7 @@ import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReport
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ProjectProgressType } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
+import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
 
 export namespace PortfolioClient {
   
@@ -26,15 +27,24 @@ export namespace PortfolioClient {
       }
     });
 
-//    Finder.addSettings({
-//      queryName: FunnelEntryEntity,
-//      formatters: {
-//        'ShortCuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
-//          <div>
-//            <FontAwesomeIcon icon='handshake' />
-//          </div>, false)
-//}
-//    });
+    Finder.addSettings({
+      queryName: FunnelEntryEntity,
+      formatters: {
+        'ShortCuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
+          <div style={{ textAlign: 'center' }}>
+            <a href='#' title={MeetingProtocolEntity.nicePluralName()}
+              onClick={e => {
+              e.preventDefault();
+              Finder.explore({
+                queryName: MeetingProtocolEntity,
+                filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.project), value: ctx.row.entity, frozen: true }]
+              });
+            }}>
+              <FontAwesomeIcon icon='handshake' color='gray' />
+            </a>
+          </div>, false)
+      }
+    });
 
 
 
