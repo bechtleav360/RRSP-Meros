@@ -23,6 +23,9 @@ public static class ProjectStatusReportLogic
     }
 
     [AutoExpressionField]
+    public static decimal? Remained(this ConsumedCostStatisticsEmbedded e) => As.Expression(() => e.MaxCost - e.ConsumedCost);
+
+    [AutoExpressionField]
     public static ProjectStatusReportEntity? LastProjectStatusReport(this ProjectEntity e) => As.Expression(() =>
         Database.Query<ProjectStatusReportEntity>().Where(psr => psr.Project.Is(e) && psr.IsLast).FirstOrDefault());
 
@@ -113,6 +116,7 @@ public static class ProjectStatusReportLogic
 
             QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
             QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
+            QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
 
             FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
 
