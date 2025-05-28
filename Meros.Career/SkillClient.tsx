@@ -57,13 +57,14 @@ export namespace SkillClient {
 
     function registerPropertyFormatterUserSkill(pr: PropertyRoute | undefined, forceReadOnly?: boolean) {
 
-      Finder.registerPropertyFormatter(pr, new Finder.CellFormatter((val, ctx, token) => {
+      Finder.registerPropertyFormatter(pr, new Finder.CellFormatter((val, ctx, cp) => {
 
         if (val == null) {
           if (pr && pr.member?.minPropertyAllowed == "None")
             return null;
         }
 
+        var token = cp.column.token!;
         var parentToken = token.parent?.fullKey ?? "Entity";
 
         var skill = ctx.searchControl?.tryGetRowValue<SkillEntity>(ctx.row, parentToken + ".Skill");
@@ -83,13 +84,14 @@ export namespace SkillClient {
     }
 
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevel), true);
-    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal));
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromTalent), true);
+    registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal));
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.newSkillLevel));
 
     
-    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a), new Finder.CellFormatter((val, ctx, token) => {
+    Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a), new Finder.CellFormatter((val, ctx, cp) => {
 
+      const token = cp.column.token!;
       var skill = token.key.startsWith("UserSkill[") ? token.key.after("UserSkill[").before("]") :
         ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill))?.value
 
@@ -114,8 +116,9 @@ export namespace SkillClient {
 
     }, false));
 
-    var cellFormatterSalary = new Finder.CellFormatter((val, ctx, token) => {
+    var cellFormatterSalary = new Finder.CellFormatter((val, ctx, cp) => {
 
+      const token = cp.column.token!;
       const skill = token.key.tryBetween("Skill[", "]");
 
       if (skill == null)

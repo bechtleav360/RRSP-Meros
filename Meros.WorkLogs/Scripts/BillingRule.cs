@@ -43,7 +43,7 @@ public class BillingRuleEntity : Entity, ICanBeOrdered
     //}
 }
 
-[AllowUnathenticated]
+[AllowUnauthenticated]
 public enum BillableBehaviour
 {
     NotWorkable,

@@ -3,12 +3,13 @@ import { TypeContext, AutoLine, FormGroup, FormControlReadonly } from '@framewor
 import { SalaryRangeEntity } from '../Meros.Career';
 import { ErrorBoundary } from '@framework/Components';
 import { getTimeMachineIcon } from '@framework/Lines/TimeMachineIcon';
-import ListCommandsPlugin from '@extensions/Signum.HtmlEditor/Plugins/ListCommandsPlugin';
-import BasicCommandsPlugin from '@extensions/Signum.HtmlEditor/Plugins/BasicCommandsPlugin';
-import HtmlEditor, { HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditor';
+import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { BlockStyleButton, InlineStyleButton, Separator } from '@extensions/Signum.HtmlEditor/HtmlEditorButtons';
 import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
+import { HtmlEditorController } from '@extensions/Signum.HtmlEditor/HtmlEditorController';
+import { isListActive } from '@extensions/Signum.HtmlEditor/Utils/node';
+import { formatList } from '@extensions/Signum.HtmlEditor/Utils/format';
 
 export default function SalaryRange(p: { ctx: TypeContext<SalaryRangeEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -41,21 +42,17 @@ export function SimpleHtmlEditor(p: { ctx: TypeContext<string | null>, htmlEdito
           {getTimeMachineIcon({ ctx: p.ctx })}
           <HtmlEditor
             mandatory={(p.mandatory ?? p.ctx.propertyRoute?.member?.required)}
-            onBlur={forceUpdate}
+            onEditorBlur={forceUpdate}
             binding={p.ctx.binding}
             ref={p.htmlEditorRef}
-            plugins={[
-              new ListCommandsPlugin(),
-              new BasicCommandsPlugin(),
-            ]}
             toolbarButtons={(c: HtmlEditorController) => <div className="sf-draft-toolbar">
-              <InlineStyleButton controller={c} style="BOLD" icon="bold" title="Bold (Ctrl + B)" />
-              <InlineStyleButton controller={c} style="ITALIC" icon="italic" title="Italic (Ctrl + I)" />
-              <InlineStyleButton controller={c} style="UNDERLINE" icon="underline" title="Underline (Ctrl + U)" />
-              <InlineStyleButton controller={c} style="CODE" icon="code" title="Code" />
+              <InlineStyleButton controller={c} style="bold" icon="bold" title="Bold (Ctrl + B)" />
+              <InlineStyleButton controller={c} style="italic" icon="italic" title="Italic (Ctrl + I)" />
+              <InlineStyleButton controller={c} style="underline" icon="underline" title="Underline (Ctrl + U)" />
+              <InlineStyleButton controller={c} style="code" icon="code" title="Code" />
               <Separator />
-              <BlockStyleButton controller={c} blockType="unordered-list-item" icon="list-ul" title="Unordered list" />
-              <BlockStyleButton controller={c} blockType="ordered-list-item" icon="list-ol" title="Ordered list" />
+              <BlockStyleButton controller={c} blockType="ul" icon="list-ul" title="Unordered list" isActiveFn={isListActive} onClick={(editor) => formatList(editor, "ul")} />
+              <BlockStyleButton controller={c} blockType="ol" icon="list-ol" title="Ordered list" isActiveFn={isListActive} onClick={(editor) => formatList(editor, "ol")} />
               {c.extraButtons()}
             </div>}
             {...p}
