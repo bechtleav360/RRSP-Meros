@@ -347,7 +347,7 @@ public enum BillableChangeBehaviour
 
 public enum BillableChangeMessage
 {
-    [Description("The task was: {0}\r\nbut now is: {1}\r\nWhat do you want to do?")]
+    [Description("The task was: {0}\nbut now is: {1}\nWhat do you want to do?")]
     TheTaskWas0ButNowIs1WhatDoYouWantToDo,
     [Description("- None - ")]
     None,

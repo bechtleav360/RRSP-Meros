@@ -698,10 +698,10 @@ Time After: {wl.StartTime:hh\:mm}-{wl.EndTime:hh\:mm}" : null,
 Comment After: {wl.Comment}" : null,
                                     }
                                 .Where(a => a != null)
-                                .ToString("\r\n");
+                                .ToString("\n");
 
 
-                                wl.CreateAlert(WorkLogAlert.WorkLogModifiedForYour, text: "[Target] has been modified for you:\r\n" + changes, recipient: wl.User);
+                                wl.CreateAlert(WorkLogAlert.WorkLogModifiedForYour, text: "[Target] has been modified for you:\n" + changes, recipient: wl.User);
                             }
                             else
                             {
