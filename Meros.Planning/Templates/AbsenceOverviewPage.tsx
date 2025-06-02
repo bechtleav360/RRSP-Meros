@@ -227,7 +227,7 @@ function AbsenceOverview(p: {
                 </td>
 
                 {days.map(day => {
-                  var userAbsence = usersAbsences[liteKey(u)]?.singleOrNull(ua => ua.date == day);
+                  var userAbsence = usersAbsences[liteKey(u)]?.firstOrNull(ua => ua.date == day);
                   return (
                     <td key={day} className="align-middle text-center" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userAbsence) }} >
                       {is(user, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon icon="envelope" />}

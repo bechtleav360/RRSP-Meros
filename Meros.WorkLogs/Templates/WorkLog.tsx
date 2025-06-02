@@ -1141,14 +1141,16 @@ export function from24To0(duration: Duration): Duration {
 }
 
 export const billableLeftColor = "forestgreen";
+export const ebofLeftColor = "#39ffcb";
 export const productiveLeftColor = "#39cbcb";
 export const notBillableLeftColor = "blue";
 
-export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#39cbcb" | "blue" | undefined {
+export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#39ffcb" | "#39cbcb" | "blue" | undefined {
   return type == null ? undefined :
     type == OrderPositionType.value('Billable') ? billableLeftColor :
-      type == OrderPositionType.value('Productive') ? productiveLeftColor :
-        type == OrderPositionType.value('NotBillable') ? notBillableLeftColor : undefined;
+      type == OrderPositionType.value('EBOF') ? ebofLeftColor :
+        type == OrderPositionType.value('Productive') ? productiveLeftColor :
+          type == OrderPositionType.value('NotBillable') ? notBillableLeftColor : undefined;
 }
 
 export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEntity, setRefreshCount: () => void, refreshCount?: number; }): React.JSX.Element {

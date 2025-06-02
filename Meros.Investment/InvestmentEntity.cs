@@ -195,7 +195,7 @@ public class OrderPositionInvestmentMixin : MixinEntity
         if(pi.Name == nameof(Investment)) 
         {
             var op = (OrderPositionEntity)this.MainEntity;
-            if (op.Type.Type == OrderPositionType.Productive && op.TotalMaxTime.HasValue && op.State != OrderPositionState.Closed)
+            if (op.Type.Type == OrderPositionType.EBOF && op.TotalMaxTime.HasValue && op.State != OrderPositionState.Closed)
             {
                 if (op.Mixin<OrderPositionInvestmentMixin>().Investment == null)
                     return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
@@ -211,13 +211,13 @@ public class OrderPositionInvestmentMixin : MixinEntity
                 if (investment.State != InvestmentState.Approved)
                     return InvestmentMessage.InvestmentIsNotApproved.NiceToString();
 
-                var used = investment.OrderPositions().Sum(op => op.TotalMaxTime) ?? 0;
-
                 if (op.IsNew)
+                {
+                    var used = investment.OrderPositions().Sum(op => op.TotalMaxTime) ?? 0;
                     used += op.TotalMaxTime.Value;
-
-                if (used > investment.TotalHours)
-                    return InvestmentMessage.SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1.NiceToString(used.ToString("N0"), investment.TotalHours.ToString("N0"));
+                    if (used > investment.TotalHours)
+                        return InvestmentMessage.SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1.NiceToString(used.ToString("N0"), investment.TotalHours.ToString("N0"));
+                }
             }
         }
 

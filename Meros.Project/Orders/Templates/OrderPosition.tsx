@@ -50,7 +50,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
           <AutoLine ctx={ctx4.subCtx(b => b.state)} readOnly />
           <EntityLine ctx={ctx4.subCtx(b => b.responsible)} />
           <AutoLine ctx={ctx4.subCtx(op => op.type)} onChange={val => {
-            if (ctx.value.type.type != "NotBillable") {
+            if (ctx.value.type && ctx.value.type.type != "NotBillable") {
               ctx.value.avoidBookingOverLimit = true;
             }
             forceUpdate();

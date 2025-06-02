@@ -902,12 +902,8 @@ export namespace WorkLogsClient {
       return ajaxPost({ url: "/api/workLocationLogs" }, calendarModel);
     }
 
-    export function billableWorkLogs(calendarModel: CalendarModelEntiy): Promise<{ [date: string]: number; }> {
-      return ajaxPost({ url: "/api/billableWorkLogs" }, calendarModel);
-    }
-
-    export function productiveWorkLogs(calendarModel: CalendarModelEntiy): Promise<{ [date: string]: number; }> {
-      return ajaxPost({ url: "/api/productiveWorkLogs" }, calendarModel);
+    export function getTypeHours(calendarModel: CalendarModelEntiy): Promise<{ [date: string]: {[type: string]: number} }> {
+      return ajaxPost({ url: "/api/getTypeHours" }, calendarModel);
     }
 
     export function dayStates(calendarModel: CalendarModelEntiy): Promise<{ [date: string]: DayState; }> {

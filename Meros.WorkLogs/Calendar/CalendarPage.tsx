@@ -22,7 +22,7 @@ import { getOrderPositionTypeToColor, renderWorkLocationIcon } from '../Template
 import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState, UserWorkLogMixin } from '../Meros.WorkLogs'
 import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
-import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { OrderPositionType, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized } from '@framework/AppContext'
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
 
@@ -79,8 +79,7 @@ export default function CalendarPage(): React.JSX.Element {
 
   var [workingLogs, reloadWL] = useAPIWithReload(signal => WorkLogsClient.API.workLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   var [workLocationLogs, reloadWLL] = useAPIWithReload(signal => WorkLogsClient.API.workLocationLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-  var [billingLogs, reloadBL] = useAPIWithReload(signal => WorkLogsClient.API.billableWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-  var [productiveLogs, reloadPL] = useAPIWithReload(signal => WorkLogsClient.API.productiveWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [typeHours, reloadTH] = useAPIWithReload(signal => WorkLogsClient.API.getTypeHours(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   var [dayStates, reloadDS] = useAPIWithReload(signal => WorkLogsClient.API.dayStates(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   const hasRejectedWorkLogs = Finder.useInDB(model.user, UserEntity.token(u => u.entity).expression<boolean>("HasRejectedWorkLogs"), [model.user]);
 
@@ -189,15 +188,13 @@ export default function CalendarPage(): React.JSX.Element {
       {
         model && <CalendarTable calendarModel={model} workingLogs={workingLogs}
           workLocationLogs={workLocationLogs}
-          billingLogs={billingLogs}
-          productiveLogs={productiveLogs}
+          typeHours={typeHours}
           dayStates={dayStates}
           showProgressbar={progressbarMode}
           reload={() => {
             reloadWL();
             reloadWLL();
-            reloadBL();
-            reloadPL();
+            reloadTH();
             reloadDS();
           }} />
       }
@@ -210,8 +207,7 @@ function CalendarTable(p: {
   calendarModel: CalendarModelEntiy,
   workingLogs: { [date: string]: number } | undefined,
   workLocationLogs: { [date: string]: WorkLocationLogEntity } | undefined,
-  billingLogs: { [date: string]: number } | undefined | null,
-  productiveLogs: { [date: string]: number } | undefined | null,
+  typeHours: { [date: string]: { [type:string]: number } } | undefined | null,
   dayStates: { [date: string]: WorkLogsClient.DayState } | undefined | null,
   showProgressbar: boolean,
   reload: () => void
@@ -449,24 +445,30 @@ function CalendarTable(p: {
                         </div>
                         {
                           !p.showProgressbar && <div className="d-flex justify-items-between ">
-                            <div className="billing-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Billable.niceToString()} >
+                            <div className="billing-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={OrderPositionType.niceToString('Billable')} >
                               {
-                                p.billingLogs && hoursToDuration(p.billingLogs![dayFormatted])
+                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.[OrderPositionType.value('Billable')])
                               }
                             </div>
-                            <div className="productive-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Productive.niceToString()} >
+                            <div className="ebof-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={OrderPositionType.niceToString('EBOF')} >
                               {
-                                p.productiveLogs && hoursToDuration(p.productiveLogs![dayFormatted])
+                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.[OrderPositionType.value('EBOF')])
+                              }
+                            </div>
+                            <div className="productive-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={OrderPositionType.niceToString('Productive')} >
+                              {
+                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.[OrderPositionType.value('Productive')])
                               }
                             </div>
                           </div>
                         }
                         {
-                          p.showProgressbar && p.workingLogs && p.billingLogs && p.productiveLogs && p.workingLogs![dayFormatted] > 0 &&
+                          p.showProgressbar && p.workingLogs && p.typeHours && p.workingLogs![dayFormatted] > 0 &&
                           <MultiColorProgress
                             onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
-                            billable={p.billingLogs![dayFormatted] ?? 0}
-                            productive={p.productiveLogs![dayFormatted] ?? 0}
+                            billable={p.typeHours![dayFormatted]?.[OrderPositionType.value('Billable')] ?? 0}
+                            ebof={p.typeHours![dayFormatted]?.[OrderPositionType.value('EBOF')] ?? 0}
+                            productive={p.typeHours![dayFormatted]?.[OrderPositionType.value('Productive')] ?? 0}
                             total={p.workingLogs![dayFormatted] ?? 0}
                             max={averageWorkDay ?? 8}
                           />
@@ -477,24 +479,28 @@ function CalendarTable(p: {
                 })}
                 <td className="calendar-table-cell-sum-week">
                   {weekWorkingDays(monday).every(d => p.dayStates?.[d]?.state == 'Approved') && <RenderWorkLogState state={'Approved'} />}
-                  <div className="log-hour-week">
+                  <div className="working-hour-week">
                     {p.workingLogs && formatNumber(weekDays(monday).sum(d => p.workingLogs![d] ?? 0))}
                   </div>
                   {
                     !p.showProgressbar && <div className="d-flex" style={{ justifyContent: 'space-between' }}>
                       <div className="billing-hour-week ps-2" title={WorkLogMessage.Billable.niceToString()} >
-                        {p.billingLogs && formatNumber(weekDays(monday).sum(d => p.billingLogs![d] ?? 0))}
+                        {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('Billable')] ?? 0))}
+                      </div>
+                      <div className="ebof-hour-week ps-2" title={WorkLogMessage.Billable.niceToString()} >
+                        {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('EBOF')] ?? 0))}
                       </div>
                       <div className="productive-hour-week pe-2" title={WorkLogMessage.Productive.niceToString()} >
-                        {p.productiveLogs && formatNumber(weekDays(monday).sum(d => p.productiveLogs![d] ?? 0))}
+                        {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('Productive')] ?? 0))}
                       </div>
                     </div>
                   }
                   {
-                    p.showProgressbar && p.workingLogs && p.billingLogs && p.productiveLogs && weekDays(monday).sum(d => p.workingLogs![d] ?? 0) > 0 &&
+                    p.showProgressbar && p.workingLogs && p.typeHours && weekDays(monday).sum(d => p.workingLogs![d] ?? 0) > 0 &&
                     <MultiColorProgress
-                      billable={weekDays(monday).sum(d => p.billingLogs![d] ?? 0)}
-                      productive={weekDays(monday).sum(d => p.productiveLogs![d] ?? 0)}
+                      billable={weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('Billable')] ?? 0)}
+                      ebof={weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('EBOF')] ?? 0)}
+                      productive={weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('Productive')] ?? 0)}
                       total={weekDays(monday).sum(d => p.workingLogs![d] ?? 0)}
                       max={(averageWorkDay ?? 8 ) * 5}
                     />
@@ -548,9 +554,9 @@ function CalendarTable(p: {
   );
 }
 
-function MultiColorProgress(p: { billable: number, productive: number, total: number, max: number, onClick?: (e: React.MouseEvent) => void }) {
+function MultiColorProgress(p: { billable: number, ebof: number, productive: number, total: number, max: number, onClick?: (e: React.MouseEvent) => void }) {
 
-  var nonBillable = p.total - p.billable - p.productive;
+  var nonBillable = p.total - p.billable - p.ebof - p.productive;
 
   var total = Math.max(p.total, p.max);
 
@@ -560,9 +566,10 @@ function MultiColorProgress(p: { billable: number, productive: number, total: nu
 
   return (
     <div className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")} onClick={p.onClick} >
-      <div className="progress-bar" role="progressbar" style={{ width: percent(p.billable) + "%", backgroundColor: getOrderPositionTypeToColor("Billable") }} aria-valuenow={percent(p.billable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Billable.niceToString() + ": " + hoursToDuration(p.billable)}  ></div>
-      <div className="progress-bar" role="progressbar" style={{ width: percent(p.productive) + "%", backgroundColor: getOrderPositionTypeToColor("Productive") }} aria-valuenow={percent(p.productive)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Productive.niceToString() + ": " + hoursToDuration(p.productive)}></div>
-      <div className="progress-bar" role="progressbar" style={{ width: percent(nonBillable) + "%", backgroundColor: getOrderPositionTypeToColor("NotBillable") }} aria-valuenow={percent(nonBillable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.NotBillable.niceToString() + ": " + hoursToDuration(nonBillable)}></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(p.billable) + "%", backgroundColor: getOrderPositionTypeToColor("Billable") }} aria-valuenow={percent(p.billable)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('Billable') + ": " + hoursToDuration(p.billable)}  ></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(p.ebof) + "%", backgroundColor: getOrderPositionTypeToColor("EBOF") }} aria-valuenow={percent(p.ebof)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('EBOF') + ": " + hoursToDuration(p.ebof)}  ></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(p.productive) + "%", backgroundColor: getOrderPositionTypeToColor("Productive") }} aria-valuenow={percent(p.productive)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('Productive') + ": " + hoursToDuration(p.productive)}></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(nonBillable) + "%", backgroundColor: getOrderPositionTypeToColor("NotBillable") }} aria-valuenow={percent(nonBillable)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('NotBillable') + ": " + hoursToDuration(nonBillable)}></div>
     </div>
   );
 }
