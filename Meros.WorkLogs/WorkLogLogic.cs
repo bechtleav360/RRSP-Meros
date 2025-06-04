@@ -41,14 +41,18 @@ public static class WorkLogLogic
                              select a.lastWL > a.lastTrans ? a.lastWL : a.lastTrans ?? a.lastWL)
                              .SingleOrDefaultEx()); //Performance tunning to avoid duplications of Max
 
+    [AutoExpressionField]
+    public static IQueryable<WorkLogEntity> WorkLogsIncludingFicticious(this TaskEntity task) =>
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => wl.Task.Is(task)));
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogs(this TaskEntity task) =>
-        As.Expression(() => Database.Query<WorkLogEntity>().Where(a => a.Task.Is(task)));
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => wl.Task.Is(task) && !wl.IsFicticious));
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogsRecursive(this TaskEntity task) =>
-        As.Expression(() => Database.Query<WorkLogEntity>().Where(a => task.Project.Is(a.Task.Entity.Project) && (bool)a.Task.Entity.Route.IsDescendantOf(task.Route)));
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => task.Project.Is(wl.Task.Entity.Project) && 
+            (bool)wl.Task.Entity.Route.IsDescendantOf(task.Route) && !wl.IsFicticious));
 
     [AutoExpressionField]
     public static decimal WorkedHours(this TaskEntity task) =>
@@ -60,7 +64,7 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogs(this UserEntity u) =>
-        As.Expression(() => Database.Query<WorkLogEntity>().Where(a => a.User.Is(u)));
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => wl.User.Is(u)));
 
     [AutoExpressionField]
     public static decimal? Cost(this WorkLogEntity wl) =>
@@ -130,6 +134,7 @@ public static class WorkLogLogic
 
             sb.Include<WorkLogEntity>()
                 .WithExpressionFrom((TaskEntity t) => t.WorkLogs())
+                .WithExpressionFrom((TaskEntity t) => t.WorkLogsIncludingFicticious())
                 .WithExpressionFrom((UserEntity t) => t.WorkLogs())
                 .WithExpressionFrom((OrderPositionEntity op) => op.BillableWorkLogs())
                 .WithExpressionFrom((OrderProjectEntity op) => op.BillableWorkLogs())
@@ -224,9 +229,9 @@ public static class WorkLogLogic
                                 bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled)
                             {
                                 var wls =
-                                bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ? t.WorkLogs() :
-                                bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ? t.WorkLogs().Where(a => a.Date >= Clock.Today.MonthStart().AddMonths(-1)) :
-                                bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled ? t.WorkLogs().Where(a => a.Billable!.Document == null) :
+                                bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ? t.WorkLogsIncludingFicticious() :
+                                bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ? t.WorkLogsIncludingFicticious().Where(a => a.Date >= Clock.Today.MonthStart().AddMonths(-1)) :
+                                bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled ? t.WorkLogsIncludingFicticious().Where(a => a.Billable!.Document == null) :
                                 throw new UnexpectedValueException(bcb);
 
                                 foreach (var bl in wls)
