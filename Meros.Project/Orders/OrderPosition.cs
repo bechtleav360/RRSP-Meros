@@ -113,7 +113,7 @@ public enum OrderPositionState
 public enum OrderPositionType
 {
     Billable,
-    EBOF,
+    IBOF,
     Productive,
     NotBillable,
     Presale

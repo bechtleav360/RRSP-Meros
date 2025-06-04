@@ -143,7 +143,7 @@ export type OrderPositionState =
 export const OrderPositionType: EnumType<OrderPositionType> = new EnumType<OrderPositionType>("OrderPositionType");
 export type OrderPositionType =
   "Billable" |
-  "EBOF" |
+  "IBOF" |
   "Productive" |
   "NotBillable" |
   "Presale";

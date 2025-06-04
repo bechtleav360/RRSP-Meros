@@ -450,9 +450,9 @@ function CalendarTable(p: {
                                 p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.[OrderPositionType.value('Billable')])
                               }
                             </div>
-                            <div className="ebof-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={OrderPositionType.niceToString('EBOF')} >
+                            <div className="IBOF-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={OrderPositionType.niceToString('IBOF')} >
                               {
-                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.[OrderPositionType.value('EBOF')])
+                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.[OrderPositionType.value('IBOF')])
                               }
                             </div>
                             <div className="productive-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={OrderPositionType.niceToString('Productive')} >
@@ -467,7 +467,7 @@ function CalendarTable(p: {
                           <MultiColorProgress
                             onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
                             billable={p.typeHours![dayFormatted]?.[OrderPositionType.value('Billable')] ?? 0}
-                            ebof={p.typeHours![dayFormatted]?.[OrderPositionType.value('EBOF')] ?? 0}
+                            IBOF={p.typeHours![dayFormatted]?.[OrderPositionType.value('IBOF')] ?? 0}
                             productive={p.typeHours![dayFormatted]?.[OrderPositionType.value('Productive')] ?? 0}
                             total={p.workingLogs![dayFormatted] ?? 0}
                             max={averageWorkDay ?? 8}
@@ -487,8 +487,8 @@ function CalendarTable(p: {
                       <div className="billing-hour-week ps-2" title={WorkLogMessage.Billable.niceToString()} >
                         {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('Billable')] ?? 0))}
                       </div>
-                      <div className="ebof-hour-week ps-2" title={WorkLogMessage.Billable.niceToString()} >
-                        {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('EBOF')] ?? 0))}
+                      <div className="IBOF-hour-week ps-2" title={WorkLogMessage.Billable.niceToString()} >
+                        {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('IBOF')] ?? 0))}
                       </div>
                       <div className="productive-hour-week pe-2" title={WorkLogMessage.Productive.niceToString()} >
                         {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('Productive')] ?? 0))}
@@ -499,7 +499,7 @@ function CalendarTable(p: {
                     p.showProgressbar && p.workingLogs && p.typeHours && weekDays(monday).sum(d => p.workingLogs![d] ?? 0) > 0 &&
                     <MultiColorProgress
                       billable={weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('Billable')] ?? 0)}
-                      ebof={weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('EBOF')] ?? 0)}
+                      IBOF={weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('IBOF')] ?? 0)}
                       productive={weekDays(monday).sum(d => p.typeHours![d]?.[OrderPositionType.value('Productive')] ?? 0)}
                       total={weekDays(monday).sum(d => p.workingLogs![d] ?? 0)}
                       max={(averageWorkDay ?? 8 ) * 5}
@@ -554,9 +554,9 @@ function CalendarTable(p: {
   );
 }
 
-function MultiColorProgress(p: { billable: number, ebof: number, productive: number, total: number, max: number, onClick?: (e: React.MouseEvent) => void }) {
+function MultiColorProgress(p: { billable: number, IBOF: number, productive: number, total: number, max: number, onClick?: (e: React.MouseEvent) => void }) {
 
-  var nonBillable = p.total - p.billable - p.ebof - p.productive;
+  var nonBillable = p.total - p.billable - p.IBOF - p.productive;
 
   var total = Math.max(p.total, p.max);
 
@@ -567,7 +567,7 @@ function MultiColorProgress(p: { billable: number, ebof: number, productive: num
   return (
     <div className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")} onClick={p.onClick} >
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.billable) + "%", backgroundColor: getOrderPositionTypeToColor("Billable") }} aria-valuenow={percent(p.billable)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('Billable') + ": " + hoursToDuration(p.billable)}  ></div>
-      <div className="progress-bar" role="progressbar" style={{ width: percent(p.ebof) + "%", backgroundColor: getOrderPositionTypeToColor("EBOF") }} aria-valuenow={percent(p.ebof)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('EBOF') + ": " + hoursToDuration(p.ebof)}  ></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(p.IBOF) + "%", backgroundColor: getOrderPositionTypeToColor("IBOF") }} aria-valuenow={percent(p.IBOF)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('IBOF') + ": " + hoursToDuration(p.IBOF)}  ></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.productive) + "%", backgroundColor: getOrderPositionTypeToColor("Productive") }} aria-valuenow={percent(p.productive)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('Productive') + ": " + hoursToDuration(p.productive)}></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(nonBillable) + "%", backgroundColor: getOrderPositionTypeToColor("NotBillable") }} aria-valuenow={percent(nonBillable)} aria-valuemin={0} aria-valuemax={100} title={OrderPositionType.niceToString('NotBillable') + ": " + hoursToDuration(nonBillable)}></div>
     </div>

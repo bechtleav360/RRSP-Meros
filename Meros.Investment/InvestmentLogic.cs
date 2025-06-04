@@ -135,7 +135,7 @@ public static class InvestmentLogic
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.AvoidBookingOverLimit).StaticPropertyValidation += (op, pi) =>
             {
-                if (op.Type.Type == OrderPositionType.EBOF && op.State != OrderPositionState.Closed)
+                if (op.Type.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
                 {
                     if (!op.AvoidBookingOverLimit)
                         return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
@@ -146,7 +146,7 @@ public static class InvestmentLogic
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.BookableFrom).StaticPropertyValidation += (op, pi) =>
             {
-                if (op.Type.Type == OrderPositionType.EBOF && op.State != OrderPositionState.Closed)
+                if (op.Type.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
                 {
                     var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
                     if (investment != null && op.BookableFrom != null && (op.BookableFrom < investment.PlannedStartDate || op.BookableFrom > investment.PlannedEndDate))
@@ -158,7 +158,7 @@ public static class InvestmentLogic
 
             Validator.PropertyValidator((OrderPositionEntity op) => op.BookableTo).StaticPropertyValidation += (op, pi) =>
             {
-                if (op.Type.Type == OrderPositionType.EBOF && op.State != OrderPositionState.Closed)
+                if (op.Type.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
                 {
                     var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
                     if (investment != null && op.BookableTo != null && (op.BookableTo < investment.PlannedStartDate || op.BookableTo > investment.PlannedEndDate))
@@ -173,7 +173,7 @@ public static class InvestmentLogic
                 using (AuthLogic.Disable())
                 {
                     var orderPosition = wl.Billable?.OrderPosition.Retrieve();
-                    if (orderPosition != null && orderPosition.Type.Type == OrderPositionType.EBOF)
+                    if (orderPosition != null && orderPosition.Type.Type == OrderPositionType.IBOF)
                     {
                         var investment = orderPosition.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
                         if (investment != null && (wl.Date < investment.PlannedStartDate || wl.Date > investment.PlannedEndDate))
@@ -562,7 +562,7 @@ public static class InvestmentLogic
                         OrderReference = model.OrderReference,
                         TotalMaxTime = e.TotalHours,
                         PricePerHour = PricePerHour,
-                        Type = Database.Query<BillingTypeEntity>().SingleEx(opt => opt.Type == OrderPositionType.EBOF),
+                        Type = Database.Query<BillingTypeEntity>().SingleEx(opt => opt.Type == OrderPositionType.IBOF),
                         AvoidBookingOverLimit = true,
                         Responsible = e.ProjectManager,
                         BookableFrom = e.PlannedStartDate,
@@ -625,7 +625,7 @@ public static class InvestmentLogic
                         OrderReference = model.OrderReference,
                         TotalMaxTime = e.TotalHours,
                         PricePerHour = PricePerHour,
-                        Type = Database.Query<BillingTypeEntity>().SingleEx(opt => opt.Type == OrderPositionType.EBOF),
+                        Type = Database.Query<BillingTypeEntity>().SingleEx(opt => opt.Type == OrderPositionType.IBOF),
                         AvoidBookingOverLimit = true,
                         Responsible = e.ProjectManager,
                         BookableFrom = e.PlannedStartDate,
