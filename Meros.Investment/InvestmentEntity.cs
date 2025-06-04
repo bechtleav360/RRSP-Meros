@@ -210,14 +210,11 @@ public class OrderPositionInvestmentMixin : MixinEntity
 
                 if (investment.State != InvestmentState.Approved)
                     return InvestmentMessage.InvestmentIsNotApproved.NiceToString();
-
+                var used = investment.OrderPositions().Sum(op => op.TotalMaxTime) ?? 0;
                 if (op.IsNew)
-                {
-                    var used = investment.OrderPositions().Sum(op => op.TotalMaxTime) ?? 0;
                     used += op.TotalMaxTime.Value;
-                    if (used > investment.TotalHours)
-                        return InvestmentMessage.SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1.NiceToString(used.ToString("N0"), investment.TotalHours.ToString("N0"));
-                }
+                if (!InvestmentPermission.CreateOrderPositionMoreThanInvestment.IsAuthorized() && used > investment.TotalHours)
+                    return InvestmentMessage.SumOfTheOrderPositionsTotalMaxTime0HoursButInvestmentTotalHoursIs1.NiceToString(used.ToString("N0"), investment.TotalHours.ToString("N0"));
             }
         }
 
@@ -262,4 +259,10 @@ public static class InvestmentFileType
 {
     public static readonly FileTypeSymbol ReportFile;
     public static readonly FileTypeSymbol Attachment;
+}
+
+[AutoInit]
+public static class InvestmentPermission
+{
+    public static PermissionSymbol CreateOrderPositionMoreThanInvestment;
 }

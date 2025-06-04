@@ -121,6 +121,8 @@ public static class InvestmentLogic
 
             InvestmentGraph.Register();
 
+            PermissionLogic.RegisterTypes(typeof(InvestmentPermission));
+
             AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentSent, InvestmentAlertMessage.TargetHasBeenSentForApproval);
             AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentApproved, InvestmentAlertMessage.TargetApprovedBy0);
             AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentRejected, InvestmentAlertMessage.TargetRejectedBy0);
