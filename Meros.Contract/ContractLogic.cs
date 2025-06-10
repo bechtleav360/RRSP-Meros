@@ -497,9 +497,6 @@ public static class ContractLogic
 
     public static void ValidateExpirationDate(ContractEntity c)
     {
-        if (c.Status == ContractStatus.Draft)
-            throw new ApplicationException(ContractMessage.UnexpectedContractInDraft0.NiceToString(c.ToString()));
-
         var ed = ExpirationDate(c);
         var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
         if (ed < sd)
