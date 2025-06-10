@@ -195,7 +195,7 @@ public class OrderPositionInvestmentMixin : MixinEntity
         if(pi.Name == nameof(Investment)) 
         {
             var op = (OrderPositionEntity)this.MainEntity;
-            if (op.Type.Type == OrderPositionType.IBOF && op.TotalMaxTime.HasValue && op.State != OrderPositionState.Closed)
+            if (op.Type?.Type == OrderPositionType.IBOF && op.TotalMaxTime.HasValue && op.State != OrderPositionState.Closed)
             {
                 if (op.Mixin<OrderPositionInvestmentMixin>().Investment == null)
                     return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());

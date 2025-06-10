@@ -1,8 +1,9 @@
-using Meros.Project.Orders;
 using Meros.Project;
+using Meros.Project.Orders;
 using Meros.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory;
 using Signum.Translation;
 using Signum.Translation.Translators;
 using System.ComponentModel.DataAnnotations;
@@ -60,6 +61,9 @@ public class WorkLogController : ControllerBase
     [HttpPost("api/events")]
     public Task<List<OutlookEvent>> GetEvents([FromBody, Required] EventsRequest req, CancellationToken token)
     {
+        if (UserADMixin.CurrentOID == null)
+            return Task.FromResult<List<OutlookEvent>>([]);
+
         return MicrosoftGraphCalendar.GetEvents(req.Date, req.AuthToken, token);
     }
 

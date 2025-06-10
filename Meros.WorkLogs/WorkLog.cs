@@ -211,6 +211,7 @@ public enum WorkLogMessage
     Billable,
     Productive,
     NotBillable,
+    IBOF,
     Hours,
     ProgressBar,
     
@@ -234,7 +235,10 @@ public enum WorkLogMessage
 
     RejectedWorkLogs,
     [Description("The following work logs are rejected. Please edit them according to the rejection cause.")]
-    TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause
+    TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause,
+
+    [Description("It is not possible to record working hours that are older than 2 weeks. Please contact your Principal or Practice Lead.")]
+    ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead
 }
 
 [AutoInit]
