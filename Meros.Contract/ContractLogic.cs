@@ -497,10 +497,25 @@ public static class ContractLogic
 
     public static void ValidateExpirationDate(ContractEntity c)
     {
-        var ed = ExpirationDate(c);
-        var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
-        if (ed < sd)
-            throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
+        if (c.Status == ContractStatus.Draft && (c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing))
+        {
+            if (c.RenewType.HasValue && c.PaymentInterval.HasValue && c.RunTime.HasValue && c.TerminationPeriod.HasValue)
+            {
+                var ed = ExpirationDate(c);
+                var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
+                if (ed < sd)
+                    throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
+            }
+            else
+                return;
+        }
+        else if (c.Status != ContractStatus.Draft && (c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing))
+        {
+            var ed = ExpirationDate(c);
+            var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
+            if (ed < sd)
+                throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
+        }
     }
 
     public static bool CanExpire(this ContractEntity c) => (c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.Status != ContractStatus.Expired && c.Status != ContractStatus.Deactivated;

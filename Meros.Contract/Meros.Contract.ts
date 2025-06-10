@@ -118,6 +118,7 @@ export namespace ContractMessage {
   export const UnexpectedContractInDraft0: MessageKey = new MessageKey("ContractMessage", "UnexpectedContractInDraft0");
   export const NoUsers: MessageKey = new MessageKey("ContractMessage", "NoUsers");
   export const SaveAsDraft: MessageKey = new MessageKey("ContractMessage", "SaveAsDraft");
+  export const ContractDraftModeMessage: MessageKey = new MessageKey("ContractMessage", "ContractDraftModeMessage");
 }
 
 export namespace ContractOperation {
@@ -251,6 +252,10 @@ export interface ProductIssuerEntity extends Entities.Entity {
   address: string | null;
   website: string | null;
   currency: Currency;
+}
+
+export namespace ProductIssuerMessage {
+  export const HTTPFormat: MessageKey = new MessageKey("ProductIssuerMessage", "HTTPFormat");
 }
 
 export namespace ProductIssuerOperation {

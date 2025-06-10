@@ -57,12 +57,22 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
   var [mandatory, setMandatory] = React.useState(!ctx.value.isNew || !(ctx.value.status == "Draft"));
   var [hidden, setHidden] = React.useState(ctx.subCtx(a => a.optionalData).isMemberHidden());
   var [lastUpdate, setLastUpdate] = React.useState<string | null>(null);
+  var [showAlert, setAlert] = React.useState<boolean>(false);
 
   React.useEffect(() => {
     ctx.value.notificationOnStatusChange = true;
     updateIssuer();
     //ContractClient.API.updateByLastUser(toLite(ctx.value)).then(u => setLastUpdate(u));
+    if (ctx.value.isNew || ctx.value.status == "Draft")
+      setAlert(true);
   }, []);
+
+  React.useEffect(() => {
+    if (ctx.value.isNew || ctx.value.status == "Draft")
+      setAlert(true);
+    else
+      setAlert(false);
+  }, [ctx.value.status]);
 
   React.useEffect(() => {
     setInterval(ctx.value.contractType == "Subscription" || ctx.value.contractType == "VolumeLicensing");
@@ -84,6 +94,9 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
   return (
     <Tabs unmountOnExit mountOnEnter>
       <Tab eventKey="data" title={ContractMessage.Data.niceToString()}>
+        {showAlert && <div className="alert alert-warning" role="alert">
+          {ContractMessage.ContractDraftModeMessage.niceToString()}
+        </div>}
         <div className="ContractModule">
           {lastUpdate != null && lastUpdate != undefined &&
               <div className="alert alter-info" role="alert">
