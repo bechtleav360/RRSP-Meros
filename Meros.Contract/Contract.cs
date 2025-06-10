@@ -70,7 +70,7 @@ public class ContractEntity : Entity
 
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => !IsNew ? "[" + Status + "] " + ContractMessage.Contract0ForIssuer1.NiceToString(RenewType != null ? $"{Contractname} ({RenewType})" : Contractname, Issuer) : "");
+    public override string ToString() => As.Expression(() => !IsNew ? $"[{Status}] {Contractname}" : "");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
