@@ -2,7 +2,7 @@
 }
 
 .calendar-table {
-    margin-bottom: 10px;
+    margn-bottom: 10px;
     border-width: 1px;
     border-style: solid;
     border-color: #e4e8ec;
@@ -99,41 +99,39 @@
 
 .working-hour-day {
     text-align: center;
-    font-size: 20pt;
+    font-size: 18pt;
 }
 
 .billing-hour-day {
     text-align: center;
-    font-size: 20pt;
+    font-size: 18pt;
     color: forestgreen;
-    margin-left: auto;
-    margin-right: auto;
-    display: table;
-    cursor: pointer;
-}
-
-.ebof-hour-day {
-    text-align: center;
-    font-size: 20pt;
-    color: #39ffcb;
-    margin-left: auto;
-    margin-right: auto;
-    display: table;
-    cursor: pointer;
-}
-
-.productive-hour-day {
-    text-align: center;
-    font-size: 20pt;
-    color: #39cbcb;
-    margin-left: auto;
-    margin-right: auto;
     display: table;
     cursor: pointer;
 }
 
 .billing-hour-day:hover {
     color: darkgreen;
+}
+
+.ibof-hour-day {
+    text-align: center;
+    font-size: 18pt;
+    color: #39ffcb;
+    display: table;
+    cursor: pointer;
+}
+
+.ibof-hour-day:hover {
+    color: #33d0a7;
+}
+
+.productive-hour-day {
+    text-align: center;
+    font-size: 18pt;
+    color: #39cbcb;
+    display: table;
+    cursor: pointer;
 }
 
 .productive-hour-day:hover {
@@ -150,7 +148,7 @@
     color: forestgreen;
 }
 
-.ebof-hour-week {
+.ibof-hour-week {
     font-size: 12pt;
     color: #39ffcb;
 }
