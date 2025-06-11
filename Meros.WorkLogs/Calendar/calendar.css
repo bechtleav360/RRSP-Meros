@@ -117,13 +117,13 @@
 .ibof-hour-day {
     text-align: center;
     font-size: 18pt;
-    color: #39ffcb;
+    color: #ae00ff;
     display: table;
     cursor: pointer;
 }
 
 .ibof-hour-day:hover {
-    color: #33d0a7;
+    color: purple;
 }
 
 .productive-hour-day {
@@ -150,7 +150,7 @@
 
 .ibof-hour-week {
     font-size: 12pt;
-    color: #39ffcb;
+    color: purple;
 }
 
 .productive-hour-week {
