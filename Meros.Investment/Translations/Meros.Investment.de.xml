@@ -88,6 +88,9 @@
     <Member Name="RequestToApprove" Description="Antrag auf Genehmigung" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="InvestmentPermission">
+    <Member Name="CreateOrderPositionMoreThanInvestment" Description="Orderposition mehr als Investition schaffen" />
+  </Type>
   <Type Name="InvestmentState" Description="Investitionsstatus">
     <Member Name="Approved" Description="Genehmigt" />
     <Member Name="Archived" Description="Archiviert" />

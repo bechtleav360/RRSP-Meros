@@ -338,7 +338,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         <div className="col-sm-2 offset-sm-1 pt-2">
           {AzureADClient.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
-            label={<span>Show {<FontAwesomeIcon icon={"calendar-days"} style={{ fontSize: "20px", verticalAlign: "bottom", color: "##1177cf" }} />} Outlook Events</span>}
+            label={<span>Show {<FontAwesomeIcon icon={"calendar-days"} style={{ fontSize: "20px", verticalAlign: "bottom", color: "#1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; forceUpdate(); }} inlineCheckbox />
           }
         </div>
@@ -1141,11 +1141,11 @@ export function from24To0(duration: Duration): Duration {
 }
 
 export const billableLeftColor = "forestgreen";
-export const IBOFLeftColor = "#39ffcb";
+export const IBOFLeftColor = "#ae00ff";
 export const productiveLeftColor = "#39cbcb";
 export const notBillableLeftColor = "blue";
 
-export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#39ffcb" | "#39cbcb" | "blue" | undefined {
+export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "blue" | undefined {
   return type == null ? undefined :
     type == OrderPositionType.value('Billable') ? billableLeftColor :
       type == OrderPositionType.value('IBOF') ? IBOFLeftColor :

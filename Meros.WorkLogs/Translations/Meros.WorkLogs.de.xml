@@ -417,8 +417,10 @@
     <Member Name="DayIsLockedAndApproved" Description="Tag ist abgeschlossen und genehmigt" />
     <Member Name="DayIsLockedSoYouCanNotManipulateAnyWorkLog" Description="Der Tag ist gesperrt, sodass Sie kein Arbeitsprotokoll bearbeiten können" />
     <Member Name="Hours" Description="Stunden" />
+    <Member Name="IBOF" Description="IBOF" />
     <Member Name="IsNotBillable" Description="Das Arbeitsprotokoll ist nicht fakturierbar" />
     <Member Name="IsOverlapping" Description="Ist Überlappung" />
+    <Member Name="ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead" Description="Es ist nicht möglich, Arbeitsstunden zu erfassen, die älter als 2 Wochen sind. Bitte kontaktieren Sie Ihren Principal oder Practice Lead." />
     <Member Name="Locked" Description="Abgeschlossen" />
     <Member Name="LockTheDay" Description="Den Tag abschließen" />
     <Member Name="MoreThanOneTaskAlreadyAssociatedToThisEvent" Description="Mehr als eine Aufgabe ist bereits mit diesem Ereignis verbunden" />
