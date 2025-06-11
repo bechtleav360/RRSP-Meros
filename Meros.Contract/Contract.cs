@@ -79,19 +79,19 @@ public class ContractEntity : Entity
             if (pi.Name == nameof(ContractType) && ContractType == null)
                 return ValidationMessage._0IsNecessary.NiceToString(pi.NiceName());
 
-            if (pi.Name == nameof(PaymentInterval) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+            if (pi.Name == nameof(PaymentInterval) && PaymentInterval == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing) && Status != ContractStatus.Draft)
                 return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
 
-            if (pi.Name == nameof(RenewType) && RenewType == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+            if (pi.Name == nameof(RenewType) && RenewType == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing) && Status != ContractStatus.Draft)
                 return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
 
-            if (pi.Name == nameof(PaymentMethod) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+            if (pi.Name == nameof(PaymentMethod) && (PaymentMethod == null && AlternativePaymentMethod == null) && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing) && Status != ContractStatus.Draft)
                 return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName() + "/" + ContractEntity.NicePropertyName((ContractEntity c) => c.AlternativePaymentMethod), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
 
-            if (pi.Name == nameof(TerminationPeriod) && TerminationPeriod == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+            if (pi.Name == nameof(TerminationPeriod) && TerminationPeriod == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing) && Status != ContractStatus.Draft)
                 return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
 
-            if (pi.Name == nameof(RunTime) && RunTime == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing))
+            if (pi.Name == nameof(RunTime) && RunTime == null && (ContractType == Meros.Contract.ContractType.Subscription || ContractType == Meros.Contract.ContractType.VolumeLicensing) && Status != ContractStatus.Draft)
                 return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), $"{Meros.Contract.ContractType.Subscription.NiceToString()},{Meros.Contract.ContractType.VolumeLicensing.NiceToString()}");
 
             if (pi.Name == nameof(RunTime) && RunTime != null)
