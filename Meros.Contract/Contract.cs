@@ -70,7 +70,7 @@ public class ContractEntity : Entity
 
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => !IsNew ? ContractMessage.Contract0ForIssuer1.NiceToString(RenewType != null ? $"{Contractname} ({RenewType})" : Contractname, Issuer) : "");
+    public override string ToString() => As.Expression(() => !IsNew ? $"[{Status}] {Contractname}" : "");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -258,6 +258,8 @@ public enum ContractMessage
     UnexpectedContractInDraft0,
     NoUsers,
     SaveAsDraft,
+    [Description("This contract is in draft mode. You can save your progress without filling required fields. The contract stays in draft until all required fields are completed and the Activate button is clicked.")]
+    ContractDraftModeMessage
 }
 
 [AutoInit]

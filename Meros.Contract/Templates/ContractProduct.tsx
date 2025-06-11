@@ -37,12 +37,12 @@ export default function ContractProduct(p: { ctx: TypeContext<ContractProductEnt
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(a => a.productName)} onChange={p.onChangeValues} mandatory />
-          <AutoLine ctx={ctxBasic.subCtx(a => a.productType)} onChange={p.onChangeValues} mandatory />
-          {ctx.value.productType == "Publication" && <AutoLine ctx={ctxBasic.subCtx(a => a.productVersion)} onChange={p.onChangeValues} mandatory /> }
           <AutoLine ctx={ctxBasic.subCtx(a => a.quantityOfProducts)} onChange={p.onChangeValues} />
-          <AutoLine ctx={ctxBasic.subCtx(a => a.totalAmount)} format="currency" unit={p.currency} />
         </div>
         <div className="col-sm-6">
+          <AutoLine ctx={ctxBasic.subCtx(a => a.productType)} onChange={p.onChangeValues} mandatory />
+          {ctx.value.productType == "Publication" && <AutoLine ctx={ctxBasic.subCtx(a => a.productVersion)} onChange={p.onChangeValues} mandatory /> }
+          <AutoLine ctx={ctxBasic.subCtx(a => a.totalAmount)} format="currency" unit={p.currency} />
         </div>
       </div>
 
