@@ -3,7 +3,7 @@ using Signum.Files;
 
 namespace Meros.Project.Orders;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation =true)]
 public class BillingTypeEntity : Entity
 {
     [StringLengthValidator(Max = 100)]
@@ -114,7 +114,8 @@ public enum OrderPositionType
 {
     Billable,
     IBOF,
-    Productive,
+    [Description("Micro / Macro")]
+    MicroMacro,
     NotBillable,
     Presale
 }

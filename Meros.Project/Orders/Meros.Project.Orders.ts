@@ -91,8 +91,9 @@ export namespace OrderMessage {
   export const BudgetOverview: MessageKey = new MessageKey("OrderMessage", "BudgetOverview");
   export const CalculatedMaxCost: MessageKey = new MessageKey("OrderMessage", "CalculatedMaxCost");
   export const TheOrder0HasNoDefaultTimeCategory: MessageKey = new MessageKey("OrderMessage", "TheOrder0HasNoDefaultTimeCategory");
-  export const ProductiveTime: MessageKey = new MessageKey("OrderMessage", "ProductiveTime");
+  export const MicroMacroTime: MessageKey = new MessageKey("OrderMessage", "MicroMacroTime");
   export const Date0IsNotInValidBookableDuration1: MessageKey = new MessageKey("OrderMessage", "Date0IsNotInValidBookableDuration1");
+  export const IBOFTime: MessageKey = new MessageKey("OrderMessage", "IBOFTime");
 }
 
 export const OrderPositionBudgetModel: Type<OrderPositionBudgetModel> = new Type<OrderPositionBudgetModel>("OrderPositionBudgetModel");
@@ -144,7 +145,7 @@ export const OrderPositionType: EnumType<OrderPositionType> = new EnumType<Order
 export type OrderPositionType =
   "Billable" |
   "IBOF" |
-  "Productive" |
+  "MicroMacro" |
   "NotBillable" |
   "Presale";
 

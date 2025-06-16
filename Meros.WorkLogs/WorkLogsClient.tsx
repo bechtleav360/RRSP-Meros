@@ -30,7 +30,7 @@ import AutoLineModal from '@framework/AutoLineModal';
 import { Color } from '@framework/Basics/Color';
 import { TasksClient } from '../Meros.Tasks/TasksClient';
 import { BillableBehaviour, BillingRuleEntity } from './Scripts/Meros.WorkLogs.Scripts';
-import { CurrentBillableRulePickUser, billableLeftColor, productiveLeftColor } from './Templates/WorkLog';
+import { CurrentBillableRulePickUser, IBOFLeftColor, billableLeftColor, microMacroLeftColor } from './Templates/WorkLog';
 import { OrderProjectEntity, OrderPositionEntity, OrderPositionState, OrderPositionType } from '../Meros.Project/Orders/Meros.Project.Orders';
 import { OrdersClient } from '../Meros.Project/Orders/OrdersClient';
 import { BillingDocumentEntity } from './Documents/Meros.WorkLogs.Documents';
@@ -234,7 +234,7 @@ export namespace WorkLogsClient {
     });
 
     Finder.formatRules.push({
-      name: "Productive Time Aggregate",
+      name: "IBOF Time Aggregate",
       isApplicable: (qt, scl) => {
         if (qt == null)
           return false;
@@ -242,15 +242,15 @@ export namespace WorkLogsClient {
         if (scl == null || scl.props.queryDescription.queryKey != getQueryKey(WorkLogEntity))
           return false;
 
-        return startsWithToken(qt, "Entity.ProductiveTime");
+        return startsWithToken(qt, "Entity.IBOFTime");
       },
       formatter: (qt, sc) => {
 
         const numberFormat = toNumberFormat(qt.format);
 
-        var index = sc?.state.resultTable?.columns.indexOf("Entity.ProductiveTime.Sum");
+        var index = sc?.state.resultTable?.columns.indexOf("Entity.IBOFTime.Sum");
         if (index == -1)
-          index = sc?.state.resultTable?.columns.indexOf("ProductiveTime.Sum");
+          index = sc?.state.resultTable?.columns.indexOf("IBOFTime.Sum");
 
         return new Finder.CellFormatter((cell: number, ctx) => {
 
@@ -259,7 +259,41 @@ export namespace WorkLogsClient {
           return cell == undefined ? "" :
             cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
 
-              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? productiveLeftColor : undefined }}>
+              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? IBOFLeftColor : undefined }}>
+                {numberFormat.format(cell) + "\u00a0" + qt.unit}
+              </span>;
+
+        }, false, "numeric-cell");
+      }
+    });
+
+    Finder.formatRules.push({
+      name: "MicroMacro Time Aggregate",
+      isApplicable: (qt, scl) => {
+        if (qt == null)
+          return false;
+
+        if (scl == null || scl.props.queryDescription.queryKey != getQueryKey(WorkLogEntity))
+          return false;
+
+        return startsWithToken(qt, "Entity.MicroMacroTime");
+      },
+      formatter: (qt, sc) => {
+
+        const numberFormat = toNumberFormat(qt.format);
+
+        var index = sc?.state.resultTable?.columns.indexOf("Entity.MicroMacroTime.Sum");
+        if (index == -1)
+          index = sc?.state.resultTable?.columns.indexOf("MicroMacroTime.Sum");
+
+        return new Finder.CellFormatter((cell: number, ctx) => {
+
+          var worked = index != null && index != -1 ? ctx.row.columns[index] : undefined;
+
+          return cell == undefined ? "" :
+            cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
+
+              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? microMacroLeftColor : undefined }}>
                 {numberFormat.format(cell) + "\u00a0" + qt.unit}
               </span>;
 
@@ -325,7 +359,7 @@ export namespace WorkLogsClient {
     Finder.formatRules.push({
       name: "HoursDuration",
       isApplicable: qt => qt.filterType == "Decimal" && qt.unit != null && qt.fullKey.endsWith("Duration") && qt.propertyRoute != null && isDuration(qt.propertyRoute) ||
-        qt.fullKey.endsWith("BillableTime") || qt.fullKey.endsWith("ProductiveTime"),
+        qt.fullKey.endsWith("BillableTime") || qt.fullKey.endsWith("IBOFTime") || qt.fullKey.endsWith("MicroMacroTime"),
 
       formatter: qt => {
         return new Finder.CellFormatter((cell: number | undefined) => cell == undefined ? "" : <span className="try-no-wrap">{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
@@ -333,7 +367,7 @@ export namespace WorkLogsClient {
     });
 
     Finder.formatRules.push({
-      name: "HoursDuration",
+      name: "BillableHoursDuration",
       isApplicable: qt => qt.fullKey.endsWith("BillableTime"),
       formatter: qt => {
         return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: billableLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
@@ -341,12 +375,21 @@ export namespace WorkLogsClient {
     });
 
     Finder.formatRules.push({
-      name: "HoursDuration",
-      isApplicable: qt => qt.fullKey.endsWith("ProductiveTime"),
+      name: "MicroMacroHoursDuration",
+      isApplicable: qt => qt.fullKey.endsWith("MicroMacroTime"),
       formatter: qt => {
-        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: productiveLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: microMacroLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
       }
     });
+
+    Finder.formatRules.push({
+      name: "IBOFHoursDuration",
+      isApplicable: qt => qt.fullKey.endsWith("IBOFTime"),
+      formatter: qt => {
+        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: IBOFLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+      }
+    });
+
     Constructor.registerConstructor(WorkLogEntity, async (props) => {
       var comment = !props?.task ? null :
         await Finder.inDB(props.task, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);

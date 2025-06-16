@@ -75,8 +75,12 @@ public static class WorkLogLogic
         As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable ? wl.Duration : 0);
 
     [AutoExpressionField]
-    public static decimal ProductiveTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Productive ? wl.Duration : 0);
+    public static decimal MicroMacroTime(this WorkLogEntity wl) =>
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.MicroMacro ? wl.Duration : 0);
+
+    [AutoExpressionField]
+    public static decimal IBOFTime(this WorkLogEntity wl) =>
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.IBOF ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderPositionEntity op) =>
@@ -111,7 +115,7 @@ public static class WorkLogLogic
     [AutoExpressionField]
     public static decimal ThisYearBillableAndProductive(this UserEntity e) =>
         As.Expression(() => e.WorkLogs().Where(wl => wl.Date.YearStart() == Clock.Today.YearStart() && wl.Billable != null && 
-            (wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Productive))
+            (wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.MicroMacro))
             .Sum(wl => wl.Duration));
 
     [AutoExpressionField]
@@ -319,7 +323,8 @@ public static class WorkLogLogic
             AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogRejected, WorkLogAlertMessage.TargetHasBeenRejected);
 
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillableTime(), OrderMessage.BillableTime).ForceUnit = "hrs";
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.ProductiveTime(), OrderMessage.ProductiveTime).ForceUnit = "hrs";
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.MicroMacroTime(), OrderMessage.MicroMacroTime).ForceUnit = "hrs";
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.IBOFTime(), OrderMessage.IBOFTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType());

@@ -293,7 +293,7 @@ export namespace WorkLogMessage {
   export const _0ShouldBeAliginedBy15Mins: MessageKey = new MessageKey("WorkLogMessage", "_0ShouldBeAliginedBy15Mins");
   export const TranslateToGerman: MessageKey = new MessageKey("WorkLogMessage", "TranslateToGerman");
   export const Billable: MessageKey = new MessageKey("WorkLogMessage", "Billable");
-  export const Productive: MessageKey = new MessageKey("WorkLogMessage", "Productive");
+  export const MicroMacro: MessageKey = new MessageKey("WorkLogMessage", "MicroMacro");
   export const NotBillable: MessageKey = new MessageKey("WorkLogMessage", "NotBillable");
   export const IBOF: MessageKey = new MessageKey("WorkLogMessage", "IBOF");
   export const Hours: MessageKey = new MessageKey("WorkLogMessage", "Hours");

@@ -209,7 +209,8 @@ public enum WorkLogMessage
     TranslateToGerman,
 
     Billable,
-    Productive,
+    [Description("Micro / Macro")]
+    MicroMacro,
     NotBillable,
     IBOF,
     Hours,

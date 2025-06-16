@@ -1142,14 +1142,14 @@ export function from24To0(duration: Duration): Duration {
 
 export const billableLeftColor = "forestgreen";
 export const IBOFLeftColor = "#ae00ff";
-export const productiveLeftColor = "#39cbcb";
+export const microMacroLeftColor = "#39cbcb";
 export const notBillableLeftColor = "blue";
 
 export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "blue" | undefined {
   return type == null ? undefined :
     type == OrderPositionType.value('Billable') ? billableLeftColor :
       type == OrderPositionType.value('IBOF') ? IBOFLeftColor :
-        type == OrderPositionType.value('Productive') ? productiveLeftColor :
+        type == OrderPositionType.value('MicroMacro') ? microMacroLeftColor :
           type == OrderPositionType.value('NotBillable') ? notBillableLeftColor : undefined;
 }
 
