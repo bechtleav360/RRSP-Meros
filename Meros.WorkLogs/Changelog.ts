@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-06-16": ["add IBOF and Micro / Macro time"],
   "2025-03-25": ["consider user contract on calendar progress"],
   "2025-03-13": ["fix worklog row format"],
   "2025-02-03": ["make order position mandatory for all worklogs"],
