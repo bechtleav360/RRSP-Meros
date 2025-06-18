@@ -23,7 +23,7 @@ export default function ProjectPlan(p: { ctx: TypeContext<ProjectPlanEntity> }):
           <AutoLine ctx={ctx.subCtx(s => s.planTolerance)} />
         </div>
       </div>
-      <SearchControl showTitle='h5' findOptions={{ queryName: PlanBaselineEntity, filterOptions: [{ token: PlanBaselineEntity.token(pr => pr.projectPlan), value: ctx.value }] }} />
+      {!ctx.value.isNew && <SearchControl showTitle='h5' findOptions={{ queryName: PlanBaselineEntity, filterOptions: [{ token: PlanBaselineEntity.token(pr => pr.projectPlan), value: ctx.value }] }} />}
       <SearchControl showTitle='h5' findOptions={{ queryName: PlanningRoleEntity, filterOptions: [{ token: PlanningRoleEntity.token(pr => pr.project), value: ctx.value.project }] }} />
     </div>
   );

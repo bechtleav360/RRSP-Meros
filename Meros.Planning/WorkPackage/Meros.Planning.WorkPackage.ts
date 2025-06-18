@@ -138,6 +138,22 @@ export namespace WorkPackageFileType {
   export const Attachment : Files.FileTypeSymbol = registerSymbol("FileType", "WorkPackageFileType.Attachment");
 }
 
+export const WorkPackageImportModel: Type<WorkPackageImportModel> = new Type<WorkPackageImportModel>("WorkPackageImportModel");
+export interface WorkPackageImportModel extends Entities.ModelEntity {
+  Type: "WorkPackageImportModel";
+  projectPlan: Entities.Lite<ProjectPlanEntity>;
+  file: Files.FileEmbedded;
+}
+
+export const WorkPackageImportResultModel: Type<WorkPackageImportResultModel> = new Type<WorkPackageImportResultModel>("WorkPackageImportResultModel");
+export interface WorkPackageImportResultModel extends Entities.ModelEntity {
+  Type: "WorkPackageImportResultModel";
+  importedCount: number;
+  alreadyExistsCount: number;
+  errorCount: number;
+  errors: Array<string>;
+}
+
 export namespace WorkPackageMessage {
   export const WorkPackages: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackages");
   export const Sprint0From1To2: MessageKey = new MessageKey("WorkPackageMessage", "Sprint0From1To2");
@@ -190,7 +206,7 @@ export namespace WorkPackageMessage {
   export const Info: MessageKey = new MessageKey("WorkPackageMessage", "Info");
   export const Days: MessageKey = new MessageKey("WorkPackageMessage", "Days");
   export const WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask");
-  export const WorkPackageBasicInfoStartDateEndDateWorkDurationProgress: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageBasicInfoStartDateEndDateWorkDurationProgress");
+  export const WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress");
   export const WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort");
   export const DateIsInvalid: MessageKey = new MessageKey("WorkPackageMessage", "DateIsInvalid");
   export const Planner: MessageKey = new MessageKey("WorkPackageMessage", "Planner");
@@ -210,6 +226,10 @@ export namespace WorkPackageMessage {
   export const AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView: MessageKey = new MessageKey("WorkPackageMessage", "AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView");
   export const WorkPackageSyncConfigurationNotFound: MessageKey = new MessageKey("WorkPackageMessage", "WorkPackageSyncConfigurationNotFound");
   export const NewBaseline: MessageKey = new MessageKey("WorkPackageMessage", "NewBaseline");
+  export const Row01IsNotSet: MessageKey = new MessageKey("WorkPackageMessage", "Row01IsNotSet");
+  export const Row0ParentWorkPackageOfId1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "Row0ParentWorkPackageOfId1NotFound");
+  export const Row0PreviousNodeOf1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "Row0PreviousNodeOf1NotFound");
+  export const Row0PrerequisiteNodeWithId1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "Row0PrerequisiteNodeWithId1NotFound");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

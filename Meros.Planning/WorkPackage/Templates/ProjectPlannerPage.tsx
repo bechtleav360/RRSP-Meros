@@ -15,7 +15,7 @@ import * as AppContext from '@framework/AppContext'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
-import { PlanBaselineEntity, PlanBaselineOperation, ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
+import { PlanBaselineEntity, PlanBaselineOperation, ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageImportModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { CollaboratedUsers, isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient'
 import { PSCMessage } from '../../PSC/Meros.Planning.PSC'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
@@ -175,7 +175,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     }
     return nodeInfoList;
   }), [projectPlan], { avoidReset: true });
-  const baseline = useAPI(() => model.compareWith == null || model.selectedView != 'Baseline' ? null : Navigator.API.fetch(model.compareWith),
+  const baseline = useAPI(() => model.compareWith == null || model.selectedView != 'Baseline' ? Promise.resolve(null) : Navigator.API.fetch(model.compareWith),
     [model.compareWith, model.selectedView], { avoidReset: true });
 
   const [previousVersion, reloadPreviousVersion] = useAPIWithReload(() => baseline && Finder.getResultTableTyped({
@@ -571,11 +571,35 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
           {projectPlan && <button className="btn btn-sm btn-outline-secondary py-0" style={{ height: 31 }} onClick={handleDownloadChartClick(svgRef, nodes, expandedNodes, projectPlan)}>
             <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
           </button>}
+          {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2 py-0' style={{ height: 31 }} onClick={async e => {
+            e.preventDefault();
+            var model = await Navigator.view(WorkPackageImportModel.New({ projectPlan: toLite(projectPlan) }));
+
+            if (!model)
+              return;
+
+            var res = await WorkPackageClient.API.importFromExcel(model);
+            await MessageModal.show({
+              size: 'lg',
+              title: "Import result",
+              message: <div className='p-2'>
+                {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsAreImported.niceToString(res.importedCount)}</div>}
+                {res.alreadyExistsCount > 0 && <div className='alert alert-warning'> {PSCMessage._0RowsAlreadyExistAndAreNotImported.niceToString(res.alreadyExistsCount)}</div>}
+                {res.errorCount > 0 && <div className='alert alert-danger'> {PSCMessage._0RowsHaveErrorAndAreNotImported.niceToString(res.errorCount)}</div>}
+                {res.errors.length > 0 && <div className='text-danger'><h5>Errors</h5><ul> {res.errors.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
+              </div>,
+              buttons: 'ok'
+            })
+            if (res.importedCount > 0)
+              reloadNodes();
+          }}>
+            {PSCMessage.ImportFromExcel.niceToString()}
+          </button>}
           {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2 py-0' style={{ height: 31 }} onClick={e => {
             e.preventDefault();
             WorkPackageClient.API.exportWorkPackagesToExcel(toLite(projectPlan!));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
-          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary ms-2" onClick={async e => {
+          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary ms-2 py-0" style={{ height:31 }} onClick={async e => {
             e.preventDefault();
             var res = await MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
@@ -614,20 +638,20 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         </div>
       </div>
       <div className='d-flex border p-0'>
-        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-6" : "col-sm-4")} >
+        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-7" : "col-sm-4")} >
           <div className='d-flex align-items-center' style={{ height: 80, backgroundColor: PLAN_HEADER_COLOR }}>
-            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-9")} >
+            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-5" : "col-sm-9")} >
               <div className='ms-2'>
                 {WorkPackageMessage.Name.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10' title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()} />
               </div>
               <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 5, marginRight: 15 }}></div>
             </div>
-            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-3")}>
+            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-7" : "col-sm-3")}>
               <div className='ms-1'>
                 {WorkPackageMessage.Info.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10'
-                  title={model.selectedView == 'Manual' || model.selectedView == 'Baseline' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationProgress.niceToString() :
+                  title={model.selectedView == 'Manual' || model.selectedView == 'Baseline' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress.niceToString() :
                     model.selectedView == 'Effort' ? WorkPackageMessage.WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort.niceToString() :
                       undefined}
                 />
@@ -670,7 +694,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             />
           )}
         </div>
-        {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-6" : "col-xs-0 col-lg-8")} ref={divRef} >
+        {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-5" : "col-xs-0 col-lg-8")} ref={divRef} >
           {nodes && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectPlannerChart
             div={divRef.current!}
             svgRef={svgRef}

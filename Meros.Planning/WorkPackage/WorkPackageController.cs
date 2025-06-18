@@ -39,6 +39,15 @@ public class WorkPackageController : ControllerBase
         var fields = sync.GetFields().Result;
         return fields.Where(f => f.Custom).ToList();
     }
+
+    [HttpPost("api/wp/importFromExcel")]
+    public WorkPackageImportResultModel ImportFromExcel([FromBody, Required] WorkPackageImportModel model)
+    {
+        if (model.File == null)
+            return new WorkPackageImportResultModel { ErrorCount = 1, Errors = ["File not found!"] };
+
+        return WorkPackageLogic.ImportFromExcel(model);
+    }
 }
 
 

@@ -7,7 +7,7 @@ import { KeyNames } from '../../../../Framework/Signum/React/Components';
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus';
 import { classes, DomUtils } from '../../../../Framework/Signum/React/Globals';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { FontAwesomeIcon, AutoLine, EntityCombo, DateTimeLine } from '../../../../Framework/Signum/React/Lines';
+import { FontAwesomeIcon, AutoLine, EntityCombo, DateTimeLine, EntityStrip } from '../../../../Framework/Signum/React/Lines';
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { Operations } from '../../../../Framework/Signum/React/Operations';
 import { PSCMoveTo, PSCMessage } from '../../PSC/Meros.Planning.PSC';
@@ -220,7 +220,7 @@ export function ProjectPlannerRow(p: {
           p.onFocus(ctx.value);
         }}
       >
-        <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-6' : 'col-sm-9')}>
+        <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-5' : 'col-sm-9')}>
           <a href="#" style={{ marginLeft: (level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'black' }}
             onClick={e => {
               e.preventDefault();
@@ -279,7 +279,7 @@ export function ProjectPlannerRow(p: {
           </div>
         </div>
 
-        <div className={classes('d-flex align-items-center p-0', p.isInfoExpanded ? 'col-sm-6' : 'col-sm-3')}>
+        <div className={classes('d-flex align-items-center p-0 wp-row-info', p.isInfoExpanded ? 'col-sm-7' : 'col-sm-3')}>
           <div className="d-flex p-0">
             {p.isInfoExpanded && (p.viewMode == 'Manual' || p.viewMode == 'Baseline') && <div className="d-flex p-0">
               <DateInput ctx={ctx.subCtx(wp => wp.startDate)}
@@ -303,6 +303,36 @@ export function ProjectPlannerRow(p: {
               />
               <Divider marginTop={9} />
               <Duration readOnly={infoIsReadOnly} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} rowBackgroundColor={rowBG} />
+              <Divider marginTop={9} />
+              <EntityStrip ctx={ctx.subCtx(wp => wp.prerequisites)} find={false} move={false} 
+                inputAttributes={{
+                  className: 'px-0 form-control-sm',
+                  title: ProjectWorkPackageEntity.nicePropertyName(wp => wp.prerequisites),
+                  style: {                    
+                    borderWidth: 0,
+                    backgroundColor: rowBG,
+                    cursor: infoIsReadOnly ? 'not-allowed' : undefined,
+                    color: infoIsReadOnly ? PLAN_TEXT_READONLY : undefined,
+                  }
+                }}
+                onRenderItem={i => {
+                  var match = getToString(i).match(/^(\d+(?:\.\d+)*\.?)\s+/);
+                  return <span>{match ? match[1] : ''}</span>
+                }}
+                
+                onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
+                onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
+                findOptions={{
+                  queryName: ProjectWorkPackageEntity,
+                  orderOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
+                  filterOptions: [
+                    { token: ProjectWorkPackageEntity.token(wp => wp.projectPlan), value: ctx.value.projectPlan, frozen: true },
+                    { token: ProjectWorkPackageEntity.token(wp => wp.entity).expression("Children").notAny(), value: ctx.value, frozen: true },
+                    { token: ProjectWorkPackageEntity.token(wp => wp.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                    { token: ProjectWorkPackageEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                  ]
+                }}
+              />
               <Divider marginTop={9} />
             </div>}
             {p.isInfoExpanded && p.viewMode == 'Effort' && <div className="d-flex p-0">
@@ -361,6 +391,7 @@ export function ProjectPlannerRow(p: {
             </div>}
             <div className={classes("d-flex p-0 align-items-center")}>
               {(p.viewMode == 'Manual' || p.viewMode == 'Baseline') && <AutoLine ctx={ctx.subCtx(wp => wp.progress)}
+                formGroupHtmlAttributes={{ style: { maxWidth: 50 } }}
                 valueHtmlAttributes={{
                   className: 'px-0', style: {
                     border: 0,
@@ -368,7 +399,8 @@ export function ProjectPlannerRow(p: {
                     cursor: infoIsReadOnly ? 'not-allowed' : undefined,
                     color: infoIsReadOnly ? PLAN_TEXT_READONLY : undefined,
                   }
-                }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
+                }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+              }
               {p.viewMode == PlannerView.value('Effort') && <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} unit={''}
                 valueHtmlAttributes={{
                   style: {
@@ -378,7 +410,8 @@ export function ProjectPlannerRow(p: {
                     color: PLAN_TEXT_READONLY,
                     backgroundColor: rowBG ?? 'white'
                   }
-                }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />}
+                }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+              }
               {<div className='d-flex row-actions mx-1' style={{ visibility: ctx.readOnly || ctx.value.isNew ? 'hidden' : undefined }}>
                 <div style={{ opacity: ctx.value.modified ? 0.2 : 1 }}>
                   <div
@@ -517,7 +550,7 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate, r
 }
 
 export function Duration({ readOnly, ctx, setDuration, refresh, duration, rowBackgroundColor }: { readOnly: boolean | undefined, ctx: TypeContext<ProjectWorkPackageEntity>, setDuration: React.Dispatch<React.SetStateAction<string | number>>, refresh: () => void, duration: string | number, rowBackgroundColor: string | undefined }): React.JSX.Element {
-  return <div className="d-flex align-items-center me-1" style={{ minWidth: 50 }}>
+  return <div className="d-flex align-items-center me-1" style={{ minWidth: 50, maxWidth: 50}}>
     <input className='form-control form-control-sm p-0 planner-duration'
       type='number'
       step="0.01"

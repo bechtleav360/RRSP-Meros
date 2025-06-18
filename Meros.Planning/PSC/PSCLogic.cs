@@ -676,6 +676,8 @@ public static class PSCLogic
                     FontId = 0,
                     FillId = 0,
                     BorderId = 0,
+                    NumberFormatId = 49, // Text
+                    ApplyNumberFormat = true,
                     ApplyBorder = true,
                     Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
                 }, 
@@ -710,8 +712,17 @@ public static class PSCLogic
                     BorderId = 0,
                     ApplyBorder = true,
                     Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top, WrapText = true }
-                } 
-
+                },
+                new CellFormat // 6 Text
+                {
+                    FontId = 0,
+                    FillId = 0,
+                    BorderId = 0,
+                    NumberFormatId = 49, // Text
+                    ApplyNumberFormat = true,
+                    ApplyBorder = true,
+                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
+                }
             );
 
         Stylesheet styleSheet = new Stylesheet(fonts, fills, borders, cellFormats);

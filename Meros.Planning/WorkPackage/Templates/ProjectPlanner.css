@@ -17,3 +17,17 @@ input[type=number].planner-duration::-webkit-outer-spin-button {
     appearance: none;
     margin: 0;
 }
+
+.wp-row-info .sf-strip {
+    display: flex;
+    width: 140px;
+    overflow: hidden;
+}
+.wp-row-info .sf-strip-input input {
+    flex-grow: 1;
+    text-overflow: clip;
+}
+
+.wp-row-info .sf-strip-input input:focus {
+    outline: 0;
+}

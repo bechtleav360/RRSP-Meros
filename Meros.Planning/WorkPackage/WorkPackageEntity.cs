@@ -273,8 +273,8 @@ public enum WorkPackageMessage
     Days,
     [Description("Work Package (WP) Name with Hierarchy (Project / Phase / Work Package (WP) / Milestone (MS) / User Story (US) / Task)")]
     WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask,
-    [Description("Work Package Basic info (Start-Date, End-Date, Work Duration, Progress)")]
-    WorkPackageBasicInfoStartDateEndDateWorkDurationProgress,
+    [Description("Work Package Basic info (Start-Date, End-Date, Work Duration, Prerequisites, Progress)")]
+    WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress,
     [Description("Work Package Effort info (Assigned role, Minimum Effor, Risk based Effort and Planned Effort)")]
     WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort,
     DateIsInvalid,
@@ -305,7 +305,15 @@ public enum WorkPackageMessage
     UpdateManualByEffort,
     AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView,
     WorkPackageSyncConfigurationNotFound,
-    NewBaseline
+    NewBaseline,
+    [Description("Row {0}, '{1}' is not set.")]
+    Row01IsNotSet,
+    [Description("Row {0}, Parent work package of Id {1} not found.")]
+    Row0ParentWorkPackageOfId1NotFound,
+    [Description("Row {0}, Previous node of Id {1} not found.")]
+    Row0PreviousNodeOf1NotFound,
+    [Description("Row {0}, Prerequisite node with Id {1} not found.")]
+    Row0PrerequisiteNodeWithId1NotFound
 }
 
 public class SavePlanModel : ModelEntity
@@ -498,4 +506,22 @@ public class ProjectPlannerModel : ModelEntity
     public PlannerView SelectedView { get; set; }
 
     public Lite<PlanBaselineEntity>? CompareWith { get; set; }
+}
+
+public class WorkPackageImportModel : ModelEntity
+{
+    public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
+
+    public FileEmbedded File { get; set; }
+}
+
+public class WorkPackageImportResultModel : ModelEntity
+{
+    public int ImportedCount { get; set; }
+
+    public int AlreadyExistsCount { get; set; }
+
+    public int ErrorCount { get; set; }
+
+    public List<string> Errors { get; set; } = [];
 }
