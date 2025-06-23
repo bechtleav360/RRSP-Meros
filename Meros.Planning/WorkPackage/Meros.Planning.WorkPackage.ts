@@ -230,6 +230,8 @@ export namespace WorkPackageMessage {
   export const Row0ParentWorkPackageOfId1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "Row0ParentWorkPackageOfId1NotFound");
   export const Row0PreviousNodeOf1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "Row0PreviousNodeOf1NotFound");
   export const Row0PrerequisiteNodeWithId1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "Row0PrerequisiteNodeWithId1NotFound");
+  export const UpdateCalculation: MessageKey = new MessageKey("WorkPackageMessage", "UpdateCalculation");
+  export const TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically: MessageKey = new MessageKey("WorkPackageMessage", "TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

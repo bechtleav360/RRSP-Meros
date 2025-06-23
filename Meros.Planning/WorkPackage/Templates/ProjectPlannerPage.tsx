@@ -28,8 +28,7 @@ import { DraggedOverInfo, ProjectPlannerRow } from './ProjectPlannerRow'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
-import { Constructor } from '../../../../Framework/Signum/React/Constructor'
-import { SystemTimeMode } from '../../../../Framework/Signum/React/Signum.DynamicQuery'
+
 
 export interface NodeInfo {
   node: ProjectWorkPackageEntity;
@@ -638,16 +637,16 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         </div>
       </div>
       <div className='d-flex border p-0'>
-        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-7" : "col-sm-4")} >
+        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-8" : "col-sm-3")} >
           <div className='d-flex align-items-center' style={{ height: 80, backgroundColor: PLAN_HEADER_COLOR }}>
-            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-5" : "col-sm-9")} >
+            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-3" : "col-sm-9")} >
               <div className='ms-2'>
                 {WorkPackageMessage.Name.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10' title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()} />
               </div>
               <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 5, marginRight: 15 }}></div>
             </div>
-            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-7" : "col-sm-3")}>
+            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-9" : "col-sm-3")}>
               <div className='ms-1'>
                 {WorkPackageMessage.Info.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10'
@@ -694,7 +693,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             />
           )}
         </div>
-        {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-5" : "col-xs-0 col-lg-8")} ref={divRef} >
+        {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-4" : "col-xs-0 col-lg-9")} ref={divRef} >
           {nodes && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectPlannerChart
             div={divRef.current!}
             svgRef={svgRef}

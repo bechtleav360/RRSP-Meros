@@ -313,7 +313,10 @@ public enum WorkPackageMessage
     [Description("Row {0}, Previous node of Id {1} not found.")]
     Row0PreviousNodeOf1NotFound,
     [Description("Row {0}, Prerequisite node with Id {1} not found.")]
-    Row0PrerequisiteNodeWithId1NotFound
+    Row0PrerequisiteNodeWithId1NotFound,
+    UpdateCalculation,
+    [Description("These nodes will be affected: \n{0} \nDo you want to update their dates automatically?")]    
+    TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically
 }
 
 public class SavePlanModel : ModelEntity
