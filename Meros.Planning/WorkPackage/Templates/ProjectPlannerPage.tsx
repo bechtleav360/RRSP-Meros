@@ -228,7 +228,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     });
 
     return rwi;
-  }), [planStartDate, nodes], { avoidReset: true });
+  }), [planStartDate, nodes, model.earliestPossibleEnd], { avoidReset: true });
 
   const wpInfos = useAPI(() => {
 
@@ -376,7 +376,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     });
 
     return wpiList;
-  }, [resources, model.earliestPossibleEnd], { avoidReset: true });
+  }, [resources], { avoidReset: true });
 
   React.useEffect(() => {
 
