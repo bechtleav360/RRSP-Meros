@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { unstable_useBlocker, useParams } from "react-router-dom"
-import { TypeContext, EnumLine, EntityCombo } from '@framework/Lines'
+import { TypeContext, EnumLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
 import { JavascriptMessage, Lite, getToString, is, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
@@ -272,13 +272,14 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     }
 
     function calculateInfo(wp: ProjectWorkPackageEntity, infoMap: Map<number | string, WPInfo>) {
-      if (infoMap.has(wp.id!) || wp.plannedEffort == null)
+      var ignoreRisk = model.earliestPossibleEnd;
+      if (infoMap.has(wp.id!) || (!ignoreRisk && wp.plannedEffort == null) || (ignoreRisk && wp.minimumEffort == null))
         return;
 
-      let prerequisites = nodeAndParentsPrerequisities(wp).filter(n => n.plannedEffort != null);
+      let prerequisites = nodeAndParentsPrerequisities(wp).filter(n => ignoreRisk ? n.minimumEffort != null : n.plannedEffort != null);
       prerequisites.forEach(pre => calculateInfo(pre, infoMap));
 
-      var children = nodes!.filter(n => is(n.node.parent, wp) && n.node.plannedEffort != null).map(n => n.node);
+      var children = nodes!.filter(n => is(n.node.parent, wp) && (ignoreRisk ? n.node.minimumEffort != null : n.node.plannedEffort != null)).map(n => n.node);
       children.forEach(child => calculateInfo(child, infoMap));
 
       let sprintNumber = nodeAndParentsSprintNumber(wp);
@@ -294,7 +295,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         let wpStartDate = DateTime.max(sprintStartDate, lastPrerequisiteEndDate);
         let realStartDate: DateTime | undefined = undefined;
         let errors: ManualDateError[] = [];
-        let effort = wp.plannedEffort!;
+        let effort = ignoreRisk ? wp.minimumEffort! : wp.plannedEffort!;
 
         if (effort == 0) // milestone
         {
@@ -375,7 +376,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     });
 
     return wpiList;
-  }, [resources], { avoidReset: true });
+  }, [resources, model.earliestPossibleEnd], { avoidReset: true });
 
   React.useEffect(() => {
 
@@ -554,19 +555,20 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         <FontAwesomeIcon className='mx-2' icon='chevron-right' />
         {ProjectWorkPackageEntity.nicePluralName()}
       </div>}
-      <div className="d-flex my-2">
+      <div className="d-flex my-2 align-items-center">
         <div className="col-sm-2">
-          <EntityCombo ctx={modelCtx.subCtx(m => m.compareWith, { labelColumns: 6 })}
+          {model.selectedView == 'Baseline' && <EntityCombo ctx={modelCtx.subCtx(m => m.compareWith, { labelColumns: 6 })}
             onChange={forceUpdate}
             findOptions={{
               queryName: PlanBaselineEntity,
               filterOptions: [{ token: PlanBaselineEntity.token(b => b.projectPlan), value: projectPlan }],
               orderOptions: [{ token: PlanBaselineEntity.token(b => b.date), orderType: 'Descending' }]
             }}
-          />
+          />}
         </div>
-        <div className="col-sm-10 p-0 d-flex justify-content-end">
+        <div className="col-sm-10 p-0 d-flex justify-content-end align-items-center">
           <CollaboratedUsers connections={connections} />
+          {model.selectedView == 'Effort' && <div className='mx-2'><CheckboxLine ctx={modelCtx.subCtx(m => m.earliestPossibleEnd)} inlineCheckbox onChange={forceUpdate} /></div>}
           {projectPlan && <button className="btn btn-sm btn-outline-secondary py-0" style={{ height: 31 }} onClick={handleDownloadChartClick(svgRef, nodes, expandedNodes, projectPlan)}>
             <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
           </button>}
@@ -705,7 +707,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             projectPlan={projectPlan}
             nodes={nodes}
             expandedNodes={expandedNodes}
-            viewMode={model.selectedView}
+            model={model}
             wpInfoMap={wpInfos}
             previousVersionMap={previousVersion}
           />}

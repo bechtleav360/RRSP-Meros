@@ -509,6 +509,8 @@ public class ProjectPlannerModel : ModelEntity
     public PlannerView SelectedView { get; set; }
 
     public Lite<PlanBaselineEntity>? CompareWith { get; set; }
+    
+    public bool EarliestPossibleEnd { get; set; }
 }
 
 public class WorkPackageImportModel : ModelEntity

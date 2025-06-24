@@ -56,6 +56,7 @@ export interface ProjectPlannerModel extends Entities.ModelEntity {
   Type: "ProjectPlannerModel";
   selectedView: PlannerView;
   compareWith: Entities.Lite<PlanBaselineEntity> | null;
+  earliestPossibleEnd: boolean;
 }
 
 export namespace ProjectPlanOperation {
