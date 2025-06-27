@@ -265,26 +265,17 @@ static class WorkPackageLogicHelpers
 
                 if (startCell != null)
                 {
-                    var s = document.GetCellValue(startCell);
-                    if (!s.IsNullOrEmpty())
-                    {
-                        DateTime d = DateTime.UtcNow;
-                        if (DateTime.TryParse(s, out d))
-                            item.StartDate = DateTime.SpecifyKind(d, DateTimeKind.Utc);
-                    }
+                    DateTime? d = startCell.GetDateCellValue(workbookPart);
+                    if (d.HasValue)
+                        item.StartDate = DateTime.SpecifyKind(d.Value, DateTimeKind.Utc);
                 }
 
                 if (endCell != null)
                 {
-                    var s = document.GetCellValue(endCell);
-                    if (!s.IsNullOrEmpty())
-                    {
-                        DateTime d = DateTime.UtcNow;
-                        if (DateTime.TryParse(s, out d))
-                            item.EndDate = DateTime.SpecifyKind(d, DateTimeKind.Utc);
-
-                    }
-                }
+                    DateTime? d = endCell.GetDateCellValue(workbookPart);
+                    if (d.HasValue)
+                        item.EndDate = DateTime.SpecifyKind(d.Value, DateTimeKind.Utc);
+                }                
 
                 if (prerequisitesCell != null)
                     item.Prerequisites = ExtractRouteIds(document.GetCellValue(prerequisitesCell)!.Trim());
@@ -320,11 +311,10 @@ static class WorkPackageLogicHelpers
                 {
                     foreach (var wp in dto.Prerequisites)
                     {
-                        var id = wp.Trim('.') + ".";
-                        var inDB = workPackages.GetValueOrDefault(id);
-                        var inExcel = ImportedList.SingleOrDefault(l => l.RowNumber < dto.RowNumber && l.RouteId == id);
+                        var inDB = workPackages.GetValueOrDefault(wp.Trim('.') + ".");
+                        var inExcel = ImportedList.SingleOrDefault(l => l.RowNumber < dto.RowNumber && l.RouteId == wp);
                         if (inDB == null && inExcel == null)
-                            AddError(result, WorkPackageMessage.Row0PrerequisiteNodeWithId1NotFound.NiceToString(dto.RowNumber, id));
+                            AddError(result, WorkPackageMessage.Row0PrerequisiteNodeWithId1NotFound.NiceToString(dto.RowNumber, wp));
                     }
                 }
             }
