@@ -31,7 +31,7 @@ import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, W
 import { ProjectEntity, ProjectMemberEntity, ProjectState } from '../../Meros.Project/Meros.Project'
 import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskState } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
-import { RenderWorkLogState, WorkLogsClient } from '../WorkLogsClient'
+import { getOrderPositionTypeToColor, RenderWorkLogState, WorkLogsClient } from '../WorkLogsClient'
 import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts'
 import { UserWorkLogMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
 import { FilterGroupOption } from '@framework/FindOptions'
@@ -1138,19 +1138,6 @@ export function from24To0(duration: Duration): Duration {
     return Duration.fromObject({});
 
   return duration
-}
-
-export const billableLeftColor = "forestgreen";
-export const IBOFLeftColor = "#ae00ff";
-export const microMacroLeftColor = "#39cbcb";
-export const notBillableLeftColor = "blue";
-
-export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "blue" | undefined {
-  return type == null ? undefined :
-    type == OrderPositionType.value('Billable') ? billableLeftColor :
-      type == OrderPositionType.value('IBOF') ? IBOFLeftColor :
-        type == OrderPositionType.value('MicroMacro') ? microMacroLeftColor :
-          type == OrderPositionType.value('NotBillable') ? notBillableLeftColor : undefined;
 }
 
 export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEntity, setRefreshCount: () => void, refreshCount?: number; }): React.JSX.Element {
