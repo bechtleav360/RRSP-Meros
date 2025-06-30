@@ -30,7 +30,7 @@ import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Task
 import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation } from '../../Meros.Project/Meros.Project'
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
-import { billableLeftColor } from '../../Meros.WorkLogs/Templates/WorkLog'
+import { billableLeftColor } from '../../Meros.WorkLogs/WorkLogsClient'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
 import ProjectMember from '../../Meros.Project/Templates/ProjectMember'
 
