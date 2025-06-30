@@ -264,10 +264,18 @@ static class WorkPackageLogicHelpers
                 item.Description = descriptionCell == null ? null : document.GetCellValue(descriptionCell)?.Trim();
 
                 if (startCell != null)
-                    item.StartDate = startCell.GetDateCellValue(workbookPart);
+                {
+                    var sd = document.GetCellValue(startCell);
+                    if(!sd.IsNullOrEmpty())
+                        item.StartDate = ExcelExtensions.FromExcelDate(sd, DateTimeKind.Utc);
+                }
 
                 if (endCell != null)
-                    item.EndDate = endCell.GetDateCellValue(workbookPart);
+                {
+                    var ed = document.GetCellValue(endCell);
+                    if (!ed.IsNullOrEmpty())
+                        item.EndDate = ExcelExtensions.FromExcelDate(ed, DateTimeKind.Utc);
+                }
 
                 if (prerequisitesCell != null)
                     item.Prerequisites = ExtractRouteIds(document.GetCellValue(prerequisitesCell)!.Trim());
