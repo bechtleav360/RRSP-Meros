@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-06-30": ["fix remove project in Resource planning for Standard User"],
   "2025-06-27": ["fix import work packages"],
   "2025-06-23": ["ask to calculate start date when adding or changing prerequisites of work package", "add earliest possible end to planning"],
   "2025-06-18": ["add work package import from excel"],

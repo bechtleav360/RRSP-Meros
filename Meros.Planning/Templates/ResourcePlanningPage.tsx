@@ -934,7 +934,7 @@ function ResourcePlanner(p: {
     var group = p.group;
 
     if (UserEntity.isLite(model.userOrGroup)) {
-      var pms = await Finder.fetchEntities({
+      var pms = await Finder.fetchLites({
         queryName: ProjectMemberEntity,
         filterOptions: [
           { token: ProjectMemberEntity.token(a => a.project), value: project },
@@ -950,14 +950,11 @@ function ResourcePlanner(p: {
       if (s == null)
         return false;
       else if (s == "DeleteProjectMember") {
-        await Operations.API.deleteEntity(pm, ProjectMemberOperation.Delete);
+        await Operations.API.deleteLite(pm, ProjectMemberOperation.Delete);
         Operations.notifySuccess();
       }
       else if (s == "HideProjectForPlanningOnly") {
-        pm.onlyForAccess = true;
-        pm.hideInMyProject = true;
-        pm.modified = true;
-        await Operations.API.executeEntity(pm, ProjectMemberOperation.Save);
+        await PlanningClient.API.hideProjectForPlanning(pm);
         Operations.notifySuccess();
       }
       return true;
