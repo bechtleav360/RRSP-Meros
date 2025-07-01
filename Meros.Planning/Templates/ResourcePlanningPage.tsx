@@ -874,7 +874,7 @@ function ResourcePlanner(p: {
       if (project == null)
         return false;
 
-      var pms = await Finder.fetchEntities({
+      var pms = await Finder.fetchLites({
         queryName: ProjectMemberEntity,
         filterOptions: [
           { token: ProjectMemberEntity.token(a => a.project), value: project },
@@ -885,18 +885,15 @@ function ResourcePlanner(p: {
       var pm = pms.singleOrNull();
 
       if (pm) {
-        pm.deleted = false;
-        pm.onlyForAccess = false;
-        pm.modified = true;
+        await PlanningClient.API.showProjectForPlanning(pm);
+        Operations.notifySuccess();
       }
       else {
-        pm = ProjectMemberEntity.New({ project: project, user: model.userOrGroup, protocolAccess: "Read" });
+        var newPM = ProjectMemberEntity.New({ project: project, user: model.userOrGroup, protocolAccess: "Read" });
+        var pack = await Operations.API.executeEntity(newPM, ProjectMemberOperation.Save);
+        Operations.notifySuccess();
+        await Navigator.view(pack);
       }
-      var pack = await Operations.API.executeEntity(pm, ProjectMemberOperation.Save);
-
-      Operations.notifySuccess();
-
-      await Navigator.view(pack);
       return true;
     }
     else if (group) {
@@ -1411,7 +1408,7 @@ function ResourcePlanner(p: {
     var plan = defaultPlans!.filter(dp => is(dp.user, user) && is(dp.project, projectLabel.project) && is(dp.label, projectLabel.label)).firstOrNull();
     if (value == 0) {
       if (plan != null) {
-        Operations.API.deleteEntity(plan, DefaultWeeklyProjectPlanOperation.Delete).then(() => {
+        Operations.API.deleteLite(toLite(plan), DefaultWeeklyProjectPlanOperation.Delete).then(() => {
           defaultPlans?.remove(plan!);
           forceUpdate();
         });
