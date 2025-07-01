@@ -333,6 +333,8 @@ static class WorkPackageLogicHelpers
                         node.Title = dto.Title!;
                         node.StartDate = dto.StartDate;
                         node.EndDate = dto.EndDate;
+                        if(node.StartDate.HasValue && node.EndDate.HasValue)
+                            node.EffectiveDuration = WorkPackageLogic.WorkingDaysBetween(node.StartDate!.Value, node.EndDate!.Value);
                         node.Description = dto.Description;
                         node.Prerequisites.Clear();
                         node.Prerequisites = dto.Prerequisites.Select(i => workPackages.GetValueOrDefault(i.Trim('.') + '.')!.ToLite()).ToMList();
