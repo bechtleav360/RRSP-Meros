@@ -376,7 +376,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
       return;
 
     var model = PSCMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
-    Operations.API.executeEntity(dragged, p.parentProps.moveOperationKey, model).then(g => p.parentProps.reloadNodes());
+    Operations.API.executeLite(toLite(dragged), p.parentProps.moveOperationKey, model).then(g => p.parentProps.reloadNodes());
   }
 
   function draggingStyle(): React.CSSProperties | undefined {

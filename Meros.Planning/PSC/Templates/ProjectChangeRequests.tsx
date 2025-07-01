@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { AutoLine, EntityCombo } from '@framework/Lines'
 import { useAPIWithReload } from '@framework/Hooks'
-import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { ChangeRequestMessage, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation } from '../Meros.Planning.PSC'
@@ -80,7 +80,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
           <div>
             <button className='btn btn-sm btn-outline-warning mt-1' title={ChangeRequestMessage.Generate.niceToString()} onClick={e => {
               e.preventDefault();
-              Operations.API.executeEntity(ctx.value, ProjectChangeRequestOperation.Generate).then(g => reloadNodes());
+              Operations.API.executeLite(toLite(ctx.value), ProjectChangeRequestOperation.Generate).then(g => reloadNodes());
             }}><FontAwesomeIcon icon={"gear"} className='me-1' />{ChangeRequestMessage.Generate.niceToString()}</button>
             <div className="row">
               <div className="col-sm-2">

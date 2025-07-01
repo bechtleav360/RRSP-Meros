@@ -316,7 +316,7 @@ function CalendarTable(p: {
       Operations.API.executeEntity(wl, WorkLocationLogOperation.Save)
         .then(() => p.reload());
     } else {
-      Operations.API.deleteEntity(wl, WorkLocationLogOperation.Delete)
+      Operations.API.deleteLite(toLite(wl), WorkLocationLogOperation.Delete)
         .then(() => p.reload());
     }
   }

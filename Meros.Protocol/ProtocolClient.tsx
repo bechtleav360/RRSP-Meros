@@ -90,7 +90,7 @@ export namespace ProtocolClient {
         Navigator.view(ProtocolEmailRecipientsModel.New({ protocol: eoc.getLite() }))
           .then(m => {
             if (m && m.accessToken && (m.participants.length > 0 || m.stakeholders.length > 0)) {
-              Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
+              Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, m)
                 .then(() => Operations.notifySuccess());
             }})},
       contextual: {

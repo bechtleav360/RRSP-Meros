@@ -16,6 +16,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
 import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations'
 import { isPermissionAuthorized }from '@framework/AppContext'
+import { toLite } from '../../Framework/Signum/React/Signum.Entities'
 
 export namespace ProjectStatusReportClient {
   
@@ -50,7 +51,7 @@ export namespace ProjectStatusReportClient {
         Navigator.view(StakeholderEmailRecipientsModel.New({ project: eoc.entity.project }))
           .then(m => {
             if (m && m.accessToken && m.stakeholders.length > 0) {
-              Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)
+              Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, m)
                 .then(() => Operations.notifySuccess());
             }
           })
@@ -67,7 +68,7 @@ export namespace ProjectStatusReportClient {
       icon: "plus",
       isVisible: () => false,
       onClick: async eoc => {
-        Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key)
+        Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key)
           .then(pack => pack && eoc.frame.onReload(pack));
       },
     }));
