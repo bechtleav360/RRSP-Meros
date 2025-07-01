@@ -24,6 +24,9 @@ public class UserWorkLogMixin : MixinEntity
     public string? DLNName { get; set; }
 
     public TypicalDayEmbedded TypicalDay { get; set; } = new TypicalDayEmbedded();
+
+    [Unit("Hrs")]
+    public int YearlyGoal { get; set; }
 }
 
 public class TypicalDayEmbedded : EmbeddedEntity
