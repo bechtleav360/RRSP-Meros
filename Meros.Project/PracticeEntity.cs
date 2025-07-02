@@ -2,7 +2,7 @@ using Signum.Security;
 
 namespace Meros.Project;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Transactional, IsLowPopulation = true)]
 public class OrganizationalUnitEntity : Entity
 {
     [StringLengthValidator(Max = 100)]
