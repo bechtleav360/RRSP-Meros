@@ -80,7 +80,6 @@ export function ProjectPlannerRow(p: {
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
   var isExpanded = node.id && p.expandedNodes.contains(Number(node.id));
   var nodeInfo = p.nodes.single(n => is(n.node, node));
-  const level = nodeInfo.newMode != null ? (nodeInfo.source!.node.routeId?.match(/\./g)!.length ?? 1) : node.isNew ? 1 : node.routeId!.match(/\./g)!.length;
   var index = p.nodes.indexOf(nodeInfo);
   var infoIsReadOnly = ctx.readOnly || children.length > 0 ? true : undefined;
   const wpInfo = node.isNew ? undefined : p.wpInfoMap?.get(node.id!);
@@ -159,7 +158,7 @@ export function ProjectPlannerRow(p: {
       return;
 
     var model = WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
-    Operations.API.executeEntity(dragged, ProjectWorkPackageOperation.Move, model);
+    Operations.API.executeLite(toLite(dragged), ProjectWorkPackageOperation.Move, model);
   }
 
   function draggingStyle(): React.CSSProperties | undefined {
@@ -222,7 +221,7 @@ export function ProjectPlannerRow(p: {
         }}
       >
         <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-3' : 'col-sm-9')}>
-          <a href="#" style={{ marginLeft: (level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'black' }}
+          <a href="#" style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'black' }}
             onClick={e => {
               e.preventDefault();
               p.setExpanded(node);
@@ -256,7 +255,7 @@ export function ProjectPlannerRow(p: {
                       if (key.key == KeyNames.esc && nodeInfo.newMode != null) {
                         key.preventDefault();
                         key.stopPropagation();
-                        var sn = p.nodes.single(n => is(n.node, nodeInfo.source!.node));
+                        var sn = p.nodes.single(n => is(n.node, nodeInfo.source));
                         p.nodes.remove(nodeInfo);
                         p.onFocus(sn.node);
                       }
@@ -268,7 +267,7 @@ export function ProjectPlannerRow(p: {
                         }
                         else if (!node.isNew || nodeInfo.source != null) {
                           var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
-                          p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                          p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node, node.isNew), level: nodeInfo.level, newMode: 'sibling' });
                           p.onFocus(newSibling);
                         }
                       }
@@ -464,7 +463,7 @@ export function ProjectPlannerRow(p: {
                     var child = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: toLite(node) } as any);
                     var lastChild = p.nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
-                    p.nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
+                    p.nodes.insertAt(newChildIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child' });
                     p.onFocus(child);
                   }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} color='black' />
                   </a>
@@ -473,7 +472,7 @@ export function ProjectPlannerRow(p: {
                   <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
                     e.preventDefault();
                     var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
-                    p.nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                    p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node), level: nodeInfo.level, newMode: 'sibling' });
                     p.onFocus(newSibling);
                   }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} color='black' />
                   </a>

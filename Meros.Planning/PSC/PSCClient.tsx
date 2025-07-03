@@ -211,7 +211,7 @@ export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseE
   });
 
   if (result == 'yes') {
-    Operations.API.deleteEntity(node, operationKey).then(() => {
+    Operations.API.deleteLite(toLite(node), operationKey).then(() => {
       Operations.notifySuccess();
       onRefresh();
     });

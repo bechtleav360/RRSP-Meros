@@ -303,7 +303,7 @@ export function ProtocolPointTable(p: {
           }));
         }}
         onMove={(e, oldIndex, newIndex) => {
-          Operations.API.executeEntity(p.model.protocolPoints[oldIndex].element, ProtocolPointOperation.Move, ProtocolPointMoveModel.New({ oldIndex: oldIndex, newIndex: newIndex.index }))
+          Operations.API.executeLite(toLite(p.model.protocolPoints[oldIndex].element), ProtocolPointOperation.Move, ProtocolPointMoveModel.New({ oldIndex: oldIndex, newIndex: newIndex.index }))
             .then(res => reloadProtocolPoints());
         }}
         onFindMany={handleFindProtocols}

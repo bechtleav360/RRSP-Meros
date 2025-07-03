@@ -209,6 +209,14 @@ export namespace PlanningClient {
     export function getProjectCharterPropertyRoutes(): Promise<PropertyRouteEntity[] | null> {
       return ajaxGet({ url: "/api/planning/getProjectCharterPropertyRoutes" });
     }
+
+    export function hideProjectForPlanning(projectMember: Lite<ProjectMemberEntity>): Promise<void> {
+      return ajaxPost({ url: `/api/planning/hideProjectForPlanning` }, projectMember);
+    }
+
+    export function showProjectForPlanning(projectMember: Lite<ProjectMemberEntity>): Promise<void> {
+      return ajaxPost({ url: `/api/planning/showProjectForPlanning` }, projectMember);
+    }
   }
   
   interface SavePlanRequest {

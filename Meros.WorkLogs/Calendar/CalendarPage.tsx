@@ -18,9 +18,9 @@ import { Operations } from '@framework/Operations'
 import { Navigator } from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
-import { getOrderPositionTypeToColor, renderWorkLocationIcon } from '../Templates/WorkLog'
+import { renderWorkLocationIcon } from '../Templates/WorkLog'
 import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState, UserWorkLogMixin } from '../Meros.WorkLogs'
-import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
+import { WorkLogsClient, RenderWorkLogState, getOrderPositionTypeToColor } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized } from '@framework/AppContext'
@@ -316,7 +316,7 @@ function CalendarTable(p: {
       Operations.API.executeEntity(wl, WorkLocationLogOperation.Save)
         .then(() => p.reload());
     } else {
-      Operations.API.deleteEntity(wl, WorkLocationLogOperation.Delete)
+      Operations.API.deleteLite(toLite(wl), WorkLocationLogOperation.Delete)
         .then(() => p.reload());
     }
   }

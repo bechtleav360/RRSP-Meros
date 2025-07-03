@@ -4,7 +4,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { PlanBaselineEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
-import { Lite } from '@framework/Signum.Entities';
+import { Lite, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
@@ -42,7 +42,7 @@ export namespace WorkPackageClient {
           var model = await API.getConflicts(eoc.getLite());
 
           if (model.conflicts.length == 0) {
-            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
+            Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
             return;
           }
 
@@ -53,7 +53,7 @@ export namespace WorkPackageClient {
             message: <WorkPackageSync ctx={TypeContext.root(model)} />
           });
           if (result == 'ok')
-            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
+            Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
         },
       }));
 

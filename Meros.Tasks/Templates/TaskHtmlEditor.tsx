@@ -17,7 +17,6 @@ import { ImageConverter } from '@extensions/Signum.HtmlEditor/Extensions/ImageEx
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
 import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension';
 
-
 export default function TaskHtmlEditor(p: {
   ctx: TypeContext<string | undefined | null>;
   readonly?: boolean
@@ -72,6 +71,7 @@ export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
   }
 
   toElement(val: ImageInfo): HTMLElement | undefined {
+
     const img = document.createElement("img");
     if (val.binaryFile) {
       img.setAttribute("data-binary-file", val.binaryFile);
@@ -84,8 +84,9 @@ export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
       return img;
     }
   }
-  uploadData(blob: Blob): Promise<ImageInfo> {
 
+  uploadData(blob: Blob): Promise<ImageInfo> {
+    
     var file = blob instanceof File ? blob :
       new File([blob], "pastedImage." + blob.type.after("/"));
 
@@ -100,6 +101,7 @@ export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
   }
 
   renderImage(info: ImageInfo): React.ReactElement<any, string | ((props: any) => React.ReactElement<any, string | any | (new (props: any) => React.Component<any, any, any>)> | null) | (new (props: any) => React.Component<any, any, any>)> {
+
     var fp = FilePathEmbedded.New({
       binaryFile: info.binaryFile,
       entityId: info.attachmentId,
@@ -115,18 +117,8 @@ export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
     return <FileImage file={fp} className="mw-100" onClick={e => ImageModal.show(fp as IFile & ModifiableEntity, e)} />;
   }
 
-  toHtml(val: ImageInfo): string | undefined {
-
-    if (val.binaryFile)
-      return `<img data-binary-file="${val.binaryFile}" data-file-name="${val.fileName}" />`;
-
-    if (val.attachmentId)
-      return `<img data-attachment-id="${val.attachmentId}" />`;
-
-    return undefined;
-  }
-
   fromElement(element: HTMLDivElement): ImageInfo | undefined {
+
     if (element.tagName == "IMG") {
       return {
         binaryFile: element.dataset["binaryFile"],

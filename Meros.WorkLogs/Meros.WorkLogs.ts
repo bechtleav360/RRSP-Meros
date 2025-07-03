@@ -176,6 +176,7 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   specialResourceEndDate: string /*DateOnly*/ | null;
   dLNName: string | null;
   typicalDay: TypicalDayEmbedded;
+  yearlyGoal: number;
 }
 
 export const WorkDayModel: Type<WorkDayModel> = new Type<WorkDayModel>("WorkDayModel");

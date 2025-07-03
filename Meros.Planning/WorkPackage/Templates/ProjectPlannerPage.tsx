@@ -32,7 +32,8 @@ import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
 
 export interface NodeInfo {
   node: ProjectWorkPackageEntity;
-  source?: NodeInfo;
+  source?: Lite<ProjectWorkPackageEntity>;
+  level: number;
   newMode?: "sibling" | "child";
 }
 
@@ -125,11 +126,11 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   }).then(list => {
 
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var nodeInfoList = list.map(n => softCast<NodeInfo>({ node: n }));
+    var nodeInfoList = list.map(n => softCast<NodeInfo>({ node: n, level: n.routeId?.match(/\./g)!.length ?? 1 }));
 
     var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem.node.id)?.node;
       if (newItem) {
         newItem.title = oldItem.node.title;
         newItem.parent = oldItem.node.parent;
@@ -156,21 +157,27 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     if (hasWriteAccess) {
       var prevNewNode = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
       var newNode = prevNewNode && prevNewNode.node.saving != 'saved' ? prevNewNode.node : ProjectWorkPackageEntity.New({ projectPlan: toLite(projectPlan!) });
-      nodeInfoList.push({ node: newNode });
+      nodeInfoList.push({ node: newNode, level: 1 });
     }
 
     var prevSibling = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'sibling');
     if (hasWriteAccess && prevSibling) {
-      var index = oldData?.indexOf(prevSibling.source!);
-      if (index && index != -1)
-        nodeInfoList.insertAt(index + 1, prevSibling);
+      let sn = nodeInfoList.singleOrNull(n => is(n.node, prevSibling?.source));
+      if (sn) {
+        let index = nodeInfoList.indexOf(sn);
+        if (index && index != -1)
+          nodeInfoList.insertAt(index + 1, prevSibling);
+      }
     }
 
     var prevChild = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'child');
     if (hasWriteAccess && prevChild) {
-      var index = oldData?.indexOf(prevChild.source!);
-      if (index && index != -1)
-        nodeInfoList.insertAt(index + 1, prevChild);
+      let sn = nodeInfoList.singleOrNull(n => is(n.node, prevChild?.source));
+      if (sn) {
+        let index = nodeInfoList.indexOf(sn);
+        if (index && index != -1)
+          nodeInfoList.insertAt(index + 1, prevChild);
+      }
     }
     return nodeInfoList;
   }), [projectPlan], { avoidReset: true });
@@ -211,10 +218,14 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     return projectPlan?.startDate ? DateTime.fromISO(projectPlan.startDate, { zone: 'utc' }).startOf('day') : DateTime.now().toUTC().startOf('day');
   }, [projectPlan?.startDate]);
 
-  var resources = useAPI(() => projectPlan && planStartDate && Finder.fetchEntities({
+  var planningRoles = useAPI(() => projectPlan && Finder.fetchEntities({
     queryName: PlanningRoleEntity,
     filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: projectPlan.project }]
-  }).then(list => {
+  }), [projectPlan]);
+
+  var resources = React.useMemo(() => {
+    if (!planStartDate || !planningRoles)
+      return null;
     var weeks: DateTime[] = [];
     let maxDurationByWeek = 52 * 15;
     for (var i = 0; i < maxDurationByWeek; i++)
@@ -222,13 +233,13 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
     var rwi: ResourceWeeklyInfo[] = [];
     weeks.forEach(w => {
-      list.forEach(pr => {
+      planningRoles?.forEach(pr => {
         rwi.push(softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({ 'week': 1 }), allocated: [], role: pr, capacity: pr.capacityPerWeek, remained: pr.capacityPerWeek }));
       })
     });
 
     return rwi;
-  }), [planStartDate, nodes], { avoidReset: true });
+  }, [planStartDate, nodes, model.earliestPossibleEnd, planningRoles]);
 
   const wpInfos = useAPI(() => {
 
@@ -376,7 +387,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     });
 
     return wpiList;
-  }, [resources, model.earliestPossibleEnd], { avoidReset: true });
+  }, [resources], { avoidReset: true });
 
   React.useEffect(() => {
 
@@ -521,8 +532,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
     if (node.isNew || GraphExplorer.hasChanges(cloned)) {
       node.saving = Operations.API.executeEntity(cloned, ni.newMode == 'sibling' ? ProjectWorkPackageOperation.CreateSibling : ProjectWorkPackageOperation.Save,
-        ni.newMode == 'sibling' ? toLite(ni.source!.node, ni.source!.node.isNew) : null).then(g => {
-          nodes!.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity);
+        ni.newMode == 'sibling' ? ni.source : null).then(g => {
+          nodes!.filter(n => n.source && is(n.source, node)).forEach(n => n.source = toLite(g.entity));
           node.saving = "saved";
           if (lite.id) {
             signalRConnection?.send("RemoveLock", hubKey, lite);
@@ -613,7 +624,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               return;
             var model = Array.from(wpInfos.values()).filter(wpi => wpi.startDate != null && wpi.endDate != null)
               .map(wpi => SavePlanModel.New({ workPackage: toLite(wpi.wp), startDate: wpi.startDate.toISO()!, endDate: wpi.endDate.toISO()! }));
-            Operations.API.executeEntity(projectPlan, ProjectWorkPackageOperation.UpdateManualByEffort.key, model).then(() => {
+            Operations.API.executeLite(toLite(projectPlan), ProjectWorkPackageOperation.UpdateManualByEffort.key, model).then(() => {
               Operations.notifySuccess();
               reloadNodes();
             });

@@ -30,7 +30,7 @@ import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Task
 import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation } from '../../Meros.Project/Meros.Project'
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
-import { billableLeftColor } from '../../Meros.WorkLogs/Templates/WorkLog'
+import { billableLeftColor } from '../../Meros.WorkLogs/WorkLogsClient'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
 import ProjectMember from '../../Meros.Project/Templates/ProjectMember'
 
@@ -874,7 +874,7 @@ function ResourcePlanner(p: {
       if (project == null)
         return false;
 
-      var pms = await Finder.fetchEntities({
+      var pms = await Finder.fetchLites({
         queryName: ProjectMemberEntity,
         filterOptions: [
           { token: ProjectMemberEntity.token(a => a.project), value: project },
@@ -885,18 +885,15 @@ function ResourcePlanner(p: {
       var pm = pms.singleOrNull();
 
       if (pm) {
-        pm.deleted = false;
-        pm.onlyForAccess = false;
-        pm.modified = true;
+        await PlanningClient.API.showProjectForPlanning(pm);
+        Operations.notifySuccess();
       }
       else {
-        pm = ProjectMemberEntity.New({ project: project, user: model.userOrGroup, protocolAccess: "Read" });
+        var newPM = ProjectMemberEntity.New({ project: project, user: model.userOrGroup, protocolAccess: "Read" });
+        var pack = await Operations.API.executeEntity(newPM, ProjectMemberOperation.Save);
+        Operations.notifySuccess();
+        await Navigator.view(pack);
       }
-      var pack = await Operations.API.executeEntity(pm, ProjectMemberOperation.Save);
-
-      Operations.notifySuccess();
-
-      await Navigator.view(pack);
       return true;
     }
     else if (group) {
@@ -934,7 +931,7 @@ function ResourcePlanner(p: {
     var group = p.group;
 
     if (UserEntity.isLite(model.userOrGroup)) {
-      var pms = await Finder.fetchEntities({
+      var pms = await Finder.fetchLites({
         queryName: ProjectMemberEntity,
         filterOptions: [
           { token: ProjectMemberEntity.token(a => a.project), value: project },
@@ -950,14 +947,11 @@ function ResourcePlanner(p: {
       if (s == null)
         return false;
       else if (s == "DeleteProjectMember") {
-        await Operations.API.deleteEntity(pm, ProjectMemberOperation.Delete);
+        await Operations.API.deleteLite(pm, ProjectMemberOperation.Delete);
         Operations.notifySuccess();
       }
       else if (s == "HideProjectForPlanningOnly") {
-        pm.onlyForAccess = true;
-        pm.hideInMyProject = true;
-        pm.modified = true;
-        await Operations.API.executeEntity(pm, ProjectMemberOperation.Save);
+        await PlanningClient.API.hideProjectForPlanning(pm);
         Operations.notifySuccess();
       }
       return true;
@@ -1414,7 +1408,7 @@ function ResourcePlanner(p: {
     var plan = defaultPlans!.filter(dp => is(dp.user, user) && is(dp.project, projectLabel.project) && is(dp.label, projectLabel.label)).firstOrNull();
     if (value == 0) {
       if (plan != null) {
-        Operations.API.deleteEntity(plan, DefaultWeeklyProjectPlanOperation.Delete).then(() => {
+        Operations.API.deleteLite(toLite(plan), DefaultWeeklyProjectPlanOperation.Delete).then(() => {
           defaultPlans?.remove(plan!);
           forceUpdate();
         });

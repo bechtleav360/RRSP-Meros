@@ -265,25 +265,16 @@ static class WorkPackageLogicHelpers
 
                 if (startCell != null)
                 {
-                    var s = document.GetCellValue(startCell);
-                    if (!s.IsNullOrEmpty())
-                    {
-                        DateTime d = DateTime.UtcNow;
-                        if (DateTime.TryParse(s, out d))
-                            item.StartDate = DateTime.SpecifyKind(d, DateTimeKind.Utc);
-                    }
+                    var sd = document.GetCellValue(startCell);
+                    if(!sd.IsNullOrEmpty())
+                        item.StartDate = ExcelExtensions.FromExcelDate(sd, DateTimeKind.Utc);
                 }
 
                 if (endCell != null)
                 {
-                    var s = document.GetCellValue(endCell);
-                    if (!s.IsNullOrEmpty())
-                    {
-                        DateTime d = DateTime.UtcNow;
-                        if (DateTime.TryParse(s, out d))
-                            item.EndDate = DateTime.SpecifyKind(d, DateTimeKind.Utc);
-
-                    }
+                    var ed = document.GetCellValue(endCell);
+                    if (!ed.IsNullOrEmpty())
+                        item.EndDate = ExcelExtensions.FromExcelDate(ed, DateTimeKind.Utc);
                 }
 
                 if (prerequisitesCell != null)
@@ -320,11 +311,10 @@ static class WorkPackageLogicHelpers
                 {
                     foreach (var wp in dto.Prerequisites)
                     {
-                        var id = wp.Trim('.') + ".";
-                        var inDB = workPackages.GetValueOrDefault(id);
-                        var inExcel = ImportedList.SingleOrDefault(l => l.RowNumber < dto.RowNumber && l.RouteId == id);
+                        var inDB = workPackages.GetValueOrDefault(wp.Trim('.') + ".");
+                        var inExcel = ImportedList.SingleOrDefault(l => l.RowNumber < dto.RowNumber && l.RouteId == wp);
                         if (inDB == null && inExcel == null)
-                            AddError(result, WorkPackageMessage.Row0PrerequisiteNodeWithId1NotFound.NiceToString(dto.RowNumber, id));
+                            AddError(result, WorkPackageMessage.Row0PrerequisiteNodeWithId1NotFound.NiceToString(dto.RowNumber, wp));
                     }
                 }
             }
@@ -343,6 +333,8 @@ static class WorkPackageLogicHelpers
                         node.Title = dto.Title!;
                         node.StartDate = dto.StartDate;
                         node.EndDate = dto.EndDate;
+                        if(node.StartDate.HasValue && node.EndDate.HasValue)
+                            node.EffectiveDuration = WorkPackageLogic.WorkingDaysBetween(node.StartDate!.Value, node.EndDate!.Value);
                         node.Description = dto.Description;
                         node.Prerequisites.Clear();
                         node.Prerequisites = dto.Prerequisites.Select(i => workPackages.GetValueOrDefault(i.Trim('.') + '.')!.ToLite()).ToMList();

@@ -290,6 +290,29 @@ public class PlanningController : ControllerBase
         
         return list;
     }
+
+    [HttpPost("api/planning/hideProjectForPlanning")]
+    public void HideProjectForPlanning([FromBody, Required] Lite<ProjectMemberEntity> member)
+    {
+        using (AuthLogic.Disable())
+        {
+            var entity = member.Retrieve();
+            entity.OnlyForAccess = true;
+            entity.HideInMyProject = true;
+            entity.Execute(ProjectMemberOperation.Save);
+        }
+    }
+
+    [HttpPost("api/planning/showProjectForPlanning")]
+    public void ShowProjectForPlanning([FromBody, Required] Lite<ProjectMemberEntity> member)
+    {
+        using (AuthLogic.Disable())
+        {
+            var entity = member.Retrieve();
+            entity.OnlyForAccess = false;
+            entity.Execute(ProjectMemberOperation.Save);
+        }
+    }
 }
 
 public class UserAbsence
