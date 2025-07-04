@@ -239,7 +239,11 @@ public enum WorkLogMessage
     TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause,
 
     [Description("It is not possible to record working hours that are older than 2 weeks. Please contact your Principal or Practice Lead.")]
-    ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead
+    ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead,
+    
+    [Description("You have not recorded any working hours for 7 days, please catch up.")]
+    YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp,
+    MissingWorkLogs,
 }
 
 [AutoInit]

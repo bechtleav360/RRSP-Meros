@@ -645,7 +645,7 @@ public static class WorkLogLogic
                     if (wl.Locked() && !WorklogPermission.EditLockedWorkLogs.IsAuthorized())
                         throw new InvalidOperationException(WorkLogMessage.DayIsLockedSoYouCanNotManipulateAnyWorkLog.NiceToString());
 
-                    if (wl.Date.AddDays(14) < Clock.Today &&  !WorklogPermission.ChangeOldWorkLogs.IsAuthorized())
+                    if (wl.Date.AddDays(14) < Clock.Today && wl.State != WorkLogState.Rejected && !WorklogPermission.ChangeOldWorkLogs.IsAuthorized())
                         throw new InvalidOperationException(WorkLogMessage.ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead.NiceToString());
 
                     var isModified = GraphExplorer.IsGraphModified(wl);

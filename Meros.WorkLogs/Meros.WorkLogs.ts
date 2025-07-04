@@ -106,6 +106,14 @@ export type DayLogWarning =
   "ExceedsConsecutiveTimeLimit" |
   "ExceedsCustomerLimitPerDay";
 
+export const HROverviewModel: Type<HROverviewModel> = new Type<HROverviewModel>("HROverviewModel");
+export interface HROverviewModel extends Entities.ModelEntity {
+  Type: "HROverviewModel";
+  from: string /*DateOnly*/;
+  to: string /*DateOnly*/;
+  isActive: boolean;
+}
+
 export const OulookEventInfoEmbedded: Type<OulookEventInfoEmbedded> = new Type<OulookEventInfoEmbedded>("OulookEventInfoEmbedded");
 export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
   Type: "OulookEventInfoEmbedded";
@@ -317,6 +325,8 @@ export namespace WorkLogMessage {
   export const RejectedWorkLogs: MessageKey = new MessageKey("WorkLogMessage", "RejectedWorkLogs");
   export const TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause: MessageKey = new MessageKey("WorkLogMessage", "TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause");
   export const ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead: MessageKey = new MessageKey("WorkLogMessage", "ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead");
+  export const YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp: MessageKey = new MessageKey("WorkLogMessage", "YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp");
+  export const MissingWorkLogs: MessageKey = new MessageKey("WorkLogMessage", "MissingWorkLogs");
 }
 
 export namespace WorkLogOperation {
@@ -340,6 +350,7 @@ export namespace WorklogPermission {
   export const AssessAllWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.AssessAllWorkLogs");
   export const UnlockApprovedDay : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.UnlockApprovedDay");
   export const EditLockedWorkLogs : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.EditLockedWorkLogs");
+  export const ViewWorkLogOverviewPage : Basics.PermissionSymbol = registerSymbol("Permission", "WorklogPermission.ViewWorkLogOverviewPage");
 }
 
 export const WorkLogReminderChangeEntity: Type<WorkLogReminderChangeEntity> = new Type<WorkLogReminderChangeEntity>("WorkLogReminderChange");
