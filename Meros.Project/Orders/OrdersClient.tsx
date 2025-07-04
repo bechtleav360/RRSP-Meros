@@ -75,7 +75,7 @@ export namespace OrdersClient {
           await oc.defaultClick(user);
       }
     }));
-  
+
     Finder.addSettings({
       queryName: OrderProjectEntity,
       formatters: {
@@ -108,7 +108,7 @@ export namespace OrdersClient {
           token: OrderProjectEntity.token(a => a.customer),
         },
         {
-          pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
+          pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
           token: OrderProjectEntity.token(a => a.state),
           value: OrderState.value("Active"),
         }
@@ -158,7 +158,7 @@ export namespace OrdersClient {
           token: OrderPositionEntity.token(a => a.order),
         },
         {
-          pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 3 },
+          pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 3 },
           token: OrderPositionEntity.token(a => a.state),
           value: OrderPositionState.value("Active"),
         }
