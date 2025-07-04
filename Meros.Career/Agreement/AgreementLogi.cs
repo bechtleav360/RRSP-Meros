@@ -92,8 +92,8 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.Save)
         {
-            FromStates = { AgreementState.Draft },
-            ToStates = { AgreementState.Draft },
+            FromStates = { AgreementState.Draft, AgreementState.Closed },
+            ToStates = { AgreementState.Draft, AgreementState.Closed },
             CanBeNew = true,
             CanBeModified = true,
             Execute = (e, _) => { },
