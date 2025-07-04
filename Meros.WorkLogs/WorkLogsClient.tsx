@@ -19,7 +19,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { ProjectClient } from '../Meros.Project/ProjectClient';
-import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, HROverviewModel, SyncWorkPlanModel, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
+import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, SyncWorkPlanModel, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
 import { LabelEntity, LabelKind, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
@@ -53,7 +53,6 @@ export namespace WorkLogsClient {
 
     options.routes.push({ path: "/billableDay/:userId?/:date?", element: <ImportComponent onImport={() => import("./BillableDay/BillableDayPage")} /> });
     options.routes.push({ path: "/calendar/:userId?/:date?", element: <ImportComponent onImport={() => import("./Calendar/CalendarPage")} /> });
-    options.routes.push({ path: "/hrOverview", element: <ImportComponent onImport={() => import("./Templates/HROverviewPage")} /> });
 
     Navigator.addSettings(new EntitySettings(WorkLogEntity, w => import('./Templates/WorkLog'), {
       modalSize: "md",
@@ -971,23 +970,6 @@ export namespace WorkLogsClient {
     export function orderPositionInfo(request: OrderPositionInfoRequest): Promise<OrderPositionInfoResponse> {
       return ajaxPost({ url: "/api/orderPositionInfo" }, request);
     }
-
-    export function hrOverview(model: HROverviewModel): Promise<UserWorkLogOverview[]> {
-      return ajaxPost({ url: "/api/worklogs/hrOverview" }, model);
-    }
-
-    export function exportWorkLogOverviewToExcel(model: HROverviewModel): void {
-      ajaxPostRaw({ url: `/api/worklogs/exportWorkLogOverviewToExcel`}, model)
-        .then(response => saveFile(response));
-    }
-  }
-
-  export interface UserWorkLogOverview{
-    user: string;
-    billable: number;
-    ibof: number;
-    micro: number;
-    macro: number;
   }
 
   export interface OrderPositionInfoResponse {

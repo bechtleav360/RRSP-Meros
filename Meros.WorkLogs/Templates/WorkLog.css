@@ -162,15 +162,3 @@ g.overlap-work-hour > rect {
 .work-log {
     user-select: none;
 }
-
-.wlo-fix-header-first-column thead th {
-    position: sticky;
-    top: 0px;
-    z-index: 1;
-}
-
-.wlo-fix-header-first-column thead th:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 2;
-}

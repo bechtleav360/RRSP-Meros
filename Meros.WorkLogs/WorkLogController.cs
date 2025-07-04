@@ -148,56 +148,6 @@ public class WorkLogController : ControllerBase
             .Select(wl => new WorkLogProject { WorkLog = wl, Project = wl.Task.Entity.Project, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type.Type })
             .ToList();
     }
-
-    [HttpPost("api/worklogs/hrOverview")]
-    public List<UserWorkLogOverview> HROverview([FromBody, Required] HROverviewModel model)
-    {
-        if (!WorklogPermission.ViewWorkLogOverviewPage.IsAuthorized())
-            throw new UnauthorizedAccessException("Access to this page is not authorized!");
-
-        using (AuthLogic.Disable())
-        {
-            return GetUserWorkLogOverviews(model);
-        }
-    }
-
-    private static List<UserWorkLogOverview> GetUserWorkLogOverviews(HROverviewModel model)
-    {
-        var billingTypes = Database.Query<BillingTypeEntity>().ToList();
-        var billable = billingTypes.SingleEx(bt => bt.Type == OrderPositionType.Billable);
-        var ibof = billingTypes.SingleEx(bt => bt.Type == OrderPositionType.IBOF);
-        var micro = billingTypes.SingleEx(bt => bt.Name == "Micro");
-        var macro = billingTypes.SingleEx(bt => bt.Name == "Macro");
-
-        return Database.Query<WorkLogEntity>()
-        .Where(wl => wl.Date >= model.From && wl.Date <= model.To && (model.IsActive ? wl.User.Entity.State == UserState.Active : true))
-        .GroupBy(wl => wl.User)
-        .Select(gr => new UserWorkLogOverview
-        {
-            User = $"{gr.Key.Entity.Mixin<UserProjectMixin>().LastName} {gr.Key.Entity.Mixin<UserProjectMixin>().FirstName}, {gr.Key.Entity.Mixin<UserProjectMixin>().PersonnelNumber}",
-            Billable = gr.Where(wl => wl.Billable!.OrderPosition.Entity.Type.Is(billable)).Sum(wl => wl.Duration),
-            IBOF = gr.Where(wl => wl.Billable!.OrderPosition.Entity.Type.Is(ibof)).Sum(wl => wl.Duration),
-            Micro = gr.Where(wl => wl.Billable!.OrderPosition.Entity.Type.Is(micro)).Sum(wl => wl.Duration),
-            Macro = gr.Where(wl => wl.Billable!.OrderPosition.Entity.Type.Is(macro)).Sum(wl => wl.Duration),
-        }).OrderBy(w => w.User).ToList();
-    }
-
-    [HttpPost("api/worklogs/exportWorkLogOverviewToExcel")]
-    public FileStreamResult ExportWorkLogOverviewToExcel([FromBody, Required] HROverviewModel model)
-    {
-        if (!WorklogPermission.ViewWorkLogOverviewPage.IsAuthorized())
-            throw new UnauthorizedAccessException("Access to this page is not authorized!");
-
-        using (AuthLogic.Disable())
-        {          
-            byte[] binaryFile = PlainExcelGenerator.WritePlainExcel<UserWorkLogOverview>(GetUserWorkLogOverviews(model));
-
-            var fileName = $"Arbeitsprotokolle {Clock.Now.ToShortDateString()}.xlsx";
-
-            return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
-        }
-    }
-
 }
 
 #pragma warning disable CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.
@@ -213,14 +163,5 @@ public class DayState
     public UserDayStateEntity? UserDayState;
     public WorkLogState? State;
     public bool ExceedsConsecutiveTime;
-}
-
-public class UserWorkLogOverview 
-{
-    public string User;
-    public decimal Billable;
-    public decimal IBOF;
-    public decimal Micro;
-    public decimal Macro;
 }
 #pragma warning restore CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.

@@ -310,7 +310,6 @@ public static class WorklogPermission
     public static PermissionSymbol AssessAllWorkLogs;
     public static PermissionSymbol UnlockApprovedDay;
     public static PermissionSymbol EditLockedWorkLogs;
-    public static PermissionSymbol ViewWorkLogOverviewPage;
 }
 
 public enum BillingMessage
@@ -392,10 +391,3 @@ public class WorkLogAssessmentModel : ModelEntity
     public string RejectComment { get; set; }
 }
 
-[AllowUnauthenticated]
-public class HROverviewModel : ModelEntity
-{
-    public DateOnly From { get; set; }
-    public DateOnly To { get; set; }
-    public bool IsActive { get; set; }
-}

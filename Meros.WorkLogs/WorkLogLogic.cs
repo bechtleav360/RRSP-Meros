@@ -13,6 +13,7 @@ using Meros.Project;
 using System;
 using Signum.Word;
 using System.Collections.Frozen;
+using Signum.API;
 namespace Meros.WorkLogs;
 
 public static class WorkLogLogic
