@@ -20,8 +20,6 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
   var ctxBasic = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   var sprintCount = Finder.useInDB(ctx.value, ProjectEntity.token(p => p.entity).expression<SprintEntity[]>("Sprints").count(), [p.ctx.value]);
   var plugins = [
-    new ListExtension(),
-    new BasicCommandsExtensions(),
     new LinkExtension(),
   ];
 

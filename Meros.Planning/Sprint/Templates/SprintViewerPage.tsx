@@ -787,8 +787,6 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
         title: ctx.niceName(),
         message: <div>
           <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx} plugins={[
-            new ListExtension(),
-            new BasicCommandsExtensions(),
             new LinkExtension(),
           ]} />
         </div>,

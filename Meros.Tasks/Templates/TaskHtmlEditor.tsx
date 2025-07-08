@@ -26,8 +26,6 @@ export default function TaskHtmlEditor(p: {
   return (
     <ErrorBoundary>
       <HtmlEditorLine ctx={p.ctx} readOnly={p.readonly} innerRef={p.innerRef} plugins={[
-        new ListExtension(),
-        new BasicCommandsExtensions(),
         new LinkExtension(),
         new ImageExtension(new AttachmentImageConverter())
       ]} />
@@ -47,8 +45,6 @@ export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAtt
           htmlAttributes={p.htmlAttributes}
           small
           plugins={[
-            new ListExtension(),
-            new BasicCommandsExtensions(),
             new LinkExtension(),
             new ImageExtension(new AttachmentImageConverter())
         ]} />
