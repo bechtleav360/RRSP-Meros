@@ -98,12 +98,16 @@ export namespace NotificationConfigOperation {
   export const Delete : Operations.DeleteSymbol<NotificationConfigEntity> = registerSymbol("Operation", "NotificationConfigOperation.Delete");
 }
 
-export const OrganizationalUnit: EnumType<OrganizationalUnit> = new EnumType<OrganizationalUnit>("OrganizationalUnit");
-export type OrganizationalUnit =
-  "Dev" |
-  "Biz" |
-  "Ops" |
-  "Aus";
+export const OrganizationalUnitEntity: Type<OrganizationalUnitEntity> = new Type<OrganizationalUnitEntity>("OrganizationalUnit");
+export interface OrganizationalUnitEntity extends Entities.Entity {
+  Type: "OrganizationalUnit";
+  name: string;
+}
+
+export namespace OrganizationalUnitOperation {
+  export const Save : Operations.ExecuteSymbol<OrganizationalUnitEntity> = registerSymbol("Operation", "OrganizationalUnitOperation.Save");
+  export const Delete : Operations.DeleteSymbol<OrganizationalUnitEntity> = registerSymbol("Operation", "OrganizationalUnitOperation.Delete");
+}
 
 export namespace OutlookEventSelectorMessage {
   export const OutlookEvents: MessageKey = new MessageKey("OutlookEventSelectorMessage", "OutlookEvents");
@@ -126,7 +130,7 @@ export namespace PlanningGroupOperation {
 export const PracticeEntity: Type<PracticeEntity> = new Type<PracticeEntity>("Practice");
 export interface PracticeEntity extends Entities.Entity {
   Type: "Practice";
-  organizationalUnit: OrganizationalUnit;
+  organizationalUnit: OrganizationalUnitEntity;
   name: string;
   longName: string;
 }
@@ -357,7 +361,7 @@ export interface UserProjectMixin extends Entities.MixinEntity {
   phoneNumber: string | null;
   personnelNumber: string | null;
   principalForNotification: Entities.Lite<Authorization.UserEntity> | null;
-  organizationlUnit: OrganizationalUnit | null;
+  organizationlUnit: OrganizationalUnitEntity | null;
   practice: PracticeEntity | null;
 }
 
