@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { unstable_useBlocker, useParams } from "react-router-dom"
-import { TypeContext, EnumLine, EntityCombo } from '@framework/Lines'
+import { TypeContext, EnumLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
 import { JavascriptMessage, Lite, getToString, is, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
@@ -15,7 +15,7 @@ import * as AppContext from '@framework/AppContext'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
-import { PlanBaselineEntity, PlanBaselineOperation, ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
+import { PlanBaselineEntity, PlanBaselineOperation, ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageImportModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { CollaboratedUsers, isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient'
 import { PSCMessage } from '../../PSC/Meros.Planning.PSC'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
@@ -28,12 +28,12 @@ import { DraggedOverInfo, ProjectPlannerRow } from './ProjectPlannerRow'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
-import { Constructor } from '../../../../Framework/Signum/React/Constructor'
-import { SystemTimeMode } from '../../../../Framework/Signum/React/Signum.DynamicQuery'
+
 
 export interface NodeInfo {
   node: ProjectWorkPackageEntity;
-  source?: NodeInfo;
+  source?: Lite<ProjectWorkPackageEntity>;
+  level: number;
   newMode?: "sibling" | "child";
 }
 
@@ -126,11 +126,11 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   }).then(list => {
 
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var nodeInfoList = list.map(n => softCast<NodeInfo>({ node: n }));
+    var nodeInfoList = list.map(n => softCast<NodeInfo>({ node: n, level: n.routeId?.match(/\./g)!.length ?? 1 }));
 
     var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
-      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
+      var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem.node.id)?.node;
       if (newItem) {
         newItem.title = oldItem.node.title;
         newItem.parent = oldItem.node.parent;
@@ -157,25 +157,31 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     if (hasWriteAccess) {
       var prevNewNode = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
       var newNode = prevNewNode && prevNewNode.node.saving != 'saved' ? prevNewNode.node : ProjectWorkPackageEntity.New({ projectPlan: toLite(projectPlan!) });
-      nodeInfoList.push({ node: newNode });
+      nodeInfoList.push({ node: newNode, level: 1 });
     }
 
     var prevSibling = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'sibling');
     if (hasWriteAccess && prevSibling) {
-      var index = oldData?.indexOf(prevSibling.source!);
-      if (index && index != -1)
-        nodeInfoList.insertAt(index + 1, prevSibling);
+      let sn = nodeInfoList.singleOrNull(n => is(n.node, prevSibling?.source));
+      if (sn) {
+        let index = nodeInfoList.indexOf(sn);
+        if (index && index != -1)
+          nodeInfoList.insertAt(index + 1, prevSibling);
+      }
     }
 
     var prevChild = oldData?.singleOrNull(g => g.node.saving != 'saved' && Boolean(g.node.isNew) && g.newMode == 'child');
     if (hasWriteAccess && prevChild) {
-      var index = oldData?.indexOf(prevChild.source!);
-      if (index && index != -1)
-        nodeInfoList.insertAt(index + 1, prevChild);
+      let sn = nodeInfoList.singleOrNull(n => is(n.node, prevChild?.source));
+      if (sn) {
+        let index = nodeInfoList.indexOf(sn);
+        if (index && index != -1)
+          nodeInfoList.insertAt(index + 1, prevChild);
+      }
     }
     return nodeInfoList;
   }), [projectPlan], { avoidReset: true });
-  const baseline = useAPI(() => model.compareWith == null || model.selectedView != 'Baseline' ? null : Navigator.API.fetch(model.compareWith),
+  const baseline = useAPI(() => model.compareWith == null || model.selectedView != 'Baseline' ? Promise.resolve(null) : Navigator.API.fetch(model.compareWith),
     [model.compareWith, model.selectedView], { avoidReset: true });
 
   const [previousVersion, reloadPreviousVersion] = useAPIWithReload(() => baseline && Finder.getResultTableTyped({
@@ -212,10 +218,14 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     return projectPlan?.startDate ? DateTime.fromISO(projectPlan.startDate, { zone: 'utc' }).startOf('day') : DateTime.now().toUTC().startOf('day');
   }, [projectPlan?.startDate]);
 
-  var resources = useAPI(() => projectPlan && planStartDate && Finder.fetchEntities({
+  var planningRoles = useAPI(() => projectPlan && Finder.fetchEntities({
     queryName: PlanningRoleEntity,
     filterOptions: [{ token: PlanningRoleEntity.token(wp => wp.project), value: projectPlan.project }]
-  }).then(list => {
+  }), [projectPlan]);
+
+  var resources = React.useMemo(() => {
+    if (!planStartDate || !planningRoles)
+      return null;
     var weeks: DateTime[] = [];
     let maxDurationByWeek = 52 * 15;
     for (var i = 0; i < maxDurationByWeek; i++)
@@ -223,13 +233,13 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
     var rwi: ResourceWeeklyInfo[] = [];
     weeks.forEach(w => {
-      list.forEach(pr => {
+      planningRoles?.forEach(pr => {
         rwi.push(softCast<ResourceWeeklyInfo>({ weekStart: w, weekEnd: w.plus({ 'week': 1 }), allocated: [], role: pr, capacity: pr.capacityPerWeek, remained: pr.capacityPerWeek }));
       })
     });
 
     return rwi;
-  }), [planStartDate, nodes], { avoidReset: true });
+  }, [planStartDate, nodes, model.earliestPossibleEnd, planningRoles]);
 
   const wpInfos = useAPI(() => {
 
@@ -273,13 +283,14 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     }
 
     function calculateInfo(wp: ProjectWorkPackageEntity, infoMap: Map<number | string, WPInfo>) {
-      if (infoMap.has(wp.id!) || wp.plannedEffort == null)
+      var ignoreRisk = model.earliestPossibleEnd;
+      if (infoMap.has(wp.id!) || (!ignoreRisk && wp.plannedEffort == null) || (ignoreRisk && wp.minimumEffort == null))
         return;
 
-      let prerequisites = nodeAndParentsPrerequisities(wp).filter(n => n.plannedEffort != null);
+      let prerequisites = nodeAndParentsPrerequisities(wp).filter(n => ignoreRisk ? n.minimumEffort != null : n.plannedEffort != null);
       prerequisites.forEach(pre => calculateInfo(pre, infoMap));
 
-      var children = nodes!.filter(n => is(n.node.parent, wp) && n.node.plannedEffort != null).map(n => n.node);
+      var children = nodes!.filter(n => is(n.node.parent, wp) && (ignoreRisk ? n.node.minimumEffort != null : n.node.plannedEffort != null)).map(n => n.node);
       children.forEach(child => calculateInfo(child, infoMap));
 
       let sprintNumber = nodeAndParentsSprintNumber(wp);
@@ -295,7 +306,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         let wpStartDate = DateTime.max(sprintStartDate, lastPrerequisiteEndDate);
         let realStartDate: DateTime | undefined = undefined;
         let errors: ManualDateError[] = [];
-        let effort = wp.plannedEffort!;
+        let effort = ignoreRisk ? wp.minimumEffort! : wp.plannedEffort!;
 
         if (effort == 0) // milestone
         {
@@ -521,8 +532,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
     if (node.isNew || GraphExplorer.hasChanges(cloned)) {
       node.saving = Operations.API.executeEntity(cloned, ni.newMode == 'sibling' ? ProjectWorkPackageOperation.CreateSibling : ProjectWorkPackageOperation.Save,
-        ni.newMode == 'sibling' ? toLite(ni.source!.node, ni.source!.node.isNew) : null).then(g => {
-          nodes!.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity);
+        ni.newMode == 'sibling' ? ni.source : null).then(g => {
+          nodes!.filter(n => n.source && is(n.source, node)).forEach(n => n.source = toLite(g.entity));
           node.saving = "saved";
           if (lite.id) {
             signalRConnection?.send("RemoveLock", hubKey, lite);
@@ -555,27 +566,52 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         <FontAwesomeIcon className='mx-2' icon='chevron-right' />
         {ProjectWorkPackageEntity.nicePluralName()}
       </div>}
-      <div className="d-flex my-2">
+      <div className="d-flex my-2 align-items-center">
         <div className="col-sm-2">
-          <EntityCombo ctx={modelCtx.subCtx(m => m.compareWith, { labelColumns: 6 })}
+          {model.selectedView == 'Baseline' && <EntityCombo ctx={modelCtx.subCtx(m => m.compareWith, { labelColumns: 6 })}
             onChange={forceUpdate}
             findOptions={{
               queryName: PlanBaselineEntity,
               filterOptions: [{ token: PlanBaselineEntity.token(b => b.projectPlan), value: projectPlan }],
               orderOptions: [{ token: PlanBaselineEntity.token(b => b.date), orderType: 'Descending' }]
             }}
-          />
+          />}
         </div>
-        <div className="col-sm-10 p-0 d-flex justify-content-end">
+        <div className="col-sm-10 p-0 d-flex justify-content-end align-items-center">
           <CollaboratedUsers connections={connections} />
+          {model.selectedView == 'Effort' && <div className='mx-2'><CheckboxLine ctx={modelCtx.subCtx(m => m.earliestPossibleEnd)} inlineCheckbox onChange={forceUpdate} /></div>}
           {projectPlan && <button className="btn btn-sm btn-outline-secondary py-0" style={{ height: 31 }} onClick={handleDownloadChartClick(svgRef, nodes, expandedNodes, projectPlan)}>
             <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
+          </button>}
+          {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2 py-0' style={{ height: 31 }} onClick={async e => {
+            e.preventDefault();
+            var model = await Navigator.view(WorkPackageImportModel.New({ projectPlan: toLite(projectPlan) }));
+
+            if (!model)
+              return;
+
+            var res = await WorkPackageClient.API.importFromExcel(model);
+            await MessageModal.show({
+              size: 'lg',
+              title: "Import result",
+              message: <div className='p-2'>
+                {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsAreImported.niceToString(res.importedCount)}</div>}
+                {res.alreadyExistsCount > 0 && <div className='alert alert-warning'> {PSCMessage._0RowsAlreadyExistAndAreNotImported.niceToString(res.alreadyExistsCount)}</div>}
+                {res.errorCount > 0 && <div className='alert alert-danger'> {PSCMessage._0RowsHaveErrorAndAreNotImported.niceToString(res.errorCount)}</div>}
+                {res.errors.length > 0 && <div className='text-danger'><h5>Errors</h5><ul> {res.errors.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
+              </div>,
+              buttons: 'ok'
+            })
+            if (res.importedCount > 0)
+              reloadNodes();
+          }}>
+            {PSCMessage.ImportFromExcel.niceToString()}
           </button>}
           {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2 py-0' style={{ height: 31 }} onClick={e => {
             e.preventDefault();
             WorkPackageClient.API.exportWorkPackagesToExcel(toLite(projectPlan!));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
-          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary ms-2" onClick={async e => {
+          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary ms-2 py-0" style={{ height:31 }} onClick={async e => {
             e.preventDefault();
             var res = await MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
@@ -588,7 +624,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               return;
             var model = Array.from(wpInfos.values()).filter(wpi => wpi.startDate != null && wpi.endDate != null)
               .map(wpi => SavePlanModel.New({ workPackage: toLite(wpi.wp), startDate: wpi.startDate.toISO()!, endDate: wpi.endDate.toISO()! }));
-            Operations.API.executeEntity(projectPlan, ProjectWorkPackageOperation.UpdateManualByEffort.key, model).then(() => {
+            Operations.API.executeLite(toLite(projectPlan), ProjectWorkPackageOperation.UpdateManualByEffort.key, model).then(() => {
               Operations.notifySuccess();
               reloadNodes();
             });
@@ -614,20 +650,20 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         </div>
       </div>
       <div className='d-flex border p-0'>
-        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-6" : "col-sm-4")} >
+        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-8" : "col-sm-3")} >
           <div className='d-flex align-items-center' style={{ height: 80, backgroundColor: PLAN_HEADER_COLOR }}>
-            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-9")} >
+            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-3" : "col-sm-9")} >
               <div className='ms-2'>
                 {WorkPackageMessage.Name.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10' title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()} />
               </div>
               <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 5, marginRight: 15 }}></div>
             </div>
-            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-6" : "col-sm-3")}>
+            <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-9" : "col-sm-3")}>
               <div className='ms-1'>
                 {WorkPackageMessage.Info.niceToString()}
                 <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10'
-                  title={model.selectedView == 'Manual' || model.selectedView == 'Baseline' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationProgress.niceToString() :
+                  title={model.selectedView == 'Manual' || model.selectedView == 'Baseline' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress.niceToString() :
                     model.selectedView == 'Effort' ? WorkPackageMessage.WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort.niceToString() :
                       undefined}
                 />
@@ -670,7 +706,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             />
           )}
         </div>
-        {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-6" : "col-xs-0 col-lg-8")} ref={divRef} >
+        {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-4" : "col-xs-0 col-lg-9")} ref={divRef} >
           {nodes && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectPlannerChart
             div={divRef.current!}
             svgRef={svgRef}
@@ -682,7 +718,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             projectPlan={projectPlan}
             nodes={nodes}
             expandedNodes={expandedNodes}
-            viewMode={model.selectedView}
+            model={model}
             wpInfoMap={wpInfos}
             previousVersionMap={previousVersion}
           />}

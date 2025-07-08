@@ -172,7 +172,7 @@ export namespace ProjectClient {
           ]
         },
         {
-          pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
+          pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
           token: ProjectEntity.token(a => a.state),
           value: ProjectState.value("Active"),
         },
@@ -183,14 +183,18 @@ export namespace ProjectClient {
         }
       ]
     });
-   
-    addProjectItem('Configuration', {
-      order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap",
-      component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.projectOrganizationChart)} /></div>
-    });
-    addProjectItem('Execution', { order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap", 
-      component: ctx => <FileImage file={ctx.value.projectOrganizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} /> });
-    addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
+
+    if (ProjectEntity.tryTypeInfo()) {
+      addProjectItem('Configuration', {
+        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap",
+        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.projectOrganizationChart)} /></div>
+      });
+      addProjectItem('Execution', {
+        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap",
+        component: ctx => <FileImage file={ctx.value.projectOrganizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} />
+      });
+      addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
+    }
     
     OrdersClient.start();
     CustomersClient.start();
@@ -231,7 +235,7 @@ export namespace ProjectClient {
       queryName: OrderProjectEntity,
       filterOptions: [{
         token: OrderProjectEntity.token(a => a.state), value: OrderState.value("Active"),
-        pinned: { column: 3, row: 0, label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked" }
+        pinned: { column: 3, row: 0, label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked" }
       }]
     });
   }

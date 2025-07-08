@@ -141,10 +141,10 @@ public class BillableEmbedded : EmbeddedEntity
 
 public class OulookEventInfoEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS")]
+    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS", CollationPostgres_AvoidToLower = true)]
     public string EventID { get; set; }
 
-    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS")]
+    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS", CollationPostgres_AvoidToLower = true)]
     public string? EventSeriesMasterID { get; set; }
 
     [StringLengthValidator(Max = 300), Description("iCalUId")]
@@ -153,7 +153,7 @@ public class OulookEventInfoEmbedded : EmbeddedEntity
     [StringLengthValidator(Max = 300)]
     public string Subject { get; set; }
 
-    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS")]
+    [StringLengthValidator(Max = 300), DbType(CollationSqlServer = "Latin1_General_CS_AS", CollationPostgres_AvoidToLower = true)]
     public string WebUrl { get; set; }
 }
 
@@ -209,8 +209,10 @@ public enum WorkLogMessage
     TranslateToGerman,
 
     Billable,
-    Productive,
+    [Description("Micro / Macro")]
+    MicroMacro,
     NotBillable,
+    IBOF,
     Hours,
     ProgressBar,
     
@@ -234,7 +236,14 @@ public enum WorkLogMessage
 
     RejectedWorkLogs,
     [Description("The following work logs are rejected. Please edit them according to the rejection cause.")]
-    TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause
+    TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause,
+
+    [Description("It is not possible to record working hours that are older than 2 weeks. Please contact your Principal or Practice Lead.")]
+    ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead,
+    
+    [Description("You have not recorded any working hours for 7 days, please catch up.")]
+    YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp,
+    MissingWorkLogs,
 }
 
 [AutoInit]
@@ -347,7 +356,7 @@ public enum BillableChangeBehaviour
 
 public enum BillableChangeMessage
 {
-    [Description("The task was: {0}\r\nbut now is: {1}\r\nWhat do you want to do?")]
+    [Description("The task was: {0}\nbut now is: {1}\nWhat do you want to do?")]
     TheTaskWas0ButNowIs1WhatDoYouWantToDo,
     [Description("- None - ")]
     None,
@@ -381,3 +390,4 @@ public class WorkLogAssessmentModel : ModelEntity
     [StringLengthValidator(Min = 3, Max = 200, MultiLine = true)]
     public string RejectComment { get; set; }
 }
+

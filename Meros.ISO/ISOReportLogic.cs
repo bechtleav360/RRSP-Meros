@@ -65,7 +65,7 @@ public static class ISOReportLogic
                     order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.HasMoreThanTwoMembers = order.BillableWorkLogs().GroupBy(wl => wl.User).Count() > 2;
                     
                     order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.IsMoreThan40KService = order.OrderPositions()
-                        .Where(op => op.Type == OrderPositionType.Billable).Sum(op => op.TotalPrice) > 40000;
+                        .Where(op => op.Type.Type == OrderPositionType.Billable).Sum(op => op.TotalPrice) > 40000;
 
                     using (OperationLogic.AllowSave<OrderProjectEntity>())
                         order.Save();

@@ -203,7 +203,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 <button className={classes("btn btn-sm btn-outline-warning ms-2")}
                   onClick={e => {
                     e.preventDefault();
-                    Operations.API.executeEntity(ctx.value, MeetingProtocolOperation.FixIndexes).then(pr => {
+                    Operations.API.executeLite(toLite(ctx.value), MeetingProtocolOperation.FixIndexes).then(pr => {
                       ctx.frame?.onReload(pr);
                     });
                   }}

@@ -1,11 +1,15 @@
-using Meros.Project.Orders;
+using DocumentFormat.OpenXml.EMMA;
 using Meros.Project;
+using Meros.Project.Orders;
 using Meros.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory;
+using Signum.Excel;
 using Signum.Translation;
 using Signum.Translation.Translators;
 using System.ComponentModel.DataAnnotations;
+using System.IO;
 
 namespace Meros.WorkLogs;
 
@@ -60,6 +64,9 @@ public class WorkLogController : ControllerBase
     [HttpPost("api/events")]
     public Task<List<OutlookEvent>> GetEvents([FromBody, Required] EventsRequest req, CancellationToken token)
     {
+        if (UserADMixin.CurrentOID == null)
+            return Task.FromResult<List<OutlookEvent>>([]);
+
         return MicrosoftGraphCalendar.GetEvents(req.Date, req.AuthToken, token);
     }
 
@@ -71,30 +78,18 @@ public class WorkLogController : ControllerBase
     }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
-    [HttpPost("api/billableWorkLogs")]
-    public Dictionary<string /*DateOnly*/, decimal> GetBillingHours([FromBody, Required] CalendarModelEntiy calendarModel)
+    [HttpPost("api/getTypeHours")]
+    public Dictionary<string /*DateOnly*/, Dictionary<OrderPositionType, decimal>> GetTypeHours([FromBody, Required] CalendarModelEntiy calendarModel)
     {
-        var billingLogs = Database.Query<WorkLogEntity>()
-            .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User)
-                && wl.Billable != null && wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Billable)
-            .GroupBy(wl => wl.Date)
-            .Select(gr => KeyValuePair.Create(gr.Key.ToString("o"), gr.Sum(w => w.Duration)))
-            .ToDictionaryEx();
+        var typeHours = Database.Query<WorkLogEntity>()
+            .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User))
+            .GroupBy(wl => new { wl.Date, Type = (OrderPositionType?)wl.Billable!.OrderPosition.Entity.Type.Type })
+            .Select(g => new { g.Key.Date, g.Key.Type, Duration = g.Sum(wl => wl.Duration) })
+            .ToList()
+            .GroupBy(g => g.Date)
+            .ToDictionary(g => g.Key.ToString("o"), g => g.GroupBy(w => w.Type ?? OrderPositionType.NotBillable).ToDictionary(g2 => g2.Key, g2 => g2.Sum(wl => wl.Duration)));
 
-        return billingLogs;
-    }
-
-    [HttpPost("api/productiveWorkLogs")]
-    public Dictionary<string /*DateOnly*/, decimal> GetProductiveHours([FromBody, Required] CalendarModelEntiy calendarModel)
-    {
-        var productiveLogs = Database.Query<WorkLogEntity>()
-            .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User)
-                && wl.Billable != null && wl.Billable.OrderPosition.Entity.Type == OrderPositionType.Productive)
-            .GroupBy(wl => wl.Date)
-            .Select(gr => KeyValuePair.Create(gr.Key.ToString("o"), gr.Sum(w => w.Duration)))
-            .ToDictionaryEx();
-
-        return productiveLogs;
+        return typeHours;
     }
 
     [HttpPost("api/dayStates")]
@@ -150,7 +145,7 @@ public class WorkLogController : ControllerBase
     {
         return Database.Query<WorkLogEntity>()
             .Where(wl => wl.Date == workDayRequestModel.Date && wl.User.Is(workDayRequestModel.User))
-            .Select(wl => new WorkLogProject { WorkLog = wl, Project = wl.Task.Entity.Project, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type })
+            .Select(wl => new WorkLogProject { WorkLog = wl, Project = wl.Task.Entity.Project, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type.Type })
             .ToList();
     }
 }

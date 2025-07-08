@@ -176,6 +176,7 @@ export interface UserWorkLogMixin extends Entities.MixinEntity {
   specialResourceEndDate: string /*DateOnly*/ | null;
   dLNName: string | null;
   typicalDay: TypicalDayEmbedded;
+  yearlyGoal: number;
 }
 
 export const WorkDayModel: Type<WorkDayModel> = new Type<WorkDayModel>("WorkDayModel");
@@ -293,8 +294,9 @@ export namespace WorkLogMessage {
   export const _0ShouldBeAliginedBy15Mins: MessageKey = new MessageKey("WorkLogMessage", "_0ShouldBeAliginedBy15Mins");
   export const TranslateToGerman: MessageKey = new MessageKey("WorkLogMessage", "TranslateToGerman");
   export const Billable: MessageKey = new MessageKey("WorkLogMessage", "Billable");
-  export const Productive: MessageKey = new MessageKey("WorkLogMessage", "Productive");
+  export const MicroMacro: MessageKey = new MessageKey("WorkLogMessage", "MicroMacro");
   export const NotBillable: MessageKey = new MessageKey("WorkLogMessage", "NotBillable");
+  export const IBOF: MessageKey = new MessageKey("WorkLogMessage", "IBOF");
   export const Hours: MessageKey = new MessageKey("WorkLogMessage", "Hours");
   export const ProgressBar: MessageKey = new MessageKey("WorkLogMessage", "ProgressBar");
   export const DayIsLockedSoYouCanNotManipulateAnyWorkLog: MessageKey = new MessageKey("WorkLogMessage", "DayIsLockedSoYouCanNotManipulateAnyWorkLog");
@@ -314,6 +316,9 @@ export namespace WorkLogMessage {
   export const OnlyAllowedUsersCanCreateWorkLogOnSelectedTask: MessageKey = new MessageKey("WorkLogMessage", "OnlyAllowedUsersCanCreateWorkLogOnSelectedTask");
   export const RejectedWorkLogs: MessageKey = new MessageKey("WorkLogMessage", "RejectedWorkLogs");
   export const TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause: MessageKey = new MessageKey("WorkLogMessage", "TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause");
+  export const ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead: MessageKey = new MessageKey("WorkLogMessage", "ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead");
+  export const YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp: MessageKey = new MessageKey("WorkLogMessage", "YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp");
+  export const MissingWorkLogs: MessageKey = new MessageKey("WorkLogMessage", "MissingWorkLogs");
 }
 
 export namespace WorkLogOperation {

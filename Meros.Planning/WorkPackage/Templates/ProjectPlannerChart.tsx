@@ -5,7 +5,7 @@ import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUt
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { useUpdatedRef } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@framework/Lines';
-import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity } from '../Meros.Planning.WorkPackage';
+import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlannerModel } from '../Meros.Planning.WorkPackage';
 import { minusWorkingDays, NodeInfo, plusWorkingDays, PreviousVersionInfo, WPInfo } from './ProjectPlannerPage';
 import { isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient';
 
@@ -51,7 +51,7 @@ export function ProjectPlannerChart(p: {
   expandedNodes: number[];
   setStartDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
   setEndDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
-  viewMode: PlannerView;
+  model: ProjectPlannerModel;
   wpInfoMap: Map<string | number, WPInfo> | null;
   previousVersionMap: Map<string | number, PreviousVersionInfo> | null;
 }): React.JSX.Element {
@@ -94,15 +94,17 @@ export function ProjectPlannerChart(p: {
       p.div.removeEventListener("wheel", handleWheel);
     };
   }, []);
-
+  const ignoreRisk = p.model.earliestPossibleEnd;
   var datePair = useUpdatedRef({ startDate: p.startDate, endDate: p.endDate });
   var nodesMap = p.nodes.filter(n => !n.node.isNew).toMap(n => n.node.id, n => n.node);
   const dependencies: Array<DependencyLine> = [];
   p.nodes.filter(wpi => wpi.node.prerequisites.length > 0 &&
-    (((p.viewMode == 'Manual' || p.viewMode == 'Baseline') && wpi.node.startDate && wpi.node.endDate) || (p.viewMode == 'Effort' && wpi.node.plannedEffort != null))).forEach(wpi => {
+    (((p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wpi.node.startDate && wpi.node.endDate) ||
+      (p.model.selectedView == 'Effort' && (ignoreRisk ? wpi.node.minimumEffort != null : wpi.node.plannedEffort != null)))).forEach(wpi => {
       wpi.node.prerequisites.forEach(pre => {
         let preNode = nodesMap.get(pre.element.id)!;
-        if (preNode && ((p.viewMode == 'Manual' || p.viewMode == 'Baseline') && preNode.startDate && preNode.endDate) || (p.viewMode == 'Effort' && preNode.plannedEffort != null))
+        if (preNode && ((p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && preNode.startDate && preNode.endDate) ||
+          (p.model.selectedView == 'Effort' && (ignoreRisk ? preNode.minimumEffort != null : preNode.plannedEffort != null)))
           dependencies.push({
             from: { node: preNode, x: 0, y: 0, isVisible: false },
             to: { node: wpi.node, x: 0, y: 0, isVisible: false }
@@ -315,26 +317,26 @@ export function ProjectPlannerChart(p: {
         let wpInfo = wp.isNew ? null : p.wpInfoMap?.get(wp.id!);
 
         if (wp.isNew ||
-          ((p.viewMode == 'Manual' || p.viewMode == 'Baseline') && (!wp.startDate || !wp.endDate)) ||
-          (p.viewMode == 'Effort' && wpInfo == null))
+          ((p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && (!wp.startDate || !wp.endDate)) ||
+          (p.model.selectedView == 'Effort' && wpInfo == null))
           return (
             <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
               <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} strokeWidth={1} stroke={PLAN_LINE_COLOR} />
             </g>
           );
 
-        let sDate = (p.viewMode == 'Manual' || p.viewMode == 'Baseline') && wp.waitingDuration ? minusWorkingDays(DateTime.fromISO(wp.startDate!, { zone: 'utc' }), wp.waitingDuration)! :
-          (p.viewMode == 'Manual' || p.viewMode == 'Baseline') ? DateTime.fromISO(wp.startDate!, { zone: 'utc' }) : wpInfo!.startDate;
-        let eDate = p.viewMode == 'Manual' || p.viewMode == 'Baseline' ? DateTime.fromISO(wp.endDate!, { zone: 'utc' }) : wpInfo!.endDate;
+        let sDate = (p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wp.waitingDuration ? minusWorkingDays(DateTime.fromISO(wp.startDate!, { zone: 'utc' }), wp.waitingDuration)! :
+          (p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') ? DateTime.fromISO(wp.startDate!, { zone: 'utc' }) : wpInfo!.startDate;
+        let eDate = p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline' ? DateTime.fromISO(wp.endDate!, { zone: 'utc' }) : wpInfo!.endDate;
 
-        let realStartDate = p.viewMode == 'Effort' && wpInfo?.realStartDate ? wpInfo.realStartDate :
-          (p.viewMode == 'Manual' || p.viewMode == 'Baseline') && wp.waitingDuration > 0 ? DateTime.fromISO(wp.startDate!, { zone: 'utc' }) : undefined;
+        let realStartDate = p.model.selectedView == 'Effort' && wpInfo?.realStartDate ? wpInfo.realStartDate :
+          (p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wp.waitingDuration > 0 ? DateTime.fromISO(wp.startDate!, { zone: 'utc' }) : undefined;
 
         let progressDate = wp.progress > 0 && wp.progress < 1 ? plusWorkingDays(realStartDate ? realStartDate : sDate, wp.effectiveDuration * wp.progress) : undefined;
 
         let realStartX = realStartDate ? posX(DateTime.max(realStartDate, p.startDate)) : undefined;
 
-        var isMilestone = (p.viewMode == 'Manual' || p.viewMode == 'Baseline') ? wp.startDate == wp.endDate : wp.plannedEffort == 0;
+        var isMilestone = (p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') ? wp.startDate == wp.endDate : ignoreRisk ? wp.minimumEffort == 0 : wp.plannedEffort == 0;
         var milestoneSize = yRule.size('milestone');
 
         let wpStartX = posX(DateTime.max(sDate, p.startDate));
@@ -357,7 +359,7 @@ export function ProjectPlannerChart(p: {
           d.to.isVisible = p.startDate < (realStartDate ?? sDate) && (realStartDate ?? sDate) < p.endDate;
         });
 
-        let prevWP = p.viewMode == 'Baseline' && wp.id ? p.previousVersionMap?.get(wp.id) : undefined;
+        let prevWP = p.model.selectedView == 'Baseline' && wp.id ? p.previousVersionMap?.get(wp.id) : undefined;
         let prevStartDate = prevWP?.startDate ? DateTime.fromISO(prevWP.startDate!, { zone: 'utc' }) : undefined;
         let prevStartX = prevStartDate ? posX(DateTime.max(prevStartDate, p.startDate)) : undefined;
         let prevEndX = prevWP?.endDate ? posX(DateTime.min(DateTime.fromISO(prevWP.endDate!, { zone: 'utc' }), p.endDate)) : undefined;
@@ -369,7 +371,7 @@ export function ProjectPlannerChart(p: {
         return (
           <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
             {rowBG && <rect className="animated-rect" transform={translate(0, 0)} width={divWidth} height={rowHeight} strokeWidth="0" fill={rowBG} />}
-            {(p.viewMode == 'Manual' || p.viewMode == 'Baseline') && wpInfo && <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>}
+            {(p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wpInfo && <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>}
             <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={PLAN_LINE_COLOR} />
             {isMilestone && sDate > p.startDate && sDate < p.endDate && <g transform={translate(wpStartX - milestoneSize / 2, (rowHeight - milestoneSize) / 2)}>
               <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wpColor} opacity={wp.progress < 1 ? 0.3 : 1} />
@@ -431,7 +433,7 @@ export function ProjectPlannerChart(p: {
                 rx={3} />}
             </g>}
 
-            {(p.viewMode == 'Manual' || p.viewMode == 'Baseline') && wpInfo && wpInfo.errors.length > 0 && <g transform={translate(15, 20)} className='exclude-from-export'>
+            {(p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wpInfo && wpInfo.errors.length > 0 && <g transform={translate(15, 20)} className='exclude-from-export'>
               <rect width={10} height={10} x={0} y={0} fill='white' strokeWidth='0' opacity={0}>
                 <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>
               </rect>
@@ -449,8 +451,10 @@ export function ProjectPlannerChart(p: {
         .map(d => {
 
           let milestoneSize = yRule.size('milestone');
-          let fromIsMilestone = d.from.node.plannedEffort == 0 || (d.from.node.startDate && d.from.node.endDate && d.from.node.startDate == d.from.node.endDate);
-          let toIsMilestone = d.to.node.plannedEffort == 0 || (d.to.node.startDate && d.to.node.endDate && d.to.node.startDate == d.to.node.endDate);
+          let fromIsMilestone = (ignoreRisk ? d.from.node.minimumEffort == 0 : d.from.node.plannedEffort == 0) ||
+            (d.from.node.startDate && d.from.node.endDate && d.from.node.startDate == d.from.node.endDate);
+          let toIsMilestone = (ignoreRisk ? d.to.node.minimumEffort : d.to.node.plannedEffort == 0) ||
+            (d.to.node.startDate && d.to.node.endDate && d.to.node.startDate == d.to.node.endDate);
 
           if (fromIsMilestone && toIsMilestone)
             return <polyline key={"from" + d.from.node.id! + 'to' + d.to.node.id} className="animated-rect"

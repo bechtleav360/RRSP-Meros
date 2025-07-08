@@ -2,7 +2,7 @@ import { DateTime, Interval } from 'luxon'
 import * as React from 'react'
 import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TypeContext, AutoLine, EntityLine, DateTimeLine, EnumLine, OptionItem } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, DateTimeLine, EnumLine, OptionItem, EntityCombo } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getMixin, getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
@@ -19,7 +19,7 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
 import { DayPlanEntity, ResourcePlanMessage, ResourcePlanViewType, UserWorkLoadModel } from '../Meros.Planning'
 import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnit } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
 
@@ -234,7 +234,7 @@ export default function WorkLoadPage(): React.JSX.Element {
           <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()} onChange={reloadGroup} />
         </div>
         <div className="col-sm-2">
-          <EnumLine ctx={ctx.subCtx(m => m.organizationalUnit)} onChange={forceUpdate} />
+          <EntityCombo ctx={ctx.subCtx(m => m.organizationalUnit)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
           <EnumLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
@@ -539,7 +539,7 @@ interface UserInfo {
   contract: number;
 }
 
-async function getUsers(users: Lite<UserEntity>[], ou: OrganizationalUnit | null): Promise<UserInfo[]> {
+async function getUsers(users: Lite<UserEntity>[], ou: OrganizationalUnitEntity | null): Promise<UserInfo[]> {
   var rows = Finder.getResultTable({
     queryName: UserEntity,
     filterOptions: [

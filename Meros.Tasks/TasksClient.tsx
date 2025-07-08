@@ -345,7 +345,7 @@ export namespace TasksClient {
           token: LabelEntity.token(a => a.project),
         },
         {
-          pinned: { label: TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
+          pinned: { label: () => TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
           token: LabelEntity.token(a => a.state),
           value: LabelState.value("Active"),
         }
@@ -368,7 +368,7 @@ export namespace TasksClient {
           token: BoardEntity.token(a => a.project),
         },
         {
-          pinned: { label: TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
+          pinned: { label: () => TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
           token: BoardEntity.token(a => a.state),
           value: BoardState.value("Active"),
         }
@@ -397,7 +397,7 @@ export namespace TasksClient {
           pinned: { column: 2, active: "WhenHasValue", label: () => LabelEntity.niceName() }
         },
         {
-          pinned: { label: TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 3 },
+          pinned: { label: () => TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 3 },
           token: TaskEntity.token(a => a.state),
           value: TaskState.value("Active"),
         }

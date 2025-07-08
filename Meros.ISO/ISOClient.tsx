@@ -125,7 +125,7 @@ export namespace ISOClient {
         filterOptions: [
           { token: OrderProjectEntity.token(a => a.entity).mixin(OrderProjectIsoMixin).append(p => p.iSO9001Settings).hasValue(), value: true, frozen: true},
           { token: OrderProjectEntity.token(a => a.entity).mixin(OrderProjectIsoMixin).append(p => p.iSO9001Settings?.iSO9001ProjectType), value: "ISO9001UseSEF", frozen: true },
-          { token: OrderProjectEntity.token(a => a.state), value: OrderState.value("Active"), pinned: { row: 1, column: 1, active: 'Checkbox_Checked', label: ProjectMessage.OnlyActive.niceToString() } },
+          { token: OrderProjectEntity.token(a => a.state), value: OrderState.value("Active"), pinned: { row: 1, column: 1, active: 'Checkbox_Checked', label: () => ProjectMessage.OnlyActive.niceToString() } },
           { token: OrderProjectEntity.token(a => a.entity).expression("HasNotUpdatedIsoReport"), value: true, pinned: { row: 1, column: 3, active: 'Checkbox_Checked' } },
         ]
       });

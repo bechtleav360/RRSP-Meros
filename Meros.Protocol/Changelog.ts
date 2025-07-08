@@ -1,6 +1,7 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-06-24": ["fix extra empty line after nested list, in generated file"],
   "2025-01-22": ["fix Agenda width"],
   "2024-10-15": ["fix Edit Email Text"],
   "2024-10-01": ["fix adding protocol point by find protocol"],

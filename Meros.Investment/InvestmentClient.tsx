@@ -137,7 +137,7 @@ export namespace InvestmentClient {
       vr.insertAfterLine(op => op.type, ctx => [
         <EntityLine ctx={ctx.subCtx(OrderPositionInvestmentMixin).subCtx(m => m.investment)}
           view
-          mandatory={ctx.value.type == 'Productive'}
+          mandatory={ctx.value.type && ctx.value.type.type == 'IBOF'}
           findOptions={{
             queryName: InvestmentEntity,
             filterOptions: [

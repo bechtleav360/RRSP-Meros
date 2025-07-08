@@ -15,7 +15,7 @@ public class WorkPackageController : ControllerBase
     [HttpPost("api/wp/exportWorkPackagesToExcel")]
     public FileStreamResult ExportWorkPackagesToExcel([FromBody, Required] Lite<ProjectPlanEntity> projectPlan)
     {
-        byte[] binaryFile = WorkPackageLogic.CreateExcel(projectPlan);
+        byte[] binaryFile = WorkPackageLogicHelpers.CreateExcel(projectPlan);
 
         var fileName = $"{projectPlan} Arbeitspakete.xlsx";
 
@@ -26,7 +26,7 @@ public class WorkPackageController : ControllerBase
     public WorkPackageSyncModel GetConflicts(int projectId)
     {
         var project = Lite.Create<ProjectEntity>(projectId);
-        return WorkPackageLogic.GetConflicts(project);
+        return WorkPackageLogicHelpers.GetConflicts(project);
     }
 
     [HttpGet("api/wp/getCustomFields/{projectId}")]
@@ -38,6 +38,15 @@ public class WorkPackageController : ControllerBase
 
         var fields = sync.GetFields().Result;
         return fields.Where(f => f.Custom).ToList();
+    }
+
+    [HttpPost("api/wp/importFromExcel")]
+    public WorkPackageImportResultModel ImportFromExcel([FromBody, Required] WorkPackageImportModel model)
+    {
+        if (model.File == null)
+            return new WorkPackageImportResultModel { ErrorCount = 1, Errors = ["File not found!"] };
+
+        return WorkPackageLogicHelpers.ImportFromExcel(model);
     }
 }
 

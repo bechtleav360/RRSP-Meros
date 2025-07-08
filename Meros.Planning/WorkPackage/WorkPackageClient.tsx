@@ -2,16 +2,17 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { PlanBaselineEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
+import { PlanBaselineEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
-import { Lite } from '@framework/Signum.Entities';
+import { Lite, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { ajaxGet, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
+import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { TypeContext } from '../../../Framework/Signum/React/Lines';
 import WorkPackageSync from './Templates/WorkPackageSyncModel';
 import * as AppContext from "@framework/AppContext"
+import { PSCImportModel, PSCImportResultModel } from '../PSC/Meros.Planning.PSC';
 
 export namespace WorkPackageClient {
   
@@ -24,6 +25,7 @@ export namespace WorkPackageClient {
     Navigator.addSettings(new EntitySettings(WPSyncConfigurationEntity, m => import('./Templates/WPSyncConfiguration')));
     Navigator.addSettings(new EntitySettings(ProjectPlanEntity, m => import('./Templates/ProjectPlan')));
     Navigator.addSettings(new EntitySettings(PlanBaselineEntity, m => import('./Templates/PlanBaseline'), { isCreable: 'Never' }));
+    Navigator.addSettings(new EntitySettings(WorkPackageImportModel, m => import('./Templates/WorkPackageImportModel'), { modalSize: 'md' }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Generate, {
       icon: 'gear',
@@ -40,7 +42,7 @@ export namespace WorkPackageClient {
           var model = await API.getConflicts(eoc.getLite());
 
           if (model.conflicts.length == 0) {
-            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
+            Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
             return;
           }
 
@@ -51,7 +53,7 @@ export namespace WorkPackageClient {
             message: <WorkPackageSync ctx={TypeContext.root(model)} />
           });
           if (result == 'ok')
-            Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
+            Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
         },
       }));
 
@@ -75,6 +77,10 @@ export namespace WorkPackageClient {
 
     export function getCustomFields(project: Lite<ProjectEntity>): Promise<JiraField[]> {
       return ajaxGet({ url: "/api/wp/getCustomFields/"+ project.id });
+    }
+
+    export function importFromExcel(model: WorkPackageImportModel): Promise<WorkPackageImportResultModel> {
+      return ajaxPost({ url: `/api/wp/importFromExcel` }, model);
     }
   }
 

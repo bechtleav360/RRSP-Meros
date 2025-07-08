@@ -127,7 +127,7 @@ public class BillingController : ControllerBase
                 Task = bl.Task,
                 Order = bl.Billable!.OrderPosition.Entity.Order,
                 Customer = bl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity,
-                OrderPositionType = bl.Billable!.OrderPosition.Entity.Type,
+                OrderPositionType = bl.Billable!.OrderPosition.Entity.Type.Type,
             }).ToList();
         return list;
     }

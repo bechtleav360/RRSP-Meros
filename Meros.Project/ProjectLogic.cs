@@ -209,6 +209,16 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((IProjectMember pm) => pm.Company);
             QueryLogic.Expressions.Register((IProjectMember pm) => pm.Abbreviation);
 
+            sb.Include<OrganizationalUnitEntity>()
+                  .WithSave(OrganizationalUnitOperation.Save)
+                  .WithDelete(OrganizationalUnitOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Name
+                  });
+
             ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
             ProjectMemberCache = sb.GlobalLazy(() => new ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity>>(),
                 new InvalidateWith(typeof(ProjectMemberEntity)) { UseBaseImplementation = true });

@@ -1,20 +1,21 @@
-using Spreadsheet = DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
-using Signum.Authorization;
-using Signum.Excel;
-using Signum.Scheduler;
-using System.IO;
-using DocumentFormat.OpenXml;
-using Signum.Engine.Sync;
-using Meros.WorkLogs;
-using Meros.Tasks;
-using Meros.Project;
-using System.Globalization;
 using Meros.Planning.Base;
 using Meros.Planning.BusinessCase;
+using Meros.Project;
+using Meros.Tasks;
+using Meros.WorkLogs;
+using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory;
+using Signum.Engine.Sync;
+using Signum.Excel;
 using Signum.Files;
+using Signum.Scheduler;
 using Signum.Word;
+using System.Globalization;
+using System.IO;
+using Spreadsheet = DocumentFormat.OpenXml.Spreadsheet;
 
 namespace Meros.Planning;
 public static class PlanningLogic
@@ -254,6 +255,9 @@ public static class PlanningLogic
 
     public static async Task<string> SyncOutlookEvents(string reqToken, CancellationToken token)
     {
+        if (UserADMixin.CurrentOID == null)
+            return "Current user has no OID";
+
         var events = await MicrosoftGraphCalendar.SyncOutlookVacations(reqToken, token);
         var user = UserEntity.Current.Retrieve();
 

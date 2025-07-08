@@ -91,7 +91,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                 {
                   pinned:
                   {
-                    label: ProjectMessage.OnlyActive.niceToString(),
+                    label: () => ProjectMessage.OnlyActive.niceToString(),
                     column: 0,
                     active: "Checkbox_Checked"
                   },

@@ -16,9 +16,9 @@ import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { BillableDayModel, BillableDayRequestModel, WorkDayRequestModel, WorkLogEntity } from '../Meros.WorkLogs'
-import { WorkLogsClient } from '../WorkLogsClient'
+import { getOrderPositionTypeToColor, WorkLogsClient } from '../WorkLogsClient'
 import { UserWorkLogMixin } from '../Meros.WorkLogs'
-import { HourBlock, getOrderPositionTypeToColor, minMaxHours } from '../Templates/WorkLog'
+import { HourBlock, minMaxHours } from '../Templates/WorkLog'
 
 function getUser(userId: string, onLoaded: () => void): Lite<UserEntity> {
   var lite = newLite(UserEntity, userId);

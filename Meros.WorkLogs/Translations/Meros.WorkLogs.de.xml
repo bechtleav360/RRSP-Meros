@@ -417,10 +417,13 @@
     <Member Name="DayIsLockedAndApproved" Description="Tag ist abgeschlossen und genehmigt" />
     <Member Name="DayIsLockedSoYouCanNotManipulateAnyWorkLog" Description="Der Tag ist gesperrt, sodass Sie kein Arbeitsprotokoll bearbeiten können" />
     <Member Name="Hours" Description="Stunden" />
+    <Member Name="IBOF" Description="IBOF" />
     <Member Name="IsNotBillable" Description="Das Arbeitsprotokoll ist nicht fakturierbar" />
     <Member Name="IsOverlapping" Description="Ist Überlappung" />
+    <Member Name="ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead" Description="Es ist nicht möglich, Arbeitsstunden zu erfassen, die älter als 2 Wochen sind. Bitte kontaktieren Sie Ihren Principal oder Practice Lead." />
     <Member Name="Locked" Description="Abgeschlossen" />
     <Member Name="LockTheDay" Description="Den Tag abschließen" />
+    <Member Name="MicroMacro" Description="Mikro / Makro" />
     <Member Name="MoreThanOneTaskAlreadyAssociatedToThisEvent" Description="Mehr als eine Aufgabe ist bereits mit diesem Ereignis verbunden" />
     <Member Name="NotBillable" Description="Nicht fakturierbar" />
     <Member Name="NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick" Description="HINWEIS: Sie können das Arbeitsprotokoll in einem neuen Modal öffnen, indem Sie Strg-Klick drücken." />
@@ -429,7 +432,6 @@
     <Member Name="OrderConsumption" Description="Auftragsverbrauch" />
     <Member Name="OrderPositionBookableFromDoesntAllowToBookBefore0" Description="Auftragsposition buchbar ab, erlaubt nicht vor {0} zu buchen" />
     <Member Name="OrderPositionBookableToDoesntAllowToBookAfter0" Description="Auftragsposition buchbar bis, erlaubt keine Buchungen nach {0}" />
-    <Member Name="Productive" Description="Produktiv" />
     <Member Name="ProgressBar" Description="Fortschrittsbalken" />
     <Member Name="ProjectDoesNotAllowToCreateWorkLogOnClosedTask" Description="Project erlaubt es nicht, ein Arbeitsprotokoll für eine geschlossene Aufgabe zu erstellen" />
     <Member Name="RejectedWorkLogs" Description="Abgelehnte Arbeitsprotokolle" />

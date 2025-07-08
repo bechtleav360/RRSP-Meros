@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, EntityStrip, TypeContext, EntityBaseController, CheckboxLine, NumberLine } from '@framework/Lines'
+import { AutoLine, EntityLine, EntityStrip, TypeContext, EntityBaseController, CheckboxLine, NumberLine, EntityCombo } from '@framework/Lines'
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { EntityControlMessage, newMListElement, toLite } from '@framework/Signum.Entities';
 import { Navigator } from '@framework/Navigator';
@@ -49,8 +49,8 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
           <AutoLine ctx={ctx4.subCtx(b => b.creationDate)} readOnly />
           <AutoLine ctx={ctx4.subCtx(b => b.state)} readOnly />
           <EntityLine ctx={ctx4.subCtx(b => b.responsible)} />
-          <AutoLine ctx={ctx4.subCtx(op => op.type)} onChange={val => {
-            if (ctx.value.type != "NotBillable") {
+          <EntityCombo ctx={ctx4.subCtx(op => op.type)} onChange={val => {
+            if (ctx.value.type && ctx.value.type.type != "NotBillable") {
               ctx.value.avoidBookingOverLimit = true;
             }
             forceUpdate();

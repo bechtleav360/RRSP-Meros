@@ -77,7 +77,7 @@ export default function BillingDocument(p: { ctx: TypeContext<BillingDocumentEnt
             },
             { property: a => a.file },
           ]} />
-          <MultiFileLine ctx={ctx.subCtx(w => w.signedFiles)} />
+          <MultiFileLine ctx={ctx.subCtx(w => w.signedFiles)} forceShowUploader />
         </div>
       }
 

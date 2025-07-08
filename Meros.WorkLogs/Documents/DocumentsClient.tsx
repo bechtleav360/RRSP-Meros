@@ -12,7 +12,7 @@ import {
   OrderTemplateMixin,
   ResourceLedgerEntity, ResourceLedgerMoveHourModel, ResourceLedgerOperation
 } from './Meros.WorkLogs.Documents';
-import { Lite, Entity, SearchMessage } from '@framework/Signum.Entities';
+import { Lite, Entity, SearchMessage, toLite } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { BillingQuery, CustomerMixin, WorkLogEntity } from '../Meros.WorkLogs';
 import { ajaxPostRaw, saveFile } from '@framework/Services';
@@ -188,7 +188,7 @@ export namespace DocumentsClient {
               .then((pack => {
   
                 if (pack.entity.totalHours == 0) {
-                  return Operations.API.deleteEntity(pack.entity, ResourceLedgerOperation.Delete)
+                  return Operations.API.deleteLite(toLite(pack.entity), ResourceLedgerOperation.Delete)
                     .then(() => {
                       eoc.frame.onClose();
                       Operations.notifySuccess();
@@ -215,7 +215,7 @@ export namespace DocumentsClient {
                       .then((pack => {
   
                         if (pack.entity.totalHours == 0) {
-                          return Operations.API.deleteEntity(pack.entity, ResourceLedgerOperation.Delete)
+                          return Operations.API.deleteLite(toLite(pack.entity), ResourceLedgerOperation.Delete)
                             .then(() => {
   
                               coc.context.markRows({});

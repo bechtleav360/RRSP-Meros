@@ -443,7 +443,7 @@ public static class ContractLogic
     public static string ExpirationDateString(ContractEntity c)
     {
         if ((c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.PaymentInterval == null)
-            throw new ApplicationException(ContractMessage.ContractCantExpireBecauseThereIsNoPaymentInterval.NiceToString());
+            return "N/A";
         else if (c.PaymentInterval == null || c.Status == ContractStatus.Draft || c.RunTime == null)
             return "N/A";
 
@@ -470,7 +470,7 @@ public static class ContractLogic
     public static DateOnly? ExpirationDate(ContractEntity c)
     {
         if ((c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.PaymentInterval == null)
-            throw new ApplicationException(ContractMessage.ContractCantExpireBecauseThereIsNoPaymentInterval.NiceToString());
+            throw new ApplicationException(ContractMessage.ContractCantExpireBecauseThereIsNoPaymentInterval.NiceToString() + ", " + c.ToString());
 
         if (c.Status == ContractStatus.Draft || c.RunTime == null)
             return null;
@@ -497,13 +497,25 @@ public static class ContractLogic
 
     public static void ValidateExpirationDate(ContractEntity c)
     {
-        if (c.Status == ContractStatus.Draft)
-            throw new ApplicationException(ContractMessage.UnexpectedContractInDraft0.NiceToString(c.ToString()));
-
-        var ed = ExpirationDate(c);
-        var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
-        if (ed < sd)
-            throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
+        if (c.Status == ContractStatus.Draft && (c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing))
+        {
+            if (c.RenewType.HasValue && c.PaymentInterval.HasValue && c.RunTime.HasValue && c.TerminationPeriod.HasValue)
+            {
+                var ed = ExpirationDate(c);
+                var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
+                if (ed < sd)
+                    throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
+            }
+            else
+                return;
+        }
+        else if (c.Status != ContractStatus.Draft && (c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing))
+        {
+            var ed = ExpirationDate(c);
+            var sd = c.CalculateStartDate().ToDateTimeExact("dd.MM.yyyy").ToDateOnly();
+            if (ed < sd)
+                throw new ApplicationException(ContractMessage.ExpirationDate0IsOlderThanStartDate1.NiceToString(ed, sd));
+        }
     }
 
     public static bool CanExpire(this ContractEntity c) => (c.ContractType == ContractType.Subscription || c.ContractType == ContractType.VolumeLicensing) && c.Status != ContractStatus.Expired && c.Status != ContractStatus.Deactivated;
@@ -521,11 +533,13 @@ public static class ContractLogic
             var urlLeft = EmailLogic.Configuration.UrlLeft;
             using (AuthLogic.Disable())
             {
+                var from = Database.Retrieve<EmailSenderConfigurationEntity>(1).DefaultFrom;
                 var mail = new EmailMessageEntity
                 {
                     Recipients = { new EmailRecipientEmbedded { Kind = EmailRecipientKind.To, EmailAddress = user.InDB(u => u.EmailOwnerData.Email)! } },
                     Subject = firstAlert!.Title,
                     IsBodyHtml = true,
+                    From = from!,
                     Body = new BigStringEmbedded
                     {
                         Text = AlertLogic.AlertNotificationMail.GetAlertText(firstAlert!).Value +

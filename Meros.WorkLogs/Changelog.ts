@@ -1,6 +1,9 @@
 import type { ChangeLogDic } from "@framework/Basics/ChangeLogClient";
 
 export default {
+  "2025-07-04": ["add worklog overview", "show worklog warning when user didn't have worklog for last 7 days"],
+  "2025-07-01": ["add yearly goal to user profile"],
+  "2025-06-16": ["add IBOF and Micro / Macro time"],
   "2025-03-25": ["consider user contract on calendar progress"],
   "2025-03-13": ["fix worklog row format"],
   "2025-02-03": ["make order position mandatory for all worklogs"],

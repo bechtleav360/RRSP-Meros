@@ -11,6 +11,18 @@ import * as Authorization from '../../../Framework/Extensions/Signum.Authorizati
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 
 
+export const BillingTypeEntity: Type<BillingTypeEntity> = new Type<BillingTypeEntity>("BillingType");
+export interface BillingTypeEntity extends Entities.Entity {
+  Type: "BillingType";
+  name: string;
+  type: OrderPositionType;
+}
+
+export namespace BillingTypeOperation {
+  export const Save : Operations.ExecuteSymbol<BillingTypeEntity> = registerSymbol("Operation", "BillingTypeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<BillingTypeEntity> = registerSymbol("Operation", "BillingTypeOperation.Delete");
+}
+
 export const ExternalBillableConceptEntity: Type<ExternalBillableConceptEntity> = new Type<ExternalBillableConceptEntity>("ExternalBillableConcept");
 export interface ExternalBillableConceptEntity extends Entities.Entity {
   Type: "ExternalBillableConcept";
@@ -79,8 +91,9 @@ export namespace OrderMessage {
   export const BudgetOverview: MessageKey = new MessageKey("OrderMessage", "BudgetOverview");
   export const CalculatedMaxCost: MessageKey = new MessageKey("OrderMessage", "CalculatedMaxCost");
   export const TheOrder0HasNoDefaultTimeCategory: MessageKey = new MessageKey("OrderMessage", "TheOrder0HasNoDefaultTimeCategory");
-  export const ProductiveTime: MessageKey = new MessageKey("OrderMessage", "ProductiveTime");
+  export const MicroMacroTime: MessageKey = new MessageKey("OrderMessage", "MicroMacroTime");
   export const Date0IsNotInValidBookableDuration1: MessageKey = new MessageKey("OrderMessage", "Date0IsNotInValidBookableDuration1");
+  export const IBOFTime: MessageKey = new MessageKey("OrderMessage", "IBOFTime");
 }
 
 export const OrderPositionBudgetModel: Type<OrderPositionBudgetModel> = new Type<OrderPositionBudgetModel>("OrderPositionBudgetModel");
@@ -109,7 +122,7 @@ export interface OrderPositionEntity extends Entities.Entity {
   totalPrice: number | null;
   remarks: string | null;
   state: OrderPositionState;
-  type: OrderPositionType;
+  type: BillingTypeEntity;
   isLegacy: boolean;
   responsible: Entities.Lite<Authorization.UserEntity> | null;
   bookableFrom: string /*DateOnly*/ | null;
@@ -131,7 +144,8 @@ export type OrderPositionState =
 export const OrderPositionType: EnumType<OrderPositionType> = new EnumType<OrderPositionType>("OrderPositionType");
 export type OrderPositionType =
   "Billable" |
-  "Productive" |
+  "IBOF" |
+  "MicroMacro" |
   "NotBillable" |
   "Presale";
 

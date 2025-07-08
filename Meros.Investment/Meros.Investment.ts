@@ -5,6 +5,7 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
+import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
@@ -110,6 +111,10 @@ export namespace InvestmentOperation {
   export const CreateNewProjectAndOrderProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewProjectAndOrderProject");
   export const CreateNewOrderProject : Operations.ExecuteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.CreateNewOrderProject");
   export const Delete : Operations.DeleteSymbol<InvestmentEntity> = registerSymbol("Operation", "InvestmentOperation.Delete");
+}
+
+export namespace InvestmentPermission {
+  export const CreateOrderPositionMoreThanInvestment : Basics.PermissionSymbol = registerSymbol("Permission", "InvestmentPermission.CreateOrderPositionMoreThanInvestment");
 }
 
 export const InvestmentState: EnumType<InvestmentState> = new EnumType<InvestmentState>("InvestmentState");

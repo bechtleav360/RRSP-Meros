@@ -26,7 +26,6 @@ export function CustomHtmlEditor(p: {
     <ErrorBoundary>
       <HtmlEditor binding={p.ctx.binding} readOnly={p.ctx.readOnly} innerRef={p.innerRef} mandatory={p.ctx.propertyRoute?.member?.required} plugins={[
         new LinkExtension(),
-        new BasicCommandsExtensions(),
         new ImageExtension(new InlineImageConverter(p.imagePr))
       ]} />
     </ErrorBoundary>
@@ -42,7 +41,6 @@ export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }): R
       <ErrorBoundary>
         <HtmlEditor readOnly binding={binding} small plugins={[
           new LinkExtension(),
-          new BasicCommandsExtensions(),
           new ImageExtension(new InlineImageConverter(p.imagePr))
         ]} />
       </ErrorBoundary>

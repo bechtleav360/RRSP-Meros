@@ -11,6 +11,14 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="AccessTokenTypeSymbol" Description="Typ des Zugangstokens" PluralDescription="Zugangstoken-Typen" Gender="m" />
+  <Type Name="BillingTypeEntity" Description="Abrechnungsart">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Type" Description="Typ" />
+  </Type>
+  <Type Name="BillingTypeOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="CompanyEntity" Description="Unternehmen" Gender="n">
     <Member Name="Name" Description="Name" />
   </Type>
@@ -127,15 +135,16 @@
     <Member Name="Difference" Description="Unterschied" />
     <Member Name="ExternalBilledTime" Description="Extern abgerechnete Zeit" />
     <Member Name="ExternalConsumedTime" Description="Extern verbrauchte Zeit" />
+    <Member Name="IBOFTime" Description="IBOF-Zeit" />
     <Member Name="InternalBilledTime" Description="Intern abgerechnete Zeit" />
     <Member Name="InternalConsumedTime" Description="Intern verbrauchte Zeit" />
     <Member Name="IsComplex" Description="Ist komplex" />
     <Member Name="LastBillableWorkLog" Description="Letztes abrechenbares Arbeitsprotokoll" />
     <Member Name="MaxTime" Description="Maximale Zeit" />
+    <Member Name="MicroMacroTime" Description="Mikro-Makro-Zeit" />
     <Member Name="Order0DoesNotAllowToBookOverTheCostLimitContact1" Description="Auftrag {0} erlaubt es nicht, über das Kostenlimit zu buchen. Kontakt {1}" />
     <Member Name="OrderPosition0DoesNotAllowToBookOverTheTimeLimitContact1" Description="Auftragsposition {0} erlaubt es nicht, über das Zeitlimit zu buchen. Kontakt {1}" />
     <Member Name="PricePerDay" Description="Preis pro Tag" />
-    <Member Name="ProductiveTime" Description="Produktive Zeit" />
     <Member Name="RemainingCost" Description="Verbleibende Kosten" />
     <Member Name="RemainingTime" Description="Verbleibende Zeit" />
     <Member Name="TheOrder0HasNoDefaultTimeCategory" Description="Der Auftrag {0} hat keine Standardzeitkategorie" />
@@ -183,9 +192,10 @@
   </Type>
   <Type Name="OrderPositionType" Description="Art der Auftragsposition">
     <Member Name="Billable" Description="Fakturierbar" />
+    <Member Name="IBOF" Description="IBOF" />
+    <Member Name="MicroMacro" Description="Mikro / Makro" />
     <Member Name="NotBillable" Description="Nicht fakturierbar" />
     <Member Name="Presale" Description="Presale" />
-    <Member Name="Productive" Description="Produktiv" />
   </Type>
   <Type Name="OrderProjectEntity" Description="Auftragsprojekt" PluralDescription="Auftragsprojekte" Gender="n">
     <Member Name="Attachments" Description="Anhänge" />
@@ -222,11 +232,12 @@
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Auftrag" />
   </Type>
-  <Type Name="OrganizationalUnit" Description="Organizational unit">
-    <Member Name="Aus" Description="Aus" />
-    <Member Name="Biz" Description="Biz" />
-    <Member Name="Dev" Description="Dev" />
-    <Member Name="Ops" Description="Ops" />
+  <Type Name="OrganizationalUnitEntity" Description="Organisatorische Abteilung">
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="OrganizationalUnitOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="OutlookEventSelectorMessage">
     <Member Name="OutlookEvents" Description="Outlook-Ereignisse" />

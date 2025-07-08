@@ -190,6 +190,17 @@ public static class OrderLogic
             QueryLogic.Expressions.Register((OrderProjectEntity e) => e.AccountingEmailOwnerData());
             QueryLogic.Expressions.Register((ProjectEntity e) => e.Orders());
 
+            sb.Include<BillingTypeEntity>()
+                  .WithSave(BillingTypeOperation.Save)
+                  .WithDelete(BillingTypeOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Name,
+                      e.Type
+                  });
+
             sb.Include<OrderPositionEntity>()
                 .WithUniqueIndex(a => new { a.Order, a.Role, a.OrderReference })
                 .WithExpressionFrom((ProjectEntity e) => e.OrdersPositions())

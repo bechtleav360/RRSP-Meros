@@ -457,7 +457,8 @@
     <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
   </Type>
   <Type Name="ProjectPlannerModel" Description="Projektplaner">
-    <Member Name="CompareWith" Description="Vergleiche mit" />
+    <Member Name="CompareWith" Description="Vergleichen mit" />
+    <Member Name="EarliestPossibleEnd" Description="Frühestmögliches Ende" />
     <Member Name="SelectedView" Description="Ausgewählte Ansicht" />
   </Type>
   <Type Name="ProjectPlanOperation">
@@ -942,7 +943,7 @@
   </Type>
   <Type Name="UserWorkLoadModel" Description="Arbeitsauslastung der Benutzer">
     <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="OrganizationalUnit" Description="Organizational unit" />
+    <Member Name="OrganizationalUnit" Description="Organisatorische Abteilung" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />
     <Member Name="ViewType" Description="Ansichtstyp" />
@@ -956,6 +957,16 @@
   <Type Name="WorkPackageFileType">
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="ReportFile" Description="Berichtsdatei" />
+  </Type>
+  <Type Name="WorkPackageImportModel" Description="Import von Arbeitspaketen">
+    <Member Name="File" Description="Datei" />
+    <Member Name="ProjectPlan" Description="Projektplan" />
+  </Type>
+  <Type Name="WorkPackageImportResultModel" Description="Ergebnis des Arbeitspaketimports">
+    <Member Name="AlreadyExistsCount" Description="Bereits vorhandene Anzahl" />
+    <Member Name="ErrorCount" Description="Anzahl der Fehler" />
+    <Member Name="Errors" Description="Fehler" />
+    <Member Name="ImportedCount" Description="Importierte Anzahl" />
   </Type>
   <Type Name="WorkPackageMessage">
     <Member Name="AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet" Description="Alle Konfigurationen sind leer, mindestens eine davon sollte gesetzt sein" />
@@ -986,7 +997,7 @@
     <Member Name="JiraProjectSettingsErrorCustomField0InIssueType1NotFound" Description="JIRA Projekt Einstellungen Fehler: Benutzerdefiniertes Feld {0} in Issue-Typ {1} nicht gefunden." />
     <Member Name="JiraSettingInSyncConfigIsEmpty" Description="Jira-Einstellung in der Sync-Konfiguration ist leer" />
     <Member Name="Name" Description="Name" />
-    <Member Name="NewBaseline" Description="Neue Basislinie" />
+    <Member Name="NewBaseline" Description="Neue Baseline" />
     <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
     <Member Name="NumberOfIterations" Description="Anzahl der Iterationen" />
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
@@ -1000,6 +1011,10 @@
     <Member Name="PushToJira" Description="Push zu Jira" />
     <Member Name="RequiredCapacity" Description="Erforderliche Kapazität" />
     <Member Name="RoleName" Description="Name der Rolle" />
+    <Member Name="Row01IsNotSet" Description="Zeile {0}, '{1}' ist nicht gesetzt." />
+    <Member Name="Row0ParentWorkPackageOfId1NotFound" Description="Zeile {0}, Übergeordnetes Arbeitspaket von Id {1} nicht gefunden." />
+    <Member Name="Row0PrerequisiteNodeWithId1NotFound" Description="Zeile {0}, Knoten Voraussetzung mit ID {1} nicht gefunden." />
+    <Member Name="Row0PreviousNodeOf1NotFound" Description="Zeile {0}, vorheriger Knoten von Id {1} nicht gefunden." />
     <Member Name="SavePlanning" Description="Planung speichern" />
     <Member Name="SecondRenderMode" Description="Zweiter Rendermodus" />
     <Member Name="SelectSyncSource" Description="Sync-Quelle auswählen" />
@@ -1009,17 +1024,19 @@
     <Member Name="TFSSettingInSyncConfigurationIsEmpty" Description="TFS-Einstellung in der Sync-Konfiguration ist leer" />
     <Member Name="TFSWorkItemsAreChangedAfterSyncStart" Description="TFS-Arbeitsaufgaben werden nach dem Start der Synchronisierung geändert" />
     <Member Name="ThereIsNotAnyMappingFor0" Description="Es gibt keine Abbildung für {0}" />
+    <Member Name="TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically" Description="Diese Knoten sind betroffen: &#xA;{0} &#xA;Möchten Sie die Daten automatisch aktualisieren?" />
     <Member Name="TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource" Description="Diese Arbeitspakete werden sowohl in Agile360 als auch in {0} aktualisiert, bitte wählen Sie die Sync-Quelle:" />
     <Member Name="TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList" Description="Das Arbeitspaket {0} wird als Voraussetzung verwendet, bitte bestätigen Sie, dass Sie es mit all seinen Kindern löschen und aus der Liste der Voraussetzungen entfernen möchten!" />
     <Member Name="ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet" Description="Um eine Zusammenfassung zu erhalten, sollten Startdatum, Enddatum und geplanter Aufwand für alle Knoten festgelegt werden." />
     <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
     <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
     <Member Name="TypeMustSetToTask0" Description="Der Typ muss auf Task festgelegt sein. &#xA; {0} " />
+    <Member Name="UpdateCalculation" Description="Berechnung aktualisieren" />
     <Member Name="UpdateManualByEffort" Description="Manuelles Update nach Aufwand" />
     <Member Name="WarningEndDateIsBiggerThan0" Description="Warnung: Enddatum ist größer als {0}" />
     <Member Name="WarningStartDateIsBiggerThan0" Description="Warnung: Startdatum ist größer als {0}" />
     <Member Name="WarningStartDateIsSmallerThan0" Description="Warnung: Startdatum ist kleiner als {0}" />
-    <Member Name="WorkPackageBasicInfoStartDateEndDateWorkDurationProgress" Description="Arbeitspaket Grundlegende Informationen (Startdatum, Enddatum, Arbeitsdauer, Fortschritt)" />
+    <Member Name="WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress" Description="Arbeitspaket Grundlegende Informationen (Startdatum, Enddatum, Arbeitsdauer, Voraussetzungen, Fortschritt)" />
     <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
     <Member Name="WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort" Description="Info zum Arbeitspaketaufwand (Zugewiesene Rolle, Mindestaufwand, Risikobasierter Aufwand und Geplanter Aufwand)" />
     <Member Name="WorkPackages" Description="Arbeitspakete" />

@@ -1,12 +1,12 @@
-﻿div.pscrow .row-actions {
+﻿div.wp-row .row-actions {
     visibility: hidden;    
 }
 
-div.pscrow:hover .row-actions {
+div.wp-row:hover .row-actions {
     visibility: visible;
 }
 
-div.pscrow.editing .row-actions {
+div.wp-row.editing .row-actions {
     visibility: visible;
 }
 
@@ -16,4 +16,22 @@ input[type=number].planner-duration::-webkit-outer-spin-button {
     -moz-appearance: none;
     appearance: none;
     margin: 0;
+}
+
+.wp-row-info .sf-strip {
+    display: flex;
+    overflow: hidden;
+}
+.wp-row-info .sf-strip:focus-within {
+    display: flex;
+    overflow: visible;
+}
+
+.wp-row-info .sf-strip-input input {
+    flex-grow: 1;
+    text-overflow: clip;
+}
+
+.wp-row-info .sf-strip-input input:focus {
+    outline: 0;
 }

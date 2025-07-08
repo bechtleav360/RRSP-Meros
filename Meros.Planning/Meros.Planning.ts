@@ -19,7 +19,7 @@ export interface AbsenceOverviewModel extends Entities.ModelEntity {
   user: Entities.Lite<Authorization.UserEntity> | null;
   userGroup: Entities.Lite<Project.PlanningGroupEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
-  organizationalUnit: Project.OrganizationalUnit | null;
+  organizationalUnit: Project.OrganizationalUnitEntity | null;
   practice: Entities.Lite<Project.PracticeEntity> | null;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
@@ -331,7 +331,7 @@ export const UserWorkLoadModel: Type<UserWorkLoadModel> = new Type<UserWorkLoadM
 export interface UserWorkLoadModel extends Entities.ModelEntity {
   Type: "UserWorkLoadModel";
   userOrGroup: Entities.Lite<Entities.Entity> | null;
-  organizationalUnit: Project.OrganizationalUnit | null;
+  organizationalUnit: Project.OrganizationalUnitEntity | null;
   viewType: string;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;

@@ -94,7 +94,7 @@ export namespace PlanningClient {
       queryName: AbsenceTimeEntity,
       defaultFilters: [
         {
-          pinned: { label: ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", row:0, column: 0 },
+          pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", row:0, column: 0 },
           groupOperation: "And",
           filters: [
             { token: AbsenceTimeEntity.token(a => a.state), operation: 'DistinctTo', value: AbsenceTimeState.value("Deleted") },
@@ -102,7 +102,7 @@ export namespace PlanningClient {
           ]        
         },
         {
-          pinned: { label: ProjectMessage.OnlyForMe.niceToString(), active: "Checkbox_Checked", row: 0, column: 1 },
+          pinned: { label: () => ProjectMessage.OnlyForMe.niceToString(), active: "Checkbox_Checked", row: 0, column: 1 },
           token: AbsenceTimeEntity.token(a => a.user),
           value: AuthClient.currentUser()
         }
@@ -208,6 +208,14 @@ export namespace PlanningClient {
 
     export function getProjectCharterPropertyRoutes(): Promise<PropertyRouteEntity[] | null> {
       return ajaxGet({ url: "/api/planning/getProjectCharterPropertyRoutes" });
+    }
+
+    export function hideProjectForPlanning(projectMember: Lite<ProjectMemberEntity>): Promise<void> {
+      return ajaxPost({ url: `/api/planning/hideProjectForPlanning` }, projectMember);
+    }
+
+    export function showProjectForPlanning(projectMember: Lite<ProjectMemberEntity>): Promise<void> {
+      return ajaxPost({ url: `/api/planning/showProjectForPlanning` }, projectMember);
     }
   }
   

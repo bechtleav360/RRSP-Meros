@@ -18,9 +18,9 @@ import { Operations } from '@framework/Operations'
 import { Navigator } from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
-import { getOrderPositionTypeToColor, renderWorkLocationIcon } from '../Templates/WorkLog'
+import { renderWorkLocationIcon } from '../Templates/WorkLog'
 import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState, UserWorkLogMixin } from '../Meros.WorkLogs'
-import { WorkLogsClient, RenderWorkLogState } from '../WorkLogsClient'
+import { WorkLogsClient, RenderWorkLogState, getOrderPositionTypeToColor } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized } from '@framework/AppContext'
@@ -79,8 +79,7 @@ export default function CalendarPage(): React.JSX.Element {
 
   var [workingLogs, reloadWL] = useAPIWithReload(signal => WorkLogsClient.API.workLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   var [workLocationLogs, reloadWLL] = useAPIWithReload(signal => WorkLogsClient.API.workLocationLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-  var [billingLogs, reloadBL] = useAPIWithReload(signal => WorkLogsClient.API.billableWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
-  var [productiveLogs, reloadPL] = useAPIWithReload(signal => WorkLogsClient.API.productiveWorkLogs(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
+  var [typeHours, reloadTH] = useAPIWithReload(signal => WorkLogsClient.API.getTypeHours(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   var [dayStates, reloadDS] = useAPIWithReload(signal => WorkLogsClient.API.dayStates(model), [model.startDate, model.endDate, model.user], { avoidReset: true });
   const hasRejectedWorkLogs = Finder.useInDB(model.user, UserEntity.token(u => u.entity).expression<boolean>("HasRejectedWorkLogs"), [model.user]);
 
@@ -189,15 +188,13 @@ export default function CalendarPage(): React.JSX.Element {
       {
         model && <CalendarTable calendarModel={model} workingLogs={workingLogs}
           workLocationLogs={workLocationLogs}
-          billingLogs={billingLogs}
-          productiveLogs={productiveLogs}
+          typeHours={typeHours}
           dayStates={dayStates}
           showProgressbar={progressbarMode}
           reload={() => {
             reloadWL();
             reloadWLL();
-            reloadBL();
-            reloadPL();
+            reloadTH();
             reloadDS();
           }} />
       }
@@ -210,8 +207,7 @@ function CalendarTable(p: {
   calendarModel: CalendarModelEntiy,
   workingLogs: { [date: string]: number } | undefined,
   workLocationLogs: { [date: string]: WorkLocationLogEntity } | undefined,
-  billingLogs: { [date: string]: number } | undefined | null,
-  productiveLogs: { [date: string]: number } | undefined | null,
+  typeHours: { [date: string]: { [type:string]: number } } | undefined | null,
   dayStates: { [date: string]: WorkLogsClient.DayState } | undefined | null,
   showProgressbar: boolean,
   reload: () => void
@@ -320,7 +316,7 @@ function CalendarTable(p: {
       Operations.API.executeEntity(wl, WorkLocationLogOperation.Save)
         .then(() => p.reload());
     } else {
-      Operations.API.deleteEntity(wl, WorkLocationLogOperation.Delete)
+      Operations.API.deleteLite(toLite(wl), WorkLocationLogOperation.Delete)
         .then(() => p.reload());
     }
   }
@@ -386,7 +382,7 @@ function CalendarTable(p: {
           <tr>
             <th className="calendar-table-cell-small">KW</th>
             {Array.range(1, 8).map(wd =>
-              <th key={wd} className={wd < 6 ? classes("calendar-table-cell-header") : classes("calendar-table-cell-header weekend")}>
+              <th key={wd} className={wd < 6 ? classes("calendar-table-cell-header") : classes("calendar-table-cell-header weekend")} style={{ width: '13%' } }>
                 {start.set({ weekday: wd as WeekdayNumbers }).toFormat("ccc")}
               </th>)}
             <th className="calendar-table-cell-small">Total</th>
@@ -395,7 +391,7 @@ function CalendarTable(p: {
         <tbody>
           {weekStarts(start, end).map(monday =>
             <React.Fragment key={monday.toISO()!}>
-              <tr style={{ height: 120 }}>
+              <tr style={{ height: 120}}>
                 <td className="calendar-table-cell-small">{monday.weekNumber}</td>
                 {Array.range(1, 8).map(wd => {
 
@@ -448,25 +444,31 @@ function CalendarTable(p: {
                           {p.workingLogs && hoursToDuration(p.workingLogs![dayFormatted])}
                         </div>
                         {
-                          !p.showProgressbar && <div className="d-flex justify-items-between ">
-                            <div className="billing-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Billable.niceToString()} >
+                          !p.showProgressbar && <div className="d-flex justify-content-between ">
+                            <div className="billing-hour-day ms-1" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Billable.niceToString()} >
                               {
-                                p.billingLogs && hoursToDuration(p.billingLogs![dayFormatted])
+                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['Billable'])
                               }
                             </div>
-                            <div className="productive-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Productive.niceToString()} >
+                            <div className="ibof-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.IBOF.niceToString()} >
                               {
-                                p.productiveLogs && hoursToDuration(p.productiveLogs![dayFormatted])
+                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['IBOF'])
+                              }
+                            </div>
+                            <div className="micromacro-hour-day me-1" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.MicroMacro.niceToString()} >
+                              {
+                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['MicroMacro'])
                               }
                             </div>
                           </div>
                         }
                         {
-                          p.showProgressbar && p.workingLogs && p.billingLogs && p.productiveLogs && p.workingLogs![dayFormatted] > 0 &&
+                          p.showProgressbar && p.workingLogs && p.typeHours && p.workingLogs![dayFormatted] > 0 &&
                           <MultiColorProgress
                             onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
-                            billable={p.billingLogs![dayFormatted] ?? 0}
-                            productive={p.productiveLogs![dayFormatted] ?? 0}
+                            billable={p.typeHours![dayFormatted]?.['Billable'] ?? 0}
+                            IBOF={p.typeHours![dayFormatted]?.['IBOF'] ?? 0}
+                            microMacro={p.typeHours![dayFormatted]?.['MicroMacro'] ?? 0}
                             total={p.workingLogs![dayFormatted] ?? 0}
                             max={averageWorkDay ?? 8}
                           />
@@ -477,24 +479,28 @@ function CalendarTable(p: {
                 })}
                 <td className="calendar-table-cell-sum-week">
                   {weekWorkingDays(monday).every(d => p.dayStates?.[d]?.state == 'Approved') && <RenderWorkLogState state={'Approved'} />}
-                  <div className="log-hour-week">
+                  <div className="working-hour-week">
                     {p.workingLogs && formatNumber(weekDays(monday).sum(d => p.workingLogs![d] ?? 0))}
                   </div>
                   {
                     !p.showProgressbar && <div className="d-flex" style={{ justifyContent: 'space-between' }}>
                       <div className="billing-hour-week ps-2" title={WorkLogMessage.Billable.niceToString()} >
-                        {p.billingLogs && formatNumber(weekDays(monday).sum(d => p.billingLogs![d] ?? 0))}
+                        {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.['Billable'] ?? 0))}
                       </div>
-                      <div className="productive-hour-week pe-2" title={WorkLogMessage.Productive.niceToString()} >
-                        {p.productiveLogs && formatNumber(weekDays(monday).sum(d => p.productiveLogs![d] ?? 0))}
+                      <div className="ibof-hour-week" title={WorkLogMessage.IBOF.niceToString()} >
+                        {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.['IBOF'] ?? 0))}
+                      </div>
+                      <div className="micromacro-hour-week pe-2" title={WorkLogMessage.MicroMacro.niceToString()} >
+                        {p.typeHours && formatNumber(weekDays(monday).sum(d => p.typeHours![d]?.['MicroMacro'] ?? 0))}
                       </div>
                     </div>
                   }
                   {
-                    p.showProgressbar && p.workingLogs && p.billingLogs && p.productiveLogs && weekDays(monday).sum(d => p.workingLogs![d] ?? 0) > 0 &&
+                    p.showProgressbar && p.workingLogs && p.typeHours && weekDays(monday).sum(d => p.workingLogs![d] ?? 0) > 0 &&
                     <MultiColorProgress
-                      billable={weekDays(monday).sum(d => p.billingLogs![d] ?? 0)}
-                      productive={weekDays(monday).sum(d => p.productiveLogs![d] ?? 0)}
+                      billable={weekDays(monday).sum(d => p.typeHours![d]?.['Billable'] ?? 0)}
+                      IBOF={weekDays(monday).sum(d => p.typeHours![d]?.['IBOF'] ?? 0)}
+                      microMacro={weekDays(monday).sum(d => p.typeHours![d]?.['MicroMacro'] ?? 0)}
                       total={weekDays(monday).sum(d => p.workingLogs![d] ?? 0)}
                       max={(averageWorkDay ?? 8 ) * 5}
                     />
@@ -528,7 +534,8 @@ function CalendarTable(p: {
                             { token: WorkLogEntity.token(a => a.endTime) },
                             { token: WorkLogEntity.token(a => a.duration) },
                             { token: WorkLogEntity.token(a => a.entity).expression<number>("BillableTime") },
-                            { token: WorkLogEntity.token(a => a.entity).expression<number>("ProductiveTime") },
+                            { token: WorkLogEntity.token(a => a.entity).expression<number>("IBOFTime") },
+                            { token: WorkLogEntity.token(a => a.entity).expression<number>("MicroMacroTime") },
                             { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderProjectEntity.niceName() },
                             { token: WorkLogEntity.token(a => a.task) },
                             { token: WorkLogEntity.token(a => a.task.entity!.project) },
@@ -548,9 +555,9 @@ function CalendarTable(p: {
   );
 }
 
-function MultiColorProgress(p: { billable: number, productive: number, total: number, max: number, onClick?: (e: React.MouseEvent) => void }) {
+function MultiColorProgress(p: { billable: number, IBOF: number, microMacro: number, total: number, max: number, onClick?: (e: React.MouseEvent) => void }) {
 
-  var nonBillable = p.total - p.billable - p.productive;
+  var nonBillable = p.total - p.billable - p.IBOF - p.microMacro;
 
   var total = Math.max(p.total, p.max);
 
@@ -561,7 +568,8 @@ function MultiColorProgress(p: { billable: number, productive: number, total: nu
   return (
     <div className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")} onClick={p.onClick} >
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.billable) + "%", backgroundColor: getOrderPositionTypeToColor("Billable") }} aria-valuenow={percent(p.billable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Billable.niceToString() + ": " + hoursToDuration(p.billable)}  ></div>
-      <div className="progress-bar" role="progressbar" style={{ width: percent(p.productive) + "%", backgroundColor: getOrderPositionTypeToColor("Productive") }} aria-valuenow={percent(p.productive)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Productive.niceToString() + ": " + hoursToDuration(p.productive)}></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(p.IBOF) + "%", backgroundColor: getOrderPositionTypeToColor("IBOF") }} aria-valuenow={percent(p.IBOF)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.IBOF.niceToString() + ": " + hoursToDuration(p.IBOF)}  ></div>
+      <div className="progress-bar" role="progressbar" style={{ width: percent(p.microMacro) + "%", backgroundColor: getOrderPositionTypeToColor("MicroMacro") }} aria-valuenow={percent(p.microMacro)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.MicroMacro.niceToString() + ": " + hoursToDuration(p.microMacro)}></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(nonBillable) + "%", backgroundColor: getOrderPositionTypeToColor("NotBillable") }} aria-valuenow={percent(nonBillable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.NotBillable.niceToString() + ": " + hoursToDuration(nonBillable)}></div>
     </div>
   );
