@@ -153,7 +153,7 @@ public static class RequirementLogic
                 RequirementImportDto item = new RequirementImportDto { RowNumber = i };
                 item.RouteId = idCell != null ? document.GetCellValue(idCell)?.Trim().Trim('.') : null;
                 if(inOutCell != null)
-                    item.InOut = EnumExtensions.TryParseEnumByNameOrNiceToString<RequirementScope>(document.GetCellValue(inOutCell)?.Trim() ?? "");
+                    item.InOut = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementScope>(document.GetCellValue(inOutCell)?.Trim() ?? "");
 
                 if (creationDateCell != null)
                 {
@@ -166,13 +166,13 @@ public static class RequirementLogic
                     item.Source = document.GetCellValue(sourceCell)?.Trim();
 
                 if (typeCell != null)
-                    item.Type = EnumExtensions.TryParseEnumByNameOrNiceToString<RequirementType>(document.GetCellValue(typeCell)?.Trim() ?? "");                
+                    item.Type = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementType>(document.GetCellValue(typeCell)?.Trim() ?? "");                
 
                 if (priorityCell != null)
-                    item.Priority = EnumExtensions.TryParseEnumByNameOrNiceToString<RequirementPriority>(document.GetCellValue(priorityCell)?.Trim() ?? "");                
+                    item.Priority = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementPriority>(document.GetCellValue(priorityCell)?.Trim() ?? "");                
 
                 if (statusCell != null)
-                    item.Status = EnumExtensions.TryParseEnumByNameOrNiceToString<RequirementStatus>(document.GetCellValue(statusCell)?.Trim() ?? "");
+                    item.Status = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementStatus>(document.GetCellValue(statusCell)?.Trim() ?? "");
 
                 item.Title = titleCell != null ? document.GetCellValue(titleCell)?.Trim() : null;
 
@@ -349,7 +349,7 @@ public static class RequirementLogic
 
 public static class EnumExtensions
 {
-    public static TEnum? TryParseEnumByNameOrNiceToString<TEnum>(string input) where TEnum : struct, Enum
+    public static TEnum? TryParseEnumByNameOrNiceName<TEnum>(string input) where TEnum : struct, Enum
     {
         if (string.IsNullOrWhiteSpace(input))
             return null;
@@ -368,10 +368,10 @@ public static class EnumExtensions
         return null;
     }
 
-    public static TEnum ParseEnumByNameOrNiceToString<TEnum>(string input) where TEnum : struct, Enum
+    public static TEnum ParseEnumByNameOrNiceName<TEnum>(string input) where TEnum : struct, Enum
     {
-        return TryParseEnumByNameOrNiceToString<TEnum>(input)
-            ?? throw new ArgumentException($"Value '{input}' is not a valid {typeof(TEnum).Name} name or NiceToString.");
+        return TryParseEnumByNameOrNiceName<TEnum>(input)
+            ?? throw new ArgumentException($"Value '{input}' is not a valid {typeof(TEnum).Name} name or Nice name.");
     }
 }
 
