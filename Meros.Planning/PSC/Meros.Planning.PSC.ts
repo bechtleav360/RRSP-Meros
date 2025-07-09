@@ -253,18 +253,19 @@ export interface ProjectRequirementEntity extends Entities.Entity, IProjectScope
   project: Entities.Lite<Project.ProjectEntity>;
   parent: Entities.Lite<ProjectRequirementEntity> | null;
   routeId: string | null;
+  creationDate: string /*DateTime*/;
+  type: RequirementType | null;
+  priority: RequirementPriority | null;
+  status: RequirementStatus | null;
   inOut: RequirementScope;
-  origin: RequirementOrigin;
-  isFunctional: boolean;
+  source: string | null;
   title: string;
   targetGoals: Entities.MList<Entities.Lite<ProjectGoalEntity>>;
   estimation: EstimationSizeEntity | null;
   order: number | null;
   description: string | null;
-  testCase: string | null;
-  ideal: string | null;
-  goal: string | null;
-  minimum: string | null;
+  acceptanceCriteria: string | null;
+  dependencies: Entities.MList<Entities.Lite<ProjectRequirementEntity>>;
 }
 
 export namespace ProjectRequirementOperation {
@@ -346,6 +347,11 @@ export namespace PSCMessage {
   export const Show: MessageKey = new MessageKey("PSCMessage", "Show");
   export const Hide: MessageKey = new MessageKey("PSCMessage", "Hide");
   export const SelectAnotherRowToSaveTheChanges: MessageKey = new MessageKey("PSCMessage", "SelectAnotherRowToSaveTheChanges");
+  export const Row0ParentNodeOfId1NotFound: MessageKey = new MessageKey("PSCMessage", "Row0ParentNodeOfId1NotFound");
+  export const Row0PreviousNodeOf1NotFound: MessageKey = new MessageKey("PSCMessage", "Row0PreviousNodeOf1NotFound");
+  export const Row01IsNotSet: MessageKey = new MessageKey("PSCMessage", "Row01IsNotSet");
+  export const Row0GoalNodeWithId1NotFound: MessageKey = new MessageKey("PSCMessage", "Row0GoalNodeWithId1NotFound");
+  export const Row0DependentNodeWithId1NotFound: MessageKey = new MessageKey("PSCMessage", "Row0DependentNodeWithId1NotFound");
 }
 
 export const PSCMoveModel: Type<PSCMoveModel> = new Type<PSCMoveModel>("PSCMoveModel");
@@ -384,16 +390,31 @@ export namespace RequirementMessage {
   export const RiskFactor: MessageKey = new MessageKey("RequirementMessage", "RiskFactor");
 }
 
-export const RequirementOrigin: EnumType<RequirementOrigin> = new EnumType<RequirementOrigin>("RequirementOrigin");
-export type RequirementOrigin =
-  "Customer" |
-  "Internal" |
-  "Quality";
+export const RequirementPriority: EnumType<RequirementPriority> = new EnumType<RequirementPriority>("RequirementPriority");
+export type RequirementPriority =
+  "MustHave" |
+  "ShouldHave" |
+  "CouldHave";
 
 export const RequirementScope: EnumType<RequirementScope> = new EnumType<RequirementScope>("RequirementScope");
 export type RequirementScope =
   "IN" |
   "OUT";
+
+export const RequirementStatus: EnumType<RequirementStatus> = new EnumType<RequirementStatus>("RequirementStatus");
+export type RequirementStatus =
+  "New" |
+  "Analyzed" |
+  "Specified" |
+  "Implemented" |
+  "Tested" |
+  "Accepted";
+
+export const RequirementType: EnumType<RequirementType> = new EnumType<RequirementType>("RequirementType");
+export type RequirementType =
+  "Funcitonal" |
+  "NonFunctional" |
+  "Constraint";
 
 export const RiskAssumptionMixin: Type<RiskAssumptionMixin> = new Type<RiskAssumptionMixin>("RiskAssumptionMixin");
 export interface RiskAssumptionMixin extends Entities.MixinEntity {

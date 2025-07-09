@@ -292,7 +292,7 @@ public static class PSCLogic
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
-        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 10 }, { 4, 10 }, { 5, 10 }, { 6, 50 }, { 7, 20 }, { 8, 10 }, {9, 10 }, {10, 50 }, {11, 30 }, {12, 10 }, {13, 10 }, {14, 10 } });
+        SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 10 }, { 4, 10 }, { 5, 10 }, { 6, 10 }, { 7, 10 }, { 8, 10 }, {9, 50 }, {10, 50 }, {11, 10 }, {12, 10 }, {13, 50 }, {14, 50 }, {15, 20 } });
 
         Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectRequirementEntity).NicePluralName() };
         sheets.Append(newSheet);
@@ -306,24 +306,26 @@ public static class PSCLogic
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.InOut).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Origin).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.IsFunctional).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.CreationDate).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Source).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Type).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Priority).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Status).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.TargetGoals).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Estimation).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Order).NiceName(), CellValues.String, 2),
             ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.TestCase).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Ideal).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Goal).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Minimum).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.AcceptanceCriteria).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Dependencies).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectRequirementEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).Select(pr => new { pr, Goals = pr.TargetGoals.Select(g => g.Entity.UniqID).ToString(", ") } ).ToList();
+        var nodes = Database.Query<ProjectRequirementEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route)
+            .Select(pr => new { pr, Goals = pr.TargetGoals.Select(g => g.Entity.UniqID).ToString(", "), Dependencies = pr.Dependencies.Select(d => d.Entity.UniqID).ToString(", ") } ).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -332,17 +334,18 @@ public static class PSCLogic
                     ConstructCell(node.pr.UniqID, CellValues.String, 1),
                     ConstructCell(node.pr.RouteId!, CellValues.String, 1),
                     ConstructCell(node.pr.InOut.NiceToString()!, CellValues.String, 1),
-                    ConstructCell(node.pr.Origin.NiceToString()!, CellValues.String, 1),
-                    ConstructCell(node.pr.IsFunctional.ToString()!, CellValues.String, 1),
+                    ConstructCell(node.pr.CreationDate.ToShortDateString()!, CellValues.String, 1),
+                    ConstructCell(node.pr.Source ?? "", CellValues.String, 1),
+                    ConstructCell(node.pr.Type?.NiceToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.pr.Priority?.NiceToString() ?? "", CellValues.String, 1),
+                    ConstructCell(node.pr.Status?.NiceToString() ?? "", CellValues.String, 1),
                     ConstructCell(node.pr.Title, CellValues.String, 5),
                     ConstructCell(node.Goals, CellValues.String, 5),
                     ConstructCell(node.pr.Estimation?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(node.pr.Order?.ToString() ?? "", CellValues.String, 1),
                     ConstructCell(ConvertHtmlToPlainText(node.pr.Description ?? ""), CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.pr.TestCase ?? ""), CellValues.String, 5),
-                    ConstructCell(node.pr.Ideal ?? "", CellValues.String, 5),
-                    ConstructCell(node.pr.Goal ?? "", CellValues.String, 5),
-                    ConstructCell(node.pr.Minimum?? "", CellValues.String, 5),
+                    ConstructCell(ConvertHtmlToPlainText(node.pr.AcceptanceCriteria ?? ""), CellValues.String, 5),
+                    ConstructCell(node.Dependencies, CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
