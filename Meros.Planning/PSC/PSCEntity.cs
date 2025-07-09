@@ -73,6 +73,8 @@ public enum PSCMessage
     Row0GoalNodeWithId1NotFound,
     [Description("Row {0}, Dependent node with Id {1} not found.")]
     Row0DependentNodeWithId1NotFound,
+    [Description("Id {0} in following rows is repeated. {1} ")]
+    Id0InFollowingRowsIsRepeated1,
 }
 
 public class PSCConnection

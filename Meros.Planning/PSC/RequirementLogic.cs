@@ -152,8 +152,8 @@ public static class RequirementLogic
 
                 RequirementImportDto item = new RequirementImportDto { RowNumber = i };
                 item.RouteId = idCell != null ? document.GetCellValue(idCell)?.Trim().Trim('.') : null;
-                if(inOutCell != null && Enum.TryParse<RequirementScope>(document.GetCellValue(inOutCell)?.Trim(), true, out var inOut))
-                    item.InOut = inOut;
+                if(inOutCell != null)
+                    item.InOut = EnumExtensions.TryParseEnumByNameOrNiceToString<RequirementScope>(document.GetCellValue(inOutCell)?.Trim() ?? "");
 
                 if (creationDateCell != null)
                 {
@@ -165,14 +165,14 @@ public static class RequirementLogic
                 if(sourceCell != null)
                     item.Source = document.GetCellValue(sourceCell)?.Trim();
 
-                if (typeCell != null && Enum.TryParse<RequirementType>(document.GetCellValue(typeCell)?.Trim(), true, out var type))
-                    item.Type = type;                
+                if (typeCell != null)
+                    item.Type = EnumExtensions.TryParseEnumByNameOrNiceToString<RequirementType>(document.GetCellValue(typeCell)?.Trim() ?? "");                
 
-                if (priorityCell != null && Enum.TryParse<RequirementPriority>(document.GetCellValue(priorityCell)?.Trim(), true, out var prio))
-                    item.Priority = prio;                
+                if (priorityCell != null)
+                    item.Priority = EnumExtensions.TryParseEnumByNameOrNiceToString<RequirementPriority>(document.GetCellValue(priorityCell)?.Trim() ?? "");                
 
-                if (statusCell != null && Enum.TryParse<RequirementStatus>(document.GetCellValue(statusCell)?.Trim(), true, out var status))
-                    item.Status = status;
+                if (statusCell != null)
+                    item.Status = EnumExtensions.TryParseEnumByNameOrNiceToString<RequirementStatus>(document.GetCellValue(statusCell)?.Trim() ?? "");
 
                 item.Title = titleCell != null ? document.GetCellValue(titleCell)?.Trim() : null;
 
@@ -193,10 +193,23 @@ public static class RequirementLogic
 
                 if (!item.RouteId.IsNullOrEmpty())
                     importedList.Add(item);
+                else
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(item.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.RouteId).NiceName()));
+            }
+
+            var duplicatedIds = importedList.GroupBy(d => d.RouteId!.Trim('.')).Where(gr => gr.Count() > 1).ToList();
+            if(duplicatedIds.Count > 0)
+            {
+                foreach (var item in duplicatedIds)
+                    AddError(result, PSCMessage.Id0InFollowingRowsIsRepeated1.NiceToString(item.Key, item.Select(i => i.RowNumber).ToString(", ")));
+                return result;
             }
 
             foreach (var dto in importedList)
             {
+                if (!dto.InOut.HasValue)
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.InOut).NiceName()));
+
                 if (dto.RouteId!.Contains('.'))
                 {
                     var parentId = dto.RouteId.BeforeLast(".");
@@ -235,7 +248,7 @@ public static class RequirementLogic
                     foreach (var req in dto.Dependencies)
                     {
                         var inDB = requirements.GetValueOrDefault(req.Trim('.') + ".");
-                        var inExcel = importedList.SingleOrDefault(l => l.RowNumber < dto.RowNumber && l.RouteId == req);
+                        var inExcel = importedList.SingleOrDefault(l => l.RouteId == req);
                         if (inDB == null && inExcel == null)
                             AddError(result, PSCMessage.Row0DependentNodeWithId1NotFound.NiceToString(dto.RowNumber, req));
                     }
@@ -300,7 +313,16 @@ public static class RequirementLogic
                     result.ImportedCount++;
                 }
 
-                if(result.ImportedCount > 0)
+                foreach (var dto in importedList.Where(d => d.Dependencies.Count > 0))
+                {
+                    var node = requirements.GetOrThrow(dto.RouteId + ".");
+                    node.Dependencies = dto.Dependencies.Select(r => requirements.GetOrThrow(r.Trim('.') + '.').ToLite()).ToMList();
+
+                    using (OperationLogic.AllowSave<ProjectRequirementEntity>())
+                        node.Save();
+                }
+
+                if (result.ImportedCount > 0)
                 {
                     var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());                    
                     pd.Add($"{TypeLogic.GetCleanName(typeof(ProjectRequirementEntity))}{model.Project.Id}", ["Null"]);
@@ -323,18 +345,33 @@ public static class RequirementLogic
     {
         return worksheetPart.Worksheet.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
     }
+}
 
-    static string? PreviousRoutId(string inputStr)
+public static class EnumExtensions
+{
+    public static TEnum? TryParseEnumByNameOrNiceToString<TEnum>(string input) where TEnum : struct, Enum
     {
-        var lastNumber = inputStr.Split('.').Last().ToInt();
+        if (string.IsNullOrWhiteSpace(input))
+            return null;
 
-        if(lastNumber > 1 && inputStr.Contains("."))
-            return $"{inputStr.BeforeLast(".")}.{lastNumber - 1}";
+        // Try by Name (case-insensitive)
+        if (Enum.TryParse<TEnum>(input, ignoreCase: true, out var result))
+            return result;
 
-        if(lastNumber > 1)
-            return (lastNumber -1).ToString();
+        // Try by NiceToString (case-sensitive, since NiceToString uses localized strings)
+        foreach (var value in Enum.GetValues(typeof(TEnum)).Cast<TEnum>())
+        {
+            if (value.NiceToString() == input)
+                return value;
+        }
 
         return null;
+    }
+
+    public static TEnum ParseEnumByNameOrNiceToString<TEnum>(string input) where TEnum : struct, Enum
+    {
+        return TryParseEnumByNameOrNiceToString<TEnum>(input)
+            ?? throw new ArgumentException($"Value '{input}' is not a valid {typeof(TEnum).Name} name or NiceToString.");
     }
 }
 

@@ -646,6 +646,7 @@
     <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
     <Member Name="Hide" Description="Verstecken" />
     <Member Name="HideDetail" Description="Detail ausblenden" />
+    <Member Name="Id0InFollowingRowsIsRepeated1" Description="Die Id {0} wird in den folgenden Zeilen wiederholt. {1}" />
     <Member Name="ImportFromExcel" Description="Import aus Excel" />
     <Member Name="ImportFromServiceTemplate" Description="Aus Servicevorlage importieren" />
     <Member Name="InsertSibling" Description="Geschwistermodell einfügen" />
@@ -756,9 +757,9 @@
     <Member Name="Summary" Description="Zusammenfassung" />
   </Type>
   <Type Name="RequirementPriority" Description="Priorität der Anforderung">
-    <Member Name="CouldHave" Description="Könnte haben" />
-    <Member Name="MustHave" Description="Muss haben" />
-    <Member Name="ShouldHave" Description="Sollte haben" />
+    <Member Name="CouldHave" Description="Could have" />
+    <Member Name="MustHave" Description="Must have" />
+    <Member Name="ShouldHave" Description="Should have" />
   </Type>
   <Type Name="RequirementScope" Description="Umfang der Anforderungen">
     <Member Name="IN" Description="IN" />
