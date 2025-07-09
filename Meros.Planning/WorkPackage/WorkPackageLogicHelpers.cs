@@ -378,11 +378,13 @@ static class WorkPackageLogicHelpers
             return result;
         }
 
-        static void AddError(WorkPackageImportResultModel result, string error)
-        {
-            result.ErrorCount++;
-            result.Errors.Add(error);
-        }
+
+    }
+
+    public static void AddError(WorkPackageImportResultModel result, string error)
+    {
+        result.ErrorCount++;
+        result.Errors.Add(error);
     }
 
     public static string? PreviousRoutId(string inputStr)

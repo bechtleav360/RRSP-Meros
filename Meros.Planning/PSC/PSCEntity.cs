@@ -62,7 +62,19 @@ public enum PSCMessage
     ScopeCatalogue,
     Show,
     Hide,
-    SelectAnotherRowToSaveTheChanges
+    SelectAnotherRowToSaveTheChanges,
+    [Description("Row {0}, Parent node of Id {1} not found.")]
+    Row0ParentNodeOfId1NotFound,
+    [Description("Row {0}, Previous node of Id {1} not found.")]
+    Row0PreviousNodeOf1NotFound,
+    [Description("Row {0}, '{1}' is not set.")]
+    Row01IsNotSet,
+    [Description("Row {0}, Goal node with Id {1} not found.")]
+    Row0GoalNodeWithId1NotFound,
+    [Description("Row {0}, Dependent node with Id {1} not found.")]
+    Row0DependentNodeWithId1NotFound,
+    [Description("Id {0} in following rows is repeated. {1} ")]
+    Id0InFollowingRowsIsRepeated1,
 }
 
 public class PSCConnection

@@ -328,6 +328,7 @@
     <Member Name="SpecialResource" Description="Spezialressource" />
     <Member Name="SpecialResourceEndDate" Description="Enddatum der Spezialressource" />
     <Member Name="TypicalDay" Description="Typischer Tag" />
+    <Member Name="YearlyGoal" Description="Jährliches Ziel" />
   </Type>
   <Type Name="WorkDayModel" Description="Arbeitstag">
     <Member Name="CompareWithUser" Description="Vergleichen mit Benutzer" />
@@ -424,6 +425,7 @@
     <Member Name="Locked" Description="Abgeschlossen" />
     <Member Name="LockTheDay" Description="Den Tag abschließen" />
     <Member Name="MicroMacro" Description="Mikro / Makro" />
+    <Member Name="MissingWorkLogs" Description="Fehlende Arbeitsprotokolle" />
     <Member Name="MoreThanOneTaskAlreadyAssociatedToThisEvent" Description="Mehr als eine Aufgabe ist bereits mit diesem Ereignis verbunden" />
     <Member Name="NotBillable" Description="Nicht fakturierbar" />
     <Member Name="NoteYouCanOpenTheWorkLogInModalByPressingCtrlClick" Description="HINWEIS: Sie können das Arbeitsprotokoll in einem neuen Modal öffnen, indem Sie Strg-Klick drücken." />
@@ -446,6 +448,7 @@
     <Member Name="WorkLogsRecursive" Description="Arbeitsprotokolle rekursiv" />
     <Member Name="YouCanNotChangeAnApprovedWorkLog" Description="Sie können ein genehmigtes Arbeitsprotokoll nicht ändern" />
     <Member Name="YouHaveNotBillingAccessInThisProject" Description="Sie haben keinen Abrechnungszugriff in diesem Projekt" />
+    <Member Name="YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp" Description="Sie haben seit 7 Tagen keine Arbeitsstunden mehr erfasst, bitte holen Sie dies nach." />
   </Type>
   <Type Name="WorkLogOperation">
     <Member Name="AddToDelimitationDocument" Description="Zum Abgrenzungsdokument hinzufügen" />

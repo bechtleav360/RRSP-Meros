@@ -12,19 +12,25 @@ public class ProjectRequirementEntity : Entity, IProjectScope
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
-
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
 
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
+    public DateTime CreationDate { get; set; }
+
+    public RequirementType? Type { get; set; }
+    
+    public RequirementPriority? Priority { get; set; }
+
+    public RequirementStatus? Status { get; set; }
+
     [Description("IN / OUT")]
     public RequirementScope InOut { get; set; }
 
-    public RequirementOrigin Origin { get; set; }
-
-    public bool IsFunctional { get; set; }
+    [StringLengthValidator(Max = 100)]
+    public string? Source { get; set; }
 
     [StringLengthValidator()]
     public string Title { get; set; }
@@ -40,16 +46,10 @@ public class ProjectRequirementEntity : Entity, IProjectScope
     public string? Description { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? TestCase { get; set; }
+    public string? AcceptanceCriteria { get; set; }
 
-    [StringLengthValidator(Max = 100)]
-    public string? Ideal { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? Goal { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? Minimum { get; set; }
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<ProjectRequirementEntity>> Dependencies { get; set; } = [];
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"R.{RouteId}");
@@ -107,7 +107,31 @@ public enum RequirementMessage
     Minimum,
     Maximum,
     PlanValue,
-    RiskFactor
+    RiskFactor,
+}
+
+public enum RequirementType
+{
+    Funcitonal,
+    NonFunctional,
+    Constraint
+}
+
+public enum RequirementPriority
+{
+    MustHave,
+    ShouldHave,
+    CouldHave
+}
+
+public enum RequirementStatus
+{
+    New,
+    Analyzed,
+    Specified,
+    Implemented,
+    Tested,
+    Accepted
 }
 
 public class RequirementFilterModel : ModelEntity

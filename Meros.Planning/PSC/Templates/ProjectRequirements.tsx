@@ -1,11 +1,11 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, EntityCombo, CheckboxLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityCombo, CheckboxLine, EntityStrip } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
-import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
-import { EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
+import { PlanningGroupEntity, ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
+import { EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { PSCClient } from '../PSCClient'
@@ -13,6 +13,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { DateTime } from 'luxon'
 
 
 export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -35,19 +36,20 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
     modifiedNodes?.forEach(oldItem => {
       var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
+        newItem.creationDate = oldItem.node.creationDate;
         newItem.inOut = oldItem.node.inOut;
-        newItem.origin = oldItem.node.origin;
-        newItem.isFunctional = oldItem.node.isFunctional;
+        newItem.source = oldItem.node.source;
+        newItem.type = oldItem.node.type;
+        newItem.priority = oldItem.node.priority;
+        newItem.status = oldItem.node.status;
         newItem.title = oldItem.node.title;
         newItem.targetGoals = [...oldItem.node.targetGoals];
         newItem.parent = oldItem.node.parent;
         newItem.estimation = oldItem.node.estimation;
         newItem.order = oldItem.node.order;
         newItem.description = oldItem.node.description;
-        newItem.testCase = oldItem.node.testCase;
-        newItem.ideal = oldItem.node.ideal;
-        newItem.goal = oldItem.node.goal;
-        newItem.minimum = oldItem.node.minimum;
+        newItem.acceptanceCriteria = oldItem.node.acceptanceCriteria;
+        newItem.dependencies = [...oldItem.node.dependencies];
         newItem.mixins = structuredClone(oldItem.node.mixins);
         newItem.error = structuredClone(oldItem.node.error);
         newItem.saving = oldItem.node.saving;
@@ -55,7 +57,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
       }
     });
 
-    var newNode =  ProjectRequirementEntity.New({ project: p.project, inOut: 'IN', origin: 'Internal', isFunctional: true });
+    var newNode = ProjectRequirementEntity.New({ project: p.project, creationDate: DateTime.now().toISO(), inOut: 'IN', source: 'Internal', type: 'Funcitonal' });
 
     return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, newNode);
   }), [p.project], { avoidReset: true });
@@ -127,7 +129,6 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
 
           <div className="row">
             <div className="col-sm-4">
-              <AutoLine ctx={ctx.subCtx(r => r.inOut)} />
               <EntityLine ctx={ctx.subCtx(r => r.parent)}
                 itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
                 findOptions={{
@@ -139,42 +140,39 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
                     { token: ProjectRequirementEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                   ]
                 }} />
+              <AutoLine ctx={ctx.subCtx(r => r.inOut)} />
+              <AutoLine ctx={ctx.subCtx(r => r.priority)} />
 
             </div>
             <div className="col-sm-4">
-              <AutoLine ctx={ctx.subCtx(r => r.origin)} />
+              <AutoLine ctx={ctx.subCtx(r => r.source)} />
               <EntityCombo ctx={ctx.subCtx(r => r.estimation)} extraButtons={vl => <span className="input-group-text">{ProjectMessage.PD.niceToString()}</span>} />
+              <AutoLine ctx={ctx.subCtx(r => r.status)} />
             </div>
             <div className="col-sm-4">
+              <AutoLine ctx={ctx.subCtx(r => r.creationDate)} />
+              <AutoLine ctx={ctx.subCtx(r => r.type)} />
               <AutoLine ctx={ctx.subCtx(r => r.order)} />
-              <CheckboxLine ctx={ctx.subCtx(r => r.isFunctional)} inlineCheckbox />
             </div>
           </div>
-          <AutoLine ctx={ctx.subCtx(r => r.targetGoals)} />
+          <EntityStrip ctx={ctx.subCtx(r => r.targetGoals)} findOptions={{
+            queryName: ProjectGoalEntity,
+            filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.project), value: p.project, frozen: true }]
+          }} />
+          <EntityStrip ctx={ctx.subCtx(r => r.dependencies)} findOptions={{
+            queryName: ProjectRequirementEntity,
+            filterOptions: [{ token: ProjectRequirementEntity.token(pg => pg.project), value: p.project, frozen: true }]
+          }} />
           <HtmlEditorLine ctx={ctx.subCtx(r => r.description)}
             readOnly={ctx.readOnly}
             small
-            toolbarButtons={() => null}
             htmlAttributes={{ style: { minHeight: 140 } }}
           />
-          <HtmlEditorLine ctx={ctx.subCtx(r => r.testCase)} 
+          <HtmlEditorLine ctx={ctx.subCtx(r => r.acceptanceCriteria)} 
             readOnly={ctx.readOnly}
             small
-            toolbarButtons={() => <div />}
             htmlAttributes={{ style: { minHeight: 140 } }}
           />
-
-          <div className="row">
-            <div className="col-sm-4">
-              <AutoLine ctx={ctx.subCtx(r => r.minimum)} />
-            </div>
-            <div className="col-sm-4">
-              <AutoLine ctx={ctx.subCtx(r => r.goal)} />
-            </div>
-            <div className="col-sm-4">
-              <AutoLine ctx={ctx.subCtx(r => r.ideal)} />
-            </div>
-          </div>
         </div>);        
       }}
     />
