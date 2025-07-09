@@ -498,22 +498,23 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectRequirementEntity" Description="Projektanforderung" PluralDescription="Anforderungen an das Projekt">
+    <Member Name="AcceptanceCriteria" Description="Akzeptanzkriterien" />
+    <Member Name="CreationDate" Description="Erstellungsdatum" />
+    <Member Name="Dependencies" Description="Abhängigkeiten" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Estimation" Description="Schätzung" />
-    <Member Name="Goal" Description="Ziel" />
-    <Member Name="Ideal" Description="Ideal" />
     <Member Name="InOut" Description="IN / OUT" />
-    <Member Name="IsFunctional" Description="Ist funktional" />
-    <Member Name="Minimum" Description="Minimum" />
     <Member Name="Order" Description="Reihenfolge" />
-    <Member Name="Origin" Description="Herkunft" />
     <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Priority" Description="Priorität" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Source" Description="Quelle" />
+    <Member Name="Status" Description="Status" />
     <Member Name="TargetGoals" Description="Zielvorgaben" />
-    <Member Name="TestCase" Description="Testfall" />
     <Member Name="Title" Description="Titel" />
+    <Member Name="Type" Description="Typ" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ProjectRequirementOperation">
@@ -652,6 +653,11 @@
     <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
     <Member Name="RootNode" Description="Stammknoten" />
+    <Member Name="Row01IsNotSet" Description="Zeile {0}, '{1}' ist nicht gesetzt." />
+    <Member Name="Row0DependentNodeWithId1NotFound" Description="Zeile {0}, Abhängiger Knoten mit Id {1} nicht gefunden." />
+    <Member Name="Row0GoalNodeWithId1NotFound" Description="Zeile {0}, Zielknoten mit Id {1} nicht gefunden." />
+    <Member Name="Row0ParentNodeOfId1NotFound" Description="Zeile {0}, übergeordneter Knoten von Id {1} nicht gefunden." />
+    <Member Name="Row0PreviousNodeOf1NotFound" Description="Zeile {0}, vorheriger Knoten von Id {1} nicht gefunden." />
     <Member Name="ScopeCatalogue" Description="Leistungsumfangskatalog" />
     <Member Name="SelectAnotherRowToSaveTheChanges" Description="Wählen Sie eine weitere Zeile, um die Änderungen zu speichern." />
     <Member Name="Show" Description="Zeigen" />
@@ -749,14 +755,27 @@
     <Member Name="RiskFactor" Description="Risikofaktor" />
     <Member Name="Summary" Description="Zusammenfassung" />
   </Type>
-  <Type Name="RequirementOrigin" Description="Herkunft des Bedarfs">
-    <Member Name="Customer" Description="Kunde" />
-    <Member Name="Internal" Description="Intern" />
-    <Member Name="Quality" Description="Qualität" />
+  <Type Name="RequirementPriority" Description="Priorität der Anforderung">
+    <Member Name="CouldHave" Description="Könnte haben" />
+    <Member Name="MustHave" Description="Muss haben" />
+    <Member Name="ShouldHave" Description="Sollte haben" />
   </Type>
   <Type Name="RequirementScope" Description="Umfang der Anforderungen">
     <Member Name="IN" Description="IN" />
     <Member Name="OUT" Description="OUT" />
+  </Type>
+  <Type Name="RequirementStatus" Description="Anforderungsstatus">
+    <Member Name="Accepted" Description="Abgenommen" />
+    <Member Name="Analyzed" Description="Analysiert" />
+    <Member Name="Implemented" Description="Implementiert" />
+    <Member Name="New" Description="Neu" />
+    <Member Name="Specified" Description="Spezifiziert" />
+    <Member Name="Tested" Description="Getestet" />
+  </Type>
+  <Type Name="RequirementType" Description="Anforderungsart">
+    <Member Name="Constraint" Description="Einschränkung" />
+    <Member Name="Funcitonal" Description="Funktional" />
+    <Member Name="NonFunctional" Description="Nicht funktional" />
   </Type>
   <Type Name="ResourcePlanMessage">
     <Member Name="AbsenceOverview" Description="Abwesenheitsübersicht" />
