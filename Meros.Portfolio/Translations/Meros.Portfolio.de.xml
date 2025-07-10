@@ -26,16 +26,9 @@
     <Member Name="Offer" Description="Angebot" />
     <Member Name="Opportunity" Description="Gelegenheit" />
   </Type>
-  <Type Name="PortfolioDirectingGroupEntity" Description="Portfolioleitungsgruppe (PfDG)" Gender="f">
-    <Member Name="Members" Description="Mitglieder" />
-    <Member Name="Unique" Description="Einzigartig" />
-  </Type>
   <Type Name="PortfolioDirectingGroupMemberEmbedded" Description="Portfolioleitungsgruppe-Mitglied  ">
     <Member Name="IsChair" Description="Ist Vorsitz" />
     <Member Name="Member" Description="Mitglied" />
-  </Type>
-  <Type Name="PortfolioDirectingGroupOperation">
-    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioEntity" Description="Portfolio" PluralDescription="Portfolios" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
@@ -43,6 +36,13 @@
     <Member Name="Projects" Description="Projekte" />
     <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="SteeringCommittee" Description="Lenkungsausschuss" />
+  </Type>
+  <Type Name="PortfolioGlobalConfigurationEntity" Description="Globale Portfoliokonfiguration">
+    <Member Name="DirectingGroupMembers" Description="Portfolioleitungsgruppe (PfDG)" />
+    <Member Name="Unique" Description="Einzigartig" />
+  </Type>
+  <Type Name="PortfolioGlobalConfigurationOperation">
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -59,7 +59,6 @@
     <Member Name="PortfolioProjectStatusReports" Description="Portfolio-Projektstatusberichte" />
   </Type>
   <Type Name="PortfolioSteeringCommitteeMemberEmbedded" Description="Portfoliolenkungsausschusses-Mitgleid">
-    <Member Name="IsChair" Description="Ist Vorsitz" />
     <Member Name="IsManager" Description="Ist Portfolioleitung (PfM)" />
     <Member Name="Member" Description="Mitglied" />
   </Type>
@@ -79,6 +78,7 @@
   <Type Name="ProjectInitiationMessage">
     <Member Name="ApprovingAuthorityPlaceholder" Description="Der zuständige Entscheidungsträger, wie durch die Führungsstruktur vorgegeben." />
     <Member Name="AssumptionsPlaceholder" Description="In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;" />
+    <Member Name="BusinessNeedProblemOpportunity" Description="Geschäftsbedarf /Problem / Möglichkeit" />
     <Member Name="ConstraintsPlaceholder" Description="Beschreiben Sie alle wichtigen Restriktionen in Bezug auf Zeitplan, Budget, Ressourcen oder zu verwendende bzw. zu beschaffende Produkte. Sie können entscheidungs- und compliancebezogene Restriktionen darstellen, sowie solche, die sich aus der Organisation und dem externen Umfeld ergeben." />
     <Member Name="ContextSituationPlaceholder" Description="Beschreiben Sie den Grund, aus dem das Projekt initiiert werden sollte. Beschreiben Sie die Situation, die durch das Projekt angegangen wird, z. B. in dem es auf einen geschäftlichen Bedarf reagiert, eine Antwort auf ein Problem liefert oder eine Möglichkeit nutzt. Der Kontext des Projekts kann durch eine Kombination der oben genannten Szenarien beschrieben werden." />
     <Member Name="DateOfRequestPlaceholder" Description="Datum, an dem der Projektinitiierungsantrag ausgefüllt wird." />
