@@ -1,5 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="DocumentSensitivity" Description="Sensibilität von Dokumenten">
+    <Member Name="Basic" Description="Grundlegend" />
+    <Member Name="High" Description="Hoch" />
+    <Member Name="Public" Description="Öffentlich" />
+  </Type>
   <Type Name="FunnelEntryEntity" Description="Funnel-Eintrag" PluralDescription="Funnel-Einträge" Gender="m">
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Name" Description="Name" />
@@ -21,11 +26,23 @@
     <Member Name="Offer" Description="Angebot" />
     <Member Name="Opportunity" Description="Gelegenheit" />
   </Type>
+  <Type Name="PortfolioDirectingGroupEntity" Description="Portfolioleitungsgruppe (PfDG)" Gender="f">
+    <Member Name="Members" Description="Mitglieder" />
+    <Member Name="Unique" Description="Einzigartig" />
+  </Type>
+  <Type Name="PortfolioDirectingGroupMemberEmbedded" Description="Portfolioleitungsgruppe-Mitglied  ">
+    <Member Name="IsChair" Description="Ist Vorsitz" />
+    <Member Name="Member" Description="Mitglied" />
+  </Type>
+  <Type Name="PortfolioDirectingGroupOperation">
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="PortfolioEntity" Description="Portfolio" PluralDescription="Portfolios" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="Name" Description="Name" />
     <Member Name="Projects" Description="Projekte" />
     <Member Name="Responsible" Description="Verantwortlich" />
+    <Member Name="SteeringCommittee" Description="Lenkungsausschuss" />
   </Type>
   <Type Name="PortfolioOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -41,12 +58,83 @@
   <Type Name="PortfolioQuery">
     <Member Name="PortfolioProjectStatusReports" Description="Portfolio-Projektstatusberichte" />
   </Type>
+  <Type Name="PortfolioSteeringCommitteeMemberEmbedded" Description="Portfoliolenkungsausschusses-Mitgleid">
+    <Member Name="IsChair" Description="Ist Vorsitz" />
+    <Member Name="IsManager" Description="Ist Portfolioleitung (PfM)" />
+    <Member Name="Member" Description="Mitglied" />
+  </Type>
   <Type Name="ProjectCategoryEntity" Description="Projektkategorie" PluralDescription="Projekt-Kategorien">
     <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="ProjectCategoryOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectDeliveryType" Description="Art der Projektabwicklung">
+    <Member Name="InHouse" Description="intern" />
+    <Member Name="Mix" Description="Mix" />
+    <Member Name="NotKnown" Description="unbekannt" />
+    <Member Name="Outsourced" Description="extern" />
+  </Type>
+  <Type Name="ProjectInitiationMessage">
+    <Member Name="ApprovingAuthorityPlaceholder" Description="Der zuständige Entscheidungsträger, wie durch die Führungsstruktur vorgegeben." />
+    <Member Name="AssumptionsPlaceholder" Description="In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;" />
+    <Member Name="ConstraintsPlaceholder" Description="Beschreiben Sie alle wichtigen Restriktionen in Bezug auf Zeitplan, Budget, Ressourcen oder zu verwendende bzw. zu beschaffende Produkte. Sie können entscheidungs- und compliancebezogene Restriktionen darstellen, sowie solche, die sich aus der Organisation und dem externen Umfeld ergeben." />
+    <Member Name="ContextSituationPlaceholder" Description="Beschreiben Sie den Grund, aus dem das Projekt initiiert werden sollte. Beschreiben Sie die Situation, die durch das Projekt angegangen wird, z. B. in dem es auf einen geschäftlichen Bedarf reagiert, eine Antwort auf ein Problem liefert oder eine Möglichkeit nutzt. Der Kontext des Projekts kann durch eine Kombination der oben genannten Szenarien beschrieben werden." />
+    <Member Name="DateOfRequestPlaceholder" Description="Datum, an dem der Projektinitiierungsantrag ausgefüllt wird." />
+    <Member Name="EstimatedEffortPlaceholder" Description="Grobe Schätzungen in Personentagen. Falls bekannt, sollten alle anderen Kosten angegeben werden." />
+    <Member Name="HighLevel" Description="" />
+    <Member Name="ImpactPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
+    <Member Name="InitiatorPlaceholder" Description="Die Organisation, die das Projekt finanziert und der Hauptnutzenträger der Ergebnisse des Projekts ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des Projekts, die Projekteignerin bzw. den Projekteigner (PO)." />
+    <Member Name="LegalBasisPlaceholder" Description="Benennen Sie, falls vorhanden, die Rechtsgrundlage für den Projektinitiierungsantrag. Stellen Sie die Verbindung zu den strategischen Zielen der Organisation dar. Kann in Form einer Weisung durch die Behörden- oder Geschäftsleitung der Organisation vorliegen." />
+    <Member Name="OrganizationUnitPlaceholder" Description="Organisationseinheit (z. B. Referat, Abteilung), die das Projekt anfordert." />
+    <Member Name="OutcomesPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
+    <Member Name="ProjectOwnerPlaceholder" Description="Die Organisation, die das Projekt finanziert und der Hauptnutzenträger der Ergebnisse des Projekts ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des Projekts, die Projekteignerin bzw. den Projekteigner (PO)." />
+    <Member Name="ProjectTitlePlaceholder" Description="Vorschlag für einen Titel des Projekts" />
+    <Member Name="RisksPlaceholder" Description="Fügen Sie alle anfänglich identifizierten Risiken hinzu. Konzentrieren Sie sich auf geschäftliche Risiken." />
+    <Member Name="SolutionProviderPlaceholder" Description="Die das Projekt durchführende und für die von der Projekteignerin bzw.  dem Projekteigner (PO) angeforderten Liefergegenstände verantwortliche Organisationseinheit benennt eine Person, die als Lieferantin bzw. Lieferant fungiert, nämlich die Lösungsanbieterin bzw. den Lösungsanbieter (SP)." />
+    <Member Name="SuccessCriteriaPlaceholder" Description="In diesem Abschnitt sollten die übergeordneten Erfolgskriterien der geplanten Lösung beschrieben werden. Zumindest einige dieser Erfolgskriterien sollten mit den erwarteten Ergebnissen in Verbindung stehen. Betrachten Sie Erfolgskriterien als die Kriterien, anhand derer die geplante Lösung als Erfolg oder Misserfolg bewertet werden kann." />
+    <Member Name="TargetDeliveryDatePlaceholder" Description="Datum, an dem die Projektlieferung benötigt wird." />
+  </Type>
+  <Type Name="ProjectInitiationRequestEntity" Description="Projektinitiierungsantrag" Gender="m">
+    <Member Name="ApprovingAuthority" Description="Genehmigende Organisations-einheit" />
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="Constraints" Description="Restriktionen" />
+    <Member Name="ContextSituation" Description="Kontext/ Situation" />
+    <Member Name="DateOfRequest" Description="Datum der Anfrage" />
+    <Member Name="EstimatedEffort" Description="Geschätzter Aufwand" />
+    <Member Name="EstimatedEffortComment" Description="Geschätzter Aufwand (PTs)" />
+    <Member Name="Impact" Description="Auswirkungen" />
+    <Member Name="Initiator" Description="Projektinitiator/-in" />
+    <Member Name="LegalBasis" Description="Rechtsgrundlage" />
+    <Member Name="OrganizationUnit" Description="Organisations-einheit" />
+    <Member Name="Outcomes" Description="Ergebnisse" />
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="ProjectManager" Description="Projektleiter" />
+    <Member Name="ProjectOwner" Description="Projekteigner/-in (PO)" />
+    <Member Name="ProjectTitle" Description="Projekttitel" />
+    <Member Name="RejectReason" Description="Grund der Ablehnung" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="Sensitivity" Description="Empfindlichkeit" />
+    <Member Name="SolutionProvider" Description="Lösungsanbieter/-in (SP)" />
+    <Member Name="State" Description="Status" />
+    <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
+    <Member Name="TargetDeliveryDate" Description="Geplantes Lieferdatum" />
+    <Member Name="TypeOfDelivery" Description="Art der Lieferung" />
+    <Member Name="Version" Description="Version" />
+  </Type>
+  <Type Name="ProjectInitiationRequestOperation">
+    <Member Name="Approve" Description="Genehmigen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Reject" Description="Ablehnen" />
+    <Member Name="Request" Description="Anfragen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectInitiationRequestState" Description="Status de Projektinitiierungsantrag">
+    <Member Name="Approved" Description="Genehmigt" />
+    <Member Name="Draft" Description="Entwurf " />
+    <Member Name="Rejected" Description="Abgelehnt" />
+    <Member Name="Requested" Description="Angefordert" />
   </Type>
   <Type Name="ProjectPriority" Description="Priorität des Projekts">
     <Member Name="High" Description="Hoch" />

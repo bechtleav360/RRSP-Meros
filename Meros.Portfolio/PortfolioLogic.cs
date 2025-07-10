@@ -75,7 +75,6 @@ public static class PortfolioLogic
                   .WithSave(PortfolioOperation.Save)
                   .WithDelete(PortfolioOperation.Delete)
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member})
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair }, sc => sc.Element.IsChair)
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
                   .WithQuery(() => e => new
                   {

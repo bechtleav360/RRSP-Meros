@@ -35,8 +35,6 @@ public class PortfolioSteeringCommitteeMemberEmbedded : EmbeddedEntity
 {
     public Lite<UserEntity> Member { get; set; }
 
-    public bool IsChair { get; set; }
-
     public bool IsManager { get; set; }
 }
 

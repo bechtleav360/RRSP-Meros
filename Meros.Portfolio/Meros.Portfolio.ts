@@ -93,7 +93,6 @@ export const PortfolioSteeringCommitteeMemberEmbedded: Type<PortfolioSteeringCom
 export interface PortfolioSteeringCommitteeMemberEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioSteeringCommitteeMemberEmbedded";
   member: Entities.Lite<Authorization.UserEntity>;
-  isChair: boolean;
   isManager: boolean;
 }
 
@@ -147,7 +146,7 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   initiator: string;
   organizationUnit: string;
   projectOwner: string;
-  dateOfRequest: string /*DateOnly*/;
+  dateOfRequest: string /*DateOnly*/ | null;
   solutionProvider: string;
   approvingAuthority: string;
   estimatedEffort: number;
