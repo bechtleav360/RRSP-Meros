@@ -24,7 +24,7 @@ public class ProjectInitiationRequestEntity : Entity
     [StringLengthValidator(Max = 200)]
     public string ProjectOwner { get; set; }
 
-    public DateOnly? DateOfRequest { get; set; };
+    public DateOnly? DateOfRequest { get; set; }
 
     [StringLengthValidator(Max = 200)]
     public string SolutionProvider { get; set; }
