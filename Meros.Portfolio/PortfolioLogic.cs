@@ -133,15 +133,8 @@ public static class PortfolioLogic
             QueryLogic.Expressions.Register((FunnelEntryEntity e) => e.CustomerContacts());
             QueryLogic.Expressions.Register((FunnelEntryEntity e) => e.SupplierContacts());
 
-            sb.Include<PortfolioDirectingGroupEntity>()
-                  .WithSave(PortfolioDirectingGroupOperation.Save)
-                  .WithUniqueIndexMList(e => e.Members, m => m.Element.IsChair)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id
-                  });
 
+            PortfolioGlobalConfigurationLogic.Start(sb);
             ProjectInitiationRequestLogic.Start(sb);
         }
     }

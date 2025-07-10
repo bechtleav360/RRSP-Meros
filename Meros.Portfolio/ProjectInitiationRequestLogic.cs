@@ -1,3 +1,5 @@
+using Signum.Word;
+
 namespace Meros.Portfolio;
 
 public static class ProjectInitiationRequestLogic
@@ -18,9 +20,17 @@ public static class ProjectInitiationRequestLogic
                     e.State,
                     e.DateOfRequest,
                 });
+
+            WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
         }
     }
-    
+}
+
+public class ProjectInitiationRequestWordModel : WordModel<ProjectInitiationRequestEntity>
+{
+    public ProjectInitiationRequestWordModel(ProjectInitiationRequestEntity entity) : base(entity)
+    {
+    }
 }
 
 

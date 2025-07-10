@@ -3,13 +3,13 @@ using Signum.Authorization;
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PortfolioDirectingGroupEntity : Entity
+public class PortfolioGlobalConfigurationEntity : Entity
 {
     [UniqueIndex]
     public bool Unique { get; private set; } = true;
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<PortfolioDirectingGroupMemberEmbedded> Members { get; set; } = [];    
+    public MList<PortfolioDirectingGroupMemberEmbedded> DirectingGroupMembers { get; set; } = [];    
 }
 
 public class PortfolioDirectingGroupMemberEmbedded : EmbeddedEntity
@@ -21,7 +21,7 @@ public class PortfolioDirectingGroupMemberEmbedded : EmbeddedEntity
 }
 
 [AutoInit]
-public static class PortfolioDirectingGroupOperation
+public static class PortfolioGlobalConfigurationOperation
 {
-    public static readonly ExecuteSymbol<PortfolioDirectingGroupEntity> Save;
+    public static readonly ExecuteSymbol<PortfolioGlobalConfigurationEntity> Save;
 }

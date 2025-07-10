@@ -42,22 +42,11 @@ export type FunnelStatus =
   "Offer" |
   "Approved";
 
-export const PortfolioDirectingGroupEntity: Type<PortfolioDirectingGroupEntity> = new Type<PortfolioDirectingGroupEntity>("PortfolioDirectingGroup");
-export interface PortfolioDirectingGroupEntity extends Entities.Entity {
-  Type: "PortfolioDirectingGroup";
-  unique: boolean;
-  members: Entities.MList<PortfolioDirectingGroupMemberEmbedded>;
-}
-
 export const PortfolioDirectingGroupMemberEmbedded: Type<PortfolioDirectingGroupMemberEmbedded> = new Type<PortfolioDirectingGroupMemberEmbedded>("PortfolioDirectingGroupMemberEmbedded");
 export interface PortfolioDirectingGroupMemberEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioDirectingGroupMemberEmbedded";
   member: Entities.Lite<Authorization.UserEntity>;
   isChair: boolean;
-}
-
-export namespace PortfolioDirectingGroupOperation {
-  export const Save : Operations.ExecuteSymbol<PortfolioDirectingGroupEntity> = registerSymbol("Operation", "PortfolioDirectingGroupOperation.Save");
 }
 
 export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>("Portfolio");
@@ -68,6 +57,17 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   averageDailyRate: number;
   projects: Entities.MList<PortfolioProjectEmbedded>;
   steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
+}
+
+export const PortfolioGlobalConfigurationEntity: Type<PortfolioGlobalConfigurationEntity> = new Type<PortfolioGlobalConfigurationEntity>("PortfolioGlobalConfiguration");
+export interface PortfolioGlobalConfigurationEntity extends Entities.Entity {
+  Type: "PortfolioGlobalConfiguration";
+  unique: boolean;
+  directingGroupMembers: Entities.MList<PortfolioDirectingGroupMemberEmbedded>;
+}
+
+export namespace PortfolioGlobalConfigurationOperation {
+  export const Save : Operations.ExecuteSymbol<PortfolioGlobalConfigurationEntity> = registerSymbol("Operation", "PortfolioGlobalConfigurationOperation.Save");
 }
 
 export namespace PortfolioOperation {
