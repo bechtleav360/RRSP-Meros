@@ -36,6 +36,24 @@ export type FunnelStatus =
   "Offer" |
   "Approved";
 
+export const PortfolioDirectingGroupEntity: Type<PortfolioDirectingGroupEntity> = new Type<PortfolioDirectingGroupEntity>("PortfolioDirectingGroup");
+export interface PortfolioDirectingGroupEntity extends Entities.Entity {
+  Type: "PortfolioDirectingGroup";
+  unique: boolean;
+  members: Entities.MList<PortfolioDirectingGroupMemberEmbedded>;
+}
+
+export const PortfolioDirectingGroupMemberEmbedded: Type<PortfolioDirectingGroupMemberEmbedded> = new Type<PortfolioDirectingGroupMemberEmbedded>("PortfolioDirectingGroupMemberEmbedded");
+export interface PortfolioDirectingGroupMemberEmbedded extends Entities.EmbeddedEntity {
+  Type: "PortfolioDirectingGroupMemberEmbedded";
+  member: Entities.Lite<Authorization.UserEntity>;
+  isChair: boolean;
+}
+
+export namespace PortfolioDirectingGroupOperation {
+  export const Save : Operations.ExecuteSymbol<PortfolioDirectingGroupEntity> = registerSymbol("Operation", "PortfolioDirectingGroupOperation.Save");
+}
+
 export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>("Portfolio");
 export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   Type: "Portfolio";
@@ -43,6 +61,7 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   responsible: Entities.Lite<Authorization.UserEntity>;
   averageDailyRate: number;
   projects: Entities.MList<PortfolioProjectEmbedded>;
+  steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
 }
 
 export namespace PortfolioOperation {
@@ -62,6 +81,14 @@ export interface PortfolioProjectEmbedded extends Entities.EmbeddedEntity {
 
 export namespace PortfolioQuery {
   export const PortfolioProjectStatusReports: QueryKey = new QueryKey("PortfolioQuery", "PortfolioProjectStatusReports");
+}
+
+export const PortfolioSteeringCommitteeMemberEmbedded: Type<PortfolioSteeringCommitteeMemberEmbedded> = new Type<PortfolioSteeringCommitteeMemberEmbedded>("PortfolioSteeringCommitteeMemberEmbedded");
+export interface PortfolioSteeringCommitteeMemberEmbedded extends Entities.EmbeddedEntity {
+  Type: "PortfolioSteeringCommitteeMemberEmbedded";
+  member: Entities.Lite<Authorization.UserEntity>;
+  isChair: boolean;
+  isManager: boolean;
 }
 
 export const ProjectCategoryEntity: Type<ProjectCategoryEntity> = new Type<ProjectCategoryEntity>("ProjectCategory");

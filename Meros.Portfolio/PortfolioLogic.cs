@@ -74,6 +74,9 @@ public static class PortfolioLogic
             sb.Include<PortfolioEntity>()
                   .WithSave(PortfolioOperation.Save)
                   .WithDelete(PortfolioOperation.Delete)
+                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member})
+                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair }, sc => sc.Element.IsChair)
+                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -130,6 +133,15 @@ public static class PortfolioLogic
             QueryLogic.Expressions.Register((FunnelEntryEntity e) => e.BechtleContacts());
             QueryLogic.Expressions.Register((FunnelEntryEntity e) => e.CustomerContacts());
             QueryLogic.Expressions.Register((FunnelEntryEntity e) => e.SupplierContacts());
+
+            sb.Include<PortfolioDirectingGroupEntity>()
+                  .WithSave(PortfolioDirectingGroupOperation.Save)
+                  .WithUniqueIndexMList(e => e.Members, m => m.Element.IsChair)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id
+                  });
         }
     }
 

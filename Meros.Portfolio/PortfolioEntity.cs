@@ -17,6 +17,9 @@ public class PortfolioEntity : Entity, IProjectRisk
     [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioProjectEmbedded> Projects { get; set; } = [];
 
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PortfolioSteeringCommitteeMemberEmbedded> SteeringCommittee { get; set; } = [];
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -26,6 +29,15 @@ public static class PortfolioOperation
 {
     public static readonly ExecuteSymbol<PortfolioEntity> Save;
     public static readonly DeleteSymbol<PortfolioEntity> Delete;
+}
+
+public class PortfolioSteeringCommitteeMemberEmbedded : EmbeddedEntity
+{
+    public Lite<UserEntity> Member { get; set; }
+
+    public bool IsChair { get; set; }
+
+    public bool IsManager { get; set; }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
