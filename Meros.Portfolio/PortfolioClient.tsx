@@ -20,6 +20,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(FunnelEntryEntity, a => import('./Templates/FunnelEntry'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio')));
     Navigator.addSettings(new EntitySettings(ProjectInitiationRequestEntity, a => import('./Templates/ProjectInitiationRequest'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
 
     Finder.formatRules.push({
       name: "ProjectProgressType",

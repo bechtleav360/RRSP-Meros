@@ -57,6 +57,7 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   averageDailyRate: number;
   projects: Entities.MList<PortfolioProjectEmbedded>;
   steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
+  criterias: Entities.MList<PortfolioEvaluationCriteriaEmbedded>;
 }
 
 export const PortfolioGlobalConfigurationEntity: Type<PortfolioGlobalConfigurationEntity> = new Type<PortfolioGlobalConfigurationEntity>("PortfolioGlobalConfiguration");
@@ -69,6 +70,37 @@ export interface PortfolioGlobalConfigurationEntity extends Entities.Entity {
 export namespace PortfolioGlobalConfigurationOperation {
   export const Save : Operations.ExecuteSymbol<PortfolioGlobalConfigurationEntity> = registerSymbol("Operation", "PortfolioGlobalConfigurationOperation.Save");
 }
+
+export const PortfolioEvaluationCriteriaEmbedded: Type<PortfolioEvaluationCriteriaEmbedded> = new Type<PortfolioEvaluationCriteriaEmbedded>("PortfolioEvaluationCriteriaEmbedded");
+export interface PortfolioEvaluationCriteriaEmbedded extends Entities.EmbeddedEntity {
+  Type: "PortfolioEvaluationCriteriaEmbedded";
+  criteria: PortfolioEvaluationCriteriaEntity;
+  score: number | null;
+}
+
+export const PortfolioEvaluationCriteriaEntity: Type<PortfolioEvaluationCriteriaEntity> = new Type<PortfolioEvaluationCriteriaEntity>("PortfolioEvaluationCriteria");
+export interface PortfolioEvaluationCriteriaEntity extends Entities.Entity {
+  Type: "PortfolioEvaluationCriteria";
+  dimension: PortfolioEvaluationDimension;
+  name: string;
+  weight: number;
+  reverse: boolean;
+  order: number;
+  disabled: boolean;
+}
+
+export namespace PortfolioEvaluationCriteriaOperation {
+  export const Save : Operations.ExecuteSymbol<PortfolioEvaluationCriteriaEntity> = registerSymbol("Operation", "PortfolioEvaluationCriteriaOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PortfolioEvaluationCriteriaEntity> = registerSymbol("Operation", "PortfolioEvaluationCriteriaOperation.Delete");
+}
+
+export const PortfolioEvaluationDimension: EnumType<PortfolioEvaluationDimension> = new EnumType<PortfolioEvaluationDimension>("PortfolioEvaluationDimension");
+export type PortfolioEvaluationDimension =
+  "Dimension1_StrategicImportance" |
+  "Dimension2_Urgency" |
+  "Dimension3_ResourcesAndFeasibility" |
+  "Dimension4_RiskAssessment" |
+  "Dimension5_PortfolioIntegration";
 
 export namespace PortfolioOperation {
   export const Save : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Save");

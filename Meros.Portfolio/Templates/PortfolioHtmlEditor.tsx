@@ -24,7 +24,7 @@ export default function PortfolioHtmlEditor(p: {
   );
 }
 
-export function PortfolioHtmlViewer(p: { text: string }): React.JSX.Element {
+export function PortfolioHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }): React.JSX.Element {
 
   var binding = new ReadonlyBinding(p.text, "");
 
@@ -33,6 +33,7 @@ export function PortfolioHtmlViewer(p: { text: string }): React.JSX.Element {
       <ErrorBoundary>
         <HtmlEditor readOnly
           binding={binding}
+          htmlAttributes={p.htmlAttributes}
           small
           plugins={[
             new LinkExtension(),
