@@ -133,7 +133,7 @@ public class PlanningController : ControllerBase
             list.AddRange(workLogs);
 
             var uaDic = list.GroupToDictionary(l => l.User);
-            var users = Database.Query<UserEntity>().Where(u => u.Mixin<UserProjectMixin>().OrganizationlUnit == model.OrganizationalUnit && u.State == UserState.Active).Select(u => u.ToLite()).ToList();
+            var users = Database.Query<UserEntity>().Where(u => u.Mixin<UserProjectMixin>().OrganizationlUnit.Is(model.OrganizationalUnit) && u.State == UserState.Active).Select(u => u.ToLite()).ToList();
             foreach (var user in users)
             {
                 dic.Add(user.Key(), uaDic.TryGetC(user));
