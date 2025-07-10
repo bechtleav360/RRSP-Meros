@@ -142,6 +142,8 @@ public static class PortfolioLogic
                       Entity = e,
                       e.Id
                   });
+
+            ProjectInitiationRequestLogic.Start(sb);
         }
     }
 

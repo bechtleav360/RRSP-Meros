@@ -11,8 +11,8 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>
-      <Tabs >
-        <Tab title={FrameMessage.Main.niceToString()} >
+      <Tabs id="appTabs" defaultActiveKey={"main"} >
+        <Tab eventKey="main" title={FrameMessage.Main.niceToString()} >
           <div className="row">
             <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(a => a.name)} />
@@ -55,7 +55,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
 
           />
         </Tab>
-        <Tab title={ctx.subCtx(ProjectRiskMixin).niceName(p => p.riskManagement)}>
+        <Tab eventKey="risk" title={ctx.subCtx(ProjectRiskMixin).niceName(p => p.riskManagement)}>
           <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
             getComponent={rctx => {
               return (
@@ -78,11 +78,9 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           {!ctx.value.isNew && <PortfolioRiskManagement portfoli={ctx.value} />}
 
         </Tab>
-        <Tab title={PortfolioEntity.nicePropertyName(a => a.steeringCommittee)} >
-
+        <Tab eventKey="steering" title={PortfolioEntity.nicePropertyName(a => a.steeringCommittee)} >
           <EntityTable ctx={ctx.subCtx(a => a.steeringCommittee)} />
         </Tab>
-
         {addAdditionalTabs(p.ctx.frame)}
       </Tabs>
 
