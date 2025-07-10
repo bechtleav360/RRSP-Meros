@@ -2,7 +2,7 @@ import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { FunnelEntryEntity, FunnelEntryOperation, PortfolioDirectingGroupEntity, PortfolioEntity, ProjectInitiationRequestEntity } from './Meros.Portfolio'
+import { FunnelEntryEntity, FunnelEntryOperation, PortfolioDirectingGroupEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity, ProjectInitiationRequestEntity } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -20,6 +20,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(FunnelEntryEntity, a => import('./Templates/FunnelEntry'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(PortfolioDirectingGroupEntity, a => import('./Templates/PortfolioDirectingGroup')));
     Navigator.addSettings(new EntitySettings(ProjectInitiationRequestEntity, a => import('./Templates/ProjectInitiationRequest'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
 
     Finder.formatRules.push({
       name: "ProjectProgressType",

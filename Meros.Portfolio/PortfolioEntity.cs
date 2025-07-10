@@ -20,6 +20,9 @@ public class PortfolioEntity : Entity, IProjectRisk
     [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioSteeringCommitteeMemberEmbedded> SteeringCommittee { get; set; } = [];
 
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PortfolioEvaluationCriteriaEmbedded> Criterias { get; set; } = [];
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -38,6 +41,13 @@ public class PortfolioSteeringCommitteeMemberEmbedded : EmbeddedEntity
     public bool IsChair { get; set; }
 
     public bool IsManager { get; set; }
+}
+
+public class PortfolioEvaluationCriteriaEmbedded : EmbeddedEntity
+{
+    public PortfolioEvaluationCriteriaEntity Criteria { get; set; }
+
+    public int? Score { get; set; }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

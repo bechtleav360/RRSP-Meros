@@ -33,7 +33,6 @@ export function PortfolioHtmlViewer(p: { text: string; htmlAttributes?: React.HT
       <ErrorBoundary>
         <HtmlEditor readOnly
           binding={binding}
-          htmlAttributes={p.htmlAttributes}
           small
           plugins={[
             new LinkExtension(),
