@@ -2,13 +2,14 @@ import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { FunnelEntryEntity, FunnelEntryOperation, PortfolioEntity, PortfolioEvaluationCriteriaEntity, PortfolioGlobalConfigurationEntity, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation } from './Meros.Portfolio'
+import { PortfolioEntity, PortfolioGlobalConfigurationEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ProjectProgressType } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
+import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
 
 export namespace PortfolioClient {
   
@@ -17,7 +18,6 @@ export namespace PortfolioClient {
     ChangeLogClient.registerChangeLogModule("Meros.Portfolio", () => import("./Changelog"));
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), { modalSize: 'xl', supportsAdditionalTabs: true }));
-    Navigator.addSettings(new EntitySettings(FunnelEntryEntity, a => import('./Templates/FunnelEntry'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(ProjectInitiationRequestEntity, a => import('./Templates/ProjectInitiationRequest'), { modalSize: 'xl' }));
 
@@ -30,7 +30,7 @@ export namespace PortfolioClient {
     });
 
     Finder.addSettings({
-      queryName: FunnelEntryEntity,
+      queryName: ProjectInitiationRequestEntity,
       formatters: {
         'ShortCuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
@@ -48,7 +48,7 @@ export namespace PortfolioClient {
       }
     });
 
-    Operations.addSettings(new EntityOperationSettings(FunnelEntryOperation.MoveToProject, {
+    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.CreateProject, {
       hideOnCanExecute: true,
       icon: 'circle-right',
       color: 'info',
@@ -88,6 +88,19 @@ export namespace PortfolioClient {
       hideOnCanExecute: true,
       icon: 'times',
       color: 'danger',
+      commonOnClick: async oc => {
+        var reason = await AutoLineModal.show({
+          propertyRoute: ProjectInitiationRequestEntity.propertyRouteAssert(a => a.declineReason),
+          label : null,
+          message: ProjectInitiationMessage.PleaseProvideTheReasonForDecliningTheRequest.niceToString(),
+          allowEmptyValue: false,
+          modalSize: "md",
+        });
+        return reason && oc.defaultClick(reason).then(r => {
+          if (oc instanceof EntityOperationContext)
+            oc.frame?.onClose()
+        });
+      },
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Retry, {

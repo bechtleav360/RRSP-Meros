@@ -61,7 +61,7 @@ public static class ProjectCategoryOperation
 
 public class PortfolioProjectEmbedded : EmbeddedEntity
 {
-    [ImplementedBy(typeof(ProjectEntity), typeof(FunnelEntryEntity))]
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProjectInitiationRequestEntity))]
     public Lite<Entity> Project { get; set; }
 
     public ProjectPriority Priority { get; set; }

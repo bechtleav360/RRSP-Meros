@@ -1,3 +1,9 @@
+using Meros.Project;
+using Meros.Protocol;
+using Meros.Stakeholder;
+using Meros.Tasks;
+using Meros.WorkLogs.Scripts;
+using Signum.Authorization;
 using Signum.Engine.Sync;
 using Signum.Word;
 using System.Collections.Frozen;
@@ -9,6 +15,18 @@ public static class ProjectInitiationRequestLogic
 {
     public static ResetLazy<FrozenDictionary<Lite<PortfolioEvaluationCriteriaEntity>, PortfolioEvaluationCriteriaEntity>> CriteriaLazy = null!;
     public static ResetLazy<FrozenDictionary<Lite<PortfolioEvaluationDimensionEntity>, PortfolioEvaluationDimensionEntity>> DimensionLazy = null!;
+
+    [AutoExpressionField]
+    public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectInitiationRequestEntity e) =>
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
+
+    [AutoExpressionField]
+    public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectInitiationRequestEntity e) =>
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
+
+    [AutoExpressionField]
+    public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectInitiationRequestEntity e) =>
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -25,9 +43,14 @@ public static class ProjectInitiationRequestLogic
                     e.Initiator,
                     e.State,
                     e.DateOfRequest,
+                    Shortcuts = e.Id,
                 });
 
             ProjectInitiationRequestGraph.Register();
+
+            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.BechtleContacts());
+            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.CustomerContacts());
+            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.SupplierContacts());
 
             CriteriaLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationCriteriaEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(PortfolioEvaluationCriteriaEntity)));
@@ -126,6 +149,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                       req.EvaluationCriteriaValues.Add(new PortfolioEvaluationCriteriaValueEmbedded
                       {
                           Criteria = k,
+                          Dimension = n.Dimension!,
                           Value = null,
                       });
                   },
@@ -133,7 +157,10 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                   {
                       req.EvaluationCriteriaValues.Remove(o);
                   },
-                  merge: null);
+                  merge: (k, n, o) =>
+                  {
+                      o.Dimension = n.Dimension!;
+                  });
 
 
             var reqCriterias = req.EvaluationCriteriaValues.ToDictionaryEx(a => a.Criteria);
@@ -160,7 +187,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
 
         new Execute(ProjectInitiationRequestOperation.Approve)
         {
-            FromStates = { ProjectInitiationRequestState.Requested},
+            FromStates = { ProjectInitiationRequestState.InEvaluation},
             ToStates = { ProjectInitiationRequestState.Approved},
             Execute = (e, _) =>
             {
@@ -172,12 +199,12 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
 
         new Execute(ProjectInitiationRequestOperation.Decline)
         {
-            FromStates = { ProjectInitiationRequestState.Requested },
+            FromStates = { ProjectInitiationRequestState.InEvaluation },
             ToStates = { ProjectInitiationRequestState.Declined},
             Execute = (e, args) =>
             {
                 var rejectCause = args.GetArg<string>();
-                e.RejectReason = rejectCause;
+                e.DeclineReason = rejectCause;
                 e.State = ProjectInitiationRequestState.Declined;
             },
         }.Register();
@@ -189,6 +216,68 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             Execute = (e, _) =>
             {
                 e.State = ProjectInitiationRequestState.Draft;
+            },
+        }.Register();
+
+        new Execute(ProjectInitiationRequestOperation.CreateProject)
+        {
+            FromStates = { ProjectInitiationRequestState.Approved},
+            ToStates = { ProjectInitiationRequestState.ProjectCreated},
+            Execute = (e, _) =>
+            {
+                var project = new ProjectEntity
+                {
+                    Name = e.ProjectTitle,
+                    ProjectManager = e.ProjectManager,
+                };
+
+                project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";
+                project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
+
+                project.Execute(ProjectOperation.Save);
+
+                new ProjectMemberEntity
+                {
+                    Project = project.ToLite(),
+                    User = UserEntity.Current,
+                    ProjectAccess = ProjectAccessType.Admin,
+                    ProtocolAccess = ProtocolAccess.Write,
+                }.Execute(ProjectMemberOperation.Save);
+
+                var billingScript = new BillingScriptEntity
+                {
+                    Project = project.ToLite(),
+                };
+
+                var column = new ColumnEntity
+                {
+                    Name = "To Do",
+                    Project = project.ToLite(),
+                }.Execute(ColumnOperation.Save);
+
+                var column2 = new ColumnEntity
+                {
+                    Name = "Done",
+                    Project = project.ToLite(),
+                    ArchiveTasksOlderThan = 10,
+                }.Execute(ColumnOperation.Save);
+
+                new BoardEntity
+                {
+                    Name = "Board",
+                    Project = project.ToLite(),
+                    Columns = new List<Lite<ColumnEntity>> { column.ToLite(), column2.ToLite() }.ToMList(),
+                }.Execute(BoardOperation.Save);
+
+                Database.Query<MeetingProtocolEntity>().Where(mp => mp.Project.Is(e)).UnsafeUpdate(mp => mp.Project, mp => project.ToLite());
+                Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(e)).UnsafeUpdate(pp => pp.Project, pp => project.ToLite());
+                Database.Query<ExternalProjectMemberEntity>().Where(epm => epm.Project.Is(e)).UnsafeUpdate(epm => epm.Project, epm => project.ToLite());
+                Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e)).UnsafeUpdate(s => s.Project, s => project.ToLite());
+
+                Database.MListQuery((PortfolioEntity p) => p.Projects).Where(p => p.Element.Project.Is(e)).UnsafeUpdateMList(mle => mle.Element.Project, mle => project.ToLite());
+                e.Project = project.ToLite();
+                e.State = ProjectInitiationRequestState.ProjectCreated;
+                e.Save();
             },
         }.Register();
 
