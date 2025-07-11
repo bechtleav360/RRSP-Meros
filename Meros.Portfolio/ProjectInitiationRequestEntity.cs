@@ -1,3 +1,4 @@
+using Meros.Project;
 using Signum.Authorization;
 
 namespace Meros.Portfolio;
@@ -8,6 +9,8 @@ public class ProjectInitiationRequestEntity : Entity
     public ProjectInitiationRequestState State { get; set; }
 
     public Lite<PortfolioEntity>? Portfolio  { get; set; }
+
+    public Lite<ProjectEntity>? Project { get; set; }
 
     public Lite<UserEntity> ProjectManager { get; set; }
 
@@ -68,7 +71,7 @@ public class ProjectInitiationRequestEntity : Entity
     public string Risks { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? RejectReason { get; set; }
+    public string? DeclineReason { get; set; }
 
     public DocumentSensitivity Sensitivity { get; set; }
 
@@ -87,9 +90,9 @@ public class ProjectInitiationRequestEntity : Entity
             return true;
 
         if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(Portfolio))
-            return State == ProjectInitiationRequestState.InEvaluation;
+            return State != ProjectInitiationRequestState.InEvaluation;
         else
-            return State == ProjectInitiationRequestState.Draft;
+            return State != ProjectInitiationRequestState.Draft;
     }
 
     [AutoExpressionField]
@@ -115,6 +118,7 @@ public static class ProjectInitiationRequestOperation
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Approve;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Decline;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Retry;
+    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> CreateProject;
     public static readonly DeleteSymbol<ProjectInitiationRequestEntity> Delete;
 }
 
@@ -130,7 +134,6 @@ public class PortfolioEvaluationCriteriaValueEmbedded : EmbeddedEntity
 {
     public Lite<PortfolioEvaluationCriteriaEntity> Criteria { get; set; }
 
-    [NumberIsValidator(0, 5)]
     public EvaluationValue? Value { get; set; }
 }
 
@@ -151,6 +154,7 @@ public enum ProjectInitiationRequestState
     InEvaluation,
     Approved,
     Declined,
+    ProjectCreated,
 }
 
 public enum DocumentSensitivity
@@ -200,5 +204,7 @@ public enum ProjectInitiationMessage
 
     HighLevel,
     [Description("Business Need/ Problem / Opportunity")]
-    BusinessNeedProblemOpportunity
+    BusinessNeedProblemOpportunity,
+    [Description("Please provide the reason for declining the request:")]
+    PleaseProvideTheReasonForDecliningTheRequest
 }

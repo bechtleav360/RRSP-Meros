@@ -23,33 +23,6 @@ export type EvaluationValue =
   "MediumHight" |
   "Height";
 
-export const FunnelEntryEntity: Type<FunnelEntryEntity> = new Type<FunnelEntryEntity>("FunnelEntry");
-export interface FunnelEntryEntity extends Entities.Entity {
-  Type: "FunnelEntry";
-  customer: string;
-  name: string;
-  status: FunnelStatus;
-  riskAssessment: Project.ProjectProgressType;
-  priority: ProjectPriority;
-}
-
-export namespace FunnelEntryOperation {
-  export const Save : Operations.ExecuteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "FunnelEntryOperation.Save");
-  export const MoveToProject : Operations.ExecuteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "FunnelEntryOperation.MoveToProject");
-  export const Delete : Operations.DeleteSymbol<FunnelEntryEntity> = registerSymbol("Operation", "FunnelEntryOperation.Delete");
-}
-
-export namespace FunnelMessage {
-  export const IsNotAllowedOnStatus0: MessageKey = new MessageKey("FunnelMessage", "IsNotAllowedOnStatus0");
-}
-
-export const FunnelStatus: EnumType<FunnelStatus> = new EnumType<FunnelStatus>("FunnelStatus");
-export type FunnelStatus =
-  "Discussions" |
-  "Opportunity" |
-  "Offer" |
-  "Approved";
-
 export const PortfolioDimensionScoreEmbedded: Type<PortfolioDimensionScoreEmbedded> = new Type<PortfolioDimensionScoreEmbedded>("PortfolioDimensionScoreEmbedded");
 export interface PortfolioDimensionScoreEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioDimensionScoreEmbedded";
@@ -180,6 +153,7 @@ export namespace ProjectInitiationMessage {
   export const RisksPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "RisksPlaceholder");
   export const HighLevel: MessageKey = new MessageKey("ProjectInitiationMessage", "HighLevel");
   export const BusinessNeedProblemOpportunity: MessageKey = new MessageKey("ProjectInitiationMessage", "BusinessNeedProblemOpportunity");
+  export const PleaseProvideTheReasonForDecliningTheRequest: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseProvideTheReasonForDecliningTheRequest");
 }
 
 export const ProjectInitiationRequestEntity: Type<ProjectInitiationRequestEntity> = new Type<ProjectInitiationRequestEntity>("ProjectInitiationRequest");
@@ -187,6 +161,7 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   Type: "ProjectInitiationRequest";
   state: ProjectInitiationRequestState;
   portfolio: Entities.Lite<PortfolioEntity> | null;
+  project: Entities.Lite<Project.ProjectEntity> | null;
   projectManager: Entities.Lite<Authorization.UserEntity>;
   projectTitle: string;
   initiator: string;
@@ -207,7 +182,7 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   assumptions: string;
   constraints: string;
   risks: string;
-  rejectReason: string | null;
+  declineReason: string | null;
   sensitivity: DocumentSensitivity;
   version: string;
   evaluationCriteriaValues: Entities.MList<PortfolioEvaluationCriteriaValueEmbedded>;
@@ -221,6 +196,7 @@ export namespace ProjectInitiationRequestOperation {
   export const Approve : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Approve");
   export const Decline : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Decline");
   export const Retry : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Retry");
+  export const CreateProject : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.CreateProject");
   export const Delete : Operations.DeleteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Delete");
 }
 
@@ -230,7 +206,8 @@ export type ProjectInitiationRequestState =
   "Requested" |
   "InEvaluation" |
   "Approved" |
-  "Declined";
+  "Declined" |
+  "ProjectCreated";
 
 export const ProjectPriority: EnumType<ProjectPriority> = new EnumType<ProjectPriority>("ProjectPriority");
 export type ProjectPriority =
