@@ -149,6 +149,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                       req.EvaluationCriteriaValues.Add(new PortfolioEvaluationCriteriaValueEmbedded
                       {
                           Criteria = k,
+                          Dimension = n.Dimension!,
                           Value = null,
                       });
                   },
@@ -156,7 +157,10 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                   {
                       req.EvaluationCriteriaValues.Remove(o);
                   },
-                  merge: null);
+                  merge: (k, n, o) =>
+                  {
+                      o.Dimension = n.Dimension!;
+                  });
 
 
             var reqCriterias = req.EvaluationCriteriaValues.ToDictionaryEx(a => a.Criteria);

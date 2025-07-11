@@ -18,10 +18,10 @@ export type DocumentSensitivity =
 export const EvaluationValue: EnumType<EvaluationValue> = new EnumType<EvaluationValue>("EvaluationValue");
 export type EvaluationValue =
   "Low" |
-  "LowMedium" |
+  "MediumLow" |
   "Medium" |
   "MediumHigh" |
-  "Heigh";
+  "High";
 
 export const PortfolioDimensionScoreEmbedded: Type<PortfolioDimensionScoreEmbedded> = new Type<PortfolioDimensionScoreEmbedded>("PortfolioDimensionScoreEmbedded");
 export interface PortfolioDimensionScoreEmbedded extends Entities.EmbeddedEntity {
@@ -63,6 +63,7 @@ export const PortfolioEvaluationCriteriaValueEmbedded: Type<PortfolioEvaluationC
 export interface PortfolioEvaluationCriteriaValueEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioEvaluationCriteriaValueEmbedded";
   criteria: Entities.Lite<PortfolioEvaluationCriteriaEntity>;
+  dimension: Entities.Lite<PortfolioEvaluationDimensionEntity>;
   value: EvaluationValue | null;
 }
 

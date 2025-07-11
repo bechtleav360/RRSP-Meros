@@ -1,29 +1,30 @@
 import React, { useEffect } from "react";
-import { AutoLine, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PortfolioEvaluationCriteriaEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
+import { AutoLine, EnumLine, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
+import { EvaluationValue, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
 import { DateTime } from 'luxon';
 import { Finder } from "../../../Framework/Signum/React/Finder";
+import { Color } from "../../../Framework/Signum/React/Basics/Color";
 import { mlistItemContext } from "@framework/TypeContext";
 import { SearchControl, SearchValue, SearchValueLine } from "../../../Framework/Signum/React/Search";
 import { MeetingProtocolEntity, ProtocolPointEntity } from "../../Meros.Protocol/Meros.Protocol";
 import { Tabs, Tab } from 'react-bootstrap';
-import { FrameMessage } from "@framework/Signum.Entities";
+import { FrameMessage, is, JavascriptMessage } from "@framework/Signum.Entities";
 import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 
 export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const [version, updateVersion] = useVersion();
-
+  
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 
   return (
     <div>
       <Tabs id="appTabs" defaultActiveKey={"main"} >
         <Tab eventKey="main" title={FrameMessage.Main.niceToString()} >
-          {ctx.value.isNew || ctx.value.state == 'Draft' && <button className={'btn btn-sm btn-outline-secondary'} onClick={e => {
+          {(ctx.value.isNew || ctx.value.state == 'Draft') && <button className={'btn btn-sm btn-outline-secondary'} onClick={e => {
             e.preventDefault();
             var p = ctx.value;
             p.projectTitle = 'Einführung eines E-Rechnungsstellungssystems';
@@ -50,13 +51,16 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
             forceUpdate();
           }}>Sample data</button>}
           <div className="row">
-            <div className="col-sm-9">
+            <div className="col-sm-8">
               <div className="row">
-                <div className="col-sm-6">
+                <div className="col-sm-3">
                   <AutoLine ctx={ctx.subCtx(a => a.version)} />
                 </div>
                 <div className="col-sm-3">
                   <AutoLine ctx={ctx.subCtx(a => a.projectManager)} />
+                </div>
+                <div className="col-sm-3">
+                  <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
                 </div>
                 {!ctx.value.isNew && ctx.value.state != 'Draft' && < div className="col-sm-3">
                   <SearchValueLine ctx={ctx} create findOptions={{
@@ -145,10 +149,8 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                 labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
                 placeholder={ProjectInitiationMessage.RisksPlaceholder.niceToString()} />
             </div>
-            {ctx.value.state != 'Draft' && <div className="col-sm-3">
-              {
-
-              }
+            {!ctx.value.isNew && ctx.value.state != 'Draft' && <div className="col-sm-4">
+              <ProjectEvaluationCriteria ctx={ctx} />              
             </div>}
           </div>
         </Tab>
@@ -207,22 +209,86 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
 
 }
 
-function EvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }) {
-  const items = Finder.useFetchEntities({ queryName: PortfolioEvaluationCriteriaEntity }, []);
+function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }) {
+  const dicDimensionsMaster = Finder.useFetchEntities({ queryName: PortfolioEvaluationDimensionEntity, }, [])?.toMapDistinct(a => a.id);
 
-  const dicCriteria = mlistItemContext(p.ctx.subCtx(a => a.evaluationCriteriaValues)).toMap(a => a)
-  const dicResult = mlistItemContext(p.ctx.subCtx(a => a.evaluationDimensionScores));
-  return null;
-  //return <ol>
-  //  {items?.groupBy(i => i.dimension).map(d => <li key={d.key}>{d.key}
-  //    <ul>
-  //      {d.elements.groupBy(i => i.subCategory).map(s => <li key={s.key}>{s.key}
+  const scores = mlistItemContext(p.ctx.subCtx(a => a.evaluationDimensionScores));
+  const dicCriteriaValues = mlistItemContext(p.ctx.subCtx(a => a.evaluationCriteriaValues)).groupToMap(a => a.value.dimension.id);
+  if (dicDimensionsMaster === undefined || dicCriteriaValues === undefined)
+    return JavascriptMessage.loading.niceToString();
+  return <div>
+    {scores.map(d => <EvaluationDimentions key={d.value.dimension.id}
+      scoreCtx={d} critCtxs={dicCriteriaValues.get(d.value.dimension.id)!} dim={dicDimensionsMaster.get(d.value.dimension.id)!} />)}
+  </div>;
+}
+
+function EvaluationDimentions(p: {
+  scoreCtx: TypeContext<PortfolioDimensionScoreEmbedded>,
+  critCtxs: TypeContext<PortfolioEvaluationCriteriaValueEmbedded>[],
+  dim: PortfolioEvaluationDimensionEntity
+}) {
+  function recalculateScore() {
+    //p.scoreCtx.value.score =
+    //  p.scoreCtx.value.modified = true; 
+  }
 
 
-  //    </li>)
-  //      }
-  //    </ul>
-  //  </li>)}
-  //</ol>
+  const criteriaPairs = p.critCtxs.map(ctx => ({
+    ctx,
+    criteria: p.dim.evaluationCriterias.single(a => is(a.element, ctx.value.criteria)).element
+  }));
 
+  return <div>
+    <h5>{p.dim.name} {p.scoreCtx.value.score} </h5>
+    {criteriaPairs.filter(a => !a.criteria.subCategory).map(pair => <div className="row ms-2" key={pair.criteria.id}>
+      <div className="col-sm-9"> {pair.criteria.name} </div>
+      <div className="col-sm-3"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
+    </div>)}
+    {criteriaPairs.filter(a => a.criteria.subCategory).groupBy(c => c.criteria.subCategory).map(c =>
+      <h6 key={c.key}>{c.key}
+        {c.elements.map(pair => <div className="row ms-2" key={pair.criteria.id}>
+          <div className="col-sm-9"> {pair.criteria.name} </div>
+          <div className="col-sm-3"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
+        </div>)}
+      </h6>)}
+  </div>;
+}
+
+
+
+const criteriaValueColors = ['#cb4335', '#ca6f1e', '#f1c40f', '#80ff00', '#28b463'].map(a => {
+  var c = Color.parse(a);
+
+  return ({
+    dark: c.lerp(.5, Color.Black).toString(),
+    normal: a,
+    light: c.lerp(.5, Color.White).toString(),
+  })
+});
+
+
+
+
+function EvaluationCriteria(p: { ctx: TypeContext<PortfolioEvaluationCriteriaValueEmbedded>, criteria: PortfolioEvaluationCriteriaEntity, onChange: () => void }) {
+
+  var values = EvaluationValue.values();
+
+  return <EnumLine ctx={p.ctx.subCtx(a => a.value)} formGroupStyle={'None'}
+    onRenderDropDownListItem={e => {
+
+      const color = e.value == null ? undefined :
+        p.criteria.reverse ?
+        criteriaValueColors[4 - values.indexOf(e.value)] :
+        criteriaValueColors[values.indexOf(e.value)];
+
+      return (
+        <div style={{
+          background: color?.light,
+          color: color?.dark,
+        }}>
+          <small>{e.label}</small>
+        </div>
+      );
+    }
+    } />
 }

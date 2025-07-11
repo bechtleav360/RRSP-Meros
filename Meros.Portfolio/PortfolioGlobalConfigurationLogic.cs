@@ -19,7 +19,13 @@ public static class PortfolioGlobalConfigurationLogic
                 });
 
             sb.Include<PortfolioEvaluationDimensionEntity>()
-                .WithVirtualMList(a => a.EvaluationCriterias, a => a.Dimension, onRemove: (a, g) => { a.Dimension = null; a.Save(); });
+                .WithVirtualMList(a => a.EvaluationCriterias, a => a.Dimension, onRemove: (a, g) => { a.Dimension = null; a.Save(); })
+                .WithQuery(() => e => new
+                    {
+                        Entity = e,
+                        e.Id,
+                        e.Name
+                    });
 
             ConfigurationLazy = sb.GlobalLazy(() => Database.Query<PortfolioGlobalConfigurationEntity>().SingleEx(), new InvalidateWith(typeof(PortfolioGlobalConfigurationEntity)));
         }

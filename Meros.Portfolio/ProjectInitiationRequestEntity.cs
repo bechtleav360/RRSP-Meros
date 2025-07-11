@@ -101,13 +101,12 @@ public class ProjectInitiationRequestEntity : Entity
 
 public enum EvaluationValue
 {
-    Low = 0, 
-    LowMedium = 1,
+    Low = 0,
+    MediumLow = 1,
     Medium = 2,
     MediumHigh = 3,
-    Heigh = 4
+    High = 4
 }
-
 
 [AutoInit]
 public static class ProjectInitiationRequestOperation
@@ -133,6 +132,7 @@ public class PortfolioDimensionScoreEmbedded : EmbeddedEntity
 public class PortfolioEvaluationCriteriaValueEmbedded : EmbeddedEntity
 {
     public Lite<PortfolioEvaluationCriteriaEntity> Criteria { get; set; }
+    public Lite<PortfolioEvaluationDimensionEntity> Dimension { get; set; }
 
     public EvaluationValue? Value { get; set; }
 }
