@@ -10,7 +10,7 @@ import { mlistItemContext } from "@framework/TypeContext";
 import { SearchControl, SearchValue, SearchValueLine } from "../../../Framework/Signum/React/Search";
 import { MeetingProtocolEntity, ProtocolPointEntity } from "../../Meros.Protocol/Meros.Protocol";
 import { Tabs, Tab } from 'react-bootstrap';
-import { FrameMessage, is, JavascriptMessage } from "@framework/Signum.Entities";
+import { FrameMessage, is, JavascriptMessage, translated } from "@framework/Signum.Entities";
 import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './Portfolio.css';
@@ -221,7 +221,9 @@ const criteriaValueColors = ['#cb4335', '#ca6f1e', '#f1c40f', '#80ff00', '#28b46
 });
 
 const gradient = new Gradient(criteriaValueColors.map((c, i) => ({ value: 100 * i / 4, color: c.normal })));
+
 function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }) {
+  const forceUpdate = useForceUpdate();
   const dicDimensionsMaster = Finder.useFetchEntities({ queryName: PortfolioEvaluationDimensionEntity, }, [])?.toMapDistinct(a => a.id);
   const color = p.ctx.value.totalScore == null ? null : gradient.getColor(p.ctx.value.totalScore);
 
@@ -229,9 +231,19 @@ function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationReques
   const dicCriteriaValues = mlistItemContext(p.ctx.subCtx(a => a.evaluationCriteriaValues, { formSize: "xs" })).groupToMap(a => a.value.dimension.id);
   if (dicDimensionsMaster === undefined || dicCriteriaValues === undefined)
     return JavascriptMessage.loading.niceToString();
+
+  function recalculateTotalScore() {
+    p.ctx.value.totalScore = scores.some(a => a.value.score == null) ? null :
+      Math.round(scores.sum(a => a.value.score! * dicDimensionsMaster!.get(a.value.dimension.id)!.weight) / Array.from(dicDimensionsMaster!.values()).sum(a => a.weight));
+    p.ctx.value.modified = true;
+    forceUpdate();
+  }
+
   return <div>
     {scores.map(d => <EvaluationDimentions key={d.value.dimension.id}
-      scoreCtx={d} critCtxs={dicCriteriaValues.get(d.value.dimension.id)!} dim={dicDimensionsMaster.get(d.value.dimension.id)!} />)}
+      scoreCtx={d} critCtxs={dicCriteriaValues.get(d.value.dimension.id)!} dim={dicDimensionsMaster.get(d.value.dimension.id)!}
+      onChange={recalculateTotalScore}
+    />)}
 
     <h4 className='mt-3' >{ProjectInitiationRequestEntity.nicePropertyName(r => r.totalScore)}
       {p.ctx.value.totalScore && <span className='rounded-circle partial-score' style={{
@@ -246,9 +258,9 @@ function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationReques
 function EvaluationDimentions(p: {
   scoreCtx: TypeContext<PortfolioDimensionScoreEmbedded>,
   critCtxs: TypeContext<PortfolioEvaluationCriteriaValueEmbedded>[],
-  dim: PortfolioEvaluationDimensionEntity
+  dim: PortfolioEvaluationDimensionEntity,
+  onChange: () => void,
 }) {
-  const forceUpdate = useForceUpdate();
   const criteriaPairs = p.critCtxs.map(ctx => ({
     ctx,
     criteria: p.dim.evaluationCriterias.single(a => is(a.element, ctx.value.criteria)).element
@@ -261,13 +273,13 @@ function EvaluationDimentions(p: {
         (pair.criteria.reverse ? (4 - values.indexOf(pair.ctx.value.value!)) : values.indexOf(pair.ctx.value.value!)) * pair.criteria.weight);
     p.scoreCtx.value.score = criteriaValues == null ? null : Math.round((100 * criteriaValues) / (4 * criteriaPairs.sum(c => c.criteria.weight)));
     p.scoreCtx.value.modified = true;
-    forceUpdate();
+    p.onChange();
   }
 
   const color = p.scoreCtx.value.score == null ? null : gradient.getColor(p.scoreCtx.value.score);
 
   return <div>
-    <h5 className='mb-3' title={p.dim.description ?? ''} >{p.dim.name}
+    <h5 className='mb-3' title={translated(p.dim, a => a.description) ?? ''} >{translated(p.dim, a => a.name)}
       {p.scoreCtx.value.score && <span className='rounded-circle partial-score' style={{
       color: color?.lerp(.6, Color.Black).toString(),
       backgroundColor: color?.lerp(.6, Color.White).toString(),
@@ -275,13 +287,13 @@ function EvaluationDimentions(p: {
       </span>}
     </h5 >
     {criteriaPairs.filter(a => !a.criteria.subCategory).map(pair => <div className="row ms-2" key={pair.criteria.id}>
-      <div className="col-sm-8"> {pair.criteria.name} </div>
+      <div className="col-sm-8" title={translated(pair.criteria, a => a.description) ?? ''}> {translated(pair.criteria, a => a.name)} </div>
       <div className="col-sm-4"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
     </div>)}
     {criteriaPairs.filter(a => a.criteria.subCategory).groupBy(c => c.criteria.subCategory).map(c =>
       <h6 key={c.key} className='ms-2 mb-2'>{c.key}
         {c.elements.map(pair => <div className="row ms-2" key={pair.criteria.id}>
-          <div className="col-sm-8"> {pair.criteria.name} </div>
+          <div className="col-sm-8" title={translated(pair.criteria, a => a.description) ?? ''}> {translated(pair.criteria, a => a.name)} </div>
           <div className="col-sm-4"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
         </div>)}
       </h6>)}

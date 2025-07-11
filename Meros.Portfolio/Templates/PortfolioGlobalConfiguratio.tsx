@@ -26,7 +26,7 @@ export default function PortfolioGlobalConfiguration(p: { ctx: TypeContext<Portf
         </div>
 
         <AutoLine ctx={dctx.subCtx(a => a.description)} />
-        <EntityTable ctx={dctx.subCtx(c => c.evaluationCriterias)} avoidFieldSet="lead" columns={[
+        <EntityTable ctx={dctx.subCtx(c => c.evaluationCriterias)} view avoidFieldSet="lead" columns={[
           {
             property: a => a.subCategory,
           },

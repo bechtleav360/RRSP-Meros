@@ -119,6 +119,7 @@ public static class ProjectInitiationRequestOperation
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> StartEvaluation;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Approve;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Decline;
+    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Suspend;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Retry;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> CreateProject;
     public static readonly DeleteSymbol<ProjectInitiationRequestEntity> Delete;
@@ -155,6 +156,7 @@ public enum ProjectInitiationRequestState
     Draft,
     Requested,
     InEvaluation,
+    Suspended,
     Approved,
     Declined,
     ProjectCreated,

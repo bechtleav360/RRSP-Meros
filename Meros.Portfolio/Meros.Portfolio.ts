@@ -45,7 +45,6 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   averageDailyRate: number;
   projects: Entities.MList<PortfolioProjectEmbedded>;
   steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
-  criterias: Entities.MList<PortfolioEvaluationCriteriaValueEmbedded>;
 }
 
 export const PortfolioEvaluationCriteriaEntity: Type<PortfolioEvaluationCriteriaEntity> = new Type<PortfolioEvaluationCriteriaEntity>("PortfolioEvaluationCriteria");
@@ -54,6 +53,7 @@ export interface PortfolioEvaluationCriteriaEntity extends Entities.Entity {
   dimension: Entities.Lite<PortfolioEvaluationDimensionEntity> | null;
   subCategory: string | null;
   name: string;
+  description: string | null;
   order: number;
   weight: number;
   reverse: boolean;
@@ -197,6 +197,7 @@ export namespace ProjectInitiationRequestOperation {
   export const StartEvaluation : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.StartEvaluation");
   export const Approve : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Approve");
   export const Decline : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Decline");
+  export const Suspend : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Suspend");
   export const Retry : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Retry");
   export const CreateProject : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.CreateProject");
   export const Delete : Operations.DeleteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Delete");
@@ -207,6 +208,7 @@ export type ProjectInitiationRequestState =
   "Draft" |
   "Requested" |
   "InEvaluation" |
+  "Suspended" |
   "Approved" |
   "Declined" |
   "ProjectCreated";
