@@ -110,7 +110,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
 
         new Execute(ProjectInitiationRequestOperation.StartEvaluation)
         {
-            FromStates = { ProjectInitiationRequestState.Requested},
+            FromStates = { ProjectInitiationRequestState.Requested, ProjectInitiationRequestState.Suspended},
             ToStates = { ProjectInitiationRequestState.InEvaluation },
             Execute = (e, _) =>
             {
@@ -190,6 +190,16 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                 (int)Math.Round(req.EvaluationDimensionScores.Sum(a=>a.Score!.Value * confDimension.GetOrThrow(a.Dimension).Weight) / confDimension.Sum(a=>a.Value.Weight));
 
         }
+
+        new Execute(ProjectInitiationRequestOperation.Suspend)
+        {
+            FromStates = { ProjectInitiationRequestState.InEvaluation },
+            ToStates = { ProjectInitiationRequestState.Suspended },
+            Execute = (e, _) =>
+            {
+                e.State = ProjectInitiationRequestState.Suspended;
+            },
+        }.Register();
 
         new Execute(ProjectInitiationRequestOperation.Approve)
         {
