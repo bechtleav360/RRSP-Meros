@@ -87,18 +87,6 @@ public static class PortfolioLogic
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
 
-            sb.Include<PortfolioEvaluationCriteriaEntity>()
-                  .WithSave(PortfolioEvaluationCriteriaOperation.Save)
-                  .WithDelete(PortfolioEvaluationCriteriaOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.Dimension,
-                  });
-
-
             sb.Include<ProjectCategoryEntity>()
                   .WithSave(ProjectCategoryOperation.Save)
                   .WithDelete(ProjectCategoryOperation.Delete)

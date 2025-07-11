@@ -41,12 +41,6 @@ public class PortfolioSteeringCommitteeMemberEmbedded : EmbeddedEntity
     public bool IsManager { get; set; }
 }
 
-public class PortfolioEvaluationCriteriaEmbedded : EmbeddedEntity
-{
-    public PortfolioEvaluationCriteriaEntity Criteria { get; set; }
-
-    public int? Score { get; set; }
-}
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectCategoryEntity : Entity

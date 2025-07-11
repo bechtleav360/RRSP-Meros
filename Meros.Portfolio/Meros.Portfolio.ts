@@ -42,6 +42,13 @@ export type FunnelStatus =
   "Offer" |
   "Approved";
 
+export const PortfolioDimensionResultEmbedded: Type<PortfolioDimensionResultEmbedded> = new Type<PortfolioDimensionResultEmbedded>("PortfolioDimensionResultEmbedded");
+export interface PortfolioDimensionResultEmbedded extends Entities.EmbeddedEntity {
+  Type: "PortfolioDimensionResultEmbedded";
+  dimension: Entities.Lite<PortfolioEvaluationDimensionEntity>;
+  score: number | null;
+}
+
 export const PortfolioDirectingGroupMemberEmbedded: Type<PortfolioDirectingGroupMemberEmbedded> = new Type<PortfolioDirectingGroupMemberEmbedded>("PortfolioDirectingGroupMemberEmbedded");
 export interface PortfolioDirectingGroupMemberEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioDirectingGroupMemberEmbedded";
@@ -60,47 +67,46 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   criterias: Entities.MList<PortfolioEvaluationCriteriaEmbedded>;
 }
 
-export const PortfolioGlobalConfigurationEntity: Type<PortfolioGlobalConfigurationEntity> = new Type<PortfolioGlobalConfigurationEntity>("PortfolioGlobalConfiguration");
-export interface PortfolioGlobalConfigurationEntity extends Entities.Entity {
-  Type: "PortfolioGlobalConfiguration";
-  unique: boolean;
-  directingGroupMembers: Entities.MList<PortfolioDirectingGroupMemberEmbedded>;
-}
-
-export namespace PortfolioGlobalConfigurationOperation {
-  export const Save : Operations.ExecuteSymbol<PortfolioGlobalConfigurationEntity> = registerSymbol("Operation", "PortfolioGlobalConfigurationOperation.Save");
-}
-
 export const PortfolioEvaluationCriteriaEmbedded: Type<PortfolioEvaluationCriteriaEmbedded> = new Type<PortfolioEvaluationCriteriaEmbedded>("PortfolioEvaluationCriteriaEmbedded");
 export interface PortfolioEvaluationCriteriaEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioEvaluationCriteriaEmbedded";
-  criteria: PortfolioEvaluationCriteriaEntity;
-  score: number | null;
+  criteria: Entities.Lite<PortfolioEvaluationCriteriaEntity>;
+  value: number | null;
 }
 
 export const PortfolioEvaluationCriteriaEntity: Type<PortfolioEvaluationCriteriaEntity> = new Type<PortfolioEvaluationCriteriaEntity>("PortfolioEvaluationCriteria");
 export interface PortfolioEvaluationCriteriaEntity extends Entities.Entity {
   Type: "PortfolioEvaluationCriteria";
-  dimension: PortfolioEvaluationDimension;
+  dimension: Entities.Lite<PortfolioEvaluationDimensionEntity> | null;
+  subCategory: string | null;
   name: string;
+  order: number;
   weight: number;
   reverse: boolean;
+}
+
+export const PortfolioEvaluationDimensionEntity: Type<PortfolioEvaluationDimensionEntity> = new Type<PortfolioEvaluationDimensionEntity>("PortfolioEvaluationDimension");
+export interface PortfolioEvaluationDimensionEntity extends Entities.Entity {
+  Type: "PortfolioEvaluationDimension";
+  globalConfiguration: Entities.Lite<PortfolioGlobalConfigurationEntity> | null;
+  name: string;
+  description: string | null;
+  weight: number;
   order: number;
-  disabled: boolean;
+  evaluationCriterias: Entities.MList<PortfolioEvaluationCriteriaEntity>;
 }
 
-export namespace PortfolioEvaluationCriteriaOperation {
-  export const Save : Operations.ExecuteSymbol<PortfolioEvaluationCriteriaEntity> = registerSymbol("Operation", "PortfolioEvaluationCriteriaOperation.Save");
-  export const Delete : Operations.DeleteSymbol<PortfolioEvaluationCriteriaEntity> = registerSymbol("Operation", "PortfolioEvaluationCriteriaOperation.Delete");
+export const PortfolioGlobalConfigurationEntity: Type<PortfolioGlobalConfigurationEntity> = new Type<PortfolioGlobalConfigurationEntity>("PortfolioGlobalConfiguration");
+export interface PortfolioGlobalConfigurationEntity extends Entities.Entity {
+  Type: "PortfolioGlobalConfiguration";
+  unique: boolean;
+  directingGroupMembers: Entities.MList<PortfolioDirectingGroupMemberEmbedded>;
+  evaluationDimensions: Entities.MList<PortfolioEvaluationDimensionEntity>;
 }
 
-export const PortfolioEvaluationDimension: EnumType<PortfolioEvaluationDimension> = new EnumType<PortfolioEvaluationDimension>("PortfolioEvaluationDimension");
-export type PortfolioEvaluationDimension =
-  "Dimension1_StrategicImportance" |
-  "Dimension2_Urgency" |
-  "Dimension3_ResourcesAndFeasibility" |
-  "Dimension4_RiskAssessment" |
-  "Dimension5_PortfolioIntegration";
+export namespace PortfolioGlobalConfigurationOperation {
+  export const Save : Operations.ExecuteSymbol<PortfolioGlobalConfigurationEntity> = registerSymbol("Operation", "PortfolioGlobalConfigurationOperation.Save");
+}
 
 export namespace PortfolioOperation {
   export const Save : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Save");
@@ -196,13 +202,17 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   rejectReason: string | null;
   sensitivity: DocumentSensitivity;
   version: string;
+  evaluationCriteria: Entities.MList<PortfolioEvaluationCriteriaEmbedded>;
+  evaluationDimensionResults: Entities.MList<PortfolioDimensionResultEmbedded>;
 }
 
 export namespace ProjectInitiationRequestOperation {
   export const Save : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Request");
+  export const StartEvaluation : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.StartEvaluation");
   export const Approve : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Approve");
-  export const Reject : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Reject");
+  export const Decline : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Decline");
+  export const Retry : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Retry");
   export const Delete : Operations.DeleteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Delete");
 }
 
@@ -210,8 +220,9 @@ export const ProjectInitiationRequestState: EnumType<ProjectInitiationRequestSta
 export type ProjectInitiationRequestState =
   "Draft" |
   "Requested" |
+  "InEvaluation" |
   "Approved" |
-  "Rejected";
+  "Declined";
 
 export const ProjectPriority: EnumType<ProjectPriority> = new EnumType<ProjectPriority>("ProjectPriority");
 export type ProjectPriority =

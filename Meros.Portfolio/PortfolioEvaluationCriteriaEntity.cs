@@ -1,37 +1,46 @@
 namespace Meros.Portfolio;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PortfolioEvaluationCriteriaEntity : Entity
+[EntityKind(EntityKind.SharedPart, EntityData.Master)]
+public class PortfolioEvaluationCriteriaEntity : Entity, ICanBeOrdered
 {
-    public PortfolioEvaluationDimension Dimension { get; set; }
+    public Lite<PortfolioEvaluationDimensionEntity>? Dimension { get; set; }
+
+    [StringLengthValidator(Max = 100), Translatable]
+    public string? SubCategory { get; set; }
 
     [StringLengthValidator(Max = 100), Translatable]
     public string Name { get; set; }
+
+    public int Order { get; set; }
 
     public decimal Weight { get; set; }
 
     public bool Reverse { get; set; }
 
-    public decimal Order { get; set; }
-
-    public bool Disabled { get; set; }
-
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);    
 }
 
-[AutoInit]
-public static class PortfolioEvaluationCriteriaOperation
+[EntityKind(EntityKind.SharedPart, EntityData.Master)]
+public class PortfolioEvaluationDimensionEntity : Entity, ICanBeOrdered
 {
-    public static readonly ExecuteSymbol<PortfolioEvaluationCriteriaEntity> Save;
-    public static readonly DeleteSymbol<PortfolioEvaluationCriteriaEntity> Delete;
-}
+    public Lite<PortfolioGlobalConfigurationEntity>? GlobalConfiguration { get; set; }
 
-public enum PortfolioEvaluationDimension
-{
-    Dimension1_StrategicImportance,
-    Dimension2_Urgency,
-    Dimension3_ResourcesAndFeasibility,
-    Dimension4_RiskAssessment,
-    Dimension5_PortfolioIntegration,
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Description { get; set; }
+
+    public decimal Weight { get; set; }
+
+    public int Order { get; set; }
+
+    [Ignore, QueryableProperty]
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PortfolioEvaluationCriteriaEntity> EvaluationCriterias { get; set; } = [];
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
 }

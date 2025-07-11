@@ -75,18 +75,44 @@ public class ProjectInitiationRequestEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Version { get; set; }
 
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PortfolioEvaluationCriteriaEmbedded> EvaluationCriteria { get; set; } = [];
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PortfolioDimensionResultEmbedded> EvaluationDimensionResults { get; set; } = [];
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => ProjectTitle);
 }
+
+
 
 [AutoInit]
 public static class ProjectInitiationRequestOperation
 {
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Save;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Request;
+    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> StartEvaluation;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Approve;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Reject;
+    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Decline;
+    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Retry;
     public static readonly DeleteSymbol<ProjectInitiationRequestEntity> Delete;
+}
+
+public class PortfolioDimensionResultEmbedded : EmbeddedEntity
+{
+    public Lite<PortfolioEvaluationDimensionEntity> Dimension { get; set; }
+
+    [NumberIsValidator(0, 100)]
+    public int? Score { get; set; }
+}
+
+public class PortfolioEvaluationCriteriaEmbedded : EmbeddedEntity
+{
+    public Lite<PortfolioEvaluationCriteriaEntity> Criteria { get; set; }
+
+    [NumberIsValidator(0, 5)]
+    public int? Value { get; set; }
 }
 
 public enum ProjectDeliveryType
@@ -103,8 +129,9 @@ public enum ProjectInitiationRequestState
 {
     Draft,
     Requested,
+    InEvaluation,
     Approved,
-    Rejected,
+    Declined,
 }
 
 public enum DocumentSensitivity

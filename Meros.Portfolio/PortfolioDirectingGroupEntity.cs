@@ -9,7 +9,11 @@ public class PortfolioGlobalConfigurationEntity : Entity
     public bool Unique { get; private set; } = true;
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<PortfolioDirectingGroupMemberEmbedded> DirectingGroupMembers { get; set; } = [];    
+    public MList<PortfolioDirectingGroupMemberEmbedded> DirectingGroupMembers { get; set; } = [];
+
+    [Ignore, QueryableProperty]
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PortfolioEvaluationDimensionEntity> EvaluationDimensions { get; set; } = [];
 }
 
 public class PortfolioDirectingGroupMemberEmbedded : EmbeddedEntity

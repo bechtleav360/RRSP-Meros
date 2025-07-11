@@ -9,11 +9,15 @@ public static class PortfolioGlobalConfigurationLogic
         {
             sb.Include<PortfolioGlobalConfigurationEntity>()
                 .WithSave(PortfolioGlobalConfigurationOperation.Save)
+                .WithVirtualMList(a => a.EvaluationDimensions, a => a.GlobalConfiguration, onRemove: (a, g) => { a.GlobalConfiguration = null; a.Save(); })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                 });
+
+            sb.Include<PortfolioEvaluationDimensionEntity>()
+                .WithVirtualMList(a => a.EvaluationCriterias, a => a.Dimension, onRemove: (a, g) => { a.Dimension = null; a.Save(); });
         }
     }
 }
