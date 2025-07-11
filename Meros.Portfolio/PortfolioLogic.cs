@@ -14,20 +14,28 @@ namespace Meros.Portfolio;
 
 public static class PortfolioLogic
 {
+
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectInitiationRequestEntity> ProjectInitiationRequests(this PortfolioEntity e) =>
+        As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
+
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectEntity> Projects(this PortfolioEntity e) =>
+        As.Expression(() => e.ProjectInitiationRequests().Where(a => a.Project != null).Select(a => a.Project!.Entity));
+
     [AutoExpressionField]
     public static ProjectProgressType? Status(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects.Any(p => p.Project is Lite<ProjectEntity> && ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport() != null) ? 
-            (ProjectProgressType?)(int)Math.Round(e.Projects.Where(p => p.Project is Lite<ProjectEntity>).Average(p => (int)((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.OverallProgress.Status)) : null);
+        As.Expression(() => (ProjectProgressType?)(int)Math.Round(e.Projects().Average(p => (int)p.LastProjectStatusReport()!.OverallProgress.Status)));
 
     [AutoExpressionField]
     public static decimal? Budget(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
-            .Sum(p => ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.ConsumedCost!.MaxCost));
+        As.Expression(() => e.Projects().Sum(p => p.LastProjectStatusReport()!.ConsumedCost!.MaxCost));
 
     [AutoExpressionField]
     public static decimal Consumed(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
-            .Sum(p => ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost));
+        As.Expression(() => e.Projects().Sum(p => p.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost));
 
     [AutoExpressionField]
     public static decimal? Remained(this PortfolioEntity e) =>
@@ -35,14 +43,11 @@ public static class PortfolioLogic
 
     [AutoExpressionField]
     public static decimal? Progress(this PortfolioEntity e) =>
-        As.Expression(() => e.Budget() == 0 ? null : e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
-            .Sum(p => ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.OverallProgress!.Progress * ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.ConsumedCost!.MaxCost) / e.Budget());
+        As.Expression(() => e.Budget() == 0 ? null : e.Projects().Sum(p => p.LastProjectStatusReport()!.OverallProgress!.Progress * p.LastProjectStatusReport()!.ConsumedCost!.MaxCost) / e.Budget()) ;
 
     [AutoExpressionField]
     public static ProjectProgressType? Risk(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects.Any(p => p.Project is Lite<ProjectEntity> && ((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport() != null) ? 
-            (ProjectProgressType?)(int)Math.Round(e.Projects.Where(p => p.Project is Lite<ProjectEntity>)
-                .Average(p => (int)((Lite<ProjectEntity>)p.Project).Entity.LastProjectStatusReport()!.RisksAndIssues.Status)) : null);
+        As.Expression(() => (ProjectProgressType?)(int)Math.Round(e.Projects().Average(p => (int)p.LastProjectStatusReport()!.RisksAndIssues.Status)));
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> PortfolioAsRisk(this RiskCategoryTableEntity e) =>
@@ -88,8 +93,8 @@ public static class PortfolioLogic
             QueryLogic.Queries.Register(PortfolioQuery.PortfolioProjectStatusReports, () =>
                 from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart(), TimeSeriesUnit.Month.ToString(), 1)
                 from p in Database.Query<PortfolioEntity>()
-                from pro in p.Projects
-                let lastSR = ((Lite<ProjectEntity>)pro.Project).Entity.StatusReports().Where(a => a.ReportDate < ms.Date.ToDateOnly().AddMonths(1)).OrderByDescending(a=>a.ReportDate).FirstOrDefault()
+                from pro in p.Projects()
+                let lastSR = pro.StatusReports().Where(a => a.ReportDate < ms.Date.ToDateOnly().AddMonths(1)).OrderByDescending(a=>a.ReportDate).FirstOrDefault()
                 select new
                 {
                     Entity = lastSR,

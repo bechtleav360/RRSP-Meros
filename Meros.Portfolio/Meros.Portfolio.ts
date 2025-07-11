@@ -43,9 +43,7 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   name: string;
   responsible: Entities.Lite<Authorization.UserEntity>;
   averageDailyRate: number;
-  projects: Entities.MList<PortfolioProjectEmbedded>;
   steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
-  criterias: Entities.MList<PortfolioEvaluationCriteriaValueEmbedded>;
 }
 
 export const PortfolioEvaluationCriteriaEntity: Type<PortfolioEvaluationCriteriaEntity> = new Type<PortfolioEvaluationCriteriaEntity>("PortfolioEvaluationCriteria");

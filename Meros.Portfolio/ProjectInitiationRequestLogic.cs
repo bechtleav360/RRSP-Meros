@@ -280,7 +280,6 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                 Database.Query<ExternalProjectMemberEntity>().Where(epm => epm.Project.Is(e)).UnsafeUpdate(epm => epm.Project, epm => project.ToLite());
                 Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e)).UnsafeUpdate(s => s.Project, s => project.ToLite());
 
-                Database.MListQuery((PortfolioEntity p) => p.Projects).Where(p => p.Element.Project.Is(e)).UnsafeUpdateMList(mle => mle.Element.Project, mle => project.ToLite());
                 e.Project = project.ToLite();
                 e.State = ProjectInitiationRequestState.ProjectCreated;
                 e.Save();
