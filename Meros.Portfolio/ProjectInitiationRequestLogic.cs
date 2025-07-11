@@ -3,6 +3,7 @@ using Meros.Protocol;
 using Meros.Stakeholder;
 using Meros.Tasks;
 using Meros.WorkLogs.Scripts;
+using Microsoft.VisualStudio.Services.Common;
 using Signum.Authorization;
 using Signum.Engine.Sync;
 using Signum.Word;
@@ -174,15 +175,20 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                               select new
                               {
                                   ec,
-                                  value = ev.Value == null ? (decimal?)null : 
+                                  weightValue = ev.Value == null ? (decimal?)null : 
                                     (ec.Weight * (ec.Reverse ? (4 - (int)ev.Value) : (int)ev.Value)),
                                   ec.Weight,
                               }).ToList();
 
                 var score = reqDimensions.GetOrThrow(item.Dimension);
 
-                score.Score = values.Any(a => a.value == null) ? (int?)null : (int)Math.Round(100 * values.Sum(a => a.value!.Value) / 4 * values.Sum(a => a.Weight));
+                score.Score = values.Any(a => a.weightValue == null) ? (int?)null : 
+                    (int)Math.Round((100 * values.Sum(a => a.weightValue!.Value)) / (4 * values.Sum(a => a.Weight)));
             }
+
+            req.TotalScore = req.EvaluationDimensionScores.Any(a=>a.Score == null ) ? null :
+                (int)Math.Round(req.EvaluationDimensionScores.Sum(a=>a.Score!.Value * confDimension.GetOrThrow(a.Dimension).Weight) / confDimension.Sum(a=>a.Value.Weight));
+
         }
 
         new Execute(ProjectInitiationRequestOperation.Approve)

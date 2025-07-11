@@ -5,7 +5,7 @@ import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
 import { DateTime } from 'luxon';
 import { Finder } from "../../../Framework/Signum/React/Finder";
-import { Color } from "../../../Framework/Signum/React/Basics/Color";
+import { Color, Gradient } from "../../../Framework/Signum/React/Basics/Color";
 import { mlistItemContext } from "@framework/TypeContext";
 import { SearchControl, SearchValue, SearchValueLine } from "../../../Framework/Signum/React/Search";
 import { MeetingProtocolEntity, ProtocolPointEntity } from "../../Meros.Protocol/Meros.Protocol";
@@ -13,6 +13,7 @@ import { Tabs, Tab } from 'react-bootstrap';
 import { FrameMessage, is, JavascriptMessage } from "@framework/Signum.Entities";
 import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
+import './Portfolio.css';
 
 export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -209,16 +210,36 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
 
 }
 
+const criteriaValueColors = ['#cb4335', '#ca6f1e', '#f1c40f', '#80ff00', '#28b463'].map(a => {
+  var c = Color.parse(a);
+
+  return ({
+    dark: c.lerp(.6, Color.Black).toString(),
+    normal: c,
+    light: c.lerp(.6, Color.White).toString(),
+  })
+});
+
+const gradient = new Gradient(criteriaValueColors.map((c, i) => ({ value: 100 * i / 4, color: c.normal })));
 function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }) {
   const dicDimensionsMaster = Finder.useFetchEntities({ queryName: PortfolioEvaluationDimensionEntity, }, [])?.toMapDistinct(a => a.id);
+  const color = p.ctx.value.totalScore == null ? null : gradient.getColor(p.ctx.value.totalScore);
 
   const scores = mlistItemContext(p.ctx.subCtx(a => a.evaluationDimensionScores));
-  const dicCriteriaValues = mlistItemContext(p.ctx.subCtx(a => a.evaluationCriteriaValues)).groupToMap(a => a.value.dimension.id);
+  const dicCriteriaValues = mlistItemContext(p.ctx.subCtx(a => a.evaluationCriteriaValues, { formSize: "xs" })).groupToMap(a => a.value.dimension.id);
   if (dicDimensionsMaster === undefined || dicCriteriaValues === undefined)
     return JavascriptMessage.loading.niceToString();
   return <div>
     {scores.map(d => <EvaluationDimentions key={d.value.dimension.id}
       scoreCtx={d} critCtxs={dicCriteriaValues.get(d.value.dimension.id)!} dim={dicDimensionsMaster.get(d.value.dimension.id)!} />)}
+
+    <h4 className='mt-3' >{ProjectInitiationRequestEntity.nicePropertyName(r => r.totalScore)}
+      {p.ctx.value.totalScore && <span className='rounded-circle partial-score' style={{
+        color: color?.lerp(.6, Color.Black).toString(),
+        backgroundColor: color?.lerp(.6, Color.White).toString(),
+      }}>{p.ctx.value.totalScore}
+      </span>}
+    </h4 >
   </div>;
 }
 
@@ -227,62 +248,65 @@ function EvaluationDimentions(p: {
   critCtxs: TypeContext<PortfolioEvaluationCriteriaValueEmbedded>[],
   dim: PortfolioEvaluationDimensionEntity
 }) {
-  function recalculateScore() {
-    //p.scoreCtx.value.score =
-    //  p.scoreCtx.value.modified = true; 
-  }
-
-
+  const forceUpdate = useForceUpdate();
   const criteriaPairs = p.critCtxs.map(ctx => ({
     ctx,
     criteria: p.dim.evaluationCriterias.single(a => is(a.element, ctx.value.criteria)).element
   }));
 
+  function recalculateScore() {
+    var values = EvaluationValue.values();
+    var criteriaValues = criteriaPairs.some(c => c.ctx.value.value == null) ? null :
+      criteriaPairs.sum(pair =>
+        (pair.criteria.reverse ? (4 - values.indexOf(pair.ctx.value.value!)) : values.indexOf(pair.ctx.value.value!)) * pair.criteria.weight);
+    p.scoreCtx.value.score = criteriaValues == null ? null : Math.round((100 * criteriaValues) / (4 * criteriaPairs.sum(c => c.criteria.weight)));
+    p.scoreCtx.value.modified = true;
+    forceUpdate();
+  }
+
+  const color = p.scoreCtx.value.score == null ? null : gradient.getColor(p.scoreCtx.value.score);
+
   return <div>
-    <h5>{p.dim.name} {p.scoreCtx.value.score} </h5>
+    <h5 className='mb-3' title={p.dim.description ?? ''} >{p.dim.name}
+      {p.scoreCtx.value.score && <span className='rounded-circle partial-score' style={{
+      color: color?.lerp(.6, Color.Black).toString(),
+      backgroundColor: color?.lerp(.6, Color.White).toString(),
+      }}>{p.scoreCtx.value.score}
+      </span>}
+    </h5 >
     {criteriaPairs.filter(a => !a.criteria.subCategory).map(pair => <div className="row ms-2" key={pair.criteria.id}>
-      <div className="col-sm-9"> {pair.criteria.name} </div>
-      <div className="col-sm-3"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
+      <div className="col-sm-8"> {pair.criteria.name} </div>
+      <div className="col-sm-4"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
     </div>)}
     {criteriaPairs.filter(a => a.criteria.subCategory).groupBy(c => c.criteria.subCategory).map(c =>
-      <h6 key={c.key}>{c.key}
+      <h6 key={c.key} className='ms-2 mb-2'>{c.key}
         {c.elements.map(pair => <div className="row ms-2" key={pair.criteria.id}>
-          <div className="col-sm-9"> {pair.criteria.name} </div>
-          <div className="col-sm-3"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
+          <div className="col-sm-8"> {pair.criteria.name} </div>
+          <div className="col-sm-4"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
         </div>)}
       </h6>)}
   </div>;
 }
 
-
-
-const criteriaValueColors = ['#cb4335', '#ca6f1e', '#f1c40f', '#80ff00', '#28b463'].map(a => {
-  var c = Color.parse(a);
-
-  return ({
-    dark: c.lerp(.5, Color.Black).toString(),
-    normal: a,
-    light: c.lerp(.5, Color.White).toString(),
-  })
-});
-
-
-
-
-function EvaluationCriteria(p: { ctx: TypeContext<PortfolioEvaluationCriteriaValueEmbedded>, criteria: PortfolioEvaluationCriteriaEntity, onChange: () => void }) {
+function EvaluationCriteria(p: {
+  ctx: TypeContext<PortfolioEvaluationCriteriaValueEmbedded>,
+  criteria: PortfolioEvaluationCriteriaEntity,
+  onChange: () => void
+}) {
 
   var values = EvaluationValue.values();
 
   return <EnumLine ctx={p.ctx.subCtx(a => a.value)} formGroupStyle={'None'}
+    onChange={p.onChange}
     onRenderDropDownListItem={e => {
 
       const color = e.value == null ? undefined :
         p.criteria.reverse ?
-        criteriaValueColors[4 - values.indexOf(e.value)] :
-        criteriaValueColors[values.indexOf(e.value)];
+          criteriaValueColors[4 - values.indexOf(e.value)] :
+          criteriaValueColors[values.indexOf(e.value)];
 
       return (
-        <div style={{
+        <div className='px-1' style={{
           background: color?.light,
           color: color?.dark,
         }}>
@@ -290,5 +314,6 @@ function EvaluationCriteria(p: { ctx: TypeContext<PortfolioEvaluationCriteriaVal
         </div>
       );
     }
-    } />
+    }
+  />;
 }

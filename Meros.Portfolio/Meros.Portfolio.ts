@@ -188,6 +188,7 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   version: string;
   evaluationCriteriaValues: Entities.MList<PortfolioEvaluationCriteriaValueEmbedded>;
   evaluationDimensionScores: Entities.MList<PortfolioDimensionScoreEmbedded>;
+  totalScore: number | null;
 }
 
 export namespace ProjectInitiationRequestOperation {

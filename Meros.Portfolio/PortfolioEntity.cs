@@ -20,9 +20,6 @@ public class PortfolioEntity : Entity, IProjectRisk
     [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioSteeringCommitteeMemberEmbedded> SteeringCommittee { get; set; } = [];
 
-    [PreserveOrder, NoRepeatValidator]
-    public MList<PortfolioEvaluationCriteriaValueEmbedded> Criterias { get; set; } = [];
-
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }

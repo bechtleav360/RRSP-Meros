@@ -84,6 +84,9 @@ public class ProjectInitiationRequestEntity : Entity
     [NoRepeatValidator]
     public MList<PortfolioDimensionScoreEmbedded> EvaluationDimensionScores { get; set; } = [];
 
+    [NumberBetweenValidator(0, 100)]
+    public int? TotalScore { get; set; }
+
     protected override bool IsPropertyReadonly(PropertyInfo pi)
     {
         if (pi.Name == nameof(State))
@@ -125,7 +128,7 @@ public class PortfolioDimensionScoreEmbedded : EmbeddedEntity
 {
     public Lite<PortfolioEvaluationDimensionEntity> Dimension { get; set; }
 
-    [NumberIsValidator(0, 100)]
+    [NumberBetweenValidator(0, 100)]
     public int? Score { get; set; }
 }
 
