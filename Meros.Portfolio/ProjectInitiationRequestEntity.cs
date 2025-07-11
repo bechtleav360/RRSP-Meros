@@ -81,6 +81,17 @@ public class ProjectInitiationRequestEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioDimensionResultEmbedded> EvaluationDimensionResults { get; set; } = [];
 
+    protected override bool IsPropertyReadonly(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(State))
+            return true;
+
+        if (pi.Name == nameof(EvaluationCriteria) || pi.Name == nameof(EvaluationDimensionResults) || pi.Name == nameof(Portfolio))
+            return State == ProjectInitiationRequestState.InEvaluation;
+        else
+            return State == ProjectInitiationRequestState.Draft;
+    }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => ProjectTitle);
 }

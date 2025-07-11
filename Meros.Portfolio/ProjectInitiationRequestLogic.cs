@@ -25,6 +25,8 @@ public static class ProjectInitiationRequestLogic
                     e.DateOfRequest,
                 });
 
+            ProjectInitiationRequestGraph.Register();
+
             CriteriaLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationCriteriaEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(PortfolioEvaluationCriteriaEntity)));
 

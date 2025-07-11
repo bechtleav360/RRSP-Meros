@@ -14,6 +14,10 @@ public class PortfolioGlobalConfigurationEntity : Entity
     [Ignore, QueryableProperty]
     [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioEvaluationDimensionEntity> EvaluationDimensions { get; set; } = [];
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => typeof(PortfolioGlobalConfigurationEntity).NiceName());
 }
 
 public class PortfolioDirectingGroupMemberEmbedded : EmbeddedEntity

@@ -2,7 +2,7 @@ import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { FunnelEntryEntity, FunnelEntryOperation, PortfolioEntity, PortfolioEvaluationCriteriaEntity, PortfolioGlobalConfigurationEntity, ProjectInitiationRequestEntity } from './Meros.Portfolio'
+import { FunnelEntryEntity, FunnelEntryOperation, PortfolioEntity, PortfolioEvaluationCriteriaEntity, PortfolioGlobalConfigurationEntity, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -18,7 +18,7 @@ export namespace PortfolioClient {
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), { modalSize: 'xl', supportsAdditionalTabs: true }));
     Navigator.addSettings(new EntitySettings(FunnelEntryEntity, a => import('./Templates/FunnelEntry'), { modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio')));
+    Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(ProjectInitiationRequestEntity, a => import('./Templates/ProjectInitiationRequest'), { modalSize: 'xl' }));
 
     Finder.formatRules.push({
@@ -48,8 +48,6 @@ export namespace PortfolioClient {
       }
     });
 
-
-
     Operations.addSettings(new EntityOperationSettings(FunnelEntryOperation.MoveToProject, {
       hideOnCanExecute: true,
       icon: 'circle-right',
@@ -66,6 +64,36 @@ export namespace PortfolioClient {
           return oc.defaultClick();
         }
       },
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Request, {
+      hideOnCanExecute: true,
+      icon: 'paper-plane',
+      color: 'primary',
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.StartEvaluation, {
+      hideOnCanExecute: true,
+      icon: 'clipboard-check',
+      color: 'info',
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Approve, {
+      hideOnCanExecute: true,
+      icon: 'check',
+      color: 'success',
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Decline, {
+      hideOnCanExecute: true,
+      icon: 'times',
+      color: 'danger',
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Retry, {
+      hideOnCanExecute: true,
+      icon: 'redo',
+      color: 'warning',
     }));
   }
   

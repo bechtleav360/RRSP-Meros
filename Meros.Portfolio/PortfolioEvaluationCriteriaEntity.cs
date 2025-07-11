@@ -1,25 +1,5 @@
 namespace Meros.Portfolio;
 
-[EntityKind(EntityKind.SharedPart, EntityData.Master)]
-public class PortfolioEvaluationCriteriaEntity : Entity, ICanBeOrdered
-{
-    public Lite<PortfolioEvaluationDimensionEntity>? Dimension { get; set; }
-
-    [StringLengthValidator(Max = 100), Translatable]
-    public string? SubCategory { get; set; }
-
-    [StringLengthValidator(Max = 100), Translatable]
-    public string Name { get; set; }
-
-    public int Order { get; set; }
-
-    public decimal Weight { get; set; }
-
-    public bool Reverse { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);    
-}
 
 [EntityKind(EntityKind.SharedPart, EntityData.Master)]
 public class PortfolioEvaluationDimensionEntity : Entity, ICanBeOrdered
@@ -40,6 +20,27 @@ public class PortfolioEvaluationDimensionEntity : Entity, ICanBeOrdered
     [Ignore, QueryableProperty]
     [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioEvaluationCriteriaEntity> EvaluationCriterias { get; set; } = [];
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Order + 1}. {Name}");
+}
+
+[EntityKind(EntityKind.SharedPart, EntityData.Master)]
+public class PortfolioEvaluationCriteriaEntity : Entity, ICanBeOrdered
+{
+    public Lite<PortfolioEvaluationDimensionEntity>? Dimension { get; set; }
+
+    [StringLengthValidator(Max = 100), Translatable]
+    public string? SubCategory { get; set; }
+
+    [StringLengthValidator(Max = 100), Translatable]
+    public string Name { get; set; }
+
+    public int Order { get; set; }
+
+    public decimal Weight { get; set; }
+
+    public bool Reverse { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
