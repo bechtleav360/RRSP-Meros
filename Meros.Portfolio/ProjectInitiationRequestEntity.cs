@@ -75,11 +75,11 @@ public class ProjectInitiationRequestEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Version { get; set; }
 
-    [PreserveOrder, NoRepeatValidator]
-    public MList<PortfolioEvaluationCriteriaEmbedded> EvaluationCriteria { get; set; } = [];
+    [NoRepeatValidator]
+    public MList<PortfolioEvaluationCriteriaValueEmbedded> EvaluationCriteriaValues { get; set; } = [];
 
-    [PreserveOrder, NoRepeatValidator]
-    public MList<PortfolioDimensionResultEmbedded> EvaluationDimensionResults { get; set; } = [];
+    [NoRepeatValidator]
+    public MList<PortfolioDimensionScoreEmbedded> EvaluationDimensionScores { get; set; } = [];
 
     protected override bool IsPropertyReadonly(PropertyInfo pi)
     {
@@ -96,6 +96,14 @@ public class ProjectInitiationRequestEntity : Entity
     public override string ToString() => As.Expression(() => ProjectTitle);
 }
 
+public enum EvaluationValue
+{
+    Low = 0, 
+    LowMedium = 1,
+    Medium = 2,
+    MediumHight = 3,
+    Height = 4
+}
 
 
 [AutoInit]
@@ -110,7 +118,7 @@ public static class ProjectInitiationRequestOperation
     public static readonly DeleteSymbol<ProjectInitiationRequestEntity> Delete;
 }
 
-public class PortfolioDimensionResultEmbedded : EmbeddedEntity
+public class PortfolioDimensionScoreEmbedded : EmbeddedEntity
 {
     public Lite<PortfolioEvaluationDimensionEntity> Dimension { get; set; }
 
@@ -118,12 +126,12 @@ public class PortfolioDimensionResultEmbedded : EmbeddedEntity
     public int? Score { get; set; }
 }
 
-public class PortfolioEvaluationCriteriaEmbedded : EmbeddedEntity
+public class PortfolioEvaluationCriteriaValueEmbedded : EmbeddedEntity
 {
     public Lite<PortfolioEvaluationCriteriaEntity> Criteria { get; set; }
 
     [NumberIsValidator(0, 5)]
-    public int? Value { get; set; }
+    public EvaluationValue? Value { get; set; }
 }
 
 public enum ProjectDeliveryType

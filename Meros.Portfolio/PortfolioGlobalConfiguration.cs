@@ -3,6 +3,8 @@ namespace Meros.Portfolio;
 
 public static class PortfolioGlobalConfigurationLogic
 {
+    public static ResetLazy<PortfolioGlobalConfigurationEntity> ConfigurationLazy = null!;
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -18,6 +20,8 @@ public static class PortfolioGlobalConfigurationLogic
 
             sb.Include<PortfolioEvaluationDimensionEntity>()
                 .WithVirtualMList(a => a.EvaluationCriterias, a => a.Dimension, onRemove: (a, g) => { a.Dimension = null; a.Save(); });
+
+            ConfigurationLazy = sb.GlobalLazy(() => Database.Query<PortfolioGlobalConfigurationEntity>().SingleEx(), new InvalidateWith(typeof(PortfolioGlobalConfigurationEntity)));
         }
     }
 }

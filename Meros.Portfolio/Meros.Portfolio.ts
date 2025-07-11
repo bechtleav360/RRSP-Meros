@@ -15,6 +15,14 @@ export type DocumentSensitivity =
   "Basic" |
   "High";
 
+export const EvaluationValue: EnumType<EvaluationValue> = new EnumType<EvaluationValue>("EvaluationValue");
+export type EvaluationValue =
+  "Low" |
+  "LowMedium" |
+  "Medium" |
+  "MediumHight" |
+  "Height";
+
 export const FunnelEntryEntity: Type<FunnelEntryEntity> = new Type<FunnelEntryEntity>("FunnelEntry");
 export interface FunnelEntryEntity extends Entities.Entity {
   Type: "FunnelEntry";
@@ -42,9 +50,9 @@ export type FunnelStatus =
   "Offer" |
   "Approved";
 
-export const PortfolioDimensionResultEmbedded: Type<PortfolioDimensionResultEmbedded> = new Type<PortfolioDimensionResultEmbedded>("PortfolioDimensionResultEmbedded");
-export interface PortfolioDimensionResultEmbedded extends Entities.EmbeddedEntity {
-  Type: "PortfolioDimensionResultEmbedded";
+export const PortfolioDimensionScoreEmbedded: Type<PortfolioDimensionScoreEmbedded> = new Type<PortfolioDimensionScoreEmbedded>("PortfolioDimensionScoreEmbedded");
+export interface PortfolioDimensionScoreEmbedded extends Entities.EmbeddedEntity {
+  Type: "PortfolioDimensionScoreEmbedded";
   dimension: Entities.Lite<PortfolioEvaluationDimensionEntity>;
   score: number | null;
 }
@@ -64,14 +72,7 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   averageDailyRate: number;
   projects: Entities.MList<PortfolioProjectEmbedded>;
   steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
-  criterias: Entities.MList<PortfolioEvaluationCriteriaEmbedded>;
-}
-
-export const PortfolioEvaluationCriteriaEmbedded: Type<PortfolioEvaluationCriteriaEmbedded> = new Type<PortfolioEvaluationCriteriaEmbedded>("PortfolioEvaluationCriteriaEmbedded");
-export interface PortfolioEvaluationCriteriaEmbedded extends Entities.EmbeddedEntity {
-  Type: "PortfolioEvaluationCriteriaEmbedded";
-  criteria: Entities.Lite<PortfolioEvaluationCriteriaEntity>;
-  value: number | null;
+  criterias: Entities.MList<PortfolioEvaluationCriteriaValueEmbedded>;
 }
 
 export const PortfolioEvaluationCriteriaEntity: Type<PortfolioEvaluationCriteriaEntity> = new Type<PortfolioEvaluationCriteriaEntity>("PortfolioEvaluationCriteria");
@@ -83,6 +84,13 @@ export interface PortfolioEvaluationCriteriaEntity extends Entities.Entity {
   order: number;
   weight: number;
   reverse: boolean;
+}
+
+export const PortfolioEvaluationCriteriaValueEmbedded: Type<PortfolioEvaluationCriteriaValueEmbedded> = new Type<PortfolioEvaluationCriteriaValueEmbedded>("PortfolioEvaluationCriteriaValueEmbedded");
+export interface PortfolioEvaluationCriteriaValueEmbedded extends Entities.EmbeddedEntity {
+  Type: "PortfolioEvaluationCriteriaValueEmbedded";
+  criteria: Entities.Lite<PortfolioEvaluationCriteriaEntity>;
+  value: EvaluationValue | null;
 }
 
 export const PortfolioEvaluationDimensionEntity: Type<PortfolioEvaluationDimensionEntity> = new Type<PortfolioEvaluationDimensionEntity>("PortfolioEvaluationDimension");
@@ -202,8 +210,8 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   rejectReason: string | null;
   sensitivity: DocumentSensitivity;
   version: string;
-  evaluationCriteria: Entities.MList<PortfolioEvaluationCriteriaEmbedded>;
-  evaluationDimensionResults: Entities.MList<PortfolioDimensionResultEmbedded>;
+  evaluationCriteriaValues: Entities.MList<PortfolioEvaluationCriteriaValueEmbedded>;
+  evaluationDimensionScores: Entities.MList<PortfolioDimensionScoreEmbedded>;
 }
 
 export namespace ProjectInitiationRequestOperation {
