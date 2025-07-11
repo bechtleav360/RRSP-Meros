@@ -101,8 +101,8 @@ public enum EvaluationValue
     Low = 0, 
     LowMedium = 1,
     Medium = 2,
-    MediumHight = 3,
-    Height = 4
+    MediumHigh = 3,
+    Heigh = 4
 }
 
 
@@ -129,8 +129,7 @@ public class PortfolioDimensionScoreEmbedded : EmbeddedEntity
 public class PortfolioEvaluationCriteriaValueEmbedded : EmbeddedEntity
 {
     public Lite<PortfolioEvaluationCriteriaEntity> Criteria { get; set; }
-
-    [NumberIsValidator(0, 5)]
+    
     public EvaluationValue? Value { get; set; }
 }
 

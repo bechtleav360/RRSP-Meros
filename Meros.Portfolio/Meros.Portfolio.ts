@@ -20,8 +20,8 @@ export type EvaluationValue =
   "Low" |
   "LowMedium" |
   "Medium" |
-  "MediumHight" |
-  "Height";
+  "MediumHigh" |
+  "Heigh";
 
 export const FunnelEntryEntity: Type<FunnelEntryEntity> = new Type<FunnelEntryEntity>("FunnelEntry");
 export interface FunnelEntryEntity extends Entities.Entity {
