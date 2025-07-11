@@ -86,7 +86,7 @@ public class ProjectInitiationRequestEntity : Entity
         if (pi.Name == nameof(State))
             return true;
 
-        if (pi.Name == nameof(EvaluationCriteria) || pi.Name == nameof(EvaluationDimensionResults) || pi.Name == nameof(Portfolio))
+        if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(Portfolio))
             return State == ProjectInitiationRequestState.InEvaluation;
         else
             return State == ProjectInitiationRequestState.Draft;

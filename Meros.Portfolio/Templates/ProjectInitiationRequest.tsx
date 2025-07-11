@@ -137,8 +137,8 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
 function EvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }) {
   const items = Finder.useFetchEntities({ queryName: PortfolioEvaluationCriteriaEntity }, []);
 
-  const dicCriteria = mlistItemContext(p.ctx.subCtx(a => a.evaluationCriteria)).toMap(a=>a)
-  const dicResult = mlistItemContext(p.ctx.subCtx(a => a.evaluationDimensionResults));
+  const dicCriteria = mlistItemContext(p.ctx.subCtx(a => a.evaluationCriteriaValues)).toMap(a => a)
+  const dicResult = mlistItemContext(p.ctx.subCtx(a => a.evaluationDimensionScores));
   return null;
   //return <ol>
   //  {items?.groupBy(i => i.dimension).map(d => <li key={d.key}>{d.key}
