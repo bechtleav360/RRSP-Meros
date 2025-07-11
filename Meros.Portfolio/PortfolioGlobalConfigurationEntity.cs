@@ -2,7 +2,7 @@ using Signum.Authorization;
 
 namespace Meros.Portfolio;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class PortfolioGlobalConfigurationEntity : Entity
 {
     [UniqueIndex]
