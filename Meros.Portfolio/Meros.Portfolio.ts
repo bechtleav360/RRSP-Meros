@@ -20,8 +20,8 @@ export type EvaluationValue =
   "Low" |
   "LowMedium" |
   "Medium" |
-  "MediumHight" |
-  "Height";
+  "MediumHigh" |
+  "Heigh";
 
 export const PortfolioDimensionScoreEmbedded: Type<PortfolioDimensionScoreEmbedded> = new Type<PortfolioDimensionScoreEmbedded>("PortfolioDimensionScoreEmbedded");
 export interface PortfolioDimensionScoreEmbedded extends Entities.EmbeddedEntity {

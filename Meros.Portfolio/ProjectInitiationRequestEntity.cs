@@ -104,8 +104,8 @@ public enum EvaluationValue
     Low = 0, 
     LowMedium = 1,
     Medium = 2,
-    MediumHight = 3,
-    Height = 4
+    MediumHigh = 3,
+    Heigh = 4
 }
 
 

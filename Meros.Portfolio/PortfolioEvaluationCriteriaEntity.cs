@@ -7,10 +7,10 @@ public class PortfolioEvaluationDimensionEntity : Entity, ICanBeOrdered
     public Lite<PortfolioGlobalConfigurationEntity>? GlobalConfiguration { get; set; }
 
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), Translatable]
     public string Name { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), Translatable]
     public string? Description { get; set; }
 
     public decimal Weight { get; set; }

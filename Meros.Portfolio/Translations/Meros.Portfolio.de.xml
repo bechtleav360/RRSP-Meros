@@ -5,6 +5,13 @@
     <Member Name="High" Description="Hoch" />
     <Member Name="Public" Description="Öffentlich" />
   </Type>
+  <Type Name="EvaluationValue" Description="Bewertungswert">
+    <Member Name="Heigh" Description="Hoch" />
+    <Member Name="Low" Description="Niedrig" />
+    <Member Name="LowMedium" Description="Niedrig-Mittel" />
+    <Member Name="Medium" Description="Mittel" />
+    <Member Name="MediumHigh" Description="Mittel-Hoch" />
+  </Type>
   <Type Name="FunnelEntryEntity" Description="Funnel-Eintrag" PluralDescription="Funnel-Einträge" Gender="m">
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Name" Description="Name" />
@@ -26,19 +33,45 @@
     <Member Name="Offer" Description="Angebot" />
     <Member Name="Opportunity" Description="Gelegenheit" />
   </Type>
+  <Type Name="PortfolioDimensionScoreEmbedded" Description="Punktzahl der Portfolio-Dimension">
+    <Member Name="Dimension" Description="Dimension" />
+    <Member Name="Score" Description="Punktzahl" />
+  </Type>
   <Type Name="PortfolioDirectingGroupMemberEmbedded" Description="Portfolioleitungsgruppe-Mitglied  ">
     <Member Name="IsChair" Description="Ist Vorsitz" />
     <Member Name="Member" Description="Mitglied" />
   </Type>
   <Type Name="PortfolioEntity" Description="Portfolio" PluralDescription="Portfolios" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="Criterias" Description="Kriterien" />
     <Member Name="Name" Description="Name" />
     <Member Name="Projects" Description="Projekte" />
     <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="SteeringCommittee" Description="Lenkungsausschuss" />
   </Type>
+  <Type Name="PortfolioEvaluationCriteriaEntity" Description="Portfolio-Bewertungs-Kriterien" Gender="f">
+    <Member Name="Dimension" Description="Dimension" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Reverse" Description="Umgekehrt" />
+    <Member Name="SubCategory" Description="Unterkategorie" />
+    <Member Name="Weight" Description="Gewicht" />
+  </Type>
+  <Type Name="PortfolioEvaluationCriteriaValueEmbedded" Description="Wert der Portfoliobewertungkriterien">
+    <Member Name="Criteria" Description="Kriterien" />
+    <Member Name="Value" Description="Wert" />
+  </Type>
+  <Type Name="PortfolioEvaluationDimensionEntity" Description="Dimension der Portfoliobewertung" PluralDescription="Dimensionen der Portfoliobewertung">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="EvaluationCriterias" Description="Bewertungskriterien" />
+    <Member Name="GlobalConfiguration" Description="Globale Konfiguration" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Weight" Description="Gewicht" />
+  </Type>
   <Type Name="PortfolioGlobalConfigurationEntity" Description="Globale Portfoliokonfiguration">
     <Member Name="DirectingGroupMembers" Description="Portfolioleitungsgruppe (PfDG)" />
+    <Member Name="EvaluationDimensions" Description="Bewertungs-Dimensionen" />
     <Member Name="Unique" Description="Einzigartig" />
   </Type>
   <Type Name="PortfolioGlobalConfigurationOperation">
@@ -104,6 +137,8 @@
     <Member Name="DateOfRequest" Description="Datum der Anfrage" />
     <Member Name="EstimatedEffort" Description="Geschätzter Aufwand" />
     <Member Name="EstimatedEffortComment" Description="Geschätzter Aufwand (PTs)" />
+    <Member Name="EvaluationCriteriaValues" Description="Werte der Bewertungskriterien" />
+    <Member Name="EvaluationDimensionScores" Description="Punktzahl der Bewertungsdimension" />
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="Initiator" Description="Projektinitiator/-in" />
     <Member Name="LegalBasis" Description="Rechtsgrundlage" />
@@ -125,15 +160,18 @@
   </Type>
   <Type Name="ProjectInitiationRequestOperation">
     <Member Name="Approve" Description="Genehmigen" />
+    <Member Name="Decline" Description="Ablehnen" />
     <Member Name="Delete" Description="Löschen" />
-    <Member Name="Reject" Description="Ablehnen" />
     <Member Name="Request" Description="Anfragen" />
+    <Member Name="Retry" Description="Nochmals versuchen" />
     <Member Name="Save" Description="Speichern" />
+    <Member Name="StartEvaluation" Description="Evaluierung starten" />
   </Type>
   <Type Name="ProjectInitiationRequestState" Description="Status de Projektinitiierungsantrag">
     <Member Name="Approved" Description="Genehmigt" />
+    <Member Name="Declined" Description="Abgelehnt" />
     <Member Name="Draft" Description="Entwurf " />
-    <Member Name="Rejected" Description="Abgelehnt" />
+    <Member Name="InEvaluation" Description="Bei der Bewertung" />
     <Member Name="Requested" Description="Angefordert" />
   </Type>
   <Type Name="ProjectPriority" Description="Priorität des Projekts">
