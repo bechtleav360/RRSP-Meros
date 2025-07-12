@@ -44,6 +44,8 @@ public static class ProjectInitiationRequestLogic
                     e.Initiator,
                     e.State,
                     e.DateOfRequest,
+                    e.Portfolio,
+                    e.TotalScore,
                     Shortcuts = e.Id,
                 });
 

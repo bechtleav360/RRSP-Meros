@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PortfolioEntity, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
+import { PlannedCapacityEntity, PortfolioEntity, PortfolioGoalEntity, PortfolioMessage, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
@@ -12,32 +12,61 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>
-      <Tabs id="appTabs" defaultActiveKey={"main"} >
-        <Tab eventKey="main" title={FrameMessage.Main.niceToString()} >
+      <Tabs id="appTabs" defaultActiveKey={"overview"} >
+        <Tab eventKey="overview" title={PortfolioMessage.Overview.niceToString()} >
           <div className="row">
-            <div className="col-sm-6">
+            <div className="col-sm-8">
               <AutoLine ctx={ctx.subCtx(a => a.name)} />
             </div>
-            <div className="col-sm-3">
+            <div className="col-sm-2">
               <AutoLine ctx={ctx.subCtx(a => a.responsible)} />
             </div>
-            <div className="col-sm-3">
+            <div className="col-sm-2">
               <AutoLine ctx={ctx.subCtx(a => a.averageDailyRate)} />
             </div>
           </div>
+          <AutoLine ctx={ctx.subCtx(a => a.purpose)} />
+          <AutoLine ctx={ctx.subCtx(a => a.strategicAlignment)} />
+        </Tab>
+        <Tab eventKey="scope" title={PortfolioMessage.Scope.niceToString()} >
+          <AutoLine ctx={ctx.subCtx(a => a.includedInScope)} />
+          <AutoLine ctx={ctx.subCtx(a => a.excludedFromScope)} />
+        </Tab>
+        <Tab eventKey="objectives" title={PortfolioMessage.ObjectivesAndSuccessCriteria.niceToString()} >
+          <SearchControl findOptions={{
+            queryName: PortfolioGoalEntity,
+            filterOptions: [{ token: PortfolioGoalEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
+          }} />
+        </Tab>
+        <Tab eventKey="components" title={PortfolioMessage.Components.niceToString()} >
           <SearchControl findOptions={{
             queryName: ProjectInitiationRequestEntity,
-            filterOptions: [
-              { token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value }
-            ],
+            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
             columnOptions: [
               { token: ProjectInitiationRequestEntity.token(a => a.projectTitle) },
               { token: ProjectInitiationRequestEntity.token(a => a.totalScore) },
-              { token: ProjectInitiationRequestEntity.token(a => a.project) },
+              { token: ProjectInitiationRequestEntity.token(a => a.entity.project) },
             ]
           }} />
         </Tab>
-        <Tab eventKey="risk" title={ctx.subCtx(ProjectRiskMixin).niceName(p => p.riskManagement)}>
+        <Tab eventKey="governance" title={PortfolioMessage.GovernanceStructure.niceToString()} >
+          <EntityTable ctx={ctx.subCtx(a => a.steeringCommittee)} />
+          <EntityDetail ctx={ctx.subCtx(a => a.managementOffice)} />
+        </Tab>
+        <Tab eventKey="resouce" title={PortfolioMessage.ResourcesAndBudget.niceToString()} >
+          <SearchControl findOptions={{
+            queryName: PlannedCapacityEntity,
+            filterOptions: [{ token: PlannedCapacityEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
+            columnOptionsMode: 'ReplaceAll',
+            columnOptions: [
+              { token: PlannedCapacityEntity.token(a => a.organizationalUnit) },
+              { token: PlannedCapacityEntity.token(a => a.startDate) },
+              { token: PlannedCapacityEntity.token(a => a.endDate) },
+              { token: PlannedCapacityEntity.token(a => a.capacityAmount) },
+            ]
+          }} />
+        </Tab>
+        <Tab eventKey="risk" title={PortfolioMessage.RisksAndDependencies.niceToString()}>
           <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
             getComponent={rctx => {
               return (
@@ -56,16 +85,14 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               );
             }}
           />
-
           {!ctx.value.isNew && <PortfolioRiskManagement portfoli={ctx.value} />}
-
         </Tab>
-        <Tab eventKey="steering" title={PortfolioEntity.nicePropertyName(a => a.steeringCommittee)} >
-          <EntityTable ctx={ctx.subCtx(a => a.steeringCommittee)} />
+        <Tab eventKey="" title={PortfolioMessage.CommunicationAndReporting.niceToString()} >
+          <EntityTable ctx={ctx.subCtx(a => a.reporting)} />
+          <EntityTable ctx={ctx.subCtx(a => a.communicationChannels)} />
         </Tab>
         {addAdditionalTabs(p.ctx.frame)}
       </Tabs>
-
     </div>
   );
 }

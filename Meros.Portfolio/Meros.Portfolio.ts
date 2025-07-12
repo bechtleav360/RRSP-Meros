@@ -9,6 +9,13 @@ import * as Project from '../Meros.Project/Meros.Project'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
+export const DescriptiveItemEmbedded: Type<DescriptiveItemEmbedded> = new Type<DescriptiveItemEmbedded>("DescriptiveItemEmbedded");
+export interface DescriptiveItemEmbedded extends Entities.EmbeddedEntity {
+  Type: "DescriptiveItemEmbedded";
+  title: string;
+  description: string | null;
+}
+
 export const DocumentSensitivity: EnumType<DocumentSensitivity> = new EnumType<DocumentSensitivity>("DocumentSensitivity");
 export type DocumentSensitivity =
   "Public" |
@@ -22,6 +29,21 @@ export type EvaluationValue =
   "Medium" |
   "MediumHigh" |
   "High";
+
+export const GoalKeyResultEmbedded: Type<GoalKeyResultEmbedded> = new Type<GoalKeyResultEmbedded>("GoalKeyResultEmbedded");
+export interface GoalKeyResultEmbedded extends Entities.EmbeddedEntity {
+  Type: "GoalKeyResultEmbedded";
+  title: string;
+  description: string | null;
+  targetDate: string /*DateOnly*/;
+}
+
+export const ManagementOfficeEmbedded: Type<ManagementOfficeEmbedded> = new Type<ManagementOfficeEmbedded>("ManagementOfficeEmbedded");
+export interface ManagementOfficeEmbedded extends Entities.EmbeddedEntity {
+  Type: "ManagementOfficeEmbedded";
+  lead: Entities.Lite<Authorization.UserEntity> | null;
+  team: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+}
 
 export const PlannedCapacityEntity: Type<PlannedCapacityEntity> = new Type<PlannedCapacityEntity>("PlannedCapacity");
 export interface PlannedCapacityEntity extends Entities.Entity {
@@ -89,9 +111,17 @@ export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>(
 export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   Type: "Portfolio";
   name: string;
+  purpose: string | null;
+  strategicAlignment: string | null;
+  includedInScope: string | null;
+  excludedFromScope: string | null;
+  steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
+  managementOffice: ManagementOfficeEmbedded | null;
+  criticalDependencies: string | null;
+  reporting: Entities.MList<DescriptiveItemEmbedded>;
+  communicationChannels: Entities.MList<DescriptiveItemEmbedded>;
   responsible: Entities.Lite<Authorization.UserEntity>;
   averageDailyRate: number;
-  steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
 }
 
 export const PortfolioEvaluationCriteriaEntity: Type<PortfolioEvaluationCriteriaEntity> = new Type<PortfolioEvaluationCriteriaEntity>("PortfolioEvaluationCriteria");
@@ -137,6 +167,34 @@ export namespace PortfolioGlobalConfigurationOperation {
   export const Save : Operations.ExecuteSymbol<PortfolioGlobalConfigurationEntity> = registerSymbol("Operation", "PortfolioGlobalConfigurationOperation.Save");
 }
 
+export const PortfolioGoalEntity: Type<PortfolioGoalEntity> = new Type<PortfolioGoalEntity>("PortfolioGoal");
+export interface PortfolioGoalEntity extends Entities.Entity {
+  Type: "PortfolioGoal";
+  portfolio: Entities.Lite<PortfolioEntity>;
+  title: string;
+  description: string | null;
+  deadline: string /*DateOnly*/ | null;
+  acceptedBy: Entities.Lite<Authorization.UserEntity> | null;
+  otherInformation: string | null;
+  keyResults: Entities.MList<GoalKeyResultEmbedded>;
+}
+
+export namespace PortfolioGoalOperation {
+  export const Save : Operations.ExecuteSymbol<PortfolioGoalEntity> = registerSymbol("Operation", "PortfolioGoalOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PortfolioGoalEntity> = registerSymbol("Operation", "PortfolioGoalOperation.Delete");
+}
+
+export namespace PortfolioMessage {
+  export const Overview: MessageKey = new MessageKey("PortfolioMessage", "Overview");
+  export const Scope: MessageKey = new MessageKey("PortfolioMessage", "Scope");
+  export const ObjectivesAndSuccessCriteria: MessageKey = new MessageKey("PortfolioMessage", "ObjectivesAndSuccessCriteria");
+  export const Components: MessageKey = new MessageKey("PortfolioMessage", "Components");
+  export const GovernanceStructure: MessageKey = new MessageKey("PortfolioMessage", "GovernanceStructure");
+  export const ResourcesAndBudget: MessageKey = new MessageKey("PortfolioMessage", "ResourcesAndBudget");
+  export const RisksAndDependencies: MessageKey = new MessageKey("PortfolioMessage", "RisksAndDependencies");
+  export const CommunicationAndReporting: MessageKey = new MessageKey("PortfolioMessage", "CommunicationAndReporting");
+}
+
 export namespace PortfolioOperation {
   export const Save : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Save");
   export const Delete : Operations.DeleteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Delete");
@@ -161,6 +219,7 @@ export interface PortfolioSteeringCommitteeMemberEmbedded extends Entities.Embed
   Type: "PortfolioSteeringCommitteeMemberEmbedded";
   member: Entities.Lite<Authorization.UserEntity>;
   isManager: boolean;
+  isChair: boolean;
 }
 
 export const ProjectCategoryEntity: Type<ProjectCategoryEntity> = new Type<ProjectCategoryEntity>("ProjectCategory");

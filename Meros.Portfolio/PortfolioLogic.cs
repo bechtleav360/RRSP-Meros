@@ -69,6 +69,7 @@ public static class PortfolioLogic
                   .WithDelete(PortfolioOperation.Delete)
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member})
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
+                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair}, sc => sc.Element.IsChair)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -79,6 +80,17 @@ public static class PortfolioLogic
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
+
+            sb.Include<PortfolioGoalEntity>()
+                  .WithSave(PortfolioGoalOperation.Save)
+                  .WithDelete(PortfolioGoalOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Title,
+                      e.Portfolio
+                  });
 
             sb.Include<ProjectCategoryEntity>()
                   .WithSave(ProjectCategoryOperation.Save)

@@ -2,7 +2,7 @@ import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity, PortfolioGlobalConfigurationEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation, ProjectRelationshipEntity } from './Meros.Portfolio'
+import { PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity, PortfolioGlobalConfigurationEntity, PortfolioGoalEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation, ProjectRelationshipEntity } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -24,6 +24,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));
     Navigator.addSettings(new EntitySettings(ProjectRelationshipEntity, a => import('./Templates/ProjectRelationship')));
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
+    Navigator.addSettings(new EntitySettings(PortfolioGoalEntity, a => import('./Templates/PortfolioGoal')));
 
     Finder.formatRules.push({
       name: "ProjectProgressType",
