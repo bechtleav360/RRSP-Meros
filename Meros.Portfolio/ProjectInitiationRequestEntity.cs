@@ -92,10 +92,26 @@ public class ProjectInitiationRequestEntity : Entity
         if (pi.Name == nameof(State))
             return true;
 
-        if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(Portfolio) || pi.Name == nameof(TotalScore))
-            return State != ProjectInitiationRequestState.InEvaluation;
-        else
-            return State != ProjectInitiationRequestState.Draft;
+        if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(TotalScore))
+            return !(State == ProjectInitiationRequestState.InEvaluation);
+
+        if (pi.Name == nameof(Portfolio))
+            return !(State == ProjectInitiationRequestState.EvaluationFinished);
+
+        return !(State == ProjectInitiationRequestState.Draft);
+    }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(Portfolio))
+        {
+            if (State == ProjectInitiationRequestState.EvaluationFinished && Validator.InModelBinder)
+                return null;
+
+            return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.ProjectCreated);
+        }
+
+        return base.PropertyValidation(pi);
     }
 
     [AutoExpressionField]

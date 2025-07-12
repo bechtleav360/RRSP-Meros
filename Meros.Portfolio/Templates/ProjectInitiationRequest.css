@@ -2,6 +2,7 @@
     font-weight: bold;
     float: right;
     padding: 5px;
+    margin-top: -5px;
 }
 
 .total-score {

@@ -71,7 +71,7 @@ public static class ProjectInitiationRequestLogic
                 new InvalidateWith(typeof(PortfolioEvaluationDimensionEntity)));
 
             QueryLogic.Expressions.RegisterWithParameter((ProjectInitiationRequestEntity pir, Lite<PortfolioEvaluationCriteriaEntity> criteria) => pir.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value, "EvalCriterias",  token => CriteriaLazy.Value.Keys);
-            QueryLogic.Expressions.RegisterWithParameter((ProjectInitiationRequestEntity pir, Lite<PortfolioEvaluationDimensionEntity> dimension) => pir.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(dimension)), "EvalDimensions", token => DimensionLazy.Value.Keys);
+            QueryLogic.Expressions.RegisterWithParameter((ProjectInitiationRequestEntity pir, Lite<PortfolioEvaluationDimensionEntity> dimension) => pir.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(dimension))!.Score, "EvalDimensions", token => DimensionLazy.Value.Keys);
 
             WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
 
@@ -216,6 +216,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
         {
             FromStates = { ProjectInitiationRequestState.InEvaluation },
             ToStates = { ProjectInitiationRequestState.EvaluationFinished},
+            CanBeModified = true,
             Execute = (e, _) =>
             {
                 e.State = ProjectInitiationRequestState.EvaluationFinished;
@@ -226,10 +227,9 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
         {
             FromStates = { ProjectInitiationRequestState.EvaluationFinished},
             ToStates = { ProjectInitiationRequestState.Approved},
+            CanBeModified = true,
             Execute = (e, args) =>
             {
-                var portfolio = args.GetArg<Lite<PortfolioEntity>>();
-                e.Portfolio = portfolio;
                 e.State = ProjectInitiationRequestState.Approved;
             },
         }.Register();

@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { AutoLine, EnumLine, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
+import { AutoLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
 import { EvaluationValue, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectRelationshipEntity } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
@@ -10,10 +10,10 @@ import { mlistItemContext } from "@framework/TypeContext";
 import { SearchControl, SearchValue, SearchValueLine } from "../../../Framework/Signum/React/Search";
 import { MeetingProtocolEntity, ProtocolPointEntity } from "../../Meros.Protocol/Meros.Protocol";
 import { Tabs, Tab } from 'react-bootstrap';
-import { FrameMessage, is, JavascriptMessage, translated } from "@framework/Signum.Entities";
+import { FrameMessage, is, JavascriptMessage, MList, translated } from "@framework/Signum.Entities";
 import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
-import './Portfolio.css';
+import './ProjectInitiationRequest.css';
 
 export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -24,7 +24,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
 
   return (
     <div>
-      <Tabs id="appTabs" defaultActiveKey={"main"} >
+      <Tabs id="appTabs" defaultActiveKey={"main"} mountOnEnter unmountOnExit>
         <Tab eventKey="main" title={FrameMessage.Main.niceToString()} >
           {(ctx.value.isNew || ctx.value.state == 'Draft') && <button className={'btn btn-sm btn-outline-secondary'} onClick={e => {
             e.preventDefault();
@@ -63,6 +63,9 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                 </div>
                 <div className="col-sm-3">
                   <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
+                </div>
+                <div className="col-sm-3">
+                  {(ctx.value.state == "EvaluationFinished" || ctx.value.portfolio) && <AutoLine ctx={ctx.subCtx(a => a.portfolio)} mandatory="warning" />}
                 </div>
               </div>
               {!ctx.value.isNew && <div className="row">
@@ -166,7 +169,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                 labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
                 placeholder={ProjectInitiationMessage.RisksPlaceholder.niceToString()} />
             </div>
-            {!ctx.value.isNew && ctx.value.state != 'Draft' && <div className="col-sm-4">
+            {!(ctx.value.isNew || ctx.value.state == "Draft" || ctx.value.state == "Requested") && <div className="col-sm-4">
               <ProjectEvaluationCriteria ctx={ctx} />              
             </div>}
           </div>
@@ -243,8 +246,17 @@ function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationReques
   const dicDimensionsMaster = Finder.useFetchEntities({ queryName: PortfolioEvaluationDimensionEntity, }, [])?.toMapDistinct(a => a.id);
   const color = p.ctx.value.totalScore == null ? null : gradient.getColor(p.ctx.value.totalScore);
 
-  const scores = mlistItemContext(p.ctx.subCtx(a => a.evaluationDimensionScores));
-  const dicCriteriaValues = mlistItemContext(p.ctx.subCtx(a => a.evaluationCriteriaValues, { formSize: "xs" })).groupToMap(a => a.value.dimension.id);
+  function mlistItemContextWithReadonly<T>(ctx: TypeContext<MList<T>>) {
+    const readonly = ctx.binding.getIsReadonly();
+
+    if (readonly)
+      ctx = ctx.subCtx({ readOnly: true });
+
+    return mlistItemContext(ctx);
+  }
+
+  const scores = mlistItemContextWithReadonly(p.ctx.subCtx(a => a.evaluationDimensionScores));
+  const dicCriteriaValues = mlistItemContextWithReadonly(p.ctx.subCtx(a => a.evaluationCriteriaValues, { formSize: "xs" })).groupToMap(a => a.value.dimension.id);
   if (dicDimensionsMaster === undefined || dicCriteriaValues === undefined)
     return JavascriptMessage.loading.niceToString();
 
@@ -261,7 +273,7 @@ function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationReques
       onChange={recalculateTotalScore}
     />)}
 
-    <h4 className='mt-3' >{ProjectInitiationRequestEntity.nicePropertyName(r => r.totalScore)}
+    <h4 className='mt-4' >{ProjectInitiationRequestEntity.nicePropertyName(r => r.totalScore)}
       {p.ctx.value.totalScore && <span className='rounded-circle partial-score' style={{
         color: color?.lerp(.6, Color.Black).toString(),
         backgroundColor: color?.lerp(.6, Color.White).toString(),
@@ -295,24 +307,38 @@ function EvaluationDimentions(p: {
   const color = p.scoreCtx.value.score == null ? null : gradient.getColor(p.scoreCtx.value.score);
 
   return <div>
-    <h5 className='mb-3' title={translated(p.dim, a => a.description) ?? ''} >{translated(p.dim, a => a.name)}
-      {p.scoreCtx.value.score && <span className='rounded-circle partial-score' style={{
-      color: color?.lerp(.6, Color.Black).toString(),
-      backgroundColor: color?.lerp(.6, Color.White).toString(),
+    <h5 className='mb-3 mt-4' title={translated(p.dim, a => a.description) ?? ''} >{translated(p.dim, a => a.name)}
+      {p.scoreCtx.value.score != null ? <span className='rounded-circle partial-score' style={{
+        color: color?.lerp(.6, Color.Black).toString(),
+        backgroundColor: color?.lerp(.6, Color.White).toString(),
       }}>{p.scoreCtx.value.score}
-      </span>}
+      </span> :
+        <a href="#" className="ms-2 partial-score" onClick={e => {
+          e.preventDefault();
+          p.critCtxs.forEach(a => {
+            a.value.value ??= EvaluationValue.values()[Math.floor(Math.random() * EvaluationValue.values().length)];
+            a.value.modified = true;
+          });
+
+          recalculateScore();
+        }}>
+          <FontAwesomeIcon icon="wand-magic" />
+        </a>
+    }
     </h5 >
-    {criteriaPairs.filter(a => !a.criteria.subCategory).map(pair => <div className="row ms-2" key={pair.criteria.id}>
-      <div className="col-sm-8" title={translated(pair.criteria, a => a.description) ?? ''}> {translated(pair.criteria, a => a.name)} </div>
+
+    {criteriaPairs.filter(a => !a.criteria.subCategory).map(pair => <div className="row ms-2 mt-1" key={pair.criteria.id}>
+      <div className="col-sm-8 small" title={translated(pair.criteria, a => a.description) ?? ''}> {translated(pair.criteria, a => a.name)} </div>
       <div className="col-sm-4"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
     </div>)}
     {criteriaPairs.filter(a => a.criteria.subCategory).groupBy(c => c.criteria.subCategory).map(c =>
-      <h6 key={c.key} className='ms-2 mb-2'>{c.key}
+      <div>
+        <h6 key={c.key} className='ms-2 mb-2 mt-2 fw-bold'>{c.key}</h6>
         {c.elements.map(pair => <div className="row ms-2" key={pair.criteria.id}>
-          <div className="col-sm-8" title={translated(pair.criteria, a => a.description) ?? ''}> {translated(pair.criteria, a => a.name)} </div>
+          <div className="col-sm-8 small" title={translated(pair.criteria, a => a.description) ?? ''}> {translated(pair.criteria, a => a.name)} </div>
           <div className="col-sm-4"> <EvaluationCriteria ctx={pair.ctx} criteria={pair.criteria} onChange={recalculateScore} /> </div>
         </div>)}
-      </h6>)}
+      </div>)}
   </div>;
 }
 
