@@ -47,6 +47,14 @@ public static class ProjectInitiationRequestLogic
                     Shortcuts = e.Id,
                 });
 
+            Lite.RegisterLiteModelConstructor((ProjectInitiationRequestEntity e) => new ProjectInitiationRequestLiteModel
+            {
+                ProjectTitle = e.ProjectTitle,
+                Project = e.Project,
+                Portfolio = e.Portfolio,
+                State = e.State,
+            });
+
             ProjectInitiationRequestGraph.Register();
 
             QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.BechtleContacts());
@@ -64,6 +72,18 @@ public static class ProjectInitiationRequestLogic
             QueryLogic.Expressions.RegisterWithParameter((ProjectInitiationRequestEntity pir, Lite<PortfolioEvaluationDimensionEntity> dimension) => pir.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(dimension)), "EvalDimensions", token => DimensionLazy.Value.Keys);
 
             WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
+
+            sb.Include<ProjectRelationshipEntity>()
+                  .WithSave(ProjectRelationshipOperation.Save)
+                  .WithDelete(ProjectRelationshipOperation.Delete)
+                  .WithUniqueIndex(a => new { a.Project, a.RelatedProject })
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Project,
+                      e.RelatedProject
+                  });
         }
     }
 }
@@ -104,7 +124,6 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             Execute = (e, _) =>
             {
                 e.State = ProjectInitiationRequestState.Requested;
-
             },
         }.Register();
 
@@ -191,31 +210,41 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
 
         }
 
-        new Execute(ProjectInitiationRequestOperation.Suspend)
+        new Execute(ProjectInitiationRequestOperation.FinishEvaluation)
         {
             FromStates = { ProjectInitiationRequestState.InEvaluation },
+            ToStates = { ProjectInitiationRequestState.EvaluationFinished},
+            Execute = (e, _) =>
+            {
+                e.State = ProjectInitiationRequestState.EvaluationFinished;
+            },
+        }.Register();
+
+        new Execute(ProjectInitiationRequestOperation.Approve)
+        {
+            FromStates = { ProjectInitiationRequestState.EvaluationFinished},
+            ToStates = { ProjectInitiationRequestState.Approved},
+            Execute = (e, args) =>
+            {
+                var portfolio = args.GetArg<Lite<PortfolioEntity>>();
+                e.Portfolio = portfolio;
+                e.State = ProjectInitiationRequestState.Approved;
+            },
+        }.Register();
+
+        new Execute(ProjectInitiationRequestOperation.Suspend)
+        {
+            FromStates = { ProjectInitiationRequestState.EvaluationFinished},
             ToStates = { ProjectInitiationRequestState.Suspended },
             Execute = (e, _) =>
             {
                 e.State = ProjectInitiationRequestState.Suspended;
             },
         }.Register();
-
-        new Execute(ProjectInitiationRequestOperation.Approve)
-        {
-            FromStates = { ProjectInitiationRequestState.InEvaluation},
-            ToStates = { ProjectInitiationRequestState.Approved},
-            Execute = (e, _) =>
-            {
-                e.State = ProjectInitiationRequestState.Approved;
-            },
-        }.Register();
-
-     
-
+        
         new Execute(ProjectInitiationRequestOperation.Decline)
         {
-            FromStates = { ProjectInitiationRequestState.InEvaluation },
+            FromStates = { ProjectInitiationRequestState.EvaluationFinished},
             ToStates = { ProjectInitiationRequestState.Declined},
             Execute = (e, args) =>
             {

@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { AutoLine, EnumLine, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { EvaluationValue, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
+import { EvaluationValue, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectRelationshipEntity } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
 import { DateTime } from 'luxon';
@@ -20,6 +20,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
   const [version, updateVersion] = useVersion();
   
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
+  const ctxLbl = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns:6 });
 
   return (
     <div>
@@ -63,21 +64,36 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                 <div className="col-sm-3">
                   <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
                 </div>
-                {!ctx.value.isNew && ctx.value.state != 'Draft' && < div className="col-sm-3">
-                  <SearchValueLine ctx={ctx} create findOptions={{
+              </div>
+              {!ctx.value.isNew && <div className="row">
+                <div className="col-sm-3">
+                  <SearchValueLine ctx={ctxLbl} create findOptions={{
+                    queryName: PlannedCapacityEntity,
+                    filterOptions: [{ token: PlannedCapacityEntity.token(m => m.projectInitiationRequest), value: ctx.value }]
+                  }} />
+                </div>
+                <div className="col-sm-3">
+                  <SearchValueLine ctx={ctxLbl} create findOptions={{
+                    queryName: ProjectRelationshipEntity,
+                    filterOptions: [{ token: ProjectRelationshipEntity.token(m => m.project), value: ctx.value }]
+                  }} />
+                </div>
+                <div className="col-sm-3">
+                  <SearchValueLine ctx={ctxLbl} create findOptions={{
                     queryName: MeetingProtocolEntity,
                     filterOptions: [{ token: MeetingProtocolEntity.token(m => m.project), value: ctx.value }]
                   }} />
-                  <SearchValueLine ctx={ctx} create findOptions={{
+                </div>
+                <div className="col-sm-3">
+                  <SearchValueLine ctx={ctxLbl} create findOptions={{
                     queryName: ProtocolPointEntity,
                     filterOptions: [
                       { token: ProtocolPointEntity.token(m => m.project), value: ctx.value },
                       { token: ProtocolPointEntity.token(m => m.meetingProtocol).hasValue(), operation: 'DistinctTo', value: true },
                     ]
                   }} />
-                </div>}
-              </div>
-
+                </div>
+              </div>}
               <TextBoxLine ctx={ctx.subCtx(r => r.projectTitle)}
                 valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
               <div className="row">

@@ -23,6 +23,54 @@ export type EvaluationValue =
   "MediumHigh" |
   "High";
 
+export const PlannedCapacityEntity: Type<PlannedCapacityEntity> = new Type<PlannedCapacityEntity>("PlannedCapacity");
+export interface PlannedCapacityEntity extends Entities.Entity {
+  Type: "PlannedCapacity";
+  organizationalUnit: Entities.Lite<Project.OrganizationalUnitEntity>;
+  portfolio: Entities.Lite<PortfolioEntity> | null;
+  projectInitiationRequest: Entities.Lite<ProjectInitiationRequestEntity> | null;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+  capacityAmount: number;
+}
+
+export namespace PlannedCapacityOperation {
+  export const Save : Operations.ExecuteSymbol<PlannedCapacityEntity> = registerSymbol("Operation", "PlannedCapacityOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PlannedCapacityEntity> = registerSymbol("Operation", "PlannedCapacityOperation.Delete");
+}
+
+export const PortfolioApprovalDetailEmbedded: Type<PortfolioApprovalDetailEmbedded> = new Type<PortfolioApprovalDetailEmbedded>("PortfolioApprovalDetailEmbedded");
+export interface PortfolioApprovalDetailEmbedded extends Entities.EmbeddedEntity {
+  Type: "PortfolioApprovalDetailEmbedded";
+  project: Entities.Lite<ProjectInitiationRequestEntity>;
+  portfolio: Entities.Lite<PortfolioEntity>;
+}
+
+export const PortfolioApprovalEntity: Type<PortfolioApprovalEntity> = new Type<PortfolioApprovalEntity>("PortfolioApproval");
+export interface PortfolioApprovalEntity extends Entities.Entity {
+  Type: "PortfolioApproval";
+  date: string /*DateTime*/;
+  state: PortfolioApprovalState;
+  participants: Entities.MList<Authorization.UserEntity>;
+  projects: Entities.MList<PortfolioApprovalDetailEmbedded>;
+  description: string | null;
+}
+
+export namespace PortfolioApprovalMessage {
+  export const AllProjectsShouldBeApprovedDeclinedOrSuspended: MessageKey = new MessageKey("PortfolioApprovalMessage", "AllProjectsShouldBeApprovedDeclinedOrSuspended");
+}
+
+export namespace PortfolioApprovalOperation {
+  export const Save : Operations.ExecuteSymbol<PortfolioApprovalEntity> = registerSymbol("Operation", "PortfolioApprovalOperation.Save");
+  export const FinishApproval : Operations.ExecuteSymbol<PortfolioApprovalEntity> = registerSymbol("Operation", "PortfolioApprovalOperation.FinishApproval");
+  export const Delete : Operations.DeleteSymbol<PortfolioApprovalEntity> = registerSymbol("Operation", "PortfolioApprovalOperation.Delete");
+}
+
+export const PortfolioApprovalState: EnumType<PortfolioApprovalState> = new EnumType<PortfolioApprovalState>("PortfolioApprovalState");
+export type PortfolioApprovalState =
+  "Open" |
+  "Finished";
+
 export const PortfolioDimensionScoreEmbedded: Type<PortfolioDimensionScoreEmbedded> = new Type<PortfolioDimensionScoreEmbedded>("PortfolioDimensionScoreEmbedded");
 export interface PortfolioDimensionScoreEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioDimensionScoreEmbedded";
@@ -191,15 +239,26 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   totalScore: number | null;
 }
 
+export const ProjectInitiationRequestLiteModel: Type<ProjectInitiationRequestLiteModel> = new Type<ProjectInitiationRequestLiteModel>("ProjectInitiationRequestLiteModel");
+export interface ProjectInitiationRequestLiteModel extends Entities.ModelEntity {
+  Type: "ProjectInitiationRequestLiteModel";
+  state: ProjectInitiationRequestState;
+  portfolio: Entities.Lite<PortfolioEntity> | null;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  projectTitle: string;
+}
+
 export namespace ProjectInitiationRequestOperation {
   export const Save : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Request");
   export const StartEvaluation : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.StartEvaluation");
+  export const FinishEvaluation : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.FinishEvaluation");
   export const Approve : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Approve");
   export const Decline : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Decline");
   export const Suspend : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Suspend");
   export const Retry : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Retry");
   export const CreateProject : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.CreateProject");
+  export const SelectProject : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.SelectProject");
   export const Delete : Operations.DeleteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Delete");
 }
 
@@ -208,6 +267,7 @@ export type ProjectInitiationRequestState =
   "Draft" |
   "Requested" |
   "InEvaluation" |
+  "EvaluationFinished" |
   "Suspended" |
   "Approved" |
   "Declined" |
@@ -218,4 +278,17 @@ export type ProjectPriority =
   "Low" |
   "Medium" |
   "High";
+
+export const ProjectRelationshipEntity: Type<ProjectRelationshipEntity> = new Type<ProjectRelationshipEntity>("ProjectRelationship");
+export interface ProjectRelationshipEntity extends Entities.Entity {
+  Type: "ProjectRelationship";
+  project: Entities.Lite<ProjectInitiationRequestEntity>;
+  relatedProject: Entities.Lite<ProjectInitiationRequestEntity>;
+  description: string | null;
+}
+
+export namespace ProjectRelationshipOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectRelationshipEntity> = registerSymbol("Operation", "ProjectRelationshipOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectRelationshipEntity> = registerSymbol("Operation", "ProjectRelationshipOperation.Delete");
+}
 

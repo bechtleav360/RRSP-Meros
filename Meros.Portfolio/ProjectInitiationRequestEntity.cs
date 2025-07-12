@@ -7,13 +7,13 @@ namespace Meros.Portfolio;
 public class ProjectInitiationRequestEntity : Entity
 {
     public ProjectInitiationRequestState State { get; set; }
-
+ 
     public Lite<PortfolioEntity>? Portfolio  { get; set; }
 
     public Lite<ProjectEntity>? Project { get; set; }
 
     public Lite<UserEntity> ProjectManager { get; set; }
-
+    
     [StringLengthValidator(Max = 200)]
     public string ProjectTitle { get; set; }
 
@@ -92,7 +92,7 @@ public class ProjectInitiationRequestEntity : Entity
         if (pi.Name == nameof(State))
             return true;
 
-        if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(Portfolio))
+        if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(Portfolio) || pi.Name == nameof(TotalScore))
             return State != ProjectInitiationRequestState.InEvaluation;
         else
             return State != ProjectInitiationRequestState.Draft;
@@ -117,11 +117,13 @@ public static class ProjectInitiationRequestOperation
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Save;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Request;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> StartEvaluation;
+    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> FinishEvaluation;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Approve;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Decline;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Suspend;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Retry;
     public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> CreateProject;
+    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> SelectProject;
     public static readonly DeleteSymbol<ProjectInitiationRequestEntity> Delete;
 }
 
@@ -141,6 +143,26 @@ public class PortfolioEvaluationCriteriaValueEmbedded : EmbeddedEntity
     public EvaluationValue? Value { get; set; }
 }
 
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectRelationshipEntity : Entity
+{
+    public Lite<ProjectInitiationRequestEntity> Project { get; set; }
+    public Lite<ProjectInitiationRequestEntity> RelatedProject { get; set; }
+
+    [StringLengthValidator(MultiLine =true)]
+    public string? Description { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project} - {RelatedProject}");
+}
+
+[AutoInit]
+public static class ProjectRelationshipOperation
+{
+    public static readonly ExecuteSymbol<ProjectRelationshipEntity> Save;
+    public static readonly DeleteSymbol<ProjectRelationshipEntity> Delete;
+}
+
 public enum ProjectDeliveryType
 {
     [Description("In-House")]
@@ -156,6 +178,7 @@ public enum ProjectInitiationRequestState
     Draft,
     Requested,
     InEvaluation,
+    EvaluationFinished,
     Suspended,
     Approved,
     Declined,
@@ -212,4 +235,19 @@ public enum ProjectInitiationMessage
     BusinessNeedProblemOpportunity,
     [Description("Please provide the reason for declining the request:")]
     PleaseProvideTheReasonForDecliningTheRequest
+}
+
+public class ProjectInitiationRequestLiteModel : ModelEntity
+{
+    public ProjectInitiationRequestState State { get; set; }
+
+    public Lite<PortfolioEntity>? Portfolio { get; set; }
+
+    public Lite<ProjectEntity>? Project { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string ProjectTitle { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => ProjectTitle);
 }

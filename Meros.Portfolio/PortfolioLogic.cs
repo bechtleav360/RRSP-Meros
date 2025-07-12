@@ -104,8 +104,24 @@ public static class PortfolioLogic
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Progress()).Do(p => p.ForceFormat = "p");
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
 
+            sb.Include<PlannedCapacityEntity>()
+                  .WithSave(PlannedCapacityOperation.Save)
+                  .WithDelete(PlannedCapacityOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.OrganizationalUnit,
+                      e.Portfolio,
+                      e.ProjectInitiationRequest,
+                      e.StartDate,
+                      e.EndDate,
+                      e.CapacityAmount
+                  });
+
             PortfolioGlobalConfigurationLogic.Start(sb);
             ProjectInitiationRequestLogic.Start(sb);
+            PortfolioApprovalLogic.Start(sb);
         }
     }
 }
