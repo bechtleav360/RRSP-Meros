@@ -15,9 +15,6 @@ public class PortfolioEntity : Entity, IProjectRisk
     public decimal AverageDailyRate { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<PortfolioProjectEmbedded> Projects { get; set; } = [];
-
-    [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioSteeringCommitteeMemberEmbedded> SteeringCommittee { get; set; } = [];
 
     [AutoExpressionField]

@@ -1,11 +1,12 @@
 import React from "react";
 import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PortfolioEntity } from "../Meros.Portfolio";
+import { PortfolioEntity, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
 import { FrameMessage } from "@framework/Signum.Entities";
 import { addAdditionalTabs } from "../../../Framework/Signum/React/Frames/WidgetEmbedded";
+import { SearchControl } from "@framework/Search";
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
@@ -24,36 +25,17 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               <AutoLine ctx={ctx.subCtx(a => a.averageDailyRate)} />
             </div>
           </div>
-          <EntityTable ctx={ctx.subCtx(a => a.projects)}
-            columns={[
-              {
-                property: a => a.project,
-                template: ectx => <EntityLine ctx={ectx.subCtx(a => a.project)} create={false} />,
-                headerHtmlAttributes: { style: { width: '30%' } }
-              },
-              {
-                property: a => a.priority,
-                template: ectx => <AutoLine ctx={ectx.subCtx(a => a.priority)} />,
-                headerHtmlAttributes: { style: { width: '15%' } }
-              },
-              {
-                property: a => a.category,
-                template: ectx => <EntityLine ctx={ectx.subCtx(a => a.category)} create={false} />,
-                headerHtmlAttributes: { style: { width: '25%' } }
-              },
-              {
-                property: a => a.value,
-                template: ectx => <AutoLine ctx={ectx.subCtx(a => a.value)} />,
-                headerHtmlAttributes: { style: { width: '15%' } }
-              },
-              {
-                property: a => a.complexity,
-                template: ectx => <AutoLine ctx={ectx.subCtx(a => a.complexity)} />,
-                headerHtmlAttributes: { style: { width: '15%' } }
-              },
-            ]}
-
-          />
+          <SearchControl findOptions={{
+            queryName: ProjectInitiationRequestEntity,
+            filterOptions: [
+              { token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value }
+            ],
+            columnOptions: [
+              { token: ProjectInitiationRequestEntity.token(a => a.projectTitle) },
+              { token: ProjectInitiationRequestEntity.token(a => a.totalScore) },
+              { token: ProjectInitiationRequestEntity.token(a => a.project) },
+            ]
+          }} />
         </Tab>
         <Tab eventKey="risk" title={ctx.subCtx(ProjectRiskMixin).niceName(p => p.riskManagement)}>
           <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
