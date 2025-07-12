@@ -1,18 +1,25 @@
 import React from "react";
 import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PlannedCapacityEntity, PortfolioEntity, PortfolioGoalEntity, PortfolioMessage, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
+import { PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioGoalEntity, PortfolioMessage, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
-import { FrameMessage } from "@framework/Signum.Entities";
+import { FrameMessage, getToString, Lite } from "@framework/Signum.Entities";
 import { addAdditionalTabs } from "../../../Framework/Signum/React/Frames/WidgetEmbedded";
-import { SearchControl } from "@framework/Search";
+import { ColumnOption, SearchControl, SearchControlHandler } from "@framework/Search";
+import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
+import UserCircle from "@extensions/Signum.Authorization/Templates/UserCircle";
+import { DimensionScore, ProjectInitPack, RadarChart } from "./RadarChart";
+import { Finder } from "@framework/Finder";
+import { useAPI, useForceUpdate } from "@framework/Hooks";
+import { ChartColumnType } from "@extensions/Signum.Chart/Signum.Chart";
+import { softCast } from "@framework/Globals";
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>
-      <Tabs id="appTabs" defaultActiveKey={"overview"} >
+      <Tabs id="appTabs" defaultActiveKey={"overview"} mountOnEnter unmountOnExit>
         <Tab eventKey="overview" title={PortfolioMessage.Overview.niceToString()} >
           <div className="row">
             <div className="col-sm-8">
@@ -39,15 +46,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           }} />
         </Tab>
         <Tab eventKey="components" title={PortfolioMessage.Components.niceToString()} >
-          <SearchControl findOptions={{
-            queryName: ProjectInitiationRequestEntity,
-            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
-            columnOptions: [
-              { token: ProjectInitiationRequestEntity.token(a => a.projectTitle) },
-              { token: ProjectInitiationRequestEntity.token(a => a.totalScore) },
-              { token: ProjectInitiationRequestEntity.token(a => a.entity.project) },
-            ]
-          }} />
+          <PortfolioComponents ctx={p.ctx} />
         </Tab>
         <Tab eventKey="governance" title={PortfolioMessage.GovernanceStructure.niceToString()} >
           <EntityTable ctx={ctx.subCtx(a => a.steeringCommittee)} />
@@ -94,5 +93,68 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
         {addAdditionalTabs(p.ctx.frame)}
       </Tabs>
     </div>
+  );
+}
+
+function PortfolioComponents(p: { ctx: TypeContext<PortfolioEntity> }) {
+
+  var dimensions = Finder.useFetchLites({
+    queryName: PortfolioEvaluationDimensionEntity,
+    filterOptions: [{
+      token: PortfolioEvaluationDimensionEntity.token(a => a.entity.globalConfiguration),
+      operation: "DistinctTo"
+    }],
+  });
+
+
+  var projects = useAPI(() => dimensions && Finder.getResultTable({
+    queryName: ProjectInitiationRequestEntity,
+    filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value, frozen: true }],
+    columnOptionsMode: "ReplaceAll",
+    columnOptions: [
+      ...dimensions.map(dim => softCast<ColumnOption>({ token: "Entity.EvalDimensions[" + getToString(dim) + "]" }))
+    ],
+    pagination: { mode: "All" }
+  }), [p.ctx.value, dimensions]);
+
+  var projectsDic = projects && projects.rows.map<ProjectInitPack>(rr => {
+    return ({
+      label: rr.entity as Lite<ProjectInitiationRequestEntity>,
+      color: "#888",
+      dimensions: dimensions!.map<DimensionScore>((d, i) => ({
+        dimension: d,
+        score: rr.columns[i]
+      }))
+    });
+  }).toMap(a => a.label.id!);
+
+  const forceUpdate = useForceUpdate();
+
+  const refPositions = React.useRef<SearchControlHandler>(null);
+
+  return (
+    <>
+      <SearchControl findOptions={{
+        queryName: ProjectInitiationRequestEntity,
+        filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value, frozen: true }],
+        //columnOptions: [
+        //  { token: ProjectInitiationRequestEntity.token(a => a.projectTitle) },
+        //  { token: ProjectInitiationRequestEntity.token(a => a.totalScore) },
+        //  { token: ProjectInitiationRequestEntity.token(a => a.entity.project) },
+        //]
+      }}
+        onResult={(table, dataChange, sc) => { sc.setState({ selectedRows: table.rows.clone() }, () => forceUpdate()); }}
+        ref={refPositions}
+        onSelectionChanged={forceUpdate}
+      />
+      {dimensions && projectsDic && <RadarChart
+        dimension={dimensions}
+        w={400}
+        h={400}
+        projects={[
+          ...refPositions.current!.searchControlLoaded!.state.selectedRows!.map(row => projectsDic!.get(row.entity!.id!)!) ?? []
+        ].orderByDescending(a => a.dimensions.sum(a => a.score ?? 0))} />
+      }
+    </>
   );
 }

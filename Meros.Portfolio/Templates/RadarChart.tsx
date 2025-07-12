@@ -7,10 +7,11 @@ import { Color, Gradient } from '../../../Framework/Signum/React/Basics/Color';
 import { PortfolioEvaluationDimensionEntity, ProjectInitiationRequestEntity } from '../Meros.Portfolio';
 
 
-export interface ProjectPack {
+export interface ProjectInitPack {
   label: Lite<ProjectInitiationRequestEntity>;
   dimensions: DimensionScore[];
   filled?: boolean;
+  color: string;
 }
 
 export interface DimensionScore {
@@ -20,7 +21,7 @@ export interface DimensionScore {
 
 interface RadarChartProps {
   dimension: Lite<PortfolioEvaluationDimensionEntity>[];
-  data: ProjectPack[];
+  projects: ProjectInitPack[];
   w?: number;                // Width of the circle
   h?: number;                // Height of the circle
   margin?: {
@@ -40,7 +41,7 @@ interface RadarChartProps {
   colorScheme?: string[]; // Color function
 }
 
-export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Element | null {
+export function RadarChart({ projects, ...props }: RadarChartProps): React.JSX.Element | null {
 
   const p = Object.assign({}, {
     w: 600,				//Width of the circle
@@ -62,7 +63,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
   const angleSlice = Math.PI * 2 / total;		//The width in radians of each "slice"
 
 
-  const [hover, setHover] = React.useState<ProjectPack | null>(null);
+  const [hover, setHover] = React.useState<ProjectInitPack | null>(null);
 
   //Scale for the radius
   const rScale = d3.scaleLinear()
@@ -140,7 +141,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
 
         </g>
 
-        {data.map((d, i) => (
+        {projects.map((d, i) => (
           <g key={`radarWrapper-${i}`} className="radarWrapper">
             <path
               className="radarArea"
@@ -155,6 +156,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
               d={radarLine(d.dimensions)!}
               style={{
                 strokeWidth: `${p.strokeWidth}px`,
+                stroke: d.color,
                 fill: "none",
                 filter: "url(#glow)"
               }}
