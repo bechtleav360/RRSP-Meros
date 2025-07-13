@@ -304,6 +304,7 @@ export interface ProjectInitiationRequestLiteModel extends Entities.ModelEntity 
   portfolio: Entities.Lite<PortfolioEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
   projectTitle: string;
+  totalScore: number | null;
 }
 
 export namespace ProjectInitiationRequestOperation {
@@ -342,6 +343,7 @@ export interface ProjectRelationshipEntity extends Entities.Entity {
   Type: "ProjectRelationship";
   project: Entities.Lite<ProjectInitiationRequestEntity>;
   relatedProject: Entities.Lite<ProjectInitiationRequestEntity>;
+  type: ProjectRelationshipType;
   description: string | null;
 }
 
@@ -349,4 +351,11 @@ export namespace ProjectRelationshipOperation {
   export const Save : Operations.ExecuteSymbol<ProjectRelationshipEntity> = registerSymbol("Operation", "ProjectRelationshipOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectRelationshipEntity> = registerSymbol("Operation", "ProjectRelationshipOperation.Delete");
 }
+
+export const ProjectRelationshipType: EnumType<ProjectRelationshipType> = new EnumType<ProjectRelationshipType>("ProjectRelationshipType");
+export type ProjectRelationshipType =
+  "Dependency" |
+  "Synergy" |
+  "Risk" |
+  "Chance";
 

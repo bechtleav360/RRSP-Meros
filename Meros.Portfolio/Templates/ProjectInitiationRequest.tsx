@@ -20,7 +20,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
   const [version, updateVersion] = useVersion();
   
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  const ctxLbl = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns:6 });
+  const ctxLbl = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 8 });
 
   return (
     <div>
@@ -65,7 +65,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                   <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
                 </div>
                 <div className="col-sm-3">
-                  {(ctx.value.state == "EvaluationFinished" || ctx.value.portfolio) && <AutoLine ctx={ctx.subCtx(a => a.portfolio)} mandatory="warning" />}
+                  <AutoLine ctx={ctx.subCtx(a => a.portfolio)} readOnly />
                 </div>
               </div>
               {!ctx.value.isNew && <div className="row">

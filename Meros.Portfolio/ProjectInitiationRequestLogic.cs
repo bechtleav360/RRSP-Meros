@@ -55,6 +55,7 @@ public static class ProjectInitiationRequestLogic
                 Project = e.Project,
                 Portfolio = e.Portfolio,
                 State = e.State,
+                TotalScore = e.TotalScore,
             });
 
             ProjectInitiationRequestGraph.Register();
@@ -230,6 +231,8 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             CanBeModified = true,
             Execute = (e, args) =>
             {
+                var portfolio = args.GetArg<Lite<PortfolioEntity>>();
+                e.Portfolio = portfolio;
                 e.State = ProjectInitiationRequestState.Approved;
             },
         }.Register();
