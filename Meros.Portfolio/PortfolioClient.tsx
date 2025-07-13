@@ -2,7 +2,10 @@ import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity, PortfolioGlobalConfigurationEntity, PortfolioGoalEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation, ProjectRelationshipEntity } from './Meros.Portfolio'
+import {
+  ObjectiveEntity, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
+  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation  
+} from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -22,9 +25,9 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(ProjectInitiationRequestEntity, a => import('./Templates/ProjectInitiationRequest'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));
-    Navigator.addSettings(new EntitySettings(ProjectRelationshipEntity, a => import('./Templates/ProjectRelationship')));
+    Navigator.addSettings(new EntitySettings(PortfolioRelationshipEntity, a => import('./Templates/PortfolioRelationship')));
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
-    Navigator.addSettings(new EntitySettings(PortfolioGoalEntity, a => import('./Templates/PortfolioGoal')));
+    Navigator.addSettings(new EntitySettings(ObjectiveEntity, a => import('./Templates/Objective')));
 
     Finder.formatRules.push({
       name: "ProjectProgressType",

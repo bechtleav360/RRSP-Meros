@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { AutoLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { EvaluationValue, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectRelationshipEntity } from "../Meros.Portfolio";
+import { EvaluationValue, ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, PortfolioRelationshipEntity } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
 import { DateTime } from 'luxon';
@@ -71,16 +71,30 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
               {!ctx.value.isNew && <div className="row">
                 <div className="col-sm-3">
                   <SearchValueLine ctx={ctxLbl} create findOptions={{
+                    queryName: ObjectiveEntity,
+                    filterOptions: [{ token: ObjectiveEntity.token(m => m.scope), value: ctx.value, frozen: true }]
+                  }} />
+                </div>
+                <div className="col-sm-3">
+                  <SearchValueLine ctx={ctxLbl} create findOptions={{
+                    queryName: PlannedBudgetEntity,
+                    filterOptions: [{ token: PlannedBudgetEntity.token(m => m.projectInitiationRequest), value: ctx.value }]
+                  }} />
+                </div>
+                <div className="col-sm-3">
+                  <SearchValueLine ctx={ctxLbl} create findOptions={{
                     queryName: PlannedCapacityEntity,
                     filterOptions: [{ token: PlannedCapacityEntity.token(m => m.projectInitiationRequest), value: ctx.value }]
                   }} />
                 </div>
                 <div className="col-sm-3">
                   <SearchValueLine ctx={ctxLbl} create findOptions={{
-                    queryName: ProjectRelationshipEntity,
-                    filterOptions: [{ token: ProjectRelationshipEntity.token(m => m.project), value: ctx.value }]
+                    queryName: PortfolioRelationshipEntity,
+                    filterOptions: [{ token: PortfolioRelationshipEntity.token(m => m.source), value: ctx.value }]
                   }} />
                 </div>
+              </div>}
+              {!ctx.value.isNew && <div className="row">
                 <div className="col-sm-3">
                   <SearchValueLine ctx={ctxLbl} create findOptions={{
                     queryName: MeetingProtocolEntity,

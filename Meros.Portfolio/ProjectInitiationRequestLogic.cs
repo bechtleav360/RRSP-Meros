@@ -75,18 +75,6 @@ public static class ProjectInitiationRequestLogic
             QueryLogic.Expressions.RegisterWithParameter((ProjectInitiationRequestEntity pir, Lite<PortfolioEvaluationDimensionEntity> dimension) => pir.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(dimension))!.Score, "EvalDimensions", token => DimensionLazy.Value.Keys);
 
             WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
-
-            sb.Include<ProjectRelationshipEntity>()
-                  .WithSave(ProjectRelationshipOperation.Save)
-                  .WithDelete(ProjectRelationshipOperation.Delete)
-                  .WithUniqueIndex(a => new { a.Project, a.RelatedProject })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Project,
-                      e.RelatedProject
-                  });
         }
     }
 }
@@ -97,7 +85,6 @@ public class ProjectInitiationRequestWordModel : WordModel<ProjectInitiationRequ
     {
     }
 }
-
 
 public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntity, ProjectInitiationRequestState>
 {

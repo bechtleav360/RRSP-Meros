@@ -15,6 +15,8 @@ public class ProjectEntity : Entity, IProjectRisk
     [StringLengthValidator(Min = 3, Max = 100)]
     public string Name { get; set; }
 
+    public bool IsProgram { get; set; }
+
     public Lite<ProjectEntity>? Parent { get; set; }
 
     [InTypeScript(false)]

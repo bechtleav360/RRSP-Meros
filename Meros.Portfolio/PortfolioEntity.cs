@@ -9,6 +9,8 @@ public class PortfolioEntity : Entity, IProjectRisk
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    public Lite<PortfolioEntity>? ParentPortfolio { get; set; }
+
     [StringLengthValidator(MultiLine = true)]
     public string? Purpose { get; set; }
 
