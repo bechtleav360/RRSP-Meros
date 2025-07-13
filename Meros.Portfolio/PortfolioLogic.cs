@@ -75,21 +75,24 @@ public static class PortfolioLogic
                       Entity = e,
                       e.Id,
                       e.Name,
-                      e.Responsible
+                      e.Responsible,
+                      e.ParentPortfolio,
                   });
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
 
-            sb.Include<PortfolioGoalEntity>()
-                  .WithSave(PortfolioGoalOperation.Save)
-                  .WithDelete(PortfolioGoalOperation.Delete)
+            sb.Include<KeyResultEntity>()
+                  .WithSave(KeyResultOperation.Save)
+                  .WithDelete(KeyResultOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
                       e.Id,
                       e.Title,
-                      e.Portfolio
+                      e.TargetDate,
+                      e.BaseValue,
+                      e.TargetValue
                   });
 
             sb.Include<ProjectCategoryEntity>()
@@ -136,9 +139,36 @@ public static class PortfolioLogic
                       e.CapacityAmount
                   });
 
+            sb.Include<PlannedBudgetEntity>()
+              .WithSave(PlannedBudgetOperation.Save)
+              .WithDelete(PlannedBudgetOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Portfolio,
+                  e.ProjectInitiationRequest,
+                  e.StartDate,
+                  e.EndDate,
+                  e.BudgetAmount
+              });
+
+            sb.Include<PortfolioRelationshipEntity>()
+              .WithSave(PortfolioRelationshipOperation.Save)
+              .WithDelete(PortfolioRelationshipOperation.Delete)
+              .WithUniqueIndex(a => new { a.Source, a.Related})
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Source,
+                  e.Related
+              });
+
             PortfolioGlobalConfigurationLogic.Start(sb);
             ProjectInitiationRequestLogic.Start(sb);
             PortfolioApprovalLogic.Start(sb);
+            ObjectiveLogic.Start(sb);
         }
     }
 }

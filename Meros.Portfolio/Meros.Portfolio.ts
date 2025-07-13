@@ -5,9 +5,16 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
-import * as Project from '../Meros.Project/Meros.Project'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Project from '../Meros.Project/Meros.Project'
 
+
+export const ChildObjectiveEmbedded: Type<ChildObjectiveEmbedded> = new Type<ChildObjectiveEmbedded>("ChildObjectiveEmbedded");
+export interface ChildObjectiveEmbedded extends Entities.EmbeddedEntity {
+  Type: "ChildObjectiveEmbedded";
+  objective: Entities.Lite<ObjectiveEntity>;
+  weight: number | null;
+}
 
 export const DescriptiveItemEmbedded: Type<DescriptiveItemEmbedded> = new Type<DescriptiveItemEmbedded>("DescriptiveItemEmbedded");
 export interface DescriptiveItemEmbedded extends Entities.EmbeddedEntity {
@@ -30,12 +37,26 @@ export type EvaluationValue =
   "MediumHigh" |
   "High";
 
-export const GoalKeyResultEmbedded: Type<GoalKeyResultEmbedded> = new Type<GoalKeyResultEmbedded>("GoalKeyResultEmbedded");
-export interface GoalKeyResultEmbedded extends Entities.EmbeddedEntity {
-  Type: "GoalKeyResultEmbedded";
+export const KeyResultEntity: Type<KeyResultEntity> = new Type<KeyResultEntity>("KeyResult");
+export interface KeyResultEntity extends Entities.Entity {
+  Type: "KeyResult";
+  objective: Entities.Lite<ObjectiveEntity>;
   title: string;
+  weight: number;
+  order: number;
   description: string | null;
   targetDate: string /*DateOnly*/;
+  baseValue: number | null;
+  targetValue: number | null;
+  currentValue: number | null;
+  progress: number | null;
+  childObjectives: Entities.MList<ChildObjectiveEmbedded>;
+  newChildObjectiveAdded: boolean;
+}
+
+export namespace KeyResultOperation {
+  export const Save : Operations.ExecuteSymbol<KeyResultEntity> = registerSymbol("Operation", "KeyResultOperation.Save");
+  export const Delete : Operations.DeleteSymbol<KeyResultEntity> = registerSymbol("Operation", "KeyResultOperation.Delete");
 }
 
 export const ManagementOfficeEmbedded: Type<ManagementOfficeEmbedded> = new Type<ManagementOfficeEmbedded>("ManagementOfficeEmbedded");
@@ -43,6 +64,40 @@ export interface ManagementOfficeEmbedded extends Entities.EmbeddedEntity {
   Type: "ManagementOfficeEmbedded";
   lead: Entities.Lite<Authorization.UserEntity> | null;
   team: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+}
+
+export const ObjectiveEntity: Type<ObjectiveEntity> = new Type<ObjectiveEntity>("Objective");
+export interface ObjectiveEntity extends Entities.Entity {
+  Type: "Objective";
+  scope: Entities.Lite<Entities.Entity> | null;
+  title: string;
+  description: string | null;
+  deadline: string /*DateOnly*/ | null;
+  progress: number | null;
+  acceptedBy: Entities.Lite<Authorization.UserEntity> | null;
+  otherInformation: string | null;
+  keyResults: Entities.MList<KeyResultEntity>;
+  parentKeyResults: Entities.MList<Entities.Lite<KeyResultEntity>>;
+}
+
+export namespace ObjectiveOperation {
+  export const Save : Operations.ExecuteSymbol<ObjectiveEntity> = registerSymbol("Operation", "ObjectiveOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ObjectiveEntity> = registerSymbol("Operation", "ObjectiveOperation.Delete");
+}
+
+export const PlannedBudgetEntity: Type<PlannedBudgetEntity> = new Type<PlannedBudgetEntity>("PlannedBudget");
+export interface PlannedBudgetEntity extends Entities.Entity {
+  Type: "PlannedBudget";
+  portfolio: Entities.Lite<PortfolioEntity> | null;
+  projectInitiationRequest: Entities.Lite<ProjectInitiationRequestEntity> | null;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+  budgetAmount: number;
+}
+
+export namespace PlannedBudgetOperation {
+  export const Save : Operations.ExecuteSymbol<PlannedBudgetEntity> = registerSymbol("Operation", "PlannedBudgetOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PlannedBudgetEntity> = registerSymbol("Operation", "PlannedBudgetOperation.Delete");
 }
 
 export const PlannedCapacityEntity: Type<PlannedCapacityEntity> = new Type<PlannedCapacityEntity>("PlannedCapacity");
@@ -111,6 +166,7 @@ export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>(
 export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   Type: "Portfolio";
   name: string;
+  parentPortfolio: Entities.Lite<PortfolioEntity> | null;
   purpose: string | null;
   strategicAlignment: string | null;
   includedInScope: string | null;
@@ -167,23 +223,6 @@ export namespace PortfolioGlobalConfigurationOperation {
   export const Save : Operations.ExecuteSymbol<PortfolioGlobalConfigurationEntity> = registerSymbol("Operation", "PortfolioGlobalConfigurationOperation.Save");
 }
 
-export const PortfolioGoalEntity: Type<PortfolioGoalEntity> = new Type<PortfolioGoalEntity>("PortfolioGoal");
-export interface PortfolioGoalEntity extends Entities.Entity {
-  Type: "PortfolioGoal";
-  portfolio: Entities.Lite<PortfolioEntity>;
-  title: string;
-  description: string | null;
-  deadline: string /*DateOnly*/ | null;
-  acceptedBy: Entities.Lite<Authorization.UserEntity> | null;
-  otherInformation: string | null;
-  keyResults: Entities.MList<GoalKeyResultEmbedded>;
-}
-
-export namespace PortfolioGoalOperation {
-  export const Save : Operations.ExecuteSymbol<PortfolioGoalEntity> = registerSymbol("Operation", "PortfolioGoalOperation.Save");
-  export const Delete : Operations.DeleteSymbol<PortfolioGoalEntity> = registerSymbol("Operation", "PortfolioGoalOperation.Delete");
-}
-
 export namespace PortfolioMessage {
   export const Overview: MessageKey = new MessageKey("PortfolioMessage", "Overview");
   export const Scope: MessageKey = new MessageKey("PortfolioMessage", "Scope");
@@ -213,6 +252,27 @@ export interface PortfolioProjectEmbedded extends Entities.EmbeddedEntity {
 export namespace PortfolioQuery {
   export const PortfolioProjectStatusReports: QueryKey = new QueryKey("PortfolioQuery", "PortfolioProjectStatusReports");
 }
+
+export const PortfolioRelationshipEntity: Type<PortfolioRelationshipEntity> = new Type<PortfolioRelationshipEntity>("PortfolioRelationship");
+export interface PortfolioRelationshipEntity extends Entities.Entity {
+  Type: "PortfolioRelationship";
+  source: Entities.Lite<Entities.Entity>;
+  related: Entities.Lite<Entities.Entity>;
+  type: PortfolioRelationshipType;
+  description: string | null;
+}
+
+export namespace PortfolioRelationshipOperation {
+  export const Save : Operations.ExecuteSymbol<PortfolioRelationshipEntity> = registerSymbol("Operation", "PortfolioRelationshipOperation.Save");
+  export const Delete : Operations.DeleteSymbol<PortfolioRelationshipEntity> = registerSymbol("Operation", "PortfolioRelationshipOperation.Delete");
+}
+
+export const PortfolioRelationshipType: EnumType<PortfolioRelationshipType> = new EnumType<PortfolioRelationshipType>("PortfolioRelationshipType");
+export type PortfolioRelationshipType =
+  "Dependency" |
+  "Synergy" |
+  "Risk" |
+  "Chance";
 
 export const PortfolioSteeringCommitteeMemberEmbedded: Type<PortfolioSteeringCommitteeMemberEmbedded> = new Type<PortfolioSteeringCommitteeMemberEmbedded>("PortfolioSteeringCommitteeMemberEmbedded");
 export interface PortfolioSteeringCommitteeMemberEmbedded extends Entities.EmbeddedEntity {
@@ -304,6 +364,7 @@ export interface ProjectInitiationRequestLiteModel extends Entities.ModelEntity 
   portfolio: Entities.Lite<PortfolioEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
   projectTitle: string;
+  totalScore: number | null;
 }
 
 export namespace ProjectInitiationRequestOperation {
@@ -341,17 +402,4 @@ export type ProjectPriority =
   "Low" |
   "Medium" |
   "High";
-
-export const ProjectRelationshipEntity: Type<ProjectRelationshipEntity> = new Type<ProjectRelationshipEntity>("ProjectRelationship");
-export interface ProjectRelationshipEntity extends Entities.Entity {
-  Type: "ProjectRelationship";
-  project: Entities.Lite<ProjectInitiationRequestEntity>;
-  relatedProject: Entities.Lite<ProjectInitiationRequestEntity>;
-  description: string | null;
-}
-
-export namespace ProjectRelationshipOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectRelationshipEntity> = registerSymbol("Operation", "ProjectRelationshipOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectRelationshipEntity> = registerSymbol("Operation", "ProjectRelationshipOperation.Delete");
-}
 

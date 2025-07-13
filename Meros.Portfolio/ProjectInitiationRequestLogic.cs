@@ -57,6 +57,7 @@ public static class ProjectInitiationRequestLogic
                 Project = e.Project,
                 Portfolio = e.Portfolio,
                 State = e.State,
+                TotalScore = e.TotalScore,
             });
 
             ProjectInitiationRequestGraph.Register();
@@ -78,7 +79,6 @@ public static class ProjectInitiationRequestLogic
                   .WithSave(ProjectRelationshipOperation.Save)
                   .WithDelete(ProjectRelationshipOperation.Delete)
                   .WithUniqueIndex(a => new { a.Project, a.RelatedProject })
-                 
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -96,7 +96,6 @@ public class ProjectInitiationRequestWordModel : WordModel<ProjectInitiationRequ
     {
     }
 }
-
 
 public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntity, ProjectInitiationRequestState>
 {
@@ -230,6 +229,8 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             CanBeModified = true,
             Execute = (e, args) =>
             {
+                var portfolio = args.GetArg<Lite<PortfolioEntity>>();
+                e.Portfolio = portfolio;
                 e.State = ProjectInitiationRequestState.Approved;
             },
         }.Register();

@@ -165,26 +165,6 @@ public class PortfolioEvaluationCriteriaValueEmbedded : EmbeddedEntity
     public EvaluationValue? Value { get; set; }
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectRelationshipEntity : Entity
-{
-    public Lite<ProjectInitiationRequestEntity> Project { get; set; }
-    public Lite<ProjectInitiationRequestEntity> RelatedProject { get; set; }
-
-    [StringLengthValidator(MultiLine =true)]
-    public string? Description { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project} - {RelatedProject}");
-}
-
-[AutoInit]
-public static class ProjectRelationshipOperation
-{
-    public static readonly ExecuteSymbol<ProjectRelationshipEntity> Save;
-    public static readonly DeleteSymbol<ProjectRelationshipEntity> Delete;
-}
-
 public enum ProjectDeliveryType
 {
     [Description("In-House")]
@@ -269,6 +249,9 @@ public class ProjectInitiationRequestLiteModel : ModelEntity
 
     [StringLengthValidator(Max = 200)]
     public string ProjectTitle { get; set; }
+
+    [NumberBetweenValidator(0, 100)]
+    public int? TotalScore { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => ProjectTitle);

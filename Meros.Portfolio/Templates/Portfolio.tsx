@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioGoalEntity, PortfolioMessage, ProjectInitiationRequestEntity, ProjectInitRequestMessage } from "../Meros.Portfolio";
+import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioMessage, PortfolioRelationshipEntity, ProjectInitiationRequestEntity, ProjectInitRequestMessage } from "../Meros.Portfolio";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
@@ -26,6 +26,9 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               <AutoLine ctx={ctx.subCtx(a => a.name)} />
             </div>
             <div className="col-sm-2">
+              <AutoLine ctx={ctx.subCtx(a => a.parentPortfolio)} />
+            </div>
+            <div className="col-sm-2">
               <AutoLine ctx={ctx.subCtx(a => a.responsible)} />
             </div>
             <div className="col-sm-2">
@@ -41,8 +44,8 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
         </Tab>
         <Tab eventKey="objectives" title={PortfolioMessage.ObjectivesAndSuccessCriteria.niceToString()} >
           <SearchControl findOptions={{
-            queryName: PortfolioGoalEntity,
-            filterOptions: [{ token: PortfolioGoalEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
+            queryName: ObjectiveEntity,
+            filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
           }} />
         </Tab>
         <Tab eventKey="components" title={PortfolioMessage.Components.niceToString()} >
@@ -53,6 +56,17 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           <EntityDetail ctx={ctx.subCtx(a => a.managementOffice)} />
         </Tab>
         <Tab eventKey="resouce" title={PortfolioMessage.ResourcesAndBudget.niceToString()} >
+          <SearchControl findOptions={{
+            queryName: PlannedBudgetEntity,
+            filterOptions: [{ token: PlannedBudgetEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
+            columnOptionsMode: 'ReplaceAll',
+            columnOptions: [
+              { token: PlannedBudgetEntity.token(a => a.startDate) },
+              { token: PlannedBudgetEntity.token(a => a.endDate) },
+              { token: PlannedBudgetEntity.token(a => a.budgetAmount) },
+            ]
+          }} />
+
           <SearchControl findOptions={{
             queryName: PlannedCapacityEntity,
             filterOptions: [{ token: PlannedCapacityEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
@@ -66,6 +80,15 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           }} />
         </Tab>
         <Tab eventKey="risk" title={PortfolioMessage.RisksAndDependencies.niceToString()}>
+          <SearchControl findOptions={{
+            queryName: PortfolioRelationshipEntity,
+            filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
+            columnOptionsMode: 'ReplaceAll',
+            columnOptions: [
+              { token: PortfolioRelationshipEntity.token(a => a.related) },
+              { token: PortfolioRelationshipEntity.token(a => a.type) },  
+            ]
+          }} />
           <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
             getComponent={rctx => {
               return (
@@ -105,7 +128,6 @@ function PortfolioComponents(p: { ctx: TypeContext<PortfolioEntity> }) {
       operation: "DistinctTo"
     }],
   });
-
 
   var projects = useAPI(() => dimensions && Finder.getResultTable({
     queryName: ProjectInitiationRequestEntity,
