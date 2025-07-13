@@ -54,11 +54,6 @@ export interface KeyResultEntity extends Entities.Entity {
   newChildObjectiveAdded: boolean;
 }
 
-export namespace KeyResultOperation {
-  export const Save : Operations.ExecuteSymbol<KeyResultEntity> = registerSymbol("Operation", "KeyResultOperation.Save");
-  export const Delete : Operations.DeleteSymbol<KeyResultEntity> = registerSymbol("Operation", "KeyResultOperation.Delete");
-}
-
 export const ManagementOfficeEmbedded: Type<ManagementOfficeEmbedded> = new Type<ManagementOfficeEmbedded>("ManagementOfficeEmbedded");
 export interface ManagementOfficeEmbedded extends Entities.EmbeddedEntity {
   Type: "ManagementOfficeEmbedded";

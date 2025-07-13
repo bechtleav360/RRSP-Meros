@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Customers;
 using Meros.Protocol;
 using Meros.Stakeholder;
 using Meros.Tasks;
@@ -29,6 +30,11 @@ public static class ProjectInitiationRequestLogic
     public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectInitiationRequestEntity e) =>
     As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
+    [AutoExpressionField]
+    public static ProjectInitiationRequestEntity? ProjectInitiationRequest(this ProjectEntity e) =>
+    As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().SingleOrDefault(a => a.Project.Is(e)));
+
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -36,6 +42,7 @@ public static class ProjectInitiationRequestLogic
             sb.Include<ProjectInitiationRequestEntity>()
                 .WithIndexMList(a => a.EvaluationCriteriaValues, mle => new { mle.Parent, mle.Element.Criteria})
                 .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
+                .WithExpressionFrom((ProjectEntity pe)=> pe.ProjectInitiationRequest())
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
                 .WithQuery(() => e => new
@@ -75,17 +82,6 @@ public static class ProjectInitiationRequestLogic
 
             WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
 
-            sb.Include<ProjectRelationshipEntity>()
-                  .WithSave(ProjectRelationshipOperation.Save)
-                  .WithDelete(ProjectRelationshipOperation.Delete)
-                  .WithUniqueIndex(a => new { a.Project, a.RelatedProject })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Project,
-                      e.RelatedProject
-                  });
         }
     }
 }

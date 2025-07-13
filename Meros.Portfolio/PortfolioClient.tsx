@@ -3,6 +3,7 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
+    KeyResultEntity,
   ObjectiveEntity, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
   PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation  
 } from './Meros.Portfolio'
@@ -28,6 +29,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(PortfolioRelationshipEntity, a => import('./Templates/PortfolioRelationship')));
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
     Navigator.addSettings(new EntitySettings(ObjectiveEntity, a => import('./Templates/Objective')));
+    Navigator.addSettings(new EntitySettings(KeyResultEntity, undefined, { isFindable: true }));
 
     Finder.formatRules.push({
       name: "ProjectProgressType",

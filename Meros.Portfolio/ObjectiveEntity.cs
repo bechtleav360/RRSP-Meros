@@ -79,12 +79,6 @@ public class KeyResultEntity : Entity, ICanBeOrdered
     public override string ToString() => As.Expression(() => Title);
 }
 
-[AutoInit]
-public static class KeyResultOperation
-{
-    public static readonly ExecuteSymbol<KeyResultEntity> Save;
-    public static readonly DeleteSymbol<KeyResultEntity> Delete;
-}
 
 public class ChildObjectiveEmbedded : EmbeddedEntity
 {

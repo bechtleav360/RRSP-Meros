@@ -14,16 +14,14 @@ namespace Meros.Portfolio;
 
 public static class PortfolioLogic
 {
-
-
     [AutoExpressionField]
     public static IQueryable<ProjectInitiationRequestEntity> ProjectInitiationRequests(this PortfolioEntity e) =>
         As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
 
-
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this PortfolioEntity e) =>
         As.Expression(() => e.ProjectInitiationRequests().Where(a => a.Project != null).Select(a => a.Project!.Entity));
+
 
     [AutoExpressionField]
     public static ProjectProgressType? Status(this PortfolioEntity e) =>
@@ -83,16 +81,14 @@ public static class PortfolioLogic
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
 
             sb.Include<KeyResultEntity>()
-                  .WithSave(KeyResultOperation.Save)
-                  .WithDelete(KeyResultOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
                       e.Id,
                       e.Title,
                       e.TargetDate,
-                      e.BaseValue,
-                      e.TargetValue
+                      e.Progress,
+                      e.Objective,
                   });
 
             sb.Include<ProjectCategoryEntity>()

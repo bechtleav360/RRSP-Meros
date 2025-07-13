@@ -10,6 +10,7 @@ public class ProjectInitiationRequestEntity : Entity
  
     public Lite<PortfolioEntity>? Portfolio  { get; set; }
 
+    [UniqueIndex(AllowMultipleNulls = true)]
     public Lite<ProjectEntity>? Project { get; set; }
 
     public Lite<UserEntity> ProjectManager { get; set; }
