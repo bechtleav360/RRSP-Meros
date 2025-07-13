@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioGoalEntity, PortfolioMessage, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
+import { PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioGoalEntity, PortfolioMessage, ProjectInitiationRequestEntity, ProjectInitRequestMessage } from "../Meros.Portfolio";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
@@ -112,7 +112,9 @@ function PortfolioComponents(p: { ctx: TypeContext<PortfolioEntity> }) {
     filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value, frozen: true }],
     columnOptionsMode: "ReplaceAll",
     columnOptions: [
-      ...dimensions.map(dim => softCast<ColumnOption>({ token: "Entity.EvalDimensions[" + getToString(dim) + "]" }))
+      ...dimensions.map(dim => softCast<ColumnOption>({
+        token: ProjectInitiationRequestEntity.token(a => a.entity).indexer(ProjectInitRequestMessage.Dimension.name, getToString(dim))
+      }))
     ],
     pagination: { mode: "All" }
   }), [p.ctx.value, dimensions]);

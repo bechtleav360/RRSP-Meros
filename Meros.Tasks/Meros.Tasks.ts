@@ -480,6 +480,8 @@ export namespace TaskMessage {
   export const AssignedWorkLogsDuraitonIsMoreThanBudget: MessageKey = new MessageKey("TaskMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
   export const Consumed0Of1TaskBudget2Rmaining: MessageKey = new MessageKey("TaskMessage", "Consumed0Of1TaskBudget2Rmaining");
   export const MoveTo: MessageKey = new MessageKey("TaskMessage", "MoveTo");
+  export const Label: MessageKey = new MessageKey("TaskMessage", "Label");
+  export const InheritedLabel: MessageKey = new MessageKey("TaskMessage", "InheritedLabel");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");

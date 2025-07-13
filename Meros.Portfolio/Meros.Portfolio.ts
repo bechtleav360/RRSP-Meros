@@ -331,6 +331,11 @@ export type ProjectInitiationRequestState =
   "Declined" |
   "ProjectCreated";
 
+export namespace ProjectInitRequestMessage {
+  export const Criteria: MessageKey = new MessageKey("ProjectInitRequestMessage", "Criteria");
+  export const Dimension: MessageKey = new MessageKey("ProjectInitRequestMessage", "Dimension");
+}
+
 export const ProjectPriority: EnumType<ProjectPriority> = new EnumType<ProjectPriority>("ProjectPriority");
 export type ProjectPriority =
   "Low" |

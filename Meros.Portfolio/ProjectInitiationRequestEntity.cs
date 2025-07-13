@@ -118,6 +118,12 @@ public class ProjectInitiationRequestEntity : Entity
     public override string ToString() => As.Expression(() => ProjectTitle);
 }
 
+public enum ProjectInitRequestMessage
+{
+    Criteria, 
+    Dimension,
+}
+
 public enum EvaluationValue
 {
     Low = 0,

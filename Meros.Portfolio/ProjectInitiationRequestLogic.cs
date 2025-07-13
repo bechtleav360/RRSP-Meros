@@ -36,6 +36,8 @@ public static class ProjectInitiationRequestLogic
             sb.Include<ProjectInitiationRequestEntity>()
                 .WithIndexMList(a => a.EvaluationCriteriaValues, mle => new { mle.Parent, mle.Element.Criteria})
                 .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
+                .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
+                .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -70,15 +72,13 @@ public static class ProjectInitiationRequestLogic
             DimensionLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationDimensionEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(PortfolioEvaluationDimensionEntity)));
 
-            QueryLogic.Expressions.RegisterWithParameter((ProjectInitiationRequestEntity pir, Lite<PortfolioEvaluationCriteriaEntity> criteria) => pir.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value, "EvalCriterias",  token => CriteriaLazy.Value.Keys);
-            QueryLogic.Expressions.RegisterWithParameter((ProjectInitiationRequestEntity pir, Lite<PortfolioEvaluationDimensionEntity> dimension) => pir.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(dimension))!.Score, "EvalDimensions", token => DimensionLazy.Value.Keys);
-
             WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
 
             sb.Include<ProjectRelationshipEntity>()
                   .WithSave(ProjectRelationshipOperation.Save)
                   .WithDelete(ProjectRelationshipOperation.Delete)
                   .WithUniqueIndex(a => new { a.Project, a.RelatedProject })
+                 
                   .WithQuery(() => e => new
                   {
                       Entity = e,
