@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioMessage, PortfolioRelationshipEntity, ProjectInitiationRequestEntity, ProjectInitRequestMessage } from "../Meros.Portfolio";
+import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioMessage, PortfolioRelationshipEntity, PortfolioType, ProjectInitiationRequestEntity, ProjectInitRequestMessage } from "../Meros.Portfolio";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
@@ -16,6 +16,8 @@ import { ChartColumnType } from "@extensions/Signum.Chart/Signum.Chart";
 import { softCast } from "@framework/Globals";
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
+  const forceUpdate = useForceUpdate();
+
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>
@@ -26,13 +28,21 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               <AutoLine ctx={ctx.subCtx(a => a.name)} />
             </div>
             <div className="col-sm-2">
-              <EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} findOptions={{
-                queryName: PortfolioEntity,
-                filterOptions: [
-                  { token: PortfolioEntity.token(p => p.parentPortfolio), value: null, frozen: true },
-                  { token: PortfolioEntity.token(p => p.entity), operation: 'DistinctTo', value: ctx.value, frozen: true },
-                ]
-              }} />
+              <AutoLine ctx={ctx.subCtx(a => a.type)}
+                onChange={e => {
+                  if (ctx.value.type == 'SuperPortfolio') {
+                    ctx.value.parentPortfolio = null;
+                    ctx.value.modified = true;
+                    forceUpdate();
+                  }
+                }}
+                helpText={ctx.value.type == 'Portfolio' && < EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} findOptions={{
+                  queryName: PortfolioEntity,
+                  filterOptions: [
+                    { token: PortfolioEntity.token(p => p.entity.type), value: PortfolioType.value('SuperPortfolio'), frozen: true },
+                  ]
+                }} />}
+              />
             </div>
             <div className="col-sm-2">
               <AutoLine ctx={ctx.subCtx(a => a.responsible)} />
@@ -54,9 +64,12 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
             filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
           }} />
         </Tab>
-        <Tab eventKey="components" title={PortfolioMessage.Components.niceToString()} >
-          <PortfolioComponents ctx={p.ctx} />
-        </Tab>
+        {ctx.value.type == 'Portfolio' && <Tab eventKey="components" title={PortfolioMessage.Components.niceToString()} >
+          <SearchControl findOptions={{
+            queryName: ProjectInitiationRequestEntity,
+            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
+          }} />
+        </Tab>}
         <Tab eventKey="governance" title={PortfolioMessage.GovernanceStructure.niceToString()} >
           <EntityTable ctx={ctx.subCtx(a => a.steeringCommittee)} />
           <EntityDetail ctx={ctx.subCtx(a => a.managementOffice)} />
@@ -64,7 +77,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
         <Tab eventKey="resouce" title={PortfolioMessage.ResourcesAndBudget.niceToString()} >
           <SearchControl findOptions={{
             queryName: PlannedBudgetEntity,
-            filterOptions: [{ token: PlannedBudgetEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
+            filterOptions: [{ token: PlannedBudgetEntity.token(a => a.source), value: ctx.value, frozen: true }],
             columnOptionsMode: 'ReplaceAll',
             columnOptions: [
               { token: PlannedBudgetEntity.token(a => a.startDate) },
@@ -75,7 +88,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
 
           <SearchControl findOptions={{
             queryName: PlannedCapacityEntity,
-            filterOptions: [{ token: PlannedCapacityEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
+            filterOptions: [{ token: PlannedCapacityEntity.token(a => a.source), value: ctx.value, frozen: true }],
             columnOptionsMode: 'ReplaceAll',
             columnOptions: [
               { token: PlannedCapacityEntity.token(a => a.organizationalUnit) },

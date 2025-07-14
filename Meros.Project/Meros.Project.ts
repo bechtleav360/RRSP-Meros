@@ -173,7 +173,7 @@ export const ProjectEntity: Type<ProjectEntity> = new Type<ProjectEntity>("Proje
 export interface ProjectEntity extends Entities.Entity, IProjectRisk {
   Type: "Project";
   name: string;
-  isProgram: boolean;
+  type: ProjectType;
   parent: Entities.Lite<ProjectEntity> | null;
   projectManager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
@@ -333,6 +333,12 @@ export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("
 export type ProjectState =
   "Active" |
   "Archived";
+
+export const ProjectType: EnumType<ProjectType> = new EnumType<ProjectType>("ProjectType");
+export type ProjectType =
+  "StandaloneProject" |
+  "Program" |
+  "ProjectInsideProgram";
 
 export const ProtocolAccess: EnumType<ProtocolAccess> = new EnumType<ProtocolAccess>("ProtocolAccess");
 export type ProtocolAccess =

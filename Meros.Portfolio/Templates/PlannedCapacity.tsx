@@ -6,16 +6,12 @@ export default function PlannedCapacity(p: { ctx: TypeContext<PlannedCapacityEnt
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>
-
       <div className="row">
         <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(a => a.organizationalUnit)} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.portfolio)} />
-        </div>
-        <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.projectInitiationRequest)} />
+          <AutoLine ctx={ctx.subCtx(a => a.source)} />
         </div>
       </div>
       <div className="row">
@@ -29,8 +25,6 @@ export default function PlannedCapacity(p: { ctx: TypeContext<PlannedCapacityEnt
           <AutoLine ctx={ctx.subCtx(a => a.capacityAmount)} />
         </div>
       </div>
-
-
     </div>
   );
 }

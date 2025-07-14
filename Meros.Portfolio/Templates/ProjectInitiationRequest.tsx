@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { AutoLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
+import { AutoLine, CheckboxLine, EntityLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
 import { EvaluationValue, ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, PortfolioRelationshipEntity } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
@@ -14,6 +14,7 @@ import { FrameMessage, is, JavascriptMessage, MList, translated } from "@framewo
 import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './ProjectInitiationRequest.css';
+import { ProjectType } from "../../Meros.Project/Meros.Project";
 
 export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -71,20 +72,14 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
               {!ctx.value.isNew && <div className="row">
                 <div className="col-sm-3">
                   <SearchValueLine ctx={ctxLbl} create findOptions={{
-                    queryName: ObjectiveEntity,
-                    filterOptions: [{ token: ObjectiveEntity.token(m => m.scope), value: ctx.value, frozen: true }]
-                  }} />
-                </div>
-                <div className="col-sm-3">
-                  <SearchValueLine ctx={ctxLbl} create findOptions={{
                     queryName: PlannedBudgetEntity,
-                    filterOptions: [{ token: PlannedBudgetEntity.token(m => m.projectInitiationRequest), value: ctx.value }]
+                    filterOptions: [{ token: PlannedBudgetEntity.token(m => m.source), value: ctx.value }]
                   }} />
                 </div>
                 <div className="col-sm-3">
                   <SearchValueLine ctx={ctxLbl} create findOptions={{
                     queryName: PlannedCapacityEntity,
-                    filterOptions: [{ token: PlannedCapacityEntity.token(m => m.projectInitiationRequest), value: ctx.value }]
+                    filterOptions: [{ token: PlannedCapacityEntity.token(m => m.source), value: ctx.value }]
                   }} />
                 </div>
                 <div className="col-sm-3">
@@ -111,8 +106,35 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                   }} />
                 </div>
               </div>}
-              <TextBoxLine ctx={ctx.subCtx(r => r.projectTitle)}
-                valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
+
+              <div className="row">
+                <div className="col-sm-8">
+                  <TextBoxLine ctx={ctx.subCtx(r => r.projectTitle)}
+                    valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
+                </div>
+                <div className="col-sm-2">
+                  <AutoLine ctx={ctx.subCtx(a => a.type)}
+                    onChange={e => {
+                      if (ctx.value.type != 'ProjectInsideProgram') {
+                        ctx.value.program = null;
+                        ctx.value.modified = true;
+                      }
+                      forceUpdate();
+                    }}
+                  />                  
+                </div>
+                <div className="col-sm-2">
+                  {ctx.value.type == 'ProjectInsideProgram' && <EntityLine ctx={ctx.subCtx(a => a.program)}
+                    findOptions={{
+                      queryName: ProjectInitiationRequestEntity,
+                      filterOptions: [
+                        { token: ProjectInitiationRequestEntity.token(a => a.type), value: ProjectType.value('Program'), frozen: true }
+                      ]
+                    }}
+                  />}
+                </div>
+              </div>
+
               <div className="row">
                 <div className="col-sm-6">
                   <TextBoxLine ctx={ctx.subCtx(r => r.initiator)}
@@ -188,6 +210,12 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
             </div>}
           </div>
         </Tab>
+        {!ctx.value.isNew && <Tab eventKey="objectives" title={ObjectiveEntity.nicePluralName()}>
+          <SearchControl findOptions={{
+            queryName: ObjectiveEntity,
+            filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
+          }} />
+        </Tab>}
         {!ctx.value.isNew && ctx.value.state != 'Draft' && <Tab eventKey="stakeholder" title={StakeholderEntity.nicePluralName()} >
           <div className='mt-3'>
             <SearchControl

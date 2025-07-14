@@ -1,5 +1,6 @@
 using Meros.Project;
 using Signum.Authorization;
+using Signum.Utilities.Reflection;
 
 namespace Meros.Portfolio;
 
@@ -7,8 +8,12 @@ namespace Meros.Portfolio;
 public class ProjectInitiationRequestEntity : Entity
 {
     public ProjectInitiationRequestState State { get; set; }
- 
+
+    public ProjectType Type { get; set; }
+
     public Lite<PortfolioEntity>? Portfolio  { get; set; }
+
+    public Lite<ProjectInitiationRequestEntity>? Program { get; set; }
 
     [UniqueIndex(AllowMultipleNulls = true)]
     public Lite<ProjectEntity>? Project { get; set; }
@@ -110,6 +115,23 @@ public class ProjectInitiationRequestEntity : Entity
                 return null;
 
             return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.ProjectCreated);
+        }
+
+        if (pi.Name == nameof(Type))
+        {
+            if (Type == ProjectType.ProjectInsideProgram)
+            {
+                if(Program == null)
+                    return ValidationMessage._0IsNecessary.NiceToString(ReflectionTools.GetPropertyInfo(() => Program).NiceName());
+                if(Portfolio != null)
+                    return ValidationMessage._0ShouldBeEmpty.NiceToString(ReflectionTools.GetPropertyInfo(() => Portfolio).NiceName());
+            }
+
+            if (Type == ProjectType.Program|| Type == ProjectType.StandaloneProject)
+            {
+                if (Program != null)
+                    return ValidationMessage._0ShouldBeEmpty.NiceToString(ReflectionTools.GetPropertyInfo(() => Program).NiceName());
+            }
         }
 
         return base.PropertyValidation(pi);
@@ -257,3 +279,4 @@ public class ProjectInitiationRequestLiteModel : ModelEntity
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => ProjectTitle);
 }
+

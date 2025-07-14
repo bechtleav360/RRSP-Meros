@@ -1,5 +1,6 @@
 using Meros.Project.Orders;
 using Microsoft.SqlServer.Types;
+using Microsoft.VisualStudio.TestPlatform.TestHost;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
@@ -15,7 +16,7 @@ public class ProjectEntity : Entity, IProjectRisk
     [StringLengthValidator(Min = 3, Max = 100)]
     public string Name { get; set; }
 
-    public bool IsProgram { get; set; }
+    public ProjectType Type { get; set; }
 
     public Lite<ProjectEntity>? Parent { get; set; }
 
@@ -468,4 +469,11 @@ public interface IProjectRisk : IEntity
 {
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }
+}
+
+public enum ProjectType
+{
+    StandaloneProject,
+    Program,
+    ProjectInsideProgram
 }

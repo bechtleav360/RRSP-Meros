@@ -91,16 +91,6 @@ public static class PortfolioLogic
                       e.Objective,
                   });
 
-            sb.Include<ProjectCategoryEntity>()
-                  .WithSave(ProjectCategoryOperation.Save)
-                  .WithDelete(ProjectCategoryOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name
-                  });
-
             QueryLogic.Queries.Register(PortfolioQuery.PortfolioProjectStatusReports, () =>
                 from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart(), TimeSeriesUnit.Month.ToString(), 1)
                 from p in Database.Query<PortfolioEntity>()
@@ -128,8 +118,7 @@ public static class PortfolioLogic
                       Entity = e,
                       e.Id,
                       e.OrganizationalUnit,
-                      e.Portfolio,
-                      e.ProjectInitiationRequest,
+                      e.Source,
                       e.StartDate,
                       e.EndDate,
                       e.CapacityAmount
@@ -142,8 +131,7 @@ public static class PortfolioLogic
               {
                   Entity = e,
                   e.Id,
-                  e.Portfolio,
-                  e.ProjectInitiationRequest,
+                  e.Source,
                   e.StartDate,
                   e.EndDate,
                   e.BudgetAmount

@@ -1,9 +1,9 @@
 import React from "react";
 import { AutoLine, EntityLine, EntityRepeater, EntityStrip, EntityTable, FontAwesomeIcon, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { KeyResultEntity, ObjectiveEntity, PortfolioEntity, ProjectInitiationRequestEntity} from "../Meros.Portfolio";
+import { KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, ProjectInitiationRequestEntity} from "../Meros.Portfolio";
 import { useAPI } from "@framework/Hooks";
 import { Finder } from "@framework/Finder";
-import { ProjectEntity } from "../../Meros.Project/Meros.Project";
+import { ProjectEntity, ProjectType } from "../../Meros.Project/Meros.Project";
 import Collapse from 'react-bootstrap/Collapse'
 import { FindOptions } from "@framework/Search";
 import { Entity, Lite } from "@framework/Signum.Entities";
@@ -11,7 +11,8 @@ import { Entity, Lite } from "@framework/Signum.Entities";
 export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 
-  const isComplexProject = useAPI(async () => !ProjectEntity.isLite(p.ctx.value.scope) ||  await Finder.inDB(p.ctx.value.scope, ProjectEntity.token(a => a.entity.isProgram)),
+  const isComplexProject = useAPI(async () => !ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ||
+    await Finder.inDB(p.ctx.value.scope, ProjectInitiationRequestEntity.token(a => a.entity.type)) == ProjectType.value('Program'),
     [p.ctx.value.scope]);
 
   const parent = useAPI(async () => {
@@ -21,19 +22,18 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
     if (PortfolioEntity.isLite(p.ctx.value.scope))
       return await Finder.inDB(p.ctx.value.scope, PortfolioEntity.token(a => a.entity.parentPortfolio));
 
-    if (ProjectEntity.isLite(p.ctx.value.scope)) {
-      var parentProj = await Finder.inDB(p.ctx.value.scope, ProjectEntity.token(a => a.entity.parent));
-      if (parentProj != null)
-        return parentProj;
-
-      var portfolio = await Finder.inDB(p.ctx.value.scope, ProjectEntity.token(a => a.entity).expression<ProjectInitiationRequestEntity>("ProjectInitiationRequest").append(a => a.portfolio));
-      if (portfolio != null)
-        return portfolio;
-
-      return "not found";
+    if (ProjectInitiationRequestEntity.isLite(p.ctx.value.scope)) {
+      var proj = await Finder.inDBMany(p.ctx.value.scope, {
+        type: ProjectInitiationRequestEntity.token(a => a.entity.type),
+        program: ProjectInitiationRequestEntity.token(a => a.entity.program),
+        portfolio: ProjectInitiationRequestEntity.token(a => a.entity.portfolio),
+      });
+      if (proj.type != 'ProjectInsideProgram')
+        return proj.portfolio;
+      return proj.program;
     }
-  },
-    [p.ctx.value.scope]);
+  }, [p.ctx.value.scope]);
+
 
   const fo: FindOptions = {
     queryName: KeyResultEntity,
@@ -60,11 +60,8 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
       <AutoLine ctx={ctx.subCtx(a => a.title)} />
       <AutoLine ctx={ctx.subCtx(a => a.description)} />
       <AutoLine ctx={ctx.subCtx(a => a.otherInformation)} />
-      {parent == "not found" ? <div className="text-danger">Parent not found!</div> :
-        parent == "root" ? null :
-          <EntityStrip ctx={ctx.subCtx(a => a.parentKeyResults)} findOptions={fo} create={false} />
-      }
-      {isComplexProject && <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} avoidFieldSet="h4" getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isComplexProject={isComplexProject} />} />}
+      {parent != "root" && <EntityStrip ctx={ctx.subCtx(a => a.parentKeyResults)} findOptions={fo} create={false} />}
+      <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} avoidFieldSet="h4" getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isComplexProject={Boolean(isComplexProject)} />} />
     </div>
   );
 }

@@ -5,9 +5,11 @@ namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PortfolioEntity : Entity, IProjectRisk
-{
+{    
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
+
+    public PortfolioType Type { get; set; }
 
     public Lite<PortfolioEntity>? ParentPortfolio { get; set; }
 
@@ -49,7 +51,7 @@ public class PortfolioEntity : Entity, IProjectRisk
     public decimal AverageDailyRate { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
+    public override string ToString() => As.Expression(() => $"{Type}: {Name}");
 }
 
 [AutoInit]
@@ -84,44 +86,10 @@ public class DescriptiveItemEmbedded : EmbeddedEntity
     public string? Description { get; set; }
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectCategoryEntity : Entity
+public enum PortfolioType
 {
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-}
-
-[AutoInit]
-public static class ProjectCategoryOperation
-{
-    public static readonly ExecuteSymbol<ProjectCategoryEntity> Save;
-    public static readonly DeleteSymbol<ProjectCategoryEntity> Delete;
-}
-
-public class PortfolioProjectEmbedded : EmbeddedEntity
-{
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProjectInitiationRequestEntity))]
-    public Lite<Entity> Project { get; set; }
-
-    public ProjectPriority Priority { get; set; }
-
-    public Lite<ProjectCategoryEntity> Category { get; set; }
-
-    [NumberBetweenValidator(1, 100)]
-    public decimal Value { get; set; }
-
-    [NumberBetweenValidator(1, 100)]
-    public decimal Complexity { get; set; }
-}
-
-public enum ProjectPriority
-{
-    Low,
-    Medium,
-    High    
+    Portfolio,
+    SuperPortfolio
 }
 
 public enum PortfolioQuery

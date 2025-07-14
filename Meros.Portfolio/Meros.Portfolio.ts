@@ -83,8 +83,7 @@ export namespace ObjectiveOperation {
 export const PlannedBudgetEntity: Type<PlannedBudgetEntity> = new Type<PlannedBudgetEntity>("PlannedBudget");
 export interface PlannedBudgetEntity extends Entities.Entity {
   Type: "PlannedBudget";
-  portfolio: Entities.Lite<PortfolioEntity> | null;
-  projectInitiationRequest: Entities.Lite<ProjectInitiationRequestEntity> | null;
+  source: Entities.Lite<Entities.Entity> | null;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   budgetAmount: number;
@@ -99,8 +98,7 @@ export const PlannedCapacityEntity: Type<PlannedCapacityEntity> = new Type<Plann
 export interface PlannedCapacityEntity extends Entities.Entity {
   Type: "PlannedCapacity";
   organizationalUnit: Entities.Lite<Project.OrganizationalUnitEntity>;
-  portfolio: Entities.Lite<PortfolioEntity> | null;
-  projectInitiationRequest: Entities.Lite<ProjectInitiationRequestEntity> | null;
+  source: Entities.Lite<Entities.Entity> | null;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   capacityAmount: number;
@@ -161,6 +159,7 @@ export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>(
 export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   Type: "Portfolio";
   name: string;
+  type: PortfolioType;
   parentPortfolio: Entities.Lite<PortfolioEntity> | null;
   purpose: string | null;
   strategicAlignment: string | null;
@@ -236,16 +235,6 @@ export namespace PortfolioOperation {
   export const Delete : Operations.DeleteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Delete");
 }
 
-export const PortfolioProjectEmbedded: Type<PortfolioProjectEmbedded> = new Type<PortfolioProjectEmbedded>("PortfolioProjectEmbedded");
-export interface PortfolioProjectEmbedded extends Entities.EmbeddedEntity {
-  Type: "PortfolioProjectEmbedded";
-  project: Entities.Lite<Entities.Entity>;
-  priority: ProjectPriority;
-  category: Entities.Lite<ProjectCategoryEntity>;
-  value: number;
-  complexity: number;
-}
-
 export namespace PortfolioQuery {
   export const PortfolioProjectStatusReports: QueryKey = new QueryKey("PortfolioQuery", "PortfolioProjectStatusReports");
 }
@@ -279,16 +268,10 @@ export interface PortfolioSteeringCommitteeMemberEmbedded extends Entities.Embed
   isChair: boolean;
 }
 
-export const ProjectCategoryEntity: Type<ProjectCategoryEntity> = new Type<ProjectCategoryEntity>("ProjectCategory");
-export interface ProjectCategoryEntity extends Entities.Entity {
-  Type: "ProjectCategory";
-  name: string;
-}
-
-export namespace ProjectCategoryOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectCategoryEntity> = registerSymbol("Operation", "ProjectCategoryOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectCategoryEntity> = registerSymbol("Operation", "ProjectCategoryOperation.Delete");
-}
+export const PortfolioType: EnumType<PortfolioType> = new EnumType<PortfolioType>("PortfolioType");
+export type PortfolioType =
+  "Portfolio" |
+  "SuperPortfolio";
 
 export const ProjectDeliveryType: EnumType<ProjectDeliveryType> = new EnumType<ProjectDeliveryType>("ProjectDeliveryType");
 export type ProjectDeliveryType =
@@ -324,7 +307,9 @@ export const ProjectInitiationRequestEntity: Type<ProjectInitiationRequestEntity
 export interface ProjectInitiationRequestEntity extends Entities.Entity {
   Type: "ProjectInitiationRequest";
   state: ProjectInitiationRequestState;
+  type: Project.ProjectType;
   portfolio: Entities.Lite<PortfolioEntity> | null;
+  program: Entities.Lite<ProjectInitiationRequestEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
   projectManager: Entities.Lite<Authorization.UserEntity>;
   projectTitle: string;
@@ -393,10 +378,4 @@ export namespace ProjectInitRequestMessage {
   export const Criteria: MessageKey = new MessageKey("ProjectInitRequestMessage", "Criteria");
   export const Dimension: MessageKey = new MessageKey("ProjectInitRequestMessage", "Dimension");
 }
-
-export const ProjectPriority: EnumType<ProjectPriority> = new EnumType<ProjectPriority>("ProjectPriority");
-export type ProjectPriority =
-  "Low" |
-  "Medium" |
-  "High";
 
