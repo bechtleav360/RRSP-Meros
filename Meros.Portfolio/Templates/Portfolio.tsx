@@ -22,11 +22,17 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
       <Tabs id="appTabs" defaultActiveKey={"overview"} mountOnEnter unmountOnExit>
         <Tab eventKey="overview" title={PortfolioMessage.Overview.niceToString()} >
           <div className="row">
-            <div className="col-sm-8">
+            <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(a => a.name)} />
             </div>
             <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(a => a.parentPortfolio)} />
+              <EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} findOptions={{
+                queryName: PortfolioEntity,
+                filterOptions: [
+                  { token: PortfolioEntity.token(p => p.parentPortfolio), value: null, frozen: true },
+                  { token: PortfolioEntity.token(p => p.entity), operation: 'DistinctTo', value: ctx.value, frozen: true },
+                ]
+              }} />
             </div>
             <div className="col-sm-2">
               <AutoLine ctx={ctx.subCtx(a => a.responsible)} />
