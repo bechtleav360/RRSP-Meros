@@ -210,12 +210,12 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
             </div>}
           </div>
         </Tab>
-        <Tab eventKey="objectives" title={ObjectiveEntity.nicePluralName()}>
+        {!ctx.value.isNew && <Tab eventKey="objectives" title={ObjectiveEntity.nicePluralName()}>
           <SearchControl findOptions={{
             queryName: ObjectiveEntity,
             filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
           }} />
-        </Tab>
+        </Tab>}
         {!ctx.value.isNew && ctx.value.state != 'Draft' && <Tab eventKey="stakeholder" title={StakeholderEntity.nicePluralName()} >
           <div className='mt-3'>
             <SearchControl

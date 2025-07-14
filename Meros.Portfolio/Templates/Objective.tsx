@@ -30,7 +30,7 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
       });
       if (proj.type != 'ProjectInsideProgram')
         return proj.portfolio;
-      return proj.portfolio;
+      return proj.program;
     }
   }, [p.ctx.value.scope]);
 
@@ -61,7 +61,7 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
       <AutoLine ctx={ctx.subCtx(a => a.description)} />
       <AutoLine ctx={ctx.subCtx(a => a.otherInformation)} />
       {parent != "root" && <EntityStrip ctx={ctx.subCtx(a => a.parentKeyResults)} findOptions={fo} create={false} />}
-      {isComplexProject && <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} avoidFieldSet="h4" getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isComplexProject={isComplexProject} />} />}
+      <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} avoidFieldSet="h4" getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isComplexProject={Boolean(isComplexProject)} />} />
     </div>
   );
 }

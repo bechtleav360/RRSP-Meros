@@ -6,6 +6,7 @@ import { getOperationInfo } from "@framework/Reflection";
 import { OperationButton } from "../../../Framework/Signum/React/Operations/EntityOperations";
 import { useForceUpdate } from "../../../Framework/Signum/React/Hooks";
 import { toLite } from "@framework/Signum.Entities";
+import { ProjectType } from "../../Meros.Project/Meros.Project";
 
 export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprovalEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -30,7 +31,10 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
           property: d => d.project,
           template: dctx => <EntityLine ctx={dctx.subCtx(a => a.project)} onChange={forceUpdate} findOptions={{
             queryName: ProjectInitiationRequestEntity,
-            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.state), value: ProjectInitiationRequestState.value('EvaluationFinished'), frozen: true }]
+            filterOptions: [
+              { token: ProjectInitiationRequestEntity.token(a => a.state), value: ProjectInitiationRequestState.value('EvaluationFinished'), frozen: true },
+              { token: ProjectInitiationRequestEntity.token(a => a.type), operation: 'DistinctTo', value: ProjectType.value('ProjectInsideProgram'), frozen: true },
+            ]
           }} />
         },
         {
