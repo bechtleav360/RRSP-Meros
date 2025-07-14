@@ -23,6 +23,12 @@ public class PortfolioEntity : Entity, IProjectRisk
     [StringLengthValidator(MultiLine = true)]
     public string? ExcludedFromScope { get; set; }
 
+    [NumberBetweenValidator(2000, 2100)]
+    public int? StartYear { get; set; }
+
+    [NumberBetweenValidator(2000, 2100)]
+    public int? EndYear { get; set; }
+
     [PreserveOrder, NoRepeatValidator]
     public MList<PortfolioSteeringCommitteeMemberEmbedded> SteeringCommittee { get; set; } = [];
 

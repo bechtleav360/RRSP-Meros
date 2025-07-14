@@ -166,12 +166,14 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   strategicAlignment: string | null;
   includedInScope: string | null;
   excludedFromScope: string | null;
+  startYear: string /*DateOnly*/ | null;
+  endYear: string /*DateOnly*/ | null;
   steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
   managementOffice: ManagementOfficeEmbedded | null;
   criticalDependencies: string | null;
   reporting: Entities.MList<DescriptiveItemEmbedded>;
   communicationChannels: Entities.MList<DescriptiveItemEmbedded>;
-  responsible: Entities.Lite<Authorization.UserEntity>;
+  responsible: Entities.Lite<Authorization.UserEntity> | null;
   averageDailyRate: number;
 }
 

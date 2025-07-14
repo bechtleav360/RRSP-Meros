@@ -240,7 +240,7 @@
     <Member Name="DateOfRequest" Description="Datum der Anfrage" />
     <Member Name="DeclineReason" Description="Grund für die Ablehnung" />
     <Member Name="EstimatedEffort" Description="Geschätzter Aufwand" />
-    <Member Name="EstimatedEffortComment" Description="Geschätzter Aufwand (PTs)" />
+    <Member Name="EstimatedEffortComment" Description="Geschätzter Aufwand Komentar" />
     <Member Name="EvaluationCriteriaValues" Description="Werte der Bewertungskriterien" />
     <Member Name="EvaluationDimensionScores" Description="Punktzahl der Bewertungsdimension" />
     <Member Name="Impact" Description="Auswirkungen" />

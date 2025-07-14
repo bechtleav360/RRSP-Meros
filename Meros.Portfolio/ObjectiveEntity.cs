@@ -61,7 +61,7 @@ public class KeyResultEntity : Entity, ICanBeOrdered
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
-    public DateOnly TargetDate { get; set; }
+    public DateOnly? TargetDate { get; set; }
 
     public decimal? BaseValue { get; set; }
     public decimal? TargetValue { get; set; }
