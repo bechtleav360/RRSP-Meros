@@ -37,7 +37,7 @@ public class PortfolioEntity : Entity, IProjectRisk
     [PreserveOrder, NoRepeatValidator]
     public MList<DescriptiveItemEmbedded> CommunicationChannels { get; set; } = [];
 
-    public Lite<UserEntity> Responsible { get; set; }
+    public Lite<UserEntity>? Responsible { get; set; }
 
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }
