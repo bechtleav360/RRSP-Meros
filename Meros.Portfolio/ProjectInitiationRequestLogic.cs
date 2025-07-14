@@ -273,6 +273,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                 {
                     Name = e.ProjectTitle,
                     ProjectManager = e.ProjectManager,
+                    Type = e.Type,
                 };
 
                 project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";

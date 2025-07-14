@@ -7,7 +7,7 @@ namespace Meros.Portfolio;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ObjectiveEntity : Entity
 {
-    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectEntity))]
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
     public Lite<Entity>? Scope { get; set; }
 
     [StringLengthValidator()]

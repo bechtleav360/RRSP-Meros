@@ -8,9 +8,8 @@ public class PlannedCapacityEntity : Entity
 {
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
-    public Lite<PortfolioEntity>? Portfolio { get; set; }
-    
-    public Lite<ProjectInitiationRequestEntity>? ProjectInitiationRequest { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
+    public Lite<Entity>? Source { get; set; }
 
     public DateOnly StartDate { get; set; }
     
@@ -20,20 +19,7 @@ public class PlannedCapacityEntity : Entity
     public int CapacityAmount { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{(Portfolio != null ? Portfolio : ProjectInitiationRequest)} {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}");
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Portfolio))
-        {
-            if(Portfolio != null && ProjectInitiationRequest != null)
-                return ValidationMessage._0And1CanNotBeSetAtTheSameTime.NiceToString(pi.NiceName(), ReflectionTools.GetPropertyInfo(() => ProjectInitiationRequest).NiceName());
-            if(Portfolio == null && ProjectInitiationRequest == null)
-                return ValidationMessage._0Or1ShouldBeSet.NiceToString(pi.NiceName(), ReflectionTools.GetPropertyInfo(() => ProjectInitiationRequest).NiceName());
-        }
-
-        return base.PropertyValidation(pi);
-    }
+    public override string ToString() => As.Expression(() => $"{Source} {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}");
 }
 
 [AutoInit]
@@ -47,9 +33,8 @@ public static class PlannedCapacityOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlannedBudgetEntity : Entity
 {
-    public Lite<PortfolioEntity>? Portfolio { get; set; }
-
-    public Lite<ProjectInitiationRequestEntity>? ProjectInitiationRequest { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
+    public Lite<Entity>? Source{ get; set; }
 
     public DateOnly StartDate { get; set; }
 
@@ -59,20 +44,7 @@ public class PlannedBudgetEntity : Entity
     public decimal BudgetAmount { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{(Portfolio != null ? Portfolio : ProjectInitiationRequest)} {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}");
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Portfolio))
-        {
-            if (Portfolio != null && ProjectInitiationRequest != null)
-                return ValidationMessage._0And1CanNotBeSetAtTheSameTime.NiceToString(pi.NiceName(), ReflectionTools.GetPropertyInfo(() => ProjectInitiationRequest).NiceName());
-            if (Portfolio == null && ProjectInitiationRequest == null)
-                return ValidationMessage._0Or1ShouldBeSet.NiceToString(pi.NiceName(), ReflectionTools.GetPropertyInfo(() => ProjectInitiationRequest).NiceName());
-        }
-
-        return base.PropertyValidation(pi);
-    }
+    public override string ToString() => As.Expression(() => $"{Source} {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}");
 }
 
 [AutoInit]

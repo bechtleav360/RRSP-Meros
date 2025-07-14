@@ -21,9 +21,16 @@ public static class ObjectiveLogic
             ObjectiveGraph.Register();
 
             sb.Schema.EntityEvents<ObjectiveEntity>()
-                .RegisterBinding(o => o.ParentKeyResults, () => true, () => (obj, rowId) => Database.Query<KeyResultEntity>().Where(kr => kr.ChildObjectives.Any(a => a.Objective.Is(obj))).Select(a => a.ToLite()).ToMList());
+                .RegisterBinding(o => o.ParentKeyResults, () => true, () => (obj, rowId) => ToMListWithIds(Database.Query<KeyResultEntity>().Where(kr => kr.ChildObjectives.Any(a => a.Objective.Is(obj))).Select(a => a.ToLite())));
         }
     }
+
+    public static MList<Lite<T>> ToMListWithIds<T>(IEnumerable<Lite<T>> elements)
+    where T : Entity
+    {
+        return new MList<Lite<T>>(elements.Select(line => new MList<Lite<T>>.RowIdElement(line, line.Id, null)));
+    }
+
     public class ObjectiveGraph : Graph<ObjectiveEntity>
     {
         public static void Register()
@@ -43,8 +50,10 @@ public static class ObjectiveLogic
                         Parent = kr,
                         Element = new ChildObjectiveEmbedded
                         {
-                            Objective = e.ToLite()
-                        }
+                            Objective = e.ToLite(),
+                            
+                        },
+                        RowOrder = kr.ChildObjectives.Count
                     });
 
 
@@ -104,7 +113,7 @@ public static class ObjectiveLogic
                    .Execute();
 
                 var updateKrs = (from kr in Database.Query<KeyResultEntity>()
-                                 where kr.Objective.Entity.Scope is Lite<ProjectEntity> && ((Lite<ProjectEntity>)kr.Objective.Entity.Scope).Entity.IsProgram != true
+                                 where kr.Objective.Entity.Scope is Lite<ProjectInitiationRequestEntity> && ((Lite<ProjectInitiationRequestEntity>)kr.Objective.Entity.Scope).Entity.Type != ProjectType.Program 
                                  let shouldProgress = kr.ChildObjectives.All(co => co.Weight == null) ? 0 :
                                      kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value * co.Objective.Entity.Progress) /
                                          kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight)
