@@ -1,48 +1,60 @@
 import React from "react";
 import { AutoLine, EntityLine, EntityRepeater, EntityStrip, EntityTable, FontAwesomeIcon, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, ProjectInitiationRequestEntity} from "../Meros.Portfolio";
+import { KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
 import { useAPI } from "@framework/Hooks";
 import { Finder } from "@framework/Finder";
 import { ProjectEntity, ProjectType } from "../../Meros.Project/Meros.Project";
 import Collapse from 'react-bootstrap/Collapse'
-import { FindOptions } from "@framework/Search";
+import { FilterOperation, FilterOption, FindOptions } from "@framework/Search";
 import { Entity, Lite } from "@framework/Signum.Entities";
 
 export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 
-  const isComplexProject = useAPI(async () => !ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ||
-    await Finder.inDB(p.ctx.value.scope, ProjectInitiationRequestEntity.token(a => a.entity.type)) == ProjectType.value('Program'),
+  const projectInitInfo = useAPI(async () => ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ?
+    await Finder.inDBMany(p.ctx.value.scope, {
+      type: ProjectInitiationRequestEntity.token(a => a.entity.type),
+      program: ProjectInitiationRequestEntity.token(a => a.entity.program),
+      portfolio: ProjectInitiationRequestEntity.token(a => a.entity.portfolio),
+    }) : null,
     [p.ctx.value.scope]);
 
-  const parent = useAPI(async () => {
-    if (p.ctx.value.scope == null)
-      return "root";
+  const portfolioInfo = useAPI(async () => PortfolioEntity.isLite(p.ctx.value.scope) ?
+    await Finder.inDBMany(p.ctx.value.scope, {
+      type: PortfolioEntity.token(a => a.entity.type),
+      parentPortfolio: PortfolioEntity.token(a => a.entity.parentPortfolio),
+    }) : null,
+    [p.ctx.value.scope]);
 
-    if (PortfolioEntity.isLite(p.ctx.value.scope))
-      return await Finder.inDB(p.ctx.value.scope, PortfolioEntity.token(a => a.entity.parentPortfolio));
-
-    if (ProjectInitiationRequestEntity.isLite(p.ctx.value.scope)) {
-      var proj = await Finder.inDBMany(p.ctx.value.scope, {
-        type: ProjectInitiationRequestEntity.token(a => a.entity.type),
-        program: ProjectInitiationRequestEntity.token(a => a.entity.program),
-        portfolio: ProjectInitiationRequestEntity.token(a => a.entity.portfolio),
-      });
-      if (proj.type != 'ProjectInsideProgram')
-        return proj.portfolio;
-      return proj.program;
-    }
-  }, [p.ctx.value.scope]);
+  const parent = p.ctx.value.scope == null ? "root" :
+    PortfolioEntity.isLite(p.ctx.value.scope) ? portfolioInfo?.parentPortfolio :
+      ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ?
+        (projectInitInfo == undefined ? undefined :
+          projectInitInfo.type == "ProjectInsideProgram" ? projectInitInfo?.program : projectInitInfo?.portfolio) :
+        "error";
 
 
-  const fo: FindOptions = {
-    queryName: KeyResultEntity,
-    filterOptions: [{ token: KeyResultEntity.token(a => a.objective.entity?.scope), value: parent }],
-    columnOptions: [
-      { token: KeyResultEntity.token(a => a.title) },
-      { token: KeyResultEntity.token(a => a.objective) },
-    ],
-  };
+  const isLeafProject = ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) &&
+    (projectInitInfo == undefined ? undefined :
+      projectInitInfo.type != "Program");
+
+
+
+  var filterObjective: FilterOption | undefined =
+    PortfolioEntity.isLite(p.ctx.value.scope) ?
+
+      (portfolioInfo == undefined ? undefined :
+        portfolioInfo.type == "SuperPortfolio" ? { token: ObjectiveEntity.token(a => a.scope).cast(PortfolioEntity).append(a => a.parentPortfolio), value: p.ctx.value.scope } :
+          portfolioInfo.type == "Portfolio" ? { token: ObjectiveEntity.token(a => a.scope).cast(ProjectInitiationRequestEntity).append(a => a.portfolio), value: p.ctx.value.scope } :
+            undefined) :
+
+      ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ?
+
+        (projectInitInfo == undefined ? undefined :
+          projectInitInfo.type == "Program" ? { token: ObjectiveEntity.token(a => a.scope).cast(ProjectInitiationRequestEntity).append(a => a.program), value: p.ctx.value.scope } :
+            undefined) :
+
+        undefined;
 
   return (
     <div>
@@ -57,18 +69,36 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
           <AutoLine ctx={ctx.subCtx(a => a.deadline)} />
         </div>
       </div>
-      <AutoLine ctx={ctx.subCtx(a => a.title)} />
+
+      <div className="row">
+        <div className="col-sm-9">
+          <AutoLine ctx={ctx.subCtx(a => a.title)} />
+        </div>
+        <div className="col-sm-3">
+          <AutoLine ctx={ctx.subCtx(a => a.progress)} readOnly />
+
+        </div>
+      </div>
+
       <AutoLine ctx={ctx.subCtx(a => a.description)} />
       <AutoLine ctx={ctx.subCtx(a => a.otherInformation)} />
-      {parent != "root" && <EntityStrip ctx={ctx.subCtx(a => a.parentKeyResults)} findOptions={fo} create={false} />}
-      <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} avoidFieldSet="h4" getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isComplexProject={Boolean(isComplexProject)} />} />
+      {parent != "root" && <EntityStrip ctx={ctx.subCtx(a => a.parentKeyResults)} findOptions={{
+        queryName: KeyResultEntity,
+        filterOptions: [{ token: KeyResultEntity.token(a => a.objective.entity?.scope), value: parent }],
+        columnOptions: [
+          { token: KeyResultEntity.token(a => a.title) },
+          { token: KeyResultEntity.token(a => a.objective) },
+        ],
+      }} create={false} />}
+
+      {isLeafProject != null && <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} avoidFieldSet="h4" getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isLeafProject={isLeafProject} filterObjective={filterObjective} />} />}
     </div>
   );
 }
 
-function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> | null, isComplexProject: boolean }) {
+function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> | null, isLeafProject: boolean, filterObjective: FilterOption | undefined }) {
 
-  const [isOpen, setIsOpen] = React.useState<boolean>(() => p.ctx.value.isNew == true || p.isComplexProject);
+  const [isOpen, setIsOpen] = React.useState<boolean>(() => p.ctx.value.isNew == true || p.isLeafProject);
 
   const krCtx = p.ctx;
 
@@ -88,7 +118,7 @@ function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> |
               }} />
             </a>
 
-          <AutoLine ctx={krCtx.subCtx(kr => kr.title)} />
+            <AutoLine ctx={krCtx.subCtx(kr => kr.title)} />
           </div>
         </div>
 
@@ -97,48 +127,51 @@ function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> |
         </div>
 
         <div className="col-sm-2">
-          <AutoLine ctx={krCtx.subCtx(kr => kr.progress)} readOnly={p.isComplexProject} />
+          <AutoLine ctx={krCtx.subCtx(kr => kr.progress)} readOnly={!p.isLeafProject} />
         </div>
         <div className="col-sm-2">
           <AutoLine ctx={krCtx.subCtx(kr => kr.targetDate)} />
 
-        
+
         </div>
       </div>
       <div>
         <Collapse in={isOpen}>
           <div>
-          <div className="row">
-            <div className="col-sm-6">
-              <AutoLine ctx={krCtx.subCtx(kr => kr.description)} />
+            <div className="row">
+              <div className="col-sm-6">
+                <AutoLine ctx={krCtx.subCtx(kr => kr.description)} />
+              </div>
+              <div className="col-sm-2">
+                <AutoLine ctx={krCtx.subCtx(kr => kr.baseValue)} mandatory={'warning'} />
+              </div>
+              <div className="col-sm-2">
+                <AutoLine ctx={krCtx.subCtx(kr => kr.targetValue)} mandatory={'warning'} />
+              </div>
+              <div className="col-sm-2">
+                <AutoLine ctx={krCtx.subCtx(kr => kr.currentValue)} />
+              </div>
             </div>
-            <div className="col-sm-2">
-              <AutoLine ctx={krCtx.subCtx(kr => kr.baseValue)} mandatory={'warning'} />
-            </div>
-            <div className="col-sm-2">
-              <AutoLine ctx={krCtx.subCtx(kr => kr.targetValue)} mandatory={'warning'} />
-            </div>
-            <div className="col-sm-2">
-              <AutoLine ctx={krCtx.subCtx(kr => kr.currentValue)} />
-            </div>
-          </div>
 
-            {p.isComplexProject && <EntityTable avoidFieldSet="h5" ctx={krCtx.subCtx(kr => kr.childObjectives)} formSize="xs"
+            {p.filterObjective && <div className="ms-4"> <EntityTable avoidFieldSet="h5" ctx={krCtx.subCtx(kr => kr.childObjectives)} formSize="xs"
               columns={[
                 {
-                  property: p => p.objective, template: ectx => <EntityLine ctx={ectx.subCtx(a => a.objective)} findOptions={{
+                  property: p => p.objective,
+                  template: ectx => <EntityLine ctx={ectx.subCtx(a => a.objective)} findOptions={{
                     queryName: ObjectiveEntity,
                     filterOptions: [
-                      //TODO 2nd level protfolio
-                      PortfolioEntity.isLite(p.scope) ? { token: ObjectiveEntity.token(a => a.scope).cast(ProjectEntity).expression<ProjectInitiationRequestEntity>("ProjectInitiationRequest").append(a => a.project), value: null } :
-                        ProjectEntity.isLite(p.scope) ? { token: ObjectiveEntity.token(a => a.scope).cast(ProjectEntity).append(a => a.parent), value: null } :
-                        null
+                      p.filterObjective
                     ]
                   }} />
                 },
-                { property: p => p.weight },
+                {
+                  property: p => p.weight,
+                  template: ectx => <AutoLine ctx={ectx.subCtx(a => a.weight)} mandatory />
+                },
               ]}
-            />}
+            />
+            </div>
+            }
           </div>
         </Collapse>
       </div>

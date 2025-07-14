@@ -6,8 +6,9 @@ public class PortfolioRelationshipEntity : Entity
 {
     [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
     public Lite<Entity> Source { get; set; }
+
     [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
-    public Lite<Entity> Related { get; set; }
+    public Lite<Entity> Target { get; set; }
     
     public PortfolioRelationshipType Type { get; set; }
 
@@ -15,7 +16,7 @@ public class PortfolioRelationshipEntity : Entity
     public string? Description { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Source} - {Related}");
+    public override string ToString() => As.Expression(() => $"{Source} - {Target}");
 }
 
 [AutoInit]

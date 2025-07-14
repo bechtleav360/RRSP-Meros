@@ -1,5 +1,4 @@
 using Meros.Project;
-using Signum.Utilities.Reflection;
 
 namespace Meros.Portfolio;
 
@@ -34,7 +33,7 @@ public static class PlannedCapacityOperation
 public class PlannedBudgetEntity : Entity
 {
     [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
-    public Lite<Entity>? Source{ get; set; }
+    public Lite<Entity> Source{ get; set; }
 
     public DateOnly StartDate { get; set; }
 
@@ -52,4 +51,9 @@ public static class PlannedBudgetOperation
 {
     public static readonly ExecuteSymbol<PlannedBudgetEntity> Save;
     public static readonly DeleteSymbol<PlannedBudgetEntity> Delete;
+}
+
+public enum PlannedBudgetMessage
+{
+    CurrentBudget,
 }

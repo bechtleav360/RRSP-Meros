@@ -1,6 +1,11 @@
 import React, { useEffect } from "react";
-import { AutoLine, CheckboxLine, EntityLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { EvaluationValue, ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, PortfolioRelationshipEntity } from "../Meros.Portfolio";
+import { AutoLine, CheckboxLine, EntityDetail, EntityLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
+import {
+  EvaluationValue, ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
+  PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity,
+  PortfolioRelationshipEntity, PortfolioMessage,
+  ProjectInitRequestMessage
+} from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
 import { DateTime } from 'luxon';
@@ -15,11 +20,13 @@ import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/M
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './ProjectInitiationRequest.css';
 import { ProjectType } from "../../Meros.Project/Meros.Project";
+import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
+import PortfolioRiskManagement from "./PortfolioRiskManagement";
 
 export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const [version, updateVersion] = useVersion();
-  
+
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   const ctxLbl = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 8 });
 
@@ -53,8 +60,36 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
             p.modified = true;
             forceUpdate();
           }}>Sample data</button>}
+
           <div className="row">
             <div className="col-sm-8">
+              <div className="row">
+                <div className="col-sm-6">
+                  <TextBoxLine ctx={ctx.subCtx(r => r.projectTitle)}
+                    valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
+                </div>
+                <div className="col-sm-2">
+                  <AutoLine ctx={ctx.subCtx(a => a.type)}
+                    onChange={e => {
+                      if (ctx.value.type != 'ProjectInsideProgram') {
+                        ctx.value.program = null;
+                        ctx.value.modified = true;
+                      }
+                      forceUpdate();
+                    }}
+                  />
+                </div>
+                <div className="col-sm-4">
+                  {ctx.value.type == 'ProjectInsideProgram' ? <EntityLine ctx={ctx.subCtx(a => a.program)}
+                    findOptions={{
+                      queryName: ProjectInitiationRequestEntity,
+                      filterOptions: [
+                        { token: ProjectInitiationRequestEntity.token(a => a.type), value: ProjectType.value('Program'), frozen: true }
+                      ]
+                    }}
+                  /> : <EntityLine ctx={ctx.subCtx(a => a.portfolio)} readOnly />}
+                </div>
+              </div>
               <div className="row">
                 <div className="col-sm-3">
                   <AutoLine ctx={ctx.subCtx(a => a.version)} />
@@ -66,29 +101,9 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                   <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
                 </div>
                 <div className="col-sm-3">
-                  <AutoLine ctx={ctx.subCtx(a => a.portfolio)} readOnly />
+                 
                 </div>
               </div>
-              {!ctx.value.isNew && <div className="row">
-                <div className="col-sm-3">
-                  <SearchValueLine ctx={ctxLbl} create findOptions={{
-                    queryName: PlannedBudgetEntity,
-                    filterOptions: [{ token: PlannedBudgetEntity.token(m => m.source), value: ctx.value }]
-                  }} />
-                </div>
-                <div className="col-sm-3">
-                  <SearchValueLine ctx={ctxLbl} create findOptions={{
-                    queryName: PlannedCapacityEntity,
-                    filterOptions: [{ token: PlannedCapacityEntity.token(m => m.source), value: ctx.value }]
-                  }} />
-                </div>
-                <div className="col-sm-3">
-                  <SearchValueLine ctx={ctxLbl} create findOptions={{
-                    queryName: PortfolioRelationshipEntity,
-                    filterOptions: [{ token: PortfolioRelationshipEntity.token(m => m.source), value: ctx.value }]
-                  }} />
-                </div>
-              </div>}
               {!ctx.value.isNew && <div className="row">
                 <div className="col-sm-3">
                   <SearchValueLine ctx={ctxLbl} create findOptions={{
@@ -106,34 +121,6 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                   }} />
                 </div>
               </div>}
-
-              <div className="row">
-                <div className="col-sm-8">
-                  <TextBoxLine ctx={ctx.subCtx(r => r.projectTitle)}
-                    valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
-                </div>
-                <div className="col-sm-2">
-                  <AutoLine ctx={ctx.subCtx(a => a.type)}
-                    onChange={e => {
-                      if (ctx.value.type != 'ProjectInsideProgram') {
-                        ctx.value.program = null;
-                        ctx.value.modified = true;
-                      }
-                      forceUpdate();
-                    }}
-                  />                  
-                </div>
-                <div className="col-sm-2">
-                  {ctx.value.type == 'ProjectInsideProgram' && <EntityLine ctx={ctx.subCtx(a => a.program)}
-                    findOptions={{
-                      queryName: ProjectInitiationRequestEntity,
-                      filterOptions: [
-                        { token: ProjectInitiationRequestEntity.token(a => a.type), value: ProjectType.value('Program'), frozen: true }
-                      ]
-                    }}
-                  />}
-                </div>
-              </div>
 
               <div className="row">
                 <div className="col-sm-6">
@@ -184,6 +171,12 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                   <AutoLine ctx={ctx.subCtx(r => r.typeOfDelivery)} />
                 </div>
               </div>
+              {!ctx.value.isNew && <SearchControl showTitle="h4" findOptions={{
+                queryName: ObjectiveEntity,
+                filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
+              }} />
+              }
+
               <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.contextSituation)}
                 labelIcon={`(${ProjectInitiationMessage.BusinessNeedProblemOpportunity.niceToString()})`}
                 placeholder={ProjectInitiationMessage.ContextSituationPlaceholder.niceToString()} />
@@ -206,16 +199,81 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                 placeholder={ProjectInitiationMessage.RisksPlaceholder.niceToString()} />
             </div>
             {!(ctx.value.isNew || ctx.value.state == "Draft" || ctx.value.state == "Requested") && <div className="col-sm-4">
-              <ProjectEvaluationCriteria ctx={ctx} />              
+              <ProjectEvaluationCriteria ctx={ctx} />
             </div>}
           </div>
         </Tab>
-        {!ctx.value.isNew && <Tab eventKey="objectives" title={ObjectiveEntity.nicePluralName()}>
+        {ctx.value.type == 'Program' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
+          queryName: ProjectInitiationRequestEntity,
+          filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }]
+        }} /></span>}>
           <SearchControl findOptions={{
-            queryName: ObjectiveEntity,
-            filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
+            queryName: ProjectInitiationRequestEntity,
+            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }],
+            columnOptionsMode: "Remove",
+            columnOptions: [
+              { token: ProjectInitiationRequestEntity.token(a => a.portfolio) },
+              { token: ProjectInitiationRequestEntity.token(a => a.program) },
+            ]
           }} />
         </Tab>}
+       
+        <Tab eventKey="resouce" title={PortfolioMessage.ResourcesAndBudget.niceToString()} >
+
+          <SearchControl showTitle="h4" findOptions={{
+            queryName: PlannedBudgetEntity,
+            filterOptions: [{ token: PlannedBudgetEntity.token(a => a.source), value: ctx.value, frozen: true }],
+            columnOptionsMode: 'ReplaceAll',
+            columnOptions: [
+              { token: PlannedBudgetEntity.token(a => a.startDate) },
+              { token: PlannedBudgetEntity.token(a => a.endDate) },
+              { token: PlannedBudgetEntity.token(a => a.budgetAmount) },
+            ]
+          }} />
+
+          <SearchControl showTitle="h4" findOptions={{
+            queryName: PlannedCapacityEntity,
+            filterOptions: [{ token: PlannedCapacityEntity.token(a => a.source), value: ctx.value, frozen: true }],
+            columnOptionsMode: 'ReplaceAll',
+            columnOptions: [
+              { token: PlannedCapacityEntity.token(a => a.organizationalUnit) },
+              { token: PlannedCapacityEntity.token(a => a.startDate) },
+              { token: PlannedCapacityEntity.token(a => a.endDate) },
+              { token: PlannedCapacityEntity.token(a => a.capacityAmount) },
+            ]
+          }} />
+        </Tab>
+
+        <Tab eventKey="relationshops" title={ProjectInitRequestMessage.Relationships.niceToString()}>
+          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Outgoing.niceToString()} findOptions={{
+            queryName: PortfolioRelationshipEntity,
+            filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
+          }} />
+          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Incomming.niceToString()}  findOptions={{
+            queryName: PortfolioRelationshipEntity,
+            filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.target), value: ctx.value, frozen: true }],
+          }} />
+          {/*<EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}*/}
+          {/*  getComponent={rctx => {*/}
+          {/*    return (*/}
+          {/*      <div style={{ overflowX: 'hidden' }}>*/}
+          {/*        <div className="row">*/}
+          {/*          <div className="col-sm-6">*/}
+          {/*            <AutoLine ctx={rctx.subCtx(a => a.riskManager)} />*/}
+          {/*            <AutoLine ctx={rctx.subCtx(a => a.projectOverallValue)} />*/}
+          {/*          </div>*/}
+          {/*          <div className="col-sm-6">*/}
+          {/*            <AutoLine ctx={rctx.subCtx(a => a.riskCategoryTable)} mandatory />*/}
+          {/*            <AutoLine ctx={rctx.subCtx(a => a.chanceCategoryTable)} mandatory />*/}
+          {/*          </div>*/}
+          {/*        </div>*/}
+          {/*      </div>*/}
+          {/*    );*/}
+          {/*  }}*/}
+          {/*/>*/}
+          {/*{!ctx.value.isNew && <PortfolioRiskManagement portfolio={ctx.value} />}*/}
+        </Tab>
+
         {!ctx.value.isNew && ctx.value.state != 'Draft' && <Tab eventKey="stakeholder" title={StakeholderEntity.nicePluralName()} >
           <div className='mt-3'>
             <SearchControl
@@ -366,7 +424,7 @@ function EvaluationDimentions(p: {
         }}>
           <FontAwesomeIcon icon="wand-magic" />
         </a>
-    }
+      }
     </h5 >
 
     {criteriaPairs.filter(a => !a.criteria.subCategory).map(pair => <div className="row ms-2 mt-1" key={pair.criteria.id}>

@@ -45,7 +45,7 @@ export interface KeyResultEntity extends Entities.Entity {
   weight: number;
   order: number;
   description: string | null;
-  targetDate: string /*DateOnly*/;
+  targetDate: string /*DateOnly*/ | null;
   baseValue: number | null;
   targetValue: number | null;
   currentValue: number | null;
@@ -83,10 +83,14 @@ export namespace ObjectiveOperation {
 export const PlannedBudgetEntity: Type<PlannedBudgetEntity> = new Type<PlannedBudgetEntity>("PlannedBudget");
 export interface PlannedBudgetEntity extends Entities.Entity {
   Type: "PlannedBudget";
-  source: Entities.Lite<Entities.Entity> | null;
+  source: Entities.Lite<Entities.Entity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   budgetAmount: number;
+}
+
+export namespace PlannedBudgetMessage {
+  export const CurrentBudget: MessageKey = new MessageKey("PlannedBudgetMessage", "CurrentBudget");
 }
 
 export namespace PlannedBudgetOperation {
@@ -165,8 +169,8 @@ export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
   strategicAlignment: string | null;
   includedInScope: string | null;
   excludedFromScope: string | null;
-  startYear: string /*DateOnly*/ | null;
-  endYear: string /*DateOnly*/ | null;
+  startYear: number | null;
+  endYear: number | null;
   steeringCommittee: Entities.MList<PortfolioSteeringCommitteeMemberEmbedded>;
   managementOffice: ManagementOfficeEmbedded | null;
   criticalDependencies: string | null;
@@ -228,6 +232,7 @@ export namespace PortfolioMessage {
   export const ResourcesAndBudget: MessageKey = new MessageKey("PortfolioMessage", "ResourcesAndBudget");
   export const RisksAndDependencies: MessageKey = new MessageKey("PortfolioMessage", "RisksAndDependencies");
   export const CommunicationAndReporting: MessageKey = new MessageKey("PortfolioMessage", "CommunicationAndReporting");
+  export const SubPortfolios: MessageKey = new MessageKey("PortfolioMessage", "SubPortfolios");
 }
 
 export namespace PortfolioOperation {
@@ -243,7 +248,7 @@ export const PortfolioRelationshipEntity: Type<PortfolioRelationshipEntity> = ne
 export interface PortfolioRelationshipEntity extends Entities.Entity {
   Type: "PortfolioRelationship";
   source: Entities.Lite<Entities.Entity>;
-  related: Entities.Lite<Entities.Entity>;
+  target: Entities.Lite<Entities.Entity>;
   type: PortfolioRelationshipType;
   description: string | null;
 }
@@ -311,7 +316,7 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   portfolio: Entities.Lite<PortfolioEntity> | null;
   program: Entities.Lite<ProjectInitiationRequestEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
-  projectManager: Entities.Lite<Authorization.UserEntity>;
+  projectManager: Entities.Lite<Authorization.UserEntity> | null;
   projectTitle: string;
   initiator: string;
   organizationUnit: string;
@@ -377,5 +382,8 @@ export type ProjectInitiationRequestState =
 export namespace ProjectInitRequestMessage {
   export const Criteria: MessageKey = new MessageKey("ProjectInitRequestMessage", "Criteria");
   export const Dimension: MessageKey = new MessageKey("ProjectInitRequestMessage", "Dimension");
+  export const Relationships: MessageKey = new MessageKey("ProjectInitRequestMessage", "Relationships");
+  export const Incomming: MessageKey = new MessageKey("ProjectInitRequestMessage", "Incomming");
+  export const Outgoing: MessageKey = new MessageKey("ProjectInitRequestMessage", "Outgoing");
 }
 

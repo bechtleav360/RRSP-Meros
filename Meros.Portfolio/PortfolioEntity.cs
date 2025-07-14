@@ -67,6 +67,8 @@ public class PortfolioSteeringCommitteeMemberEmbedded : EmbeddedEntity
 
     public bool IsManager { get; set; }
     public bool IsChair { get; set; }
+
+    public override string ToString() => Member.ToString()!;
 }
 
 public class ManagementOfficeEmbedded : EmbeddedEntity
@@ -106,5 +108,6 @@ public enum PortfolioMessage
     GovernanceStructure,
     ResourcesAndBudget,
     RisksAndDependencies,
-    CommunicationAndReporting
+    CommunicationAndReporting,
+    SubPortfolios,
 }

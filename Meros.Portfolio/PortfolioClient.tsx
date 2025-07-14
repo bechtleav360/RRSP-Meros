@@ -43,7 +43,7 @@ export namespace PortfolioClient {
     Finder.addSettings({
       queryName: ProjectInitiationRequestEntity,
       formatters: {
-        'ShortCuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
+        'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
             <a href='#' title={MeetingProtocolEntity.nicePluralName()}
               onClick={e => {

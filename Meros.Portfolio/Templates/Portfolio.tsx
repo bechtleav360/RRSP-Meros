@@ -6,7 +6,7 @@ import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
 import { FrameMessage, getToString, Lite } from "@framework/Signum.Entities";
 import { addAdditionalTabs } from "../../../Framework/Signum/React/Frames/WidgetEmbedded";
-import { ColumnOption, SearchControl, SearchControlHandler } from "@framework/Search";
+import { ColumnOption, SearchControl, SearchControlHandler, SearchValue } from "@framework/Search";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
 import UserCircle from "@extensions/Signum.Authorization/Templates/UserCircle";
 import { DimensionScore, ProjectInitPack, RadarChart } from "./RadarChart";
@@ -24,11 +24,21 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
       <Tabs id="appTabs" defaultActiveKey={"overview"} mountOnEnter unmountOnExit>
         <Tab eventKey="overview" title={PortfolioMessage.Overview.niceToString()} >
           <div className="row">
-            <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(a => a.name)} />
-            </div>
+              <div className="col-sm-3">
+                <AutoLine ctx={ctx.subCtx(a => a.name)} />
+              </div>
+              <div className="col-sm-3">
+                 <div className="row">
+                    <div className="col-sm-6">
+                      <AutoLine ctx={ctx.subCtx(a => a.startYear)} />
+                    </div>
+                    <div className="col-sm-6">
+                      <AutoLine ctx={ctx.subCtx(a => a.endYear)} />
+                    </div>
+                  </div>
+              </div>
             <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(a => a.type)}
+              <AutoLine ctx={ctx.subCtx(a => a.type)} readOnly
                 onChange={e => {
                   if (ctx.value.type == 'SuperPortfolio') {
                     ctx.value.parentPortfolio = null;
@@ -36,46 +46,76 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
                     forceUpdate();
                   }
                 }}
-                helpText={ctx.value.type == 'Portfolio' && < EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} findOptions={{
-                  queryName: PortfolioEntity,
-                  filterOptions: [
-                    { token: PortfolioEntity.token(p => p.entity.type), value: PortfolioType.value('SuperPortfolio'), frozen: true },
-                  ]
-                }} />}
               />
+            </div>
+            <div className="col-sm-2">
+              {ctx.value.type == 'Portfolio' && < EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} readOnly findOptions={{
+                queryName: PortfolioEntity,
+                filterOptions: [
+                  { token: PortfolioEntity.token(p => p.entity.type), value: PortfolioType.value('SuperPortfolio'), frozen: true },
+                ]
+              }} />}
             </div>
             <div className="col-sm-2">
               <AutoLine ctx={ctx.subCtx(a => a.responsible)} />
             </div>
-            <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(a => a.averageDailyRate)} />
+          </div>
+
+          <div className="row">
+            <div className="col-sm-6">
+              <AutoLine ctx={ctx.subCtx(a => a.purpose)} />
+              <AutoLine ctx={ctx.subCtx(a => a.strategicAlignment)} />
+            </div>
+            <div className="col-sm-6">
+              <AutoLine ctx={ctx.subCtx(a => a.includedInScope)} />
+              <AutoLine ctx={ctx.subCtx(a => a.excludedFromScope)} />
             </div>
           </div>
-          <AutoLine ctx={ctx.subCtx(a => a.purpose)} />
-          <AutoLine ctx={ctx.subCtx(a => a.strategicAlignment)} />
-        </Tab>
-        <Tab eventKey="scope" title={PortfolioMessage.Scope.niceToString()} >
-          <AutoLine ctx={ctx.subCtx(a => a.includedInScope)} />
-          <AutoLine ctx={ctx.subCtx(a => a.excludedFromScope)} />
-        </Tab>
-        <Tab eventKey="objectives" title={PortfolioMessage.ObjectivesAndSuccessCriteria.niceToString()} >
-          <SearchControl findOptions={{
+
+          <SearchControl showTitle="h4" findOptions={{
             queryName: ObjectiveEntity,
             filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
           }} />
         </Tab>
-        {ctx.value.type == 'Portfolio' && <Tab eventKey="components" title={PortfolioMessage.Components.niceToString()} >
+
+        {ctx.value.type == 'Portfolio' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
+          queryName: ProjectInitiationRequestEntity,
+          filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
+        }} /></span>}>
           <SearchControl findOptions={{
             queryName: ProjectInitiationRequestEntity,
-            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
+            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
+            columnOptionsMode: "Remove",
+            columnOptions: [
+              { token: ProjectInitiationRequestEntity.token(a => a.portfolio) },
+              { token: ProjectInitiationRequestEntity.token(a => a.program) },
+            ]
           }} />
         </Tab>}
+
+        {ctx.value.type == 'SuperPortfolio' && <Tab eventKey="portfolio" title={<span>{PortfolioMessage.SubPortfolios.niceToString()} <SearchValue findOptions={{
+          queryName: PortfolioEntity,
+          filterOptions: [{ token: PortfolioEntity.token(a => a.parentPortfolio), value: ctx.value, frozen: true }]
+        }} /></span>}>
+          <SearchControl findOptions={{
+            queryName: PortfolioEntity,
+            filterOptions: [{ token: PortfolioEntity.token(a => a.parentPortfolio), value: ctx.value, frozen: true }]
+          }} />
+        </Tab>}
+
         <Tab eventKey="governance" title={PortfolioMessage.GovernanceStructure.niceToString()} >
           <EntityTable ctx={ctx.subCtx(a => a.steeringCommittee)} />
           <EntityDetail ctx={ctx.subCtx(a => a.managementOffice)} />
         </Tab>
         <Tab eventKey="resouce" title={PortfolioMessage.ResourcesAndBudget.niceToString()} >
-          <SearchControl findOptions={{
+
+          <div className="row">
+            <div className="col-sm-3">
+              <AutoLine ctx={ctx.subCtx(a => a.averageDailyRate)} />
+            </div>
+          </div>
+
+          <SearchControl showTitle="h4" findOptions={{
             queryName: PlannedBudgetEntity,
             filterOptions: [{ token: PlannedBudgetEntity.token(a => a.source), value: ctx.value, frozen: true }],
             columnOptionsMode: 'ReplaceAll',
@@ -86,7 +126,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
             ]
           }} />
 
-          <SearchControl findOptions={{
+          <SearchControl showTitle="h4" findOptions={{
             queryName: PlannedCapacityEntity,
             filterOptions: [{ token: PlannedCapacityEntity.token(a => a.source), value: ctx.value, frozen: true }],
             columnOptionsMode: 'ReplaceAll',
@@ -104,7 +144,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
             filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
             columnOptionsMode: 'ReplaceAll',
             columnOptions: [
-              { token: PortfolioRelationshipEntity.token(a => a.related) },
+              { token: PortfolioRelationshipEntity.token(a => a.target) },
               { token: PortfolioRelationshipEntity.token(a => a.type) },  
             ]
           }} />
@@ -126,7 +166,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               );
             }}
           />
-          {!ctx.value.isNew && <PortfolioRiskManagement portfoli={ctx.value} />}
+          {!ctx.value.isNew && <PortfolioRiskManagement portfolio={ctx.value} />}
         </Tab>
         <Tab eventKey="" title={PortfolioMessage.CommunicationAndReporting.niceToString()} >
           <EntityTable ctx={ctx.subCtx(a => a.reporting)} />

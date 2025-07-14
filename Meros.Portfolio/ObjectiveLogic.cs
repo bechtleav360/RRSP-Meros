@@ -63,6 +63,8 @@ public static class ObjectiveLogic
 
                     UpdateWarnings();
                     UpdateProgress();
+
+                    
                 },
             }.Register();
 

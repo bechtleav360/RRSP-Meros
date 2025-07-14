@@ -55,7 +55,9 @@ public static class ProjectInitiationRequestLogic
                     e.State,
                     e.DateOfRequest,
                     e.Portfolio,
+                    e.Program,
                     e.TotalScore,
+                    e.CurrentPlannedBudget()!.BudgetAmount,
                     Shortcuts = e.Id,
                 });
 
@@ -85,6 +87,78 @@ public static class ProjectInitiationRequestLogic
 
         }
     }
+
+    public static void SyncEvaluations(this ProjectInitiationRequestEntity req)
+    {
+        var conf = PortfolioGlobalConfigurationLogic.ConfigurationLazy.Value;
+
+        var confDimension = conf.EvaluationDimensions.ToDictionaryEx(n => n.ToLite());
+
+        Synchronizer.Synchronize(
+              newDictionary: confDimension,
+              oldDictionary: req.EvaluationDimensionScores.ToDictionary(o => o.Dimension),
+              createNew: (k, n) =>
+              {
+                  req.EvaluationDimensionScores.Add(new PortfolioDimensionScoreEmbedded
+                  {
+                      Dimension = k,
+                      Score = null,
+                  });
+              },
+              removeOld: (k, o) =>
+              {
+                  req.EvaluationDimensionScores.Remove(o);
+              },
+              merge: null);
+
+        Synchronizer.Synchronize(
+              newDictionary: conf.EvaluationDimensions.SelectMany(a => a.EvaluationCriterias).ToDictionaryEx(n => n.ToLite()),
+              oldDictionary: req.EvaluationCriteriaValues.ToDictionary(o => o.Criteria),
+              createNew: (k, n) =>
+              {
+                  req.EvaluationCriteriaValues.Add(new PortfolioEvaluationCriteriaValueEmbedded
+                  {
+                      Criteria = k,
+                      Dimension = n.Dimension!,
+                      Value = null,
+                  });
+              },
+              removeOld: (k, o) =>
+              {
+                  req.EvaluationCriteriaValues.Remove(o);
+              },
+              merge: (k, n, o) =>
+              {
+                  o.Dimension = n.Dimension!;
+              });
+
+
+        var reqCriterias = req.EvaluationCriteriaValues.ToDictionaryEx(a => a.Criteria);
+        var reqDimensions = req.EvaluationDimensionScores.ToDictionaryEx(a => a.Dimension);
+        foreach (var item in req.EvaluationDimensionScores)
+        {
+            var dim = confDimension.GetOrThrow(item.Dimension);
+
+            var values = (from ec in dim.EvaluationCriterias
+                          let ev = reqCriterias.GetOrThrow(ec.ToLite())
+                          select new
+                          {
+                              ec,
+                              weightValue = ev.Value == null ? (decimal?)null :
+                                (ec.Weight * (ec.Reverse ? (4 - (int)ev.Value) : (int)ev.Value)),
+                              ec.Weight,
+                          }).ToList();
+
+            var score = reqDimensions.GetOrThrow(item.Dimension);
+
+            score.Score = values.Any(a => a.weightValue == null) ? (int?)null :
+                (int)Math.Round((100 * values.Sum(a => a.weightValue!.Value)) / (4 * values.Sum(a => a.Weight)));
+        }
+
+        req.TotalScore = req.EvaluationDimensionScores.Any(a => a.Score == null) ? null :
+            (int)Math.Round(req.EvaluationDimensionScores.Sum(a => a.Score!.Value * confDimension.GetOrThrow(a.Dimension).Weight) / confDimension.Sum(a => a.Value.Weight));
+
+    }
 }
 
 public class ProjectInitiationRequestWordModel : WordModel<ProjectInitiationRequestEntity>
@@ -111,7 +185,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             Execute = (e, _) => 
             {
                 if (e.State == ProjectInitiationRequestState.InEvaluation)
-                    SyncEvaluations(e);
+                    e.SyncEvaluations();
             },
         }.Register();
 
@@ -132,81 +206,11 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             Execute = (e, _) =>
             {
                 e.State = ProjectInitiationRequestState.InEvaluation;
-                SyncEvaluations(e);
+                e.SyncEvaluations();
             },
         }.Register();
 
-        void SyncEvaluations(ProjectInitiationRequestEntity req)
-        {
-            var conf = PortfolioGlobalConfigurationLogic.ConfigurationLazy.Value;
-
-            var confDimension = conf.EvaluationDimensions.ToDictionaryEx(n => n.ToLite());
-
-            Synchronizer.Synchronize(
-                  newDictionary: confDimension,
-                  oldDictionary: req.EvaluationDimensionScores.ToDictionary(o => o.Dimension),
-                  createNew: (k, n) =>
-                  {
-                      req.EvaluationDimensionScores.Add(new PortfolioDimensionScoreEmbedded
-                      {
-                          Dimension = k,
-                          Score = null,
-                      });
-                  },
-                  removeOld: (k, o) =>
-                  {
-                      req.EvaluationDimensionScores.Remove(o);
-                  },
-                  merge: null);
-
-            Synchronizer.Synchronize(
-                  newDictionary: conf.EvaluationDimensions.SelectMany(a => a.EvaluationCriterias).ToDictionaryEx(n => n.ToLite()),
-                  oldDictionary: req.EvaluationCriteriaValues.ToDictionary(o => o.Criteria),
-                  createNew: (k, n) =>
-                  {
-                      req.EvaluationCriteriaValues.Add(new PortfolioEvaluationCriteriaValueEmbedded
-                      {
-                          Criteria = k,
-                          Dimension = n.Dimension!,
-                          Value = null,
-                      });
-                  },
-                  removeOld: (k, o) =>
-                  {
-                      req.EvaluationCriteriaValues.Remove(o);
-                  },
-                  merge: (k, n, o) =>
-                  {
-                      o.Dimension = n.Dimension!;
-                  });
-
-
-            var reqCriterias = req.EvaluationCriteriaValues.ToDictionaryEx(a => a.Criteria);
-            var reqDimensions = req.EvaluationDimensionScores.ToDictionaryEx(a => a.Dimension);
-            foreach (var item in req.EvaluationDimensionScores)
-            {
-                var dim = confDimension.GetOrThrow(item.Dimension);
-                
-                var values = (from ec in dim.EvaluationCriterias
-                              let ev = reqCriterias.GetOrThrow(ec.ToLite())
-                              select new
-                              {
-                                  ec,
-                                  weightValue = ev.Value == null ? (decimal?)null : 
-                                    (ec.Weight * (ec.Reverse ? (4 - (int)ev.Value) : (int)ev.Value)),
-                                  ec.Weight,
-                              }).ToList();
-
-                var score = reqDimensions.GetOrThrow(item.Dimension);
-
-                score.Score = values.Any(a => a.weightValue == null) ? (int?)null : 
-                    (int)Math.Round((100 * values.Sum(a => a.weightValue!.Value)) / (4 * values.Sum(a => a.Weight)));
-            }
-
-            req.TotalScore = req.EvaluationDimensionScores.Any(a=>a.Score == null ) ? null :
-                (int)Math.Round(req.EvaluationDimensionScores.Sum(a=>a.Score!.Value * confDimension.GetOrThrow(a.Dimension).Weight) / confDimension.Sum(a=>a.Value.Weight));
-
-        }
+       
 
         new Execute(ProjectInitiationRequestOperation.FinishEvaluation)
         {

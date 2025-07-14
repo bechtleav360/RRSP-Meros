@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
   <Type Name="ChildObjectiveEmbedded" Description="Untergeordnetes Ziel">
-    <Member Name="Objective" Description="Ziel" />
+    <Member Name="Objective" Description="Objective" />
     <Member Name="Weight" Description="Gewicht" />
   </Type>
   <Type Name="DescriptiveItemEmbedded" Description="Beschreibendes Element">
@@ -20,7 +20,7 @@
     <Member Name="MediumHigh" Description="Mittel-Hoch" />
     <Member Name="MediumLow" Description="Mittelniedrig" />
   </Type>
-  <Type Name="KeyResultEntity" Description="Schlüsselergebnis" PluralDescription="Wichtigste Ergebnisse" Gender="n">
+  <Type Name="KeyResultEntity" Description="Key Result" PluralDescription="Key Results" Gender="n">
     <Member Name="BaseValue" Description="Basiswert" />
     <Member Name="ChildObjectives" Description="Untergeordnete Ziele" />
     <Member Name="CurrentValue" Description="Aktueller Wert" />
@@ -42,9 +42,9 @@
     <Member Name="AcceptedBy" Description="Abnahme durch" />
     <Member Name="Deadline" Description="Deadline" />
     <Member Name="Description" Description="Beschreibung" />
-    <Member Name="KeyResults" Description="Wichtigste Ergebnisse" />
+    <Member Name="KeyResults" Description="Key Results" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="ParentKeyResults" Description="übergeordneten Schlüsselergebnisse" />
+    <Member Name="ParentKeyResults" Description="übergeordneten Key Result" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="Scope" Description="Umfang" />
     <Member Name="Title" Description="Titel" />

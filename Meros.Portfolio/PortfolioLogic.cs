@@ -1,19 +1,19 @@
-using DocumentFormat.OpenXml.EMMA;
 using Meros.Project;
-using Meros.Project.Orders;
 using Meros.ProjectStatusReport;
-using Meros.Protocol;
 using Meros.Risk;
-using Meros.Stakeholder;
-using Meros.Tasks;
-using Meros.WorkLogs.Scripts;
-using Signum.Alerts;
-using Signum.Authorization;
 
 namespace Meros.Portfolio;
 
 public static class PortfolioLogic
 {
+    [AutoExpressionField]
+    public static PlannedBudgetEntity? CurrentPlannedBudget(this ProjectInitiationRequestEntity init) => 
+        As.Expression(() => Database.Query<PlannedBudgetEntity>().SingleOrDefaultEx(a=>a.Source.Is(init) && a.StartDate <= Clock.Today && Clock.Today < a.EndDate));
+
+    [AutoExpressionField]
+    public static PlannedBudgetEntity? CurrentPlannedBudget(this PortfolioEntity portafoli) =>
+        As.Expression(() => Database.Query<PlannedBudgetEntity>().SingleOrDefaultEx(a => a.Source.Is(portafoli) && a.StartDate <= Clock.Today && Clock.Today < a.EndDate));
+
     [AutoExpressionField]
     public static IQueryable<ProjectInitiationRequestEntity> ProjectInitiationRequests(this PortfolioEntity e) =>
         As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
@@ -68,6 +68,8 @@ public static class PortfolioLogic
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member})
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair}, sc => sc.Element.IsChair)
+                  .WithExpressionTo(p => p.ProjectInitiationRequests())
+                  .WithExpressionTo(p => p.Projects())
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -75,6 +77,9 @@ public static class PortfolioLogic
                       e.Name,
                       e.Responsible,
                       e.ParentPortfolio,
+                      e.StartYear,
+                      e.EndYear,
+                      e.CurrentPlannedBudget()!.BudgetAmount,
                   });
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
@@ -127,6 +132,8 @@ public static class PortfolioLogic
             sb.Include<PlannedBudgetEntity>()
               .WithSave(PlannedBudgetOperation.Save)
               .WithDelete(PlannedBudgetOperation.Delete)
+              .WithExpressionFrom((PortfolioEntity p) => p.CurrentPlannedBudget(), () => PlannedBudgetMessage.CurrentBudget.NiceToString())
+              .WithExpressionFrom((ProjectInitiationRequestEntity r) => r.CurrentPlannedBudget(), () => PlannedBudgetMessage.CurrentBudget.NiceToString())
               .WithQuery(() => e => new
               {
                   Entity = e,
@@ -140,13 +147,15 @@ public static class PortfolioLogic
             sb.Include<PortfolioRelationshipEntity>()
               .WithSave(PortfolioRelationshipOperation.Save)
               .WithDelete(PortfolioRelationshipOperation.Delete)
-              .WithUniqueIndex(a => new { a.Source, a.Related})
+              .WithUniqueIndex(a => new { a.Source, a.Target})
               .WithQuery(() => e => new
               {
                   Entity = e,
                   e.Id,
+                  e.Type,
                   e.Source,
-                  e.Related
+                  e.Target,
+                  e.Description
               });
 
             PortfolioGlobalConfigurationLogic.Start(sb);

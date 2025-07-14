@@ -23,7 +23,7 @@ import { RiskClient } from '../../Meros.Risk/RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { PortfolioEntity } from '../Meros.Portfolio';
 
-export default function PortfolioRiskManagement(p: { portfoli: PortfolioEntity }): React.JSX.Element {
+export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
 
@@ -31,24 +31,24 @@ export default function PortfolioRiskManagement(p: { portfoli: PortfolioEntity }
 
   var risks = useAPI(() => Finder.fetchEntities({
     queryName: ProjectRiskEntity, filterOptions: [
-      { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfoli},
+      { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio},
       { token: ProjectRiskEntity.token(e => e.entity.status), value: "Active"}
     ]
-  }), [p.portfoli, refreshCount]);
+  }), [p.portfolio, refreshCount]);
 
   var riskCategoryTable = useAPI(() => Finder.fetchEntities({
     queryName: RiskCategoryTableEntity,
     filterOptions: [
-      { token: RiskCategoryTableEntity.token(a => a.entity).expression<PortfolioEntity>("PortfolioAsRisk").any(), value: p.portfoli },
+      { token: RiskCategoryTableEntity.token(a => a.entity).expression<PortfolioEntity>("PortfolioAsRisk").any(), value: p.portfolio },
     ],
-  }), [p.portfoli]); 
+  }), [p.portfolio]); 
 
   var chanceCategoryTable = useAPI(() => Finder.fetchEntities({
     queryName: RiskCategoryTableEntity,
     filterOptions: [
-      { token: RiskCategoryTableEntity.token(a => a.entity).expression<PortfolioEntity>("PortfolioAsChance").any(), value: p.portfoli },
+      { token: RiskCategoryTableEntity.token(a => a.entity).expression<PortfolioEntity>("PortfolioAsChance").any(), value: p.portfolio },
     ],
-  }), [p.portfoli]); 
+  }), [p.portfolio]); 
 
   if (riskCategoryTable == undefined || chanceCategoryTable == undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
@@ -58,14 +58,14 @@ export default function PortfolioRiskManagement(p: { portfoli: PortfolioEntity }
       <div>
         <h3 className="my-2" style={{ color: "#373a3c" }}>{ProjectRiskMessage.RiskManagement.niceToString()}</h3>
       </div>
-      {p.portfoli &&
+      {p.portfolio &&
         <div>
           <SearchControl
             hideFullScreenButton
             findOptions={{
               queryName: ProjectRiskEntity,
               filterOptions: [
-                { token: ProjectRiskEntity.token(a => a.project), value: p.portfoli, frozen: true },
+                { token: ProjectRiskEntity.token(a => a.project), value: p.portfolio, frozen: true },
                 {
                   pinned:
                   {
@@ -126,7 +126,7 @@ export default function PortfolioRiskManagement(p: { portfoli: PortfolioEntity }
                       queryName: ProjectRiskEntity,
                       includeDefaultFilters: false,
                       filterOptions: [
-                        { token: ProjectRiskEntity.token(a => a.project), value: p.portfoli },
+                        { token: ProjectRiskEntity.token(a => a.project), value: p.portfolio },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Risk"},
                         { token: ProjectRiskEntity.token(a => a.status), value: "Active" },
                         { token: ProjectRiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },
@@ -162,7 +162,7 @@ export default function PortfolioRiskManagement(p: { portfoli: PortfolioEntity }
                       queryName: ProjectRiskEntity,
                       includeDefaultFilters: false,
                       filterOptions: [
-                        { token: ProjectRiskEntity.token(a => a.project), value: p.portfoli },
+                        { token: ProjectRiskEntity.token(a => a.project), value: p.portfolio },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Chance"},
                         { token: ProjectRiskEntity.token(a => a.status), value: "Active" },
                         { token: ProjectRiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },

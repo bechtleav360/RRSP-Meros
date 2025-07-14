@@ -18,7 +18,7 @@ public class ProjectInitiationRequestEntity : Entity
     [UniqueIndex(AllowMultipleNulls = true)]
     public Lite<ProjectEntity>? Project { get; set; }
 
-    public Lite<UserEntity> ProjectManager { get; set; }
+    public Lite<UserEntity>? ProjectManager { get; set; }
     
     [StringLengthValidator(Max = 200)]
     public string ProjectTitle { get; set; }
@@ -111,27 +111,25 @@ public class ProjectInitiationRequestEntity : Entity
     {
         if(pi.Name == nameof(Portfolio))
         {
-            if (State == ProjectInitiationRequestState.EvaluationFinished && Validator.InModelBinder)
-                return null;
+            if (Type is ProjectType.Program or ProjectType.StandaloneProject)
+            {
+                if (State == ProjectInitiationRequestState.EvaluationFinished && Validator.InModelBinder)
+                    return null;
 
-            return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.ProjectCreated);
+                return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.ProjectCreated);
+            }
+            else if (Type is ProjectType.ProjectInsideProgram)
+            {
+                if (Portfolio != null)
+                    return ValidationMessage._0IsEmpty.NiceToString(pi.NiceName());
+            }
+            else 
+                throw new UnexpectedValueException(Type);
         }
 
-        if (pi.Name == nameof(Type))
+        if (pi.Name == nameof(Program))
         {
-            if (Type == ProjectType.ProjectInsideProgram)
-            {
-                if(Program == null)
-                    return ValidationMessage._0IsNecessary.NiceToString(ReflectionTools.GetPropertyInfo(() => Program).NiceName());
-                if(Portfolio != null)
-                    return ValidationMessage._0ShouldBeEmpty.NiceToString(ReflectionTools.GetPropertyInfo(() => Portfolio).NiceName());
-            }
-
-            if (Type == ProjectType.Program|| Type == ProjectType.StandaloneProject)
-            {
-                if (Program != null)
-                    return ValidationMessage._0ShouldBeEmpty.NiceToString(ReflectionTools.GetPropertyInfo(() => Program).NiceName());
-            }
+            return (pi, Program).IsSetOnlyWhen(Type == ProjectType.ProjectInsideProgram);
         }
 
         return base.PropertyValidation(pi);
@@ -145,7 +143,12 @@ public enum ProjectInitRequestMessage
 {
     Criteria, 
     Dimension,
+    Relationships,
+    Incomming,
+    Outgoing,
 }
+
+
 
 public enum EvaluationValue
 {
