@@ -75,6 +75,7 @@
   <Type Name="ContractMessage">
     <Member Name="Contract0ForIssuer1" Description="{0} für {1}" />
     <Member Name="ContractCantExpireBecauseThereIsNoPaymentInterval" Description="Der Vertrag kann nicht ablaufen, da es kein Zahlungsintervall gibt" />
+    <Member Name="ContractDraftModeMessage" Description="Dieser Vertrag befindet sich im Entwurfsmodus. Sie können Ihren Fortschritt speichern, ohne die erforderlichen Felder ausfüllen zu müssen. Der Vertrag bleibt so lange im Entwurf, bis alle erforderlichen Felder ausgefüllt sind und auf die Schaltfläche Aktivieren geklickt wird." />
     <Member Name="Data" Description="Daten" />
     <Member Name="Documents" Description="Dokumente" />
     <Member Name="ExpirationDate" Description="Verfallsdatum" />
@@ -88,6 +89,7 @@
     <Member Name="OptionalData" Description="Optionale Daten" />
     <Member Name="PersonInCharge" Description="Verantwortlicher" />
     <Member Name="PleaseSaveFirstBeforeAccessing0" Description="Bitte speichern Sie, bevor Sie auf {0} zugreifen" />
+    <Member Name="SaveAsDraft" Description="Als Entwurf speichern" />
     <Member Name="TheContractMustBeTerminatedBy0AtTheLatest" Description="Der Vertrag muss bis spätestens {0} gekündigt werden" />
     <Member Name="ThereIsCurrentlyNoDocumentToShow" Description="Es gibt derzeit kein Dokument zum Anzeigen" />
     <Member Name="UnexpectedContractInDraft0" Description="Unerwarteter Vertrag im Status 'Entwurf' : {0}" />
@@ -197,6 +199,9 @@
     <Member Name="Name" Description="Name" />
     <Member Name="Telefonnumber" Description="Telefonnummer" />
     <Member Name="Website" Description="Website" />
+  </Type>
+  <Type Name="ProductIssuerMessage">
+    <Member Name="HTTPFormat" Description="Gültige Formate beginnen mit http:// , https:// oder www." />
   </Type>
   <Type Name="ProductIssuerOperation">
     <Member Name="Delete" Description="Löschen" />
