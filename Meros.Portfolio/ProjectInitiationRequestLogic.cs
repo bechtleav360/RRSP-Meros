@@ -272,13 +272,16 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
         {
             FromStates = { ProjectInitiationRequestState.Approved},
             ToStates = { ProjectInitiationRequestState.ProjectCreated},
-            Execute = (e, _) =>
+            Execute = (e, args) =>
             {
+                var phase = args.GetArg<ProjectPhase>();
                 var project = new ProjectEntity
                 {
-                    Name = e.ProjectTitle,
+                    Name = e.ProjectTitle.Etc(100),
                     ProjectManager = e.ProjectManager,
                     Type = e.Type,
+                    Phase = phase,
+                    State = ProjectState.Active,
                 };
 
                 project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";
@@ -336,4 +339,6 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             Delete = (e, _) => { e.Delete(); },
         }.Register();
     }
+
+   
 }

@@ -178,6 +178,7 @@ export interface ProjectEntity extends Entities.Entity, IProjectRisk {
   projectManager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
   state: ProjectState;
+  phase: ProjectPhase | null;
   plannedStartDate: string /*DateOnly*/ | null;
   plannedEndDate: string /*DateOnly*/ | null;
   averageDailyRate: number;
@@ -306,11 +307,10 @@ export namespace ProjectPermission {
 
 export const ProjectPhase: EnumType<ProjectPhase> = new EnumType<ProjectPhase>("ProjectPhase");
 export type ProjectPhase =
-  "Initiation" |
-  "Planning" |
-  "Execution" |
-  "Billing" |
-  "Configuration";
+  "Initiating" |
+  "Planing" |
+  "Executing" |
+  "Closing";
 
 export const ProjectPositionEntity: Type<ProjectPositionEntity> = new Type<ProjectPositionEntity>("ProjectPosition");
 export interface ProjectPositionEntity extends Entities.Entity {
@@ -333,6 +333,14 @@ export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("
 export type ProjectState =
   "Active" |
   "Archived";
+
+export const ProjectTab: EnumType<ProjectTab> = new EnumType<ProjectTab>("ProjectTab");
+export type ProjectTab =
+  "Initiation" |
+  "Planning" |
+  "Execution" |
+  "Billing" |
+  "Configuration";
 
 export const ProjectType: EnumType<ProjectType> = new EnumType<ProjectType>("ProjectType");
 export type ProjectType =

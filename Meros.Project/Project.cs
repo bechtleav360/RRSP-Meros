@@ -30,6 +30,8 @@ public class ProjectEntity : Entity, IProjectRisk
 
     public ProjectState State { get; set; }
 
+    public ProjectPhase? Phase { get; set; }
+
     public DateOnly? PlannedStartDate { get; set; }
 
     public DateOnly? PlannedEndDate { get; set; }
@@ -56,6 +58,14 @@ public class ProjectEntity : Entity, IProjectRisk
             return true;
 
         return base.IsPropertyReadonly(pi);
+    }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Phase))
+            return (pi, Phase).IsSetOnlyWhen(State == ProjectState.Active);
+
+        return base.PropertyValidation(pi);
     }
 }
 
@@ -276,6 +286,14 @@ public enum ProjectState
     Archived,
 }
 
+public enum ProjectPhase
+{
+    Initiating, 
+    Planing, 
+    Executing, 
+    Closing,
+}
+
 public enum ProjectMessage
 {
     Working,
@@ -376,7 +394,7 @@ public enum ProjectMessage
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
-public enum ProjectPhase
+public enum ProjectTab
 {
     Initiation,
     Planning,
