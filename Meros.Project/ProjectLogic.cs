@@ -413,6 +413,7 @@ public static class ProjectLogic
                 Execute = (proj, _) =>
                 {
                     proj.State = ProjectState.Archived;
+                    proj.Phase = null;
                 },
             }.Register();
 

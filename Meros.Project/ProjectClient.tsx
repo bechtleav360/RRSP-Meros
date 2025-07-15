@@ -10,7 +10,7 @@ import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
-import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPhase, ProjectPositionEntity, ProjectState, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
+import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPhase, ProjectPositionEntity, ProjectState, ProjectTab, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
@@ -312,8 +312,8 @@ export namespace ProjectClient {
     component: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
   }
   
-  
-  export function addProjectItem(phase: ProjectPhase, item: ProjectItem): void {
+
+  export function addProjectItem(phase: ProjectTab, item: ProjectItem): void {
     if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
       return;
     var a = ProjectItems[phase];
@@ -345,19 +345,19 @@ export function SyncTypeIcon(p: { syncType: string }): React.JSX.Element {
   }
 }
 
-const ProjectItems: { [P in ProjectPhase]?: ProjectClient.ProjectItem[] } = {};
+const ProjectItems: { [P in ProjectTab]?: ProjectClient.ProjectItem[] } = {};
 
-export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
+export function ProjectItemsComponent(p: { tab: ProjectTab, ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
-  const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.phase]?.orderBy(i => i.order).firstOrNull()?.title);
+  const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.tab]?.orderBy(i => i.order).firstOrNull()?.title);
 
-  var selectedItem = ProjectItems[p.phase]?.single(item => item.title == selected);
+  var selectedItem = ProjectItems[p.tab]?.single(item => item.title == selected);
 
   return (<div>
     <div className='row'>
       <div className='col-2 px-1' style={{ overflow: 'hidden' }}>
         <nav className="nav nav-pills flex-column">
-          {ProjectItems[p.phase]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
+          {ProjectItems[p.tab]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
         </nav>
       </div>
       <div className='col-10 px-2' style={{ border: 0, borderLeft: 1, borderColor: "#e5e5e5", borderStyle: 'solid', minHeight: 450, maxHeight: 450, overflow: 'auto' }}  key={selected as string}>
