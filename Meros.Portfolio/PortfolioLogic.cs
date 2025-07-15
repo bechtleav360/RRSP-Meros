@@ -53,7 +53,7 @@ public static class PortfolioLogic
 
     [AutoExpressionField]
     public static ProjectProgressType? Risk(this PortfolioEntity e) =>
-        As.Expression(() => (ProjectProgressType?)(int)Math.Round(e.Projects().Average(p => (int)p.LastProjectStatusReport()!.RisksAndIssues.Status)));
+        As.Expression(() => (ProjectProgressType?)(int?)(double?)Math.Round(e.Projects().Average(p => (int)p.LastProjectStatusReport()!.RisksAndIssues.Status)));
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> PortfolioAsRisk(this RiskCategoryTableEntity e) =>
