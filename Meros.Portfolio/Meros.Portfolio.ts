@@ -91,6 +91,8 @@ export interface PlannedBudgetEntity extends Entities.Entity {
 
 export namespace PlannedBudgetMessage {
   export const CurrentBudget: MessageKey = new MessageKey("PlannedBudgetMessage", "CurrentBudget");
+  export const Budget: MessageKey = new MessageKey("PlannedBudgetMessage", "Budget");
+  export const Allocated: MessageKey = new MessageKey("PlannedBudgetMessage", "Allocated");
 }
 
 export namespace PlannedBudgetOperation {

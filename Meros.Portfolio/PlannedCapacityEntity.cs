@@ -56,4 +56,6 @@ public static class PlannedBudgetOperation
 public enum PlannedBudgetMessage
 {
     CurrentBudget,
+    Budget,
+    Allocated
 }

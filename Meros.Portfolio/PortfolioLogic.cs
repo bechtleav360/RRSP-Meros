@@ -15,6 +15,10 @@ public static class PortfolioLogic
         As.Expression(() => Database.Query<PlannedBudgetEntity>().SingleOrDefaultEx(a => a.Source.Is(portafoli) && a.StartDate <= Clock.Today && Clock.Today < a.EndDate));
 
     [AutoExpressionField]
+    public static decimal Budget(this PortfolioEntity portafoli) =>
+        As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(a => a.Source.Is(portafoli)).Sum(b => b.BudgetAmount));
+
+    [AutoExpressionField]
     public static IQueryable<ProjectInitiationRequestEntity> ProjectInitiationRequests(this PortfolioEntity e) =>
         As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
 
@@ -22,21 +26,25 @@ public static class PortfolioLogic
     public static IQueryable<ProjectEntity> Projects(this PortfolioEntity e) =>
         As.Expression(() => e.ProjectInitiationRequests().Where(a => a.Project != null).Select(a => a.Project!.Entity));
 
+    [AutoExpressionField]
+    public static IQueryable<PortfolioEntity> SubPortfolios(this PortfolioEntity p) =>
+        As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.ParentPortfolio.Is(p)));
 
     [AutoExpressionField]
     public static ProjectProgressType? Status(this PortfolioEntity e) =>
-        As.Expression(() => (ProjectProgressType?)(int)Math.Round(e.Projects().Average(p => (int)p.LastProjectStatusReport()!.OverallProgress.Status)));
+        As.Expression(() => (ProjectProgressType?)(int?)(double?)Math.Round(e.Projects().Where(p => p.LastProjectStatusReport() != null)
+            .Average(p => (int)p.LastProjectStatusReport()!.OverallProgress.Status)));
 
     [AutoExpressionField]
-    public static decimal? Budget(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects().Sum(p => p.LastProjectStatusReport()!.ConsumedCost!.MaxCost));
+    public static decimal AllocatedBudget(this PortfolioEntity e) =>
+        As.Expression(() => e.SubPortfolios().Sum(a=>a.Budget()) + e.ProjectInitiationRequests().Sum(b => b.Budget()));
 
     [AutoExpressionField]
     public static decimal Consumed(this PortfolioEntity e) =>
         As.Expression(() => e.Projects().Sum(p => p.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost));
 
     [AutoExpressionField]
-    public static decimal? Remained(this PortfolioEntity e) =>
+    public static decimal Remained(this PortfolioEntity e) =>
         As.Expression(() => e.Budget() - e.Consumed());
 
     [AutoExpressionField]
@@ -54,7 +62,6 @@ public static class PortfolioLogic
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> PortfolioAsChance(this RiskCategoryTableEntity e) =>
         As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable.Is(e)));
-
 
     public static void Start(SchemaBuilder sb)
     {
@@ -79,7 +86,7 @@ public static class PortfolioLogic
                       e.ParentPortfolio,
                       e.StartYear,
                       e.EndYear,
-                      e.CurrentPlannedBudget()!.BudgetAmount,
+                      Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
                   });
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
@@ -110,7 +117,8 @@ public static class PortfolioLogic
                 });
 
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Status());
-            QueryLogic.Expressions.Register((PortfolioEntity e) => e.Budget());
+            QueryLogic.Expressions.Register((PortfolioEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
+            QueryLogic.Expressions.Register((PortfolioEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Consumed());
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Progress()).Do(p => p.ForceFormat = "p");
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
