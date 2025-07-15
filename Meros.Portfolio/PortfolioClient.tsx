@@ -4,7 +4,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
     KeyResultEntity,
-  ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
+  ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
   PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation  
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
@@ -14,6 +14,10 @@ import { ProjectProgressType } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
+import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
+import { toNumberFormat } from '@framework/Reflection';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { classes } from '../../Framework/Signum/React/Globals';
 
 export namespace PortfolioClient {
   
@@ -37,6 +41,14 @@ export namespace PortfolioClient {
       isApplicable: qt => qt.type.name == ProjectProgressType.typeName,
       formatter: qt => {
         return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}><FontAwesomeIcon icon={"circle"} /></div> : undefined, false, "centered-cell");      
+      }
+    });
+
+    Finder.formatRules.push({
+      name: "BudgetDTO",
+      isApplicable: qt => qt.type.name == "BudgetDTO",
+      formatter: qt => {
+        return new Finder.CellFormatter((cell) => cell ? <BudgetCell cell={cell} /> : undefined, false, "centered-cell");
       }
     });
 
@@ -139,4 +151,61 @@ export namespace PortfolioClient {
   
   export namespace API {
   }
+}
+
+export function BudgetCell(p: { cell: BudgetDTO }): React.JSX.Element {
+
+  var numFormat = toNumberFormat("c");
+
+  return (
+    <OverlayTrigger
+      placement={"bottom"}
+      overlay={
+        <Tooltip >
+          <div style={{ color: 'black' }}>
+            <table className="table table-sm bg-light m-0">
+              <tbody>
+                <tr>
+                  <td className="text-cell">{PlannedBudgetMessage.Budget.niceToString()}</td>
+                  <td className="numeric-cell">{p.cell.budget == null ? " - " : numFormat.format(p.cell.budget) + " €"}</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">{PlannedBudgetMessage.Allocated.niceToString()}</td>
+                  <td className="numeric-cell">{p.cell.allocated == null ? " - " : numFormat.format(p.cell.allocated) + " €"}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Tooltip>
+      }>
+      <div>
+        <BudgetProgressBar dto={p.cell} />
+      </div>
+    </OverlayTrigger>
+  );
+}
+
+function BudgetProgressBar(p: { dto: BudgetDTO }) {
+  var budget = p.dto.allocated;
+  var allocated = p.dto.budget;
+  var color = budget == allocated ? 'green' : budget < allocated ? 'red' : 'orange';
+  return (
+    <div className="progress" >
+      <div
+        className={classes("progress-bar")}
+        role="progressbar"
+        style={{ backgroundColor: color, width: `${allocated! * 100 / budget}%`, opacity: 1 }}
+      ></div>
+      <div
+        className={classes("progress-bar")}
+        role="progressbar"
+        style={{ backgroundColor: color, width: `${(budget - (allocated ?? 0)) * 100 / budget}%`, opacity: .5 }}
+      ></div>
+    </div>
+  )
+}
+
+interface BudgetDTO {
+  budget: number,
+  allocated: number
 }

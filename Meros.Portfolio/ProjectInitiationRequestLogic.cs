@@ -34,6 +34,17 @@ public static class ProjectInitiationRequestLogic
     public static ProjectInitiationRequestEntity? ProjectInitiationRequest(this ProjectEntity e) =>
     As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().SingleOrDefault(a => a.Project.Is(e)));
 
+    [AutoExpressionField]
+    public static decimal Budget(this ProjectInitiationRequestEntity e) =>
+        As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(b => b.Source.Is(e)).Sum(b => b.BudgetAmount));
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectInitiationRequestEntity> Projects(this ProjectInitiationRequestEntity e) =>
+        As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().Where(a => a.Program.Is(e)));
+
+    [AutoExpressionField]
+    public static decimal AllocatedBudget(this ProjectInitiationRequestEntity e) =>
+        As.Expression(() => e.Type == ProjectType.Program ? e.Projects().Sum(b => b.Budget()) : e.Budget());
 
     public static void Start(SchemaBuilder sb)
     {
@@ -57,7 +68,7 @@ public static class ProjectInitiationRequestLogic
                     e.Portfolio,
                     e.Program,
                     e.TotalScore,
-                    e.CurrentPlannedBudget()!.BudgetAmount,
+                    Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
                     Shortcuts = e.Id,
                 });
 
@@ -75,6 +86,9 @@ public static class ProjectInitiationRequestLogic
             QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.BechtleContacts());
             QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.CustomerContacts());
             QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.SupplierContacts());
+            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
+            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
+            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.Projects());
 
             CriteriaLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationCriteriaEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(PortfolioEvaluationCriteriaEntity)));
@@ -341,4 +355,10 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
     }
 
    
+}
+
+public class BudgetDTO
+{
+    public decimal Budget;
+    public decimal Allocated;
 }
