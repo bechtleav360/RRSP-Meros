@@ -7,14 +7,6 @@ namespace Meros.Portfolio;
 public static class PortfolioLogic
 {
     [AutoExpressionField]
-    public static PlannedBudgetEntity? CurrentPlannedBudget(this ProjectInitiationRequestEntity init) => 
-        As.Expression(() => Database.Query<PlannedBudgetEntity>().SingleOrDefaultEx(a=>a.Source.Is(init) && a.StartDate <= Clock.Today && Clock.Today < a.EndDate));
-
-    [AutoExpressionField]
-    public static PlannedBudgetEntity? CurrentPlannedBudget(this PortfolioEntity portafoli) =>
-        As.Expression(() => Database.Query<PlannedBudgetEntity>().SingleOrDefaultEx(a => a.Source.Is(portafoli) && a.StartDate <= Clock.Today && Clock.Today < a.EndDate));
-
-    [AutoExpressionField]
     public static decimal Budget(this PortfolioEntity portafoli) =>
         As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(a => a.Source.Is(portafoli)).Sum(b => b.BudgetAmount));
 
@@ -140,8 +132,6 @@ public static class PortfolioLogic
             sb.Include<PlannedBudgetEntity>()
               .WithSave(PlannedBudgetOperation.Save)
               .WithDelete(PlannedBudgetOperation.Delete)
-              .WithExpressionFrom((PortfolioEntity p) => p.CurrentPlannedBudget(), () => PlannedBudgetMessage.CurrentBudget.NiceToString())
-              .WithExpressionFrom((ProjectInitiationRequestEntity r) => r.CurrentPlannedBudget(), () => PlannedBudgetMessage.CurrentBudget.NiceToString())
               .WithQuery(() => e => new
               {
                   Entity = e,
@@ -170,6 +160,7 @@ public static class PortfolioLogic
             ProjectInitiationRequestLogic.Start(sb);
             PortfolioApprovalLogic.Start(sb);
             ObjectiveLogic.Start(sb);
+            ProjectPrioritizationLogic.Start(sb);
         }
     }
 }

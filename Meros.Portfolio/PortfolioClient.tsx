@@ -5,7 +5,9 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
     KeyResultEntity,
   ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
-  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation  
+  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation,  
+  ProjectPrioritizationEntity,
+  ProjectPrioritizationOperation
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
@@ -35,6 +37,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
     Navigator.addSettings(new EntitySettings(ObjectiveEntity, a => import('./Templates/Objective')));
     Navigator.addSettings(new EntitySettings(KeyResultEntity, undefined, { isFindable: true }));
+    Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
 
     Finder.formatRules.push({
       name: "ProjectProgressType",
@@ -87,6 +90,10 @@ export namespace PortfolioClient {
           return oc.defaultClick();
         }
       },
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.PrioritzeProjects, {
+      group: null,
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Request, {

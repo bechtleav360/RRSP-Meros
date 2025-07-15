@@ -280,6 +280,12 @@ export type PortfolioType =
   "Portfolio" |
   "SuperPortfolio";
 
+export const PrioritizationState: EnumType<PrioritizationState> = new EnumType<PrioritizationState>("PrioritizationState");
+export type PrioritizationState =
+  "Created" |
+  "Approved" |
+  "Declined";
+
 export const ProjectDeliveryType: EnumType<ProjectDeliveryType> = new EnumType<ProjectDeliveryType>("ProjectDeliveryType");
 export type ProjectDeliveryType =
   "InHouse" |
@@ -315,6 +321,7 @@ export interface ProjectInitiationRequestEntity extends Entities.Entity {
   Type: "ProjectInitiationRequest";
   state: ProjectInitiationRequestState;
   type: Project.ProjectType;
+  priority: number;
   portfolio: Entities.Lite<PortfolioEntity> | null;
   program: Entities.Lite<ProjectInitiationRequestEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
@@ -387,5 +394,21 @@ export namespace ProjectInitRequestMessage {
   export const Relationships: MessageKey = new MessageKey("ProjectInitRequestMessage", "Relationships");
   export const Incomming: MessageKey = new MessageKey("ProjectInitRequestMessage", "Incomming");
   export const Outgoing: MessageKey = new MessageKey("ProjectInitRequestMessage", "Outgoing");
+}
+
+export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");
+export interface ProjectPrioritizationEntity extends Entities.Entity {
+  Type: "ProjectPrioritization";
+  portfolio: Entities.Lite<PortfolioEntity>;
+  state: PrioritizationState;
+  projects: Entities.MList<Entities.Lite<ProjectInitiationRequestEntity>>;
+}
+
+export namespace ProjectPrioritizationOperation {
+  export const PrioritzeProjects : Operations.ConstructSymbol_From<ProjectPrioritizationEntity, PortfolioEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.PrioritzeProjects");
+  export const Save : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Save");
+  export const Approve : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Approve");
+  export const Decline : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Decline");
+  export const Delete : Operations.DeleteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Delete");
 }
 

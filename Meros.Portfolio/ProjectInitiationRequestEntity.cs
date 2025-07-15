@@ -10,6 +10,8 @@ public class ProjectInitiationRequestEntity : Entity
     public ProjectInitiationRequestState State { get; set; }
 
     public ProjectType Type { get; set; }
+    
+    public int Priority { get; set; }
 
     public Lite<PortfolioEntity>? Portfolio  { get; set; }
 
