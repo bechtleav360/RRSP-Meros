@@ -53,7 +53,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
                 { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.project },
                 { token: OrderPositionEntity.token(a => a.order.entity?.customer), value: ctx.value.customer },
                 { token: OrderPositionEntity.token(a => a.state), value: OrderPositionState.value("Active") },
-                !ctx.value.includeNonBillableOrderPositions ? { token: OrderPositionEntity.token(a => a.entity.type), value: OrderPositionType.value('Billable') } : undefined,
+                !ctx.value.includeNonBillableOrderPositions ? { token: OrderPositionEntity.token(a => a.entity.type.type), value: OrderPositionType.value('Billable') } : undefined,
               ],
             }}
           />
