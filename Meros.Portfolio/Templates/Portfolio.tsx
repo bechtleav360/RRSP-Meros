@@ -178,7 +178,8 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
   );
 }
 
-function PortfolioComponents(p: { ctx: TypeContext<PortfolioEntity> }) {
+
+export function PortfolioComponents(p: { portfolio: Lite<PortfolioEntity> }): React.ReactElement {
 
   var dimensions = Finder.useFetchLites({
     queryName: PortfolioEvaluationDimensionEntity,
@@ -190,7 +191,7 @@ function PortfolioComponents(p: { ctx: TypeContext<PortfolioEntity> }) {
 
   var projects = useAPI(() => dimensions && Finder.getResultTable({
     queryName: ProjectInitiationRequestEntity,
-    filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value, frozen: true }],
+    filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.portfolio, frozen: true }],
     columnOptionsMode: "ReplaceAll",
     columnOptions: [
       ...dimensions.map(dim => softCast<ColumnOption>({
@@ -198,7 +199,7 @@ function PortfolioComponents(p: { ctx: TypeContext<PortfolioEntity> }) {
       }))
     ],
     pagination: { mode: "All" }
-  }), [p.ctx.value, dimensions]);
+  }), [p.portfolio, dimensions]);
 
   var projectsDic = projects && projects.rows.map<ProjectInitPack>(rr => {
     return ({
@@ -219,7 +220,7 @@ function PortfolioComponents(p: { ctx: TypeContext<PortfolioEntity> }) {
     <>
       <SearchControl findOptions={{
         queryName: ProjectInitiationRequestEntity,
-        filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value, frozen: true }],
+        filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.portfolio, frozen: true }],
         //columnOptions: [
         //  { token: ProjectInitiationRequestEntity.token(a => a.projectTitle) },
         //  { token: ProjectInitiationRequestEntity.token(a => a.totalScore) },
@@ -235,7 +236,7 @@ function PortfolioComponents(p: { ctx: TypeContext<PortfolioEntity> }) {
         w={400}
         h={400}
         projects={[
-          ...refPositions.current!.searchControlLoaded!.state.selectedRows!.map(row => projectsDic!.get(row.entity!.id!)!) ?? []
+          ...refPositions.current?.searchControlLoaded?.state.selectedRows?.map(row => projectsDic!.get(row.entity!.id!)!) ?? []
         ].orderByDescending(a => a.dimensions.sum(a => a.score ?? 0))} />
       }
     </>

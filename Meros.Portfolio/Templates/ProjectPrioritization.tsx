@@ -1,6 +1,7 @@
 import React from "react";
 import { AutoLine, EntityStrip, TypeContext } from "../../../Framework/Signum/React/Lines";
 import { ProjectInitiationRequestEntity, ProjectPrioritizationEntity } from "../Meros.Portfolio";
+import { PortfolioComponents } from "./Portfolio";
 
 export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrioritizationEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
@@ -22,6 +23,8 @@ export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrior
           ]
         }}
       />
+
+      <PortfolioComponents portfolio={p.ctx.value.portfolio} />
     </div>
   );
 }

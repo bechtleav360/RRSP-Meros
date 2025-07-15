@@ -56,9 +56,13 @@
   <Type Name="PlannedBudgetEntity" Description="geplante Budget" PluralDescription="Geplante Budgets" Gender="n">
     <Member Name="BudgetAmount" Description="Betrag des Budgets" />
     <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="ProjectInitiationRequest" Description="Projektinitiierungsantrag" />
+    <Member Name="Source" Description="Quelle" />
     <Member Name="StartDate" Description="Startdatum" />
+  </Type>
+  <Type Name="PlannedBudgetMessage">
+    <Member Name="Allocated" Description="Zugewiesen" />
+    <Member Name="Budget" Description="Budget" />
+    <Member Name="CurrentBudget" Description="Aktueller Budget" />
   </Type>
   <Type Name="PlannedBudgetOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -68,8 +72,7 @@
     <Member Name="CapacityAmount" Description="Kapazitätsbetrag" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="OrganizationalUnit" Description="Organisationseinheit" />
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="ProjectInitiationRequest" Description="Projektinitiierungsantrag" />
+    <Member Name="Source" Description="Quelle" />
     <Member Name="StartDate" Description="Startdatum" />
   </Type>
   <Type Name="PlannedCapacityOperation">
@@ -111,6 +114,7 @@
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="CommunicationChannels" Description="Kommunikationskanäle" />
     <Member Name="CriticalDependencies" Description="Kritische Abhängigkeiten" />
+    <Member Name="EndYear" Description="Ende Jahr" />
     <Member Name="ExcludedFromScope" Description="Aus dem Geltungsbereich ausgeschlossen" />
     <Member Name="IncludedInScope" Description="In den Geltungsbereich einbezogen" />
     <Member Name="ManagementOffice" Description="Geschäftsstelle" />
@@ -119,8 +123,10 @@
     <Member Name="Purpose" Description="Zweck" />
     <Member Name="Reporting" Description="Berichtend" />
     <Member Name="Responsible" Description="Verantwortlich" />
+    <Member Name="StartYear" Description="Startjahr" />
     <Member Name="SteeringCommittee" Description="Lenkungsausschuss" />
     <Member Name="StrategicAlignment" Description="Strategische Ausrichtung" />
+    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="PortfolioEvaluationCriteriaEntity" Description="Portfolio-Bewertungs-Kriterien" Gender="f">
     <Member Name="Description" Description="Beschreibung" />
@@ -161,25 +167,19 @@
     <Member Name="ResourcesAndBudget" Description="Ressourcen und Budget" />
     <Member Name="RisksAndDependencies" Description="Risiken und Abhängigkeiten" />
     <Member Name="Scope" Description="Umfang" />
+    <Member Name="SubPortfolios" Description="Teilportfolios" />
   </Type>
   <Type Name="PortfolioOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="PortfolioProjectEmbedded" Description="Portfolio-Projekt">
-    <Member Name="Category" Description="Kategorie" />
-    <Member Name="Complexity" Description="Komplexität" />
-    <Member Name="Priority" Description="Priorität" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Value" Description="Wert" />
   </Type>
   <Type Name="PortfolioQuery">
     <Member Name="PortfolioProjectStatusReports" Description="Portfolio-Projektstatusberichte" />
   </Type>
   <Type Name="PortfolioRelationshipEntity" Description="Portfoliobeziehung" PluralDescription="Portfolio-Beziehungen">
     <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Related" Description="Verwandt" />
     <Member Name="Source" Description="Quelle" />
+    <Member Name="Target" Description="Ziel" />
     <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="PortfolioRelationshipOperation">
@@ -197,12 +197,14 @@
     <Member Name="IsManager" Description="Ist Portfolioleitung (PfM)" />
     <Member Name="Member" Description="Mitglied" />
   </Type>
-  <Type Name="ProjectCategoryEntity" Description="Projektkategorie" PluralDescription="Projekt-Kategorien">
-    <Member Name="Name" Description="Name" />
+  <Type Name="PortfolioType" Description="Portfolio-Typ">
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
   </Type>
-  <Type Name="ProjectCategoryOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
+  <Type Name="PrioritizationState" Description="Status der Priorisierung">
+    <Member Name="Approved" Description="Genehmigt" />
+    <Member Name="Created" Description="Erstellt" />
+    <Member Name="Declined" Description="Abgelehnt" />
   </Type>
   <Type Name="ProjectDeliveryType" Description="Art der Projektabwicklung">
     <Member Name="InHouse" Description="intern" />
@@ -249,6 +251,8 @@
     <Member Name="OrganizationUnit" Description="Organisations-einheit" />
     <Member Name="Outcomes" Description="Ergebnisse" />
     <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Priority" Description="Priorität" />
+    <Member Name="Program" Description="Programm" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProjectManager" Description="Projektleiter" />
     <Member Name="ProjectOwner" Description="Projekteigner/-in (PO)" />
@@ -260,6 +264,7 @@
     <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
     <Member Name="TargetDeliveryDate" Description="Geplantes Lieferdatum" />
     <Member Name="TotalScore" Description="Gesamtpunktzahl" />
+    <Member Name="Type" Description="Typ" />
     <Member Name="TypeOfDelivery" Description="Art der Lieferung" />
     <Member Name="Version" Description="Version" />
   </Type>
@@ -296,10 +301,20 @@
   <Type Name="ProjectInitRequestMessage">
     <Member Name="Criteria" Description="Kriterien" />
     <Member Name="Dimension" Description="Dimension" />
+    <Member Name="Incomming" Description="Eingehend" />
+    <Member Name="Outgoing" Description="Ausgehend" />
+    <Member Name="Relationships" Description="Beziehungen" />
   </Type>
-  <Type Name="ProjectPriority" Description="Priorität des Projekts">
-    <Member Name="High" Description="Hoch" />
-    <Member Name="Low" Description="Niedrig" />
-    <Member Name="Medium" Description="Mittel" />
+  <Type Name="ProjectPrioritizationEntity" Description="Projektpriorisierung">
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Projects" Description="Projekte" />
+    <Member Name="State" Description="Status" />
+  </Type>
+  <Type Name="ProjectPrioritizationOperation">
+    <Member Name="Approve" Description="Genehmigen" />
+    <Member Name="Decline" Description="Ablehnen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="PrioritzeProjects" Description="Projekte priorisieren" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
 </Translations>
