@@ -1,30 +1,83 @@
 import React from "react";
 import { AutoLine, EntityStrip, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { ProjectInitiationRequestEntity, ProjectPrioritizationEntity } from "../Meros.Portfolio";
+import { PortfolioEvaluationDimensionEntity, ProjectInitiationRequestEntity, ProjectInitRequestMessage, ProjectPrioritizationEntity } from "../Meros.Portfolio";
 import { PortfolioComponents } from "./Portfolio";
+import { Finder } from "@framework/Finder";
+import { ColumnOption } from "@framework/FindOptions";
+import { getToString, is, Lite } from "@framework/Signum.Entities";
+import { softCast } from "@framework/Globals";
+import { useAPI, useForceUpdate } from "@framework/Hooks";
+import { DimensionScore, ProjectInitPack, RadarChart } from "./RadarChart";
+import { ProjectEntity } from "../../Meros.Project/Meros.Project";
 
 export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrioritizationEntity> }): React.JSX.Element {
-  const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  return (
-    <div>
-      <div className="row">
-        <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.portfolio)} readOnly />
-        </div>
-        <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
-        </div>
-      </div>
-      <EntityStrip ctx={ctx.subCtx(a => a.projects)} vertical remove={false} create={false}
-        findOptions={{
-          queryName: ProjectInitiationRequestEntity,
-          filterOptions: [
-            { token: ProjectInitiationRequestEntity.token(p => p.portfolio), value: ctx.value.portfolio, frozen: true },
-          ]
-        }}
-      />
+    var dimensions = Finder.useFetchLites({
+        queryName: PortfolioEvaluationDimensionEntity,
+        filterOptions: [{
+            token: PortfolioEvaluationDimensionEntity.token(a => a.entity.globalConfiguration),
+            operation: "DistinctTo"
+        }],
+    });
 
-      <PortfolioComponents portfolio={p.ctx.value.portfolio} />
-    </div>
-  );
+    var projects = useAPI(() => dimensions && Finder.getResultTable({
+        queryName: ProjectInitiationRequestEntity,
+        filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value.portfolio, frozen: true }],
+        columnOptionsMode: "ReplaceAll",
+        columnOptions: [
+            ...dimensions.map(dim => softCast<ColumnOption>({
+                token: ProjectInitiationRequestEntity.token(a => a.entity).indexer(ProjectInitRequestMessage.Dimension.name, getToString(dim))
+            }))
+        ],
+        pagination: { mode: "All" }
+    }), [p.ctx.value.portfolio, dimensions]);
+
+
+    const [hover, setHover] = React.useState<Lite<ProjectInitiationRequestEntity> | null>(null);
+
+
+    var projectsPacks = projects && projects.rows.map<ProjectInitPack>(rr => {
+        return ({
+            label: rr.entity as Lite<ProjectInitiationRequestEntity>,
+            color: "#888",
+            filled: is(rr.entity, hover),
+            dimensions: dimensions!.map<DimensionScore>((d, i) => ({
+                dimension: d,
+                score: rr.columns[i],
+            }))
+        });
+    });
+
+    const forceUpdate = useForceUpdate();
+
+    const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
+    return (
+        <div>
+            <div className="row">
+                <div className="col-sm-4">
+                    <AutoLine ctx={ctx.subCtx(a => a.portfolio)} readOnly />
+                </div>
+                <div className="col-sm-4">
+                    <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
+                </div>
+            </div>
+            <EntityStrip ctx={ctx.subCtx(a => a.projects)} vertical remove={false} create={false}
+                findOptions={{
+                    queryName: ProjectInitiationRequestEntity,
+                    filterOptions: [
+                        { token: ProjectInitiationRequestEntity.token(p => p.portfolio), value: ctx.value.portfolio, frozen: true },
+                    ]
+                }}
+
+                onItemContainerHtmlAttributes={pir => ({
+                    onMouseEnter: () => setHover(pir),
+                    onMouseLeave: () => setHover(null)
+                })}
+            />
+
+            {dimensions && projects && <RadarChart dimension={dimensions} w={400} h={400}
+                projects={projectsPacks?.orderByDescending(a => a.dimensions.sum(a => a.score ?? 0))  ?? []} />
+            }
+
+        </div>
+    );
 }

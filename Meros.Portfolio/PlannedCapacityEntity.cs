@@ -39,7 +39,7 @@ public class PlannedBudgetEntity : Entity
 
     public DateOnly EndDate { get; set; }
 
-    [Unit("Mil.€")]
+    [Unit("€")]
     public decimal BudgetAmount { get; set; }
 
     [AutoExpressionField]
