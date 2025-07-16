@@ -19,6 +19,9 @@ public static class ProjectInitiationRequestLogic
     public static ResetLazy<FrozenDictionary<Lite<PortfolioEvaluationDimensionEntity>, PortfolioEvaluationDimensionEntity>> DimensionLazy = null!;
 
     [AutoExpressionField]
+    public static Lite<Entity> Parent(this ProjectInitiationRequestEntity pir) => As.Expression(() => (Lite<Entity>?)pir.Program ?? pir.Portfolio!);
+
+    [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectInitiationRequestEntity e) =>
     As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
 
@@ -71,6 +74,9 @@ public static class ProjectInitiationRequestLogic
                     Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
                     Shortcuts = e.Id,
                 });
+
+            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity pir) => pir.Parent())
+                .ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(ProjectEntity), typeof(PortfolioEntity)));
 
             Lite.RegisterLiteModelConstructor((ProjectInitiationRequestEntity e) => new ProjectInitiationRequestLiteModel
             {

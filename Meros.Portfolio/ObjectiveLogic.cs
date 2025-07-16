@@ -79,7 +79,7 @@ public static class ObjectiveLogic
             }.Register();
         }
 
-        private static void UpdateWarnings()
+        public static void UpdateWarnings()
         {
             for (int i = 0; i < 10; i++)
             {
@@ -100,7 +100,7 @@ public static class ObjectiveLogic
 
         }
 
-        private static void UpdateProgress()
+        public static void UpdateProgress()
         {
             for (int i = 0; i < 10; i++)
             {
