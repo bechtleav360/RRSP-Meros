@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.ProjectStatusReport;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
 
@@ -18,7 +19,7 @@ public class ObjectiveEntity : Entity
 
     public DateOnly? Deadline { get; set; }
 
-    [Format("p")]
+    [Format("p"), DecimalsValidator(4)]
     public decimal? Progress { get; set; }
 
     public Lite<UserEntity>? AcceptedBy { get; set; }
@@ -67,7 +68,7 @@ public class KeyResultEntity : Entity, ICanBeOrdered
     public decimal? TargetValue { get; set; }
     public decimal? CurrentValue { get; set; }
 
-    [Format("p")]
+    [Format("p"), DecimalsValidator(4)]
     public decimal? Progress { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -86,4 +87,32 @@ public class ChildObjectiveEmbedded : EmbeddedEntity
 
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public decimal? Weight { get; set; }
+}
+
+[AutoInit]
+public static class ProcesStatusReportObjectivesOperation
+{
+    public static readonly ExecuteSymbol<ProjectStatusReportEntity> PublishToObjectives;
+}
+
+public class ProjectStatusKeyResultsMixin : MixinEntity
+{
+    ProjectStatusKeyResultsMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<KeyResultUpdateEmbedded> KeyResults { get; set; } = new MList<KeyResultUpdateEmbedded>();
+}
+
+public class KeyResultUpdateEmbedded : EmbeddedEntity
+{
+    public KeyResultEntity KeyResult { get; set; }
+
+    [Format("p"), DecimalsValidator(4)]
+    public decimal? Progress { get; set; }
+
+    public decimal? CurrentValue { get; set; }
+
 }

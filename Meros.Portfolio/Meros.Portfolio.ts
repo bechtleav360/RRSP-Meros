@@ -7,6 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as ProjectStatusReport from '../Meros.ProjectStatusReport/Meros.ProjectStatusReport'
 
 
 export const ChildObjectiveEmbedded: Type<ChildObjectiveEmbedded> = new Type<ChildObjectiveEmbedded>("ChildObjectiveEmbedded");
@@ -52,6 +53,14 @@ export interface KeyResultEntity extends Entities.Entity {
   progress: number | null;
   childObjectives: Entities.MList<ChildObjectiveEmbedded>;
   newChildObjectiveAdded: boolean;
+}
+
+export const KeyResultUpdateEmbedded: Type<KeyResultUpdateEmbedded> = new Type<KeyResultUpdateEmbedded>("KeyResultUpdateEmbedded");
+export interface KeyResultUpdateEmbedded extends Entities.EmbeddedEntity {
+  Type: "KeyResultUpdateEmbedded";
+  keyResult: KeyResultEntity;
+  progress: number | null;
+  currentValue: number | null;
 }
 
 export const ManagementOfficeEmbedded: Type<ManagementOfficeEmbedded> = new Type<ManagementOfficeEmbedded>("ManagementOfficeEmbedded");
@@ -286,6 +295,10 @@ export type PrioritizationState =
   "Approved" |
   "Declined";
 
+export namespace ProcesStatusReportObjectivesOperation {
+  export const PublishToObjectives : Operations.ExecuteSymbol<ProjectStatusReport.ProjectStatusReportEntity> = registerSymbol("Operation", "ProcesStatusReportObjectivesOperation.PublishToObjectives");
+}
+
 export const ProjectDeliveryType: EnumType<ProjectDeliveryType> = new EnumType<ProjectDeliveryType>("ProjectDeliveryType");
 export type ProjectDeliveryType =
   "InHouse" |
@@ -410,5 +423,11 @@ export namespace ProjectPrioritizationOperation {
   export const Approve : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Approve");
   export const Decline : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Decline");
   export const Delete : Operations.DeleteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Delete");
+}
+
+export const ProjectStatusKeyResultsMixin: Type<ProjectStatusKeyResultsMixin> = new Type<ProjectStatusKeyResultsMixin>("ProjectStatusKeyResultsMixin");
+export interface ProjectStatusKeyResultsMixin extends Entities.MixinEntity {
+  Type: "ProjectStatusKeyResultsMixin";
+  keyResults: Entities.MList<KeyResultUpdateEmbedded>;
 }
 

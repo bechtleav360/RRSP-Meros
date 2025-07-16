@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="ChildObjectiveEmbedded" Description="Untergeordnetes Ziel">
+  <Type Name="ChildObjectiveEmbedded" Description="Untergeordnetes Objectives">
     <Member Name="Objective" Description="Objective" />
     <Member Name="Weight" Description="Gewicht" />
   </Type>
@@ -38,7 +38,7 @@
     <Member Name="Lead" Description="Blei" />
     <Member Name="Team" Description="Team" />
   </Type>
-  <Type Name="ObjectiveEntity" Description="Ziel" Gender="n">
+  <Type Name="ObjectiveEntity" Description="Objective" Gender="n">
     <Member Name="AcceptedBy" Description="Abnahme durch" />
     <Member Name="Deadline" Description="Deadline" />
     <Member Name="Description" Description="Beschreibung" />

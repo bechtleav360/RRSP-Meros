@@ -19,20 +19,27 @@ public class ProjectStatusReportEntity : Entity
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
+    
     public ProjectOverallProgressEmbedded LastOverallProgress { get; set; }
     
     public ProjectOverallProgressEmbedded OverallProgress { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded Budget { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded Scope { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded TimeLine { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded Resources { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded RisksAndIssues { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded Dependencies { get; set; }
 
     [NotNullValidator(DisabledInModelBinder = true)]
@@ -128,6 +135,14 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
             FictiveLastStatus = FictiveLastStatus,
             FictiveComment = FictiveComment,
         };
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(FictiveComment) && FictiveComment.IsNullOrEmpty() && FictiveStatus.HasValue)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 public enum RiskOrIssueType 

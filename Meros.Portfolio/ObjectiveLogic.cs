@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.ProjectStatusReport;
 using static Meros.Portfolio.PortfolioLogic;
 
 namespace Meros.Portfolio;
@@ -13,6 +14,10 @@ public static class ObjectiveLogic
     [AutoExpressionField]
     public static ObjectiveEntity? Objective(this ProjectInitiationRequestEntity e) =>
         As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)).FirstOrDefault());
+
+    [AutoExpressionField]
+    public static IQueryable<ObjectiveEntity> Objectives(this ProjectInitiationRequestEntity e) =>
+    As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)));
 
     [AutoExpressionField]
     public static bool HasWarning(this ObjectiveEntity e) => As.Expression(() => e.KeyResults.Any(kr => kr.NewChildObjectiveAdded));
@@ -39,7 +44,65 @@ public static class ObjectiveLogic
 
             sb.Schema.EntityEvents<ObjectiveEntity>()
                 .RegisterBinding(o => o.ParentKeyResults, () => true, () => (obj, rowId) => ToMListWithIds(Database.Query<KeyResultEntity>().Where(kr => kr.ChildObjectives.Any(a => a.Objective.Is(obj))).Select(a => a.ToLite())));
+            
+            MixinDeclarations.AssertDeclared(typeof(ProjectStatusReportEntity), typeof(ProjectStatusKeyResultsMixin));
+
+            OperationLogic.FindConstructFrom(ProjectStatusReportOperation.NewStatusReportFromProject)
+                .OverrideConstruct(prev => (proj, args) =>
+                {
+                    var psr = prev(proj, args);
+                    psr?.Mixin<ProjectStatusKeyResultsMixin>().KeyResults.AddRange(GetKeyResult(proj.ToLite()));
+                    return psr;
+                });
+
+            OperationLogic.FindConstructFrom(ProjectStatusReportOperation.Clone)
+                 .OverrideConstruct(prev => (original, args) =>
+                 {
+                     var psr = prev(original, args);
+                     psr?.Mixin<ProjectStatusKeyResultsMixin>().KeyResults.AddRange(GetKeyResult(original.Project));
+                     return psr;
+                 });
+
+            new Graph<ProjectStatusReportEntity>.Execute(ProcesStatusReportObjectivesOperation.PublishToObjectives)
+            {
+                CanExecute = psr => psr.Project.InDB(p => p.LastProjectStatusReport()!.ToLite()).Is(psr) ? null : "Not last",
+                Execute = (psr, args) =>
+                {
+                    using(new EntityCache())
+                    {
+                        var keyResults = psr.Mixin<ProjectStatusKeyResultsMixin>().KeyResults;
+                        EntityCache.Add(keyResults.Select(a => a.KeyResult));
+
+                        foreach (var gr in keyResults.GroupBy(a => a.KeyResult.Objective))
+                        {
+                            var obj = gr.Key.Retrieve();
+                            foreach (var item in gr)
+                            {
+                                var objKr = obj.KeyResults.SingleEx(a => a.Is(item.KeyResult));
+                                objKr.CurrentValue = item.CurrentValue;
+                                objKr.Progress = item.Progress;
+                                item.KeyResult = objKr;
+                            }
+
+                            obj.Execute(ObjectiveOperation.Save);
+                        }
+                    }
+                }
+            }.Register();
         }
+    }
+
+    static IQueryable<KeyResultUpdateEmbedded> GetKeyResult(Lite<ProjectEntity> proj)
+    {
+        return from o in Database.Query<ObjectiveEntity>()
+               where ((ProjectInitiationRequestEntity)o.Scope!.Entity).Project.Is(proj)
+               from kr in o.KeyResults
+               select new KeyResultUpdateEmbedded
+               {
+                   KeyResult = kr,
+                   CurrentValue = kr.CurrentValue,
+                   Progress = kr.Progress,
+               };
     }
 
     public static MList<Lite<T>> ToMListWithIds<T>(IEnumerable<Lite<T>> elements)

@@ -145,13 +145,15 @@ export interface ColorCircleProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function ColorCircle({ status, ...props }: ColorCircleProps): React.JSX.Element {
 
-  return (<div className="rounded-circle" {...props}
+  return (<div className="rounded-circle"
+    {...props}
     style={{
       width: "20px",
       height: "20px",
       marginLeft: "auto",
       marginRight: "auto",
-      backgroundColor: getStatusColor(status)
+      backgroundColor: getStatusColor(status),
+      ...props.style
     }}
   />);
 

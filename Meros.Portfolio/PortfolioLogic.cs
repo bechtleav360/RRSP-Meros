@@ -1,6 +1,7 @@
 using Meros.Project;
 using Meros.ProjectStatusReport;
 using Meros.Risk;
+using Signum.Files;
 
 namespace Meros.Portfolio;
 
@@ -85,6 +86,10 @@ public static class PortfolioLogic
                       e.EndYear,
                       Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
                   });
+
+
+            QueryUtils.RegisterOrderAdapter((ObjectivesProgresDTO e) => e.Progress);
+            QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
