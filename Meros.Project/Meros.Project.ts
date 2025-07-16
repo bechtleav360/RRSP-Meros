@@ -160,6 +160,29 @@ export namespace ProjectAlertMessage {
   export const _0HaveBeenRemovedAsMemberOfTarget: MessageKey = new MessageKey("ProjectAlertMessage", "_0HaveBeenRemovedAsMemberOfTarget");
 }
 
+export const ProjectClassificationAnswerEntity: Type<ProjectClassificationAnswerEntity> = new Type<ProjectClassificationAnswerEntity>("ProjectClassificationAnswer");
+export interface ProjectClassificationAnswerEntity extends Entities.Entity {
+  Type: "ProjectClassificationAnswer";
+  classificationItem: Entities.Lite<ProjectClassificationItemEntity>;
+  score: number;
+  order: number;
+  title: string;
+}
+
+export const ProjectClassificationItemEntity: Type<ProjectClassificationItemEntity> = new Type<ProjectClassificationItemEntity>("ProjectClassificationItem");
+export interface ProjectClassificationItemEntity extends Entities.Entity {
+  Type: "ProjectClassificationItem";
+  number: number;
+  title: string;
+  description: string;
+  answers: Entities.MList<ProjectClassificationAnswerEntity>;
+}
+
+export namespace ProjectClassificationItemOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectClassificationItemEntity> = registerSymbol("Operation", "ProjectClassificationItemOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectClassificationItemEntity> = registerSymbol("Operation", "ProjectClassificationItemOperation.Delete");
+}
+
 export const ProjectEmailRecipientEmbedded: Type<ProjectEmailRecipientEmbedded> = new Type<ProjectEmailRecipientEmbedded>("ProjectEmailRecipientEmbedded");
 export interface ProjectEmailRecipientEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectEmailRecipientEmbedded";

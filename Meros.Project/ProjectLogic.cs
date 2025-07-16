@@ -240,6 +240,7 @@ public static class ProjectLogic
             ProjectGraph.Register();
             AccessTokenLogic.Start(sb);
             PracticeLogic.Start(sb);
+            ProjectClassificationLogic.Start(sb);
         }
     }
 
