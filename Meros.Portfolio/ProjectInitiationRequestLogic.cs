@@ -49,6 +49,8 @@ public static class ProjectInitiationRequestLogic
     public static decimal AllocatedBudget(this ProjectInitiationRequestEntity e) =>
         As.Expression(() => e.Type == ProjectType.Program ? e.Projects().Sum(b => b.Budget()) : e.Budget());
 
+
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -65,7 +67,10 @@ public static class ProjectInitiationRequestLogic
                     e.Id,
                     e.ProjectTitle,
                     e.Type,
-                    Progress = (decimal?)e.Objective()!.Progress,
+                    Progress = new ObjectivesProgresDTO { 
+                        Progress = e.Objective()!.Progress, 
+                        HasWarning = (bool?)e.Objective()!.HasWarning(), 
+                    },
                     e.Initiator,
                     e.State,
                     e.DateOfRequest,
@@ -368,4 +373,11 @@ public class BudgetDTO
 {
     public decimal Budget;
     public decimal Allocated;
+}
+
+
+public class ObjectivesProgresDTO
+{
+    public decimal? Progress;
+    public bool? HasWarning;
 }
