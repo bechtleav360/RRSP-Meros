@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo, EnumLine, CheckboxLine, TextAreaLine } from '@framework/Lines'
+import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo, EnumLine, CheckboxLine, TextAreaLine, FontAwesomeIcon, TextBoxLine } from '@framework/Lines'
 import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator'
 import { FileLine } from '@extensions/Signum.Files/Files';
@@ -82,7 +82,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
             <table className="table">
               <thead>
                 <tr>
-                  <th scope="col">{ProjectStatusReportMessage.KeyIndicator.niceToString()}</th>
+                  <th scope="col">{ProjectStatusReportMessage.KeyIndicator.niceToString()} (KPI)</th>
                   <th scope="col">{ProjectStatusReportEntity.nicePropertyName(a => a.budget.lastStatus)}</th>
                   <th scope="col" style={{ minWidth: "76px" }}>{ProjectStatusReportEntity.nicePropertyName(a => a.budget.status)}</th>
                   <th scope="col">{ProjectStatusReportEntity.nicePropertyName(a => a.budget.comment)}</th>
@@ -298,19 +298,40 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded> })
 
 function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded> }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "None" });
+
+  const forceUpdate = useForceUpdate();
+
+  const [forceShow, setForceShow] = React.useState<boolean>();
+
+  const hasFicticious = Boolean(p.ctx.value.fictiveComment || p.ctx.value.fictiveLastStatus || p.ctx.value.fictiveStatus);
+
   return (
-    <tr>
-      <th scope="row" style={{ whiteSpace: "nowrap" }}>{ctx.niceName()}</th>
-      <td style={{ verticalAlign: "middle" }}> <div className="rounded-circle"
-        style={{
-          width: "20px",
-          height: "20px",
-          backgroundColor: getStatusColor(ctx.value.lastStatus)
-        }}
-      /> </td>
-      <td> <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
-      <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
-    </tr>
+    <>
+      <tr>
+        <th scope="row" style={{ whiteSpace: "nowrap" }}>{ctx.niceName()} {!forceShow && !hasFicticious && <a href="#" className="sf-shy-link" onClick={() => setForceShow(a => !a)} title={p.ctx.niceName(a => a.fictiveStatus)}><FontAwesomeIcon icon="hand-fingers-crossed" /></a>}</th>
+        <td style={{ verticalAlign: "middle" }}> {<div className="rounded-circle"
+          style={{
+            width: "20px",
+            height: "20px",
+            backgroundColor: getStatusColor(ctx.value.lastStatus)
+          }}
+        />} </td>
+        <td className={hasFicticious ? "opacity-50" : undefined}> <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> </td>
+        <td className={hasFicticious ? "opacity-50" : undefined}> <TextBoxLine ctx={ctx.subCtx(p => p.comment)} /> </td>
+      </tr>
+      {(forceShow || hasFicticious) && <tr className="bg-light">
+        <th scope="row" style={{ whiteSpace: "nowrap" }}>{!hasFicticious && <a href="#" className="sf-shy-link" onClick={() => setForceShow(a => !a)} title={p.ctx.niceName(a => a.fictiveStatus)}><FontAwesomeIcon icon="hand-fingers-crossed" /></a>}</th>
+        <td style={{ verticalAlign: "middle" }}> {ctx.value.fictiveLastStatus && <div className="rounded-circle"
+          style={{
+            width: "20px",
+            height: "20px",
+            backgroundColor: getStatusColor(ctx.value.fictiveLastStatus)
+          }}
+        />} </td>
+        <td> <EnumLine ctx={ctx.subCtx(p => p.fictiveStatus)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} onChange={forceUpdate} /> </td>
+        <td> <TextBoxLine ctx={ctx.subCtx(p => p.fictiveComment)} onChange={forceUpdate} /> </td>
+      </tr>}
+    </>
   );
 }
 
