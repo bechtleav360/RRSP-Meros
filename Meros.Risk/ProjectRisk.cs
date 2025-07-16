@@ -116,7 +116,7 @@ public class ProjectRiskMeasureEmbedded : EmbeddedEntity
     public string MeasureDescription { get; set; }
 
     [Unit("€")]
-    public int ReducedRiskValue { get; set; }
+    public decimal ReducedRiskValue { get; set; }
 
     [Unit("PD"), Format("0.00")]
     public decimal CostsInPD { get; set; }
