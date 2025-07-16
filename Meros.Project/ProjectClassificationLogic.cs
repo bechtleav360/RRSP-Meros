@@ -17,6 +17,17 @@ public static class ProjectClassificationLogic
                     e.Number,
                     e.Title
                 });
+
+            sb.Include<ProjectClassificationEntity>()
+                  .WithSave(ProjectClassificationOperation.Save)
+                  .WithDelete(ProjectClassificationOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Project,
+                      e.Classification,
+                  });
         }
     }
 }

@@ -41,3 +41,42 @@ public class ProjectClassificationAnswerEntity : Entity, ICanBeOrdered
     public string Title { get; set; }
 }
 
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectClassificationEntity : Entity
+{
+    public Lite<ProjectEntity> Project { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<ProjectClassificationAnswerEmbedded> Answers { get; set; } = [];
+
+    public ProjectClassificationType Classification { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Project} {Classification}");
+}
+
+public class ProjectClassificationAnswerEmbedded : EmbeddedEntity
+{
+    public Lite<ProjectClassificationItemEntity> Question { get; set; }
+    public Lite<ProjectClassificationAnswerEntity> Answer { get; set; }
+    public int Score { get; set; }
+}
+
+[AutoInit]
+public static class ProjectClassificationOperation
+{
+    public static readonly ExecuteSymbol<ProjectClassificationEntity> Save;
+    public static readonly DeleteSymbol<ProjectClassificationEntity> Delete;
+}
+
+public enum ProjectClassificationType
+{
+    Small,
+    Medium,
+    Large
+}
+
+public enum ProjectClassificationMessage
+{
+    PleaseSelectOneOfTheOptions
+}
