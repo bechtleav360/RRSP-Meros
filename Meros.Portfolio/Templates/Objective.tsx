@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityLine, EntityRepeater, EntityStrip, EntityTable, FontAwesomeIcon, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
+import { ChildObjectiveEmbedded, KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
 import { useAPI } from "@framework/Hooks";
 import { Finder } from "@framework/Finder";
 import { ProjectEntity, ProjectType } from "../../Meros.Project/Meros.Project";
@@ -10,7 +10,7 @@ import { Entity, Lite } from "@framework/Signum.Entities";
 
 export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-
+  const hasWarning = Finder.useInDB<boolean>(ctx.value, ObjectiveEntity.token(o => o.entity).expression("HasWarning"), [ctx.value]);
   const projectInitInfo = useAPI(async () => ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ?
     await Finder.inDBMany(p.ctx.value.scope, {
       type: ProjectInitiationRequestEntity.token(a => a.entity.type),
@@ -75,7 +75,9 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
           <AutoLine ctx={ctx.subCtx(a => a.title)} />
         </div>
         <div className="col-sm-3">
-          <AutoLine ctx={ctx.subCtx(a => a.progress)} readOnly />
+          <AutoLine ctx={ctx.subCtx(a => a.progress)} readOnly
+            label={<span>{ObjectiveEntity.nicePropertyName(o => o.progress)}{hasWarning && <FontAwesomeIcon className='ms-1' icon='warning' color='orange'/>}</span>} 
+          />
 
         </div>
       </div>
@@ -98,7 +100,7 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
 
 function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> | null, isLeafProject: boolean, filterObjective: FilterOption | undefined }) {
 
-  const [isOpen, setIsOpen] = React.useState<boolean>(() => p.ctx.value.isNew == true || p.isLeafProject);
+  const [isOpen, setIsOpen] = React.useState<boolean>(() => p.ctx.value.isNew == true || p.isLeafProject || p.ctx.value.newChildObjectiveAdded);
 
   const krCtx = p.ctx;
 
@@ -157,12 +159,7 @@ function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> |
               columns={[
                 {
                   property: p => p.objective,
-                  template: ectx => <EntityLine ctx={ectx.subCtx(a => a.objective)} findOptions={{
-                    queryName: ObjectiveEntity,
-                    filterOptions: [
-                      p.filterObjective
-                    ]
-                  }} />
+                  template: ectx => <ObjectiveLine ctx={ectx} filterObjective={p.filterObjective} />
                 },
                 {
                   property: p => p.weight,
@@ -177,4 +174,16 @@ function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> |
       </div>
     </div>
   );
+}
+
+function ObjectiveLine(p: { ctx: TypeContext<ChildObjectiveEmbedded>, filterObjective: FilterOption | undefined }) {
+  const ctx = p.ctx;
+  const hasWarning = Finder.useInDB<boolean>(ctx.value.objective, ObjectiveEntity.token(o => o.entity).expression("HasWarning"))
+  return <div className='d-flex align-items-center'>
+    {(!ctx.value.weight || hasWarning) && <FontAwesomeIcon className='me-3' icon='warning' color='orange' />}
+    <EntityLine ctx={ctx.subCtx(a => a.objective)} formGroupHtmlAttributes={{ style: { flexGrow: 1 } }} findOptions={{
+      queryName: ObjectiveEntity,
+      filterOptions: [p.filterObjective]
+    }} />
+  </div>;
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactEventHandler } from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -19,6 +19,7 @@ import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
 import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
+import { Lite } from '@framework/Signum.Entities';
 
 export namespace PortfolioClient {
   
@@ -55,15 +56,81 @@ export namespace PortfolioClient {
     });
 
     Finder.formatRules.push({
+      name: "ObjectivesProgresDTO",
+      isApplicable: qt => qt.type.name == "ObjectivesProgresDTO",
+      formatter: qt => {
+        return new Finder.CellFormatter((dtoCell, ctx) => {
+          if (!dtoCell)
+            return undefined;
+          var progress = dtoCell.progress * 1000 / 10;
+          var hasWarning = dtoCell.hasWarning;
+          var width = Math.abs(progress);
+          if (width > 100)
+            width = 100;
+          function handleClick(e: React.MouseEvent<any>) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (PortfolioEntity.isLite(ctx.row.entity)) {
+              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, PortfolioEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
+            }
+            else if (ProjectInitiationRequestEntity.isLite(ctx.row.entity)) {
+              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, ProjectInitiationRequestEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
+            }
+
+            else
+              throw "Object Progressbar doesn't support this Entity";
+          }
+
+          return <div className='d-flex' onClick={handleClick} style={{ cursor: 'pointer' }}>
+            <div className="progress" style={{ width: 80, height: 13 }} title={(progress).toString()} onClick={handleClick} >
+              <div className="progress-bar" role="progressbar" onClick={handleClick} style={{
+                width: `${width}%`,
+                backgroundColor: progress < 0 ? 'red' : progress > 100 ? 'purple' : 'green'
+              }} >{progress}%</div>
+            </div>
+            {hasWarning && <FontAwesomeIcon className='ms-1' icon='warning' color='orange' fontSize='12' onClick={handleClick} />}
+          </div>;
+
+        }
+          , false, "centered-cell");
+      }
+    });
+
+    Finder.addSettings({
+      queryName: ObjectiveEntity,
+      hiddenColumns: [
+        { token: ObjectiveEntity.token(o => o.entity).expression("HasWarning") },
+      ],
+      formatters: {
+        'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
+          <div style={{ textAlign: 'center' }}>
+            <a href='#' title={MeetingProtocolEntity.nicePluralName()}
+              onClick={e => {
+                e.preventDefault();
+                Finder.explore({
+                  queryName: MeetingProtocolEntity,
+                  filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.project), value: ctx.row.entity, frozen: true }]
+                });
+              }}>
+              <FontAwesomeIcon icon='handshake' color='gray' />
+            </a>
+          </div>, false)
+      }
+    });
+
+    Finder.formatRules.push({
       name: "OKRProgress",
       isApplicable: qt => qt.propertyRoute == "(Objective).Progress" || qt.propertyRoute == "(KeyResult).Progress",
       formatter: qt => {
-        return new Finder.CellFormatter((cell) => cell ? <div className="progress" style={{ height: 13 }} title={(cell * 100).toString()}>
-          <div className="progress-bar" role="progressbar" style={{
-            width: `${cell * 100}%`,
-            backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : 'green'
-          }} >{cell * 100}%</div>
-        </div>  : undefined, false, "centered-cell");
+        return new Finder.CellFormatter((cell, ctx) => {
+          console.log(ctx);
+          return cell ? <div className="progress" style={{ height: 13 }} title={(cell * 100).toString()}>
+            <div className="progress-bar" role="progressbar" style={{
+              width: `${cell * 100}%`,
+              backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : 'green'
+            }} >{cell * 100}%</div>
+          </div> : undefined
+        }, false, "centered-cell");
       }
     });
 

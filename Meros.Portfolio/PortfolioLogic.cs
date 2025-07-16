@@ -74,7 +74,11 @@ public static class PortfolioLogic
                       Entity = e,
                       e.Id,
                       e.Name,
-                      Progress = (decimal?)e.Objective()!.Progress,
+                      Progress = new ObjectivesProgresDTO
+                      {
+                          Progress = e.Objective()!.Progress,
+                          HasWarning = (bool?)e.Objective()!.HasWarning(),
+                      },
                       e.Responsible,
                       e.ParentPortfolio,
                       e.StartYear,

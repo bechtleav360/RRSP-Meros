@@ -114,6 +114,9 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
     [StringLengthValidator(Max = 200)]
     public string? FictiveComment { get; set; }
 
+    [AutoExpressionField]
+    public ProjectProgressType FictiveOrRealStatus => As.Expression(() => FictiveStatus ?? Status);
+
     public ProjectProgressStatusEmbedded Clone() =>
         new ProjectProgressStatusEmbedded
         {

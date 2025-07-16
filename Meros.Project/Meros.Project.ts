@@ -160,6 +160,60 @@ export namespace ProjectAlertMessage {
   export const _0HaveBeenRemovedAsMemberOfTarget: MessageKey = new MessageKey("ProjectAlertMessage", "_0HaveBeenRemovedAsMemberOfTarget");
 }
 
+export const ProjectClassificationAnswerEmbedded: Type<ProjectClassificationAnswerEmbedded> = new Type<ProjectClassificationAnswerEmbedded>("ProjectClassificationAnswerEmbedded");
+export interface ProjectClassificationAnswerEmbedded extends Entities.EmbeddedEntity {
+  Type: "ProjectClassificationAnswerEmbedded";
+  question: Entities.Lite<ProjectClassificationItemEntity>;
+  answer: Entities.Lite<ProjectClassificationAnswerEntity>;
+  score: number;
+}
+
+export const ProjectClassificationAnswerEntity: Type<ProjectClassificationAnswerEntity> = new Type<ProjectClassificationAnswerEntity>("ProjectClassificationAnswer");
+export interface ProjectClassificationAnswerEntity extends Entities.Entity {
+  Type: "ProjectClassificationAnswer";
+  classificationItem: Entities.Lite<ProjectClassificationItemEntity>;
+  score: number;
+  order: number;
+  title: string;
+}
+
+export const ProjectClassificationEntity: Type<ProjectClassificationEntity> = new Type<ProjectClassificationEntity>("ProjectClassification");
+export interface ProjectClassificationEntity extends Entities.Entity {
+  Type: "ProjectClassification";
+  project: Entities.Lite<ProjectEntity>;
+  answers: Entities.MList<ProjectClassificationAnswerEmbedded>;
+  classification: ProjectClassificationType;
+}
+
+export const ProjectClassificationItemEntity: Type<ProjectClassificationItemEntity> = new Type<ProjectClassificationItemEntity>("ProjectClassificationItem");
+export interface ProjectClassificationItemEntity extends Entities.Entity {
+  Type: "ProjectClassificationItem";
+  number: number;
+  title: string;
+  description: string;
+  answers: Entities.MList<ProjectClassificationAnswerEntity>;
+}
+
+export namespace ProjectClassificationItemOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectClassificationItemEntity> = registerSymbol("Operation", "ProjectClassificationItemOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectClassificationItemEntity> = registerSymbol("Operation", "ProjectClassificationItemOperation.Delete");
+}
+
+export namespace ProjectClassificationMessage {
+  export const PleaseSelectOneOfTheOptions: MessageKey = new MessageKey("ProjectClassificationMessage", "PleaseSelectOneOfTheOptions");
+}
+
+export namespace ProjectClassificationOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectClassificationEntity> = registerSymbol("Operation", "ProjectClassificationOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectClassificationEntity> = registerSymbol("Operation", "ProjectClassificationOperation.Delete");
+}
+
+export const ProjectClassificationType: EnumType<ProjectClassificationType> = new EnumType<ProjectClassificationType>("ProjectClassificationType");
+export type ProjectClassificationType =
+  "Small" |
+  "Medium" |
+  "Large";
+
 export const ProjectEmailRecipientEmbedded: Type<ProjectEmailRecipientEmbedded> = new Type<ProjectEmailRecipientEmbedded>("ProjectEmailRecipientEmbedded");
 export interface ProjectEmailRecipientEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectEmailRecipientEmbedded";

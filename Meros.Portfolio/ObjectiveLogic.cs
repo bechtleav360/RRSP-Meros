@@ -14,6 +14,9 @@ public static class ObjectiveLogic
     public static ObjectiveEntity? Objective(this ProjectInitiationRequestEntity e) =>
         As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)).FirstOrDefault());
 
+    [AutoExpressionField]
+    public static bool HasWarning(this ObjectiveEntity e) => As.Expression(() => e.KeyResults.Any(kr => kr.NewChildObjectiveAdded));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -31,6 +34,8 @@ public static class ObjectiveLogic
                     e.Scope
                 });
             ObjectiveGraph.Register();
+
+            QueryLogic.Expressions.Register((ObjectiveEntity o) => o.HasWarning());
 
             sb.Schema.EntityEvents<ObjectiveEntity>()
                 .RegisterBinding(o => o.ParentKeyResults, () => true, () => (obj, rowId) => ToMListWithIds(Database.Query<KeyResultEntity>().Where(kr => kr.ChildObjectives.Any(a => a.Objective.Is(obj))).Select(a => a.ToLite())));
