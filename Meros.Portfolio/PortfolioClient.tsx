@@ -59,7 +59,10 @@ export namespace PortfolioClient {
       isApplicable: qt => qt.propertyRoute == "(Objective).Progress" || qt.propertyRoute == "(KeyResult).Progress",
       formatter: qt => {
         return new Finder.CellFormatter((cell) => cell ? <div className="progress" style={{ height: 13 }} title={(cell * 100).toString()}>
-          <div className="progress-bar bg-success" role="progressbar" style={{ width: `${cell * 100}%` }} >{cell * 100}%</div>
+          <div className="progress-bar" role="progressbar" style={{
+            width: `${cell * 100}%`,
+            backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : 'green'
+          }} >{cell * 100}%</div>
         </div>  : undefined, false, "centered-cell");
       }
     });
