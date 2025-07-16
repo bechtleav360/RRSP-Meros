@@ -40,8 +40,8 @@ public static class PortfolioLogic
         As.Expression(() => e.Budget() - e.Consumed());
 
     [AutoExpressionField]
-    public static decimal? Progress(this PortfolioEntity e) =>
-        As.Expression(() => e.Budget() == 0 ? null : e.Projects().Sum(p => p.LastProjectStatusReport()!.OverallProgress!.Progress * p.LastProjectStatusReport()!.ConsumedCost!.MaxCost) / e.Budget()) ;
+    public static decimal? BudgetProgress(this PortfolioEntity e) =>
+        As.Expression(() => e.Budget() == 0 ? (decimal?)null : e.Projects().Sum(p => p.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost) / e.Budget()) ;
 
     [AutoExpressionField]
     public static ProjectProgressType? Risk(this PortfolioEntity e) =>
@@ -74,6 +74,7 @@ public static class PortfolioLogic
                       Entity = e,
                       e.Id,
                       e.Name,
+                      Progress = (decimal?)e.Objective()!.Progress,
                       e.Responsible,
                       e.ParentPortfolio,
                       e.StartYear,

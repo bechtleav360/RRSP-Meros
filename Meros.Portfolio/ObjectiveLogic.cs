@@ -5,17 +5,29 @@ namespace Meros.Portfolio;
 
 public static class ObjectiveLogic
 {
+
+    [AutoExpressionField]
+    public static ObjectiveEntity? Objective(this PortfolioEntity e) =>
+        As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)).FirstOrDefault());
+
+    [AutoExpressionField]
+    public static ObjectiveEntity? Objective(this ProjectInitiationRequestEntity e) =>
+        As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)).FirstOrDefault());
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<ObjectiveEntity>()
                 .WithVirtualMList(o => o.KeyResults, k => k.Objective)
+                .WithExpressionFrom((PortfolioEntity p) => p.Objective())
+                .WithExpressionFrom((ProjectInitiationRequestEntity p) => p.Objective())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.Title,
+                    e.Progress,
                     e.Scope
                 });
             ObjectiveGraph.Register();
@@ -62,9 +74,7 @@ public static class ObjectiveLogic
                     .UnsafeDeleteMList();
 
                     UpdateWarnings();
-                    UpdateProgress();
-
-                    
+                    UpdateProgress();                    
                 },
             }.Register();
 
@@ -104,22 +114,24 @@ public static class ObjectiveLogic
         {
             for (int i = 0; i < 10; i++)
             {
-
                 var updatedObj = (from obj in Database.Query<ObjectiveEntity>()
-                                  let shouldProgress = obj.KeyResults.Sum(kr => kr.Weight * kr.Progress) /
-                                          obj.KeyResults.Sum(kr => kr.Weight)
-                                  where shouldProgress != obj.Progress
+                                  let totalWeight = obj.KeyResults.Sum(kr => kr.Weight)
+                                  let weightedSum = obj.KeyResults.Sum(kr => kr.Weight * (kr.Progress ?? 0))
+                                  let shouldProgress = totalWeight == 0 ? 0 : Math.Round(weightedSum / totalWeight, 2)
+                                  where !obj.Progress.HasValue || shouldProgress != obj.Progress
                                   select new { obj, shouldProgress })
                    .UnsafeUpdatePart(p => p.obj)
                    .Set(obj => obj.Progress, p => p.shouldProgress)
                    .Execute();
 
                 var updateKrs = (from kr in Database.Query<KeyResultEntity>()
-                                 where kr.Objective.Entity.Scope is Lite<ProjectInitiationRequestEntity> && ((Lite<ProjectInitiationRequestEntity>)kr.Objective.Entity.Scope).Entity.Type != ProjectType.Program 
-                                 let shouldProgress = kr.ChildObjectives.All(co => co.Weight == null) ? 0 :
-                                     kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value * co.Objective.Entity.Progress) /
-                                         kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight)
-                                 where shouldProgress != kr.Progress
+                                 where kr.Objective.Entity.Scope is Lite<PortfolioEntity> ||
+                                    kr.Objective.Entity.Scope is Lite<ProjectInitiationRequestEntity> && 
+                                    ((Lite<ProjectInitiationRequestEntity>)kr.Objective.Entity.Scope).Entity.Type == ProjectType.Program                                    
+                                 let totalWeight = kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value)
+                                 let weightedSum = kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value * (co.Objective.Entity.Progress ?? 0))
+                                 let shouldProgress = kr.ChildObjectives.All(co => co.Weight == null) || totalWeight == 0 ? 0 : Math.Round(weightedSum / totalWeight, 2)                                        
+                                 where !kr.Progress.HasValue || shouldProgress != kr.Progress
                                  select new { kr, shouldProgress })
                    .UnsafeUpdatePart(p => p.kr)
                    .Set(kr => kr.Progress, p => p.shouldProgress)

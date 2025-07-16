@@ -62,6 +62,7 @@ public static class ProjectInitiationRequestLogic
                     e.Id,
                     e.ProjectTitle,
                     e.Type,
+                    Progress = (decimal?)e.Objective()!.Progress,
                     e.Initiator,
                     e.State,
                     e.DateOfRequest,

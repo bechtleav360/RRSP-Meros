@@ -16,7 +16,6 @@ import { ProjectProgressType } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
-import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
@@ -52,6 +51,16 @@ export namespace PortfolioClient {
       isApplicable: qt => qt.type.name == "BudgetDTO",
       formatter: qt => {
         return new Finder.CellFormatter((cell) => cell ? <BudgetCell cell={cell} /> : undefined, false, "centered-cell");
+      }
+    });
+
+    Finder.formatRules.push({
+      name: "OKRProgress",
+      isApplicable: qt => qt.propertyRoute == "(Objective).Progress" || qt.propertyRoute == "(KeyResult).Progress",
+      formatter: qt => {
+        return new Finder.CellFormatter((cell) => cell ? <div className="progress" style={{ height: 13 }} title={(cell * 100).toString()}>
+          <div className="progress-bar bg-success" role="progressbar" style={{ width: `${cell * 100}%` }} >{cell * 100}%</div>
+        </div>  : undefined, false, "centered-cell");
       }
     });
 
