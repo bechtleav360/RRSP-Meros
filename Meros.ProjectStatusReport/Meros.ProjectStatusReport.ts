@@ -75,6 +75,9 @@ export interface ProjectProgressStatusEmbedded extends Entities.EmbeddedEntity {
   status: Project.ProjectProgressType;
   lastStatus: Project.ProjectProgressType;
   comment: string | null;
+  fictiveLastStatus: Project.ProjectProgressType | null;
+  fictiveStatus: Project.ProjectProgressType | null;
+  fictiveComment: string | null;
 }
 
 export const ProjectProjectStatusReportMixin: Type<ProjectProjectStatusReportMixin> = new Type<ProjectProjectStatusReportMixin>("ProjectProjectStatusReportMixin");

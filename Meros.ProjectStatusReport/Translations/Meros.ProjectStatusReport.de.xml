@@ -42,7 +42,7 @@
   <Type Name="ProjectProjectStatusReportMixin">
     <Member Name="StatusReportEmailTemplate" Description="E-Mail-Vorlage für Statusberichte" />
   </Type>
-  <Type Name="ProjectStatusReportEntity" Description="Projektstatusbericht" Gender="m">
+  <Type Name="ProjectStatusReportEntity" Description="Projektstatusbericht" PluralDescription="Projektstatusberichte" Gender="m">
     <Member Name="AddOrderPositionsToReport" Description="Auftragspositionen zum Bericht hinzufügen" />
     <Member Name="Budget" Description="Budget" />
     <Member Name="ConsumedCost" Description="Verbrauchte Kosten" />

@@ -77,10 +77,10 @@ public static class ProjectRiskLogic
         null);
 
     [AutoExpressionField]
-    public static int? ReducedRiskValue(this ProjectRiskEntity e) => As.Expression(() =>
+    public static decimal? ReducedRiskValue(this ProjectRiskEntity e) => As.Expression(() =>
         e.SelectedMeasure == RiskMeasureType.Preventive ? e.Preventive!.ReducedRiskValue :
         e.SelectedMeasure == RiskMeasureType.Corrective ? e.Corrective!.ReducedRiskValue :
-        (int?)null);
+        (decimal?)null);
 
     [AutoExpressionField]
     public static decimal MeasuredImpactValue(this ProjectRiskEntity e) => As.Expression(() =>

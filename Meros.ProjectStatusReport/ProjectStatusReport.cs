@@ -19,20 +19,27 @@ public class ProjectStatusReportEntity : Entity
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
+    
     public ProjectOverallProgressEmbedded LastOverallProgress { get; set; }
     
     public ProjectOverallProgressEmbedded OverallProgress { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded Budget { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded Scope { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded TimeLine { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded Resources { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded RisksAndIssues { get; set; }
 
+    [AutoExpandSubTokens(false)]
     public ProjectProgressStatusEmbedded Dependencies { get; set; }
 
     [NotNullValidator(DisabledInModelBinder = true)]
@@ -88,6 +95,14 @@ public class ProjectOverallProgressEmbedded : EmbeddedEntity
 
     [StringLengthValidator(Max = 200)]
     public string Comment { get; set; }
+
+    public ProjectOverallProgressEmbedded Clone() =>
+      new ProjectOverallProgressEmbedded
+      {
+          Status = Status,
+          Progress = Progress,
+          Comment = Comment
+      };
 }
 
 
@@ -99,6 +114,35 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
 
     [StringLengthValidator(Max = 200)]
     public string? Comment { get; set; }
+
+    public ProjectProgressType? FictiveLastStatus { get; set; }
+    public ProjectProgressType? FictiveStatus { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? FictiveComment { get; set; }
+
+    [AutoExpressionField]
+    public ProjectProgressType FictiveOrRealStatus => As.Expression(() => FictiveStatus ?? Status);
+
+    public ProjectProgressStatusEmbedded Clone() =>
+        new ProjectProgressStatusEmbedded
+        {
+            Status = Status,
+            LastStatus = Status,
+            Comment = Comment,
+
+            FictiveStatus = FictiveStatus,
+            FictiveLastStatus = FictiveLastStatus,
+            FictiveComment = FictiveComment,
+        };
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(FictiveComment) && FictiveComment.IsNullOrEmpty() && FictiveStatus.HasValue)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 public enum RiskOrIssueType 
@@ -117,6 +161,14 @@ public class RiskOrIssueEmbedded : EmbeddedEntity
 
     [StringLengthValidator(Min=3, Max = 150)]
     public string MitigationMeasure { get; set; }
+
+    public RiskOrIssueEmbedded Clone() =>
+       new RiskOrIssueEmbedded
+       {
+           Type = Type,
+           RiskOrIssue = RiskOrIssue,
+           MitigationMeasure = MitigationMeasure
+       };
 }
 
 public class MilestoneEmbedded : EmbeddedEntity
@@ -127,6 +179,14 @@ public class MilestoneEmbedded : EmbeddedEntity
     public DateOnly TargetDate { get; set; }
 
     public DateOnly? ActualDate { get; set; }
+
+    public MilestoneEmbedded Clone() =>
+      new MilestoneEmbedded
+      {
+          Milestone = Milestone,
+          TargetDate = TargetDate,
+          ActualDate = ActualDate
+      };
 }
 
 public class CompletedActivityEmbedded : EmbeddedEntity
@@ -158,6 +218,15 @@ public class PendingDecisionEmbedded : EmbeddedEntity
 
     [StringLengthValidator(Max = 150)]
     public string? Comment { get; set; }
+
+    public PendingDecisionEmbedded Clone() =>
+      new PendingDecisionEmbedded
+      {
+          Description = Description,
+          Responsible = Responsible,
+          Comment = Comment,
+          Date = Date
+      };
 }
 
 public class ConsumedTimeStatisticsEmbedded : EmbeddedEntity

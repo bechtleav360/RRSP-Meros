@@ -3,11 +3,12 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
-    KeyResultEntity,
+  KeyResultEntity,
   ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
-  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation,  
+  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation,
   ProjectPrioritizationEntity,
-  ProjectPrioritizationOperation
+  ProjectPrioritizationOperation,
+  ProjectStatusKeyResultsMixin
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
@@ -20,11 +21,13 @@ import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
 import { Lite } from '@framework/Signum.Entities';
+import ProjectStatusReport from '../Meros.ProjectStatusReport/Templates/ProjectStatusReport';
+import ProjectStatusKeyResults from './Templates/ProjectStatusKeyResults';
 
 export namespace PortfolioClient {
-  
+
   export function start(options: { routes: RouteObject[] }): void {
-  
+
     ChangeLogClient.registerChangeLogModule("Meros.Portfolio", () => import("./Changelog"));
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), { modalSize: 'xl', supportsAdditionalTabs: true }));
@@ -38,12 +41,15 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(ObjectiveEntity, a => import('./Templates/Objective')));
     Navigator.addSettings(new EntitySettings(KeyResultEntity, undefined, { isFindable: true }));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
+    ProjectStatusReport.keyResults = ctx => <ProjectStatusKeyResults ctx={ctx.subCtx(ProjectStatusKeyResultsMixin)} />;
 
     Finder.formatRules.push({
       name: "ProjectProgressType",
       isApplicable: qt => qt.type.name == ProjectProgressType.typeName,
       formatter: qt => {
-        return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}><FontAwesomeIcon icon={"circle"} /></div> : undefined, false, "centered-cell");      
+        return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}>
+          <FontAwesomeIcon icon={"circle"} />
+        </div> : undefined, false, "centered-cell");
       }
     });
 
@@ -141,12 +147,12 @@ export namespace PortfolioClient {
           <div style={{ textAlign: 'center' }}>
             <a href='#' title={MeetingProtocolEntity.nicePluralName()}
               onClick={e => {
-              e.preventDefault();
-              Finder.explore({
-                queryName: MeetingProtocolEntity,
-                filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.project), value: ctx.row.entity, frozen: true }]
-              });
-            }}>
+                e.preventDefault();
+                Finder.explore({
+                  queryName: MeetingProtocolEntity,
+                  filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.project), value: ctx.row.entity, frozen: true }]
+                });
+              }}>
               <FontAwesomeIcon icon='handshake' color='gray' />
             </a>
           </div>, false)
@@ -212,7 +218,7 @@ export namespace PortfolioClient {
       commonOnClick: async oc => {
         var reason = await AutoLineModal.show({
           propertyRoute: ProjectInitiationRequestEntity.propertyRouteAssert(a => a.declineReason),
-          label : null,
+          label: null,
           message: ProjectInitiationMessage.PleaseProvideTheReasonForDecliningTheRequest.niceToString(),
           allowEmptyValue: false,
           modalSize: "md",
@@ -234,7 +240,7 @@ export namespace PortfolioClient {
       hideOnCanExecute: true,
     }));
   }
-  
+
   export namespace API {
   }
 }

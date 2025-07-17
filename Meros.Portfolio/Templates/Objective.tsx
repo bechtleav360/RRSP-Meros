@@ -1,12 +1,14 @@
 import React from "react";
 import { AutoLine, EntityLine, EntityRepeater, EntityStrip, EntityTable, FontAwesomeIcon, TypeContext } from "../../../Framework/Signum/React/Lines";
 import { ChildObjectiveEmbedded, KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
-import { useAPI } from "@framework/Hooks";
+import { useAPI, useForceUpdate } from "@framework/Hooks";
 import { Finder } from "@framework/Finder";
 import { ProjectEntity, ProjectType } from "../../Meros.Project/Meros.Project";
 import Collapse from 'react-bootstrap/Collapse'
 import { FilterOperation, FilterOption, FindOptions } from "@framework/Search";
-import { Entity, Lite } from "@framework/Signum.Entities";
+import { Entity, EntityControlMessage, Lite } from "@framework/Signum.Entities";
+import { ColorPaletteMessage } from "@extensions/Signum.Chart/ColorPalette/Signum.Chart.ColorPalette";
+import { classes, roundTwoDecimals } from "@framework/Globals";
 
 export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
@@ -56,6 +58,10 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
 
         undefined;
 
+
+  const [editConfig, setEditConfig] = React.useState<boolean>(p.ctx.value.isNew ?? false);
+
+
   return (
     <div>
       <div className="row">
@@ -76,7 +82,7 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
         </div>
         <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.progress)} readOnly
-            label={<span>{ObjectiveEntity.nicePropertyName(o => o.progress)}{hasWarning && <FontAwesomeIcon className='ms-1' icon='warning' color='orange'/>}</span>} 
+            label={<span>{ObjectiveEntity.nicePropertyName(o => o.progress)}{hasWarning && <FontAwesomeIcon className='ms-1' icon='warning' color='orange' />}</span>}
           />
 
         </div>
@@ -93,16 +99,27 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
         ],
       }} create={false} />}
 
-      {isLeafProject != null && <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} avoidFieldSet="h4" getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isLeafProject={isLeafProject} filterObjective={filterObjective} />} />}
+      {isLeafProject != null && <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} find={false} labelIcon={<a href="#" className={classes("ms-1", "sf-line-button", "sf-find")}
+        title={EntityControlMessage.Edit.niceToString()}
+        onClick={e => {
+          e.preventDefault();
+          setEditConfig(!editConfig);
+        }}>
+        <FontAwesomeIcon icon="edit" size="sm" />
+      </a>} avoidFieldSet="h4"
+        getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isLeafProject={isLeafProject} filterObjective={filterObjective} editConfig={editConfig} />} />}
     </div>
   );
 }
 
-function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> | null, isLeafProject: boolean, filterObjective: FilterOption | undefined }) {
+function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> | null, isLeafProject: boolean, filterObjective: FilterOption | undefined, editConfig: boolean }) {
 
   const [isOpen, setIsOpen] = React.useState<boolean>(() => p.ctx.value.isNew == true || p.isLeafProject || p.ctx.value.newChildObjectiveAdded);
 
-  const krCtx = p.ctx;
+  const ctx = p.ctx;
+  const kr = ctx.value;
+
+  const forceUpdate = useForceUpdate();
 
   return (
     <div>
@@ -119,20 +136,21 @@ function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> |
                 marginTop: "26px"
               }} />
             </a>
-
-            <AutoLine ctx={krCtx.subCtx(kr => kr.title)} />
+            <div className="flex-fill">
+              <AutoLine ctx={ctx.subCtx(kr => kr.title)} readOnly={!p.editConfig} />
+            </div>
           </div>
         </div>
 
         <div className="col-sm-2">
-          <AutoLine ctx={krCtx.subCtx(kr => kr.weight)} />
+          <AutoLine ctx={ctx.subCtx(kr => kr.weight)} readOnly={!p.editConfig} />
         </div>
 
         <div className="col-sm-2">
-          <AutoLine ctx={krCtx.subCtx(kr => kr.progress)} readOnly={!p.isLeafProject} />
+          <AutoLine ctx={ctx.subCtx(kr => kr.progress)} readOnly={!p.isLeafProject} />
         </div>
         <div className="col-sm-2">
-          <AutoLine ctx={krCtx.subCtx(kr => kr.targetDate)} />
+          <AutoLine ctx={ctx.subCtx(kr => kr.targetDate)} readOnly={!p.editConfig} />
 
 
         </div>
@@ -142,28 +160,53 @@ function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> |
           <div>
             <div className="row">
               <div className="col-sm-6">
-                <AutoLine ctx={krCtx.subCtx(kr => kr.description)} />
+                <AutoLine ctx={ctx.subCtx(kr => kr.description)} readOnly={!p.editConfig} />
               </div>
               <div className="col-sm-2">
-                <AutoLine ctx={krCtx.subCtx(kr => kr.baseValue)} mandatory={'warning'} />
+                <AutoLine ctx={ctx.subCtx(kr => kr.baseValue)} mandatory={'warning'} onChange={forceUpdate} readOnly={!p.editConfig} />
+              </div>
+
+              <div className="col-sm-2">
+                <AutoLine ctx={ctx.subCtx(kr => kr.currentValue)}
+                  onChange={forceUpdate}
+                  extraButtons={() =>
+                    kr.baseValue != null &&
+                    kr.targetValue != null &&
+                    kr.currentValue != null &&
+                    <a href="#" className={classes("sf-line-button", "sf-view", "input-group-text")}
+                        title={ObjectiveEntity.nicePropertyName(a => a.keyResults[0].element.progress)}
+                      onClick={e => {
+                        e.preventDefault()
+                        kr.progress = roundTwoDecimals(100 * (kr.currentValue! - kr.baseValue!) / (kr.targetValue! - kr.baseValue!)) / 100;
+                        kr.modified = true;
+                        forceUpdate();
+                      }}>
+                      <FontAwesomeIcon icon="calculator" />
+                    </a>} />
               </div>
               <div className="col-sm-2">
-                <AutoLine ctx={krCtx.subCtx(kr => kr.targetValue)} mandatory={'warning'} />
-              </div>
-              <div className="col-sm-2">
-                <AutoLine ctx={krCtx.subCtx(kr => kr.currentValue)} />
+                <AutoLine ctx={ctx.subCtx(kr => kr.targetValue)} mandatory={'warning'} onChange={forceUpdate} readOnly={!p.editConfig} />
               </div>
             </div>
 
-            {p.filterObjective && <div className="ms-4"> <EntityTable avoidFieldSet="h5" ctx={krCtx.subCtx(kr => kr.childObjectives)} formSize="xs"
+            {p.filterObjective && <div className="ms-4"> <EntityTable avoidFieldSet="h5" ctx={ctx.subCtx(kr => kr.childObjectives)} formSize="xs"
               columns={[
                 {
                   property: p => p.objective,
-                  template: ectx => <ObjectiveLine ctx={ectx} filterObjective={p.filterObjective} />
+                  template: ectx =>
+                    <div className='d-flex align-items-center'>
+                      <ObjectiveWarning objective={ectx.value.objective} />
+                      <div className="flex-fill">
+                        <EntityLine ctx={ctx.subCtx(a => a.objective)} formGroupHtmlAttributes={{ style: { flexGrow: 1 } }} findOptions={{
+                          queryName: ObjectiveEntity,
+                          filterOptions: [p.filterObjective]
+                        }} />
+                      </div>
+                    </div>
                 },
                 {
                   property: p => p.weight,
-                  template: ectx => <AutoLine ctx={ectx.subCtx(a => a.weight)} mandatory />
+                  template: ectx => <AutoLine ctx={ectx.subCtx(a => a.weight)} mandatory readOnly={!p.editConfig} />
                 },
               ]}
             />
@@ -176,14 +219,7 @@ function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> |
   );
 }
 
-function ObjectiveLine(p: { ctx: TypeContext<ChildObjectiveEmbedded>, filterObjective: FilterOption | undefined }) {
-  const ctx = p.ctx;
-  const hasWarning = Finder.useInDB<boolean>(ctx.value.objective, ObjectiveEntity.token(o => o.entity).expression("HasWarning"))
-  return <div className='d-flex align-items-center'>
-    {(!ctx.value.weight || hasWarning) && <FontAwesomeIcon className='me-3' icon='warning' color='orange' />}
-    <EntityLine ctx={ctx.subCtx(a => a.objective)} formGroupHtmlAttributes={{ style: { flexGrow: 1 } }} findOptions={{
-      queryName: ObjectiveEntity,
-      filterOptions: [p.filterObjective]
-    }} />
-  </div>;
+function ObjectiveWarning(p: { objective: Lite<ObjectiveEntity> }) {
+  const hasWarning = Finder.useInDB<boolean>(p.objective, ObjectiveEntity.token(o => o.entity).expression("HasWarning"))
+  return hasWarning && <FontAwesomeIcon className='me-3' icon='warning' color='orange' />;
 }
