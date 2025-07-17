@@ -1,3 +1,4 @@
+
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -10,8 +11,22 @@ public class ProjectPrioritizationEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectInitiationRequestEntity>> Projects { get; set; } = [];
 
+    [StringLengthValidator(Max = 100)]
+    public string? Comment { get; set; }
+
+    public bool HasChanges { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? DeclineComment { get; set; }
+
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{typeof(ProjectPrioritizationEntity).NiceName()} - {Portfolio}");
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        return base.PropertyValidation(pi);
+    }
 }
 
 [AutoInit]

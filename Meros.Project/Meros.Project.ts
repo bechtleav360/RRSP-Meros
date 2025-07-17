@@ -285,6 +285,13 @@ export namespace ProjectFileType {
   export const ChartFile : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectFileType.ChartFile");
 }
 
+export const ProjectLiteModel: Type<ProjectLiteModel> = new Type<ProjectLiteModel>("ProjectLiteModel");
+export interface ProjectLiteModel extends Entities.ModelEntity {
+  Type: "ProjectLiteModel";
+  name: string;
+  type: ProjectType;
+}
+
 export const ProjectMemberEntity: Type<ProjectMemberEntity> = new Type<ProjectMemberEntity>("ProjectMember");
 export interface ProjectMemberEntity extends Entities.Entity, IProjectMember {
   Type: "ProjectMember";

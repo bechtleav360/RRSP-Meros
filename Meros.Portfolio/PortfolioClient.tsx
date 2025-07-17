@@ -21,7 +21,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
 import { Lite } from '@framework/Signum.Entities';
-import ProjectStatusReport from '../Meros.ProjectStatusReport/Templates/ProjectStatusReport';
+import { Options } from '../Meros.ProjectStatusReport/Templates/ProjectStatusReport';
 import ProjectStatusKeyResults from './Templates/ProjectStatusKeyResults';
 
 export namespace PortfolioClient {
@@ -41,7 +41,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(ObjectiveEntity, a => import('./Templates/Objective')));
     Navigator.addSettings(new EntitySettings(KeyResultEntity, undefined, { isFindable: true }));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
-    ProjectStatusReport.keyResults = ctx => <ProjectStatusKeyResults ctx={ctx.subCtx(ProjectStatusKeyResultsMixin)} />;
+    Options.KeyResults = ctx => <ProjectStatusKeyResults ctx={ctx.subCtx(ProjectStatusKeyResultsMixin)} />;
 
     Finder.formatRules.push({
       name: "ProjectProgressType",

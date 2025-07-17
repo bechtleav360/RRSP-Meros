@@ -93,6 +93,7 @@ public static class ProjectLogic
               .WithExpressionFrom((UserEntity u) => u.Projects())
               .WithExpressionTo(p => p.Users())
               .WithExpressionTo(p => p.MyProjectMember())
+              .WithLiteModel(p => new ProjectLiteModel { Name =  p.Name, Type = p.Type})
               .WithQuery(() => p => new
               {
                   Entity = p,

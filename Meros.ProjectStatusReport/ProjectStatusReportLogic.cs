@@ -84,6 +84,7 @@ public static class ProjectStatusReportLogic
                     e.Dependencies
                 });
 
+
             sb.Schema.EntityEvents<ProjectStatusReportEntity>().PreUnsafeDelete += query =>
             {
                 var pairs = query.Select(psr => new { psr.Project, psr.Customer }).Distinct().ToList();
@@ -261,8 +262,8 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
                 Customer = e.Customer,
                 LastOverallProgress = e.OverallProgress.Clone(),
                 OverallProgress = e.OverallProgress.Clone(),
-                ConsumedTime = new ConsumedTimeStatisticsEmbedded(),
-                ConsumedCost = new ConsumedCostStatisticsEmbedded(),
+                ConsumedTime = e.ConsumedTime.Clone(),
+                ConsumedCost = e.ConsumedCost?.Clone(),
                 Budget = e.Budget.Clone(),
                 Scope = e.Scope.Clone(),
                 TimeLine = e.TimeLine.Clone(),
@@ -356,6 +357,9 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
 
     private static void CalculateTimeAndCost(ProjectStatusReportEntity e)
     {
+        return; 
+
+
         var result = Database.Query<OrderPositionEntity>()
         .Where(ope => ope.Order.Entity.Projects.Contains(e.Project) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
             (e.IncludeNonBillableOrderPositions || ope.Type.Type == OrderPositionType.Billable))

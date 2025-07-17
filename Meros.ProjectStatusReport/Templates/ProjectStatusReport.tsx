@@ -11,9 +11,9 @@ import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Cust
 import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProjectProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
-import { ColorCircle, getStatusColor } from '../ProjectStatusReportClient';
+import { ColorCircle, getStatusColor, ProjectStatusReportClient } from '../ProjectStatusReportClient';
 
-function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity> }): React.JSX.Element {
+export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity>, programCtx?: TypeContext<ProjectStatusReportEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
@@ -103,10 +103,11 @@ function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity> })
       </div>
 
       <div className="row">
-        <div className="col-sm-3">
-          {ProjectStatusReport.keyResults?.(ctx)}
+        {Options.KeyResults && <div className="col-sm-3">
+          {Options.KeyResults?.(ctx)}
         </div>
-        <div className="col-sm-9">
+        }
+        <div className={Options.KeyResults ? "col-sm-9" : "col-sm-12"}>
           <EntityTable  ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
               {ProjectStatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
@@ -224,11 +225,6 @@ function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity> })
 }
 
 
-namespace ProjectStatusReport {
-  export let keyResults: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement;
-}
-
-export default ProjectStatusReport;
 
 function ConsumedTime(p: { ctx: TypeContext<ConsumedTimeStatisticsEmbedded> }) {
   var ctx = p.ctx;
@@ -236,13 +232,13 @@ function ConsumedTime(p: { ctx: TypeContext<ConsumedTimeStatisticsEmbedded> }) {
     <>
       <div className="row">
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(p => p.billedTime)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.billedTime)} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(p => p.consumedTime)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.consumedTime)} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(p => p.maxTime)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.maxTime)} />
         </div>
       </div>
       <StackedProgressBar  maxValue={ctx.value.maxTime} values={[{ forgroundValue: ctx.value.billedTime, backgroundValue: ctx.value.consumedTime, color: "primary" }]}
@@ -257,13 +253,13 @@ function ConsumedCost(p: { ctx: TypeContext<ConsumedCostStatisticsEmbedded> }) {
     <>
       <div className="row">
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(p => p.billedCost)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.billedCost)} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(p => p.consumedCost)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.consumedCost)} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(p => p.maxCost)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.maxCost)} />
         </div>
       </div>
       <StackedProgressBar  maxValue={ctx.value.maxCost} values={[{ forgroundValue: ctx.value.billedCost, backgroundValue: ctx.value.consumedCost, color: "success" }]} />
@@ -306,7 +302,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded> }) {
   const forceUpdate = useForceUpdate();
 
 
-  const hasFicticious = Boolean(p.ctx.value.fictiveComment || p.ctx.value.fictiveLastStatus || p.ctx.value.fictiveStatus);
+  const hasFicticious = Boolean(p.ctx.value.tempReportingComment || p.ctx.value.tempReportingLastStatus || p.ctx.value.tempReportingStatus);
   const [forceShow, setForceShow] = React.useState<boolean>(hasFicticious);
   return (
     <>
@@ -324,22 +320,22 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded> }) {
           <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} style={{ marginTop: "2px" }} />} />
         </td>
         <td className={hasFicticious ? "opacity-50" : undefined}>
-          {!forceShow && !hasFicticious && <a href="#" className="opacity-25" onClick={e => { e.preventDefault(); setForceShow(true); }} title={p.ctx.niceName(a => a.fictiveStatus)}><FontAwesomeIcon icon="hand-fingers-crossed" /></a>}
+          {!forceShow && !hasFicticious && <a href="#" className="opacity-25" onClick={e => { e.preventDefault(); setForceShow(true); }} title={p.ctx.niceName(a => a.tempReportingStatus)}><FontAwesomeIcon icon="hand-fingers-crossed" /></a>}
         </td>
         <td className={hasFicticious ? "opacity-50" : undefined}> <TextBoxLine ctx={ctx.subCtx(p => p.comment)} /> </td>
       </tr>
       {(forceShow || hasFicticious) && <tr>
-        <td scope="row" className="bg-light py-1 ps-3 text-" >{ctx.niceName(a => a.fictiveStatus)}</td>
-        <td className="bg-light" style={{ verticalAlign: "middle" }}> {ctx.value.fictiveLastStatus && <div className="rounded-circle"
+        <td scope="row" className="bg-light py-1 ps-3 text-" >{ctx.niceName(a => a.tempReportingStatus)}</td>
+        <td className="bg-light" style={{ verticalAlign: "middle" }}> {ctx.value.tempReportingLastStatus && <div className="rounded-circle"
           style={{
             width: "20px",
             height: "20px",
-            backgroundColor: getStatusColor(ctx.value.fictiveLastStatus)
+            backgroundColor: getStatusColor(ctx.value.tempReportingLastStatus)
           }}
         />} </td>
-        <td className="bg-light py-1"> <EnumLine ctx={ctx.subCtx(p => p.fictiveStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
-        <td className="bg-light py-1"> {!hasFicticious && <a href="#" className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={p.ctx.niceName(a => a.fictiveStatus)}><FontAwesomeIcon icon="xmark" title={EntityControlMessage.Remove.niceToString()} /></a>} </td>
-        <td className="bg-light py-1"> <TextBoxLine ctx={ctx.subCtx(p => p.fictiveComment)} mandatory={ctx.value.fictiveStatus!=null} formSize="xs" onChange={forceUpdate} /> </td>
+        <td className="bg-light py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
+        <td className="bg-light py-1"> {!hasFicticious && <a href="#" className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={p.ctx.niceName(a => a.tempReportingStatus)}><FontAwesomeIcon icon="xmark" title={EntityControlMessage.Remove.niceToString()} /></a>} </td>
+        <td className="bg-light py-1"> <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus!=null} formSize="xs" onChange={forceUpdate} /> </td>
       </tr>}
     </>
   );
@@ -413,6 +409,7 @@ async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IProj
 
 
 export namespace Options {
+  export let KeyResults: undefined | ((ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement);
   export let RiskLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement;
   export let MilestoneLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement;
   export let NextActivitiesLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement;

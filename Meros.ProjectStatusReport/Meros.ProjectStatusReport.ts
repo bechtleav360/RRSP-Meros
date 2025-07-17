@@ -75,9 +75,9 @@ export interface ProjectProgressStatusEmbedded extends Entities.EmbeddedEntity {
   status: Project.ProjectProgressType;
   lastStatus: Project.ProjectProgressType;
   comment: string | null;
-  fictiveLastStatus: Project.ProjectProgressType | null;
-  fictiveStatus: Project.ProjectProgressType | null;
-  fictiveComment: string | null;
+  tempReportingLastStatus: Project.ProjectProgressType | null;
+  tempReportingStatus: Project.ProjectProgressType | null;
+  tempReportingComment: string | null;
 }
 
 export const ProjectProjectStatusReportMixin: Type<ProjectProjectStatusReportMixin> = new Type<ProjectProjectStatusReportMixin>("ProjectProjectStatusReportMixin");
@@ -143,6 +143,10 @@ export namespace ProjectStatusReportMessage {
   export const ProjectStatusReportEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportEmailTemplateIsNotConfigured");
   export const TheProjectStatusReportFileIsNotGenerated: MessageKey = new MessageKey("ProjectStatusReportMessage", "TheProjectStatusReportFileIsNotGenerated");
   export const ProjectStatusReportTemplateNotFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportTemplateNotFound");
+  export const NoReportFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "NoReportFound");
+  export const ProjectNotUpdated: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectNotUpdated");
+  export const UpdateInTheFutureAvailable: MessageKey = new MessageKey("ProjectStatusReportMessage", "UpdateInTheFutureAvailable");
+  export const LastReportDate0: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastReportDate0");
 }
 
 export namespace ProjectStatusReportOperation {

@@ -115,14 +115,17 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
     [StringLengthValidator(Max = 200)]
     public string? Comment { get; set; }
 
-    public ProjectProgressType? FictiveLastStatus { get; set; }
-    public ProjectProgressType? FictiveStatus { get; set; }
+    public ProjectProgressType? TempReportingLastStatus { get; set; }
+    public ProjectProgressType? TempReportingStatus { get; set; }
 
     [StringLengthValidator(Max = 200)]
-    public string? FictiveComment { get; set; }
+    public string? TempReportingComment { get; set; }
 
     [AutoExpressionField]
-    public ProjectProgressType FictiveOrRealStatus => As.Expression(() => FictiveStatus ?? Status);
+    public ProjectProgressType TempOrRealStatus => As.Expression(() => TempReportingStatus ?? Status);
+
+    [AutoExpressionField]
+    public string? TempOrRealComment => As.Expression(() => TempReportingComment ?? Comment);
 
     public ProjectProgressStatusEmbedded Clone() =>
         new ProjectProgressStatusEmbedded
@@ -131,14 +134,14 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
             LastStatus = Status,
             Comment = Comment,
 
-            FictiveStatus = FictiveStatus,
-            FictiveLastStatus = FictiveLastStatus,
-            FictiveComment = FictiveComment,
+            TempReportingStatus = TempReportingStatus,
+            TempReportingLastStatus = TempReportingLastStatus,
+            TempReportingComment = TempReportingComment,
         };
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(FictiveComment) && FictiveComment.IsNullOrEmpty() && FictiveStatus.HasValue)
+        if (pi.Name == nameof(TempReportingComment) && TempReportingComment.IsNullOrEmpty() && TempReportingStatus.HasValue)
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
 
         return base.PropertyValidation(pi);
@@ -237,6 +240,13 @@ public class ConsumedTimeStatisticsEmbedded : EmbeddedEntity
     public decimal ConsumedTime { get; set; }
     [Unit("hrs")]
     public decimal BilledTime { get; set; }
+
+    internal ConsumedTimeStatisticsEmbedded Clone() => new ConsumedTimeStatisticsEmbedded
+    {
+        MaxTime = MaxTime,
+        ConsumedTime = ConsumedTime,
+        BilledTime = BilledTime
+    };
 }
 
 public class ConsumedCostStatisticsEmbedded : EmbeddedEntity
@@ -247,6 +257,13 @@ public class ConsumedCostStatisticsEmbedded : EmbeddedEntity
     public decimal ConsumedCost { get; set; }
     [Unit("€")]
     public decimal BilledCost { get; set; }
+
+    internal ConsumedCostStatisticsEmbedded Clone() => new ConsumedCostStatisticsEmbedded
+    {
+        MaxCost = MaxCost,
+        ConsumedCost = ConsumedCost,
+        BilledCost = BilledCost
+    };
 }
 
 [AutoInit]
@@ -307,6 +324,13 @@ public enum ProjectStatusReportMessage
     ProjectStatusReportEmailTemplateIsNotConfigured,
     TheProjectStatusReportFileIsNotGenerated,
     ProjectStatusReportTemplateNotFound,
+
+    NoReportFound,
+    ProjectNotUpdated,
+    UpdateInTheFutureAvailable,
+
+    [Description("(Last report date {0})")]
+    LastReportDate0
 }
 
 public enum SpecialUserQueryType
@@ -341,3 +365,5 @@ public class ProjectProjectStatusReportMixin : MixinEntity
 
     public Lite<EmailTemplateEntity>? StatusReportEmailTemplate { get; set; }
 }
+
+
