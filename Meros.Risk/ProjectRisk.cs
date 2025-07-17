@@ -84,6 +84,11 @@ public class ProjectRiskEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<RiskAssessmentHistoryEmbedded> AssessmentHistory { get; set; } = new MList<RiskAssessmentHistoryEmbedded>();
 
+    [PreserveOrder, NoRepeatValidator]
+    public MList<RiskEscalationEmbedded> EscalationHistory { get; set; } = [];
+
+    public int EscalationLevel { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Title} - {Project} {Customer}");
 
@@ -99,6 +104,15 @@ public class ProjectRiskEntity : Entity
     }
 }
 
+public class RiskEscalationEmbedded : EmbeddedEntity
+{
+    public Lite<IProjectRisk> From { get; set; }
+    public Lite<IProjectRisk> To { get; set; }
+    public DateTime DoneAt { get; set; }
+    public Lite<UserEntity> DoneBy { get; set; }
+    public EscalationType Type { get; set; }
+}
+
 [AutoInit]
 public static class ProjectRiskOperation
 {
@@ -108,6 +122,12 @@ public static class ProjectRiskOperation
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectRiskEntity> CopyToAnotherProject;
     public static readonly ExecuteSymbol<ProjectRiskEntity> Save;
     public static readonly DeleteSymbol<ProjectRiskEntity> Delete;
+}
+
+public enum EscalationType
+{
+    Escalation,
+    Deescalation
 }
 
 public class ProjectRiskMeasureEmbedded : EmbeddedEntity

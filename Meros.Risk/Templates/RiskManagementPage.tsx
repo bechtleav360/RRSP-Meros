@@ -15,10 +15,10 @@ import { newLite } from '@framework/Reflection';
 import { Navigator } from '@framework/Navigator';
 import { Operations } from '@framework/Operations'
 import ProjectRisk from './ProjectRisk';
-import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
+import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../Meros.Risk';
-import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { IProjectRisk, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 
@@ -39,7 +39,13 @@ export default function RiskManagementPage(): React.JSX.Element {
 
   var risks = useAPI(() => Finder.fetchEntities({
     queryName: ProjectRiskEntity, filterOptions: [
-      { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
+      {
+        groupOperation: 'Or',
+        filters: [
+          { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
+          { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: model.project },
+        ]
+      },
       { token: ProjectRiskEntity.token(e => e.entity.status), value: "Active"}
     ]
   }), [model.project, refreshCount]);
@@ -87,7 +93,13 @@ export default function RiskManagementPage(): React.JSX.Element {
             findOptions={{
               queryName: ProjectRiskEntity,
               filterOptions: [
-                { token: ProjectRiskEntity.token(a => a.project), value: ctx.value.project, frozen: true },
+                {
+                  groupOperation: 'Or',
+                  filters: [
+                    { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
+                    { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: model.project },
+                  ]
+                },
                 {
                   pinned:
                   {

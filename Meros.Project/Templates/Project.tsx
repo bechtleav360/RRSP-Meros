@@ -15,12 +15,22 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
 
   return (
     <div>
-      <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
-        <button className='btn btn-sm btn-outline-secondary ms-5' onClick={e => {
-          e.preventDefault();
-          ProjectClassificationModal.show(toLite(ctx.value));
-        }}>{ProjectClassificationEntity.niceName()}</button>
-      </span>
+      <div className="row">
+        <div className="col-sm-6">
+          <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
+            <button className='btn btn-sm btn-outline-secondary ms-5' onClick={e => {
+              e.preventDefault();
+              ProjectClassificationModal.show(toLite(ctx.value));
+            }}>{ProjectClassificationEntity.niceName()}</button>
+          </span>
+        </div>
+        <div className="col-sm-3">
+          <AutoLine ctx={ctxBasic.subCtx(p => p.type)} />
+        </div>
+        <div className="col-sm-3">
+          <AutoLine ctx={ctxBasic.subCtx(p => p.phase)} />
+        </div>
+      </div>
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(p => p.name)} helpText={
@@ -53,6 +63,9 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
           {ProjectEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />}
         </div>
       </div>
+
+
+
 
       <Tabs id="appTabs" defaultActiveKey={getDefaultTab() ?? "Planning"} onSelect={(eventKey, e) => setDefaultTab(eventKey)} >
         <Tab eventKey="Initiating" title={ProjectMessage.Initiation.niceToString()} onSelect={() => setDefaultTab('Initiation')} >

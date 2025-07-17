@@ -12,6 +12,11 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
+export const EscalationType: EnumType<EscalationType> = new EnumType<EscalationType>("EscalationType");
+export type EscalationType =
+  "Escalation" |
+  "Deescalation";
+
 export const MilestoneRiskMixin: Type<MilestoneRiskMixin> = new Type<MilestoneRiskMixin>("MilestoneRiskMixin");
 export interface MilestoneRiskMixin extends Entities.MixinEntity {
   Type: "MilestoneRiskMixin";
@@ -60,6 +65,8 @@ export interface ProjectRiskEntity extends Entities.Entity {
   protocolPoint: Entities.Lite<Protocol.ProtocolPointEntity> | null;
   milestone: Entities.Lite<Protocol.MilestoneEntity> | null;
   assessmentHistory: Entities.MList<RiskAssessmentHistoryEmbedded>;
+  escalationHistory: Entities.MList<RiskEscalationEmbedded>;
+  escalationLevel: number;
 }
 
 export const ProjectRiskMeasureEmbedded: Type<ProjectRiskMeasureEmbedded> = new Type<ProjectRiskMeasureEmbedded>("ProjectRiskMeasureEmbedded");
@@ -223,6 +230,16 @@ export interface RiskCellEmbedded extends Entities.EmbeddedEntity {
   impact: number;
   probability: number;
   category: number;
+}
+
+export const RiskEscalationEmbedded: Type<RiskEscalationEmbedded> = new Type<RiskEscalationEmbedded>("RiskEscalationEmbedded");
+export interface RiskEscalationEmbedded extends Entities.EmbeddedEntity {
+  Type: "RiskEscalationEmbedded";
+  from: Entities.Lite<Project.IProjectRisk>;
+  to: Entities.Lite<Project.IProjectRisk>;
+  doneAt: string /*DateTime*/;
+  doneBy: Entities.Lite<Authorization.UserEntity>;
+  type: EscalationType;
 }
 
 export const RiskLibraryEntity: Type<RiskLibraryEntity> = new Type<RiskLibraryEntity>("RiskLibrary");
