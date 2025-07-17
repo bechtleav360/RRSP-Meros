@@ -4,7 +4,7 @@ import { PlanningGroupEntity, ProjectArtifactEntity, ProjectClassificationAnswer
 import HtmlEditorLine from '../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
-import { getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '../../../Framework/Signum/React/Signum.Entities';
+import { getToString, is, JavascriptMessage, Lite, newMListElement, SearchMessage, toLite } from '../../../Framework/Signum/React/Signum.Entities';
 import HtmlViewer from './HtmlViewer';
 import { Modal } from 'react-bootstrap';
 import { openModal } from '../../../Framework/Signum/React/Modals';
@@ -51,7 +51,7 @@ function ProjectClassificationModal(p: { project: Lite<ProjectEntity> }): React.
               <FontAwesomeIcon icon='arrow-right' color='lightblue' className='ms-2' />
             </button>
           </div>}
-          {mode == 'wizard' && <ProjectClassificationWizard entity={entity} />}
+          {mode == 'wizard' && <ProjectClassificationWizard entity={entity} onFinish={() => setShow(false)} />}
         </div>
       </div>
     </Modal>
@@ -67,7 +67,7 @@ namespace ProjectClassificationModal {
 export default ProjectClassificationModal;
 
 
-function ProjectClassificationWizard({ entity }: { entity: ProjectClassificationEntity }) {
+function ProjectClassificationWizard({ entity, onFinish }: { entity: ProjectClassificationEntity, onFinish: () => void }) {
   const forceUpdate = useForceUpdate();
   const [step, setStep] = React.useState(0);
   const [showArtifacts, setShowArtifacts] = React.useState(false);
@@ -148,6 +148,9 @@ function ProjectClassificationWizard({ entity }: { entity: ProjectClassification
             </ul>
           </div>)
         }
+        <div className='mt-4 pe-4 w-100' style={{ position: 'absolute', bottom: 10 }} >
+          <button className='btn btn-sm ms-2 btn-primary' style={{ float: 'right' }} onClick={e => onFinish()} >{JavascriptMessage.ok.niceToString()}</button>
+      </div>
       </div>}
     </div>
   );

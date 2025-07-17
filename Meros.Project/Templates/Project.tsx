@@ -33,7 +33,6 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
               </div>}
             </div>} />
 
-
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
