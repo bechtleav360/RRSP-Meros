@@ -17,6 +17,8 @@ public class ProjectEntity : Entity, IProjectRisk
     public string Name { get; set; }
 
     public ProjectType Type { get; set; }
+    
+    public ProjectClassificationType? ClassificationType { get; set; }
 
     public Lite<ProjectEntity>? Parent { get; set; }
 
@@ -494,4 +496,11 @@ public enum ProjectType
     StandaloneProject,
     Program,
     ProjectInsideProgram
+}
+
+public enum ProjectClassificationType
+{
+    Small,
+    Medium,
+    Large
 }

@@ -1,9 +1,11 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
-import { ProjectEntity, ProjectMessage, ProjectPhase } from '../Meros.Project';
+import { ProjectClassificationEntity, ProjectClassificationMessage, ProjectClassificationType, ProjectEntity, ProjectMessage, ProjectPhase } from '../Meros.Project';
 import { ProjectItemsComponent } from '../ProjectClient';
 import { EntityLink } from '../../../Framework/Signum/React/Search';
+import ProjectClassificationModal from './ProjectClassification';
+import { toLite } from '../../../Framework/Signum/React/Signum.Entities';
 
 
 export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
@@ -13,9 +15,14 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
 
   return (
     <div>
+      <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
+        <button className='btn btn-sm btn-outline-secondary ms-5' onClick={e => {
+          e.preventDefault();
+          ProjectClassificationModal.show(toLite(ctx.value));
+        }}>{ProjectClassificationEntity.niceName()}</button>
+      </span>
       <div className="row">
         <div className="col-sm-6">
-          
           <AutoLine ctx={ctxBasic.subCtx(p => p.name)} helpText={
             <div className="row">
               <div className="col-sm-6">

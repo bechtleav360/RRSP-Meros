@@ -160,6 +160,30 @@ export namespace ProjectAlertMessage {
   export const _0HaveBeenRemovedAsMemberOfTarget: MessageKey = new MessageKey("ProjectAlertMessage", "_0HaveBeenRemovedAsMemberOfTarget");
 }
 
+export const ProjectArtifactEntity: Type<ProjectArtifactEntity> = new Type<ProjectArtifactEntity>("ProjectArtifact");
+export interface ProjectArtifactEntity extends Entities.Entity {
+  Type: "ProjectArtifact";
+  artifactGroup: Entities.Lite<ProjectArtifactGroupEntity>;
+  artifact: string;
+  classificationTypes: Entities.MList<ProjectClassificationType>;
+}
+
+export const ProjectArtifactGroupEntity: Type<ProjectArtifactGroupEntity> = new Type<ProjectArtifactGroupEntity>("ProjectArtifactGroup");
+export interface ProjectArtifactGroupEntity extends Entities.Entity {
+  Type: "ProjectArtifactGroup";
+  name: string;
+}
+
+export namespace ProjectArtifactGroupOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectArtifactGroupEntity> = registerSymbol("Operation", "ProjectArtifactGroupOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectArtifactGroupEntity> = registerSymbol("Operation", "ProjectArtifactGroupOperation.Delete");
+}
+
+export namespace ProjectArtifactOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectArtifactEntity> = registerSymbol("Operation", "ProjectArtifactOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectArtifactEntity> = registerSymbol("Operation", "ProjectArtifactOperation.Delete");
+}
+
 export const ProjectClassificationAnswerEmbedded: Type<ProjectClassificationAnswerEmbedded> = new Type<ProjectClassificationAnswerEmbedded>("ProjectClassificationAnswerEmbedded");
 export interface ProjectClassificationAnswerEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectClassificationAnswerEmbedded";
@@ -175,6 +199,7 @@ export interface ProjectClassificationAnswerEntity extends Entities.Entity {
   score: number;
   order: number;
   title: string;
+  description: string;
 }
 
 export const ProjectClassificationEntity: Type<ProjectClassificationEntity> = new Type<ProjectClassificationEntity>("ProjectClassification");
@@ -200,7 +225,20 @@ export namespace ProjectClassificationItemOperation {
 }
 
 export namespace ProjectClassificationMessage {
+  export const ProjectClassificationAndTailoringWizard: MessageKey = new MessageKey("ProjectClassificationMessage", "ProjectClassificationAndTailoringWizard");
+  export const WelcomeToTheProjectClassificationAndTailoringWizard: MessageKey = new MessageKey("ProjectClassificationMessage", "WelcomeToTheProjectClassificationAndTailoringWizard");
   export const PleaseSelectOneOfTheOptions: MessageKey = new MessageKey("ProjectClassificationMessage", "PleaseSelectOneOfTheOptions");
+  export const Start: MessageKey = new MessageKey("ProjectClassificationMessage", "Start");
+  export const ApplicationGuideLines: MessageKey = new MessageKey("ProjectClassificationMessage", "ApplicationGuideLines");
+  export const EvaluateEachFactorIndependentlyAndObjectively: MessageKey = new MessageKey("ProjectClassificationMessage", "EvaluateEachFactorIndependentlyAndObjectively");
+  export const WhenUncertainChooseTheHigherScorePrecautionaryPrinciple: MessageKey = new MessageKey("ProjectClassificationMessage", "WhenUncertainChooseTheHigherScorePrecautionaryPrinciple");
+  export const TheTotalSumIsAGuidelineAlsoConsiderQualitativeFactors: MessageKey = new MessageKey("ProjectClassificationMessage", "TheTotalSumIsAGuidelineAlsoConsiderQualitativeFactors");
+  export const SeekASecondOpinionForComplexEvaluations: MessageKey = new MessageKey("ProjectClassificationMessage", "SeekASecondOpinionForComplexEvaluations");
+  export const DocumentYourEvaluationBasisForLaterTraceability: MessageKey = new MessageKey("ProjectClassificationMessage", "DocumentYourEvaluationBasisForLaterTraceability");
+  export const Previous: MessageKey = new MessageKey("ProjectClassificationMessage", "Previous");
+  export const Next: MessageKey = new MessageKey("ProjectClassificationMessage", "Next");
+  export const SaveResults: MessageKey = new MessageKey("ProjectClassificationMessage", "SaveResults");
+  export const ProjectArtifactsFor0ProjectClassAre: MessageKey = new MessageKey("ProjectClassificationMessage", "ProjectArtifactsFor0ProjectClassAre");
 }
 
 export namespace ProjectClassificationOperation {
@@ -228,6 +266,7 @@ export interface ProjectEntity extends Entities.Entity, IProjectRisk {
   Type: "Project";
   name: string;
   type: ProjectType;
+  classificationType: ProjectClassificationType | null;
   parent: Entities.Lite<ProjectEntity> | null;
   projectManager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
