@@ -331,7 +331,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
 }
 
 function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, children?: ProjectStatusReportEntity[] }) {
-  var ctx = p.ctx.subCtx({ formGroupStyle: "None" });
+  var ctx = p.ctx.subCtx({ formGroupStyle: "None", placeholderLabels: true });
 
   const forceUpdate = useForceUpdate();
 
@@ -407,7 +407,10 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
         />} </td>
         <td className="bg-light py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
         <td className="bg-light py-1"> {!hasFicticious && <a href="#" className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={p.ctx.niceName(a => a.tempReportingStatus)}><FontAwesomeIcon icon="xmark" title={EntityControlMessage.Remove.niceToString()} /></a>} </td>
-        <td className="bg-light py-1"> <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus!=null} formSize="xs" onChange={forceUpdate} /> </td>
+        <td className="bg-light py-1">
+          <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
+          <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingReason)} formGroupStyle="LabelColumns" label={ProjectStatusReportMessage.Reason.niceToString()} labelColumns={2} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
+        </td>
       </tr>}
     </>
   );

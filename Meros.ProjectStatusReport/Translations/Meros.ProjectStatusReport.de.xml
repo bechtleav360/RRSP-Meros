@@ -38,6 +38,12 @@
     <Member Name="Comment" Description="Kommentar" />
     <Member Name="LastStatus" Description="Letzter Status" />
     <Member Name="Status" Description="Status" />
+    <Member Name="TempOrRealComment" Description="Temporärer oder realer Kommentar" />
+    <Member Name="TempOrRealStatus" Description="Temporärer oder realer Status" />
+    <Member Name="TempReportingComment" Description="Temporär Meldestatus Kommentar" />
+    <Member Name="TempReportingLastStatus" Description="Letzter Temporär Meldestatus" />
+    <Member Name="TempReportingReason" Description="Temporär Meldestatus Grund" />
+    <Member Name="TempReportingStatus" Description="Temporär Meldestatus" />
   </Type>
   <Type Name="ProjectProjectStatusReportMixin">
     <Member Name="StatusReportEmailTemplate" Description="E-Mail-Vorlage für Statusberichte" />
@@ -70,6 +76,7 @@
     <Member Name="ProjectStatusReport" Description="Projektstatusbericht" />
   </Type>
   <Type Name="ProjectStatusReportMessage">
+    <Member Name="AggregateChildrens" Description="Untergeordnete aggregieren" />
     <Member Name="AlternativeTextFor0IsNotSet" Description="Alternativtext für {0} ist nicht gesetzt!" />
     <Member Name="FirstAssignATemplateToThisProject" Description="Weisen Sie diesem Projekt zunächst eine Vorlage zu" />
     <Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten in der letzten Woche" />
@@ -81,12 +88,15 @@
     <Member Name="KeyIndicator" Description="Kennzahl" />
     <Member Name="KeyProjectIndicators" Description="Wichtige Projektkennzahlen" />
     <Member Name="LastProjectStatusReport" Description="Letzter Projektstatusbericht" />
+    <Member Name="LastReportDate0" Description="(Letztes Berichtsdatum {0})" />
     <Member Name="Next" Description="Nächster" />
     <Member Name="NoComment" Description="kein Kommentar" />
+    <Member Name="NoReportFound" Description="Kein Bericht gefunden" />
     <Member Name="PendingDecisionsOpenItemsInformation" Description="Anstehende Entscheidungen / Offene Punkte / Informationen" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="ProgressFromLast" Description="Fortschritt vom letzten" />
+    <Member Name="ProjectNotUpdated" Description="Projekt nicht aktualisiert" />
     <Member Name="ProjectStatusOverview" Description="Übersicht Projektstatus" />
     <Member Name="ProjectStatusReportEmailTemplateIsNotConfigured" Description="Die E-Mail-Vorlage für den Projektstatusbericht ist nicht konfiguriert" />
     <Member Name="ProjectStatusReportTemplateNotFound" Description="Vorlage für Projektstatusbericht nicht gefunden" />
@@ -96,6 +106,7 @@
     <Member Name="TheProjectStatusReportFileIsNotGenerated" Description="Die Projektstatusberichtsdatei wird nicht generiert" />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
     <Member Name="TopRisksAndIssues" Description="Aktuelle Risiken und Issue’s" />
+    <Member Name="UpdateInTheFutureAvailable" Description="Update in Zukunft verfügbar" />
   </Type>
   <Type Name="ProjectStatusReportOperation">
     <Member Name="AddProjectStatusReport" Description="Projektstatusbericht hinzufügen" />

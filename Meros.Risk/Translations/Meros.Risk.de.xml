@@ -1,5 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="EscalationType" Description="Art der Eskalation">
+    <Member Name="Deescalation" Description="Deeskalation" />
+    <Member Name="Escalation" Description="Eskalation" />
+  </Type>
   <Type Name="MilestoneRiskMixin">
     <Member Name="AddToRisk" Description="Zum Risiko hinzufügen" />
   </Type>
@@ -18,6 +22,8 @@
     <Member Name="Corrective" Description="Korrektiv" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Date" Description="Datum" />
+    <Member Name="EscalationHistory" Description="Verlauf der Eskalation" />
+    <Member Name="EscalationLevel" Description="Eskalationsstufe" />
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="ImpactDescription" Description="Beschreibung der Auswirkungen" />
     <Member Name="ImpactOnBudget" Description="Auswirkungen auf budget" />
@@ -73,7 +79,6 @@
     <Member Name="MeasuredRiskValuePercent" Description="Gemessener Risikowert in Prozent" />
     <Member Name="MeasureEvaluation" Description="Maßnahmen Bewertung" />
     <Member Name="MeasureIsNotDefined" Description="Maßnahme ist nicht definiert" />
-    <Member Name="PD" Description="PT" />
     <Member Name="PlanningOfMeasures" Description="Planung von Maßnahmen" />
     <Member Name="PreventiveMeasureCost" Description="Kosten für Präventivmaßnahmen" />
     <Member Name="PreventiveReducedRiskValuePercent" Description="Präventiv reduzierter Risikowert Prozent" />
@@ -170,6 +175,13 @@
     <Member Name="Category" Description="Kategorie" />
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="Probability" Description="Wahrscheinlichkeit" />
+  </Type>
+  <Type Name="RiskEscalationEmbedded" Description="Risikoeskalation">
+    <Member Name="DoneAt" Description="Geschehen zu" />
+    <Member Name="DoneBy" Description="Gemacht von" />
+    <Member Name="From" Description="Von" />
+    <Member Name="To" Description="An" />
+    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="RiskLibraryEntity" Description="Risikobibliothek" Gender="f">
     <Member Name="CauseDescription" Description="Beschreibung der Ursache" />
