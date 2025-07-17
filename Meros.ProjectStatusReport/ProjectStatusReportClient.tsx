@@ -8,7 +8,7 @@ import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueri
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, ProjectStatusReportEntity, ProjectStatusReportMessage, ProjectStatusReportOperation, ProjectStatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.ProjectStatusReport'
-import { ProjectEntity, ProjectProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectLiteModel, ProjectProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -20,15 +20,24 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { toLite } from '../../Framework/Signum/React/Signum.Entities'
+import { Lite, toLite } from '../../Framework/Signum/React/Signum.Entities'
+import { ajaxGet } from '@framework/Services'
+import { QueryString } from '@framework/QueryString'
 
 export namespace ProjectStatusReportClient {  
   
   export function start(options: { routes: RouteObject[] }): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
-  
-    Navigator.addSettings(new EntitySettings(ProjectStatusReportEntity, a => import('./Templates/ProjectStatusReport'), { modalSize: "xl", stickyHeader: true }));
+
+    Navigator.addSettings(new EntitySettings(ProjectStatusReportEntity, a => {
+      const model = a.project.model as ProjectLiteModel; 
+      if (model.type == "Program")
+        return import('./Templates/CombinedProjectStatusReport');
+      else
+        return import('./Templates/ProjectStatusReport');
+
+    }, { modalSize: "xl", stickyHeader: true }));
     Navigator.addSettings(new EntitySettings(ProjectStatusReportTemplateEntity, a => import('./Templates/ProjectStatusReportTemplate')));
   
   
@@ -130,6 +139,19 @@ export namespace ProjectStatusReportClient {
       }
     });
   
+  }
+
+  export namespace API {
+    export function childProjectStatus(programId: string, maxDate: string): Promise<ChildProjectStatusReport[] | undefined> {
+      return ajaxGet({ url: `/api/childProjectStatus?` + QueryString.stringify({ programId, maxDate }) });
+    }
+  }
+
+  interface ChildProjectStatusReport {
+    project: Lite<ProjectEntity>;
+    projectStatusReport?: ProjectStatusReportEntity;
+    maxReportDate?: string;
+    maxReport?: Lite<ProjectStatusReportEntity>;
   }
 }
 
@@ -267,3 +289,5 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): R
     </OverlayTrigger>
   );
 }
+
+

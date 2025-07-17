@@ -415,6 +415,9 @@ export interface ProjectPrioritizationEntity extends Entities.Entity {
   portfolio: Entities.Lite<PortfolioEntity>;
   state: PrioritizationState;
   projects: Entities.MList<Entities.Lite<ProjectInitiationRequestEntity>>;
+  comment: string | null;
+  hasChanges: boolean;
+  declineComment: string | null;
 }
 
 export namespace ProjectPrioritizationOperation {

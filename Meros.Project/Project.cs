@@ -495,3 +495,13 @@ public enum ProjectType
     Program,
     ProjectInsideProgram
 }
+
+public class ProjectLiteModel : ModelEntity
+{
+    public string Name { get; set; }
+
+    public ProjectType Type { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
