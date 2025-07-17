@@ -3,33 +3,29 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, OperationMessage, Entity } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
-import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectClassificationEntity, ProjectClassificationItemEntity, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPhase, ProjectPositionEntity, ProjectState, ProjectTab, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
+import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity, ProjectState, ProjectTab, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import { CustomersClient } from './Customers/CustomersClient';
 import { OrdersClient } from './Orders/OrdersClient';
-import ProjectMember from './Templates/ProjectMember';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { PropertyRoute, TypeContext } from '@framework/Lines';
-import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { SearchControl } from '@framework/Search';
 import { classes } from '@framework/Globals';
 import { useAPI } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
-import { isPermissionAuthorized }from '@framework/AppContext'
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
 import { QueryString } from '../../Framework/Signum/React/QueryString';
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics';
-
 
 export namespace ProjectClient {
   
@@ -56,6 +52,8 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(StakeholderEmailRecipientsModel, t => import('./Templates/StakeholderEmailRecipientsModel'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(ProjectClassificationItemEntity, a => import('./Templates/ProjectClassificationItem')));
     Navigator.addSettings(new EntitySettings(ProjectClassificationEntity, a => import('./Templates/ProjectClassification')));
+    Navigator.addSettings(new EntitySettings(ProjectArtifactGroupEntity, a => import('./Templates/ProjectArtifactGroup')));
+    Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
 
     AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
     AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
@@ -258,7 +256,7 @@ export namespace ProjectClient {
     }
   }
   
-  export module API {
+  export namespace API {
     export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
       return ajaxPost({ url: `/api/notificationConfig` }, target);
     }

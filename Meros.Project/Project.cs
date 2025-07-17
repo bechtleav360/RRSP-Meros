@@ -17,6 +17,8 @@ public class ProjectEntity : Entity, IProjectRisk
     public string Name { get; set; }
 
     public ProjectType Type { get; set; }
+    
+    public ProjectClassificationType? ClassificationType { get; set; }
 
     public Lite<ProjectEntity>? Parent { get; set; }
 
@@ -504,4 +506,10 @@ public class ProjectLiteModel : ModelEntity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+}
+public enum ProjectClassificationType
+{
+    Small,
+    Medium,
+    Large
 }

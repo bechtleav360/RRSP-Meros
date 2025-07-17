@@ -106,7 +106,7 @@ public static class PortfolioLogic
                   });
 
             QueryLogic.Queries.Register(PortfolioQuery.PortfolioProjectStatusReports, () =>
-                from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart(), TimeSeriesUnit.Month.ToString(), 1)
+                from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart().AddMonths(1), TimeSeriesUnit.Month.ToString(), 1)
                 from p in Database.Query<PortfolioEntity>()
                 from pro in p.Projects()
                 let lastSR = pro.StatusReports().Where(a => a.ReportDate < ms.Date.ToDateOnly().AddMonths(1)).OrderByDescending(a=>a.ReportDate).FirstOrDefault()

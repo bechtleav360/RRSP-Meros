@@ -1,3 +1,4 @@
+
 namespace Meros.Project;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -39,11 +40,15 @@ public class ProjectClassificationAnswerEntity : Entity, ICanBeOrdered
 
     [StringLengthValidator(Max = 100), Translatable]
     public string Title { get; set; }
+
+    [StringLengthValidator(MultiLine = true), Translatable]
+    public string Description { get; set; }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectClassificationEntity : Entity
 {
+    [UniqueIndex]
     public Lite<ProjectEntity> Project { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -69,14 +74,85 @@ public static class ProjectClassificationOperation
     public static readonly DeleteSymbol<ProjectClassificationEntity> Delete;
 }
 
-public enum ProjectClassificationType
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectArtifactEntity : Entity
 {
-    Small,
-    Medium,
-    Large
+    public Lite<ProjectArtifactGroupEntity> ArtifactGroup { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Artifact { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<ProjectClassificationType> ClassificationTypes { get; set; } = [];
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{ArtifactGroup} - {Artifact}");
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(ClassificationTypes) && ClassificationTypes.Count == 0)
+            return ValidationMessage._0AreNotSet.NiceToString(pi.NiceName());
+
+        return base.PropertyValidation(pi);
+    }
+}
+
+[AutoInit]
+public static class ProjectArtifactOperation
+{
+    public static readonly ExecuteSymbol<ProjectArtifactEntity> Save;
+    public static readonly DeleteSymbol<ProjectArtifactEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional, IsLowPopulation = true)]
+public class ProjectArtifactGroupEntity : Entity
+{
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class ProjectArtifactGroupOperation
+{
+    public static readonly ExecuteSymbol<ProjectArtifactGroupEntity> Save;
+    public static readonly DeleteSymbol<ProjectArtifactGroupEntity> Delete;
 }
 
 public enum ProjectClassificationMessage
 {
-    PleaseSelectOneOfTheOptions
+    [Description("Project Classification and Tailoring Wizard")]
+    ProjectClassificationAndTailoringWizard,
+    
+    [Description("Welcome to the Project Classification & Tailoring Wizard. This guided process will help you determine the most suitable approach and controls for your project based on its specific characteristics. Please answer the following questions to receive a tailored recommendation that aligns with your project's complexity, risks, and goals.")]
+    WelcomeToTheProjectClassificationAndTailoringWizard,
+    
+    PleaseSelectOneOfTheOptions,
+    Start,
+    
+    [Description("Application Guidelines")]
+    ApplicationGuideLines,
+
+    [Description("Evaluate each factor independently and objectively")]
+    EvaluateEachFactorIndependentlyAndObjectively,
+
+    [Description("When uncertain, choose the higher score (precautionary principle)")]
+    WhenUncertainChooseTheHigherScorePrecautionaryPrinciple,
+
+    [Description("The total sum is a guideline - also consider qualitative factors")]
+    TheTotalSumIsAGuidelineAlsoConsiderQualitativeFactors,
+
+    [Description("Seek a second opinion for complex evaluations")]
+    SeekASecondOpinionForComplexEvaluations,
+
+    [Description("Document your evaluation basis for later traceability")]
+    DocumentYourEvaluationBasisForLaterTraceability,
+    Previous,
+    Next,
+    SaveResults,
+    [Description("Project Artifacts for {0} Project Class are,")]
+    ProjectArtifactsFor0ProjectClassAre
 }
+
