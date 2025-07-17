@@ -300,13 +300,13 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             ToStates = { ProjectInitiationRequestState.ProjectCreated},
             Execute = (e, args) =>
             {
-                var phase = args.GetArg<ProjectPhase>();
+                var phase = args.TryGetArgS<ProjectPhase>();
                 var project = new ProjectEntity
                 {
                     Name = e.ProjectTitle.Etc(100),
                     ProjectManager = e.ProjectManager,
                     Type = e.Type,
-                    Phase = phase,
+                    Phase = phase ?? ProjectPhase.Initiating,
                     State = ProjectState.Active,
                 };
 
