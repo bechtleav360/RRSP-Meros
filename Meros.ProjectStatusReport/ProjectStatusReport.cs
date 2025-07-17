@@ -330,7 +330,8 @@ public enum ProjectStatusReportMessage
     UpdateInTheFutureAvailable,
 
     [Description("(Last report date {0})")]
-    LastReportDate0
+    LastReportDate0,
+    AggregateChildrens,
 }
 
 public enum SpecialUserQueryType

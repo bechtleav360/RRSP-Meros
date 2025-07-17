@@ -147,6 +147,7 @@ export namespace ProjectStatusReportMessage {
   export const ProjectNotUpdated: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectNotUpdated");
   export const UpdateInTheFutureAvailable: MessageKey = new MessageKey("ProjectStatusReportMessage", "UpdateInTheFutureAvailable");
   export const LastReportDate0: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastReportDate0");
+  export const AggregateChildrens: MessageKey = new MessageKey("ProjectStatusReportMessage", "AggregateChildrens");
 }
 
 export namespace ProjectStatusReportOperation {
