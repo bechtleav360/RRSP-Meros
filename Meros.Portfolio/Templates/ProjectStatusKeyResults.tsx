@@ -19,7 +19,10 @@ export default function ProjectStatusKeyResults(p: { ctx: TypeContext<ProjectSta
         mlistItemContext(p.ctx.subCtx(a => a.keyResults)).groupBy(a => a.value.keyResult.objective, obj => obj.id!.toString())
           .map((gr, i) =>
             <div key={i} className="mb-2">
-              <h5>{getToString(gr.key)}</h5>
+              <h5>{getToString(gr.key)} <EntityLink className={classes("sf-line-button", "sf-view")}
+                lite={gr.key}>
+                <FontAwesomeIcon icon="arrow-right" title={EntityControlMessage.View.niceToString()} />
+              </EntityLink></h5>
               <div>
                 {gr.elements.map(kr => <KeyResult ctx={kr} />)}
               </div>
@@ -39,10 +42,7 @@ function KeyResult(p: { ctx: TypeContext<KeyResultUpdateEmbedded> }) {
   return (
     <div className="my-2">
       <strong>
-        {p.ctx.value.keyResult.title} <EntityLink className={classes("sf-line-button", "sf-view")}
-        lite={p.ctx.value.keyResult.objective}>
-        <FontAwesomeIcon icon="arrow-right" title={EntityControlMessage.View.niceToString()} />
-      </EntityLink>
+        {p.ctx.value.keyResult.title} 
       </strong>
       <div className="row">
         <div className="col-sm-6">
