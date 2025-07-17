@@ -407,6 +407,8 @@ export namespace ProjectInitRequestMessage {
   export const Relationships: MessageKey = new MessageKey("ProjectInitRequestMessage", "Relationships");
   export const Incomming: MessageKey = new MessageKey("ProjectInitRequestMessage", "Incomming");
   export const Outgoing: MessageKey = new MessageKey("ProjectInitRequestMessage", "Outgoing");
+  export const ParentProgramProjectIsNotCreated: MessageKey = new MessageKey("ProjectInitRequestMessage", "ParentProgramProjectIsNotCreated");
+  export const ParentOfSelectedProjectIsDifferentFrom0: MessageKey = new MessageKey("ProjectInitRequestMessage", "ParentOfSelectedProjectIsDifferentFrom0");
 }
 
 export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");

@@ -12,7 +12,7 @@ public class PortfolioEntity : Entity, IProjectRisk
     public PortfolioType Type { get; set; }
 
     public Lite<PortfolioEntity>? ParentPortfolio { get; set; }
-
+    
     [StringLengthValidator(MultiLine = true)]
     public string? Purpose { get; set; }
 

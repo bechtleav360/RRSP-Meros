@@ -148,6 +148,9 @@ public enum ProjectInitRequestMessage
     Relationships,
     Incomming,
     Outgoing,
+    ParentProgramProjectIsNotCreated,
+    [Description("Parent of selected project is different from {0}")]
+    ParentOfSelectedProjectIsDifferentFrom0,
 }
 
 

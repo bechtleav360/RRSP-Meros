@@ -203,7 +203,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
             </div>}
           </div>
         </Tab>
-        {ctx.value.type == 'Program' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
+        {!ctx.value.isNew && ctx.value.type == 'Program' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
           queryName: ProjectInitiationRequestEntity,
           filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }]
         }} /></span>}>
@@ -218,7 +218,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
           }} />
         </Tab>}
        
-        <Tab eventKey="resouce" title={PortfolioMessage.ResourcesAndBudget.niceToString()} >
+        {!ctx.value.isNew && <Tab eventKey="resouce" title={PortfolioMessage.ResourcesAndBudget.niceToString()} >
 
           <SearchControl showTitle="h4" findOptions={{
             queryName: PlannedBudgetEntity,
@@ -242,14 +242,14 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
               { token: PlannedCapacityEntity.token(a => a.capacityAmount) },
             ]
           }} />
-        </Tab>
+        </Tab>}
 
-        <Tab eventKey="relationshops" title={ProjectInitRequestMessage.Relationships.niceToString()}>
+        {!ctx.value.isNew && <Tab eventKey="relationshops" title={ProjectInitRequestMessage.Relationships.niceToString()}>
           <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Outgoing.niceToString()} findOptions={{
             queryName: PortfolioRelationshipEntity,
             filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
           }} />
-          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Incomming.niceToString()}  findOptions={{
+          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Incomming.niceToString()} findOptions={{
             queryName: PortfolioRelationshipEntity,
             filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.target), value: ctx.value, frozen: true }],
           }} />
@@ -272,7 +272,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
           {/*  }}*/}
           {/*/>*/}
           {/*{!ctx.value.isNew && <PortfolioRiskManagement portfolio={ctx.value} />}*/}
-        </Tab>
+        </Tab>}
 
         {!ctx.value.isNew && ctx.value.state != 'Draft' && <Tab eventKey="stakeholder" title={StakeholderEntity.nicePluralName()} >
           <div className='mt-3'>

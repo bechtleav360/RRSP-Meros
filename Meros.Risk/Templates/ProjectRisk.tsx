@@ -285,9 +285,25 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
             </div>
           </div>
         </Tab>}
-        {!ctx.value.isNew && < Tab eventKey="assessmentHistory" title={ProjectRiskEntity.nicePropertyName(pr => pr.assessmentHistory)}>
+        {!ctx.value.isNew && < Tab eventKey="assessment" title={ProjectRiskEntity.nicePropertyName(pr => pr.assessmentHistory)}>
           <EntityTable ctx={ctx.subCtx(pr => pr.assessmentHistory)} readOnly />
 
+        </Tab>}
+        {!ctx.value.isNew && <Tab eventKey="escalation" title={ProjectRiskEntity.nicePropertyName(pr => pr.escalationHistory)}>
+          <EntityTable ctx={ctx.subCtx(pr => pr.escalationHistory)} readOnly columns={[
+            {
+              property: a => a.type
+            },
+            {
+              property: a => a.from
+            },
+            {
+              property: a => a.doneBy
+            },
+            {
+              property: a => a.doneAt
+            },
+          ]} />
         </Tab>}
 
         {addAdditionalTabs(ctx.frame)}

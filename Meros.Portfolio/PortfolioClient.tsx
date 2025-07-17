@@ -177,6 +177,25 @@ export namespace PortfolioClient {
       },
     }));
 
+    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.SelectProject, {
+      hideOnCanExecute: true,
+      icon: 'magnifying-glass',
+      color: 'info',
+      commonOnClick: async oc => {
+        var project = await AutoLineModal.show({
+          propertyRoute: ProjectInitiationRequestEntity.propertyRouteAssert(a => a.project),
+          label: null,
+          allowEmptyValue: false,
+          modalSize: "md",
+          
+        });
+        return project && oc.defaultClick(project).then(r => {
+          if (oc instanceof EntityOperationContext)
+            oc.frame?.onClose()
+        });
+      },
+    }));
+
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.PrioritzeProjects, {
       group: null,
     }));

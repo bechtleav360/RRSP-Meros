@@ -300,12 +300,21 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             ToStates = { ProjectInitiationRequestState.ProjectCreated},
             Execute = (e, args) =>
             {
+                Lite<ProjectEntity>? parent = null;
+
+                if(e.Type == ProjectType.ProjectInsideProgram) 
+                {
+                    parent = e.Program!.InDB(p => p.Project);
+                    if (parent == null)
+                        throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramProjectIsNotCreated.NiceToString());
+                }
                 var phase = args.TryGetArgS<ProjectPhase>();
                 var project = new ProjectEntity
                 {
                     Name = e.ProjectTitle.Etc(100),
                     ProjectManager = e.ProjectManager,
                     Type = e.Type,
+                    Parent = parent,
                     Phase = phase ?? ProjectPhase.Initiating,
                     State = ProjectState.Active,
                 };
@@ -354,6 +363,32 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                 Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e)).UnsafeUpdate(s => s.Project, s => project.ToLite());
 
                 e.Project = project.ToLite();
+                e.State = ProjectInitiationRequestState.ProjectCreated;
+                e.Save();
+            },
+        }.Register();
+
+        new Execute(ProjectInitiationRequestOperation.SelectProject)
+        {
+            FromStates = { ProjectInitiationRequestState.Approved},
+            ToStates = { ProjectInitiationRequestState.ProjectCreated},
+            Execute = (e, args) =>
+            {
+                var project = args.GetArg<Lite<ProjectEntity>>();
+                Lite<ProjectEntity>? parent = null;
+
+                if (e.Type == ProjectType.ProjectInsideProgram)
+                {
+                    parent = e.Program!.InDB(p => p.Project);
+                    if (parent == null)
+                        throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramProjectIsNotCreated.NiceToString());
+
+                    if(!parent.Is(project.RetrieveFromCache().Parent))
+                        throw new InvalidOperationException(ProjectInitRequestMessage.ParentOfSelectedProjectIsDifferentFrom0.NiceToString(parent.ToString()));
+                }
+
+                e.Project = project;
+                project.InDB().UnsafeUpdatePart(p => p).Set(p => p.Type, p => e.Type).Execute();
                 e.State = ProjectInitiationRequestState.ProjectCreated;
                 e.Save();
             },
