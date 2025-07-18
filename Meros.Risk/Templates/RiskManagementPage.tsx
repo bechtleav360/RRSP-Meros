@@ -120,6 +120,7 @@ export default function RiskManagementPage(): React.JSX.Element {
               columnOptions: [
                 { token: ProjectRiskEntity.token(r => r.id) },
                 { token: ProjectRiskEntity.token(r => r.type) },
+                { token: ProjectRiskEntity.token(r => r.entity).expression("Escalated") },
                 { token: ProjectRiskEntity.token(r => r.origin) },
                 { token: ProjectRiskEntity.token(r => r.customer) },
                 { token: ProjectRiskEntity.token(r => r.riskNumber) },
@@ -240,7 +241,13 @@ export default function RiskManagementPage(): React.JSX.Element {
                       queryName: ProjectRiskEntity,
                       includeDefaultFilters: false,
                       filterOptions: [
-                        { token: ProjectRiskEntity.token(a => a.project), value: model.project },
+                        {
+                          groupOperation: 'Or',
+                          filters: [
+                            { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
+                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: model.project },
+                          ]
+                        },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Risk"},
                         { token: ProjectRiskEntity.token(a => a.status), value: "Active" },
                         { token: ProjectRiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },
@@ -276,7 +283,13 @@ export default function RiskManagementPage(): React.JSX.Element {
                       queryName: ProjectRiskEntity,
                       includeDefaultFilters: false,
                       filterOptions: [
-                        { token: ProjectRiskEntity.token(a => a.project), value: model.project },
+                        {
+                          groupOperation: 'Or',
+                          filters: [
+                            { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
+                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: model.project },
+                          ]
+                        },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Chance"},
                         { token: ProjectRiskEntity.token(a => a.status), value: "Active" },
                         { token: ProjectRiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },

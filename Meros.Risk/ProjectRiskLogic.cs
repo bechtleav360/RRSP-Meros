@@ -18,6 +18,14 @@ public static class ProjectRiskLogic
     }
 
     [AutoExpressionField]
+    public static Lite<IProjectRisk>? FirstOwner(this ProjectRiskEntity e) =>
+        As.Expression(() => e.EscalationHistory.Count > 0 ? e.EscalationHistory.OrderBy(a => a.DoneAt).First().From : null);
+
+    [AutoExpressionField]
+    public static bool Escalated(this ProjectRiskEntity e) => 
+        As.Expression(() => e.EscalationHistory.Count > 0);
+
+    [AutoExpressionField]
     public static ProjectRiskEntity? MilestoneRisk(this MilestoneEntity e) =>
         As.Expression(() => Database.Query<ProjectRiskEntity>().Where(pr => pr.Milestone.Is(e)).FirstOrDefault());
 
@@ -152,6 +160,7 @@ public static class ProjectRiskLogic
                     Entity = e,
                     e.Id,
                     e.Type,
+                    Escalated = e.Escalated(),
                     e.Origin,
                     e.Project,
                     e.Customer,
@@ -226,6 +235,7 @@ public static class ProjectRiskLogic
             QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.CostOfMeasurePercent(), ProjectRiskMessage.CostOfMeasurePercent).Do(ex => { ex.ForceFormat = "p0"; });
             QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.MeasureDescription(), ProjectRiskMessage.MeasureDescription);
             QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.ReducedRiskValue(), ProjectRiskMessage.ReducedRiskValue);
+            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.Escalated(), ProjectRiskMessage.Escalated);
 
             QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalRiskValue(), ProjectRiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
             QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredRiskValue(), ProjectRiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });

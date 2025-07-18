@@ -15,10 +15,10 @@ import { newLite } from '@framework/Reflection';
 import { Navigator } from '@framework/Navigator';
 import { Operations } from '@framework/Operations'
 import ProjectRisk from '../../Meros.Risk/Templates/ProjectRisk';
-import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
+import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../../Meros.Risk/Meros.Risk';
-import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { IProjectRisk, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../../Meros.Risk/RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { PortfolioEntity } from '../Meros.Portfolio';
@@ -31,6 +31,13 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
 
   var risks = useAPI(() => Finder.fetchEntities({
     queryName: ProjectRiskEntity, filterOptions: [
+      {
+        groupOperation: 'Or',
+        filters: [
+          { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
+          { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: p.portfolio },
+        ]
+      },
       { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio},
       { token: ProjectRiskEntity.token(e => e.entity.status), value: "Active"}
     ]
@@ -65,7 +72,13 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
             findOptions={{
               queryName: ProjectRiskEntity,
               filterOptions: [
-                { token: ProjectRiskEntity.token(a => a.project), value: p.portfolio, frozen: true },
+                {
+                  groupOperation: 'Or',
+                  filters: [
+                    { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
+                    { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: p.portfolio },
+                  ]
+                },
                 {
                   pinned:
                   {
@@ -86,6 +99,7 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
               columnOptions: [
                 { token: ProjectRiskEntity.token(r => r.id) },
                 { token: ProjectRiskEntity.token(r => r.type) },
+                { token: ProjectRiskEntity.token(r => r.entity).expression("Escalated") },
                 { token: ProjectRiskEntity.token(r => r.origin) },
                 { token: ProjectRiskEntity.token(r => r.customer) },
                 { token: ProjectRiskEntity.token(r => r.riskNumber) },
@@ -126,7 +140,13 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                       queryName: ProjectRiskEntity,
                       includeDefaultFilters: false,
                       filterOptions: [
-                        { token: ProjectRiskEntity.token(a => a.project), value: p.portfolio },
+                        {
+                          groupOperation: 'Or',
+                          filters: [
+                            { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
+                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: p.portfolio },
+                          ]
+                        },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Risk"},
                         { token: ProjectRiskEntity.token(a => a.status), value: "Active" },
                         { token: ProjectRiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },
@@ -162,7 +182,13 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                       queryName: ProjectRiskEntity,
                       includeDefaultFilters: false,
                       filterOptions: [
-                        { token: ProjectRiskEntity.token(a => a.project), value: p.portfolio },
+                        {
+                          groupOperation: 'Or',
+                          filters: [
+                            { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
+                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: p.portfolio },
+                          ]
+                        },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Chance"},
                         { token: ProjectRiskEntity.token(a => a.status), value: "Active" },
                         { token: ProjectRiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },

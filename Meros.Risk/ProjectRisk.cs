@@ -251,6 +251,7 @@ public enum ProjectRiskMessage
     RisksAndChances,
     TotalChanceValue,
     TotalMeasuredChanceValue,
+    Escalated,
 }
 
 public class RiskManagementEmbedded : EmbeddedEntity

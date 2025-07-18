@@ -121,6 +121,7 @@ export namespace ProjectRiskMessage {
   export const RisksAndChances: MessageKey = new MessageKey("ProjectRiskMessage", "RisksAndChances");
   export const TotalChanceValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalChanceValue");
   export const TotalMeasuredChanceValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalMeasuredChanceValue");
+  export const Escalated: MessageKey = new MessageKey("ProjectRiskMessage", "Escalated");
 }
 
 export const ProjectRiskMixin: Type<ProjectRiskMixin> = new Type<ProjectRiskMixin>("ProjectRiskMixin");

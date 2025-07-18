@@ -18,10 +18,10 @@ public class ProMTController : ControllerBase
         return onlyPercent ? template!.OnlyPercentTemplate : template.Template;
     }
 
-    [HttpGet("api/risk/getRiskCategory/{projectId}/{probability}/{impact}")]
-    public RiskCategoryEntity? GetRiskCategory(int projectId, decimal probability, decimal impact)
+    [HttpGet("api/risk/getRiskCategory/{liteKey}/{probability}/{impact}")]
+    public RiskCategoryEntity? GetRiskCategory(string liteKey, decimal probability, decimal impact)
     {
-        var rm = Lite.Create<ProjectEntity>(projectId).RetrieveFromCache().Mixin<ProjectRiskMixin>().RiskManagement;
+        var rm = Lite.Parse(liteKey).Retrieve().Mixin<ProjectRiskMixin>().RiskManagement;
         if (rm != null && rm.RiskCategoryTable != null)
         {
             var rct = rm.RiskCategoryTable!.RetrieveFromCache();

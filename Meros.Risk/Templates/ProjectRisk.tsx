@@ -9,7 +9,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Tabs } from 'react-bootstrap';
 import { Tab } from 'react-bootstrap';
 import { RiskCategoryTableViewer } from './RiskCategoryTable';
-import { is, toLite } from '@framework/Signum.Entities'
+import { is, liteKey, toLite } from '@framework/Signum.Entities'
 import { addAdditionalTabs } from '@framework/Frames/WidgetEmbedded';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import ProjectRiskMeasure, { ReadOnlyNumber } from './ProjectRiskMeasure';
@@ -25,7 +25,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   var riskCategory = useAPI(() => ctx.value.probability == null || ctx.value.impact == null ? Promise.resolve(null) :
-    RiskClient.API.getRiskCategory(ctx.value.project.id?.toString()!, ctx.value.probability, ctx.value.impact).then(category => {
+    RiskClient.API.getRiskCategory(liteKey(ctx.value.project), ctx.value.probability, ctx.value.impact).then(category => {
       ctx.value.category = toLite(category);
       return category;
     }), [ctx.value.project, ctx.value.impact, ctx.value.probability]);
@@ -38,8 +38,8 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
   }, [ctx.value.project]);
 
   var riskCT = useAPI(() => projectDetail?.riskCategoryTable && Navigator.API.fetch(projectDetail?.riskCategoryTable), [projectDetail?.riskCategoryTable]);
-  var changeCT = useAPI(() => projectDetail?.chanceCategoryTable && Navigator.API.fetch(projectDetail?.chanceCategoryTable), [projectDetail?.chanceCategoryTable]);
-  var categoryTable = ctx.value.type == 'Risk' ? riskCT : changeCT;
+  var chanceCT = useAPI(() => projectDetail?.chanceCategoryTable && Navigator.API.fetch(projectDetail?.chanceCategoryTable), [projectDetail?.chanceCategoryTable]);
+  var categoryTable = ctx.value.type == 'Risk' ? riskCT : chanceCT;
   async function getFromLibrary(): Promise<boolean> {
 
     var libraryLite = await Finder.find<RiskLibraryEntity>({
