@@ -171,7 +171,7 @@ export interface PortfolioDirectingGroupMemberEmbedded extends Entities.Embedded
 }
 
 export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>("Portfolio");
-export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
+export interface PortfolioEntity extends Entities.Entity, Project.IProject {
   Type: "Portfolio";
   name: string;
   type: PortfolioType;
@@ -234,6 +234,13 @@ export namespace PortfolioGlobalConfigurationOperation {
   export const Save : Operations.ExecuteSymbol<PortfolioGlobalConfigurationEntity> = registerSymbol("Operation", "PortfolioGlobalConfigurationOperation.Save");
 }
 
+export const PortfolioLiteModel: Type<PortfolioLiteModel> = new Type<PortfolioLiteModel>("PortfolioLiteModel");
+export interface PortfolioLiteModel extends Entities.ModelEntity {
+  Type: "PortfolioLiteModel";
+  name: string;
+  type: PortfolioType;
+}
+
 export namespace PortfolioMessage {
   export const Overview: MessageKey = new MessageKey("PortfolioMessage", "Overview");
   export const Scope: MessageKey = new MessageKey("PortfolioMessage", "Scope");
@@ -288,6 +295,10 @@ export const PortfolioType: EnumType<PortfolioType> = new EnumType<PortfolioType
 export type PortfolioType =
   "Portfolio" |
   "SuperPortfolio";
+
+export namespace PrioritizationMessage {
+  export const PleaseProvideTheReasonForDecliningThePrioritization: MessageKey = new MessageKey("PrioritizationMessage", "PleaseProvideTheReasonForDecliningThePrioritization");
+}
 
 export const PrioritizationState: EnumType<PrioritizationState> = new EnumType<PrioritizationState>("PrioritizationState");
 export type PrioritizationState =

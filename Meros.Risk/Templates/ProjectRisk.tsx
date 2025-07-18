@@ -290,7 +290,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
 
         </Tab>}
         {!ctx.value.isNew && <Tab eventKey="escalation" title={ProjectRiskEntity.nicePropertyName(pr => pr.escalationHistory)}>
-          <EntityTable ctx={ctx.subCtx(pr => pr.escalationHistory)} readOnly columns={[
+          <EntityTable ctx={ctx.subCtx(pr => pr.escalationHistory)} readOnly filterRows={ctxs => ctxs.orderByDescending(a => a.value.doneAt)} columns={[
             {
               property: a => a.type
             },
@@ -301,7 +301,8 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
               property: a => a.doneBy
             },
             {
-              property: a => a.doneAt
+              property: a => a.doneAt,
+              header: <span>{ProjectRiskEntity.nicePropertyName(a => a.escalationHistory[0].element.doneAt)} < span className={"me-1 sf-header-sort desc"} /></span>
             },
           ]} />
         </Tab>}
