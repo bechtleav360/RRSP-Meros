@@ -13,25 +13,32 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
   var ctx = p.ctx;
 
   useAPI(() => {
-    if (AzureADClient.getMsalAccount() == null) {
-      ctx.value.accessToken = null!;
-      return Promise.resolve(null);
-    }
-    return AzureADClient.getAccessToken()
-      .then(at => ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
+    var at = AzureADClient.getMsalAccount()
+    if (!at)
+      return ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
         if (model != null) {
           ctx.value.participants = model.participants;
           ctx.value.stakeholders = model.stakeholders;
-          ctx.value.accessToken = at;
+          ctx.value.accessToken = 'No token';
           forceUpdate();
         }
-      })
-      )
+      });
+
+    return AzureADClient.getAccessToken()
+      .then(at =>
+        ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
+          if (model != null) {
+            ctx.value.participants = model.participants;
+            ctx.value.stakeholders = model.stakeholders;
+            ctx.value.accessToken = at;
+            forceUpdate();
+          }
+        }));
   }, [ctx.value]);
 
   return (
     <div>
-      {ctx.value.accessToken === null ? <div className="text-danger">{ProjectMessage.CurrentUserHasNotAnyAzureId.niceToString()}</div> :
+      {/*ctx.value.accessToken === null ? <div className="text-danger">{ProjectMessage.CurrentUserHasNotAnyAzureId.niceToString()}</div> :*/
 
         (ctx.value.participants.length == 0 && ctx.value.stakeholders.length == 0) ? <div>{ProtocolMessage.ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol.niceToString()} </div> :
           <div>
