@@ -24,7 +24,24 @@ public class ProjectPrioritizationEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
+        if (pi.Name == nameof(Comment) && Comment.IsNullOrEmpty() && HasChanges)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(DeclineComment) && DeclineComment.IsNullOrEmpty() && State == PrioritizationState.Declined)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
         return base.PropertyValidation(pi);
+    }
+
+    protected override bool IsPropertyReadonly(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(State))
+            return true;
+
+        if (State is PrioritizationState.Approved or PrioritizationState.Declined)
+            return true;
+
+        return base.IsPropertyReadonly(pi);
     }
 }
 

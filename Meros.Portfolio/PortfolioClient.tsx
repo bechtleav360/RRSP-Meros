@@ -218,10 +218,7 @@ export namespace PortfolioClient {
           allowEmptyValue: false,
           modalSize: "md",
         });
-        return reason && oc.defaultClick(reason).then(r => {
-          if (oc instanceof EntityOperationContext)
-            oc.frame?.onClose()
-        });
+        return reason && oc.defaultClick(reason)
       },
     }));
 

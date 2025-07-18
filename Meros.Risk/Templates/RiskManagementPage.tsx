@@ -18,7 +18,7 @@ import ProjectRisk from './ProjectRisk';
 import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../Meros.Risk';
-import { IProjectRisk, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { IProject, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 
@@ -43,7 +43,7 @@ export default function RiskManagementPage(): React.JSX.Element {
         groupOperation: 'Or',
         filters: [
           { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
-          { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: model.project },
+          { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.project },
         ]
       },
       { token: ProjectRiskEntity.token(e => e.entity.status), value: "Active"}
@@ -97,7 +97,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                   groupOperation: 'Or',
                   filters: [
                     { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
-                    { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: model.project },
+                    { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.project },
                   ]
                 },
                 {
@@ -245,7 +245,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                           groupOperation: 'Or',
                           filters: [
                             { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
-                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: model.project },
+                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.project },
                           ]
                         },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Risk"},
@@ -287,7 +287,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                           groupOperation: 'Or',
                           filters: [
                             { token: ProjectRiskEntity.token(e => e.entity.project), value: model.project },
-                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: model.project },
+                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.project },
                           ]
                         },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Chance"},
