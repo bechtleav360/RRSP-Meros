@@ -236,7 +236,6 @@ function NodeDetail(p: {
       />
       <HtmlEditorLine ctx={ctx.subCtx(n => n.otherInformation)}
         readOnly={ctx.readOnly ? true : undefined}
-        plugins={[new ListExtension()]}
         small
         toolbarButtons={() => null}
       />
