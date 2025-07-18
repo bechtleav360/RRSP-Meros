@@ -362,8 +362,10 @@
     <Member Name="DescendantTasks" Description="Descendant Aufgaben" />
     <Member Name="DropHere" Description="Datei hier ablegen" />
     <Member Name="Include0" Description="{0} einschließen" />
+    <Member Name="InheritedLabel" Description="Vererbtes Etikett" />
     <Member Name="InheritedLabelsWithoutType" Description="Vererbte Labels ohne Typ" />
     <Member Name="InheritedLabelsWithType" Description="Vererbte Label mit Typ" />
+    <Member Name="Label" Description="Etikett" />
     <Member Name="Migrate" Description="Migrieren..." />
     <Member Name="MoveTo" Description="Verschieben nach" />
     <Member Name="OnlyActive" Description="Nur aktive" />

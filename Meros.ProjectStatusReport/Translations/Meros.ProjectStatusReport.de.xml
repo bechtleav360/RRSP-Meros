@@ -100,6 +100,7 @@
     <Member Name="ProjectStatusOverview" Description="Übersicht Projektstatus" />
     <Member Name="ProjectStatusReportEmailTemplateIsNotConfigured" Description="Die E-Mail-Vorlage für den Projektstatusbericht ist nicht konfiguriert" />
     <Member Name="ProjectStatusReportTemplateNotFound" Description="Vorlage für Projektstatusbericht nicht gefunden" />
+    <Member Name="Reason" Description="Grund" />
     <Member Name="RecentMilestones" Description="Aktuelle Meilensteine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />

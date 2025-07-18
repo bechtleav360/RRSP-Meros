@@ -155,31 +155,33 @@ public static class ProjectRiskLogic
                 .WithUniqueIndex(pr => new { pr.Project, pr.Customer, pr.Title })
                 .WithUniqueIndex(pr => new { pr.Project, pr.Customer, pr.RiskNumber }, pr => pr.RiskNumber != null)
                 .WithUniqueIndex(pr => new { pr.Project, pr.RiskLibrary }, pr => pr.RiskLibrary != null)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Type,
-                    Escalated = e.Escalated(),
-                    e.Origin,
-                    e.Project,
-                    e.Customer,
-                    e.RiskNumber,
-                    e.Date,
-                    e.Title,
-                    e.RiskReporter,
-                    e.Status,
-                    e.PESTELCategory,
-                    e.RiskOwner,
-                    e.ImpactOnTime,
-                    e.ImpactOnBudget,
-                    e.ImpactOnQuality,
-                    e.Probability,
-                    e.Impact,
-                    e.Category,
-                    e.SelectedMeasure,
-                    e.Priority,
-                });
+                .WithQuery(() => DynamicQueryCore.Auto(
+                    from e in Database.Query<ProjectRiskEntity>()
+                    select new
+                    {
+                        Entity = e,
+                        e.Id,
+                        e.Type,
+                        Escalated = e.Escalated(),
+                        e.Origin,
+                        e.Project,
+                        e.Customer,
+                        e.RiskNumber,
+                        e.Date,
+                        e.Title,
+                        e.RiskReporter,
+                        e.Status,
+                        e.PESTELCategory,
+                        e.RiskOwner,
+                        e.ImpactOnTime,
+                        e.ImpactOnBudget,
+                        e.ImpactOnQuality,
+                        e.Probability,
+                        e.Impact,
+                        e.Category,
+                        e.SelectedMeasure,
+                        e.Priority,
+                    }).ColumnDisplayName(a => a.Escalated, ProjectRiskMessage.Escalated));
 
             MilestoneLogic.CreateRisk = e => {
                 if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)

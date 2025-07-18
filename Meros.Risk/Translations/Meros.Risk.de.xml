@@ -63,6 +63,7 @@
     <Member Name="CorrectiveTotalValue" Description="Korrektiver Gesamtwert" />
     <Member Name="CostOfMeasure" Description="Kosten der Maßnahme" />
     <Member Name="CostOfMeasurePercent" Description="Kosten der Maßnahme in Prozent" />
+    <Member Name="Escalated" Description="Eskaliert" />
     <Member Name="EvaluationBeforeMeasurments" Description="Bewertung vor Maßnahmen" />
     <Member Name="EvaluationByMeasuers" Description="Bewertung nach Maßnahmen" />
     <Member Name="ExportOnlyPercentToPdf" Description="Nur Prozent als pdf exportieren" />
