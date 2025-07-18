@@ -206,6 +206,9 @@
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="SuperPortfolio" Description="Super-Portfolio" />
   </Type>
+  <Type Name="PrioritizationMessage">
+    <Member Name="PleaseProvideTheReasonForDecliningThePrioritization" Description="Bitte geben Sie die Gründe für die Ablehnung der Priorisierung an" />
+  </Type>
   <Type Name="PrioritizationState" Description="Status der Priorisierung">
     <Member Name="Approved" Description="Genehmigt" />
     <Member Name="Created" Description="Erstellt" />

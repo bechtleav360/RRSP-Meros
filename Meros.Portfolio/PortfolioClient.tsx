@@ -5,7 +5,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
   KeyResultEntity,
   ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
-  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation,
+  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation,
   ProjectPrioritizationEntity,
   ProjectPrioritizationOperation,
   ProjectStatusKeyResultsMixin
@@ -198,6 +198,31 @@ export namespace PortfolioClient {
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.PrioritzeProjects, {
       group: null,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Approve, {
+      hideOnCanExecute: true,
+      icon: 'check',
+      color: 'success',
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Decline, {
+      hideOnCanExecute: true,
+      icon: 'times',
+      color: 'danger',
+      commonOnClick: async oc => {
+        var reason = await AutoLineModal.show({
+          propertyRoute: ProjectPrioritizationEntity.propertyRouteAssert(a => a.declineComment),
+          label: null,
+          message: PrioritizationMessage.PleaseProvideTheReasonForDecliningThePrioritization.niceToString(),
+          allowEmptyValue: false,
+          modalSize: "md",
+        });
+        return reason && oc.defaultClick(reason).then(r => {
+          if (oc instanceof EntityOperationContext)
+            oc.frame?.onClose()
+        });
+      },
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Request, {

@@ -18,7 +18,7 @@ public static class ProjectRiskLogic
     }
 
     [AutoExpressionField]
-    public static Lite<IProjectRisk>? FirstOwner(this ProjectRiskEntity e) =>
+    public static Lite<IRiskTarget>? FirstOwner(this ProjectRiskEntity e) =>
         As.Expression(() => e.EscalationHistory.Count > 0 ? e.EscalationHistory.OrderBy(a => a.DoneAt).First().From : null);
 
     [AutoExpressionField]
@@ -277,7 +277,7 @@ public static class ProjectRiskLogic
     {
         public static void Register()
         {
-            new ConstructFrom<IProjectRisk>(ProjectRiskOperation.CreateProjectRiskFromProject)
+            new ConstructFrom<IRiskTarget>(ProjectRiskOperation.CreateProjectRiskFromProject)
             {
                 Construct = (proj, args) =>
                 {

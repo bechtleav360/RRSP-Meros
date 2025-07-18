@@ -4,7 +4,7 @@ using Signum.Authorization;
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PortfolioEntity : Entity, IProjectRisk
+public class PortfolioEntity : Entity, IRiskTarget
 {    
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }

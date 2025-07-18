@@ -10,7 +10,7 @@ using System.Security.Authentication;
 namespace Meros.Project;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class ProjectEntity : Entity, IProjectRisk
+public class ProjectEntity : Entity, IRiskTarget
 {
     [UniqueIndex]
     [StringLengthValidator(Min = 3, Max = 100)]
@@ -485,7 +485,7 @@ public static class ProjectFileType
     public static readonly FileTypeSymbol ChartFile;
 }
 
-public interface IProjectRisk : IEntity
+public interface IRiskTarget : IEntity
 {
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }

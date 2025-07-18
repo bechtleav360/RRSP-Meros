@@ -289,6 +289,10 @@ export type PortfolioType =
   "Portfolio" |
   "SuperPortfolio";
 
+export namespace PrioritizationMessage {
+  export const PleaseProvideTheReasonForDecliningThePrioritization: MessageKey = new MessageKey("PrioritizationMessage", "PleaseProvideTheReasonForDecliningThePrioritization");
+}
+
 export const PrioritizationState: EnumType<PrioritizationState> = new EnumType<PrioritizationState>("PrioritizationState");
 export type PrioritizationState =
   "Created" |

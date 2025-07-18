@@ -9,7 +9,7 @@ namespace Meros.Risk;
 public class ProjectRiskEntity : Entity
 {
     [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<IProjectRisk> Project { get; set; }
+    public Lite<IRiskTarget> Project { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -87,7 +87,7 @@ public class ProjectRiskEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<RiskEscalationEmbedded> EscalationHistory { get; set; } = [];
 
-    public int EscalationLevel { get; set; }
+    public EscalationLevel CurrentEscalationLevel { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Title} - {Project} {Customer}");
@@ -106,17 +106,18 @@ public class ProjectRiskEntity : Entity
 
 public class RiskEscalationEmbedded : EmbeddedEntity
 {
-    public Lite<IProjectRisk> From { get; set; }
-    public Lite<IProjectRisk> To { get; set; }
+    public Lite<IRiskTarget> From { get; set; }
+    public Lite<IRiskTarget> To { get; set; }
     public DateTime DoneAt { get; set; }
     public Lite<UserEntity> DoneBy { get; set; }
     public EscalationType Type { get; set; }
+    public EscalationLevel FromEscalationLevel { get; set; }
 }
 
 [AutoInit]
 public static class ProjectRiskOperation
 {
-    public static readonly ConstructSymbol<ProjectRiskEntity>.From<IProjectRisk> CreateProjectRiskFromProject;
+    public static readonly ConstructSymbol<ProjectRiskEntity>.From<IRiskTarget> CreateProjectRiskFromProject;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProtocolPointEntity> CreateRiskFromProtocolPoint;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<MilestoneEntity> CreateRiskFromMilestone;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectRiskEntity> CopyToAnotherProject;
@@ -156,6 +157,13 @@ public class RiskAssessmentHistoryEmbedded : EmbeddedEntity
 public class ProjectRiskModel : ModelEntity
 {
     public Lite<ProjectEntity> Project { get; set; }
+}
+public enum EscalationLevel
+{
+    Project,
+    Program,
+    Portfolio,
+    SuperPortfolio
 }
 
 public enum PESTELCategoryType
