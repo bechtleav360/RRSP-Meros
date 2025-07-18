@@ -34,6 +34,11 @@
     <Member Name="Title" Description="Titel" />
     <Member Name="Weight" Description="Gewicht" />
   </Type>
+  <Type Name="KeyResultUpdateEmbedded" Description="Key Results Aktualisierung">
+    <Member Name="CurrentValue" Description="Aktueller Wert" />
+    <Member Name="KeyResult" Description="Key Result" />
+    <Member Name="Progress" Description="Fortschritt" />
+  </Type>
   <Type Name="ManagementOfficeEmbedded" Description="Geschäftsstelle">
     <Member Name="Lead" Description="Blei" />
     <Member Name="Team" Description="Team" />
@@ -206,6 +211,9 @@
     <Member Name="Created" Description="Erstellt" />
     <Member Name="Declined" Description="Abgelehnt" />
   </Type>
+  <Type Name="ProcesStatusReportObjectivesOperation">
+    <Member Name="PublishToObjectives" Description="Veröffentlichen nach Objektiven" />
+  </Type>
   <Type Name="ProjectDeliveryType" Description="Art der Projektabwicklung">
     <Member Name="InHouse" Description="intern" />
     <Member Name="Mix" Description="Mix" />
@@ -303,9 +311,14 @@
     <Member Name="Dimension" Description="Dimension" />
     <Member Name="Incomming" Description="Eingehend" />
     <Member Name="Outgoing" Description="Ausgehend" />
+    <Member Name="ParentOfSelectedProjectIsDifferentFrom0" Description="Elternteil des ausgewählten Projekts ist verschieden von {0}" />
+    <Member Name="ParentProgramProjectIsNotCreated" Description="Das übergeordnete Programmprojekt wird nicht erstellt" />
     <Member Name="Relationships" Description="Beziehungen" />
   </Type>
   <Type Name="ProjectPrioritizationEntity" Description="Projektpriorisierung">
+    <Member Name="Comment" Description="Kommentar" />
+    <Member Name="DeclineComment" Description="Kommentar ablehnen" />
+    <Member Name="HasChanges" Description="Hat Änderungen" />
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="Projects" Description="Projekte" />
     <Member Name="State" Description="Status" />
@@ -316,5 +329,8 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="PrioritzeProjects" Description="Projekte priorisieren" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectStatusKeyResultsMixin">
+    <Member Name="KeyResults" Description="Wichtigste Ergebnisse" />
   </Type>
 </Translations>

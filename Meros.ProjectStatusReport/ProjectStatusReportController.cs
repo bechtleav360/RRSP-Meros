@@ -18,9 +18,9 @@ public class ProMTController : ControllerBase
     [HttpGet("api/childProjectStatus")]
     public List<ChildProjectStatusReport> GetPermissionRules([FromQuery]string programId, [FromQuery]string maxDate)
     {
-        var date = DateOnly.ParseExact(maxDate, "yyyyMMddd");
+        var date = DateOnly.ParseExact(maxDate, "yyyy-MM-dd");
         var id = PrimaryKey.Parse(programId, typeof(ProjectEntity));
-        return Database.Query<ProjectEntity>()
+        var result =  Database.Query<ProjectEntity>()
             .Where(a => ((ProjectEntity)a.Parent!.Entity).Id == id)
             .Select(a => new ChildProjectStatusReport
             {
@@ -30,6 +30,8 @@ public class ProMTController : ControllerBase
                 MaxReport = a.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite()
             })
             .ToList();
+
+        return result;
     }
 }
 

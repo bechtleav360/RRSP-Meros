@@ -121,6 +121,9 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
     [StringLengthValidator(Max = 200)]
     public string? TempReportingComment { get; set; }
 
+    [StringLengthValidator(Max = 200)]
+    public string? TempReportingReason { get; set; }
+
     [AutoExpressionField]
     public ProjectProgressType TempOrRealStatus => As.Expression(() => TempReportingStatus ?? Status);
 
@@ -137,11 +140,12 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
             TempReportingStatus = TempReportingStatus,
             TempReportingLastStatus = TempReportingLastStatus,
             TempReportingComment = TempReportingComment,
+            TempReportingReason = TempReportingReason,
         };
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(TempReportingComment) && TempReportingComment.IsNullOrEmpty() && TempReportingStatus.HasValue)
+        if (pi.Name == nameof(TempReportingReason) && TempReportingReason.IsNullOrEmpty() && TempReportingStatus.HasValue)
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
 
         return base.PropertyValidation(pi);
@@ -330,7 +334,9 @@ public enum ProjectStatusReportMessage
     UpdateInTheFutureAvailable,
 
     [Description("(Last report date {0})")]
-    LastReportDate0
+    LastReportDate0,
+    AggregateChildrens,
+    Reason,
 }
 
 public enum SpecialUserQueryType

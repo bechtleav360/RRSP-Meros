@@ -24,6 +24,7 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Proje
 
   const lastDate: string | undefined = useAPI(() => Finder.getQueryValue(ProjectStatusReportEntity, [
     { token: ProjectStatusReportEntity.token(a => a.reportDate), operation: "LessThan", value: p.ctx.value.reportDate },
+    { token: ProjectStatusReportEntity.token(a => a.project), value: p.ctx.value.project },
   ], ProjectStatusReportEntity.token(a => a.reportDate).max().toString(), undefined),
     [p.ctx.value.reportDate]);
 
@@ -37,8 +38,8 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Proje
       c.projectStatusReport == null ? ProjectStatusReportMessage.NoReportFound.niceToString() :
         lastDate && c.maxReportDate &&
         (
-          c.maxReportDate < lastDate ? <span>{ProjectStatusReportMessage.ProjectNotUpdated.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
-            p.ctx.value.reportDate < c.maxReportDate ? <span>{ProjectStatusReportMessage.UpdateInTheFutureAvailable.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
+          c.maxReportDate < lastDate ? <span>{ProjectStatusReportMessage.ProjectNotUpdated.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
+            p.ctx.value.reportDate < c.maxReportDate ? <span>{ProjectStatusReportMessage.UpdateInTheFutureAvailable.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
               null
         );
 
@@ -51,17 +52,18 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Proje
 
   return (
     <div>
-      <div className="alert alert-warning" role="alert">
+      {errors && errors.length > 0 && <div className="alert alert-danger" role="alert">
         <ul>
           {errors}
         </ul>
       </div>
+      }
       <Tabs id="appTabs">
         <Tab eventKey="program" title={ProjectType.niceToString("Program")}>
-          <ProjectStatusReport ctx={p.ctx} />
+          <ProjectStatusReport ctx={p.ctx} children={children?.map(a => a.projectStatusReport).notNull()} />
         </Tab>
         {children?.filter(a => a.projectStatusReport != null).map(a => <Tab eventKey={a.project.id!.toString()!} title={<span>{getToString(a.project).etc(50)}</span>}>
-          <ProjectStatusReport ctx={TypeContext.root(a.projectStatusReport!, { readonlyAsPlainText: true })} programCtx={p.ctx} />
+          <ProjectStatusReport ctx={TypeContext.root(a.projectStatusReport!, { readOnly: true })} parentCtx={p.ctx} />
         </Tab>)}
       </Tabs>
     </div>
