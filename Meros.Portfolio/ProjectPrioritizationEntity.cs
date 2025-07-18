@@ -11,14 +11,13 @@ public class ProjectPrioritizationEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectInitiationRequestEntity>> Projects { get; set; } = [];
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(MultiLine = true)]
     public string? Comment { get; set; }
 
     public bool HasChanges { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(MultiLine = true)]
     public string? DeclineComment { get; set; }
-
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{typeof(ProjectPrioritizationEntity).NiceName()} - {Portfolio}");
@@ -44,4 +43,9 @@ public enum PrioritizationState
     Created,
     Approved,
     Declined
+}
+
+public enum PrioritizationMessage
+{
+    PleaseProvideTheReasonForDecliningThePrioritization
 }

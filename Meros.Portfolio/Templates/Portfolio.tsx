@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioMessage, PortfolioRelationshipEntity, PortfolioType, ProjectInitiationRequestEntity, ProjectInitRequestMessage } from "../Meros.Portfolio";
+import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioMessage, PortfolioRelationshipEntity, PortfolioType, ProjectInitiationRequestEntity, ProjectInitRequestMessage, ProjectPrioritizationEntity } from "../Meros.Portfolio";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
@@ -172,6 +172,12 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           <EntityTable ctx={ctx.subCtx(a => a.reporting)} />
           <EntityTable ctx={ctx.subCtx(a => a.communicationChannels)} />
         </Tab>
+        {!ctx.value.isNew && <Tab eventKey="prioritization" title={ProjectPrioritizationEntity.nicePluralName()} >
+          <SearchControl findOptions={{
+            queryName: ProjectPrioritizationEntity,
+            filterOptions: [{ token: ProjectPrioritizationEntity.token(a => a.entity.portfolio), value: ctx.value, frozen: true }]
+          }} />
+        </Tab>}
         {addAdditionalTabs(p.ctx.frame)}
       </Tabs>
     </div>

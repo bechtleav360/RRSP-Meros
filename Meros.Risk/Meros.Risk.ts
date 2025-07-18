@@ -12,6 +12,13 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
+export const EscalationLevel: EnumType<EscalationLevel> = new EnumType<EscalationLevel>("EscalationLevel");
+export type EscalationLevel =
+  "Project" |
+  "Program" |
+  "Portfolio" |
+  "SuperPortfolio";
+
 export const EscalationType: EnumType<EscalationType> = new EnumType<EscalationType>("EscalationType");
 export type EscalationType =
   "Escalation" |
@@ -35,7 +42,7 @@ export type PESTELCategoryType =
 export const ProjectRiskEntity: Type<ProjectRiskEntity> = new Type<ProjectRiskEntity>("ProjectRisk");
 export interface ProjectRiskEntity extends Entities.Entity {
   Type: "ProjectRisk";
-  project: Entities.Lite<Project.IProjectRisk>;
+  project: Entities.Lite<Project.IProject>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   riskLibrary: Entities.Lite<RiskLibraryEntity> | null;
   date: string /*DateOnly*/;
@@ -66,7 +73,7 @@ export interface ProjectRiskEntity extends Entities.Entity {
   milestone: Entities.Lite<Protocol.MilestoneEntity> | null;
   assessmentHistory: Entities.MList<RiskAssessmentHistoryEmbedded>;
   escalationHistory: Entities.MList<RiskEscalationEmbedded>;
-  escalationLevel: number;
+  currentEscalationLevel: EscalationLevel;
 }
 
 export const ProjectRiskMeasureEmbedded: Type<ProjectRiskMeasureEmbedded> = new Type<ProjectRiskMeasureEmbedded>("ProjectRiskMeasureEmbedded");
@@ -137,7 +144,7 @@ export interface ProjectRiskModel extends Entities.ModelEntity {
 }
 
 export namespace ProjectRiskOperation {
-  export const CreateProjectRiskFromProject : Operations.ConstructSymbol_From<ProjectRiskEntity, Project.IProjectRisk> = registerSymbol("Operation", "ProjectRiskOperation.CreateProjectRiskFromProject");
+  export const CreateProjectRiskFromProject : Operations.ConstructSymbol_From<ProjectRiskEntity, Project.IProject> = registerSymbol("Operation", "ProjectRiskOperation.CreateProjectRiskFromProject");
   export const CreateRiskFromProtocolPoint : Operations.ConstructSymbol_From<ProjectRiskEntity, Protocol.ProtocolPointEntity> = registerSymbol("Operation", "ProjectRiskOperation.CreateRiskFromProtocolPoint");
   export const CreateRiskFromMilestone : Operations.ConstructSymbol_From<ProjectRiskEntity, Protocol.MilestoneEntity> = registerSymbol("Operation", "ProjectRiskOperation.CreateRiskFromMilestone");
   export const CopyToAnotherProject : Operations.ConstructSymbol_From<ProjectRiskEntity, ProjectRiskEntity> = registerSymbol("Operation", "ProjectRiskOperation.CopyToAnotherProject");
@@ -236,11 +243,12 @@ export interface RiskCellEmbedded extends Entities.EmbeddedEntity {
 export const RiskEscalationEmbedded: Type<RiskEscalationEmbedded> = new Type<RiskEscalationEmbedded>("RiskEscalationEmbedded");
 export interface RiskEscalationEmbedded extends Entities.EmbeddedEntity {
   Type: "RiskEscalationEmbedded";
-  from: Entities.Lite<Project.IProjectRisk>;
-  to: Entities.Lite<Project.IProjectRisk>;
+  from: Entities.Lite<Project.IProject>;
+  to: Entities.Lite<Project.IProject>;
   doneAt: string /*DateTime*/;
   doneBy: Entities.Lite<Authorization.UserEntity>;
   type: EscalationType;
+  fromEscalationLevel: EscalationLevel;
 }
 
 export const RiskLibraryEntity: Type<RiskLibraryEntity> = new Type<RiskLibraryEntity>("RiskLibrary");

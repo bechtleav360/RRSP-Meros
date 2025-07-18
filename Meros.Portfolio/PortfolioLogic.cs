@@ -70,6 +70,7 @@ public static class PortfolioLogic
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair}, sc => sc.Element.IsChair)
                   .WithExpressionTo(p => p.ProjectInitiationRequests())
                   .WithExpressionTo(p => p.Projects())
+                  .WithLiteModel(p => new PortfolioLiteModel { Name = p.Name, Type = p.Type })
                   .WithQuery(() => e => new
                   {
                       Entity = e,

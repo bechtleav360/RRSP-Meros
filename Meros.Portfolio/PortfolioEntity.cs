@@ -4,7 +4,7 @@ using Signum.Authorization;
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PortfolioEntity : Entity, IProjectRisk
+public class PortfolioEntity : Entity, IProject
 {    
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -110,4 +110,14 @@ public enum PortfolioMessage
     RisksAndDependencies,
     CommunicationAndReporting,
     SubPortfolios,
+}
+
+public class PortfolioLiteModel : ModelEntity
+{
+    public string Name { get; set; }
+
+    public PortfolioType Type { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
 }

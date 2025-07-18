@@ -68,8 +68,10 @@ public static class ProjectPrioritizationLogic
             {
                 FromStates = { PrioritizationState.Created },
                 ToStates = { PrioritizationState.Declined},
-                Execute = (e, _) =>
+                Execute = (e, args) =>
                 {
+                    var reason = args.GetArg<string>();
+                    e.DeclineComment = reason;
                     e.State = PrioritizationState.Declined;
                     e.Save();
                 },
