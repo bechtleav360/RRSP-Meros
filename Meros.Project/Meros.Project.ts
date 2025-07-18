@@ -63,13 +63,13 @@ export namespace ExternalProjectMemberOperation {
   export const Delete : Operations.DeleteSymbol<ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Delete");
 }
 
+export interface IProject extends Entities.Entity {
+  averageDailyRate: number;
+}
+
 export interface IProjectMember extends Entities.Entity {
   company: Entities.Lite<CompanyEntity> | null;
   abbreviation: string | null;
-}
-
-export interface IProjectRisk extends Entities.Entity {
-  averageDailyRate: number;
 }
 
 export const MissingMembersModel: Type<MissingMembersModel> = new Type<MissingMembersModel>("MissingMembersModel");
@@ -262,7 +262,7 @@ export interface ProjectEmailRecipientEmbedded extends Entities.EmbeddedEntity {
 }
 
 export const ProjectEntity: Type<ProjectEntity> = new Type<ProjectEntity>("Project");
-export interface ProjectEntity extends Entities.Entity, IProjectRisk {
+export interface ProjectEntity extends Entities.Entity, IProject {
   Type: "Project";
   name: string;
   type: ProjectType;

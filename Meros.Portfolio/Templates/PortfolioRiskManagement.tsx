@@ -18,7 +18,7 @@ import ProjectRisk from '../../Meros.Risk/Templates/ProjectRisk';
 import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../../Meros.Risk/Meros.Risk';
-import { IProjectRisk, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { IProject, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../../Meros.Risk/RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { PortfolioEntity } from '../Meros.Portfolio';
@@ -35,7 +35,7 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
         groupOperation: 'Or',
         filters: [
           { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
-          { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: p.portfolio },
+          { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
         ]
       },
       { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio},
@@ -76,7 +76,7 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                   groupOperation: 'Or',
                   filters: [
                     { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
-                    { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: p.portfolio },
+                    { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
                   ]
                 },
                 {
@@ -144,7 +144,7 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                           groupOperation: 'Or',
                           filters: [
                             { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
-                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: p.portfolio },
+                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
                           ]
                         },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Risk"},
@@ -186,7 +186,7 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                           groupOperation: 'Or',
                           filters: [
                             { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
-                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProjectRisk>>("EscallatedOwners").any(), value: p.portfolio },
+                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
                           ]
                         },
                         { token: ProjectRiskEntity.token(a => a.type), value: "Chance"},

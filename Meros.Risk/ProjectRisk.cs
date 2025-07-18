@@ -9,7 +9,7 @@ namespace Meros.Risk;
 public class ProjectRiskEntity : Entity
 {
     [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<IRiskTarget> Project { get; set; }
+    public Lite<IProject> Project { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -106,8 +106,8 @@ public class ProjectRiskEntity : Entity
 
 public class RiskEscalationEmbedded : EmbeddedEntity
 {
-    public Lite<IRiskTarget> From { get; set; }
-    public Lite<IRiskTarget> To { get; set; }
+    public Lite<IProject> From { get; set; }
+    public Lite<IProject> To { get; set; }
     public DateTime DoneAt { get; set; }
     public Lite<UserEntity> DoneBy { get; set; }
     public EscalationType Type { get; set; }
@@ -117,7 +117,7 @@ public class RiskEscalationEmbedded : EmbeddedEntity
 [AutoInit]
 public static class ProjectRiskOperation
 {
-    public static readonly ConstructSymbol<ProjectRiskEntity>.From<IRiskTarget> CreateProjectRiskFromProject;
+    public static readonly ConstructSymbol<ProjectRiskEntity>.From<IProject> CreateProjectRiskFromProject;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProtocolPointEntity> CreateRiskFromProtocolPoint;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<MilestoneEntity> CreateRiskFromMilestone;
     public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectRiskEntity> CopyToAnotherProject;

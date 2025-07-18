@@ -171,7 +171,7 @@ export interface PortfolioDirectingGroupMemberEmbedded extends Entities.Embedded
 }
 
 export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>("Portfolio");
-export interface PortfolioEntity extends Entities.Entity, Project.IProjectRisk {
+export interface PortfolioEntity extends Entities.Entity, Project.IProject {
   Type: "Portfolio";
   name: string;
   type: PortfolioType;
@@ -232,6 +232,13 @@ export interface PortfolioGlobalConfigurationEntity extends Entities.Entity {
 
 export namespace PortfolioGlobalConfigurationOperation {
   export const Save : Operations.ExecuteSymbol<PortfolioGlobalConfigurationEntity> = registerSymbol("Operation", "PortfolioGlobalConfigurationOperation.Save");
+}
+
+export const PortfolioLiteModel: Type<PortfolioLiteModel> = new Type<PortfolioLiteModel>("PortfolioLiteModel");
+export interface PortfolioLiteModel extends Entities.ModelEntity {
+  Type: "PortfolioLiteModel";
+  name: string;
+  type: PortfolioType;
 }
 
 export namespace PortfolioMessage {

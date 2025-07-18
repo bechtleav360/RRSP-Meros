@@ -18,12 +18,12 @@ public static class ProjectRiskLogic
     }
 
     [AutoExpressionField]
-    public static Lite<IRiskTarget>? FirstOwner(this ProjectRiskEntity e) =>
+    public static Lite<IProject>? FirstOwner(this ProjectRiskEntity e) =>
         As.Expression(() => e.EscalationHistory.Count > 0 ? e.EscalationHistory.OrderBy(a => a.DoneAt).First().From : null);
 
     [AutoExpressionField]
     public static bool Escalated(this ProjectRiskEntity e) => 
-        As.Expression(() => e.EscalationHistory.Count > 0);
+        As.Expression(() => e.EscalationHistory.Count > 0 && e.CurrentEscalationLevel > e.MListElements(a=>a.EscalationHistory).SingleOrDefault(a=>a.RowOrder == 0)!.Element.FromEscalationLevel);
 
     [AutoExpressionField]
     public static ProjectRiskEntity? MilestoneRisk(this MilestoneEntity e) =>
@@ -277,14 +277,15 @@ public static class ProjectRiskLogic
     {
         public static void Register()
         {
-            new ConstructFrom<IRiskTarget>(ProjectRiskOperation.CreateProjectRiskFromProject)
+            new ConstructFrom<IProject>(ProjectRiskOperation.CreateProjectRiskFromProject)
             {
                 Construct = (proj, args) =>
                 {
                     return new ProjectRiskEntity
                     {
                         Project = proj.ToLite(),
-                        Date = Clock.Now.ToDateOnly()
+                        Date = Clock.Now.ToDateOnly(),
+                        CurrentEscalationLevel = GetEscalationLevel(proj.ToLite()),
                     };
                 }
             }.Register();
@@ -297,13 +298,15 @@ public static class ProjectRiskLogic
                     var customer = protocol.MeetingProtocol?.InDB(mp => mp.Customer);
                     return new ProjectRiskEntity
                     {
-                        Project = (Lite<ProjectEntity>)protocol.Project,
+                        Project = (Lite<IProject>)protocol.Project,
                         Customer = customer,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,
                         RiskNumber = (Database.Query<ProjectRiskEntity>().Where(pr => ((Lite<Entity>)pr.Project).Is(protocol.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         ProtocolPoint = protocol.ToLite(),
                         Status = RiskStatusType.Draft,
+
+                        CurrentEscalationLevel = GetEscalationLevel((Lite<IProject>)protocol.Project),
                     }.Save();
                 }
             }.Register();
@@ -322,6 +325,8 @@ public static class ProjectRiskLogic
                         RiskNumber = (Database.Query<ProjectRiskEntity>().Where(pr => pr.Project.Is(milestone.Project)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         Milestone = milestone.ToLite(),
                         Status = RiskStatusType.Draft,
+
+                        CurrentEscalationLevel = GetEscalationLevel(milestone.Project),
                     }.Save();
                 }
             }.Register();
@@ -359,6 +364,7 @@ public static class ProjectRiskLogic
                         MeasuredProbability = pr.MeasuredProbability,
                         MeasuredImpact = pr.MeasuredImpact,
                         Priority = pr.Priority,
+                        CurrentEscalationLevel = GetEscalationLevel(project),
                         AssessmentHistory = { new RiskAssessmentHistoryEmbedded {
                             Date =  Clock.Now,
                             Impact = pr.Impact,
@@ -427,6 +433,8 @@ public static class ProjectRiskLogic
                 },
             }.Register();
         }
+
+        public static Func<Lite<IProject>, EscalationLevel> GetEscalationLevel = (e) => EscalationLevel.Project;
 
         private static Lite<IProjectMember>? GetMemberFromDestinationProject(Lite<ProjectEntity> project, Lite<IProjectMember>? memberLite)
         {
