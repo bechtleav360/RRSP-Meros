@@ -410,6 +410,9 @@ public enum TaskMessage
     Consumed0Of1TaskBudget2Rmaining,        
 
     MoveTo,
+
+    Label, 
+    InheritedLabel
 }
 
 public enum NotificationType

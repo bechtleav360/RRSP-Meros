@@ -119,7 +119,7 @@ public partial class WorkPackageTFSSynchronizer
             return new List<WorkItem>();
 
         var groups = queryResult.WorkItems.Select(wi => wi.Id).Chunk(200).ToList();
-        int pos = 0;
+
         List<WorkItem> workItems = new List<WorkItem>();
         foreach (var gr in groups)
         {

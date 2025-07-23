@@ -5,10 +5,12 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Tasks;
+using Microsoft.VisualStudio.Services.WebApi;
 using Newtonsoft.Json.Linq;
 using Signum.Excel;
 using Signum.Utilities.DataStructures;
 using Signum.Utilities.Reflection;
+using Signum.Utilities.Synchronization;
 using Signum.Word;
 using System.Collections.Frozen;
 using System.IO;
@@ -487,7 +489,7 @@ static class WorkPackageLogicHelpers
                             {
                                 var hasConflict = model.Conflicts.SingleOrDefault(s => s.WorkPackage.Is(workPackage));
                                 if (hasConflict == null || hasConflict.Source == SyncSource.Agile360)
-                                    sync.UpdateIssue(issue);
+                                    sync.UpdateIssue(issue).WaitSafe();
                             }
                         }
                         else // work package deleted on Jira
@@ -508,12 +510,12 @@ static class WorkPackageLogicHelpers
                     }
                     var prevWorkPackage = workPackages.Where(wp => wp.Parent.Is(workPackage.Parent) && (bool)(wp.Route < workPackage.Route)).OrderByDescending(wp => wp.Route).FirstOrDefault();
                     if (prevWorkPackage != null)
-                        sync.RankIssues(workPackage.IssueKey, null, issueByWP.GetOrThrow(prevWorkPackage.ToLite()));
+                        sync.RankIssues(workPackage.IssueKey, null, issueByWP.GetOrThrow(prevWorkPackage.ToLite())).WaitSafe();
                 }
 
                 foreach (var deletedWP in issues.Where(i => i.Fields != null && i.Fields[config.WorkPackageIDField]!.ToString().HasText() && workPackages.None(wp => wp.Id.ToString() == i.Fields![config.WorkPackageIDField]!.ToString())).OrderByDescending(i => sync.JiraIssueTypeToWorkPackageType(i.Fields["issuetype"]!["name"]!.ToString())))
                 {
-                    sync.DeleteIssue(deletedWP.Key!);
+                    sync.DeleteIssue(deletedWP.Key!).WaitSafe();
                 }
 
                 foreach (var createdIssue in issues.Where(i => i.Fields != null && i.Fields[config.IsWorkPackageField]!.ToString().HasText() && i.Fields[config.WorkPackageIDField]!.ToString().IsNullOrEmpty()).OrderBy(i => sync.JiraIssueTypeToWorkPackageType(i.Fields["issuetype"]!["name"]!.ToString())))
@@ -530,7 +532,7 @@ static class WorkPackageLogicHelpers
                     }.Execute(ProjectWorkPackageOperation.Save);
                     wpByIssue.Add(createdIssue.Key!, wp);
                     createdIssue.Fields[config.WorkPackageIDField] = wp.Id.ToString();
-                    sync.UpdateIssue(createdIssue);
+                    sync.UpdateIssue(createdIssue).WaitSafe();
                 }
 
                 foreach (var updatedIssue in issues.Where(i => i.Fields[config.WorkPackageIDField]!.ToString().HasText() && DateTime.Parse(i.Fields["updated"]!.ToString()) > model.LastSyncTime).OrderBy(i => sync.JiraIssueTypeToWorkPackageType(i.Fields["issuetype"]!["name"]!.ToString())))
@@ -597,7 +599,7 @@ static class WorkPackageLogicHelpers
                             {
                                 var hasConflict = model.Conflicts.SingleOrDefault(s => s.WorkPackage.Is(workPackage));
                                 if (hasConflict == null || hasConflict.Source == SyncSource.Agile360)
-                                    sync.UpdateWorkItemAsync(workItemData, wi);
+                                    sync.UpdateWorkItemAsync(workItemData, wi).WaitSafe();
                             }
                         }
                         else // work package deleted on Jira
@@ -616,12 +618,12 @@ static class WorkPackageLogicHelpers
                         workPackage.IssueKey = key;
                         workItemsByWP.Add(workPackage.ToLite(), key);
                     }
-                    sync.UpdateWorkItemPositionAsync(int.Parse(workPackage.IssueKey!), int.Parse(workPackage.RouteId!.RemoveEnd(1).Split('.').Last()));
+                    sync.UpdateWorkItemPositionAsync(int.Parse(workPackage.IssueKey!), int.Parse(workPackage.RouteId!.RemoveEnd(1).Split('.').Last())).WaitSafe();
                 }
 
                 foreach (var deletedWP in workItems.Where(i => i.Fields != null && i.Fields[config.WorkPackageIDField]!.ToString().HasText() && workPackages.None(wp => wp.Id.ToString() == i.Fields![config.WorkPackageIDField]!.ToString())).OrderByDescending(i => sync.TFSWorkItemTypeToWorkPackageType(i.Fields["System.WorkItemType"].ToString()!)))
                 {
-                    sync.DeleteWorkItemAsync(deletedWP.Id!.Value);
+                    sync.DeleteWorkItemAsync(deletedWP.Id!.Value).WaitSafe();
                 }
 
                 foreach (var createdWorkItem in workItems.Where(i => i.Fields != null && i.Fields[config.IsWorkPackageField]!.ToString().HasText() && i.Fields[config.WorkPackageIDField]!.ToString().IsNullOrEmpty()).OrderBy(i => sync.TFSWorkItemTypeToWorkPackageType(i.Fields["System.WorkItemType"].ToString()!)))
@@ -638,7 +640,7 @@ static class WorkPackageLogicHelpers
                     }.Execute(ProjectWorkPackageOperation.Save);
                     wpByIssue.Add(createdWorkItem.Id.ToString()!, wp);
                     createdWorkItem.Fields[config.WorkPackageIDField] = wp.Id.ToString();
-                    sync.UpdateWorkItemWorkPackageIdAsync(createdWorkItem, wp.Id.ToString());
+                    sync.UpdateWorkItemWorkPackageIdAsync(createdWorkItem, wp.Id.ToString()).WaitSafe();
                 }
 
                 foreach (var updatedWorkItems in workItems.Where(i => i.Fields[config.WorkPackageIDField]!.ToString().HasText() && DateTime.Parse(i.Fields["System.ChangedDate"].ToString()!) > model.LastSyncTime).OrderBy(i => sync.TFSWorkItemTypeToWorkPackageType(i.Fields["System.WorkItemType"].ToString()!)))
