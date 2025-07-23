@@ -195,7 +195,8 @@ public class ISO9001SettingsEmbedded : EmbeddedEntity
     [Description("ISO 9001 Project type")]
     public ISO9001ProjectType ISO9001ProjectType { get; private set; }
 
-    public Lite<UserEntity>? ISOReportCreator { get; set; }
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<UserEntity>> IsoReportCreators { get; set; } = [];
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
