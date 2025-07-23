@@ -175,7 +175,7 @@ export interface ISO9001SettingsEmbedded extends Entities.EmbeddedEntity {
   projectInExteranlResponsibility: boolean;
   responsiblePerson: string | null;
   iSO9001ProjectType: ISO9001ProjectType;
-  iSOReportCreator: Entities.Lite<Authorization.UserEntity> | null;
+  isoReportCreators: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export const ISODocumentEmbedded: Type<ISODocumentEmbedded> = new Type<ISODocumentEmbedded>("ISODocumentEmbedded");

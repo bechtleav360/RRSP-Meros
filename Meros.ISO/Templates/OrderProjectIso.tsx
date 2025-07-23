@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, EntityDetail, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, EntityDetail, AutoLine, EntityLine, EntityStrip } from '@framework/Lines'
 import { SearchControl, SearchValueLine } from '@framework/Search'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getMixin, getToString, newMListElement } from '@framework/Signum.Entities';
@@ -36,7 +36,7 @@ export default function OrderProjectIso(p: { ctx: TypeContext<OrderProjectEntity
           </div>
           <div className="col-sm-6">
             <AutoLine ctx={ectx.subCtx(i => i.iSO9001ProjectType)} readOnly />
-            <EntityLine ctx={ectx.subCtx(i => i.iSOReportCreator)} />
+            <EntityStrip ctx={ectx.subCtx(i => i.isoReportCreators)} />
             {!ctx.value.isNew && <SearchValueLine ctx={ctx} findOptions={{
               includeDefaultFilters: false,
               queryName: DocumentQMEntity,
