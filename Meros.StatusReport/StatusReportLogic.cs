@@ -13,8 +13,8 @@ using Signum.Word;
 using System.Globalization;
 
 
-namespace Meros.ProjectStatusReport;
-public static class ProjectStatusReportLogic
+namespace Meros.StatusReport;
+public static class StatusReportLogic
 {
     static Func<Lite<WordTemplateEntity>?> getDefaultReportTemplate = null!;
     public static Lite<WordTemplateEntity>? defaultReportTemplate
@@ -26,52 +26,52 @@ public static class ProjectStatusReportLogic
     public static decimal? Remained(this ConsumedCostStatisticsEmbedded e) => As.Expression(() => e.MaxCost - e.ConsumedCost);
 
     [AutoExpressionField]
-    public static ProjectStatusReportEntity? LastProjectStatusReport(this ProjectEntity e) => As.Expression(() =>
-        Database.Query<ProjectStatusReportEntity>().Where(psr => psr.Project.Is(e) && psr.IsLast).FirstOrDefault());
+    public static StatusReportEntity? LastStatusReport(this ProjectEntity e) => As.Expression(() =>
+        Database.Query<StatusReportEntity>().Where(psr => psr.Owner.Is(e) && psr.IsLast).FirstOrDefault());
 
     [AutoExpressionField]
-    public static decimal ProgressFromLast(this ProjectStatusReportEntity e) =>
+    public static decimal ProgressFromLast(this StatusReportEntity e) =>
         As.Expression(() => e.OverallProgress.Progress - e.LastOverallProgress.Progress);
 
     [AutoExpressionField]
-    public static ProjectStatusReportTemplateEntity? ReportTemplate(this ProjectStatusReportEntity e) =>
-        As.Expression(() => Database.Query<ProjectStatusReportTemplateEntity>()
-            .Where(pt => pt.Project.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+    public static StatusReportTemplateEntity? ReportTemplate(this StatusReportEntity e) =>
+        As.Expression(() => Database.Query<StatusReportTemplateEntity>()
+            .Where(pt => pt.Owner.Is(e.Owner) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
             .OrderByDescending(pt => pt.Customer)
             .FirstOrDefault());
 
     [AutoExpressionField]
-    public static IQueryable<OrderPositionEntity> OrderPositions(this ProjectStatusReportEntity e) =>
+    public static IQueryable<OrderPositionEntity> OrderPositions(this StatusReportEntity e) =>
         As.Expression(() => Database.Query<OrderPositionEntity>()
-        .Where(a => a.Order.Entity.Projects.Contains(e.Project) && a.Order.Entity.Customer.Is(e.Customer) && a.State == OrderPositionState.Active));
+        .Where(a => a.Order.Entity.Projects.Contains(e.Owner) && a.Order.Entity.Customer.Is(e.Customer) && a.State == OrderPositionState.Active));
 
 
     [AutoExpressionField]
-    public static IQueryable<ProjectStatusReportEntity> StatusReports(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectStatusReportEntity>().Where(a => a.Project.Is(e)));
+    public static IQueryable<StatusReportEntity> StatusReports(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<StatusReportEntity>().Where(a => a.Owner.Is(e)));
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectStatusReportFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectProjectStatusReportMixin));
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStatusReportMixin));
 
             MixinDeclarations.AssertDeclared(typeof(UserQueryEntity), typeof(UserQueryMixin));
 
             getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
-            sb.Include<ProjectStatusReportEntity>()
-                .WithUniqueIndex(a => new { a.Project, a.ReportDate })
-                .WithUniqueIndex(a => new { a.Project }, a => a.IsLast == true)
+            sb.Include<StatusReportEntity>()
+                .WithUniqueIndex(a => new { a.Owner, a.ReportDate })
+                .WithUniqueIndex(a => new { a.Owner }, a => a.IsLast == true)
                 .WithExpressionTo(psr => psr.OrderPositions())
                 .WithExpressionFrom((ProjectEntity prj) => prj.StatusReports())
-                .WithExpressionFrom((ProjectEntity m) => m.LastProjectStatusReport())
+                .WithExpressionFrom((ProjectEntity m) => m.LastStatusReport())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.Customer,
-                    e.Project,
+                    e.Owner,
                     e.ReportDate,
                     e.OverallProgress,
                     e.ConsumedTime,
@@ -85,28 +85,28 @@ public static class ProjectStatusReportLogic
                 });
 
 
-            sb.Schema.EntityEvents<ProjectStatusReportEntity>().PreUnsafeDelete += query =>
+            sb.Schema.EntityEvents<StatusReportEntity>().PreUnsafeDelete += query =>
             {
-                var pairs = query.Select(psr => new { psr.Project, psr.Customer }).Distinct().ToList();
+                var pairs = query.Select(psr => new { psr.Owner, psr.Customer }).Distinct().ToList();
 
                 return new Disposable(() =>
                 {
                     foreach (var item in pairs)
                     {
-                        FixIsLast(item.Project, item.Customer);
+                        FixIsLast(item.Owner, item.Customer);
                     }
                 });
             };
 
-            sb.Include<ProjectStatusReportTemplateEntity>()
-                .WithSave(ProjectStatusReportTemplateOperation.Save)
-                .WithDelete(ProjectStatusReportTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Project, t.Customer })
+            sb.Include<StatusReportTemplateEntity>()
+                .WithSave(StatusReportTemplateOperation.Save)
+                .WithDelete(StatusReportTemplateOperation.Delete)
+                .WithUniqueIndex(t => new { t.Owner, t.Customer })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Project,
+                    e.Owner,
                     e.Customer,
                     e.Template
                 });
@@ -115,26 +115,26 @@ public static class ProjectStatusReportLogic
 
             EmailModelLogic.RegisterEmailModel<ProjectStatusReportEmailModel>(null);
 
-            QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
-            QueryLogic.Expressions.Register((ProjectStatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
+            QueryLogic.Expressions.Register((StatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
+            QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
             QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
 
             FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
 
             PermissionLogic.RegisterTypes(typeof(SpecialUserQueryPermission));
 
-            new Graph<MeetingProtocolEntity>.Execute(ProjectStatusReportOperation.AddProjectStatusReport)
+            new Graph<MeetingProtocolEntity>.Execute(StatusReportOperation.AddStatusReport)
             {
                 CanBeModified = true,
                 CanExecute = e =>
                 {
                     if(e.Project is Lite<ProjectEntity> prj)
                     {
-                        var psr = prj.RetrieveFromCache().LastProjectStatusReport();
+                        var psr = prj.RetrieveFromCache().LastStatusReport();
                         if (psr == null)
                             return ProjectStatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
                         if (psr.GeneratedFile == null)
-                            return ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString();
+                            return ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString();
                         return null;
                     }
                     return ProjectMessage.NeedsAProject.NiceToString();
@@ -142,9 +142,9 @@ public static class ProjectStatusReportLogic
 
                 Execute = (e, _) =>
                 {
-                    var psr = ((Lite<ProjectEntity>)e.Project).RetrieveFromCache().LastProjectStatusReport();
+                    var psr = ((Lite<ProjectEntity>)e.Project).RetrieveFromCache().LastStatusReport();
                     if (psr == null || psr.GeneratedFile == null)
-                        throw new InvalidOperationException(ProjectStatusReportMessage.TheProjectStatusReportFileIsNotGenerated.NiceToString());
+                        throw new InvalidOperationException(ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString());
 
                     e.Attachments.Add(new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, psr.GeneratedFile));
                 },
@@ -154,8 +154,8 @@ public static class ProjectStatusReportLogic
 
     internal static void FixIsLast(Lite<ProjectEntity> proj, Lite<CustomerEntity>? customer)
     {
-        var query = Database.Query<ProjectStatusReportEntity>()
-            .Where(a => a.Project.Is(proj) && a.Customer.Is(customer));
+        var query = Database.Query<StatusReportEntity>()
+            .Where(a => a.Owner.Is(proj) && a.Customer.Is(customer));
 
         query.Where(a => query.Any(b => a.ReportDate < b.ReportDate))
             .UnsafeUpdate(a => a.IsLast, a => false);
@@ -164,10 +164,10 @@ public static class ProjectStatusReportLogic
             .UnsafeUpdate(a => a.IsLast, a => true);
     }
 
-    internal static void FixIsLastEntity(ProjectStatusReportEntity e)
+    internal static void FixIsLastEntity(StatusReportEntity e)
     {
-        var query = Database.Query<ProjectStatusReportEntity>()
-        .Where(a => a.Project.Is(e.Project) && a.Customer.Is(e.Customer));
+        var query = Database.Query<StatusReportEntity>()
+        .Where(a => a.Owner.Is(e.Owner) && a.Customer.Is(e.Customer));
 
         if (e.IsNew)
         {
@@ -187,8 +187,8 @@ public static class ProjectStatusReportLogic
                 e.SetReadonly(a => a.IsLast, false);
                 e.Save();
 
-                Database.Query<ProjectStatusReportEntity>()
-                .Where(a => !a.Is(e) && a.Project.Is(e.Project) && a.Customer.Is(oldCustomer))
+                Database.Query<StatusReportEntity>()
+                .Where(a => !a.Is(e) && a.Owner.Is(e.Owner) && a.Customer.Is(oldCustomer))
                 .OrderByDescending(a => a.ReportDate)
                 .Take(1)
                 .UnsafeUpdate(a => a.IsLast, a => true);
@@ -218,31 +218,31 @@ public static class ProjectStatusReportLogic
 
 }
 
-public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
+public class ProjectStatusReportGraph : Graph<StatusReportEntity>
 {
     public static void Register()
     {
-        new ConstructFrom<ProjectEntity>(ProjectStatusReportOperation.NewStatusReportFromProject)
+        new ConstructFrom<ProjectEntity>(StatusReportOperation.NewStatusReport)
         {
             Construct = (proj, args) =>
             {
                 var customer = args.TryGetArgC<Lite<CustomerEntity>>();
 
-                var last = Database.Query<ProjectStatusReportEntity>()
-                .Where(a => a.Project.Is(proj) && a.Customer.Is(customer))
+                var last = Database.Query<StatusReportEntity>()
+                .Where(a => a.Owner.Is(proj) && a.Customer.Is(customer))
                 .OrderByDescending(a => a.ReportDate)
                 .FirstOrDefault();
 
                 if (last != null)
-                    return last.ConstructFrom(ProjectStatusReportOperation.Clone);
+                    return last.ConstructFrom(StatusReportOperation.Clone);
 
-                return new ProjectStatusReportEntity
+                return new StatusReportEntity
                 {
-                    Project = proj.ToLite(),
+                    Owner = proj.ToLite(),
                     Customer = customer,
                     ReportDate = Clock.Today,
-                    LastOverallProgress = new ProjectOverallProgressEmbedded() { Status = ProjectProgressType.Ok, Progress = 0, Comment = "-" },
-                    OverallProgress = new ProjectOverallProgressEmbedded() { Status = ProjectProgressType.Ok, Progress = 0, Comment = "" },
+                    LastOverallProgress = new ProjectOverallProgressEmbedded() { Status = ProgressType.Ok, Progress = 0, Comment = "-" },
+                    OverallProgress = new ProjectOverallProgressEmbedded() { Status = ProgressType.Ok, Progress = 0, Comment = "" },
                     Budget = new ProjectProgressStatusEmbedded(),
                     Scope = new ProjectProgressStatusEmbedded(),
                     TimeLine = new ProjectProgressStatusEmbedded(),
@@ -253,12 +253,12 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
             }
         }.Register();
 
-        new ConstructFrom<ProjectStatusReportEntity>(ProjectStatusReportOperation.Clone)
+        new ConstructFrom<StatusReportEntity>(StatusReportOperation.Clone)
         {
-            Construct = (e, _) => new ProjectStatusReportEntity
+            Construct = (e, _) => new StatusReportEntity
             {
                 ReportDate = Clock.Today,
-                Project = e.Project,
+                Owner = e.Owner,
                 Customer = e.Customer,
                 LastOverallProgress = e.OverallProgress.Clone(),
                 OverallProgress = e.OverallProgress.Clone(),
@@ -278,7 +278,7 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
             },
         }.Register();
 
-        new Execute(ProjectStatusReportOperation.Save)
+        new Execute(StatusReportOperation.Save)
         {
             CanBeNew = true,
             CanBeModified = true,
@@ -289,11 +289,11 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
                     CalculateTimeAndCost(e);
                 }
 
-                ProjectStatusReportLogic.FixIsLastEntity(e);
+                StatusReportLogic.FixIsLastEntity(e);
             },
         }.Register();
 
-        new Execute(ProjectStatusReportOperation.RecalculateTimeAndCost)
+        new Execute(StatusReportOperation.RecalculateTimeAndCost)
         {
             Execute = (e, _) =>
             {
@@ -301,11 +301,11 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
             },
         }.Register();
 
-        new Execute(ProjectStatusReportOperation.Generate)
+        new Execute(StatusReportOperation.Generate)
         {
             Execute = (psr, _) =>
             {
-                var tempate = psr.ReportTemplate()?.Template ?? ProjectStatusReportLogic.defaultReportTemplate ?? throw new InvalidOperationException(ProjectStatusReportMessage.ProjectStatusReportTemplateNotFound.NiceToString());
+                var tempate = psr.ReportTemplate()?.Template ?? StatusReportLogic.defaultReportTemplate ?? throw new InvalidOperationException(ProjectStatusReportMessage.StatusReportTemplateNotFound.NiceToString());
 
                 var file = tempate.CreateReportFileContent(psr);
                 psr.GeneratedFile = new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, file.FileName, file.Bytes);
@@ -313,10 +313,10 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
             },
         }.Register();
 
-        new Execute(ProjectStatusReportOperation.SendEmail)
+        new Execute(StatusReportOperation.SendEmail)
         {
             CanExecute = (sr) => sr.GeneratedFile == null ? ProjectStatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                 sr.Project.InDB(pr => pr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.ProjectStatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
+                 sr.Owner.InDB(pr => pr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
 
             Execute = (sr, args) =>
             {
@@ -331,7 +331,7 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
                 {
                     var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
                     var emailModel = new ProjectStatusReportEmailModel(sr, recipients);
-                    var template = sr.Project.InDB(sr => sr.Mixin<ProjectProjectStatusReportMixin>().StatusReportEmailTemplate);
+                    var template = sr.Owner.InDB(sr => sr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate);
                     var emails = EmailTemplateLogic.CreateEmailMessage(template!, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                     emails.ForEach(email =>
                     {
@@ -346,7 +346,7 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
             },
         }.Register();
 
-        new Delete(ProjectStatusReportOperation.Delete)
+        new Delete(StatusReportOperation.Delete)
         {
             Delete = (e, _) =>
             {
@@ -355,13 +355,13 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
         }.Register();
     }
 
-    private static void CalculateTimeAndCost(ProjectStatusReportEntity e)
+    private static void CalculateTimeAndCost(StatusReportEntity e)
     {
         return; 
 
 
         var result = Database.Query<OrderPositionEntity>()
-        .Where(ope => ope.Order.Entity.Projects.Contains(e.Project) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
+        .Where(ope => ope.Order.Entity.Projects.Contains(e.Owner) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
             (e.IncludeNonBillableOrderPositions || ope.Type.Type == OrderPositionType.Billable))
         .Select(ope => new
         {
@@ -388,11 +388,11 @@ public class ProjectStatusReportGraph : Graph<ProjectStatusReportEntity>
     }
 }
 
-public class ProjectStatusReportEmailModel : EmailModel<ProjectStatusReportEntity>
+public class ProjectStatusReportEmailModel : EmailModel<StatusReportEntity>
 {
 
     public MList<ProjectEmailRecipientEmbedded> Recipients { get; set; }
-    public ProjectStatusReportEmailModel(ProjectStatusReportEntity entity, List<ProjectEmailRecipientEmbedded> recipients) : base(entity)
+    public ProjectStatusReportEmailModel(StatusReportEntity entity, List<ProjectEmailRecipientEmbedded> recipients) : base(entity)
     {
         Recipients = new MList<ProjectEmailRecipientEmbedded>(recipients);
     }

@@ -27,7 +27,7 @@ export interface BusinessCaseBaselineEmbedded extends Entities.EmbeddedEntity {
 export const BusinessCaseEntity: Type<BusinessCaseEntity> = new Type<BusinessCaseEntity>("BusinessCase");
 export interface BusinessCaseEntity extends Entities.Entity {
   Type: "BusinessCase";
-  project: Entities.Lite<Project.ProjectEntity>;
+  owner: Entities.Lite<Project.ProjectEntity>;
   clientSummary: string | null;
   reasons: string | null;
   reasonGoals: Entities.MList<Entities.Lite<PSC.ProjectGoalEntity>>;
@@ -79,22 +79,10 @@ export namespace BusinessCaseOperation {
   export const CreateBaseline : Operations.ExecuteSymbol<BusinessCaseEntity> = registerSymbol("Operation", "BusinessCaseOperation.CreateBaseline");
 }
 
-export const ProjectBusinessCaseTemplateEntity: Type<ProjectBusinessCaseTemplateEntity> = new Type<ProjectBusinessCaseTemplateEntity>("ProjectBusinessCaseTemplate");
-export interface ProjectBusinessCaseTemplateEntity extends Entities.Entity {
-  Type: "ProjectBusinessCaseTemplate";
-  project: Entities.Lite<Project.ProjectEntity>;
-  template: Entities.Lite<Word.WordTemplateEntity>;
-}
-
-export namespace ProjectBusinessCaseTemplateOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectBusinessCaseTemplateEntity> = registerSymbol("Operation", "ProjectBusinessCaseTemplateOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectBusinessCaseTemplateEntity> = registerSymbol("Operation", "ProjectBusinessCaseTemplateOperation.Delete");
-}
-
-export const ProjectCharterEntity: Type<ProjectCharterEntity> = new Type<ProjectCharterEntity>("ProjectCharter");
-export interface ProjectCharterEntity extends Entities.Entity {
-  Type: "ProjectCharter";
-  project: Entities.Lite<Project.ProjectEntity>;
+export const CharterEntity: Type<CharterEntity> = new Type<CharterEntity>("Charter");
+export interface CharterEntity extends Entities.Entity {
+  Type: "Charter";
+  owner: Entities.Lite<Project.ProjectEntity>;
   projectSummary: string | null;
   scopeSummary: string | null;
   inScopeRequirements: Entities.MList<Entities.Lite<PSC.ProjectRequirementEntity>>;
@@ -116,66 +104,78 @@ export interface ProjectCharterEntity extends Entities.Entity {
   resources: string | null;
   roles: Entities.MList<Entities.Lite<Base.PlanningRoleEntity>>;
   reviewDates: Entities.MList<Entities.Lite<Roadmap.EventEntity>>;
-  method: ProjectCharterTextBlockEntity | null;
-  summary: ProjectCharterTextBlockEntity | null;
-  changeManagement: ProjectCharterTextBlockEntity | null;
-  configurationManagement: ProjectCharterTextBlockEntity | null;
-  roleDescription: ProjectCharterTextBlockEntity | null;
+  method: CharterTextBlockEntity | null;
+  summary: CharterTextBlockEntity | null;
+  changeManagement: CharterTextBlockEntity | null;
+  configurationManagement: CharterTextBlockEntity | null;
+  roleDescription: CharterTextBlockEntity | null;
   businessImplementation: string | null;
   baselines: Entities.MList<BusinessCaseBaselineEmbedded>;
 }
 
+export namespace CharterOperation {
+  export const Save : Operations.ExecuteSymbol<CharterEntity> = registerSymbol("Operation", "CharterOperation.Save");
+  export const CreateBaseline : Operations.ExecuteSymbol<CharterEntity> = registerSymbol("Operation", "CharterOperation.CreateBaseline");
+}
+
+export const CharterTextBlockEntity: Type<CharterTextBlockEntity> = new Type<CharterTextBlockEntity>("CharterTextBlock");
+export interface CharterTextBlockEntity extends Entities.Entity {
+  Type: "CharterTextBlock";
+  name: string;
+  owner: Entities.Lite<CharterEntity> | null;
+  property: Basics.PropertyRouteEntity;
+  text: string;
+}
+
+export const ProjectBusinessCaseTemplateEntity: Type<ProjectBusinessCaseTemplateEntity> = new Type<ProjectBusinessCaseTemplateEntity>("ProjectBusinessCaseTemplate");
+export interface ProjectBusinessCaseTemplateEntity extends Entities.Entity {
+  Type: "ProjectBusinessCaseTemplate";
+  project: Entities.Lite<Project.ProjectEntity>;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export namespace ProjectBusinessCaseTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectBusinessCaseTemplateEntity> = registerSymbol("Operation", "ProjectBusinessCaseTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectBusinessCaseTemplateEntity> = registerSymbol("Operation", "ProjectBusinessCaseTemplateOperation.Delete");
+}
+
 export namespace ProjectCharterMessage {
-  export const ProjectOverview: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectOverview");
-  export const ProjectName: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectName");
-  export const ProjectScope: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectScope");
+  export const Overview: MessageKey = new MessageKey("ProjectCharterMessage", "Overview");
+  export const Name: MessageKey = new MessageKey("ProjectCharterMessage", "Name");
+  export const Scope: MessageKey = new MessageKey("ProjectCharterMessage", "Scope");
   export const Costs: MessageKey = new MessageKey("ProjectCharterMessage", "Costs");
   export const CostsTimeAndResources: MessageKey = new MessageKey("ProjectCharterMessage", "CostsTimeAndResources");
   export const Resources: MessageKey = new MessageKey("ProjectCharterMessage", "Resources");
   export const ExpectedTotalCosts: MessageKey = new MessageKey("ProjectCharterMessage", "ExpectedTotalCosts");
   export const RiskAssessment: MessageKey = new MessageKey("ProjectCharterMessage", "RiskAssessment");
   export const ScheduleAndMilestones: MessageKey = new MessageKey("ProjectCharterMessage", "ScheduleAndMilestones");
-  export const ProjectTimeFrame: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectTimeFrame");
+  export const TimeFrame: MessageKey = new MessageKey("ProjectCharterMessage", "TimeFrame");
   export const ChangeHistory: MessageKey = new MessageKey("ProjectCharterMessage", "ChangeHistory");
   export const Select0: MessageKey = new MessageKey("ProjectCharterMessage", "Select0");
   export const Summary: MessageKey = new MessageKey("ProjectCharterMessage", "Summary");
-  export const ProjectCharterTemplateNotFound: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectCharterTemplateNotFound");
+  export const CharterTemplateNotFound: MessageKey = new MessageKey("ProjectCharterMessage", "CharterTemplateNotFound");
   export const BaselineTitle: MessageKey = new MessageKey("ProjectCharterMessage", "BaselineTitle");
   export const PleaseTypeInTheTitleOfBaseline: MessageKey = new MessageKey("ProjectCharterMessage", "PleaseTypeInTheTitleOfBaseline");
   export const NoBaselineCreated: MessageKey = new MessageKey("ProjectCharterMessage", "NoBaselineCreated");
-  export const ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere: MessageKey = new MessageKey("ProjectCharterMessage", "ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere");
+  export const ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere: MessageKey = new MessageKey("ProjectCharterMessage", "ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere");
   export const CloneAndEdit: MessageKey = new MessageKey("ProjectCharterMessage", "CloneAndEdit");
-  export const ProjectProcedure: MessageKey = new MessageKey("ProjectCharterMessage", "ProjectProcedure");
+  export const Procedure: MessageKey = new MessageKey("ProjectCharterMessage", "Procedure");
 }
 
-export namespace ProjectCharterOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectCharterEntity> = registerSymbol("Operation", "ProjectCharterOperation.Save");
-  export const CreateBaseline : Operations.ExecuteSymbol<ProjectCharterEntity> = registerSymbol("Operation", "ProjectCharterOperation.CreateBaseline");
-}
-
-export const ProjectCharterTextBlockEntity: Type<ProjectCharterTextBlockEntity> = new Type<ProjectCharterTextBlockEntity>("ProjectCharterTextBlock");
-export interface ProjectCharterTextBlockEntity extends Entities.Entity {
-  Type: "ProjectCharterTextBlock";
-  name: string;
-  owner: Entities.Lite<ProjectCharterEntity> | null;
-  property: Basics.PropertyRouteEntity;
-  text: string;
-}
-
-export namespace ProjectCharterTextBlockOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectCharterTextBlockEntity> = registerSymbol("Operation", "ProjectCharterTextBlockOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectCharterTextBlockEntity> = registerSymbol("Operation", "ProjectCharterTextBlockOperation.Delete");
-}
-
-export const ProjectProjectCharterTemplateEntity: Type<ProjectProjectCharterTemplateEntity> = new Type<ProjectProjectCharterTemplateEntity>("ProjectProjectCharterTemplate");
-export interface ProjectProjectCharterTemplateEntity extends Entities.Entity {
-  Type: "ProjectProjectCharterTemplate";
-  project: Entities.Lite<Project.ProjectEntity>;
+export const ProjectCharterTemplateEntity: Type<ProjectCharterTemplateEntity> = new Type<ProjectCharterTemplateEntity>("ProjectCharterTemplate");
+export interface ProjectCharterTemplateEntity extends Entities.Entity {
+  Type: "ProjectCharterTemplate";
+  source: Entities.Lite<Project.ProjectEntity>;
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 
-export namespace ProjectProjectCharterTemplateOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectProjectCharterTemplateEntity> = registerSymbol("Operation", "ProjectProjectCharterTemplateOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectProjectCharterTemplateEntity> = registerSymbol("Operation", "ProjectProjectCharterTemplateOperation.Delete");
+export namespace ProjectCharterTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectCharterTemplateEntity> = registerSymbol("Operation", "ProjectCharterTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectCharterTemplateEntity> = registerSymbol("Operation", "ProjectCharterTemplateOperation.Delete");
+}
+
+export namespace ProjectCharterTextBlockOperation {
+  export const Save : Operations.ExecuteSymbol<CharterTextBlockEntity> = registerSymbol("Operation", "ProjectCharterTextBlockOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CharterTextBlockEntity> = registerSymbol("Operation", "ProjectCharterTextBlockOperation.Delete");
 }
 

@@ -7,21 +7,21 @@ import { FileLine } from '@extensions/Signum.Files/Files';
 import { SearchValueLine } from '@framework/Search';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { EntityControlMessage, getToString, Lite, toLite } from '@framework/Signum.Entities';
-import { ProjectStatusReportEntity, ProjectStatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded } from '../Meros.ProjectStatusReport';
+import { StatusReportEntity, ProjectStatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProjectProgressType } from '../../Meros.Project/Meros.Project';
+import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
-import { ColorCircle, getStatusColor, ProjectStatusReportClient } from '../ProjectStatusReportClient';
+import { ColorCircle, getStatusColor, StatusReportClient } from '../StatusReportClient';
 import { classes } from '@framework/Globals';
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import SelectorModal from '@framework/SelectorModal';
 
-export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusReportEntity>, parentCtx?: TypeContext<ProjectStatusReportEntity>, children?: ProjectStatusReportEntity[] }): React.JSX.Element {
+export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
-  var responsibles = useAPI(() => getResponsibles(ctx.value.project), []);
+  var responsibles = useAPI(() => getResponsibles(ctx.value.owner), []);
 
   return (
     <div>
@@ -35,11 +35,11 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
       </div>
       <div className="row bg-light" >
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(p => p.project)} readOnly />
+          <EntityLine ctx={ctx.subCtx(p => p.owner)} readOnly />
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
           <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
             queryName: CustomerEntity,
-            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }]
+            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.owner }]
           }} onChange={forceUpdate} />
         </div>
         {(ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
@@ -54,7 +54,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
               queryName: OrderPositionEntity,
               includeDefaultFilters: false,
               filterOptions: [
-                { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.project },
+                { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.owner },
                 { token: OrderPositionEntity.token(a => a.order.entity?.customer), value: ctx.value.customer },
                 { token: OrderPositionEntity.token(a => a.state), value: OrderPositionState.value("Active") },
                 !ctx.value.includeNonBillableOrderPositions ? { token: OrderPositionEntity.token(a => a.entity.type.type), value: OrderPositionType.value('Billable') } : undefined,
@@ -71,11 +71,11 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           <fieldset>
             <legend>{ProjectStatusReportMessage.ProjectStatusOverview.niceToString()}</legend>
             <fieldset>
-              <legend>{ProjectStatusReportEntity.nicePropertyName(a => a.lastOverallProgress)}</legend>
+              <legend>{StatusReportEntity.nicePropertyName(a => a.lastOverallProgress)}</legend>
               <OveralProgress ctx={ctx.subCtx(p => p.lastOverallProgress, { readOnly: true })} />
             </fieldset>
             <fieldset>
-              <legend>{ProjectStatusReportEntity.nicePropertyName(a => a.overallProgress)}</legend>
+              <legend>{StatusReportEntity.nicePropertyName(a => a.overallProgress)}</legend>
               <OveralProgress ctx={ctx.subCtx(p => p.overallProgress)} children={p.children} />
             </fieldset>
           </fieldset>
@@ -87,10 +87,10 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
               <thead>
                 <tr>
                   <th scope="col">{ProjectStatusReportMessage.KeyIndicator.niceToString()}</th>
-                  <th scope="col">{ProjectStatusReportEntity.nicePropertyName(a => a.budget.lastStatus)}</th>
-                  <th scope="col" style={{ minWidth: "76px" }}>{ProjectStatusReportEntity.nicePropertyName(a => a.budget.status)}</th>
+                  <th scope="col">{StatusReportEntity.nicePropertyName(a => a.budget.lastStatus)}</th>
+                  <th scope="col" style={{ minWidth: "76px" }}>{StatusReportEntity.nicePropertyName(a => a.budget.status)}</th>
                   <th scope="col"></th>
-                  <th scope="col">{ProjectStatusReportEntity.nicePropertyName(a => a.budget.comment)}</th>
+                  <th scope="col">{StatusReportEntity.nicePropertyName(a => a.budget.comment)}</th>
                 </tr>
               </thead>
               <tbody>
@@ -114,7 +114,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
         <div className={Options.KeyResults ? "col-sm-9" : "col-sm-12"}>
           <EntityTable  ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
-              {ProjectStatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
+              {StatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
               {Options.RiskLink?.(ctx)}
             </span>}
             columns={[
@@ -137,7 +137,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
           />
           <EntityTable ctx={ctx.subCtx(p => p.recentMilestones)}
             label={<span>
-              {ProjectStatusReportEntity.nicePropertyName(sr => sr.recentMilestones)}
+              {StatusReportEntity.nicePropertyName(sr => sr.recentMilestones)}
               {Options.MilestoneLink?.(ctx) }              
             </span>}
 
@@ -177,7 +177,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
       
           <EntityTable ctx={ctx.subCtx(p => p.nextImportantActivities)}
             label={<span>
-              {ProjectStatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
+              {StatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
               {Options.NextActivitiesLink?.(ctx)}
             </span>}
             columns={[
@@ -198,7 +198,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectStatusR
 
       <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
         label={<span>
-          {ProjectStatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
+          {StatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
           {Options.PendingDecsisionLink?.(ctx)}
         </span>}
         columns={[
@@ -282,7 +282,7 @@ function AggegateButton(p: { onClick: () => void }) {
   </a>
 }
 
-function weightSum(children: ProjectStatusReportEntity[], val: (p: ProjectStatusReportEntity) => number) {
+function weightSum(children: StatusReportEntity[], val: (p: StatusReportEntity) => number) {
   var result = children.sum(a => val(a) * (a.consumedCost?.maxCost ?? 0)) / children.sum(a => (a.consumedCost?.maxCost ?? 0));
   if (isNaN(result) || !isFinite(result))
     return 0;
@@ -290,7 +290,7 @@ function weightSum(children: ProjectStatusReportEntity[], val: (p: ProjectStatus
   return result;
 }
 
-function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, children?: ProjectStatusReportEntity[] }) {
+function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, children?: StatusReportEntity[] }) {
   var ctx = p.ctx;
   const forceUpdate = useForceUpdate();
   return (
@@ -301,8 +301,8 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
             extraButtons={() => p.children && <AggegateButton onClick={() => {
 
               ctx.value.progress = weightSum(p.children!, c => c.overallProgress.progress);
-              var indexStatus = weightSum(p.children!, c => ProjectProgressType.index(c.overallProgress.status));
-              ctx.value.status = ProjectProgressType.values()[Math.round(indexStatus)];
+              var indexStatus = weightSum(p.children!, c => ProgressType.index(c.overallProgress.status));
+              ctx.value.status = ProgressType.values()[Math.round(indexStatus)];
               ctx.value.modified = true;
               forceUpdate();
 
@@ -312,7 +312,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
         <div className="col-sm-6 ">
           {ctx.readOnly ?
             <label>
-              {ProjectStatusReportEntity.nicePropertyName(a => a.overallProgress.status)}
+              {StatusReportEntity.nicePropertyName(a => a.overallProgress.status)}
               <div className="rounded-circle mt-1"
                 style={{
                   width: "20px",
@@ -321,7 +321,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
                 }}
               />
             </label> :
-            <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} />
+            <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} />
           }
         </div>
       </div>
@@ -330,7 +330,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
   );
 }
 
-function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, children?: ProjectStatusReportEntity[] }) {
+function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, children?: StatusReportEntity[] }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "None", placeholderLabels: true });
 
   const forceUpdate = useForceUpdate();
@@ -351,16 +351,16 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
           }}
         />} </td>
         <td className={hasFicticious ? "opacity-50" : undefined}>
-          <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} style={{ marginTop: "2px" }} />}
+          <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />}
             extraButtons={() => p.children && <AggegateButton onClick={() => {
 
-              var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof ProjectStatusReportEntity;
+              var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof StatusReportEntity;
 
               var indexStatus = weightSum(p.children!, c => {
                 const pro = (c[member] as ProjectProgressStatusEmbedded)
-                return ProjectProgressType.index(pro.tempReportingStatus ?? pro.status);
+                return ProgressType.index(pro.tempReportingStatus ?? pro.status);
               });
-              ctx.value.status = ProjectProgressType.values()[Math.round(indexStatus)];
+              ctx.value.status = ProgressType.values()[Math.round(indexStatus)];
               ctx.value.modified = true;
               forceUpdate();
 
@@ -374,11 +374,11 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
         </td>
         <td className={hasFicticious ? "opacity-50" : undefined}> <TextBoxLine ctx={ctx.subCtx(p => p.comment)} extraButtons={() => p.children && <AggegateButton onClick={async () => {
 
-          var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof ProjectStatusReportEntity;
+          var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof StatusReportEntity;
 
           var texts = p.children!.map(c => {
             const pro = (c[member] as ProjectProgressStatusEmbedded)
-            return ({ comment: pro.tempReportingComment ?? pro.comment, project: c.project });
+            return ({ comment: pro.tempReportingComment ?? pro.comment, project: c.owner });
           });
 
           ctx.value.comment = (await SelectorModal.chooseManyElement(texts, {
@@ -405,7 +405,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
             backgroundColor: getStatusColor(ctx.value.tempReportingLastStatus)
           }}
         />} </td>
-        <td className="bg-light py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
+        <td className="bg-light py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
         <td className="bg-light py-1"> {!hasFicticious && <a href="#" className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={p.ctx.niceName(a => a.tempReportingStatus)}><FontAwesomeIcon icon="xmark" title={EntityControlMessage.Remove.niceToString()} /></a>} </td>
         <td className="bg-light py-1">
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
@@ -416,16 +416,16 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
   );
 }
 
-export function NextProjectStatusReport(p: { psr: ProjectStatusReportEntity }): React.JSX.Element | null {
+export function NextProjectStatusReport(p: { psr: StatusReportEntity }): React.JSX.Element | null {
 
   const nextPSR = Finder.useQuery(p.psr.isNew ? null : {
-    queryName: ProjectStatusReportEntity,
+    queryName: StatusReportEntity,
     filterOptions: [
-      { token: ProjectStatusReportEntity.token(a => a.project), value: p.psr.project },
-      { token: ProjectStatusReportEntity.token(a => a.customer), value: p.psr.customer },
-      { token: ProjectStatusReportEntity.token(a => a.reportDate), operation: 'GreaterThan', value: p.psr.reportDate }
+      { token: StatusReportEntity.token(a => a.owner), value: p.psr.owner },
+      { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer },
+      { token: StatusReportEntity.token(a => a.reportDate), operation: 'GreaterThan', value: p.psr.reportDate }
     ],
-    orderOptions: [{ token: ProjectStatusReportEntity.token(a => a.reportDate), orderType: "Ascending" }],
+    orderOptions: [{ token: StatusReportEntity.token(a => a.reportDate), orderType: "Ascending" }],
     columnOptions: [],
     columnOptionsMode: "ReplaceAll"
   });
@@ -437,16 +437,16 @@ export function NextProjectStatusReport(p: { psr: ProjectStatusReportEntity }): 
   return <a href={toAbsoluteUrl(Navigator.navigateRoute(lite))} target="_blank"><strong>{ProjectStatusReportMessage.Next.niceToString()}</strong> </a>
 }
 
-export function PreviousProjectStatusReport(p: { psr: ProjectStatusReportEntity }): React.JSX.Element | null {
+export function PreviousProjectStatusReport(p: { psr: StatusReportEntity }): React.JSX.Element | null {
 
   const previousPSR = Finder.useQuery(p.psr.isNew ? null : {
-    queryName: ProjectStatusReportEntity,
+    queryName: StatusReportEntity,
     filterOptions: [
-      { token: ProjectStatusReportEntity.token(a => a.project), value: p.psr.project },
-      { token: ProjectStatusReportEntity.token(a => a.customer), value: p.psr.customer },
-      { token: ProjectStatusReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.psr.reportDate }
+      { token: StatusReportEntity.token(a => a.owner), value: p.psr.owner },
+      { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer },
+      { token: StatusReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.psr.reportDate }
     ],
-    orderOptions: [{ token: ProjectStatusReportEntity.token(a => a.reportDate), orderType: "Descending" }],
+    orderOptions: [{ token: StatusReportEntity.token(a => a.reportDate), orderType: "Descending" }],
     columnOptions: [],
     columnOptionsMode: "ReplaceAll"
   });
@@ -484,9 +484,9 @@ async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IProj
 
 
 export namespace Options {
-  export let KeyResults: undefined | ((ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement);
-  export let RiskLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement | null | undefined;
-  export let MilestoneLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement | null | undefined;
-  export let NextActivitiesLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement | null | undefined;
-  export let PendingDecsisionLink: (ctx: TypeContext<ProjectStatusReportEntity>) => React.ReactElement | null | undefined;
+  export let KeyResults: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
+  export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+  export let MilestoneLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+  export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+  export let PendingDecsisionLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
 }

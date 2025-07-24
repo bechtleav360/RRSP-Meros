@@ -25,7 +25,7 @@ public class ProjectEntity : Entity, IProject
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
 
-    public Lite<UserEntity>? ProjectManager { get; set; }
+    public Lite<UserEntity>? Manager { get; set; }
 
     [StringLengthValidator(Min = 3, MultiLine = true)]
     public string? Description { get; set; }
@@ -46,10 +46,10 @@ public class ProjectEntity : Entity, IProject
     [StringLengthValidator(Max = 100)]
     public string? EncryptedSecret { get; set; }
     
-    public bool IsInternalProject { get; set; }
+    public bool IsInternal { get; set; }
 
     [DefaultFileType(nameof(ProjectFileType.ChartFile), nameof(ProjectFileType))]
-    public FilePathEmbedded? ProjectOrganizationChart { get; set; }
+    public FilePathEmbedded? OrganizationChart { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -413,7 +413,7 @@ public enum RemoveProjectFromUser
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
-public enum ProjectProgressType
+public enum ProgressType
 {
     Ok,
     Warning,

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
-import { BusinessCaseEntity, BusinessCaseMessage, ProjectCharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
+import { BusinessCaseEntity, BusinessCaseMessage, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
@@ -14,10 +14,10 @@ export default function ProjectProjectCharter(p: { ctx: TypeContext<ProjectEntit
   const [version, updateVersion] = useVersion();
 
   const projectCharter = useAPI(() => Finder.fetchEntities({
-    queryName: ProjectCharterEntity,
-    filterOptions: [{ token: ProjectCharterEntity.token(bc => bc.entity.project), value: ctx.value }]
+    queryName: CharterEntity,
+    filterOptions: [{ token: CharterEntity.token(bc => bc.entity.owner), value: ctx.value }]
   }).then(list => {
-    return list.firstOrNull() ?? ProjectCharterEntity.New({ project: toLite(ctx.value) });
+    return list.firstOrNull() ?? CharterEntity.New({ owner: toLite(ctx.value) });
   }), [version]);
 
   if (projectCharter === undefined)
@@ -32,7 +32,7 @@ export default function ProjectProjectCharter(p: { ctx: TypeContext<ProjectEntit
       <button className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
         e.preventDefault();
         Navigator.view(projectCharter).then(() => updateVersion());
-      }}><FontAwesomeIcon icon='edit' className='me-1'></FontAwesomeIcon>{ProjectCharterEntity.niceName()}</button>
+      }}><FontAwesomeIcon icon='edit' className='me-1'></FontAwesomeIcon>{CharterEntity.niceName()}</button>
     </div>
   );
 }

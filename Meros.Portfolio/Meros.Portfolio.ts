@@ -7,7 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
-import * as ProjectStatusReport from '../Meros.ProjectStatusReport/Meros.ProjectStatusReport'
+import * as StatusReport from '../Meros.StatusReport/Meros.StatusReport'
 
 
 export const ChildObjectiveEmbedded: Type<ChildObjectiveEmbedded> = new Type<ChildObjectiveEmbedded>("ChildObjectiveEmbedded");
@@ -307,7 +307,7 @@ export type PrioritizationState =
   "Declined";
 
 export namespace ProcesStatusReportObjectivesOperation {
-  export const PublishToObjectives : Operations.ExecuteSymbol<ProjectStatusReport.ProjectStatusReportEntity> = registerSymbol("Operation", "ProcesStatusReportObjectivesOperation.PublishToObjectives");
+  export const PublishToObjectives : Operations.ExecuteSymbol<StatusReport.StatusReportEntity> = registerSymbol("Operation", "ProcesStatusReportObjectivesOperation.PublishToObjectives");
 }
 
 export const ProjectDeliveryType: EnumType<ProjectDeliveryType> = new EnumType<ProjectDeliveryType>("ProjectDeliveryType");

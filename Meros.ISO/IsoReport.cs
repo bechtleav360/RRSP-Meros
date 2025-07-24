@@ -53,9 +53,9 @@ public class ISOReportEntity : Entity
     [Description("051: Liste der Ansprechpartner")]
     public ISODocumentEmbedded ListOfContactPersons { get; set; }
 
-    public ProjectProgressType ISODocuments { get; private set; }
+    public ProgressType ISODocuments { get; private set; }
 
-    public ProjectProgressType ISOFolder { get; private set; }
+    public ProgressType ISOFolder { get; private set; }
 
     [StringLengthValidator(Max = 200), URLValidator]
     public string FileLocationLink { get; set; }
@@ -73,7 +73,7 @@ public class ISOReportEntity : Entity
     {
         base.PreSaving(ctx);
 
-        var newList = new List<ProjectProgressType>();
+        var newList = new List<ProgressType>();
         newList.Add(OfferOrCalculation.Status);
         newList.Add(Order.Status);
         newList.Add(Sample2ChangeProcedure.Status);
@@ -91,7 +91,7 @@ public class ISOReportEntity : Entity
         newList.Add(PlanningGroupFolder.Status);
         ISOFolder = newList.Max();
 
-        ISOCompliant = ISODocuments == ProjectProgressType.Ok && ISOFolder == ProjectProgressType.Ok;
+        ISOCompliant = ISODocuments == ProgressType.Ok && ISOFolder == ProgressType.Ok;
     }
 
     [AutoExpressionField]
@@ -109,9 +109,9 @@ public static class ISOReportOperation
 
 public class ISODocumentEmbedded : EmbeddedEntity
 {
-    public ProjectProgressType? LastStatus { get; set; }
+    public ProgressType? LastStatus { get; set; }
     
-    public ProjectProgressType Status { get; set; }
+    public ProgressType Status { get; set; }
 
     [StringLengthValidator(Max = 200, MultiLine = true)]
     public string? Comment { get; set; }

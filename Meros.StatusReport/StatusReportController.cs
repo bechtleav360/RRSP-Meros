@@ -11,7 +11,7 @@ using Signum.Word;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 
-namespace Meros.ProjectStatusReport;
+namespace Meros.StatusReport;
 
 public class ProMTController : ControllerBase
 {
@@ -38,7 +38,7 @@ public class ProMTController : ControllerBase
 public class ChildProjectStatusReport
 {
     public Lite<ProjectEntity> Project { get; set; }
-    public ProjectStatusReportEntity? ProjectStatusReport { get; set; }
+    public StatusReportEntity? ProjectStatusReport { get; set; }
     public DateOnly? MaxReportDate { get; set; }
-    public Lite<ProjectStatusReportEntity>? MaxReport { get; set; }
+    public Lite<StatusReportEntity>? MaxReport { get; set; }
 }

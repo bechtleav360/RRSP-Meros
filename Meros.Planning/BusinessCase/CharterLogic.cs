@@ -13,7 +13,7 @@ using Meros.Roadmap;
 
 namespace Meros.Planning.BusinessCase;
 
-public static class ProjectCharterLogic
+public static class CharterLogic
 {
     static Func<Lite<WordTemplateEntity>?> getDefaultReportTemplate = null!;
     public static Lite<WordTemplateEntity>? DefaultReportTemplate
@@ -22,19 +22,19 @@ public static class ProjectCharterLogic
     }
 
     [AutoExpressionField]
-    public static ProjectProjectCharterTemplateEntity? ReportTemplate(this ProjectCharterEntity e) =>
-    As.Expression(() => Database.Query<ProjectProjectCharterTemplateEntity>()
-        .Where(pt => pt.Project.Is(e.Project))
+    public static ProjectCharterTemplateEntity? ReportTemplate(this CharterEntity e) =>
+    As.Expression(() => Database.Query<ProjectCharterTemplateEntity>()
+        .Where(pt => pt.Source.Is(e.Owner))
         .FirstOrDefault());
 
     [AutoExpressionField]
-    public static decimal ExpectedTotalCost(this ProjectCharterEntity entity) => As.Expression(() => 
-        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Project) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
+    public static decimal ExpectedTotalCost(this CharterEntity entity) => As.Expression(() => 
+        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Owner) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
     );
 
     [AutoExpressionField]
-    public static IQueryable<ProjectCharterTextBlockEntity> TextBlocks(this ProjectCharterEntity e) =>
-        As.Expression(() => Database.Query<ProjectCharterTextBlockEntity>().Where(a => a.Owner.Is(e)));
+    public static IQueryable<CharterTextBlockEntity> TextBlocks(this CharterEntity e) =>
+        As.Expression(() => Database.Query<CharterTextBlockEntity>().Where(a => a.Owner.Is(e)));
 
     public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
@@ -42,33 +42,33 @@ public static class ProjectCharterLogic
         {
             getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
-            sb.Include<ProjectCharterEntity>()
+            sb.Include<CharterEntity>()
                 .WithExpressionTo(e => e.TextBlocks())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Project,
+                    e.Owner,
                     e.ProjectSummary
                 });
 
             ProjectCharterGraph.Register();
 
-            QueryLogic.Expressions.Register((ProjectCharterEntity bc) => bc.ExpectedTotalCost());
+            QueryLogic.Expressions.Register((CharterEntity bc) => bc.ExpectedTotalCost());
 
-            sb.Include<ProjectProjectCharterTemplateEntity>()
-                  .WithSave(ProjectProjectCharterTemplateOperation.Save)
-                  .WithDelete(ProjectProjectCharterTemplateOperation.Delete)
-                  .WithUniqueIndex(e => new { e.Project, e.Template })
+            sb.Include<ProjectCharterTemplateEntity>()
+                  .WithSave(ProjectCharterTemplateOperation.Save)
+                  .WithDelete(ProjectCharterTemplateOperation.Delete)
+                  .WithUniqueIndex(e => new { e.Source, e.Template })
                   .WithQuery(() => e => new
                   {
                       Entity = e,
                       e.Id,
-                      e.Project,
+                      e.Source,
                       e.Template
                   });
 
-            sb.Include<ProjectCharterTextBlockEntity>()
+            sb.Include<CharterTextBlockEntity>()
                 .WithSave(ProjectCharterTextBlockOperation.Save)
                 .WithDelete(ProjectCharterTextBlockOperation.Delete)
                 .WithUniqueIndex(pt => new { pt.Name, pt.Property }, pt => pt.Owner == null)
@@ -85,17 +85,17 @@ public static class ProjectCharterLogic
     }
 }
 
-public class ProjectCharterGraph : Graph<ProjectCharterEntity>
+public class ProjectCharterGraph : Graph<CharterEntity>
 {
     public static void Register()
     {
-        new Execute(ProjectCharterOperation.Save)
+        new Execute(CharterOperation.Save)
         {
             CanBeNew = true,
             CanBeModified = true,
             Execute = (e, _) => 
             {
-                ProjectCharterTextBlockEntity?[] current = [e.Method, e.Summary, e.ChangeManagement, e.ConfigurationManagement, e.RoleDescription];
+                CharterTextBlockEntity?[] current = [e.Method, e.Summary, e.ChangeManagement, e.ConfigurationManagement, e.RoleDescription];
                 e.Save();
                 var error = current.NotNull().Where(tb => tb.Owner != null && !tb.Owner.Is(e)).ToList();
                 
@@ -106,12 +106,12 @@ public class ProjectCharterGraph : Graph<ProjectCharterEntity>
             },
         }.Register();
 
-        new Execute(ProjectCharterOperation.CreateBaseline)
+        new Execute(CharterOperation.CreateBaseline)
         {
             Execute = (e, args) => 
             {
                 var title = args.TryGetArgC<string>();
-                var tempate = e.ReportTemplate()?.Template ?? ProjectCharterLogic.DefaultReportTemplate ?? throw new InvalidOperationException(ProjectCharterMessage.ProjectCharterTemplateNotFound.NiceToString());
+                var tempate = e.ReportTemplate()?.Template ?? CharterLogic.DefaultReportTemplate ?? throw new InvalidOperationException(ProjectCharterMessage.CharterTemplateNotFound.NiceToString());
 
                 var file = tempate.CreateReportFileContent(e, model: new ProjectCharterWordModel(e));
                 e.Baselines.Add(new BusinessCaseBaselineEmbedded
@@ -126,9 +126,9 @@ public class ProjectCharterGraph : Graph<ProjectCharterEntity>
     }
 }
 
-public class ProjectCharterWordModel : WordModel<ProjectCharterEntity>
+public class ProjectCharterWordModel : WordModel<CharterEntity>
 {
-    public ProjectCharterWordModel(ProjectCharterEntity e) : base(e)
+    public ProjectCharterWordModel(CharterEntity e) : base(e)
     {
     }
 

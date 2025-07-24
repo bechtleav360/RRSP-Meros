@@ -31,10 +31,10 @@
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Scheduler\Signum.Scheduler.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
-		<ProjectReference Include="..\Meros.ProjectStatusReport\Meros.ProjectStatusReport.csproj" />
 		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
 		<ProjectReference Include="..\Meros.Risk\Meros.Risk.csproj" />
 		<ProjectReference Include="..\Meros.Stakeholder\Meros.Stakeholder.csproj" />
+		<ProjectReference Include="..\Meros.StatusReport\Meros.StatusReport.csproj" />
 		<ProjectReference Include="..\Meros.Tasks\Meros.Tasks.csproj" />
 		<ProjectReference Include="..\Meros.WorkLogs\Meros.WorkLogs.csproj" />
 	</ItemGroup>

@@ -140,7 +140,7 @@ public static class PlanningLogic
 
             BaseLogic.Start(sb);
             BusinessCaseLogic.Start(sb, businessCaseBaseLineFileFolder, getBusinessCaseReportTemplateConfig);
-            ProjectCharterLogic.Start(sb, getProjectCharterReportTemplateConfig);
+            CharterLogic.Start(sb, getProjectCharterReportTemplateConfig);
         }
     }
 

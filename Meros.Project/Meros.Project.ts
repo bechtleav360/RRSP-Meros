@@ -140,6 +140,12 @@ export namespace PracticeOperation {
   export const Delete : Operations.DeleteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Delete");
 }
 
+export const ProgressType: EnumType<ProgressType> = new EnumType<ProgressType>("ProgressType");
+export type ProgressType =
+  "Ok" |
+  "Warning" |
+  "Danger";
+
 export const ProjectAccessType: EnumType<ProjectAccessType> = new EnumType<ProjectAccessType>("ProjectAccessType");
 export type ProjectAccessType =
   "Read" |
@@ -268,7 +274,7 @@ export interface ProjectEntity extends Entities.Entity, IProject {
   type: ProjectType;
   classificationType: ProjectClassificationType | null;
   parent: Entities.Lite<ProjectEntity> | null;
-  projectManager: Entities.Lite<Authorization.UserEntity> | null;
+  manager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
   state: ProjectState;
   phase: ProjectPhase | null;
@@ -277,8 +283,8 @@ export interface ProjectEntity extends Entities.Entity, IProject {
   averageDailyRate: number;
   enableEncryption: boolean;
   encryptedSecret: string | null;
-  isInternalProject: boolean;
-  projectOrganizationChart: Files.FilePathEmbedded | null;
+  isInternal: boolean;
+  organizationChart: Files.FilePathEmbedded | null;
 }
 
 export namespace ProjectFileType {
@@ -422,12 +428,6 @@ export namespace ProjectPositionOperation {
   export const Save : Operations.ExecuteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
 }
-
-export const ProjectProgressType: EnumType<ProjectProgressType> = new EnumType<ProjectProgressType>("ProjectProgressType");
-export type ProjectProgressType =
-  "Ok" |
-  "Warning" |
-  "Danger";
 
 export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");
 export type ProjectState =

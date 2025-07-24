@@ -10,7 +10,7 @@ import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
-import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity, ProjectState, ProjectTab, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
+import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity, ProjectEntity, ProjectLiteModel, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity, ProjectState, ProjectTab, ProjectType, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
@@ -43,7 +43,27 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
   
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'),
-      { isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalMaxWidth: true }));
+      {
+        isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalMaxWidth: true,
+        onView: (e, viewOptions) => {
+          var subTitle = '';
+          var id = '';
+          if (ProjectEntity.isLite(e)) {
+            subTitle = ProjectType.niceToString((e.model as ProjectLiteModel).type);
+            id = e.id?.toString() ?? '';
+          } else if (ProjectEntity.isInstance(e)) {
+            subTitle = ProjectType.niceToString(e.type);
+            id = e.id?.toString() ?? '';
+          } else {
+            subTitle = ProjectType.niceToString(e.entity.type);
+            id = e.entity.id?.toString() ?? '';
+          }
+          return Navigator.viewDefault(e, {
+            subTitle: subTitle + ' ' + id,
+            ...viewOptions
+          });
+        }
+      }));
     Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
     Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
     Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
@@ -178,7 +198,7 @@ export namespace ProjectClient {
         },
         {
           pinned: { active: "Checkbox_Unchecked", column: 2 },
-          token: ProjectEntity.token(a => a.entity.isInternalProject),
+          token: ProjectEntity.token(a => a.entity.isInternal),
           value: true
         }
       ]
@@ -186,12 +206,12 @@ export namespace ProjectClient {
 
     if (ProjectEntity.tryTypeInfo()) {
       addProjectItem('Configuration', {
-        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap",
-        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.projectOrganizationChart)} /></div>
+        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
+        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.organizationChart)} /></div>
       });
       addProjectItem('Execution', {
-        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap",
-        component: ctx => <FileImage file={ctx.value.projectOrganizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} />
+        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
+        component: ctx => <FileImage file={ctx.value.organizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.organizationChart)} />
       });
       addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
     }

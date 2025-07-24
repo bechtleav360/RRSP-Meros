@@ -17,7 +17,7 @@ public class BPMController : ControllerBase
         var newProject = new ProjectEntity()
         {
             Name = projectRequest.ProjectTitel,
-            ProjectManager = projectManager,
+            Manager = projectManager,
             PlannedStartDate = projectRequest.StartDate,
             PlannedEndDate = projectRequest.EndDate,
             Description = projectRequest.ProjectTarget,
@@ -74,7 +74,7 @@ public class BPMController : ControllerBase
             return null;
         
         project.Name = projectRequest.ProjectTitel;
-        project.ProjectManager = projectManager;
+        project.Manager = projectManager;
         project.PlannedStartDate = projectRequest.StartDate;
         project.PlannedEndDate = projectRequest.EndDate;
         project.Description = projectRequest.ProjectTarget;
@@ -131,7 +131,7 @@ public class BPMController : ControllerBase
             var projectDTO = new ProjectRequestDTO
             {
                 ProjectTitel = project.Name,
-                ProjectManagerEmail = project.ProjectManager != null ? project.ProjectManager.Retrieve().Email : null,
+                ProjectManagerEmail = project.Manager != null ? project.Manager.Retrieve().Email : null,
                 StartDate = project.PlannedStartDate!.Value,
                 EndDate = project.PlannedEndDate!.Value,
                 ProjectTarget = project.Description!,

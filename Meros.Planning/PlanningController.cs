@@ -280,12 +280,12 @@ public class PlanningController : ControllerBase
     {
         var list = new List<PropertyRouteEntity>
         {
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.Method).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.Summary).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.ChangeManagement).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.ConfigurationManagement).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.BusinessImplementation).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.RoleDescription).ToPropertyRouteEntity()
+            PropertyRoute.Construct((CharterEntity pc) => pc.Method).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.Summary).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.ChangeManagement).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.ConfigurationManagement).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.BusinessImplementation).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.RoleDescription).ToPropertyRouteEntity()
         };
         
         return list;

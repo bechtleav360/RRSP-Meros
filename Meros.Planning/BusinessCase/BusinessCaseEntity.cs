@@ -11,7 +11,7 @@ namespace Meros.Planning.BusinessCase;
 public class BusinessCaseEntity : Entity
 {
     [UniqueIndex]
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? ClientSummary { get; set; }
@@ -53,7 +53,7 @@ public class BusinessCaseEntity : Entity
     public MList<BusinessCaseBaselineEmbedded> Baselines { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project}");
+    public override string ToString() => As.Expression(() => $"{Owner}");
 }
 
 [AutoInit]

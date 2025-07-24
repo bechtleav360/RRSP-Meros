@@ -36,7 +36,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
           <AutoLine ctx={ctxBasic.subCtx(p => p.name)} helpText={
             <div className="row">
               <div className="col-sm-6">
-                <CheckboxLine formGroupHtmlAttributes={{ className: "ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternalProject)} inlineCheckbox />
+                <CheckboxLine formGroupHtmlAttributes={{ className: "ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternal)} inlineCheckbox />
               </div>
               {ctx.value.parent && <div className="col-sm-6">
                 {ProjectEntity.nicePropertyName(prj => prj.parent)}: <EntityLink lite={ctx.value.parent} />
@@ -51,7 +51,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
 
       <div className="row mb-2">
         <div className="col-sm-3">
-          <EntityLine ctx={ctxBasic.subCtx(p => p.projectManager)} />
+          <EntityLine ctx={ctxBasic.subCtx(p => p.manager)} />
         </div>
         <div className="col-sm-3">
           <AutoLine ctx={ctxBasic.subCtx(p => p.plannedStartDate)} />

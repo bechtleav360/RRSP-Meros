@@ -312,7 +312,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                 var project = new ProjectEntity
                 {
                     Name = e.ProjectTitle.Etc(100),
-                    ProjectManager = e.ProjectManager,
+                    Manager = e.ProjectManager,
                     Type = e.Type,
                     Parent = parent,
                     Phase = phase ?? ProjectPhase.Initiating,

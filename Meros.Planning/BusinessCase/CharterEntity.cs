@@ -11,10 +11,10 @@ using Signum.Word;
 namespace Meros.Planning.BusinessCase;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectCharterEntity : Entity
+public class CharterEntity : Entity
 {
     [UniqueIndex]
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? ProjectSummary { get; set; }
@@ -79,11 +79,11 @@ public class ProjectCharterEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<EventEntity>> ReviewDates { get; set; } = [];
 
-    public ProjectCharterTextBlockEntity? Method { get; set; }
-    public ProjectCharterTextBlockEntity? Summary { get; set; }
-    public ProjectCharterTextBlockEntity? ChangeManagement { get; set; }
-    public ProjectCharterTextBlockEntity? ConfigurationManagement { get; set; }
-    public ProjectCharterTextBlockEntity? RoleDescription { get; set; }
+    public CharterTextBlockEntity? Method { get; set; }
+    public CharterTextBlockEntity? Summary { get; set; }
+    public CharterTextBlockEntity? ChangeManagement { get; set; }
+    public CharterTextBlockEntity? ConfigurationManagement { get; set; }
+    public CharterTextBlockEntity? RoleDescription { get; set; }
     
     public string? BusinessImplementation { get; set; }
 
@@ -91,21 +91,21 @@ public class ProjectCharterEntity : Entity
     public MList<BusinessCaseBaselineEmbedded> Baselines { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project}");
+    public override string ToString() => As.Expression(() => $"{Owner}");
 }
 
 [AutoInit]
-public static class ProjectCharterOperation
+public static class CharterOperation
 {
-    public static readonly ExecuteSymbol<ProjectCharterEntity> Save;
-    public static readonly ExecuteSymbol<ProjectCharterEntity> CreateBaseline;
+    public static readonly ExecuteSymbol<CharterEntity> Save;
+    public static readonly ExecuteSymbol<CharterEntity> CreateBaseline;
 }
 
 public enum ProjectCharterMessage
 {
-    ProjectOverview,
-    ProjectName,
-    ProjectScope,
+    Overview,
+    Name,
+    Scope,
     Costs,
     [Description("Costs, Time and Resources")]
     CostsTimeAndResources,
@@ -113,47 +113,47 @@ public enum ProjectCharterMessage
     ExpectedTotalCosts,
     RiskAssessment,
     ScheduleAndMilestones,
-    ProjectTimeFrame,
+    TimeFrame,
     ChangeHistory,
     [Description("Select {0}")]
     Select0,
     Summary,
-    ProjectCharterTemplateNotFound,
+    CharterTemplateNotFound,
     BaselineTitle,
     PleaseTypeInTheTitleOfBaseline,
     NoBaselineCreated,
-    ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere,
+    ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere,
     CloneAndEdit,
-    ProjectProcedure
+    Procedure
 }
 
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectProjectCharterTemplateEntity : Entity
+public class ProjectCharterTemplateEntity : Entity
 {
     [UniqueIndex]
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Source { get; set; }
 
     public Lite<WordTemplateEntity> Template { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project}");
+    public override string ToString() => As.Expression(() => $"{Source}");
 }
 
 [AutoInit]
-public static class ProjectProjectCharterTemplateOperation
+public static class ProjectCharterTemplateOperation
 {
-    public static readonly ExecuteSymbol<ProjectProjectCharterTemplateEntity> Save;
-    public static readonly DeleteSymbol<ProjectProjectCharterTemplateEntity> Delete;
+    public static readonly ExecuteSymbol<ProjectCharterTemplateEntity> Save;
+    public static readonly DeleteSymbol<ProjectCharterTemplateEntity> Delete;
 }
 
 [EntityKind(EntityKind.SharedPart, EntityData.Transactional)]
-public class ProjectCharterTextBlockEntity : Entity
+public class CharterTextBlockEntity : Entity
 {
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public Lite<ProjectCharterEntity>? Owner { get; set; }
+    public Lite<CharterEntity>? Owner { get; set; }
 
     public PropertyRouteEntity Property { get; set; }
 
@@ -167,6 +167,6 @@ public class ProjectCharterTextBlockEntity : Entity
 [AutoInit]
 public static class ProjectCharterTextBlockOperation
 {
-    public static readonly ExecuteSymbol<ProjectCharterTextBlockEntity> Save;
-    public static readonly DeleteSymbol<ProjectCharterTextBlockEntity> Delete;
+    public static readonly ExecuteSymbol<CharterTextBlockEntity> Save;
+    public static readonly DeleteSymbol<CharterTextBlockEntity> Delete;
 }

@@ -1,5 +1,5 @@
 using Meros.Project;
-using Meros.ProjectStatusReport;
+using Meros.StatusReport;
 using static Meros.Portfolio.PortfolioLogic;
 
 namespace Meros.Portfolio;
@@ -45,9 +45,9 @@ public static class ObjectiveLogic
             sb.Schema.EntityEvents<ObjectiveEntity>()
                 .RegisterBinding(o => o.ParentKeyResults, () => true, () => (obj, rowId) => ToMListWithIds(Database.Query<KeyResultEntity>().Where(kr => kr.ChildObjectives.Any(a => a.Objective.Is(obj))).Select(a => a.ToLite())));
             
-            MixinDeclarations.AssertDeclared(typeof(ProjectStatusReportEntity), typeof(ProjectStatusKeyResultsMixin));
+            MixinDeclarations.AssertDeclared(typeof(StatusReportEntity), typeof(ProjectStatusKeyResultsMixin));
 
-            OperationLogic.FindConstructFrom(ProjectStatusReportOperation.NewStatusReportFromProject)
+            OperationLogic.FindConstructFrom(StatusReportOperation.NewStatusReport)
                 .OverrideConstruct(prev => (proj, args) =>
                 {
                     var psr = prev(proj, args);
@@ -55,17 +55,17 @@ public static class ObjectiveLogic
                     return psr;
                 });
 
-            OperationLogic.FindConstructFrom(ProjectStatusReportOperation.Clone)
+            OperationLogic.FindConstructFrom(StatusReportOperation.Clone)
                  .OverrideConstruct(prev => (original, args) =>
                  {
                      var psr = prev(original, args);
-                     psr?.Mixin<ProjectStatusKeyResultsMixin>().KeyResults.AddRange(GetKeyResult(original.Project));
+                     psr?.Mixin<ProjectStatusKeyResultsMixin>().KeyResults.AddRange(GetKeyResult(original.Owner));
                      return psr;
                  });
 
-            new Graph<ProjectStatusReportEntity>.Execute(ProcesStatusReportObjectivesOperation.PublishToObjectives)
+            new Graph<StatusReportEntity>.Execute(ProcesStatusReportObjectivesOperation.PublishToObjectives)
             {
-                CanExecute = psr => psr.Project.InDB(p => p.LastProjectStatusReport()!.ToLite()).Is(psr) ? null : "Not last",
+                CanExecute = psr => psr.Owner.InDB(p => p.LastStatusReport()!.ToLite()).Is(psr) ? null : "Not last",
                 Execute = (psr, args) =>
                 {
                     using(new EntityCache())

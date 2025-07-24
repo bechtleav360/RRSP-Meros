@@ -99,7 +99,7 @@ public static class ProjectLogic
                   Entity = p,
                   p.Id,
                   p.Name,
-                  p.ProjectManager,
+                  p.Manager,
                   p.State,
               });
 

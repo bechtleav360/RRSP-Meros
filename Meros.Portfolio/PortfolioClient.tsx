@@ -11,9 +11,9 @@ import {
   ProjectStatusKeyResultsMixin
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
-import { getStatusColor } from '../Meros.ProjectStatusReport/ProjectStatusReportClient'
+import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { ProjectProgressType } from '../Meros.Project/Meros.Project';
+import { ProgressType } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
@@ -21,7 +21,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
 import { Lite } from '@framework/Signum.Entities';
-import { Options } from '../Meros.ProjectStatusReport/Templates/ProjectStatusReport';
+import { Options } from '../Meros.StatusReport/Templates/ProjectStatusReport';
 import ProjectStatusKeyResults from './Templates/ProjectStatusKeyResults';
 
 export namespace PortfolioClient {
@@ -45,7 +45,7 @@ export namespace PortfolioClient {
 
     Finder.formatRules.push({
       name: "ProjectProgressType",
-      isApplicable: qt => qt.type.name == ProjectProgressType.typeName,
+      isApplicable: qt => qt.type.name == ProgressType.typeName,
       formatter: qt => {
         return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}>
           <FontAwesomeIcon icon={"circle"} />

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, ReadonlyBinding } from '@framework/Lines'
 import { ColumnOption, FilterOption, SearchControl, SearchValueLine } from '../../../../Framework/Signum/React/Search';
-import { BusinessCaseEntity, ProjectCharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
+import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import * as Services from '@framework/Services'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
@@ -33,7 +33,7 @@ import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
 import { Constructor } from '../../../../Framework/Signum/React/Constructor';
 
 
-export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: ProjectCharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {
+export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx;
   return (
@@ -46,7 +46,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
           var items = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
-              { token: 'Project', value: p.parentEntity.project, frozen: true },
+              { token: 'Project', value: p.parentEntity.owner, frozen: true },
               { token: 'Entity', operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true },
             ]
           }, { searchControlProps: { create: false } });
@@ -66,8 +66,8 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
         onClick={async e => {
           e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
-            p.type.typeName == ProjectConstraintEntity.typeName ? <ProjectConstraints project={p.parentEntity.project} innerRef={ref} /> :
-              <ProjectAssumptions project={p.parentEntity.project} innerRef={ref} />);
+            p.type.typeName == ProjectConstraintEntity.typeName ? <ProjectConstraints project={p.parentEntity.owner} innerRef={ref} /> :
+              <ProjectAssumptions project={p.parentEntity.owner} innerRef={ref} />);
         }}
         style={{ color: "gray" }}>
         <FontAwesomeIcon icon="external-link-square" />
@@ -94,7 +94,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
   );
 }
 
-export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<Entity>, parentEntity: ProjectCharterEntity | BusinessCaseEntity, extraFilter?: FilterOption, extraColumn?: ColumnOption }): React.JSX.Element {
+export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<Entity>, parentEntity: CharterEntity | BusinessCaseEntity, extraFilter?: FilterOption, extraColumn?: ColumnOption }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx;
   return (
@@ -107,7 +107,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
           var selectedItems = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
-              { token: ProjectGoalEntity.token(pg => pg.project), value: p.parentEntity.project, frozen: true },
+              { token: ProjectGoalEntity.token(pg => pg.project), value: p.parentEntity.owner, frozen: true },
               p.ctx.value.length > 0 ? { token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true } : undefined,
               p.extraFilter,
             ]
@@ -128,9 +128,9 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         onClick={async e => {
           e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
-            p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.project} innerRef={ref} /> :
-              p.type.typeName == ProjectGoalEntity.typeName ? <ProjectGoals project={p.parentEntity.project} innerRef={ref} /> :
-                p.type.typeName == ProjectDeliverableEntity.typeName ? <ProjectDeliverables project={p.parentEntity.project} innerRef={ref} /> :
+            p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.owner} innerRef={ref} /> :
+              p.type.typeName == ProjectGoalEntity.typeName ? <ProjectGoals project={p.parentEntity.owner} innerRef={ref} /> :
+                p.type.typeName == ProjectDeliverableEntity.typeName ? <ProjectDeliverables project={p.parentEntity.owner} innerRef={ref} /> :
                   <div>{p.type.typeName} is not Implemented in PSCGrid!</div>);
         }}
         style={{ color: "gray" }}>
@@ -167,7 +167,7 @@ function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, onRefresh: (
     e.preventDefault();
     var item = ctx.value.single(i => is(cfc.row.entity, i.element));
     ctx.value.remove(item);
-    ctx.findParentCtx(ProjectCharterEntity.typeName).value.modified = true;
+    ctx.findParentCtx(CharterEntity.typeName).value.modified = true;
     onRefresh();
   }} ><FontAwesomeIcon icon="x" fontSize="12" color="red" /></a>, false)
   );

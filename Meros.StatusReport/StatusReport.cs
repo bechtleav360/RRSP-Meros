@@ -5,20 +5,19 @@ using Signum.Files;
 using Signum.Mailing.Templates;
 using Signum.Word;
 
-namespace Meros.ProjectStatusReport;
+namespace Meros.StatusReport;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectStatusReportEntity : Entity
+public class StatusReportEntity : Entity
 {
     public DateOnly ReportDate { get; set; } = Clock.Today;
 
     [InTypeScript(false)]
     public bool IsLast { get; private set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
-
     
     public ProjectOverallProgressEmbedded LastOverallProgress { get; set; }
     
@@ -69,26 +68,26 @@ public class ProjectStatusReportEntity : Entity
     public bool IncludeNonBillableOrderPositions { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project} / {ReportDate.ToShortDateString()}");
+    public override string ToString() => As.Expression(() => $"{Owner} / {ReportDate.ToShortDateString()}");
 }
 
 [AutoInit]
-public static class ProjectStatusReportOperation
+public static class StatusReportOperation
 {
-    public static readonly ConstructSymbol<ProjectStatusReportEntity>.From<ProjectEntity> NewStatusReportFromProject;
-    public static readonly ConstructSymbol<ProjectStatusReportEntity>.From<ProjectStatusReportEntity> Clone;
-    public static readonly ExecuteSymbol<ProjectStatusReportEntity> Save;
-    public static readonly ExecuteSymbol<ProjectStatusReportEntity> RecalculateTimeAndCost;
-    public static readonly ExecuteSymbol<ProjectStatusReportEntity> Generate;
-    public static readonly ExecuteSymbol<ProjectStatusReportEntity> SendEmail;
-    public static readonly ExecuteSymbol<MeetingProtocolEntity> AddProjectStatusReport;
+    public static readonly ConstructSymbol<StatusReportEntity>.From<ProjectEntity> NewStatusReport;
+    public static readonly ConstructSymbol<StatusReportEntity>.From<StatusReportEntity> Clone;
+    public static readonly ExecuteSymbol<StatusReportEntity> Save;
+    public static readonly ExecuteSymbol<StatusReportEntity> RecalculateTimeAndCost;
+    public static readonly ExecuteSymbol<StatusReportEntity> Generate;
+    public static readonly ExecuteSymbol<StatusReportEntity> SendEmail;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> AddStatusReport;
 
-    public static readonly DeleteSymbol<ProjectStatusReportEntity> Delete;
+    public static readonly DeleteSymbol<StatusReportEntity> Delete;
 }
 
 public class ProjectOverallProgressEmbedded : EmbeddedEntity
 {
-    public ProjectProgressType Status { get; set; }
+    public ProgressType Status { get; set; }
 
     [NumberBetweenValidator(0, 1), Format("p")]
     public decimal Progress { get; set; }
@@ -108,15 +107,15 @@ public class ProjectOverallProgressEmbedded : EmbeddedEntity
 
 public class ProjectProgressStatusEmbedded : EmbeddedEntity
 {
-    public ProjectProgressType Status { get; set; }
+    public ProgressType Status { get; set; }
 
-    public ProjectProgressType LastStatus { get; set; }
+    public ProgressType LastStatus { get; set; }
 
     [StringLengthValidator(Max = 200)]
     public string? Comment { get; set; }
 
-    public ProjectProgressType? TempReportingLastStatus { get; set; }
-    public ProjectProgressType? TempReportingStatus { get; set; }
+    public ProgressType? TempReportingLastStatus { get; set; }
+    public ProgressType? TempReportingStatus { get; set; }
 
     [StringLengthValidator(Max = 200)]
     public string? TempReportingComment { get; set; }
@@ -125,7 +124,7 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
     public string? TempReportingReason { get; set; }
 
     [AutoExpressionField]
-    public ProjectProgressType TempOrRealStatus => As.Expression(() => TempReportingStatus ?? Status);
+    public ProgressType TempOrRealStatus => As.Expression(() => TempReportingStatus ?? Status);
 
     [AutoExpressionField]
     public string? TempOrRealComment => As.Expression(() => TempReportingComment ?? Comment);
@@ -278,23 +277,23 @@ public static class ProjectStatusReportFileType
 
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectStatusReportTemplateEntity : Entity
+public class StatusReportTemplateEntity : Entity
 {    
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
  
     public Lite<WordTemplateEntity> Template { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Customer} {Project}");
+    public override string ToString() => As.Expression(() => $"{Customer} {Owner}");
 }
 
 [AutoInit]
-public static class ProjectStatusReportTemplateOperation
+public static class StatusReportTemplateOperation
 {
-    public static readonly ExecuteSymbol<ProjectStatusReportTemplateEntity> Save;
-    public static readonly DeleteSymbol<ProjectStatusReportTemplateEntity> Delete;
+    public static readonly ExecuteSymbol<StatusReportTemplateEntity> Save;
+    public static readonly DeleteSymbol<StatusReportTemplateEntity> Delete;
 }
 
 
@@ -325,12 +324,12 @@ public enum ProjectStatusReportMessage
     ImportFromProtocolPoints,
     ThereIsNotAnyProjectStatusReportForThisProject,
     PleaseFirstGenerateTheReportFile,
-    ProjectStatusReportEmailTemplateIsNotConfigured,
-    TheProjectStatusReportFileIsNotGenerated,
-    ProjectStatusReportTemplateNotFound,
+    StatusReportEmailTemplateIsNotConfigured,
+    TheStatusReportFileIsNotGenerated,
+    StatusReportTemplateNotFound,
 
     NoReportFound,
-    ProjectNotUpdated,
+    SourceNotUpdated,
     UpdateInTheFutureAvailable,
 
     [Description("(Last report date {0})")]
@@ -341,7 +340,7 @@ public enum ProjectStatusReportMessage
 
 public enum SpecialUserQueryType
 {
-    ProjectStatusReport,
+    StatusReport,
 }
 
 [AutoInit]
@@ -362,14 +361,12 @@ public class UserQueryMixin : MixinEntity
 }
 
 
-public class ProjectProjectStatusReportMixin : MixinEntity
+public class ProjectStatusReportMixin : MixinEntity
 {
-    ProjectProjectStatusReportMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    ProjectStatusReportMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }
 
     public Lite<EmailTemplateEntity>? StatusReportEmailTemplate { get; set; }
 }
-
-

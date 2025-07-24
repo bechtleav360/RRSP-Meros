@@ -1,5 +1,5 @@
 using Meros.Project;
-using Meros.ProjectStatusReport;
+using Meros.StatusReport;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
 
@@ -92,7 +92,7 @@ public class ChildObjectiveEmbedded : EmbeddedEntity
 [AutoInit]
 public static class ProcesStatusReportObjectivesOperation
 {
-    public static readonly ExecuteSymbol<ProjectStatusReportEntity> PublishToObjectives;
+    public static readonly ExecuteSymbol<StatusReportEntity> PublishToObjectives;
 }
 
 public class ProjectStatusKeyResultsMixin : MixinEntity

@@ -7,7 +7,7 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { toAbsoluteUrl } from '@framework/AppContext';
 import { SearchValueLine } from '@framework/Search';
 import { ISODocumentEmbedded, ISOReportEntity, ISOReportMessage } from '../Meros.ISO';
-import { ProjectEntity, ProjectProgressType } from '../../Meros.Project/Meros.Project';
+import { ProjectEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 
 
@@ -120,7 +120,7 @@ function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded>}) {
         }}
       /> </td>
       <td>       
-        {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} /> }
+        {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} /> }
       </td>
       <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
@@ -142,20 +142,20 @@ function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string,
         }} />
       </td>
       <td rowSpan={p.rawspan}>
-        {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProjectProgressType | undefined} />} />}
+        {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} />}
       </td>
       <td rowSpan={p.rawspan}> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
     </tr>
   );
 }
 
-function getStatusColor(status: ProjectProgressType | undefined | null): string {
+function getStatusColor(status: ProgressType | undefined | null): string {
   return status == "Ok" ? "#6BB700" :
     status == "Warning" ? "#FFAA44" :
       status == "Danger" ? "#E4032E" : "white"
 }
 
-export function ColorCircle(p: { status: ProjectProgressType | undefined }): React.JSX.Element {
+export function ColorCircle(p: { status: ProgressType | undefined }): React.JSX.Element {
 
   return (<div className="rounded-circle"
     style={{

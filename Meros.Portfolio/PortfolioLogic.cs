@@ -1,5 +1,5 @@
 using Meros.Project;
-using Meros.ProjectStatusReport;
+using Meros.StatusReport;
 using Meros.Risk;
 using Signum.Files;
 
@@ -24,9 +24,9 @@ public static class PortfolioLogic
         As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.ParentPortfolio.Is(p)));
 
     [AutoExpressionField]
-    public static ProjectProgressType? Status(this PortfolioEntity e) =>
-        As.Expression(() => (ProjectProgressType?)(int?)(double?)Math.Round(e.Projects().Where(p => p.LastProjectStatusReport() != null)
-            .Average(p => (int)p.LastProjectStatusReport()!.OverallProgress.Status)));
+    public static ProgressType? Status(this PortfolioEntity e) =>
+        As.Expression(() => (ProgressType?)(int?)(double?)Math.Round(e.Projects().Where(p => p.LastStatusReport() != null)
+            .Average(p => (int)p.LastStatusReport()!.OverallProgress.Status)));
 
     [AutoExpressionField]
     public static decimal AllocatedBudget(this PortfolioEntity e) =>
@@ -34,7 +34,7 @@ public static class PortfolioLogic
 
     [AutoExpressionField]
     public static decimal Consumed(this PortfolioEntity e) =>
-        As.Expression(() => e.Projects().Sum(p => p.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost));
+        As.Expression(() => e.Projects().Sum(p => p.LastStatusReport()!.ConsumedCost!.ConsumedCost));
 
     [AutoExpressionField]
     public static decimal Remained(this PortfolioEntity e) =>
@@ -42,11 +42,11 @@ public static class PortfolioLogic
 
     [AutoExpressionField]
     public static decimal? BudgetProgress(this PortfolioEntity e) =>
-        As.Expression(() => e.Budget() == 0 ? (decimal?)null : e.Projects().Sum(p => p.LastProjectStatusReport()!.ConsumedCost!.ConsumedCost) / e.Budget()) ;
+        As.Expression(() => e.Budget() == 0 ? (decimal?)null : e.Projects().Sum(p => p.LastStatusReport()!.ConsumedCost!.ConsumedCost) / e.Budget()) ;
 
     [AutoExpressionField]
-    public static ProjectProgressType? Risk(this PortfolioEntity e) =>
-        As.Expression(() => (ProjectProgressType?)(int?)(double?)Math.Round(e.Projects().Average(p => (int)p.LastProjectStatusReport()!.RisksAndIssues.Status)));
+    public static ProgressType? Risk(this PortfolioEntity e) =>
+        As.Expression(() => (ProgressType?)(int?)(double?)Math.Round(e.Projects().Average(p => (int)p.LastStatusReport()!.RisksAndIssues.Status)));
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> PortfolioAsRisk(this RiskCategoryTableEntity e) =>

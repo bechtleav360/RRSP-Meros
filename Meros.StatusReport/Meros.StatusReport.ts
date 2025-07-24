@@ -64,7 +64,7 @@ export interface PendingDecisionEmbedded extends Entities.EmbeddedEntity {
 export const ProjectOverallProgressEmbedded: Type<ProjectOverallProgressEmbedded> = new Type<ProjectOverallProgressEmbedded>("ProjectOverallProgressEmbedded");
 export interface ProjectOverallProgressEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectOverallProgressEmbedded";
-  status: Project.ProjectProgressType;
+  status: Project.ProgressType;
   progress: number;
   comment: string;
 }
@@ -72,45 +72,13 @@ export interface ProjectOverallProgressEmbedded extends Entities.EmbeddedEntity 
 export const ProjectProgressStatusEmbedded: Type<ProjectProgressStatusEmbedded> = new Type<ProjectProgressStatusEmbedded>("ProjectProgressStatusEmbedded");
 export interface ProjectProgressStatusEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectProgressStatusEmbedded";
-  status: Project.ProjectProgressType;
-  lastStatus: Project.ProjectProgressType;
+  status: Project.ProgressType;
+  lastStatus: Project.ProgressType;
   comment: string | null;
-  tempReportingLastStatus: Project.ProjectProgressType | null;
-  tempReportingStatus: Project.ProjectProgressType | null;
+  tempReportingLastStatus: Project.ProgressType | null;
+  tempReportingStatus: Project.ProgressType | null;
   tempReportingComment: string | null;
   tempReportingReason: string | null;
-}
-
-export const ProjectProjectStatusReportMixin: Type<ProjectProjectStatusReportMixin> = new Type<ProjectProjectStatusReportMixin>("ProjectProjectStatusReportMixin");
-export interface ProjectProjectStatusReportMixin extends Entities.MixinEntity {
-  Type: "ProjectProjectStatusReportMixin";
-  statusReportEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
-}
-
-export const ProjectStatusReportEntity: Type<ProjectStatusReportEntity> = new Type<ProjectStatusReportEntity>("ProjectStatusReport");
-export interface ProjectStatusReportEntity extends Entities.Entity {
-  Type: "ProjectStatusReport";
-  reportDate: string /*DateOnly*/;
-  project: Entities.Lite<Project.ProjectEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
-  lastOverallProgress: ProjectOverallProgressEmbedded;
-  overallProgress: ProjectOverallProgressEmbedded;
-  budget: ProjectProgressStatusEmbedded;
-  scope: ProjectProgressStatusEmbedded;
-  timeLine: ProjectProgressStatusEmbedded;
-  resources: ProjectProgressStatusEmbedded;
-  risksAndIssues: ProjectProgressStatusEmbedded;
-  dependencies: ProjectProgressStatusEmbedded;
-  consumedTime: ConsumedTimeStatisticsEmbedded;
-  consumedCost: ConsumedCostStatisticsEmbedded | null;
-  topRisksAndIssues: Entities.MList<RiskOrIssueEmbedded>;
-  recentMilestones: Entities.MList<MilestoneEmbedded>;
-  lastImportantActivities: Entities.MList<CompletedActivityEmbedded>;
-  nextImportantActivities: Entities.MList<NextActivityEmbedded>;
-  pendingDecisions: Entities.MList<PendingDecisionEmbedded>;
-  generatedFile: Files.FilePathEmbedded | null;
-  addOrderPositionsToReport: boolean;
-  includeNonBillableOrderPositions: boolean;
 }
 
 export namespace ProjectStatusReportFileType {
@@ -141,39 +109,21 @@ export namespace ProjectStatusReportMessage {
   export const ImportFromProtocolPoints: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportFromProtocolPoints");
   export const ThereIsNotAnyProjectStatusReportForThisProject: MessageKey = new MessageKey("ProjectStatusReportMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
   export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("ProjectStatusReportMessage", "PleaseFirstGenerateTheReportFile");
-  export const ProjectStatusReportEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportEmailTemplateIsNotConfigured");
-  export const TheProjectStatusReportFileIsNotGenerated: MessageKey = new MessageKey("ProjectStatusReportMessage", "TheProjectStatusReportFileIsNotGenerated");
-  export const ProjectStatusReportTemplateNotFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusReportTemplateNotFound");
+  export const StatusReportEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProjectStatusReportMessage", "StatusReportEmailTemplateIsNotConfigured");
+  export const TheStatusReportFileIsNotGenerated: MessageKey = new MessageKey("ProjectStatusReportMessage", "TheStatusReportFileIsNotGenerated");
+  export const StatusReportTemplateNotFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "StatusReportTemplateNotFound");
   export const NoReportFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "NoReportFound");
-  export const ProjectNotUpdated: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectNotUpdated");
+  export const SourceNotUpdated: MessageKey = new MessageKey("ProjectStatusReportMessage", "SourceNotUpdated");
   export const UpdateInTheFutureAvailable: MessageKey = new MessageKey("ProjectStatusReportMessage", "UpdateInTheFutureAvailable");
   export const LastReportDate0: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastReportDate0");
   export const AggregateChildrens: MessageKey = new MessageKey("ProjectStatusReportMessage", "AggregateChildrens");
   export const Reason: MessageKey = new MessageKey("ProjectStatusReportMessage", "Reason");
 }
 
-export namespace ProjectStatusReportOperation {
-  export const NewStatusReportFromProject : Operations.ConstructSymbol_From<ProjectStatusReportEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.NewStatusReportFromProject");
-  export const Clone : Operations.ConstructSymbol_From<ProjectStatusReportEntity, ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Clone");
-  export const Save : Operations.ExecuteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Save");
-  export const RecalculateTimeAndCost : Operations.ExecuteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.RecalculateTimeAndCost");
-  export const Generate : Operations.ExecuteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Generate");
-  export const SendEmail : Operations.ExecuteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.SendEmail");
-  export const AddProjectStatusReport : Operations.ExecuteSymbol<Protocol.MeetingProtocolEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.AddProjectStatusReport");
-  export const Delete : Operations.DeleteSymbol<ProjectStatusReportEntity> = registerSymbol("Operation", "ProjectStatusReportOperation.Delete");
-}
-
-export const ProjectStatusReportTemplateEntity: Type<ProjectStatusReportTemplateEntity> = new Type<ProjectStatusReportTemplateEntity>("ProjectStatusReportTemplate");
-export interface ProjectStatusReportTemplateEntity extends Entities.Entity {
-  Type: "ProjectStatusReportTemplate";
-  project: Entities.Lite<Project.ProjectEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
-  template: Entities.Lite<Word.WordTemplateEntity>;
-}
-
-export namespace ProjectStatusReportTemplateOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectStatusReportTemplateEntity> = registerSymbol("Operation", "ProjectStatusReportTemplateOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectStatusReportTemplateEntity> = registerSymbol("Operation", "ProjectStatusReportTemplateOperation.Delete");
+export const ProjectStatusReportMixin: Type<ProjectStatusReportMixin> = new Type<ProjectStatusReportMixin>("ProjectStatusReportMixin");
+export interface ProjectStatusReportMixin extends Entities.MixinEntity {
+  Type: "ProjectStatusReportMixin";
+  statusReportEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
 }
 
 export const RiskOrIssueEmbedded: Type<RiskOrIssueEmbedded> = new Type<RiskOrIssueEmbedded>("RiskOrIssueEmbedded");
@@ -195,7 +145,57 @@ export namespace SpecialUserQueryPermission {
 
 export const SpecialUserQueryType: EnumType<SpecialUserQueryType> = new EnumType<SpecialUserQueryType>("SpecialUserQueryType");
 export type SpecialUserQueryType =
-  "ProjectStatusReport";
+  "StatusReport";
+
+export const StatusReportEntity: Type<StatusReportEntity> = new Type<StatusReportEntity>("StatusReport");
+export interface StatusReportEntity extends Entities.Entity {
+  Type: "StatusReport";
+  reportDate: string /*DateOnly*/;
+  owner: Entities.Lite<Project.ProjectEntity>;
+  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  lastOverallProgress: ProjectOverallProgressEmbedded;
+  overallProgress: ProjectOverallProgressEmbedded;
+  budget: ProjectProgressStatusEmbedded;
+  scope: ProjectProgressStatusEmbedded;
+  timeLine: ProjectProgressStatusEmbedded;
+  resources: ProjectProgressStatusEmbedded;
+  risksAndIssues: ProjectProgressStatusEmbedded;
+  dependencies: ProjectProgressStatusEmbedded;
+  consumedTime: ConsumedTimeStatisticsEmbedded;
+  consumedCost: ConsumedCostStatisticsEmbedded | null;
+  topRisksAndIssues: Entities.MList<RiskOrIssueEmbedded>;
+  recentMilestones: Entities.MList<MilestoneEmbedded>;
+  lastImportantActivities: Entities.MList<CompletedActivityEmbedded>;
+  nextImportantActivities: Entities.MList<NextActivityEmbedded>;
+  pendingDecisions: Entities.MList<PendingDecisionEmbedded>;
+  generatedFile: Files.FilePathEmbedded | null;
+  addOrderPositionsToReport: boolean;
+  includeNonBillableOrderPositions: boolean;
+}
+
+export namespace StatusReportOperation {
+  export const NewStatusReport : Operations.ConstructSymbol_From<StatusReportEntity, Project.ProjectEntity> = registerSymbol("Operation", "StatusReportOperation.NewStatusReport");
+  export const Clone : Operations.ConstructSymbol_From<StatusReportEntity, StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Clone");
+  export const Save : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Save");
+  export const RecalculateTimeAndCost : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.RecalculateTimeAndCost");
+  export const Generate : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Generate");
+  export const SendEmail : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.SendEmail");
+  export const AddStatusReport : Operations.ExecuteSymbol<Protocol.MeetingProtocolEntity> = registerSymbol("Operation", "StatusReportOperation.AddStatusReport");
+  export const Delete : Operations.DeleteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Delete");
+}
+
+export const StatusReportTemplateEntity: Type<StatusReportTemplateEntity> = new Type<StatusReportTemplateEntity>("StatusReportTemplate");
+export interface StatusReportTemplateEntity extends Entities.Entity {
+  Type: "StatusReportTemplate";
+  owner: Entities.Lite<Project.ProjectEntity>;
+  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export namespace StatusReportTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<StatusReportTemplateEntity> = registerSymbol("Operation", "StatusReportTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<StatusReportTemplateEntity> = registerSymbol("Operation", "StatusReportTemplateOperation.Delete");
+}
 
 export const UserQueryMixin: Type<UserQueryMixin> = new Type<UserQueryMixin>("UserQueryMixin");
 export interface UserQueryMixin extends Entities.MixinEntity {

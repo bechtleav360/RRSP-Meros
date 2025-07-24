@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, ReadonlyBinding } from '@framework/Lines'
 import { ColumnOption, FilterOption, SearchControl, SearchValueLine } from '../../../../Framework/Signum/React/Search';
-import { ProjectCharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
+import { CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import * as Services from '@framework/Services'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
@@ -34,13 +34,13 @@ import { Constructor } from '../../../../Framework/Signum/React/Constructor';
 import { PSCGrid, ProjectPartGrid } from './ProjectPartGrid'
 import { ProjectCharterTextBlockLine } from './ProjectCharterTextBlock';
 
-export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntity> }): React.JSX.Element | string {
+export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  const projectInfo = Finder.useInDBMany(ctx.value.project, {
+  const projectInfo = Finder.useInDBMany(ctx.value.owner, {
     projectStart: ProjectEntity.token(p => p.entity.plannedStartDate),
     projectEnd: ProjectEntity.token(p => p.entity.plannedEndDate),
-    orgChart: ProjectEntity.token(p => p.entity.projectOrganizationChart),
+    orgChart: ProjectEntity.token(p => p.entity.organizationChart),
   });
 
   if (projectInfo === undefined)
@@ -64,12 +64,12 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
         </div>
       </NavDropdown >
       <Tabs id="appTabs" defaultActiveKey="project" >
-        <Tab eventKey="project" className="bc-tab-vertical-scroll" title={ProjectCharterMessage.ProjectOverview.niceToString()} >
+        <Tab eventKey="project" className="bc-tab-vertical-scroll" title={ProjectCharterMessage.Overview.niceToString()} >
           <fieldset>
-            <legend>{ProjectCharterMessage.ProjectOverview.niceToString()}</legend>
+            <legend>{ProjectCharterMessage.Overview.niceToString()}</legend>
             <div className="row">
               <div className="col-sm-3">
-                <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly view={false} label={ProjectCharterMessage.ProjectName.niceToString()} />
+                <EntityLine ctx={ctx.subCtx(b => b.owner)} readOnly view={false} label={ProjectCharterMessage.Name.niceToString()} />
               </div>
               <div className="col-sm-9">
                 <MarkdownLine ctx={ctx.subCtx(b => b.projectSummary)} />
@@ -78,7 +78,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterMessage.ProjectScope.niceToString()}</legend>
+            <legend>{ProjectCharterMessage.Scope.niceToString()}</legend>
             <MarkdownLine ctx={ctx.subCtx(b => b.scopeSummary)} />
             <div className="row mt-2">
               <div className="col-sm-6">
@@ -93,7 +93,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.successCriteria)}</legend>
+            <legend>{CharterEntity.nicePropertyName(pc => pc.successCriteria)}</legend>
             <div className="row">
               <div className="col-sm-6">
                 <MarkdownLine ctx={ctx.subCtx(b => b.successCriteria)} />
@@ -105,7 +105,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.stakeholders)}</legend>
+            <legend>{CharterEntity.nicePropertyName(pc => pc.stakeholders)}</legend>
             <div className="row">
               <div className="col-sm-6">
                 <MarkdownLine ctx={ctx.subCtx(b => b.stakeholders)} />
@@ -118,7 +118,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.deliverables)}</legend>
+            <legend>{CharterEntity.nicePropertyName(pc => pc.deliverables)}</legend>
             <PSCGrid ctx={ctx.subCtx(bc => bc.deliverables)} type={ProjectDeliverableEntity} parentEntity={ctx.value} />
             <div className="row">
               <div className="col-sm-6">
@@ -129,7 +129,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.requirements)}</legend>
+            <legend>{CharterEntity.nicePropertyName(pc => pc.requirements)}</legend>
             <div className="row">
               <div className="col-sm-6">
                 <MarkdownLine ctx={ctx.subCtx(b => b.requirement)} />
@@ -141,7 +141,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.constraints)}</legend>
+            <legend>{CharterEntity.nicePropertyName(pc => pc.constraints)}</legend>
             <div className="row">
               <div className="col-sm-6">
                 <MarkdownLine ctx={ctx.subCtx(b => b.constraint)} />
@@ -156,7 +156,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.assumptions)}</legend>
+            <legend>{CharterEntity.nicePropertyName(pc => pc.assumptions)}</legend>
             <div className="row">
               <div className="col-sm-6">
                 <MarkdownLine ctx={ctx.subCtx(b => b.assumption)} />
@@ -198,7 +198,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
                 label={ProjectCharterMessage.ExpectedTotalCosts.niceToString()}
                 findOptions={{
                   queryName: OrderPositionEntity,
-                  filterOptions: [{ token: OrderPositionEntity.token(op => op.order.entity!.projects).any(), value: ctx.value.project }],
+                  filterOptions: [{ token: OrderPositionEntity.token(op => op.order.entity!.projects).any(), value: ctx.value.owner }],
                   groupResults: true
                 }}
                 valueToken={OrderPositionEntity.token(op => op.entity.totalPrice).sum()}
@@ -211,7 +211,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
             <div className="row">
               <div className="col-sm-6">
                 <div className="row">
-                  <label>{ProjectCharterMessage.ProjectTimeFrame.niceToString()}</label>
+                  <label>{ProjectCharterMessage.TimeFrame.niceToString()}</label>
                   <div className="col-sm-4 d-flex">
                     <AutoLine ctx={new TypeContext(ctx.subCtx({ formGroupStyle: 'None' }), undefined, ProjectEntity.propertyRouteAssert(p => p.plannedStartDate), new ReadonlyBinding(projectInfo?.projectStart, ''))} />
                     <div style={{ minWidth: 20, textAlign: 'center', alignContent: 'end' }} > - </div>
@@ -229,7 +229,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
 
           <fieldset>
-            <legend>{ProjectCharterEntity.nicePropertyName(pc => pc.reviewDates)}</legend>
+            <legend>{CharterEntity.nicePropertyName(pc => pc.reviewDates)}</legend>
             <div className="row">
               <div className="col-sm-6">
                 <ProjectPartGrid ctx={ctx.subCtx(bc => bc.reviewDates)} type={EventEntity} parentEntity={ctx.value} columns={[
@@ -256,27 +256,27 @@ export default function ProjectCharter(p: { ctx: TypeContext<ProjectCharterEntit
           </fieldset>
         </Tab>
 
-        <Tab eventKey="procedure" className="bc-tab-vertical-scroll" title={ProjectCharterMessage.ProjectProcedure.niceToString()} >
+        <Tab eventKey="procedure" className="bc-tab-vertical-scroll" title={ProjectCharterMessage.Procedure.niceToString()} >
           {ctx.value.isNew || <div className="row">
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.method)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.method)!}
-                name={getToString(ctx.value.project)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.method)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.method)!}
+                name={getToString(ctx.value.owner)} />
             </div>
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.roleDescription)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.roleDescription)!}
-                name={getToString(ctx.value.project)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.roleDescription)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.roleDescription)!}
+                name={getToString(ctx.value.owner)} />
             </div>
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.summary)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.summary)!}
-                name={getToString(ctx.value.project)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.summary)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.summary)!}
+                name={getToString(ctx.value.owner)} />
             </div>
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.changeManagement)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.changeManagement)!}
-                name={getToString(ctx.value.project)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.changeManagement)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.changeManagement)!}
+                name={getToString(ctx.value.owner)} />
             </div>
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.configurationManagement)} owner={toLite(ctx.value)} propertyRoute={ProjectCharterEntity.tryPropertyRoute(pc => pc.configurationManagement)!}
-                name={getToString(ctx.value.project)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.configurationManagement)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.configurationManagement)!}
+                name={getToString(ctx.value.owner)} />
             </div>
           </div>}
           <MarkdownLine ctx={ctx.subCtx(b => b.businessImplementation)} />

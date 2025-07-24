@@ -7,8 +7,8 @@ import { Operations, EntityOperationContext, EntityOperationSettings } from '@fr
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine } from '@framework/Lines';
-import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, ProjectStatusReportEntity, ProjectStatusReportMessage, ProjectStatusReportOperation, ProjectStatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.ProjectStatusReport'
-import { ProjectEntity, ProjectLiteModel, ProjectProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.StatusReport'
+import { ProjectEntity, ProjectLiteModel, ProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -24,21 +24,21 @@ import { Lite, toLite } from '../../Framework/Signum/React/Signum.Entities'
 import { ajaxGet } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
 
-export namespace ProjectStatusReportClient {  
+export namespace StatusReportClient {  
   
   export function start(options: { routes: RouteObject[] }): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(ProjectStatusReportEntity, a => {
-      const model = a.project.model as ProjectLiteModel; 
+    Navigator.addSettings(new EntitySettings(StatusReportEntity, a => {
+      const model = a.owner.model as ProjectLiteModel; 
       if (model.type == "Program")
-        return import('./Templates/CombinedProjectStatusReport');
+        return import('./Templates/CombinedStatusReport');
       else
-        return import('./Templates/ProjectStatusReport');
+        return import('./Templates/StatusReport');
 
     }, { modalSize: "xl", stickyHeader: true }));
-    Navigator.addSettings(new EntitySettings(ProjectStatusReportTemplateEntity, a => import('./Templates/ProjectStatusReportTemplate')));
+    Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
   
   
     Navigator.getSettings(UserQueryEntity)!.overrideView((rep) => {
@@ -50,17 +50,17 @@ export namespace ProjectStatusReportClient {
   
     Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
       
-      var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, ProjectStatusReportOperation.AddProjectStatusReport);
+      var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AddStatusReport);
       if (ProjectEntity.isLite(rep.ctx.value.project) && eocAddProjectStatusReport && !rep.ctx.readOnly)
         rep.insertAfterLine(mp => mp.attachments, ctx => [
           <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
         ]);
     });
   
-    Operations.addSettings(new EntityOperationSettings(ProjectStatusReportOperation.SendEmail, {
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.SendEmail, {
       icon: "envelope",
       onClick: async eoc => {
-        Navigator.view(StakeholderEmailRecipientsModel.New({ project: eoc.entity.project }))
+        Navigator.view(StakeholderEmailRecipientsModel.New({ project: eoc.entity.owner }))
           .then(m => {
             if (m && m.accessToken && m.stakeholders.length > 0) {
               Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, m)
@@ -76,7 +76,7 @@ export namespace ProjectStatusReportClient {
       }
     }));
   
-    Operations.addSettings(new EntityOperationSettings(ProjectStatusReportOperation.AddProjectStatusReport, {
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.AddStatusReport, {
       icon: "plus",
       isVisible: () => false,
       onClick: async eoc => {
@@ -85,14 +85,14 @@ export namespace ProjectStatusReportClient {
       },
     }));
   
-    Operations.addSettings(new EntityOperationSettings(ProjectStatusReportOperation.Generate, {
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.Generate, {
       hideOnCanExecute: false,
       color: "warning",
       icon: "gear"
     }));
   
-    Constructor.registerConstructor(ProjectStatusReportEntity, async props => {
-      var proj = props?.project ?? await ProjectClient.getProject()
+    Constructor.registerConstructor(StatusReportEntity, async props => {
+      var proj = props?.owner ?? await ProjectClient.getProject()
   
       if (proj == null)
         return undefined;
@@ -104,7 +104,7 @@ export namespace ProjectStatusReportClient {
       if (cus == null && customers.length > 0)
         return;
   
-      return await Operations.API.constructFromLite(proj, ProjectStatusReportOperation.NewStatusReportFromProject, cus);
+      return await Operations.API.constructFromLite(proj, StatusReportOperation.NewStatusReport, cus);
     });
   
     Finder.formatRules.push({
@@ -149,20 +149,20 @@ export namespace ProjectStatusReportClient {
 
   interface ChildProjectStatusReport {
     project: Lite<ProjectEntity>;
-    projectStatusReport?: ProjectStatusReportEntity;
+    projectStatusReport?: StatusReportEntity;
     maxReportDate?: string;
-    maxReport?: Lite<ProjectStatusReportEntity>;
+    maxReport?: Lite<StatusReportEntity>;
   }
 }
 
-export function getStatusColor(status: ProjectProgressType | undefined): string {
+export function getStatusColor(status: ProgressType | undefined): string {
   return status == "Ok" ? "#6BB700" :
     status == "Warning" ? "#FFAA44" :
       status == "Danger" ? "#E4032E" : "white"
 }
 
 export interface ColorCircleProps extends React.HTMLAttributes<HTMLDivElement> {
-  status: ProjectProgressType | undefined;
+  status: ProgressType | undefined;
 }
 
 export function ColorCircle({ status, ...props }: ColorCircleProps): React.JSX.Element {
@@ -231,15 +231,15 @@ export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }): R
             {<table className="table table-sm bg-light m-0">
               <tbody>
                 <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedTime.maxTime)}</td>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedTime.maxTime)}</td>
                   <td className="numeric-cell">{p.cell.maxTime == null ? " - " : numFormat.format(p.cell.maxTime) + " hrs"}</td>
                 </tr>
                 <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedTime.consumedTime)}</td>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedTime.consumedTime)}</td>
                   <td className="numeric-cell">{numFormat.format(p.cell.consumedTime) + " hrs"}</td>
                 </tr>
                 <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedTime.billedTime)}</td>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedTime.billedTime)}</td>
                   <td className="numeric-cell">{numFormat.format(p.cell.billedTime) + " hrs"}</td>
                 </tr>
               </tbody>
@@ -267,15 +267,15 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): R
             <table className="table table-sm bg-light m-0">
               <tbody>
                 <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedCost!.maxCost)}</td>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedCost!.maxCost)}</td>
                   <td className="numeric-cell">{p.cell.maxCost == null ? " - " : numFormat.format(p.cell.maxCost) + " €"}</td>
                 </tr>
                 <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedCost!.consumedCost)}</td>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedCost!.consumedCost)}</td>
                   <td className="numeric-cell">{numFormat.format(p.cell.consumedCost) + " €"}</td>
                 </tr>
                 <tr>
-                  <td className="text-cell">{ProjectStatusReportEntity.nicePropertyName(a => a.consumedCost!.billedCost)}</td>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedCost!.billedCost)}</td>
                   <td className="numeric-cell">{numFormat.format(p.cell.billedCost) + " €"}</td>
                 </tr>
               </tbody>
