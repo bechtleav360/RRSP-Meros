@@ -116,7 +116,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                         message: <EntityStrip vertical ctx={ctx.subCtx(s => s.roles)} onChange={forceUpdate}
                           findOptions={{
                             queryName: RASCIRoleEntity,
-                            filterOptions: [{ token: RASCIRoleEntity.token(p => p.project), value: null }]
+                            filterOptions: [{ token: RASCIRoleEntity.token(p => p.owner), value: null }]
                           }
                           }
                           onRemove={(role: RASCIRoleEntity) => {

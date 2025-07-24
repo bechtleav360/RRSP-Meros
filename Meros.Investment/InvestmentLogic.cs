@@ -489,7 +489,7 @@ public static class InvestmentLogic
                         PlannedStartDate = e.PlannedStartDate,
                         PlannedEndDate = e.PlannedEndDate,
                     };
-                    project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";
+                    project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
                     project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
 
                     project.Execute(ProjectOperation.Save);

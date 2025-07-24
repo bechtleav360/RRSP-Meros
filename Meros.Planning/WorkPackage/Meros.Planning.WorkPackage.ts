@@ -84,7 +84,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   sprintNumber: number | null;
   weekNumber: number | null;
   prerequisites: Entities.MList<Entities.Lite<ProjectWorkPackageEntity>>;
-  risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
+  risks: Entities.MList<Entities.Lite<Risk.RiskEntity>>;
   startDate: string /*DateTime*/ | null;
   waitingDuration: number;
   endDate: string /*DateTime*/ | null;

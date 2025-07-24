@@ -42,28 +42,11 @@ export namespace ProjectClient {
   
     Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
   
-    Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'),
-      {
-        isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalMaxWidth: true,
-        onView: (e, viewOptions) => {
-          var subTitle = '';
-          var id = '';
-          if (ProjectEntity.isLite(e)) {
-            subTitle = ProjectType.niceToString((e.model as ProjectLiteModel).type);
-            id = e.id?.toString() ?? '';
-          } else if (ProjectEntity.isInstance(e)) {
-            subTitle = ProjectType.niceToString(e.type);
-            id = e.id?.toString() ?? '';
-          } else {
-            subTitle = ProjectType.niceToString(e.entity.type);
-            id = e.entity.id?.toString() ?? '';
-          }
-          return Navigator.viewDefault(e, {
-            subTitle: subTitle + ' ' + id,
-            ...viewOptions
-          });
-        }
-      }));
+    Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
+      isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalMaxWidth: true,
+      renderSubTitle: e => ProjectType.niceToString(e.type) + ' ' + (e.id?.toString() ?? '')
+    }));
+
     Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
     Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
     Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
@@ -213,7 +196,7 @@ export namespace ProjectClient {
         order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
         component: ctx => <FileImage file={ctx.value.organizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.organizationChart)} />
       });
-      addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
+      addProjectItem('Execution', { order: 2, title: ProjectMessage.Members.niceToString(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
     }
     
     OrdersClient.start();

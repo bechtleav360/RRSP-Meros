@@ -265,7 +265,7 @@ public class PlanningController : ControllerBase
     }
 
     [HttpPost("api/planning/exportRASCIToExcel")]
-    public FileStreamResult ExportRASCIToExcel([FromBody, Required] Lite<ProjectRASCIMatrixEntity> rasci)
+    public FileStreamResult ExportRASCIToExcel([FromBody, Required] Lite<RASCIMatrixEntity> rasci)
     {
         var entity = rasci.Retrieve();
         byte[] binaryFile = RasciMatrixLogic.CreateExcel(entity);

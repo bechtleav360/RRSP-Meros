@@ -267,11 +267,11 @@ public static class TaskLogic
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.AllowedUsers), PropertyAllowed.None);
 
             ProjectLogic.OnSave += proj => {
-                if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().ProjectPrefix) != proj.Mixin<ProjectTaskMixin>().ProjectPrefix)
+                if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix) != proj.Mixin<ProjectTaskMixin>().Prefix)
                 {
                     proj.Tasks()
                     .UnsafeUpdate()
-                    .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectTaskMixin>().ProjectPrefix)
+                    .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectTaskMixin>().Prefix)
                     .Execute();
                 }
             };
@@ -568,7 +568,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             {
                 if (t.IsNew)
                 {
-                    t.ProjectPrefix = t.Project.InDB(a => a.Mixin<ProjectTaskMixin>().ProjectPrefix);
+                    t.ProjectPrefix = t.Project.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix);
                     t.CreatedBy = UserEntity.Current;
                     if (t.Column != null)
                         t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;

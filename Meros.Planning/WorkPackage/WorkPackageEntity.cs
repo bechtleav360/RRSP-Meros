@@ -115,7 +115,7 @@ public class ProjectWorkPackageEntity : Entity
     public MList<Lite<ProjectWorkPackageEntity>> Prerequisites { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
+    public MList<Lite<RiskEntity>> Risks { get; set; } = [];
 
     public DateTime? StartDate { get; set; }
     

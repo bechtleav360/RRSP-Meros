@@ -39,7 +39,7 @@ export interface BusinessCaseEntity extends Entities.Entity {
   expectedNegativeSideEffect: string | null;
   investmentCalculation: string | null;
   mainRisks: string | null;
-  risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
+  risks: Entities.MList<Entities.Lite<Risk.RiskEntity>>;
   baselines: Entities.MList<BusinessCaseBaselineEmbedded>;
 }
 
@@ -99,7 +99,7 @@ export interface CharterEntity extends Entities.Entity {
   assumption: string | null;
   assumptions: Entities.MList<Entities.Lite<PSC.ProjectAssumptionEntity>>;
   risk: string | null;
-  risks: Entities.MList<Entities.Lite<Risk.ProjectRiskEntity>>;
+  risks: Entities.MList<Entities.Lite<Risk.RiskEntity>>;
   milestons: Entities.MList<Entities.Lite<Protocol.MilestoneEntity>>;
   resources: string | null;
   roles: Entities.MList<Entities.Lite<Base.PlanningRoleEntity>>;

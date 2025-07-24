@@ -12,30 +12,30 @@ import { RiskCategoryTableViewer } from './RiskCategoryTable';
 import { is, liteKey, toLite } from '@framework/Signum.Entities'
 import { addAdditionalTabs } from '@framework/Frames/WidgetEmbedded';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import ProjectRiskMeasure, { ReadOnlyNumber } from './ProjectRiskMeasure';
-import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
+import RiskMeasure, { ReadOnlyNumber } from './RiskMeasure';
+import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
 import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
 import { RiskClient } from '../RiskClient';
 
-export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }): React.JSX.Element {
+export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   var riskCategory = useAPI(() => ctx.value.probability == null || ctx.value.impact == null ? Promise.resolve(null) :
-    RiskClient.API.getRiskCategory(liteKey(ctx.value.project), ctx.value.probability, ctx.value.impact).then(category => {
+    RiskClient.API.getRiskCategory(liteKey(ctx.value.owner), ctx.value.probability, ctx.value.impact).then(category => {
       ctx.value.category = toLite(category);
       return category;
-    }), [ctx.value.project, ctx.value.impact, ctx.value.probability]);
+    }), [ctx.value.owner, ctx.value.impact, ctx.value.probability]);
 
-  var projectDetail = Finder.useInDBMany(ctx.value.project, {
+  var projectDetail = Finder.useInDBMany(ctx.value.owner, {
     averageDailyRate: ProjectEntity.token(p => p.entity.averageDailyRate),
-    overallValue: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.projectOverallValue),
+    overallValue: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.overallValue),
     riskCategoryTable: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.riskCategoryTable),
     chanceCategoryTable: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.chanceCategoryTable),
-  }, [ctx.value.project]);
+  }, [ctx.value.owner]);
 
   var riskCT = useAPI(() => projectDetail?.riskCategoryTable && Navigator.API.fetch(projectDetail?.riskCategoryTable), [projectDetail?.riskCategoryTable]);
   var chanceCT = useAPI(() => projectDetail?.chanceCategoryTable && Navigator.API.fetch(projectDetail?.chanceCategoryTable), [projectDetail?.chanceCategoryTable]);
@@ -44,7 +44,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
 
     var libraryLite = await Finder.find<RiskLibraryEntity>({
       queryName: RiskLibraryEntity,
-      filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.project, frozen: true }]
+      filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.owner, frozen: true }]
     });
 
     if (libraryLite == null)
@@ -83,14 +83,14 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
 
       if (riskLibrary.preventiveMeasureDescription) {
         if (!e.preventive)
-          e.preventive = ProjectRiskMeasureEmbedded.New();
+          e.preventive = RiskMeasureEmbedded.New();
 
         e.preventive.measureDescription = riskLibrary.preventiveMeasureDescription;
       }
 
       if (riskLibrary.correctiveMeasureDescription) {
         if (!e.corrective)
-          e.corrective = ProjectRiskMeasureEmbedded.New();
+          e.corrective = RiskMeasureEmbedded.New();
 
         e.corrective.measureDescription = riskLibrary.correctiveMeasureDescription;
       }
@@ -103,7 +103,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly />
+          <EntityLine ctx={ctx.subCtx(b => b.owner)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.date)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.riskNumber)} />
           <AutoLine ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate} />
@@ -160,7 +160,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
         <Tab eventKey="identification" title={ProjectRiskMessage.RiskIdentification.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
-              <ProjectMemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.project} />
+              <ProjectMemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.owner} />
               <AutoLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnTime)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
@@ -168,7 +168,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
               <AutoLine ctx={ctx.subCtx(b => b.status)} />
             </div>
             <div className="col-sm-6">
-              <ProjectMemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.project} />
+              <ProjectMemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.owner} />
               <AutoLine ctx={ctx.subCtx(b => b.riskDescription)} mandatory={"warning"} />
               <AutoLine ctx={ctx.subCtx(b => b.causeDescription)} mandatory={"warning"} />
               <AutoLine ctx={ctx.subCtx(b => b.impactDescription)} mandatory={"warning"} />
@@ -184,7 +184,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
               <AutoLine ctx={ctx.subCtx(b => b.impact)} onChange={forceUpdate} />
               <div className="form-group form-group-sm row">
                 <div className="col-sm-4">
-                  <label className="col-form-label col-form-label-sm">{ProjectRiskEntity.nicePropertyName(r => r.category)}</label>
+                  <label className="col-form-label col-form-label-sm">{RiskEntity.nicePropertyName(r => r.category)}</label>
                 </div>
                 <div className="col-sm-8">
                   <div className="input-group input-group-sm">
@@ -223,7 +223,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
                 }
                 forceUpdate();
               }}
-                getComponent={ectx => <ProjectRiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={true} />}
+                getComponent={ectx => <RiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={true} />}
               />
               {ctx.value.preventive && <ReadOnlyNumber
                 label={ProjectRiskMessage.PreventiveMeasureCost.niceToString()}
@@ -240,7 +240,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
                 }
                 forceUpdate();
               }}
-                getComponent={ectx => <ProjectRiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={false} />}
+                getComponent={ectx => <RiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={false} />}
               />
               {ctx.value.corrective && <ReadOnlyNumber
                 label={ProjectRiskMessage.PreventiveMeasureCost.niceToString()}
@@ -259,7 +259,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
               <AutoLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly />
             </div>
             <div className="col-sm-6">
-              <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("CostOfMeasure")} deps={[ctx.value]} />
+              <SearchValueLine ctx={ctx} valueToken={RiskEntity.token(a => a.entity).expression<number>("CostOfMeasure")} deps={[ctx.value]} />
             </div>
           </div>
 
@@ -269,8 +269,8 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
                 <legend>{ProjectRiskMessage.EvaluationBeforeMeasurments.niceToString()}</legend>
                 <AutoLine ctx={ctx.subCtx(b => b.probability)} readOnly />
                 <AutoLine ctx={ctx.subCtx(b => b.impact)} readOnly />
-                <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("ImpactValue")} deps={[ctx.value]} />
-                <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("RiskValue")} deps={[ctx.value]} />
+                <SearchValueLine ctx={ctx} valueToken={RiskEntity.token(a => a.entity).expression<number>("ImpactValue")} deps={[ctx.value]} />
+                <SearchValueLine ctx={ctx} valueToken={RiskEntity.token(a => a.entity).expression<number>("RiskValue")} deps={[ctx.value]} />
               </fieldset>
             </div>
             <div className="col-sm-6">
@@ -278,18 +278,18 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
                 <legend>{ProjectRiskMessage.EvaluationByMeasuers.niceToString()}</legend>
                 <AutoLine ctx={ctx.subCtx(b => b.measuredProbability)} />
                 <AutoLine ctx={ctx.subCtx(b => b.measuredImpact)} />
-                <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("MeasuredImpactValue")} deps={[ctx.value]} />
-                <SearchValueLine ctx={ctx} valueToken={ProjectRiskEntity.token(a => a.entity).expression<number>("MeasuredRiskValue")} deps={[ctx.value]} />
+                <SearchValueLine ctx={ctx} valueToken={RiskEntity.token(a => a.entity).expression<number>("MeasuredImpactValue")} deps={[ctx.value]} />
+                <SearchValueLine ctx={ctx} valueToken={RiskEntity.token(a => a.entity).expression<number>("MeasuredRiskValue")} deps={[ctx.value]} />
               </fieldset>
               <AutoLine ctx={ctx.subCtx(b => b.priority)} />
             </div>
           </div>
         </Tab>}
-        {!ctx.value.isNew && < Tab eventKey="assessment" title={ProjectRiskEntity.nicePropertyName(pr => pr.assessmentHistory)}>
+        {!ctx.value.isNew && < Tab eventKey="assessment" title={RiskEntity.nicePropertyName(pr => pr.assessmentHistory)}>
           <EntityTable ctx={ctx.subCtx(pr => pr.assessmentHistory)} readOnly />
 
         </Tab>}
-        {!ctx.value.isNew && <Tab eventKey="escalation" title={ProjectRiskEntity.nicePropertyName(pr => pr.escalationHistory)}>
+        {!ctx.value.isNew && <Tab eventKey="escalation" title={RiskEntity.nicePropertyName(pr => pr.escalationHistory)}>
           <EntityTable ctx={ctx.subCtx(pr => pr.escalationHistory)} readOnly filterRows={ctxs => ctxs.orderByDescending(a => a.value.doneAt)} columns={[
             {
               property: a => a.type
@@ -302,7 +302,7 @@ export default function ProjectRisk(p: { ctx: TypeContext<ProjectRiskEntity> }):
             },
             {
               property: a => a.doneAt,
-              header: <span>{ProjectRiskEntity.nicePropertyName(a => a.escalationHistory[0].element.doneAt)} < span className={"me-1 sf-header-sort desc"} /></span>
+              header: <span>{RiskEntity.nicePropertyName(a => a.escalationHistory[0].element.doneAt)} < span className={"me-1 sf-header-sort desc"} /></span>
             },
           ]} />
         </Tab>}

@@ -396,6 +396,8 @@ export namespace ProjectMessage {
   export const PD: MessageKey = new MessageKey("ProjectMessage", "PD");
   export const DownloadChart: MessageKey = new MessageKey("ProjectMessage", "DownloadChart");
   export const NeedsAProject: MessageKey = new MessageKey("ProjectMessage", "NeedsAProject");
+  export const Members: MessageKey = new MessageKey("ProjectMessage", "Members");
+  export const Plans: MessageKey = new MessageKey("ProjectMessage", "Plans");
 }
 
 export namespace ProjectOperation {

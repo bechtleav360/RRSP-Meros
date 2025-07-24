@@ -1,11 +1,11 @@
 import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines';
 import { SearchValueLine } from '@framework/Search';
-import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage } from '../Meros.Risk';
+import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage } from '../Meros.Risk';
 import { useForceUpdate } from '@framework/Hooks';
 import { toNumberFormat } from '@framework/Reflection';
 
-export default function ProjectRiskMeasure(p: { ctx: TypeContext<ProjectRiskMeasureEmbedded>, riskCtx: TypeContext<ProjectRiskEntity>, overallValue: number, isPreventive: boolean }): React.JSX.Element {
+export default function RiskMeasure(p: { ctx: TypeContext<RiskMeasureEmbedded>, riskCtx: TypeContext<RiskEntity>, overallValue: number, isPreventive: boolean }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
 

@@ -23,15 +23,15 @@ public static class ProjectInitiationRequestLogic
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectInitiationRequestEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectInitiationRequestEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectInitiationRequestEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
     public static ProjectInitiationRequestEntity? ProjectInitiationRequest(this ProjectEntity e) =>
@@ -319,7 +319,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                     State = ProjectState.Active,
                 };
 
-                project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";
+                project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
                 project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
 
                 project.Execute(ProjectOperation.Save);
@@ -360,7 +360,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                 Database.Query<MeetingProtocolEntity>().Where(mp => mp.Project.Is(e)).UnsafeUpdate(mp => mp.Project, mp => project.ToLite());
                 Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(e)).UnsafeUpdate(pp => pp.Project, pp => project.ToLite());
                 Database.Query<ExternalProjectMemberEntity>().Where(epm => epm.Project.Is(e)).UnsafeUpdate(epm => epm.Project, epm => project.ToLite());
-                Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e)).UnsafeUpdate(s => s.Project, s => project.ToLite());
+                Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e)).UnsafeUpdate(s => s.Owner, s => project.ToLite());
 
                 e.Project = project.ToLite();
                 e.State = ProjectInitiationRequestState.ProjectCreated;

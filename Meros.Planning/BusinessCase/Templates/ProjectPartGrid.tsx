@@ -1,36 +1,21 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, ReadonlyBinding } from '@framework/Lines'
-import { ColumnOption, FilterOption, SearchControl, SearchValueLine } from '../../../../Framework/Signum/React/Search';
+import { TypeContext } from '@framework/Lines'
+import { ColumnOption, FilterOption, SearchControl } from '../../../../Framework/Signum/React/Search';
 import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
-import * as Services from '@framework/Services'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { IProjectScope, ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, RequirementScope } from '../../PSC/Meros.Planning.PSC';
-import { Entity, is, JavascriptMessage, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
+import { ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity } from '../../PSC/Meros.Planning.PSC';
+import { Entity, is, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { ProjectRiskEntity } from '../../../Meros.Risk/Meros.Risk';
-import MarkdownLine from '../../Base/Templates/MarkdownLine';
-import { Tabs, Tab } from 'react-bootstrap';
-import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
-import { FileImage } from '../../../../Framework/Extensions/Signum.Files/Components/FileImage';
-import { StakeholderEntity } from '../../../Meros.Stakeholder/Meros.Stakeholder';
-import { EventEntity } from '../../../Meros.Roadmap/Meros.Roadmap';
-import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 import PSCModal from '../../PSC/Templates/PSCModal';
 import ProjectGoals from '../../PSC/Templates/ProjectGoals';
-import { NavDropdown } from 'react-bootstrap';
 import './BusinessCase.css'
-import { downloadFile } from '../../../../Framework/Extensions/Signum.Files/Components/FileDownloader';
 import { HtmlViewer } from '../../../../Framework/Extensions/Signum.Dashboard/Admin/TextPart';
 import ProjectRequirements from '../../PSC/Templates/ProjectRequirements';
 import { getQueryKey, Type } from '@framework/Reflection';
-import ProjectDeliverable from '../../PSC/Templates/ProjectDeliverable';
 import ProjectDeliverables from '../../PSC/Templates/ProjectDeliverables';
 import ProjectConstraints from '../../PSC/Templates/ProjectConstraints';
 import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
-import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
-import { Constructor } from '../../../../Framework/Signum/React/Constructor';
 
 
 export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {

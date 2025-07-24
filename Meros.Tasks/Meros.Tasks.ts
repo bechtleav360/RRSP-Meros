@@ -276,7 +276,7 @@ export type ProjectSynchronizationType =
 export const ProjectTaskMixin: Type<ProjectTaskMixin> = new Type<ProjectTaskMixin>("ProjectTaskMixin");
 export interface ProjectTaskMixin extends Entities.MixinEntity {
   Type: "ProjectTaskMixin";
-  projectPrefix: string;
+  prefix: string;
   tfsLegacyId: string /*Guid*/ | null;
   syncIntegration: SyncIntegrationEmbedded | null;
   labelTypes: Entities.MList<LabelTypeEntity>;

@@ -40,8 +40,8 @@ public partial class JIRASynchronizer
 
                 var column = state != TaskState.Active ? null :
                 ji.Fields!.Status == null ? GetEternity() :
-                !this.IsBusiness ? currentColumns.GetOrThrow(this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + ji.Fields!.Status!.Id) :
-                currentColumns.GetOrCreate(this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + ji.Fields!.Status!.Id, key =>
+                !this.IsBusiness ? currentColumns.GetOrThrow(this.project.Mixin<ProjectTaskMixin>().Prefix + ji.Fields!.Status!.Id) :
+                currentColumns.GetOrCreate(this.project.Mixin<ProjectTaskMixin>().Prefix + ji.Fields!.Status!.Id, key =>
                 {
                     using (OperationLogic.AllowSave<ColumnEntity>())
                     using (OperationLogic.AllowSave<BoardEntity>())
@@ -199,7 +199,7 @@ public partial class JIRASynchronizer
                           ArchivedOn = info.ArchivedOn?.ToUniversalTime(),
                           Title = info.Title!.Trim(),
                           Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().ProjectPrefix,
+                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().Prefix,
                           TaskNumber = info.TaskNumber,
                           CreationDate = info.CreationDate?.ToUniversalTime() ?? Clock.Now,
                           CreatedBy = info.CreatedBy ?? UserEntity.Current,
@@ -486,7 +486,7 @@ public partial class JIRASynchronizer
         if (eternity == null)
         {
             using (OperationLogic.AllowSave<ColumnEntity>())
-                eternity = new ColumnEntity { Name = "Eternity", Project = project.ToLite(), JiraLegacyId = project.Mixin<ProjectTaskMixin>().ProjectPrefix + "Eternity" }.Save();
+                eternity = new ColumnEntity { Name = "Eternity", Project = project.ToLite(), JiraLegacyId = project.Mixin<ProjectTaskMixin>().Prefix + "Eternity" }.Save();
         }
 
         return eternity;

@@ -7,7 +7,7 @@ import { Lite } from '@framework/Signum.Entities'
 import { EntityTableColumn, AutoLine, CheckboxLine } from '@framework/Lines';
 import { ajaxGet, ajaxPost } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
-import { MilestoneRiskMixin, ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskOperation, ProjectRiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
+import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
@@ -23,12 +23,12 @@ export namespace RiskClient {
   
     options.routes.push({ path: "/RiskManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/RiskManagementPage")} /> });
     Navigator.addSettings(new EntitySettings(RiskLibraryEntity, b => import('./Templates/RiskLibrary')));
-    Navigator.addSettings(new EntitySettings(ProjectRiskEntity, b => import('./Templates/ProjectRisk'), { supportsAdditionalTabs: true, modalSize:'xl' }));
-    Navigator.addSettings(new EntitySettings(ProjectRiskMeasureEmbedded, b => import('./Templates/ProjectRiskMeasure')));
+    Navigator.addSettings(new EntitySettings(RiskEntity, b => import('./Templates/Risk'), { supportsAdditionalTabs: true, modalSize:'xl' }));
+    Navigator.addSettings(new EntitySettings(RiskMeasureEmbedded, b => import('./Templates/RiskMeasure')));
   
     Navigator.addSettings(new EntitySettings(RiskCategoryTableEntity, b => import('./Templates/RiskCategoryTable')));
   
-    Navigator.addSettings(new EntitySettings(ProjectRiskTemplateEntity, b => import('./Templates/ProjectRiskTemplate')));
+    Navigator.addSettings(new EntitySettings(RiskTemplateEntity, b => import('./Templates/RiskTemplate')));
   
     Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
       if (ProjectEntity.isLite(vr.ctx.value.project))
@@ -54,29 +54,29 @@ export namespace RiskClient {
       vr.insertAfterLine(pp => pp.print, ctx => [<CheckboxLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
     });
   
-    Constructor.registerConstructor(ProjectRiskEntity, async props => {
-      var proj = props?.project ?? await ProjectClient.getProject()
+    Constructor.registerConstructor(RiskEntity, async props => {
+      var proj = props?.owner ?? await ProjectClient.getProject()
   
       if (proj == null)
         return undefined;
   
-      return await Operations.API.constructFromLite(proj, ProjectRiskOperation.CreateProjectRiskFromProject);
+      return await Operations.API.constructFromLite(proj, RiskOperation.CreateRisk);
     });
   
-    Operations.addSettings(new EntityOperationSettings(ProjectRiskOperation.CreateRiskFromMilestone, {
+    Operations.addSettings(new EntityOperationSettings(RiskOperation.CreateRiskFromMilestone, {
       isVisible: () => false
     }));
   
-    Operations.addSettings(new EntityOperationSettings(ProjectRiskOperation.CreateRiskFromProtocolPoint, {
+    Operations.addSettings(new EntityOperationSettings(RiskOperation.CreateRiskFromProtocolPoint, {
       isVisible: () => false
     }));
   
-    Operations.addSettings(new EntityOperationSettings(ProjectRiskOperation.CopyToAnotherProject, {
+    Operations.addSettings(new EntityOperationSettings(RiskOperation.CopyToAnotherProject, {
       isVisible: () => false,
       contextual: {
         isVisible: () => true,
         onClick: async coc => {
-          var project = await ProjectClient.getOtherProject(coc.getValueFromSearchControl(ProjectRiskEntity.token(pr => pr.project)));
+          var project = await ProjectClient.getOtherProject(coc.getValueFromSearchControl(RiskEntity.token(pr => pr.owner)));
           if (project == null)
             return;
   
@@ -92,7 +92,7 @@ export namespace RiskClient {
       contextualFromMany: {
         isVisible: () => true,
         onClick: async coc => {
-          var project = await ProjectClient.getOtherProject(coc.getValueFromSearchControl(ProjectRiskEntity.token(pr => pr.project)));
+          var project = await ProjectClient.getOtherProject(coc.getValueFromSearchControl(RiskEntity.token(pr => pr.owner)));
           if (project == null)
             return;
   
@@ -124,7 +124,7 @@ export namespace RiskClient {
   }
   
   export interface RiskMissingMemberRequest {
-    risks?: Array<Lite<ProjectRiskEntity>>
+    risks?: Array<Lite<RiskEntity>>
     project: Lite<ProjectEntity>;
   }
 }

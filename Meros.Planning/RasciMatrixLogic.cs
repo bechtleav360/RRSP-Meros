@@ -13,8 +13,8 @@ public static class RasciMatrixLogic
 {
 
     [AutoExpressionField]
-    public static ProjectRASCIMatrixEntity? RASCIMatrix(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectRASCIMatrixEntity>().Where(a => a.Project.Is(e)).SingleOrDefault());
+    public static RASCIMatrixEntity? RASCIMatrix(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<RASCIMatrixEntity>().Where(a => a.Owner.Is(e)).SingleOrDefault());
 
     public static void Start(SchemaBuilder sb)
     {
@@ -49,11 +49,11 @@ public static class RasciMatrixLogic
                   {
                       Entity = e,
                       e.Id,
-                      e.Project,
+                      e.Owner,
                       e.Name
                   });
 
-            sb.Include<ProjectRASCIMatrixEntity>()
+            sb.Include<RASCIMatrixEntity>()
                 .WithVirtualMList(e => e.Tasks, t => t.Parent)
                 .WithExpressionFrom((ProjectEntity p) => p.RASCIMatrix())
                 .WithQuery(() => e => new
@@ -61,14 +61,14 @@ public static class RasciMatrixLogic
                     Entity = e,
                     e.Id,
                     e.Name,
-                    e.Project
+                    e.Owner
                 });
 
             ProjectRASCIMatrixGraph.Register();
 
-            sb.Include<ProjectRASCIMatrixTaskEntity>()
-                  .WithSave(ProjectRASCIMatrixTaskOperation.Save)
-                  .WithDelete(ProjectRASCIMatrixTaskOperation.Delete)
+            sb.Include<RASCIMatrixTaskEntity>()
+                  .WithSave(RASCIMatrixTaskOperation.Save)
+                  .WithDelete(RASCIMatrixTaskOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -132,48 +132,48 @@ public static class RasciMatrixLogic
     }
 
 
-    public class ProjectRASCIMatrixGraph : Graph<ProjectRASCIMatrixEntity>
+    public class ProjectRASCIMatrixGraph : Graph<RASCIMatrixEntity>
     {
         public static void Register()
         {
-            new ConstructFrom<RASCIMatrixTemplateEntity>(ProjectRASCIMatrixOperation.CreateFromTemplate)
+            new ConstructFrom<RASCIMatrixTemplateEntity>(RASCIMatrixOperation.CreateFromTemplate)
             {
                 Construct = (e, args) => 
                 {
                     var project = args.GetArg<Lite<ProjectEntity>>();
-                    var projectRoles = Database.Query<RASCIRoleEntity>().Where(p => p.Project.Is(project)).ToList();
-                    e.Roles.Where(r => !projectRoles.Any(pr => pr.Name == r.Name)).Select(r => new RASCIRoleEntity { Project = project, Name = r.Name}).BulkInsertQueryIds(e => new {e.Project, e.Name });
-                    var rolesDic = Database.Query<RASCIRoleEntity>().Where(p => p.Project.Is(project)).ToDictionary(r => r.Name);
+                    var projectRoles = Database.Query<RASCIRoleEntity>().Where(p => p.Owner.Is(project)).ToList();
+                    e.Roles.Where(r => !projectRoles.Any(pr => pr.Name == r.Name)).Select(r => new RASCIRoleEntity { Owner = project, Name = r.Name}).BulkInsertQueryIds(e => new {e.Owner, e.Name });
+                    var rolesDic = Database.Query<RASCIRoleEntity>().Where(p => p.Owner.Is(project)).ToDictionary(r => r.Name);
 
-                    return new ProjectRASCIMatrixEntity
+                    return new RASCIMatrixEntity
                     {
-                        Project = project,
+                        Owner = project,
                         Name = e.Name,
                         Roles = e.Roles.Select(r => rolesDic.GetOrThrow(r.Name)).ToMList(),
-                        Tasks = e.Tasks.Select(t => new ProjectRASCIMatrixTaskEntity { Task = t.Task, Description = t.Description, IsHeader = t.IsHeader, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = rolesDic.GetOrThrow(r.Role.Name) }).ToMList() }).ToMList(),
+                        Tasks = e.Tasks.Select(t => new RASCIMatrixTaskEntity { Task = t.Task, Description = t.Description, IsHeader = t.IsHeader, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = rolesDic.GetOrThrow(r.Role.Name) }).ToMList() }).ToMList(),
                     };
                 }
             }.Register();
 
-            new Execute(ProjectRASCIMatrixOperation.Save)
+            new Execute(RASCIMatrixOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, _) => 
                 {
-                    using (OperationLogic.AllowSave<ProjectRASCIMatrixTaskEntity>())
+                    using (OperationLogic.AllowSave<RASCIMatrixTaskEntity>())
                         e.Save();
                 },
             }.Register();
 
-            new Delete(ProjectRASCIMatrixOperation.Delete)
+            new Delete(RASCIMatrixOperation.Delete)
             {
                 Delete = (e, _) => { e.Delete(); },
             }.Register();
         }
     }
 
-    public static byte[] CreateExcel(ProjectRASCIMatrixEntity rasciMatrix)
+    public static byte[] CreateExcel(RASCIMatrixEntity rasciMatrix)
     {
         ExcelPermission.PlainExcel.AssertAuthorized();
 
@@ -227,7 +227,7 @@ public static class RasciMatrixLogic
 
                 row.Append(
                     ConstructCell("Projekt", CellValues.String, 2),
-                    ConstructCell($"{rasciMatrix.Project}", CellValues.String, 1)
+                    ConstructCell($"{rasciMatrix.Owner}", CellValues.String, 1)
                 );
 
                 sheetData.AppendChild(row);

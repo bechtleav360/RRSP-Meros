@@ -66,10 +66,10 @@ public class RASCIMatrixTaskRoleEmbedded : EmbeddedEntity
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectRASCIMatrixEntity : Entity
+public class RASCIMatrixEntity : Entity
 {
     [UniqueIndex]
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -79,25 +79,25 @@ public class ProjectRASCIMatrixEntity : Entity
 
     [Ignore, QueryableProperty, BindParent]
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectRASCIMatrixTaskEntity> Tasks { get; set; } = [];
+    public MList<RASCIMatrixTaskEntity> Tasks { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
 [AutoInit]
-public static class ProjectRASCIMatrixOperation
+public static class RASCIMatrixOperation
 {
-    public static readonly ConstructSymbol<ProjectRASCIMatrixEntity>.From<RASCIMatrixTemplateEntity> CreateFromTemplate;
-    public static readonly ExecuteSymbol<ProjectRASCIMatrixEntity> Save;
-    public static readonly DeleteSymbol<ProjectRASCIMatrixEntity> Delete;
+    public static readonly ConstructSymbol<RASCIMatrixEntity>.From<RASCIMatrixTemplateEntity> CreateFromTemplate;
+    public static readonly ExecuteSymbol<RASCIMatrixEntity> Save;
+    public static readonly DeleteSymbol<RASCIMatrixEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectRASCIMatrixTaskEntity : Entity, ICanBeOrdered
+public class RASCIMatrixTaskEntity : Entity, ICanBeOrdered
 {
     [NotNullValidator(Disabled = true)]
-    public Lite<ProjectRASCIMatrixEntity>? Parent { get; set; }
+    public Lite<RASCIMatrixEntity>? Parent { get; set; }
 
     public int Order { get; set; }
 
@@ -114,16 +114,16 @@ public class ProjectRASCIMatrixTaskEntity : Entity, ICanBeOrdered
 }
 
 [AutoInit]
-public static class ProjectRASCIMatrixTaskOperation
+public static class RASCIMatrixTaskOperation
 {
-    public static readonly ExecuteSymbol<ProjectRASCIMatrixTaskEntity> Save;
-    public static readonly DeleteSymbol<ProjectRASCIMatrixTaskEntity> Delete;
+    public static readonly ExecuteSymbol<RASCIMatrixTaskEntity> Save;
+    public static readonly DeleteSymbol<RASCIMatrixTaskEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RASCIRoleEntity : Entity
 {
-    public Lite<ProjectEntity>? Project { get; set; }
+    public Lite<ProjectEntity>? Owner { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -158,4 +158,3 @@ public class RasciFilterModel : ModelEntity
 
     public string? Role { get; set; }
 }
-

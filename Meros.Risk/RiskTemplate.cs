@@ -5,9 +5,9 @@ using Signum.Word;
 namespace Meros.Risk;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectRiskTemplateEntity : Entity
+public class RiskTemplateEntity : Entity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -16,12 +16,12 @@ public class ProjectRiskTemplateEntity : Entity
     public Lite<WordTemplateEntity> OnlyPercentTemplate { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Customer} {Project}");
+    public override string ToString() => As.Expression(() => $"{Owner} {Customer}");
 }
 
 [AutoInit]
-public static class ProjectRiskTemplateOperation
+public static class RiskTemplateOperation
 {
-    public static readonly ExecuteSymbol<ProjectRiskTemplateEntity> Save;
-    public static readonly DeleteSymbol<ProjectRiskTemplateEntity> Delete;
+    public static readonly ExecuteSymbol<RiskTemplateEntity> Save;
+    public static readonly DeleteSymbol<RiskTemplateEntity> Delete;
 }

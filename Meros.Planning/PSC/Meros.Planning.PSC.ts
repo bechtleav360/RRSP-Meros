@@ -121,7 +121,7 @@ export interface ProjectAssumptionEntity extends Entities.Entity, IProjectScope 
 }
 
 export namespace ProjectAssumptionOperation {
-  export const CreateRiskFromAssumption : Operations.ConstructSymbol_From<Risk.ProjectRiskEntity, ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateRiskFromAssumption");
+  export const CreateRiskFromAssumption : Operations.ConstructSymbol_From<Risk.RiskEntity, ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateRiskFromAssumption");
   export const Save : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Move");

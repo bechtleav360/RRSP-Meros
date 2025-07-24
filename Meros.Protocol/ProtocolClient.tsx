@@ -23,7 +23,7 @@ import MessageModal from '@framework/Modals/MessageModal'
 import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon, useCryptoKey } from '../Meros.Project/Cryptography'
 import { useAPI } from '@framework/Hooks'
 import {
-  MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProjectProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
+  MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
   ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded
 } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
@@ -70,7 +70,7 @@ export namespace ProtocolClient {
         renderLite: (lite, subStr) => <EncryptedMilestone lite={lite} />
       }));
     Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
-    Navigator.addSettings(new EntitySettings(ProjectProtocolTemplateEntity, m => import('./Templates/ProjectProtocolTemplate')));
+    Navigator.addSettings(new EntitySettings(ProtocolTemplateEntity, m => import('./Templates/ProtocolTemplate')));
   
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
       isVisible: eoc => false,

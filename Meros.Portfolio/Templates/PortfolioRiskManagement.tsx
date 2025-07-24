@@ -14,10 +14,10 @@ import { AutoFocus } from '@framework/Components/AutoFocus';
 import { newLite } from '@framework/Reflection';
 import { Navigator } from '@framework/Navigator';
 import { Operations } from '@framework/Operations'
-import ProjectRisk from '../../Meros.Risk/Templates/ProjectRisk';
+import Risk from '../../Meros.Risk/Templates/Risk';
 import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
-import { ProjectRiskEntity, ProjectRiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, ProjectRiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../../Meros.Risk/Meros.Risk';
+import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, RiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../../Meros.Risk/Meros.Risk';
 import { IProject, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../../Meros.Risk/RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
@@ -30,16 +30,16 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
   const [refreshCount, setRefreshCount] = React.useState(0);
 
   var risks = useAPI(() => Finder.fetchEntities({
-    queryName: ProjectRiskEntity, filterOptions: [
+    queryName: RiskEntity, filterOptions: [
       {
         groupOperation: 'Or',
         filters: [
-          { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
-          { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
+          { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+          { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
         ]
       },
-      { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio},
-      { token: ProjectRiskEntity.token(e => e.entity.status), value: "Active"}
+      { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+      { token: RiskEntity.token(e => e.entity.status), value: "Active"}
     ]
   }), [p.portfolio, refreshCount]);
 
@@ -70,13 +70,13 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
           <SearchControl
             hideFullScreenButton
             findOptions={{
-              queryName: ProjectRiskEntity,
+              queryName: RiskEntity,
               filterOptions: [
                 {
                   groupOperation: 'Or',
                   filters: [
-                    { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
-                    { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
+                    { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+                    { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
                   ]
                 },
                 {
@@ -86,39 +86,39 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                     column: 0,
                     active: "Checkbox_Checked"
                   },
-                  token: ProjectRiskEntity.token(a => a.status),
+                  token: RiskEntity.token(a => a.status),
                   operation: 'DistinctTo',
                   value: RiskStatusType.value("Inactive"),
                 },
                 {
-                  token: ProjectRiskEntity.token(r => r.type),
+                  token: RiskEntity.token(r => r.type),
                   pinned: { column: 1, active: "WhenHasValue" }
                 }
               ],
               columnOptionsMode: 'ReplaceAll',
               columnOptions: [
-                { token: ProjectRiskEntity.token(r => r.id) },
-                { token: ProjectRiskEntity.token(r => r.type) },
-                { token: ProjectRiskEntity.token(r => r.entity).expression("Escalated") },
-                { token: ProjectRiskEntity.token(r => r.origin) },
-                { token: ProjectRiskEntity.token(r => r.customer) },
-                { token: ProjectRiskEntity.token(r => r.riskNumber) },
-                { token: ProjectRiskEntity.token(r => r.date) },
-                { token: ProjectRiskEntity.token(r => r.title) },
-                { token: ProjectRiskEntity.token(r => r.riskReporter) },
-                { token: ProjectRiskEntity.token(r => r.pESTELCategory) },
-                { token: ProjectRiskEntity.token(r => r.riskOwner) },
-                { token: ProjectRiskEntity.token(r => r.impactOnTime) },
-                { token: ProjectRiskEntity.token(r => r.impactOnBudget) },
-                { token: ProjectRiskEntity.token(r => r.impactOnQuality) },
-                { token: ProjectRiskEntity.token(r => r.probability) },
-                { token: ProjectRiskEntity.token(r => r.impact) },
-                { token: ProjectRiskEntity.token(r => r.entity).expression("RiskValue"), summaryToken: ProjectRiskEntity.token(r => r.entity).expression("RiskValue").sum() },
-                { token: ProjectRiskEntity.token(r => r.category) },
-                { token: ProjectRiskEntity.token(r => r.selectedMeasure) },
-                { token: ProjectRiskEntity.token(r => r.entity).expression("MeasuredRiskValue"), summaryToken: ProjectRiskEntity.token(r => r.entity).expression("MeasuredRiskValue").sum() },
-                { token: ProjectRiskEntity.token(r => r.priority) },
-                { token: ProjectRiskEntity.token(r => r.status) },
+                { token: RiskEntity.token(r => r.id) },
+                { token: RiskEntity.token(r => r.type) },
+                { token: RiskEntity.token(r => r.entity).expression("Escalated") },
+                { token: RiskEntity.token(r => r.origin) },
+                { token: RiskEntity.token(r => r.customer) },
+                { token: RiskEntity.token(r => r.riskNumber) },
+                { token: RiskEntity.token(r => r.date) },
+                { token: RiskEntity.token(r => r.title) },
+                { token: RiskEntity.token(r => r.riskReporter) },
+                { token: RiskEntity.token(r => r.pESTELCategory) },
+                { token: RiskEntity.token(r => r.riskOwner) },
+                { token: RiskEntity.token(r => r.impactOnTime) },
+                { token: RiskEntity.token(r => r.impactOnBudget) },
+                { token: RiskEntity.token(r => r.impactOnQuality) },
+                { token: RiskEntity.token(r => r.probability) },
+                { token: RiskEntity.token(r => r.impact) },
+                { token: RiskEntity.token(r => r.entity).expression("RiskValue"), summaryToken: RiskEntity.token(r => r.entity).expression("RiskValue").sum() },
+                { token: RiskEntity.token(r => r.category) },
+                { token: RiskEntity.token(r => r.selectedMeasure) },
+                { token: RiskEntity.token(r => r.entity).expression("MeasuredRiskValue"), summaryToken: RiskEntity.token(r => r.entity).expression("MeasuredRiskValue").sum() },
+                { token: RiskEntity.token(r => r.priority) },
+                { token: RiskEntity.token(r => r.status) },
               ]
             }}
             deps={[refreshCount]}
@@ -137,29 +137,29 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                 <RiskCategoryTableViewer entity={riskCategoryTable[0]}
                   cellContent={cc =>
                     <SearchValue findOptions={{
-                      queryName: ProjectRiskEntity,
+                      queryName: RiskEntity,
                       includeDefaultFilters: false,
                       filterOptions: [
                         {
                           groupOperation: 'Or',
                           filters: [
-                            { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
-                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
+                            { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+                            { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
                           ]
                         },
-                        { token: ProjectRiskEntity.token(a => a.type), value: "Risk"},
-                        { token: ProjectRiskEntity.token(a => a.status), value: "Active" },
-                        { token: ProjectRiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },
-                        { token: ProjectRiskEntity.token(a => a.probability), operation: 'LessThanOrEqual', value: cc.probability.maxValue },
-                        { token: ProjectRiskEntity.token(a => a.impact), operation: 'GreaterThanOrEqual', value: cc.impact.minValue },
-                        { token: ProjectRiskEntity.token(a => a.impact), operation: 'LessThanOrEqual', value: cc.impact.maxValue },
+                        { token: RiskEntity.token(a => a.type), value: "Risk"},
+                        { token: RiskEntity.token(a => a.status), value: "Active" },
+                        { token: RiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },
+                        { token: RiskEntity.token(a => a.probability), operation: 'LessThanOrEqual', value: cc.probability.maxValue },
+                        { token: RiskEntity.token(a => a.impact), operation: 'GreaterThanOrEqual', value: cc.impact.minValue },
+                        { token: RiskEntity.token(a => a.impact), operation: 'LessThanOrEqual', value: cc.impact.maxValue },
                       ]
                     }}
                       initialValue={risks?.filter(r => r.type == 'Risk' && r.probability != null && r.probability >= cc.probability.minValue && r.probability <= cc.probability.maxValue &&
                         r.impact != null && r.impact >= cc.impact.minValue && r.impact <= cc.impact.maxValue).length ?? 0}
                       isLink
                       onExplored={() => setRefreshCount(a => a + 1)}
-                      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={ProjectRiskEntity.nicePluralName()}
+                      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={RiskEntity.nicePluralName()}
                         style={{
                           textAlign: "center",
                           width: "25px",
@@ -179,29 +179,29 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                 <RiskCategoryTableViewer entity={chanceCategoryTable[0]}
                   cellContent={cc =>
                     <SearchValue findOptions={{
-                      queryName: ProjectRiskEntity,
+                      queryName: RiskEntity,
                       includeDefaultFilters: false,
                       filterOptions: [
                         {
                           groupOperation: 'Or',
                           filters: [
-                            { token: ProjectRiskEntity.token(e => e.entity.project), value: p.portfolio },
-                            { token: ProjectRiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
+                            { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+                            { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: p.portfolio },
                           ]
                         },
-                        { token: ProjectRiskEntity.token(a => a.type), value: "Chance"},
-                        { token: ProjectRiskEntity.token(a => a.status), value: "Active" },
-                        { token: ProjectRiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },
-                        { token: ProjectRiskEntity.token(a => a.probability), operation: 'LessThanOrEqual', value: cc.probability.maxValue },
-                        { token: ProjectRiskEntity.token(a => a.impact), operation: 'GreaterThanOrEqual', value: cc.impact.minValue },
-                        { token: ProjectRiskEntity.token(a => a.impact), operation: 'LessThanOrEqual', value: cc.impact.maxValue },
+                        { token: RiskEntity.token(a => a.type), value: "Chance"},
+                        { token: RiskEntity.token(a => a.status), value: "Active" },
+                        { token: RiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },
+                        { token: RiskEntity.token(a => a.probability), operation: 'LessThanOrEqual', value: cc.probability.maxValue },
+                        { token: RiskEntity.token(a => a.impact), operation: 'GreaterThanOrEqual', value: cc.impact.minValue },
+                        { token: RiskEntity.token(a => a.impact), operation: 'LessThanOrEqual', value: cc.impact.maxValue },
                       ]
                     }}
                       initialValue={risks?.filter(r => r.type == 'Chance' && r.probability != null && r.probability >= cc.probability.minValue && r.probability <= cc.probability.maxValue &&
                         r.impact != null && r.impact >= cc.impact.minValue && r.impact <= cc.impact.maxValue).length ?? 0}
                       isLink
                       onExplored={() => setRefreshCount(a => a + 1)}
-                      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={ProjectRiskEntity.nicePluralName()}
+                      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={RiskEntity.nicePluralName()}
                         style={{
                           textAlign: "center",
                           width: "25px",

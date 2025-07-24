@@ -9,7 +9,7 @@ import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { IProjectScope, ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, RequirementScope } from '../../PSC/Meros.Planning.PSC';
 import { Entity, getToString, is, JavascriptMessage, Lite, MList, newMListElement, SearchMessage, toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { ProjectRiskEntity } from '../../../Meros.Risk/Meros.Risk';
+import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';
 import { Tabs, Tab } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
@@ -178,12 +178,12 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
               <MarkdownLine ctx={ctx.subCtx(b => b.risk)} />
             </div>
             <div className="col-sm-6">
-              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={ProjectRiskEntity} parentEntity={ctx.value} columns={[
-                { token: ProjectRiskEntity.token(r => r.riskNumber) },
-                { token: ProjectRiskEntity.token(r => r.type) },
-                { token: ProjectRiskEntity.token(r => r.title) },
-                { token: ProjectRiskEntity.token(r => r.probability) },
-                { token: ProjectRiskEntity.token(r => r.impact) },
+              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} columns={[
+                { token: RiskEntity.token(r => r.riskNumber) },
+                { token: RiskEntity.token(r => r.type) },
+                { token: RiskEntity.token(r => r.title) },
+                { token: RiskEntity.token(r => r.probability) },
+                { token: RiskEntity.token(r => r.impact) },
               ]} />
             </div>
           </div>

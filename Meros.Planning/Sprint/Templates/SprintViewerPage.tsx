@@ -119,7 +119,7 @@ export default function SprintViewerPage(): React.JSX.Element {
 
   var roles = useAPI(signal => Finder.getResultTableTyped({
     queryName: RASCIRoleEntity,
-    filterOptions: [{ token: RASCIRoleEntity.token(s => s.project!.id), value: projectId }]
+    filterOptions: [{ token: RASCIRoleEntity.token(s => s.owner!.id), value: projectId }]
   }, {
     role: RASCIRoleEntity.token(t => t.entity),
     assignedTo: RASCIRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
@@ -336,7 +336,7 @@ export default function SprintViewerPage(): React.JSX.Element {
           <EntityCombo ctx={ctx.subCtx(s => s.team)} onChange={forceUpdate} findOptions={{ queryName: ProjectTeamEntity, filterOptions: [{ token: ProjectTeamEntity.token(s => s.project), value: sprint?.project }] }} />
         </div>
         <div className="col-sm-2">
-          <EntityCombo ctx={ctx.subCtx(s => s.role)} onChange={forceUpdate} findOptions={{ queryName: RASCIRoleEntity, filterOptions: [{ token: RASCIRoleEntity.token(s => s.project), value: sprint?.project }] }} />
+          <EntityCombo ctx={ctx.subCtx(s => s.role)} onChange={forceUpdate} findOptions={{ queryName: RASCIRoleEntity, filterOptions: [{ token: RASCIRoleEntity.token(s => s.owner), value: sprint?.project }] }} />
         </div>
       </div>
 

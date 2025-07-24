@@ -7,14 +7,14 @@ namespace Meros.Planning.PSC;
 public static class AssumptionLogic
 {
     [AutoExpressionField]
-    public static ProjectRiskEntity? AssumptionRisk(this ProjectAssumptionEntity e) => As.Expression(() =>
-        Database.Query<ProjectRiskEntity>().Where(r => r.Mixin<RiskAssumptionMixin>().Assumption.Is(e)).SingleOrDefault());
+    public static RiskEntity? AssumptionRisk(this ProjectAssumptionEntity e) => As.Expression(() =>
+        Database.Query<RiskEntity>().Where(r => r.Mixin<RiskAssumptionMixin>().Assumption.Is(e)).SingleOrDefault());
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            MixinDeclarations.AssertDeclared(typeof(ProjectRiskEntity), typeof(RiskAssumptionMixin));
+            MixinDeclarations.AssertDeclared(typeof(RiskEntity), typeof(RiskAssumptionMixin));
 
             sb.Include<ProjectAssumptionEntity>()
                 .WithExpressionTo(e => e.AssumptionRisk())
@@ -28,7 +28,7 @@ public static class AssumptionLogic
                     e.Project,
                 });
 
-            Schema.Current.EntityEvents<ProjectRiskEntity>().PreUnsafeDelete += query => {
+            Schema.Current.EntityEvents<RiskEntity>().PreUnsafeDelete += query => {
                 query.Where(r => r.Mixin<RiskAssumptionMixin>().Assumption != null).Select(r => r.Mixin<RiskAssumptionMixin>().Assumption!.Entity)
                     .UnsafeUpdate(a => a.IsRisk, a => false);
                 return null;
@@ -54,15 +54,15 @@ public static class AssumptionLogic
                     {
                         e.Save();
                         var customer = e.Project.RetrieveFromCache().Customers().Select(c => c.ToLite()).FirstOrDefault();
-                        using (OperationLogic.AllowSave<ProjectRiskEntity>())
+                        using (OperationLogic.AllowSave<RiskEntity>())
                         {
-                            var risk = new ProjectRiskEntity
+                            var risk = new RiskEntity
                             {
-                                Project = e.Project,
+                                Owner = e.Project,
                                 Customer = customer,
                                 Date = Clock.Now.ToDateOnly(),
                                 Title = AssumptionMessage.RiskFromAssumption0.NiceToString(e.ToString()),
-                                RiskNumber = (Database.Query<ProjectRiskEntity>().Where(pr => pr.Project.Is(e.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                                RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Owner.Is(e.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                                 Status = RiskStatusType.Draft,                                
                             }.SetMixin((RiskAssumptionMixin r) => r.Assumption, e.ToLite()).Save();
                         }

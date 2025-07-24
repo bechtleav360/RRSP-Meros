@@ -9,12 +9,12 @@ export default function RASCIRole(p: { ctx: TypeContext<RASCIRoleEntity> }): Rea
 
   return (
     <div>
-      {ctx.value.project && <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly/>}
+      {ctx.value.owner && <AutoLine ctx={ctx.subCtx(s => s.owner)} readOnly />}
       <AutoLine ctx={ctx.subCtx(s => s.name)} />
-      {ctx.value.project && <EntityStrip ctx={ctx.subCtx(s => s.assignedTo)}         
+      {ctx.value.owner && <EntityStrip ctx={ctx.subCtx(s => s.assignedTo)}         
         findOptionsDictionary={{
           [ExternalProjectMemberEntity.typeName]:
-            { queryName: ExternalProjectMemberEntity, filterOptions: [{ token: ExternalProjectMemberEntity.token(a => a.project), value: ctx.value.project }] }
+            { queryName: ExternalProjectMemberEntity, filterOptions: [{ token: ExternalProjectMemberEntity.token(a => a.project), value: ctx.value.owner }] }
         }}
       />}      
     </div>

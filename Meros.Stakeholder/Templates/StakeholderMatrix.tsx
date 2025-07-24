@@ -10,13 +10,13 @@ import { StakeholderMap, CellContext } from './StakeholderMap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import * as AppContext from "@framework/AppContext"
 
-export default function ProjectStakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | null {
+export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | null {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 
   const [refreshCount, setRefreshCount] = React.useState(0);
 
   var stakeholders = useAPI(() => Finder.fetchEntities({
-    queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.project), value: ctx.value }]
+    queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.owner), value: ctx.value }]
   }), [ctx.value, refreshCount]);
   return (
     <div style={{ overflowX: 'hidden' }}>
@@ -49,7 +49,7 @@ export default function ProjectStakeholderMatrix(p: { ctx: TypeContext<ProjectEn
       queryName: StakeholderEntity,
       includeDefaultFilters: false,
       filterOptions: [
-        { token: StakeholderEntity.token(a => a.project), value: ctx.value },
+        { token: StakeholderEntity.token(a => a.owner), value: ctx.value },
         { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
         { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
         { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },

@@ -5,7 +5,7 @@ import { MultiFileLine, FileLine } from "../../../../Framework/Extensions/Signum
 import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
 import { Finder } from "../../../../Framework/Signum/React/Finder";
 import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
-import { ProjectRiskEntity } from "../../../Meros.Risk/Meros.Risk";
+import { RiskEntity } from "../../../Meros.Risk/Meros.Risk";
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
 import { ProjectRequirementEntity, ProjectDeliverableEntity } from "../../PSC/Meros.Planning.PSC";
 import { DateTime } from 'luxon'
@@ -153,9 +153,9 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
             onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
             onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
             findOptions={{
-              queryName: ProjectRiskEntity,
+              queryName: RiskEntity,
               filterOptions: [
-                { token: ProjectRiskEntity.token(wp => wp.project), value: project, frozen: true },
+                { token: RiskEntity.token(wp => wp.owner), value: project, frozen: true },
               ]
             }}
           />

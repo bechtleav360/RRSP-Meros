@@ -65,7 +65,7 @@ public class CharterEntity : Entity
     public string? Risk { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
+    public MList<Lite<RiskEntity>> Risks { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<MilestoneEntity>> Milestons { get; set; } = [];

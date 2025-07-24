@@ -4,17 +4,17 @@ import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { getToString } from '@framework/Signum.Entities';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { ProjectRiskTemplateEntity } from '../Meros.Risk';
+import { RiskTemplateEntity } from '../Meros.Risk';
 
-export default function ProjectRiskTemplate(p: { ctx: TypeContext<ProjectRiskTemplateEntity> }): React.JSX.Element {
+export default function ProjectRiskTemplate(p: { ctx: TypeContext<RiskTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
 
   return (
     <div>
-      <EntityLine ctx={ctx.subCtx(w => w.project)} readOnly />
+      <EntityLine ctx={ctx.subCtx(w => w.owner)} readOnly />
       <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
         queryName: CustomerEntity,
-        filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }]
+        filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.owner }]
       }}/>
       <EntityLine ctx={ctx.subCtx(w => w.template)}
         findOptions={{

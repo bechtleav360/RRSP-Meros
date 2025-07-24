@@ -3,7 +3,7 @@ using Meros.Protocol;
 using Signum.Word;
 
 namespace Meros.Risk;
-public static class ProjectRiskLogic
+public static class RiskLogic
 {
     static Func<Lite<WordTemplateEntity>?> getRiskManagementPercentReportTemplate = null!;
     public static Lite<WordTemplateEntity>? RiskManagementPercentReportTemplate
@@ -18,87 +18,87 @@ public static class ProjectRiskLogic
     }
 
     [AutoExpressionField]
-    public static Lite<IProject>? FirstOwner(this ProjectRiskEntity e) =>
+    public static Lite<IProject>? FirstOwner(this RiskEntity e) =>
         As.Expression(() => e.EscalationHistory.Count > 0 ? e.EscalationHistory.OrderBy(a => a.DoneAt).First().From : null);
 
     [AutoExpressionField]
-    public static bool Escalated(this ProjectRiskEntity e) => 
+    public static bool Escalated(this RiskEntity e) => 
         As.Expression(() => e.EscalationHistory.Count > 0 && e.CurrentEscalationLevel > e.MListElements(a=>a.EscalationHistory).SingleOrDefault(a=>a.RowOrder == 0)!.Element.FromEscalationLevel);
 
     [AutoExpressionField]
-    public static ProjectRiskEntity? MilestoneRisk(this MilestoneEntity e) =>
-        As.Expression(() => Database.Query<ProjectRiskEntity>().Where(pr => pr.Milestone.Is(e)).FirstOrDefault());
+    public static RiskEntity? MilestoneRisk(this MilestoneEntity e) =>
+        As.Expression(() => Database.Query<RiskEntity>().Where(pr => pr.Milestone.Is(e)).FirstOrDefault());
 
     [AutoExpressionField]
-    public static ProjectRiskEntity? ProtocolPointRisk(this ProtocolPointEntity e) => As.Expression(() =>
-        Database.Query<ProjectRiskEntity>().FirstOrDefault(p => p.ProtocolPoint.Is(e)));
+    public static RiskEntity? ProtocolPointRisk(this ProtocolPointEntity e) => As.Expression(() =>
+        Database.Query<RiskEntity>().FirstOrDefault(p => p.ProtocolPoint.Is(e)));
 
     [AutoExpressionField]
-    public static decimal? ImpactValue(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Project.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) * e.Impact);
+    public static decimal? ImpactValue(this RiskEntity e) => As.Expression(() =>
+        e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) * e.Impact);
 
     [AutoExpressionField]
-    public static decimal? RiskValue(this ProjectRiskEntity e) => As.Expression(() => e.ImpactValue() * e.Probability);
+    public static decimal? RiskValue(this RiskEntity e) => As.Expression(() => e.ImpactValue() * e.Probability);
 
     [AutoExpressionField]
-    public static decimal? RiskValuePercent(this ProjectRiskEntity e) => As.Expression(() => e.Impact * e.Probability);
+    public static decimal? RiskValuePercent(this RiskEntity e) => As.Expression(() => e.Impact * e.Probability);
 
     [AutoExpressionField]
-    public static decimal? PreventiveMeasureCost(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Preventive != null ? e.Preventive!.CostsInPD * e.Project.InDB(p => (decimal?)p.AverageDailyRate) : null);
+    public static decimal? PreventiveMeasureCost(this RiskEntity e) => As.Expression(() =>
+        e.Preventive != null ? e.Preventive!.CostsInPD * e.Owner.InDB(p => (decimal?)p.AverageDailyRate) : null);
 
     [AutoExpressionField]
-    public static decimal? CorrectiveMeasureCost(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Corrective != null ? e.Corrective.CostsInPD * e.Project.InDB(p => (decimal?)p.AverageDailyRate) : null);
+    public static decimal? CorrectiveMeasureCost(this RiskEntity e) => As.Expression(() =>
+        e.Corrective != null ? e.Corrective.CostsInPD * e.Owner.InDB(p => (decimal?)p.AverageDailyRate) : null);
 
     [AutoExpressionField]
-    public static decimal? PreventiveTotalValue(this ProjectRiskEntity e) => As.Expression(() =>
+    public static decimal? PreventiveTotalValue(this RiskEntity e) => As.Expression(() =>
         e.Preventive != null ? e.Preventive.ReducedRiskValue - e.PreventiveMeasureCost() : null);
 
     [AutoExpressionField]
-    public static decimal? PreventiveReducedRiskValuePercent(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Preventive != null && e.Project.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
-            e.Preventive.ReducedRiskValue / e.Project.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : (decimal?)null);
+    public static decimal? PreventiveReducedRiskValuePercent(this RiskEntity e) => As.Expression(() =>
+        e.Preventive != null && e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue).HasValue ?
+            e.Preventive.ReducedRiskValue / e.Owner.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) : (decimal?)null);
 
     [AutoExpressionField]
-    public static decimal? CorrectiveReducedRiskValuePercent(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Corrective != null && e.Project.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
-            e.Corrective.ReducedRiskValue / e.Project.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : (decimal?)null);
+    public static decimal? CorrectiveReducedRiskValuePercent(this RiskEntity e) => As.Expression(() =>
+        e.Corrective != null && e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue).HasValue ?
+            e.Corrective.ReducedRiskValue / e.Owner.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) : (decimal?)null);
 
     [AutoExpressionField]
-    public static decimal? CorrectiveTotalValue(this ProjectRiskEntity e) => As.Expression(() =>
+    public static decimal? CorrectiveTotalValue(this RiskEntity e) => As.Expression(() =>
         e.Corrective != null ? e.Corrective.ReducedRiskValue - e.CorrectiveMeasureCost() : null);
 
     [AutoExpressionField]
-    public static decimal? CostOfMeasure(this ProjectRiskEntity e) => As.Expression(() =>
+    public static decimal? CostOfMeasure(this RiskEntity e) => As.Expression(() =>
         e.SelectedMeasure == RiskMeasureType.Preventive ? e.PreventiveMeasureCost() : e.CorrectiveMeasureCost());
 
     [AutoExpressionField]
-    public static decimal? CostOfMeasurePercent(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Project.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue).HasValue ?
-            e.CostOfMeasure() / e.Project.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) : null);
+    public static decimal? CostOfMeasurePercent(this RiskEntity e) => As.Expression(() =>
+        e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue).HasValue ?
+            e.CostOfMeasure() / e.Owner.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) : null);
 
     [AutoExpressionField]
-    public static string? MeasureDescription(this ProjectRiskEntity e) => As.Expression(() =>
+    public static string? MeasureDescription(this RiskEntity e) => As.Expression(() =>
         e.SelectedMeasure == RiskMeasureType.Preventive ? e.Preventive!.MeasureDescription :
         e.SelectedMeasure == RiskMeasureType.Corrective ? e.Corrective!.MeasureDescription :
         null);
 
     [AutoExpressionField]
-    public static decimal? ReducedRiskValue(this ProjectRiskEntity e) => As.Expression(() =>
+    public static decimal? ReducedRiskValue(this RiskEntity e) => As.Expression(() =>
         e.SelectedMeasure == RiskMeasureType.Preventive ? e.Preventive!.ReducedRiskValue :
         e.SelectedMeasure == RiskMeasureType.Corrective ? e.Corrective!.ReducedRiskValue :
         (decimal?)null);
 
     [AutoExpressionField]
-    public static decimal MeasuredImpactValue(this ProjectRiskEntity e) => As.Expression(() =>
-        e.Project.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.ProjectOverallValue) * e.MeasuredImpact ?? 0);
+    public static decimal MeasuredImpactValue(this RiskEntity e) => As.Expression(() =>
+        e.Owner.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) * e.MeasuredImpact ?? 0);
 
     [AutoExpressionField]
-    public static decimal? MeasuredRiskValue(this ProjectRiskEntity e) => As.Expression(() => e.MeasuredImpactValue() * e.MeasuredProbability);
+    public static decimal? MeasuredRiskValue(this RiskEntity e) => As.Expression(() => e.MeasuredImpactValue() * e.MeasuredProbability);
 
     [AutoExpressionField]
-    public static decimal? MeasuredRiskValuePercent(this ProjectRiskEntity e) => As.Expression(() => e.MeasuredImpact * e.MeasuredProbability);
+    public static decimal? MeasuredRiskValuePercent(this RiskEntity e) => As.Expression(() => e.MeasuredImpact * e.MeasuredProbability);
 
     [AutoExpressionField]
     public static decimal? TotalRiskValue(this ProjectEntity e) => As.Expression(() =>
@@ -117,23 +117,23 @@ public static class ProjectRiskLogic
         e.ActiveRisks().Sum(r => r.MeasuredRiskValue()));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectRiskEntity> RisksAndChances(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectRiskEntity>().Where(a => a.Project.Is(e)));
+    public static IQueryable<RiskEntity> RisksAndChances(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<RiskEntity>().Where(a => a.Owner.Is(e)));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectRiskEntity> ActiveRisks(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectRiskEntity>()
-        .Where(a => a.Project.Is(e) && a.Type == RiskType.Risk && a.Status == RiskStatusType.Active));
+    public static IQueryable<RiskEntity> ActiveRisks(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<RiskEntity>()
+        .Where(a => a.Owner.Is(e) && a.Type == RiskType.Risk && a.Status == RiskStatusType.Active));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectRiskEntity> ActiveChances(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectRiskEntity>()
-        .Where(a => a.Project.Is(e) && a.Type == RiskType.Chance && a.Status == RiskStatusType.Active));
+    public static IQueryable<RiskEntity> ActiveChances(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<RiskEntity>()
+        .Where(a => a.Owner.Is(e) && a.Type == RiskType.Chance && a.Status == RiskStatusType.Active));
 
     [AutoExpressionField]
-    public static ProjectRiskTemplateEntity? ReportTemplate(this ProjectRiskEntity e) =>
-        As.Expression(() => Database.Query<ProjectRiskTemplateEntity>()
-        .Where(pt => pt.Project.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+    public static RiskTemplateEntity? ReportTemplate(this RiskEntity e) =>
+        As.Expression(() => Database.Query<RiskTemplateEntity>()
+        .Where(pt => pt.Owner.Is(e.Owner) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
         .OrderByDescending(pt => pt.Customer)
         .FirstOrDefault());
 
@@ -151,12 +151,12 @@ public static class ProjectRiskLogic
             MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
             MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
 
-            sb.Include<ProjectRiskEntity>()
-                .WithUniqueIndex(pr => new { pr.Project, pr.Customer, pr.Title })
-                .WithUniqueIndex(pr => new { pr.Project, pr.Customer, pr.RiskNumber }, pr => pr.RiskNumber != null)
-                .WithUniqueIndex(pr => new { pr.Project, pr.RiskLibrary }, pr => pr.RiskLibrary != null)
+            sb.Include<RiskEntity>()
+                .WithUniqueIndex(pr => new { pr.Owner, pr.Customer, pr.Title })
+                .WithUniqueIndex(pr => new { pr.Owner, pr.Customer, pr.RiskNumber }, pr => pr.RiskNumber != null)
+                .WithUniqueIndex(pr => new { pr.Owner, pr.RiskLibrary }, pr => pr.RiskLibrary != null)
                 .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<ProjectRiskEntity>()
+                    from e in Database.Query<RiskEntity>()
                     select new
                     {
                         Entity = e,
@@ -164,7 +164,7 @@ public static class ProjectRiskLogic
                         e.Type,
                         Escalated = e.Escalated(),
                         e.Origin,
-                        e.Project,
+                        e.Owner,
                         e.Customer,
                         e.RiskNumber,
                         e.Date,
@@ -187,7 +187,7 @@ public static class ProjectRiskLogic
                 if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)
                 {
                     e.Save();
-                    e.ConstructFrom(ProjectRiskOperation.CreateRiskFromMilestone);
+                    e.ConstructFrom(RiskOperation.CreateRiskFromMilestone);
                 }
             };
 
@@ -195,7 +195,7 @@ public static class ProjectRiskLogic
                 if (e.Mixin<ProtocolRiskMixin>().Risk && e.ProtocolPointRisk() == null)
                 {
                     e.Save();
-                    e.ConstructFrom(ProjectRiskOperation.CreateRiskFromProtocolPoint);
+                    e.ConstructFrom(RiskOperation.CreateRiskFromProtocolPoint);
                 }
             };
 
@@ -213,31 +213,31 @@ public static class ProjectRiskLogic
                         proj.Save();
                         proj.RisksAndChances()
                         .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Risk)
-                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Project.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Owner.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
                         proj.RisksAndChances()
                         .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Chance)
-                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Project.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Owner.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
                     }
                 }
             };
 
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.ImpactValue(), ProjectRiskMessage.ImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.RiskValue(), ProjectRiskMessage.RiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.RiskValuePercent(), ProjectRiskMessage.RiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.PreventiveMeasureCost(), ProjectRiskMessage.PreventiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.PreventiveTotalValue(), ProjectRiskMessage.PreventiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.CorrectiveMeasureCost(), ProjectRiskMessage.CorrectiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.CorrectiveTotalValue(), ProjectRiskMessage.CorrectiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.CostOfMeasure(), ProjectRiskMessage.CostOfMeasure).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.MeasuredImpactValue(), ProjectRiskMessage.MeasuredImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.MeasuredRiskValue(), ProjectRiskMessage.MeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.MeasuredRiskValuePercent(), ProjectRiskMessage.MeasuredRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.PreventiveReducedRiskValuePercent(), ProjectRiskMessage.PreventiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.CorrectiveReducedRiskValuePercent(), ProjectRiskMessage.CorrectiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.CostOfMeasurePercent(), ProjectRiskMessage.CostOfMeasurePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.MeasureDescription(), ProjectRiskMessage.MeasureDescription);
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.ReducedRiskValue(), ProjectRiskMessage.ReducedRiskValue);
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.Escalated(), ProjectRiskMessage.Escalated);
+            QueryLogic.Expressions.Register((RiskEntity e) => e.ImpactValue(), ProjectRiskMessage.ImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValue(), ProjectRiskMessage.RiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValuePercent(), ProjectRiskMessage.RiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveMeasureCost(), ProjectRiskMessage.PreventiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveTotalValue(), ProjectRiskMessage.PreventiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveMeasureCost(), ProjectRiskMessage.CorrectiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveTotalValue(), ProjectRiskMessage.CorrectiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasure(), ProjectRiskMessage.CostOfMeasure).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredImpactValue(), ProjectRiskMessage.MeasuredImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValue(), ProjectRiskMessage.MeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValuePercent(), ProjectRiskMessage.MeasuredRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveReducedRiskValuePercent(), ProjectRiskMessage.PreventiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveReducedRiskValuePercent(), ProjectRiskMessage.CorrectiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasurePercent(), ProjectRiskMessage.CostOfMeasurePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasureDescription(), ProjectRiskMessage.MeasureDescription);
+            QueryLogic.Expressions.Register((RiskEntity e) => e.ReducedRiskValue(), ProjectRiskMessage.ReducedRiskValue);
+            QueryLogic.Expressions.Register((RiskEntity e) => e.Escalated(), ProjectRiskMessage.Escalated);
 
             QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalRiskValue(), ProjectRiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
             QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredRiskValue(), ProjectRiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
@@ -251,21 +251,21 @@ public static class ProjectRiskLogic
 
             QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
             
-            QueryLogic.Expressions.Register((ProjectRiskEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
+            QueryLogic.Expressions.Register((RiskEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
 
             UnitAttribute.UnitTranslations.Add("PD", () => ProjectMessage.PD.NiceToString());
 
             ProjectRiskGraph.Register();
 
-            sb.Include<ProjectRiskTemplateEntity>()
-                .WithSave(ProjectRiskTemplateOperation.Save)
-                .WithDelete(ProjectRiskTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Project, t.Customer })
+            sb.Include<RiskTemplateEntity>()
+                .WithSave(RiskTemplateOperation.Save)
+                .WithDelete(RiskTemplateOperation.Delete)
+                .WithUniqueIndex(t => new { t.Owner, t.Customer })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Project,
+                    e.Owner,
                     e.Customer,
                     e.Template,
                     e.OnlyPercentTemplate
@@ -273,36 +273,36 @@ public static class ProjectRiskLogic
         }
     }
 
-    public class ProjectRiskGraph : Graph<ProjectRiskEntity>
+    public class ProjectRiskGraph : Graph<RiskEntity>
     {
         public static void Register()
         {
-            new ConstructFrom<IProject>(ProjectRiskOperation.CreateProjectRiskFromProject)
+            new ConstructFrom<IProject>(RiskOperation.CreateRisk)
             {
                 Construct = (proj, args) =>
                 {
-                    return new ProjectRiskEntity
+                    return new RiskEntity
                     {
-                        Project = proj.ToLite(),
+                        Owner = proj.ToLite(),
                         Date = Clock.Now.ToDateOnly(),
                         CurrentEscalationLevel = GetEscalationLevel(proj.ToLite()),
                     };
                 }
             }.Register();
 
-            new ConstructFrom<ProtocolPointEntity>(ProjectRiskOperation.CreateRiskFromProtocolPoint)
+            new ConstructFrom<ProtocolPointEntity>(RiskOperation.CreateRiskFromProtocolPoint)
             {
                 Construct = (protocol, args) =>
                 {
                     var desc = $"Risk from protocol point: {protocol}";
                     var customer = protocol.MeetingProtocol?.InDB(mp => mp.Customer);
-                    return new ProjectRiskEntity
+                    return new RiskEntity
                     {
-                        Project = (Lite<IProject>)protocol.Project,
+                        Owner = (Lite<IProject>)protocol.Project,
                         Customer = customer,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,
-                        RiskNumber = (Database.Query<ProjectRiskEntity>().Where(pr => ((Lite<Entity>)pr.Project).Is(protocol.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => ((Lite<Entity>)pr.Owner).Is(protocol.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         ProtocolPoint = protocol.ToLite(),
                         Status = RiskStatusType.Draft,
 
@@ -311,18 +311,18 @@ public static class ProjectRiskLogic
                 }
             }.Register();
 
-            new ConstructFrom<MilestoneEntity>(ProjectRiskOperation.CreateRiskFromMilestone)
+            new ConstructFrom<MilestoneEntity>(RiskOperation.CreateRiskFromMilestone)
             {
                 Construct = (milestone, args) =>
                 {
                     var desc = $"Risk from milestone: {milestone}";
 
-                    return new ProjectRiskEntity
+                    return new RiskEntity
                     {
-                        Project = milestone.Project,
+                        Owner = milestone.Project,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,
-                        RiskNumber = (Database.Query<ProjectRiskEntity>().Where(pr => pr.Project.Is(milestone.Project)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Owner.Is(milestone.Project)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         Milestone = milestone.ToLite(),
                         Status = RiskStatusType.Draft,
 
@@ -331,7 +331,7 @@ public static class ProjectRiskLogic
                 }
             }.Register();
 
-            new ConstructFrom<ProjectRiskEntity>(ProjectRiskOperation.CopyToAnotherProject)
+            new ConstructFrom<RiskEntity>(RiskOperation.CopyToAnotherProject)
             {
                 Construct = (pr, args) =>
                 {
@@ -339,9 +339,9 @@ public static class ProjectRiskLogic
                     var model = args.GetArg<MissingMembersModel>();
                     ProtocolLogic.CreateMissingMembers(model, project);
 
-                    return new ProjectRiskEntity
+                    return new RiskEntity
                     {
-                        Project = project,
+                        Owner = project,
                         Customer = pr.Customer,
                         Date = Clock.Now.ToDateOnly(),
                         RiskNumber = pr.RiskNumber,
@@ -374,7 +374,7 @@ public static class ProjectRiskLogic
                 }
             }.Register();
 
-            new Execute(ProjectRiskOperation.Save)
+            new Execute(RiskOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -405,7 +405,7 @@ public static class ProjectRiskLogic
 
                     if (e.Probability.HasValue && e.Impact.HasValue)
                     {
-                        if(e.Project is Lite<ProjectEntity> pr)
+                        if(e.Owner is Lite<ProjectEntity> pr)
                         {
                             var rm = pr.RetrieveFromCache().Mixin<ProjectRiskMixin>().RiskManagement;
                             if (rm != null && rm.RiskCategoryTable != null)
@@ -419,7 +419,7 @@ public static class ProjectRiskLogic
                 },
             }.Register();
 
-            new Delete(ProjectRiskOperation.Delete)
+            new Delete(RiskOperation.Delete)
             {
                 Delete = (e, _) =>
                 {

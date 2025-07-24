@@ -150,37 +150,6 @@ export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
   label: Entities.Lite<Tasks.LabelEntity> | null;
 }
 
-export const ProjectRASCIMatrixEntity: Type<ProjectRASCIMatrixEntity> = new Type<ProjectRASCIMatrixEntity>("ProjectRASCIMatrix");
-export interface ProjectRASCIMatrixEntity extends Entities.Entity {
-  Type: "ProjectRASCIMatrix";
-  project: Entities.Lite<Project.ProjectEntity>;
-  name: string;
-  roles: Entities.MList<RASCIRoleEntity>;
-  tasks: Entities.MList<ProjectRASCIMatrixTaskEntity>;
-}
-
-export namespace ProjectRASCIMatrixOperation {
-  export const CreateFromTemplate : Operations.ConstructSymbol_From<ProjectRASCIMatrixEntity, RASCIMatrixTemplateEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.CreateFromTemplate");
-  export const Save : Operations.ExecuteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixEntity> = registerSymbol("Operation", "ProjectRASCIMatrixOperation.Delete");
-}
-
-export const ProjectRASCIMatrixTaskEntity: Type<ProjectRASCIMatrixTaskEntity> = new Type<ProjectRASCIMatrixTaskEntity>("ProjectRASCIMatrixTask");
-export interface ProjectRASCIMatrixTaskEntity extends Entities.Entity {
-  Type: "ProjectRASCIMatrixTask";
-  parent: Entities.Lite<ProjectRASCIMatrixEntity> | null;
-  order: number;
-  task: string;
-  description: string | null;
-  isHeader: boolean;
-  roles: Entities.MList<RASCIMatrixTaskRoleEmbedded>;
-}
-
-export namespace ProjectRASCIMatrixTaskOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectRASCIMatrixTaskEntity> = registerSymbol("Operation", "ProjectRASCIMatrixTaskOperation.Delete");
-}
-
 export namespace PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
@@ -190,6 +159,37 @@ export interface RasciFilterModel extends Entities.ModelEntity {
   Type: "RasciFilterModel";
   task: string | null;
   role: string | null;
+}
+
+export const RASCIMatrixEntity: Type<RASCIMatrixEntity> = new Type<RASCIMatrixEntity>("RASCIMatrix");
+export interface RASCIMatrixEntity extends Entities.Entity {
+  Type: "RASCIMatrix";
+  owner: Entities.Lite<Project.ProjectEntity>;
+  name: string;
+  roles: Entities.MList<RASCIRoleEntity>;
+  tasks: Entities.MList<RASCIMatrixTaskEntity>;
+}
+
+export namespace RASCIMatrixOperation {
+  export const CreateFromTemplate : Operations.ConstructSymbol_From<RASCIMatrixEntity, RASCIMatrixTemplateEntity> = registerSymbol("Operation", "RASCIMatrixOperation.CreateFromTemplate");
+  export const Save : Operations.ExecuteSymbol<RASCIMatrixEntity> = registerSymbol("Operation", "RASCIMatrixOperation.Save");
+  export const Delete : Operations.DeleteSymbol<RASCIMatrixEntity> = registerSymbol("Operation", "RASCIMatrixOperation.Delete");
+}
+
+export const RASCIMatrixTaskEntity: Type<RASCIMatrixTaskEntity> = new Type<RASCIMatrixTaskEntity>("RASCIMatrixTask");
+export interface RASCIMatrixTaskEntity extends Entities.Entity {
+  Type: "RASCIMatrixTask";
+  parent: Entities.Lite<RASCIMatrixEntity> | null;
+  order: number;
+  task: string;
+  description: string | null;
+  isHeader: boolean;
+  roles: Entities.MList<RASCIMatrixTaskRoleEmbedded>;
+}
+
+export namespace RASCIMatrixTaskOperation {
+  export const Save : Operations.ExecuteSymbol<RASCIMatrixTaskEntity> = registerSymbol("Operation", "RASCIMatrixTaskOperation.Save");
+  export const Delete : Operations.DeleteSymbol<RASCIMatrixTaskEntity> = registerSymbol("Operation", "RASCIMatrixTaskOperation.Delete");
 }
 
 export const RASCIMatrixTaskRoleEmbedded: Type<RASCIMatrixTaskRoleEmbedded> = new Type<RASCIMatrixTaskRoleEmbedded>("RASCIMatrixTaskRoleEmbedded");
@@ -240,7 +240,7 @@ export namespace RasciMessage {
 export const RASCIRoleEntity: Type<RASCIRoleEntity> = new Type<RASCIRoleEntity>("RASCIRole");
 export interface RASCIRoleEntity extends Entities.Entity {
   Type: "RASCIRole";
-  project: Entities.Lite<Project.ProjectEntity> | null;
+  owner: Entities.Lite<Project.ProjectEntity> | null;
   name: string;
   assignedTo: Entities.MList<Entities.Entity>;
 }

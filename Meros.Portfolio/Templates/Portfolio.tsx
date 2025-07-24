@@ -155,7 +155,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
                   <div className="row">
                     <div className="col-sm-6">
                       <AutoLine ctx={rctx.subCtx(a => a.riskManager)} />
-                      <AutoLine ctx={rctx.subCtx(a => a.projectOverallValue)} />
+                      <AutoLine ctx={rctx.subCtx(a => a.overallValue)} />
                     </div>
                     <div className="col-sm-6">
                       <AutoLine ctx={rctx.subCtx(a => a.riskCategoryTable)} mandatory />

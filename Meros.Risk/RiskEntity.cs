@@ -6,10 +6,10 @@ using Signum.Authorization;
 namespace Meros.Risk;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectRiskEntity : Entity
+public class RiskEntity : Entity
 {
     [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<IProject> Project { get; set; }
+    public Lite<IProject> Owner { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -63,9 +63,9 @@ public class ProjectRiskEntity : Entity
 
     public Lite<RiskCategoryEntity>? Category { get; set; }
 
-    public ProjectRiskMeasureEmbedded? Preventive { get; set; }
+    public RiskMeasureEmbedded? Preventive { get; set; }
 
-    public ProjectRiskMeasureEmbedded? Corrective { get; set; }
+    public RiskMeasureEmbedded? Corrective { get; set; }
 
     public RiskMeasureType? SelectedMeasure { get; set; }
 
@@ -90,7 +90,7 @@ public class ProjectRiskEntity : Entity
     public EscalationLevel CurrentEscalationLevel { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Title} - {Project} {Customer}");
+    public override string ToString() => As.Expression(() => $"{Title} - {Owner} {Customer}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -115,14 +115,14 @@ public class RiskEscalationEmbedded : EmbeddedEntity
 }
 
 [AutoInit]
-public static class ProjectRiskOperation
+public static class RiskOperation
 {
-    public static readonly ConstructSymbol<ProjectRiskEntity>.From<IProject> CreateProjectRiskFromProject;
-    public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProtocolPointEntity> CreateRiskFromProtocolPoint;
-    public static readonly ConstructSymbol<ProjectRiskEntity>.From<MilestoneEntity> CreateRiskFromMilestone;
-    public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectRiskEntity> CopyToAnotherProject;
-    public static readonly ExecuteSymbol<ProjectRiskEntity> Save;
-    public static readonly DeleteSymbol<ProjectRiskEntity> Delete;
+    public static readonly ConstructSymbol<RiskEntity>.From<IProject> CreateRisk;
+    public static readonly ConstructSymbol<RiskEntity>.From<ProtocolPointEntity> CreateRiskFromProtocolPoint;
+    public static readonly ConstructSymbol<RiskEntity>.From<MilestoneEntity> CreateRiskFromMilestone;
+    public static readonly ConstructSymbol<RiskEntity>.From<RiskEntity> CopyToAnotherProject;
+    public static readonly ExecuteSymbol<RiskEntity> Save;
+    public static readonly DeleteSymbol<RiskEntity> Delete;
 }
 
 public enum EscalationType
@@ -131,7 +131,7 @@ public enum EscalationType
     Deescalation
 }
 
-public class ProjectRiskMeasureEmbedded : EmbeddedEntity
+public class RiskMeasureEmbedded : EmbeddedEntity
 {
     [StringLengthValidator(MultiLine = true)]
     public string MeasureDescription { get; set; }
@@ -267,7 +267,7 @@ public class RiskManagementEmbedded : EmbeddedEntity
     public Lite<UserEntity> RiskManager { get; set; }
 
     [Unit("€")]
-    public decimal ProjectOverallValue { get; set; }
+    public decimal OverallValue { get; set; }
 
     public Lite<RiskCategoryTableEntity>? RiskCategoryTable { get; set; }
     public Lite<RiskCategoryTableEntity>? ChanceCategoryTable { get; set; }

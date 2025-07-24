@@ -282,7 +282,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
               create
               findOptions={{
                 queryName: StakeholderEntity,
-                filterOptions: [{ token: StakeholderEntity.token(a => a.project), value: ctx.value, frozen: true },]
+                filterOptions: [{ token: StakeholderEntity.token(a => a.owner), value: ctx.value, frozen: true },]
               }}
               onSearch={() => updateVersion()}
             />
@@ -308,7 +308,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
       queryName: StakeholderEntity,
       includeDefaultFilters: false,
       filterOptions: [
-        { token: StakeholderEntity.token(a => a.project), value: ctx.value },
+        { token: StakeholderEntity.token(a => a.owner), value: ctx.value },
         { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
         { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
         { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },

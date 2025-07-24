@@ -97,9 +97,9 @@ public static class ProtocolLogic
     public static MeetingProtocolEntity? Next(this MeetingProtocolEntity e) => As.Expression(() => Database.Query<MeetingProtocolEntity>().SingleOrDefault(mp => mp.Previous.Is(e)));
 
     [AutoExpressionField]
-    public static ProjectProtocolTemplateEntity? ReportTemplate(this MeetingProtocolEntity e) =>
-    As.Expression(() => Database.Query<ProjectProtocolTemplateEntity>()
-        .Where(pt => pt.Project.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+    public static ProtocolTemplateEntity? ReportTemplate(this MeetingProtocolEntity e) =>
+    As.Expression(() => Database.Query<ProtocolTemplateEntity>()
+        .Where(pt => pt.Owner.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
         .OrderByDescending(pt => pt.Customer)
         .FirstOrDefault());
 
@@ -239,15 +239,15 @@ public static class ProtocolLogic
                       e.Name,
                   });
 
-            sb.Include<ProjectProtocolTemplateEntity>()
-                .WithSave(ProjectProtocolTemplateOperation.Save)
-                .WithDelete(ProjectProtocolTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Project, t.Customer })
+            sb.Include<ProtocolTemplateEntity>()
+                .WithSave(ProtocolTemplateOperation.Save)
+                .WithDelete(ProtocolTemplateOperation.Delete)
+                .WithUniqueIndex(t => new { t.Owner, t.Customer })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Project,
+                    e.Owner,
                     e.Customer,
                     e.Template
                 });

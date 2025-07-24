@@ -71,7 +71,7 @@ public partial class JIRASynchronizer
         {
             var attachmentChanges = Synchronize(
                   "SyncAttachments",
-                  newDictionary: issue.Fields!.Attachment.ToDictionaryEx(at => this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + at.Id!),
+                  newDictionary: issue.Fields!.Attachment.ToDictionaryEx(at => this.project.Mixin<ProjectTaskMixin>().Prefix + at.Id!),
                   oldDictionary: oldAttachments.Values.Where(a => a.Type == AttachmentType.File || a.Type == AttachmentType.Image).ToDictionaryEx(o => o.JiraLegacyId!),
                   createNew: (k, n) =>
                   {

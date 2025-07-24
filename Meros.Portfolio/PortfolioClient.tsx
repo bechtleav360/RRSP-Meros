@@ -21,7 +21,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
 import { Lite } from '@framework/Signum.Entities';
-import { Options } from '../Meros.StatusReport/Templates/ProjectStatusReport';
+import { Options } from '../Meros.StatusReport/Templates/StatusReport';
 import ProjectStatusKeyResults from './Templates/ProjectStatusKeyResults';
 
 export namespace PortfolioClient {

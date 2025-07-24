@@ -18,7 +18,7 @@ import { TypeHelpEntity } from '../../../Framework/Extensions/Signum.Help/Signum
 import { MemberInfo } from '@framework/Reflection';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../Framework/Signum/React/Signum.External';
-import { ProjectRiskEntity } from '../../Meros.Risk/Meros.Risk';
+import { RiskEntity } from '../../Meros.Risk/Meros.Risk';
 import { ImportComponent } from '@framework/ImportComponent'
 
 export namespace PSCClient {
@@ -77,7 +77,7 @@ export namespace PSCClient {
     Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.Delete, { isVisible: e => false }));
 
-    Navigator.getSettings(ProjectRiskEntity)!.overrideView((rep) => {
+    Navigator.getSettings(RiskEntity)!.overrideView((rep) => {
       var ar = getMixin(rep.ctx.value, RiskAssumptionMixin);
       
       if (ar) {
