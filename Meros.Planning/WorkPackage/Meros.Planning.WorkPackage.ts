@@ -51,6 +51,12 @@ export interface ProjectPlanEntity extends Entities.Entity {
   riskDrivenEffortWeight: number;
 }
 
+export const ProjectPlanMixin: Type<ProjectPlanMixin> = new Type<ProjectPlanMixin>("ProjectPlanMixin");
+export interface ProjectPlanMixin extends Entities.MixinEntity {
+  Type: "ProjectPlanMixin";
+  defualtPlan: Entities.Lite<ProjectPlanEntity> | null;
+}
+
 export const ProjectPlannerModel: Type<ProjectPlannerModel> = new Type<ProjectPlannerModel>("ProjectPlannerModel");
 export interface ProjectPlannerModel extends Entities.ModelEntity {
   Type: "ProjectPlannerModel";

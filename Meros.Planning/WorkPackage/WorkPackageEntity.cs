@@ -530,3 +530,14 @@ public class WorkPackageImportResultModel : ModelEntity
 
     public List<string> Errors { get; set; } = [];
 }
+
+
+public class ProjectPlanMixin : MixinEntity
+{
+    ProjectPlanMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<ProjectPlanEntity>? DefualtPlan { get; set; }
+}

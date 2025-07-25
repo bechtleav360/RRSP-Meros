@@ -1,16 +1,25 @@
-import React from "react";
-import { TypeContext } from "../../../../Framework/Signum/React/Lines";
+import React, { version } from "react";
+import { AutoLine, EntityCombo, EntityLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { SearchControl, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import { Navigator } from "@framework/Navigator";
-import { ProjectPlanEntity } from "../Meros.Planning.WorkPackage";
+import { ProjectPlanEntity, ProjectPlanMixin } from "../Meros.Planning.WorkPackage";
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
+import { getMixin } from "@framework/Signum.Entities";
+import { useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
 
 export function ProjectPlans(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
-  var ctx = p.ctx.subCtx({ labelColumns: 6 })
+  var ctx = p.ctx.subCtx({ labelColumns: 6 });
+
+  const [version, updateVersion] = useVersion();
+
   return (
     <div className="">
-      <div className="col-sm-3">
+      <div className="col-sm-4">
+        <EntityCombo ctx={ctx.subCtx(ProjectPlanMixin).subCtx(m => m.defualtPlan)} deps={[version]} findOptions={{
+          queryName: ProjectPlanEntity,
+          filterOptions: [{ token: ProjectPlanEntity.token(p => p.project), value: ctx.value, frozen: true }]
+        }} />
         {/*<OperationButton className='btn-sm' eoc={EntityOperationContext.fromTypeContext(ctx, ProjectWorkPackageOperation.SyncWorkPackages)}*/}
         {/*  onOperationClick={eoc => {*/}
         {/*    eoc.onExecuteSuccess = (pack => {*/}
@@ -31,6 +40,7 @@ export function ProjectPlans(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.
           queryName: ProjectPlanEntity,
           filterOptions: [{ token: ProjectPlanEntity.token(pp => pp.project), value: p.ctx.value }]
         }}
+        onSearch={(fo, dataChange) => dataChange && updateVersion()}
       />
     </div>
 

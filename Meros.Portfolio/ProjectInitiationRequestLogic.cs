@@ -7,6 +7,7 @@ using Meros.WorkLogs.Scripts;
 using Microsoft.VisualStudio.Services.Common;
 using Signum.Authorization;
 using Signum.Engine.Sync;
+using Signum.Files;
 using Signum.Word;
 using System.Collections.Frozen;
 using System.Runtime.ConstrainedExecution;
@@ -108,9 +109,6 @@ public static class ProjectInitiationRequestLogic
 
             DimensionLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationDimensionEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(PortfolioEvaluationDimensionEntity)));
-
-            WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
-
         }
     }
 
@@ -308,6 +306,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                     if (parent == null)
                         throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramProjectIsNotCreated.NiceToString());
                 }
+
                 var phase = args.TryGetArgS<ProjectPhase>();
                 var project = new ProjectEntity
                 {

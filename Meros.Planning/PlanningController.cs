@@ -12,6 +12,8 @@ using Signum.Processes;
 using Meros.WorkLogs;
 using Microsoft.VisualStudio.Services.Common;
 using System.Runtime.Intrinsics.Arm;
+using Meros.Risk;
+using Meros.Portfolio;
 
 namespace Meros.Planning;
 
@@ -313,6 +315,7 @@ public class PlanningController : ControllerBase
             entity.Execute(ProjectMemberOperation.Save);
         }
     }
+
 }
 
 public class UserAbsence
@@ -321,5 +324,4 @@ public class UserAbsence
     public DateOnly Date;
     public bool IsFullDay;
 }
-
 

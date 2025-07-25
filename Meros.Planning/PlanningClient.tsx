@@ -20,7 +20,7 @@ import {
 } from './Meros.Planning'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PlanningGroupEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
+import { PlanningGroupEntity, ProjectEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
@@ -30,6 +30,8 @@ import { BaseClient } from './Base/BaseClient'
 import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
 import { BusinessCaseClient } from './BusinessCase/BusinessCaseClient'
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics'
+import { PortfolioEntity } from '../Meros.Portfolio/Meros.Portfolio'
+import { EscalationLevel } from '../Meros.Risk/Meros.Risk'
 
 export namespace PlanningClient {
   
@@ -235,3 +237,4 @@ export interface UserAbsence {
   date: string;
   isFullDay: boolean;
 }
+

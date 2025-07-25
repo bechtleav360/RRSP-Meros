@@ -41,6 +41,8 @@ public static class WorkPackageLogic
         IFileTypeAlgorithm workPackageAttachmentFileFolder,
         Func<Lite<WordTemplateEntity>?> getWorkPackageReportTemplateConfig)
     {
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectPlanMixin));
+
         getWorkPackageReportTemplate = getWorkPackageReportTemplateConfig;
 
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))

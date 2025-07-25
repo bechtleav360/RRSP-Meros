@@ -72,10 +72,10 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
             </div>
           </div>
 
-          <SearchControl showTitle="h4" findOptions={{
+          {!ctx.value.isNew && <SearchControl showTitle="h4" findOptions={{
             queryName: ObjectiveEntity,
             filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
-          }} />
+          }} />}
         </Tab>
 
         {ctx.value.type == 'Portfolio' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{

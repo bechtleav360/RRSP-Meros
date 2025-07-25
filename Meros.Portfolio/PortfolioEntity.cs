@@ -6,7 +6,7 @@ namespace Meros.Portfolio;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PortfolioEntity : Entity, IProject
 {    
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), UniqueIndex]
     public string Name { get; set; }
 
     public PortfolioType Type { get; set; }

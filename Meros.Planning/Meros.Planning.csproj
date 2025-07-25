@@ -31,6 +31,7 @@
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Word\Signum.Word.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
+		<ProjectReference Include="..\Meros.Portfolio\Meros.Portfolio.csproj" />
 		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
 		<ProjectReference Include="..\Meros.Protocol\Meros.Protocol.csproj" />
 		<ProjectReference Include="..\Meros.Risk\Meros.Risk.csproj" />

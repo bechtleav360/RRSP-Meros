@@ -13,12 +13,15 @@ import { TypeContext } from '../../../Framework/Signum/React/Lines';
 import WorkPackageSync from './Templates/WorkPackageSyncModel';
 import * as AppContext from "@framework/AppContext"
 import { PSCImportModel, PSCImportResultModel } from '../PSC/Meros.Planning.PSC';
+import { PortfolioEntity } from '../../Meros.Portfolio/Meros.Portfolio';
+import { EscalationLevel } from '../../Meros.Risk/Meros.Risk';
 
 export namespace WorkPackageClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/projectPlanner/:projectPlanId?", element: <ImportComponent onImport={() => import("./Templates/ProjectPlannerPage")} /> });
+    options.routes.push({ path: "/planOverviewPage/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
 
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage')));
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageTemplateEntity, m => import('./Templates/ProjectWorkPackageTemplate')));
@@ -82,6 +85,10 @@ export namespace WorkPackageClient {
     export function importFromExcel(model: WorkPackageImportModel): Promise<WorkPackageImportResultModel> {
       return ajaxPost({ url: `/api/wp/importFromExcel` }, model);
     }
+
+    export function getPlanOverviewInfo(litekey: string): Promise<PlanOverviewInfo[]> {
+      return ajaxGet({ url: `/api/wp/getPlanOverviewInfo/${litekey}` });
+    }
   }
 
   export interface JiraField{
@@ -89,4 +96,13 @@ export namespace WorkPackageClient {
     name: string;
     custom: boolean;
   }
+}
+
+export interface PlanOverviewInfo {
+  lite: Lite<ProjectEntity> | Lite<PortfolioEntity>;
+  parent: Lite<ProjectEntity> | Lite<PortfolioEntity> | null;
+  startDate: string;
+  endDate: string;
+  progress: number;
+  level: EscalationLevel;
 }
