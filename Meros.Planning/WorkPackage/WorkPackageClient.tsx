@@ -105,4 +105,5 @@ export interface PlanOverviewInfo {
   endDate: string;
   progress: number;
   level: EscalationLevel;
+  depth: number;
 }
