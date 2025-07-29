@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "target": "ES2018",
     "isolatedDeclarations": true,
     "sourceMap": true,
     "module": "ESNext",
@@ -13,9 +13,8 @@
     "strict": true,
     "declarationMap": true,
     "lib": [
-      "ES2022",
+      "ES2020",
       "dom"
-    ],
-    "types": [ "node" ]
+    ]
   }
 }
