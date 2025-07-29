@@ -9,12 +9,12 @@ export function useDoubleTap<Target = Element>(
     onSingleTap?: MouseEventHandler<Target>;
   }
 ): { onClick: MouseEventHandler<Target> } {
-  const timer = useRef<NodeJS.Timeout | null>(null);
+  const timer = useRef<number | null>(null);
 
   const handler = useCallback<MouseEventHandler<Target>>(
     (event: MouseEvent<Target>) => {
       if (!timer.current) {
-        timer.current = setTimeout(() => {
+        timer.current = window.setTimeout(() => {
           if (options?.onSingleTap) {
             options?.onSingleTap(event);
           }
