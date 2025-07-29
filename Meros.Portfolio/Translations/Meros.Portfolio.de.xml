@@ -163,12 +163,17 @@
   <Type Name="PortfolioGlobalConfigurationOperation">
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="PortfolioLiteModel" Description="Portfolio lite">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Type" Description="Typ" />
+  </Type>
   <Type Name="PortfolioMessage">
     <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
     <Member Name="Components" Description="Komponenten" />
     <Member Name="GovernanceStructure" Description="Governance-Struktur" />
     <Member Name="ObjectivesAndSuccessCriteria" Description="Zielsetzungen und Erfolgskriterien" />
     <Member Name="Overview" Description="Überblick" />
+    <Member Name="PlanOverview" Description="Übersicht über den Plan" />
     <Member Name="ResourcesAndBudget" Description="Ressourcen und Budget" />
     <Member Name="RisksAndDependencies" Description="Risiken und Abhängigkeiten" />
     <Member Name="Scope" Description="Umfang" />

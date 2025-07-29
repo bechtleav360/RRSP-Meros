@@ -87,15 +87,6 @@
     <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
     <Member Name="PushConfluence" Description="Push-Confluence" />
   </Type>
-  <Type Name="ProjectProtocolTemplateEntity" Description="Projektprotokollvorlage">
-    <Member Name="Customer" Description="Kunde" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Template" Description="Vorlage" />
-  </Type>
-  <Type Name="ProjectProtocolTemplateOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="ProjectSecretKeyModel" Description="Geheimer Projektschlüssel">
     <Member Name="NewKey" Description="Neuer Schlüssel" />
     <Member Name="OldKey" Description="Alter Schlüssel" />
@@ -145,7 +136,6 @@
     <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
-    <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
     <Member Name="OpenLink" Description="Link öffnen" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
@@ -262,6 +252,15 @@
     <Member Name="RequiresDate" Description="Erfordert Datum" />
   </Type>
   <Type Name="ProtocolPointTypeOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProtocolTemplateEntity" Description="Protokollvorlage">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProtocolTemplateOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>

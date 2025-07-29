@@ -1,5 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="EscalationLevel" Description="Eskalationsstufe">
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
+  </Type>
   <Type Name="EscalationType" Description="Art der Eskalation">
     <Member Name="Deescalation" Description="Deeskalation" />
     <Member Name="Escalation" Description="Eskalation" />
@@ -14,45 +20,6 @@
     <Member Name="Political" Description="Politisch" />
     <Member Name="Social" Description="Sozial" />
     <Member Name="Technical" Description="Technisch" />
-  </Type>
-  <Type Name="ProjectRiskEntity" Description="Projektrisiko" PluralDescription="Projektrisiken" Gender="n">
-    <Member Name="AssessmentHistory" Description="Beurteilungshistorie" />
-    <Member Name="Category" Description="Kategorie" />
-    <Member Name="CauseDescription" Description="Beschreibung der Ursache" />
-    <Member Name="Corrective" Description="Korrektiv" />
-    <Member Name="Customer" Description="Kunde" />
-    <Member Name="Date" Description="Datum" />
-    <Member Name="EscalationHistory" Description="Verlauf der Eskalation" />
-    <Member Name="EscalationLevel" Description="Eskalationsstufe" />
-    <Member Name="Impact" Description="Auswirkungen" />
-    <Member Name="ImpactDescription" Description="Beschreibung der Auswirkungen" />
-    <Member Name="ImpactOnBudget" Description="Auswirkungen auf budget" />
-    <Member Name="ImpactOnQuality" Description="Auswirkungen auf die Qualität" />
-    <Member Name="ImpactOnTime" Description="Auswirkungen auf die Zeit" />
-    <Member Name="MeasuredImpact" Description="Gemessene Auswirkungen" />
-    <Member Name="MeasuredProbability" Description="Gemessene Wahrscheinlichkeit" />
-    <Member Name="Milestone" Description="Meilenstein" />
-    <Member Name="Origin" Description="Herkunft" />
-    <Member Name="PESTELCategory" Description="PESTEL Kategorie" />
-    <Member Name="Preventive" Description="Präventiv" />
-    <Member Name="Priority" Description="Priorität" />
-    <Member Name="Probability" Description="Eintrittswahrscheinlichkeit" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="ProtocolPoint" Description="Protokollpunkt" />
-    <Member Name="RiskDescription" Description="Beschreibung des Risikos" />
-    <Member Name="RiskLibrary" Description="Risikobibliothek" />
-    <Member Name="RiskNumber" Description="Risikonummer" />
-    <Member Name="RiskOwner" Description="Eigentümer des Risikos" />
-    <Member Name="RiskReporter" Description="Risikoreporter" />
-    <Member Name="SelectedMeasure" Description="Ausgewählte Maßnahme" />
-    <Member Name="Status" Description="Status" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="Type" Description="Typ" />
-  </Type>
-  <Type Name="ProjectRiskMeasureEmbedded" Description="Projektrisikomaßnahme">
-    <Member Name="CostsInPD" Description="Kosten in PT" />
-    <Member Name="MeasureDescription" Description="Beschreibung der Maßnahme" />
-    <Member Name="ReducedRiskValue" Description="Reduzierter Risikowert" />
   </Type>
   <Type Name="ProjectRiskMessage">
     <Member Name="ActiveChances" Description="Aktive Chancen" />
@@ -105,24 +72,6 @@
   </Type>
   <Type Name="ProjectRiskModel" Description="Projektrisiko">
     <Member Name="Project" Description="Projekt" />
-  </Type>
-  <Type Name="ProjectRiskOperation">
-    <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
-    <Member Name="CreateProjectRiskFromProject" Description="Projektrisiko aus Projekt erstellen" />
-    <Member Name="CreateRiskFromMilestone" Description="Risiko aus Meilenstein schaffen" />
-    <Member Name="CreateRiskFromProtocolPoint" Description="Risiko vom Protokollpunkt aus erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectRiskTemplateEntity" Description="Vorlage für das Projektrisiko" PluralDescription="Vorlagen für Projektrisiken" Gender="f">
-    <Member Name="Customer" Description="Kunde" />
-    <Member Name="OnlyPercentTemplate" Description="Nur Prozent-Vorlage" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Template" Description="Vorlage" />
-  </Type>
-  <Type Name="ProjectRiskTemplateOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProtocolRiskMixin">
     <Member Name="Risk" Description="Risiko" />
@@ -177,10 +126,45 @@
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="Probability" Description="Wahrscheinlichkeit" />
   </Type>
+  <Type Name="RiskEntity" Description="Risiko" Gender="n">
+    <Member Name="AssessmentHistory" Description="Verlauf der Bewertung" />
+    <Member Name="Category" Description="Kategorie" />
+    <Member Name="CauseDescription" Description="Beschreibung der Ursache" />
+    <Member Name="Corrective" Description="Korrektiv" />
+    <Member Name="CurrentEscalationLevel" Description="Aktuelle Eskalationsstufe" />
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Date" Description="Datum" />
+    <Member Name="EscalationHistory" Description="Verlauf der Eskalation" />
+    <Member Name="Impact" Description="Auswirkungen" />
+    <Member Name="ImpactDescription" Description="Beschreibung der Auswirkungen" />
+    <Member Name="ImpactOnBudget" Description="Auswirkungen auf das Budget" />
+    <Member Name="ImpactOnQuality" Description="Auswirkungen auf die Qualität" />
+    <Member Name="ImpactOnTime" Description="Auswirkungen auf die Zeit" />
+    <Member Name="MeasuredImpact" Description="Gemessene Wirkung" />
+    <Member Name="MeasuredProbability" Description="Gemessene Wahrscheinlichkeit" />
+    <Member Name="Milestone" Description="Meilenstein" />
+    <Member Name="Origin" Description="Herkunft" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="PESTELCategory" Description="PESTEL Kategorie" />
+    <Member Name="Preventive" Description="Präventiv" />
+    <Member Name="Priority" Description="Priorität" />
+    <Member Name="Probability" Description="Wahrscheinlichkeit" />
+    <Member Name="ProtocolPoint" Description="Protokollpunkt" />
+    <Member Name="RiskDescription" Description="Beschreibung des Risikos" />
+    <Member Name="RiskLibrary" Description="Risikobibliothek" />
+    <Member Name="RiskNumber" Description="Risikonummer" />
+    <Member Name="RiskOwner" Description="Risiko-Owner" />
+    <Member Name="RiskReporter" Description="Risikomelder" />
+    <Member Name="SelectedMeasure" Description="Ausgewählte Maßnahme" />
+    <Member Name="Status" Description="Status" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Type" Description="Typ" />
+  </Type>
   <Type Name="RiskEscalationEmbedded" Description="Risikoeskalation">
     <Member Name="DoneAt" Description="Geschehen zu" />
     <Member Name="DoneBy" Description="Gemacht von" />
     <Member Name="From" Description="Von" />
+    <Member Name="FromEscalationLevel" Description="Aus der Eskalationsstufe" />
     <Member Name="To" Description="An" />
     <Member Name="Type" Description="Typ" />
   </Type>
@@ -203,13 +187,26 @@
   </Type>
   <Type Name="RiskManagementEmbedded" Description="Risikomanagement">
     <Member Name="ChanceCategoryTable" Description="Tabelle der Chancenkategorien" />
-    <Member Name="ProjectOverallValue" Description="Gesamtwert des Projekts" />
+    <Member Name="OverallValue" Description="Gesamtwert" />
     <Member Name="RiskCategoryTable" Description="Risikokategorie Tabelle" />
     <Member Name="RiskManager" Description="Risikomanager" />
+  </Type>
+  <Type Name="RiskMeasureEmbedded" Description="Risikomessung">
+    <Member Name="CostsInPD" Description="Kosten in PD" />
+    <Member Name="MeasureDescription" Description="Beschreibung der Maßnahme" />
+    <Member Name="ReducedRiskValue" Description="Reduzierter Risikowert" />
   </Type>
   <Type Name="RiskMeasureType" Description="Art der Risikomaßnahme">
     <Member Name="Corrective" Description="Korrektiv" />
     <Member Name="Preventive" Description="Präventiv" />
+  </Type>
+  <Type Name="RiskOperation">
+    <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
+    <Member Name="CreateRisk" Description="Risiko schaffen" />
+    <Member Name="CreateRiskFromMilestone" Description="Risiko aus Meilenstein schaffen" />
+    <Member Name="CreateRiskFromProtocolPoint" Description="Risiko vom Protokollpunkt aus erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="RiskOrigin" Description="Risikoausgang">
     <Member Name="External" Description="Extern" />
@@ -230,6 +227,16 @@
     <Member Name="Active" Description="Aktiv" />
     <Member Name="Draft" Description="Entwurf " />
     <Member Name="Inactive" Description="Inaktiv" />
+  </Type>
+  <Type Name="RiskTemplateEntity" Description="Risikovorlage" PluralDescription="Risiko-Vorlagen">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="OnlyPercentTemplate" Description="Nur Prozent-Vorlage" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="RiskTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="RiskType" Description="Art des Risikos">
     <Member Name="Chance" Description="Chance" />

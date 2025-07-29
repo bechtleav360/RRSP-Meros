@@ -83,12 +83,12 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="IProject">
+    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+  </Type>
   <Type Name="IProjectMember">
     <Member Name="Abbreviation" Description="Abkürzung" />
     <Member Name="Company" Description="Firma" />
-  </Type>
-  <Type Name="IProjectRisk">
-    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
   </Type>
   <Type Name="MissingMembersModel" Description="Fehlende Mitglieder">
     <Member Name="ExternalMembers" Description="Externe Mitglieder" />
@@ -261,6 +261,11 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="ProgressType">
+    <Member Name="Danger" Description="Gefahr" />
+    <Member Name="Ok" Description="Ok" />
+    <Member Name="Warning" Description="Warnung" />
+  </Type>
   <Type Name="ProjectAccessType" Description="Projektzugriffstyp">
     <Member Name="Admin" Description="Admin" />
     <Member Name="Read" Description="Lesen" />
@@ -358,14 +363,14 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EnableEncryption" Description="Verschlüsselung aktivieren" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
-    <Member Name="IsInternalProject" Description="Ist ein internes Projekt" />
+    <Member Name="IsInternal" Description="Ist intern" />
+    <Member Name="Manager" Description="Manager" />
     <Member Name="Name" Description="Name" />
+    <Member Name="OrganizationChart" Description="Organigramm" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Phase" Description="Phase" />
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
-    <Member Name="ProjectManager" Description="Projektleiter" />
-    <Member Name="ProjectOrganizationChart" Description="Projektorganigramm" />
     <Member Name="Route" Description="Route" />
     <Member Name="State" Description="Zustand" />
     <Member Name="Type" Description="Typ" />
@@ -428,6 +433,7 @@
     <Member Name="Initiation" Description="Initialisierung" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
+    <Member Name="Members" Description="Mitglieder" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
     <Member Name="MyProjects" Description="Meine Projekte" />
     <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
@@ -440,6 +446,7 @@
     <Member Name="PasswordSuccessfullyChanged" Description="Passwort erfolgreich geändert" />
     <Member Name="PD" Description="PT" />
     <Member Name="Planning" Description="Planung" />
+    <Member Name="Plans" Description="Pläne" />
     <Member Name="PleaseEnterCurrentEncryptionPassword" Description="Bitte geben Sie das aktuelle Verschlüsselungspasswort ein" />
     <Member Name="PleaseEnterYourDataEncryptionPassword" Description="Bitte geben Sie Ihr Passwort für die Datenverschlüsselung ein" />
     <Member Name="PleaseSelectTheEmailRecipientsFromStakeholdersList" Description="Bitte wählen Sie die E-Mail-Empfänger aus der Liste der Beteiligten aus" />
@@ -495,11 +502,6 @@
   <Type Name="ProjectPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectProgressType">
-    <Member Name="Danger" Description="Gefahr" />
-    <Member Name="Ok" Description="Ok" />
-    <Member Name="Warning" Description="Warnung" />
   </Type>
   <Type Name="ProjectState" Description="Projektstatus">
     <Member Name="Active" Description="Aktiv" />

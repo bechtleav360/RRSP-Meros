@@ -211,7 +211,7 @@
     <Member Name="DueDateWarning" Description="Warnung vor Fälligkeit" />
     <Member Name="HidePriority" Description="Priorität ausblenden" />
     <Member Name="LabelTypes" Description="Labeltype" />
-    <Member Name="ProjectPrefix" Description="Projektpräfix" />
+    <Member Name="Prefix" Description="Präfix" />
     <Member Name="ShareWorkLogsBetweenMembers" Description="Freigeben von Arbeitsprotokollen zwischen Mitgliedern" />
     <Member Name="SyncIntegration" Description="Sync-Integration" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />

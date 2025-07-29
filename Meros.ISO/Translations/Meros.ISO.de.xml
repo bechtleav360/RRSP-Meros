@@ -121,7 +121,7 @@
     <Member Name="IsAgile" Description="Ist Agile" />
     <Member Name="IsMoreThan40KService" Description="Ist mehr als 40k € Service" />
     <Member Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp" />
-    <Member Name="ISOReportCreator" Description="ISO-Berichtsersteller" />
+    <Member Name="IsoReportCreators" Description="Ersteller von ISO-Berichten" />
     <Member Name="ProjectInExteranlResponsibility" Description="Projekt in externer Verantwortung" />
     <Member Name="ResponsiblePerson" Description="Verantwortliche Person" />
   </Type>
