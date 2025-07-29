@@ -239,6 +239,7 @@ export namespace WorkPackageMessage {
   export const Row0PrerequisiteNodeWithId1NotFound: MessageKey = new MessageKey("WorkPackageMessage", "Row0PrerequisiteNodeWithId1NotFound");
   export const UpdateCalculation: MessageKey = new MessageKey("WorkPackageMessage", "UpdateCalculation");
   export const TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically: MessageKey = new MessageKey("WorkPackageMessage", "TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically");
+  export const PlanOverview: MessageKey = new MessageKey("WorkPackageMessage", "PlanOverview");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

@@ -4,7 +4,7 @@ import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioE
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
-import { FrameMessage, getToString, Lite } from "@framework/Signum.Entities";
+import { FrameMessage, getToString, Lite, liteKey, toLite } from "@framework/Signum.Entities";
 import { addAdditionalTabs } from "../../../Framework/Signum/React/Frames/WidgetEmbedded";
 import { ColumnOption, SearchControl, SearchControlHandler, SearchValue } from "@framework/Search";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
@@ -14,6 +14,8 @@ import { Finder } from "@framework/Finder";
 import { useAPI, useForceUpdate } from "@framework/Hooks";
 import { ChartColumnType } from "@extensions/Signum.Chart/Signum.Chart";
 import { softCast } from "@framework/Globals";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import * as AppContext from "@framework/AppContext"
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -71,7 +73,10 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               <AutoLine ctx={ctx.subCtx(a => a.excludedFromScope)} />
             </div>
           </div>
-
+          {!ctx.value.isNew && <button className='btn btn-sm btn-outline-secondary mt-2' onClick={e => {
+            e.preventDefault();
+            AppContext.pushOrOpenInTab(`/planOverview/${liteKey(toLite(ctx.value))}`, e);
+          }}><FontAwesomeIcon icon='chart-gantt' className='me-1'></FontAwesomeIcon>{PortfolioMessage.PlanOverview.niceToString()}</button>}
           {!ctx.value.isNew && <SearchControl showTitle="h4" findOptions={{
             queryName: ObjectiveEntity,
             filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]

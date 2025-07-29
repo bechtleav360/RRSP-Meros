@@ -54,40 +54,43 @@ public class WorkPackageController : ControllerBase
     [HttpGet("api/wp/getPlanOverviewInfo/{liteKey}")]
     public List<PlanOverviewInfo> GetPlanOverviewInfo(string liteKey)
     {
-        var lite = Lite.Parse(liteKey);
+        var lite = Lite.Parse(liteKey)
+            .InDB(a => a.ToLite()); // to fill model
         if (lite == null)
             return [];
 
-        if (lite is Lite<ProjectEntity> proj)
+        if (lite is Lite<ProjectEntity> project)
         {
-            if (((ProjectLiteModel)proj.Model!).Type != ProjectType.Program)
+            if (((ProjectLiteModel)project.Model!).Type != ProjectType.Program)
                 return [];
 
-            var projects = Database.Query<ProjectEntity>().Where(p => p.Parent.Is(proj))
-                .Select(p => new PlanOverviewInfo
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Is(lite) || prj.Parent.Is(project))
+                .Select(prj => new PlanOverviewInfo
                 {
-                    Lite = p.ToLite(),
-                    Parent = p.Parent,
-                    StartDate = p.PlannedStartDate,
-                    EndDate = p.PlannedEndDate,
-                    Progress = p.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,
-                    Level = EscalationLevel.Program
+                    Lite = prj.ToLite(),
+                    Parent = prj.Parent,
+                    StartDate = prj.PlannedStartDate,
+                    EndDate = prj.PlannedEndDate,
+                    Progress = prj.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,
+                    Level = prj.Type == ProjectType.Program ? EscalationLevel.Program : EscalationLevel.Project,
+                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefualtPlan
                 }).ToList();
             return projects.OrderByDescending(p => p.Level).ToList();
         }
         else
         {
-            var portfolios = Database.Query<PortfolioEntity>().Where(p => (p.Is(lite) || p.ParentPortfolio.Is(lite)))
-                .Select(p => new PlanOverviewInfo
+            var portfolios = Database.Query<PortfolioEntity>().Where(prtf => prtf.Is(lite) || prtf.ParentPortfolio.Is(lite))
+                .Select(prtf => new PlanOverviewInfo
                 {
-                    Lite = p.ToLite(),
-                    Parent = p.ParentPortfolio,
-                    StartDate = p.StartYear.HasValue ? DateOnly.Parse($"{p.StartYear}/01/01") : null,
-                    EndDate = p.EndYear.HasValue ? DateOnly.Parse($"{p.EndYear}/12/31") : null,
-                    Progress = p.Objective()!.Progress ?? 0,
-                    Level = p.Type == PortfolioType.SuperPortfolio ? EscalationLevel.SuperPortfolio : EscalationLevel.Portfolio
+                    Lite = prtf.ToLite(),
+                    Parent = prtf.Is(lite) ? null : prtf.ParentPortfolio,
+                    StartDate = prtf.StartYear.HasValue ? DateOnly.Parse($"{prtf.StartYear}/01/01") : null,
+                    EndDate = prtf.EndYear.HasValue ? DateOnly.Parse($"{prtf.EndYear}/12/31") : null,
+                    Progress = prtf.Objective()!.Progress ?? 0,
+                    Level = prtf.Type == PortfolioType.SuperPortfolio ? EscalationLevel.SuperPortfolio : EscalationLevel.Portfolio
                 }).ToList();
-            var parents = portfolios.Where(p => p.Level == EscalationLevel.Portfolio).Select(p => p.Lite).ToList();
+
+            var parents = portfolios.Where(prtf => prtf.Level == EscalationLevel.Portfolio).Select(prtf => prtf.Lite).ToList();
             var projects = Database.Query<ProjectEntity>().Where(prj => 
                 (prj.Parent == null && prj.ProjectInitiationRequest() != null && prj.ProjectInitiationRequest()!.Portfolio != null && parents.Contains(prj.ProjectInitiationRequest()!.Portfolio!)) ||
                 (prj.Parent != null && prj.Parent!.Entity.ProjectInitiationRequest() != null && prj.Parent!.Entity.ProjectInitiationRequest()!.Portfolio != null && parents.Contains(prj.Parent.Entity.ProjectInitiationRequest()!.Portfolio!)))
@@ -98,7 +101,8 @@ public class WorkPackageController : ControllerBase
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,
-                    Level = prj.Type == ProjectType.Program ? EscalationLevel.Program : EscalationLevel.Project
+                    Level = prj.Type == ProjectType.Program ? EscalationLevel.Program : EscalationLevel.Project,
+                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefualtPlan
                 }).ToList();
 
             portfolios.AddRange(projects);
@@ -115,4 +119,5 @@ public class PlanOverviewInfo
     public DateOnly? EndDate;
     public decimal Progress;
     public EscalationLevel Level;
+    public Lite<ProjectPlanEntity>? ProjectPlan;
 }

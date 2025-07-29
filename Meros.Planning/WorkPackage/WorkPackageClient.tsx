@@ -21,7 +21,7 @@ export namespace WorkPackageClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/projectPlanner/:projectPlanId?", element: <ImportComponent onImport={() => import("./Templates/ProjectPlannerPage")} /> });
-    options.routes.push({ path: "/planOverviewPage/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
+    options.routes.push({ path: "/planOverview/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
 
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage')));
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageTemplateEntity, m => import('./Templates/ProjectWorkPackageTemplate')));
@@ -99,11 +99,12 @@ export namespace WorkPackageClient {
 }
 
 export interface PlanOverviewInfo {
-  lite: Lite<ProjectEntity> | Lite<PortfolioEntity>;
-  parent: Lite<ProjectEntity> | Lite<PortfolioEntity> | null;
+  lite: Lite<ProjectEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity>;
+  parent: Lite<ProjectEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity> | null;
   startDate: string;
   endDate: string;
   progress: number;
-  level: EscalationLevel;
+  level: EscalationLevel | 'WorkPackage';
+  projectPlan: Lite<ProjectPlanEntity> | null;
   depth: number;
-}
+ }

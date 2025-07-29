@@ -251,6 +251,7 @@ export namespace PortfolioMessage {
   export const RisksAndDependencies: MessageKey = new MessageKey("PortfolioMessage", "RisksAndDependencies");
   export const CommunicationAndReporting: MessageKey = new MessageKey("PortfolioMessage", "CommunicationAndReporting");
   export const SubPortfolios: MessageKey = new MessageKey("PortfolioMessage", "SubPortfolios");
+  export const PlanOverview: MessageKey = new MessageKey("PortfolioMessage", "PlanOverview");
 }
 
 export namespace PortfolioOperation {

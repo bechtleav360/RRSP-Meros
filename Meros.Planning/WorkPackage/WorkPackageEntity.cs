@@ -316,7 +316,8 @@ public enum WorkPackageMessage
     Row0PrerequisiteNodeWithId1NotFound,
     UpdateCalculation,
     [Description("These nodes will be affected: \n{0} \nDo you want to update their dates automatically?")]    
-    TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically
+    TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically,
+    PlanOverview
 }
 
 public class SavePlanModel : ModelEntity
