@@ -12,7 +12,7 @@ import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Cust
 import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
-import { ColorCircle, getStatusColor, Options, StatusReportClient } from '../StatusReportClient';
+import { ColorCircle, getStatusColor, StatusReportClient} from '../StatusReportClient';
 import { classes } from '@framework/Globals';
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import SelectorModal from '@framework/SelectorModal';
@@ -107,15 +107,15 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
       </div>
 
       <div className="row">
-        {Options.KeyResults && <div className="col-sm-3">
-          {Options.KeyResults?.(ctx)}
+        {StatusReportClient.Options.KeyResults && <div className="col-sm-3">
+          {StatusReportClient.Options.KeyResults?.(ctx)}
         </div>
         }
-        <div className={Options.KeyResults ? "col-sm-9" : "col-sm-12"}>
+        <div className={StatusReportClient.Options.KeyResults ? "col-sm-9" : "col-sm-12"}>
           <EntityTable  ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
-              {Options.RiskLink?.(ctx)}
+              {StatusReportClient.Options.RiskLink?.(ctx)}
             </span>}
             columns={[
               {
@@ -138,7 +138,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
           <EntityTable ctx={ctx.subCtx(p => p.recentMilestones)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.recentMilestones)}
-              {Options.MilestoneLink?.(ctx) }              
+              {StatusReportClient.Options.MilestoneLink?.(ctx) }              
             </span>}
 
             columns={[
@@ -178,7 +178,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
           <EntityTable ctx={ctx.subCtx(p => p.nextImportantActivities)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
-              {Options.NextActivitiesLink?.(ctx)}
+              {StatusReportClient.Options.NextActivitiesLink?.(ctx)}
             </span>}
             columns={[
               {
@@ -199,7 +199,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
       <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
         label={<span>
           {StatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
-          {Options.PendingDecsisionLink?.(ctx)}
+          {StatusReportClient.Options.PendingDecsisionLink?.(ctx)}
         </span>}
         columns={[
           {
