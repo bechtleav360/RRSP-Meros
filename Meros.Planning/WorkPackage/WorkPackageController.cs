@@ -73,7 +73,7 @@ public class WorkPackageController : ControllerBase
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,
                     Level = prj.Type == ProjectType.Program ? EscalationLevel.Program : EscalationLevel.Project,
-                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefualtPlan
+                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
                 }).ToList();
             return projects.OrderByDescending(p => p.Level).ToList();
         }
@@ -102,7 +102,7 @@ public class WorkPackageController : ControllerBase
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,
                     Level = prj.Type == ProjectType.Program ? EscalationLevel.Program : EscalationLevel.Project,
-                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefualtPlan
+                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
                 }).ToList();
 
             portfolios.AddRange(projects);

@@ -20,7 +20,7 @@ export function ProjectPlans(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.
       {ctx.value.type != 'Program' && <div>
 
         <div className="col-sm-4">
-          <EntityCombo ctx={ctx.subCtx(ProjectPlanMixin).subCtx(m => m.defualtPlan)} deps={[version]} findOptions={{
+          <EntityCombo ctx={ctx.subCtx(ProjectPlanMixin).subCtx(m => m.defaultPlan)} deps={[version]} findOptions={{
             queryName: ProjectPlanEntity,
             filterOptions: [{ token: ProjectPlanEntity.token(p => p.project), value: ctx.value, frozen: true }]
           }} />

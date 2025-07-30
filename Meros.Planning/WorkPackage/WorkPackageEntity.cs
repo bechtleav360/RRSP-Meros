@@ -540,5 +540,5 @@ public class ProjectPlanMixin : MixinEntity
     {
     }
 
-    public Lite<ProjectPlanEntity>? DefualtPlan { get; set; }
+    public Lite<ProjectPlanEntity>? DefaultPlan { get; set; }
 }

@@ -54,7 +54,7 @@ export interface ProjectPlanEntity extends Entities.Entity {
 export const ProjectPlanMixin: Type<ProjectPlanMixin> = new Type<ProjectPlanMixin>("ProjectPlanMixin");
 export interface ProjectPlanMixin extends Entities.MixinEntity {
   Type: "ProjectPlanMixin";
-  defualtPlan: Entities.Lite<ProjectPlanEntity> | null;
+  defaultPlan: Entities.Lite<ProjectPlanEntity> | null;
 }
 
 export const ProjectPlannerModel: Type<ProjectPlannerModel> = new Type<ProjectPlannerModel>("ProjectPlannerModel");

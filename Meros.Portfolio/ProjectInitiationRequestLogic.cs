@@ -109,6 +109,8 @@ public static class ProjectInitiationRequestLogic
 
             DimensionLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationDimensionEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(PortfolioEvaluationDimensionEntity)));
+
+            WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
         }
     }
 
