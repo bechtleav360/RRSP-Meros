@@ -465,7 +465,7 @@
     <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
   </Type>
   <Type Name="ProjectPlanMixin">
-    <Member Name="DefualtPlan" Description="Defualt-Plan" />
+    <Member Name="DefaultPlan" Description="Standardplan" />
   </Type>
   <Type Name="ProjectPlannerModel" Description="Projektplaner">
     <Member Name="CompareWith" Description="Vergleichen mit" />
