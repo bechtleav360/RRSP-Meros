@@ -92,6 +92,7 @@ public static class ProjectInitiationRequestLogic
                 Portfolio = e.Portfolio,
                 State = e.State,
                 TotalScore = e.TotalScore,
+                Type = e.Type,
             });
 
             ProjectInitiationRequestGraph.Register();

@@ -12,7 +12,7 @@ import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Cust
 import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
-import { ColorCircle, getStatusColor, StatusReportClient } from '../StatusReportClient';
+import { ColorCircle, getStatusColor, Options, StatusReportClient } from '../StatusReportClient';
 import { classes } from '@framework/Globals';
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import SelectorModal from '@framework/SelectorModal';
@@ -482,11 +482,3 @@ async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IProj
   return result.orderBy(m => getToString(m));
 }
 
-
-export namespace Options {
-  export let KeyResults: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
-  export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-  export let MilestoneLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-  export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-  export let PendingDecsisionLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-}

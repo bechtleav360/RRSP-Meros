@@ -9,21 +9,24 @@ import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { DefaultWeeklyProjectPlanEntity } from '../../Meros.Planning';
 import { UserContractEntity, UserWorkLogMixin } from '../../../Meros.WorkLogs/Meros.WorkLogs';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
-import { JavascriptMessage, Lite, is, liteKey } from '@framework/Signum.Entities';
+import { JavascriptMessage, Lite, getToString, is, liteKey } from '@framework/Signum.Entities';
 import { softCast } from '../../../../Framework/Signum/React/Globals';
 import { toNumberFormat } from '@framework/Reflection';
+import { PlannedCapacityEntity, PlannedCapacityLiteModel } from '../../../Meros.Portfolio/Meros.Portfolio';
 
-export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }): React.JSX.Element {
+export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }): React.JSX.Element | string {
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
   const [refreshCount, setRefreshCount] = React.useState(1);
 
+  var initialRequest = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity).expression("ProjectInitiationRequest"), [ctx.value.project]);
+
   var weeklyPlans = useAPI(() => getDefaultPlans(ctx.value.project, ctx.value.users.map(m => m.element.user))
     .then(list => list.toMap(l => l.user.id!)), [refreshCount, ctx.frame?.refreshCount], { avoidReset: true });
 
-  if (weeklyPlans === undefined)
-    return <div>{JavascriptMessage.loading.niceToString()}</div>;
+  if (weeklyPlans === undefined || initialRequest === undefined)
+    return JavascriptMessage.loading.niceToString();
 
   function updateAllocated() {
     var role = ctx.value;
@@ -39,13 +42,24 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+          {initialRequest && <EntityLine ctx={ctx.subCtx(s => s.capcity)}
+            findOptions={{
+              queryName: PlannedCapacityEntity,
+              filterOptions: [{ token: PlannedCapacityEntity.token(c => c.source), value: initialRequest, frozen: true }]
+            }} onChange={e => {
+              if (ctx.value.capcity) {
+                ctx.value.name = getToString((ctx.value.capcity.model as PlannedCapacityLiteModel).role);
+                forceUpdate();
+              }
+            }}
+          />}
           <AutoLine ctx={ctx.subCtx(s => s.name)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.capacityPerWeek)} onChange={s => updateAllocated()}
             helpText={<span>{PlanningRoleMessage.RequiresAtLeast0Persons.niceToString(Math.ceil(ctx.value.capacityPerWeek / 5))}</span>} />
           <AutoLine ctx={ctx.subCtx(s => s.allocated)} readOnly />
-          
+
           <AutoLine ctx={ctx.subCtx(s => s.unallocated)} readOnly />
         </div>
         <EntityTable ctx={ctx.subCtx(r => r.users)}

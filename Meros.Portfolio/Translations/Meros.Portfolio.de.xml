@@ -1,5 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="CapacityRoleEntity" Description="Rolle Kapazität" PluralDescription="Rollen der Kapazität">
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="CapacityRoleOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ChildObjectiveEmbedded" Description="Untergeordnetes Objectives">
     <Member Name="Objective" Description="Objective" />
     <Member Name="Weight" Description="Gewicht" />
@@ -76,9 +83,18 @@
   <Type Name="PlannedCapacityEntity" Description="Geplante Kapazität">
     <Member Name="CapacityAmount" Description="Kapazitätsbetrag" />
     <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="OrganizationalUnit" Description="Organisationseinheit" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Role" Description="Rolle" />
     <Member Name="Source" Description="Quelle" />
     <Member Name="StartDate" Description="Startdatum" />
+  </Type>
+  <Type Name="PlannedCapacityLiteModel" Description="Geplante Kapazität lite">
+    <Member Name="Role" Description="Rolle" />
+    <Member Name="Source" Description="Quelle" />
+  </Type>
+  <Type Name="PlannedCapacityMessage">
+    <Member Name="Allocated" Description="Zugewiesen" />
+    <Member Name="TheParentDoesNotHaveAnyPlannedCapacity" Description="Der Elternteil hat keine geplante Kapazität" />
   </Type>
   <Type Name="PlannedCapacityOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -290,6 +306,7 @@
     <Member Name="ProjectTitle" Description="Projekttitel" />
     <Member Name="State" Description="Status" />
     <Member Name="TotalScore" Description="Gesamtpunktzahl" />
+    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="ProjectInitiationRequestOperation">
     <Member Name="Approve" Description="Genehmigen" />

@@ -10,6 +10,17 @@ import * as Project from '../Meros.Project/Meros.Project'
 import * as StatusReport from '../Meros.StatusReport/Meros.StatusReport'
 
 
+export const CapacityRoleEntity: Type<CapacityRoleEntity> = new Type<CapacityRoleEntity>("CapacityRole");
+export interface CapacityRoleEntity extends Entities.Entity {
+  Type: "CapacityRole";
+  name: string;
+}
+
+export namespace CapacityRoleOperation {
+  export const Save : Operations.ExecuteSymbol<CapacityRoleEntity> = registerSymbol("Operation", "CapacityRoleOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CapacityRoleEntity> = registerSymbol("Operation", "CapacityRoleOperation.Delete");
+}
+
 export const ChildObjectiveEmbedded: Type<ChildObjectiveEmbedded> = new Type<ChildObjectiveEmbedded>("ChildObjectiveEmbedded");
 export interface ChildObjectiveEmbedded extends Entities.EmbeddedEntity {
   Type: "ChildObjectiveEmbedded";
@@ -112,11 +123,24 @@ export namespace PlannedBudgetOperation {
 export const PlannedCapacityEntity: Type<PlannedCapacityEntity> = new Type<PlannedCapacityEntity>("PlannedCapacity");
 export interface PlannedCapacityEntity extends Entities.Entity {
   Type: "PlannedCapacity";
-  organizationalUnit: Entities.Lite<Project.OrganizationalUnitEntity>;
+  role: Entities.Lite<CapacityRoleEntity>;
   source: Entities.Lite<Entities.Entity> | null;
+  parent: Entities.Lite<PlannedCapacityEntity> | null;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   capacityAmount: number;
+}
+
+export const PlannedCapacityLiteModel: Type<PlannedCapacityLiteModel> = new Type<PlannedCapacityLiteModel>("PlannedCapacityLiteModel");
+export interface PlannedCapacityLiteModel extends Entities.ModelEntity {
+  Type: "PlannedCapacityLiteModel";
+  role: Entities.Lite<CapacityRoleEntity>;
+  source: Entities.Lite<Entities.Entity> | null;
+}
+
+export namespace PlannedCapacityMessage {
+  export const TheParentDoesNotHaveAnyPlannedCapacity: MessageKey = new MessageKey("PlannedCapacityMessage", "TheParentDoesNotHaveAnyPlannedCapacity");
+  export const Allocated: MessageKey = new MessageKey("PlannedCapacityMessage", "Allocated");
 }
 
 export namespace PlannedCapacityOperation {
@@ -384,6 +408,7 @@ export interface ProjectInitiationRequestLiteModel extends Entities.ModelEntity 
   state: ProjectInitiationRequestState;
   portfolio: Entities.Lite<PortfolioEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
+  type: Project.ProjectType;
   projectTitle: string;
   totalScore: number | null;
 }

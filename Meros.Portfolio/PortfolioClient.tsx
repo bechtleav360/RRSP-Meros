@@ -3,15 +3,16 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
+    CapacityRoleEntity,
   KeyResultEntity,
-  ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
-  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestOperation,
+  ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PlannedCapacityMessage, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
+  PortfolioGlobalConfigurationEntity, PortfolioLiteModel, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestLiteModel, ProjectInitiationRequestOperation,
   ProjectPrioritizationEntity,
   ProjectPrioritizationOperation,
   ProjectStatusKeyResultsMixin
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
-import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
+import { getStatusColor, StatusReportClient } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ProgressType } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
@@ -20,9 +21,12 @@ import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
 import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
-import { Lite } from '@framework/Signum.Entities';
-import { Options } from '../Meros.StatusReport/Templates/StatusReport';
+import { Entity, Lite } from '@framework/Signum.Entities';
 import ProjectStatusKeyResults from './Templates/ProjectStatusKeyResults';
+import { Constructor } from '../../Framework/Signum/React/Constructor';
+import SelectorModal from '../../Framework/Signum/React/SelectorModal';
+import { FrameModalManager } from '../../Framework/Signum/React/Frames/FrameModal';
+import MessageModal from '../../Framework/Signum/React/Modals/MessageModal';
 
 export namespace PortfolioClient {
 
@@ -41,7 +45,46 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(ObjectiveEntity, a => import('./Templates/Objective')));
     Navigator.addSettings(new EntitySettings(KeyResultEntity, undefined, { isFindable: true }));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
-    Options.KeyResults = ctx => <ProjectStatusKeyResults ctx={ctx.subCtx(ProjectStatusKeyResultsMixin)} />;
+    StatusReportClient.Options.KeyResults = ctx => <ProjectStatusKeyResults ctx={ctx.subCtx(ProjectStatusKeyResultsMixin)} />;
+
+    Constructor.registerConstructor(PlannedCapacityEntity, async props => {
+
+      var source = props?.source;
+      var parent: Lite<Entity> | null = null;
+
+      if (source == null)
+        return undefined;
+      if (PortfolioEntity.isLite(source)) {
+        parent = await Finder.inDB(source, PortfolioEntity.token(p => p.entity.parentPortfolio));
+        if (parent == null)
+          return PlannedCapacityEntity.New({ source: source });
+      }
+      else if (ProjectInitiationRequestEntity.isLite(source)) {
+        var model = source.model as ProjectInitiationRequestLiteModel;
+        if (model.type == 'ProjectInsideProgram')
+          parent = await Finder.inDB(source, ProjectInitiationRequestEntity.token(p => p.entity.program));
+        else
+          parent = await Finder.inDB(source, ProjectInitiationRequestEntity.token(p => p.entity.portfolio));
+      }
+      else
+        throw `Unsupported source type ${typeof source}`;
+
+      var parentCapacity = await Finder.find<PlannedCapacityEntity>({
+        queryName: PlannedCapacityEntity,
+        filterOptions: [{ token: PlannedCapacityEntity.token(pc => pc.source), value: parent }]
+      });
+
+      if (!parentCapacity)
+        return undefined;
+      var entity = await Navigator.API.fetch(parentCapacity);
+      return PlannedCapacityEntity.New({
+        source: source,
+        parent: parentCapacity,
+        role: entity.role,
+        startDate: entity.startDate,
+        endDate: entity.endDate
+      });
+    });
 
     Finder.formatRules.push({
       name: "ProjectProgressType",

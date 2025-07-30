@@ -1,6 +1,5 @@
 using Meros.Project;
 using Meros.StatusReport;
-using static Meros.Portfolio.PortfolioLogic;
 
 namespace Meros.Portfolio;
 

@@ -220,28 +220,34 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
        
         {!ctx.value.isNew && <Tab eventKey="resouce" title={PortfolioMessage.ResourcesAndBudget.niceToString()} >
 
-          <SearchControl showTitle="h4" findOptions={{
-            queryName: PlannedBudgetEntity,
-            filterOptions: [{ token: PlannedBudgetEntity.token(a => a.source), value: ctx.value, frozen: true }],
-            columnOptionsMode: 'ReplaceAll',
-            columnOptions: [
-              { token: PlannedBudgetEntity.token(a => a.startDate) },
-              { token: PlannedBudgetEntity.token(a => a.endDate) },
-              { token: PlannedBudgetEntity.token(a => a.budgetAmount) },
-            ]
-          }} />
-
-          <SearchControl showTitle="h4" findOptions={{
-            queryName: PlannedCapacityEntity,
-            filterOptions: [{ token: PlannedCapacityEntity.token(a => a.source), value: ctx.value, frozen: true }],
-            columnOptionsMode: 'ReplaceAll',
-            columnOptions: [
-              { token: PlannedCapacityEntity.token(a => a.organizationalUnit) },
-              { token: PlannedCapacityEntity.token(a => a.startDate) },
-              { token: PlannedCapacityEntity.token(a => a.endDate) },
-              { token: PlannedCapacityEntity.token(a => a.capacityAmount) },
-            ]
-          }} />
+          <div className="row">
+            <div className="col-sm-6">
+              <SearchControl showTitle="h4" findOptions={{
+                queryName: PlannedBudgetEntity,
+                filterOptions: [{ token: PlannedBudgetEntity.token(a => a.source), value: ctx.value, frozen: true }],
+                columnOptionsMode: 'ReplaceAll',
+                columnOptions: [
+                  { token: PlannedBudgetEntity.token(a => a.startDate) },
+                  { token: PlannedBudgetEntity.token(a => a.endDate) },
+                  { token: PlannedBudgetEntity.token(a => a.budgetAmount) },
+                ]
+              }} />
+            </div>
+            <div className="col-sm-6">
+              <SearchControl showTitle="h4" findOptions={{
+                queryName: PlannedCapacityEntity,
+                filterOptions: [{ token: PlannedCapacityEntity.token(a => a.source), value: ctx.value, frozen: true }],
+                columnOptionsMode: 'ReplaceAll',
+                columnOptions: [
+                  { token: PlannedCapacityEntity.token(a => a.role) },
+                  { token: PlannedCapacityEntity.token(a => a.startDate) },
+                  { token: PlannedCapacityEntity.token(a => a.endDate) },
+                  { token: PlannedCapacityEntity.token(a => a.capacityAmount) },
+                  { token: PlannedCapacityEntity.token(a => a.entity).expression("Allocated") },
+                ]
+              }} />
+            </div>
+          </div>
         </Tab>}
 
         {!ctx.value.isNew && <Tab eventKey="relationshops" title={ProjectInitRequestMessage.Relationships.niceToString()}>

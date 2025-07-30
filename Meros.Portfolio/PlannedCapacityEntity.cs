@@ -2,13 +2,32 @@ using Meros.Project;
 
 namespace Meros.Portfolio;
 
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class CapacityRoleEntity : Entity
+{
+    [StringLengthValidator(Max = 100), UniqueIndex]
+    public string Name { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class CapacityRoleOperation
+{
+    public static readonly ExecuteSymbol<CapacityRoleEntity> Save;
+    public static readonly DeleteSymbol<CapacityRoleEntity> Delete;
+}
+
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlannedCapacityEntity : Entity
 {
-    public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
+    public Lite<CapacityRoleEntity> Role { get; set; }
 
     [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
     public Lite<Entity>? Source { get; set; }
+
+    public Lite<PlannedCapacityEntity>? Parent { get; set; }
 
     public DateOnly StartDate { get; set; }
     
@@ -18,7 +37,7 @@ public class PlannedCapacityEntity : Entity
     public int CapacityAmount { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Source} {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}");
+    public override string ToString() => As.Expression(() => $"{Role} - {Source}");
 }
 
 [AutoInit]
@@ -27,7 +46,6 @@ public static class PlannedCapacityOperation
     public static readonly ExecuteSymbol<PlannedCapacityEntity> Save;
     public static readonly DeleteSymbol<PlannedCapacityEntity> Delete;
 }
-
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlannedBudgetEntity : Entity
@@ -58,4 +76,21 @@ public enum PlannedBudgetMessage
     CurrentBudget,
     Budget,
     Allocated
+}
+
+public enum PlannedCapacityMessage
+{
+    TheParentDoesNotHaveAnyPlannedCapacity,
+    Allocated,
+}
+
+public class PlannedCapacityLiteModel : ModelEntity
+{
+    public Lite<CapacityRoleEntity> Role { get; set; }
+
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
+    public Lite<Entity>? Source { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Role} - {Source}");
 }

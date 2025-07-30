@@ -6,7 +6,7 @@ import { Constructor } from '@framework/Constructor'
 import { Operations, EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import SelectorModal from '@framework/SelectorModal';
-import { AutoLine } from '@framework/Lines';
+import { AutoLine, TypeContext } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.StatusReport'
 import { ProjectEntity, ProjectLiteModel, ProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
@@ -153,6 +153,14 @@ export namespace StatusReportClient {
     maxReportDate?: string;
     maxReport?: Lite<StatusReportEntity>;
   }
+
+  export namespace Options {
+    export let KeyResults: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
+    export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+    export let MilestoneLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+    export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+    export let PendingDecsisionLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+  }
 }
 
 export function getStatusColor(status: ProgressType | undefined): string {
@@ -289,5 +297,4 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): R
     </OverlayTrigger>
   );
 }
-
 

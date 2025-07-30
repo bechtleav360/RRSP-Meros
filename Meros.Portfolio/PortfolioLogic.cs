@@ -126,20 +126,6 @@ public static class PortfolioLogic
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.BudgetProgress()).Do(p => p.ForceFormat = "p");
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
 
-            sb.Include<PlannedCapacityEntity>()
-                  .WithSave(PlannedCapacityOperation.Save)
-                  .WithDelete(PlannedCapacityOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.OrganizationalUnit,
-                      e.Source,
-                      e.StartDate,
-                      e.EndDate,
-                      e.CapacityAmount
-                  });
-
             sb.Include<PlannedBudgetEntity>()
               .WithSave(PlannedBudgetOperation.Save)
               .WithDelete(PlannedBudgetOperation.Delete)
@@ -172,6 +158,7 @@ public static class PortfolioLogic
             PortfolioApprovalLogic.Start(sb);
             ObjectiveLogic.Start(sb);
             ProjectPrioritizationLogic.Start(sb);
+            PlannedCapacityLogic.Start(sb);
         }
     }
 }

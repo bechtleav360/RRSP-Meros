@@ -116,7 +116,6 @@ public enum PortfolioMessage
 public class PortfolioLiteModel : ModelEntity
 {
     public string Name { get; set; }
-
     public PortfolioType Type { get; set; }
 
     [AutoExpressionField]

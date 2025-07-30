@@ -273,14 +273,11 @@ public enum ProjectInitiationMessage
 public class ProjectInitiationRequestLiteModel : ModelEntity
 {
     public ProjectInitiationRequestState State { get; set; }
-
     public Lite<PortfolioEntity>? Portfolio { get; set; }
-
     public Lite<ProjectEntity>? Project { get; set; }
-
+    public ProjectType Type { get; set; }
     [StringLengthValidator(Max = 200)]
     public string ProjectTitle { get; set; }
-
     [NumberBetweenValidator(0, 100)]
     public int? TotalScore { get; set; }
 

@@ -8,18 +8,18 @@ export default function PlannedCapacity(p: { ctx: TypeContext<PlannedCapacityEnt
     <div>
       <div className="row">
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.organizationalUnit)} />
+          <AutoLine ctx={ctx.subCtx(a => a.role)} readOnly={ctx.value.parent ? true : undefined} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.source)} />
+          <AutoLine ctx={ctx.subCtx(a => a.source)} readOnly />
         </div>
       </div>
       <div className="row">
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.startDate)} />
+          <AutoLine ctx={ctx.subCtx(a => a.startDate)} readOnly={ctx.value.parent ? true : undefined} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.endDate)} />
+          <AutoLine ctx={ctx.subCtx(a => a.endDate)} readOnly={ctx.value.parent ? true : undefined} />
         </div>
         <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(a => a.capacityAmount)} />
