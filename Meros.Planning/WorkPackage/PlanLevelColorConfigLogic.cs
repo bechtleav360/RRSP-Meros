@@ -28,7 +28,7 @@ public static class PlanLevelColorConfigLogic
                         {
                             Level = level,
                             ColorHex = GetDefaultColor(level)
-                        }.Save();
+                        }.Execute(PlanLevelColorConfigOperation.Save);
                     }
                 }
             };
