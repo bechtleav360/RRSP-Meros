@@ -1,6 +1,7 @@
 using DocumentFormat.OpenXml;
 using Meros.Planning.PSC;
 using Meros.Project;
+using Meros.Protocol;
 using Microsoft.SqlServer.Types;
 using Signum.Files;
 using Signum.Utilities.DataStructures;
@@ -159,8 +160,9 @@ public static class WorkPackageLogic
                     WorkPackageLogicHelpers.SyncWorkPackages(e, args);
                 },
             }.Register();
-        }
 
+            PlanLevelColorConfigLogic.Start(sb);
+        }
     }
 
     public static void SetPlannedEffort(ProjectWorkPackageEntity e)
@@ -357,7 +359,29 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 }
 
                 if (e.StartDate.HasValue && e.EndDate.HasValue && e.StartDate == e.EndDate)
+                {
                     e.WaitingDuration = 0;
+                    if(e.Milestone == null)
+                    {
+                        using (OperationLogic.AllowSave<MilestoneEntity>())
+                        {
+                            var milestone = new MilestoneEntity
+                            {
+                                Project = e.ProjectPlan.InDB(p => p.Project),
+                                Name = e.Title,
+                                TargetDate = e.StartDate.Value.ToDateOnly(),
+                            }.Save();
+                            e.Milestone = milestone.ToLite();
+                        }
+                    }
+                }
+                else if (e.Milestone != null)
+                {
+                    var ms = e.Milestone;
+                    e.Milestone = null;
+                    e.Save();
+                    ms.Delete();
+                }
 
                 e.Save();
 

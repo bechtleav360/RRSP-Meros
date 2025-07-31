@@ -1,7 +1,7 @@
-
 using Meros.Project;
 
-namespace Meros.Roadmap;
+namespace Meros.Planning.WorkPackage;
+
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class EventEntity : Entity
 {

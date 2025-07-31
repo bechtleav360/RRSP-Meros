@@ -9,7 +9,7 @@ import * as Project from '../../Meros.Project/Meros.Project'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
+import * as WorkPackage from '../WorkPackage/Meros.Planning.WorkPackage'
 import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 
@@ -197,7 +197,7 @@ export interface ProjectConstraintEntity extends Entities.Entity, IProjectScope 
   otherInformation: string | null;
   isEvent: boolean;
   eventDate: string /*DateOnly*/ | null;
-  event: Entities.Lite<Roadmap.EventEntity> | null;
+  event: Entities.Lite<WorkPackage.EventEntity> | null;
 }
 
 export namespace ProjectConstraintOperation {

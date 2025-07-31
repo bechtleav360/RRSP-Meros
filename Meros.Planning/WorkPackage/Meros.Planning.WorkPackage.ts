@@ -10,11 +10,27 @@ import * as PSC from '../PSC/Meros.Planning.PSC'
 import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Protocol from '../../Meros.Protocol/Meros.Protocol'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 
 export interface ProjectWorkPackageEntity {
   saving?: Promise<void> | "saved" | "error";
+}
+
+export const EventEntity: Type<EventEntity> = new Type<EventEntity>("Event");
+export interface EventEntity extends Entities.Entity {
+  Type: "Event";
+  project: Entities.Lite<Project.ProjectEntity>;
+  date: string /*DateOnly*/;
+  name: string;
+  color: string | null;
+  description: string | null;
+}
+
+export namespace EventOperation {
+  export const Save : Operations.ExecuteSymbol<EventEntity> = registerSymbol("Operation", "EventOperation.Save");
+  export const Delete : Operations.DeleteSymbol<EventEntity> = registerSymbol("Operation", "EventOperation.Delete");
 }
 
 export const PlanBaselineEntity: Type<PlanBaselineEntity> = new Type<PlanBaselineEntity>("PlanBaseline");
@@ -30,6 +46,28 @@ export namespace PlanBaselineOperation {
   export const Create : Operations.ConstructSymbol_From<PlanBaselineEntity, ProjectPlanEntity> = registerSymbol("Operation", "PlanBaselineOperation.Create");
   export const Save : Operations.ExecuteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Save");
   export const Delete : Operations.DeleteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Delete");
+}
+
+export const PlanLevel: EnumType<PlanLevel> = new EnumType<PlanLevel>("PlanLevel");
+export type PlanLevel =
+  "SuperPortfolio" |
+  "Portfolio" |
+  "Program" |
+  "Project" |
+  "Epic" |
+  "UseCase" |
+  "Task" |
+  "SubTask";
+
+export const PlanLevelColorConfigEntity: Type<PlanLevelColorConfigEntity> = new Type<PlanLevelColorConfigEntity>("PlanLevelColorConfig");
+export interface PlanLevelColorConfigEntity extends Entities.Entity {
+  Type: "PlanLevelColorConfig";
+  level: PlanLevel;
+  colorHex: string;
+}
+
+export namespace PlanLevelColorConfigOperation {
+  export const Save : Operations.ExecuteSymbol<PlanLevelColorConfigEntity> = registerSymbol("Operation", "PlanLevelColorConfigOperation.Save");
 }
 
 export const PlannerView: EnumType<PlannerView> = new EnumType<PlannerView>("PlannerView");
@@ -49,6 +87,8 @@ export interface ProjectPlanEntity extends Entities.Entity {
   weeksPerSprint: number;
   planTolerance: number;
   riskDrivenEffortWeight: number;
+  baselineColor: string | null;
+  events: Entities.MList<Entities.Lite<EventEntity>>;
 }
 
 export const ProjectPlanMixin: Type<ProjectPlanMixin> = new Type<ProjectPlanMixin>("ProjectPlanMixin");
@@ -101,6 +141,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   generatedFile: Files.FilePathEmbedded | null;
   issueKey: string | null;
   color: string | null;
+  milestone: Entities.Lite<Protocol.MilestoneEntity> | null;
 }
 
 export namespace ProjectWorkPackageOperation {

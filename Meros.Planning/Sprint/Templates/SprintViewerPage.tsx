@@ -32,11 +32,11 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import SelectorModal from '@framework/SelectorModal'
 import { DragDropContext, Draggable, Droppable, DroppableProvided, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
-import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../../../Meros.Roadmap/Meros.Roadmap'
 import TaskFilter from './TaskFilter'
 import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension'
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension'
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension'
+import { EventEntity } from '../../WorkPackage/Meros.Planning.WorkPackage'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -369,10 +369,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                                 columnOptionsMode: "ReplaceAll",
                                 columnOptions: [
                                   { token: MilestoneEntity.token(e => e.entity.name) },
-                                  { token: MilestoneEntity.token(e => e.entity.responsible) },
                                   { token: MilestoneEntity.token(e => e.entity.description) },
-                                  { token: MilestoneEntity.token(e => e.entity).mixin(MilestoneRoadmapMixin).append(a => a.roadmapTopic) },
-                                  { token: MilestoneEntity.token(e => e.entity.prerequisiteMilestone) },
                                 ],
                               }} />
                           </span>

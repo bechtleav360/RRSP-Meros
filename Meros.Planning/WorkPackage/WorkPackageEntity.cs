@@ -1,6 +1,7 @@
 using Meros.Planning.Base;
 using Meros.Planning.PSC;
 using Meros.Project;
+using Meros.Protocol;
 using Meros.Risk;
 using Meros.Tasks;
 using Microsoft.SqlServer.Types;
@@ -30,6 +31,12 @@ public class ProjectPlanEntity : Entity
 
     [NumberBetweenValidator(0, 1), Format("p0")]
     public decimal RiskDrivenEffortWeight { get; set; } = 0.5M;
+
+    [StringLengthValidator(Max = 7)]
+    public string? BaselineColor { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<EventEntity>> Events { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -142,6 +149,8 @@ public class ProjectWorkPackageEntity : Entity
 
     [StringLengthValidator(Max = 10)]
     public string? Color { get; set; }
+
+    public Lite<MilestoneEntity>? Milestone { get; set; }
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"WP.{RouteId}");

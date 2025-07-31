@@ -116,7 +116,6 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                     <br />
                     <AutoLine ctx={mctx.subCtx(b => b.name)} />
                     <AutoLine ctx={mctx.subCtx(b => b.targetDate)} />
-                    <EntityLine ctx={mctx.subCtx(b => b.responsible)} />
                     <AutoLine ctx={mctx.subCtx(b => b.description)} />
                   </div>
                 );

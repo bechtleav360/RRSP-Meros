@@ -1,10 +1,12 @@
-import { liteKey } from '@framework/Signum.Entities';
+import { JavascriptMessage, liteKey } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import * as React from 'react';
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils';
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
-import { useUpdatedRef } from '@framework/Hooks';
+import { useAPI, useUpdatedRef } from '@framework/Hooks';
 import { PlanOverviewInfo } from '../WorkPackageClient';
+import { Finder } from '../../../../Framework/Signum/React/Finder';
+import { PlanLevelColorConfigEntity } from '../Meros.Planning.WorkPackage';
 
 
 export const PLAN_LINE_COLOR = '#e2e6e9';
@@ -35,12 +37,12 @@ export function PlanOverviewChart(p: {
   expandedNodes: string[];
   setStartDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
   setEndDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
-}): React.JSX.Element {
+}): React.JSX.Element | string {
   const [mouseIsDown, setMouseIsDown] = React.useState(false);
   const [mouseIsMoved, setMouseIsMoved] = React.useState(false);
 
   var viewDaysCount = p.endDate.diff(p.startDate, 'days').days;
-
+  const levelColors = Finder.useFetchEntities({ queryName: PlanLevelColorConfigEntity })?.toMap(c => c.level, c => c.colorHex);
   const planDays = React.useMemo<PlanDay[]>(() => {
     return allDays(p.startDate, p.endDate);
   }, [p.startDate, p.endDate]);
@@ -76,6 +78,9 @@ export function PlanOverviewChart(p: {
     };
   }, []);
   var datePair = useUpdatedRef({ startDate: p.startDate, endDate: p.endDate });
+
+  if (levelColors === undefined)
+    return JavascriptMessage.loading.niceToString();
 
   function handleWheel(e: WheelEvent) {
     if (!e.ctrlKey && !e.altKey)
@@ -269,10 +274,9 @@ export function PlanOverviewChart(p: {
       })}
     </g>}
 
-    {/* portfolio or project  */}
+    {/* portfolio, project or work package */}
     <g>
       {p.nodes.filter(wpi => wpi.parent == null).map((wpi) => renderRow(wpi))}
-
     </g>
     {currentDate && <g transform={translate(posX(currentDate), 0)}>
       <line x1={0} y1={0} x2={0} y2={p.div.clientHeight} strokeDasharray="5" stroke='red' />
@@ -285,7 +289,7 @@ export function PlanOverviewChart(p: {
     const children = p.nodes.filter(n => n.parent && liteKey(n.parent) == liteKey(row.lite));
     const isExpanded = p.expandedNodes.contains(liteKey(row.lite));
     var wp = row.lite;
-    let wpColor = PLAN_WP_DONE;
+    let wpColor = levelColors?.get(row.level) ?? PLAN_WP_DONE;
     let wpHeight = yRule.size('wp');
     let rowHeight = yRule.size('row');
     var wpStartY = rowY;

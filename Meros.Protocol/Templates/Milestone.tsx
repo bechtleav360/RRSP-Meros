@@ -28,23 +28,9 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): Rea
               /> : <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
             }} />}
 
-          <AutoLine ctx={ctx.subCtx(m => m.startDate)} />
-          <AutoLine ctx={ctx.subCtx(m => m.targetDate)} />
-          <AutoLine ctx={ctx.subCtx(m => m.uncertainity)} />
         </div>
         <div className="col-sm-6">
-          <ProjectMemberLine ctx={ctx.subCtx(m => m.responsible)} project={ctx.value.project} />
-          <EntityCombo ctx={ctx.subCtx(m => m.prerequisiteMilestone)}
-            findOptions={{
-              queryName: MilestoneEntity,
-              filterOptions: [
-                { token: MilestoneEntity.token(m => m.project), value: ctx.value.project },
-                ctx.value.isNew ? undefined : { token: MilestoneEntity.token(m => m.entity), operation: 'DistinctTo', value: ctx.value },
-                ctx.value.isNew ? undefined : { token: MilestoneEntity.token(m => m.entity.prerequisiteMilestone), operation: 'DistinctTo', value: ctx.value }
-              ]
-            }}
-          />
-          <AutoLine ctx={ctx.subCtx(m => m.color)} />
+          <AutoLine ctx={ctx.subCtx(m => m.targetDate)} />
         </div>
       </div>
       <span >

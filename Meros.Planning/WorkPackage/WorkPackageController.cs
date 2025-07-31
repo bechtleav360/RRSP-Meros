@@ -72,7 +72,7 @@ public class WorkPackageController : ControllerBase
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,
-                    Level = prj.Type == ProjectType.Program ? EscalationLevel.Program : EscalationLevel.Project,
+                    Level = prj.Type == ProjectType.Program ? PlanLevel.Program : PlanLevel.Project,
                     ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
                 }).ToList();
             return projects.OrderByDescending(p => p.Level).ToList();
@@ -87,10 +87,10 @@ public class WorkPackageController : ControllerBase
                     StartDate = prtf.StartYear.HasValue ? DateOnly.Parse($"{prtf.StartYear}/01/01") : null,
                     EndDate = prtf.EndYear.HasValue ? DateOnly.Parse($"{prtf.EndYear}/12/31") : null,
                     Progress = prtf.Objective()!.Progress ?? 0,
-                    Level = prtf.Type == PortfolioType.SuperPortfolio ? EscalationLevel.SuperPortfolio : EscalationLevel.Portfolio
+                    Level = prtf.Type == PortfolioType.SuperPortfolio ? PlanLevel.SuperPortfolio : PlanLevel.Portfolio
                 }).ToList();
 
-            var parents = portfolios.Where(prtf => prtf.Level == EscalationLevel.Portfolio).Select(prtf => prtf.Lite).ToList();
+            var parents = portfolios.Where(prtf => prtf.Level == PlanLevel.Portfolio).Select(prtf => prtf.Lite).ToList();
             var projects = Database.Query<ProjectEntity>().Where(prj => 
                 (prj.Parent == null && prj.ProjectInitiationRequest() != null && prj.ProjectInitiationRequest()!.Portfolio != null && parents.Contains(prj.ProjectInitiationRequest()!.Portfolio!)) ||
                 (prj.Parent != null && prj.Parent!.Entity.ProjectInitiationRequest() != null && prj.Parent!.Entity.ProjectInitiationRequest()!.Portfolio != null && parents.Contains(prj.Parent.Entity.ProjectInitiationRequest()!.Portfolio!)))
@@ -101,7 +101,7 @@ public class WorkPackageController : ControllerBase
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,
-                    Level = prj.Type == ProjectType.Program ? EscalationLevel.Program : EscalationLevel.Project,
+                    Level = prj.Type == ProjectType.Program ? PlanLevel.Program : PlanLevel.Project,
                     ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
                 }).ToList();
 
@@ -118,6 +118,6 @@ public class PlanOverviewInfo
     public DateOnly? StartDate;
     public DateOnly? EndDate;
     public decimal Progress;
-    public EscalationLevel Level;
+    public PlanLevel Level;
     public Lite<ProjectPlanEntity>? ProjectPlan;
 }

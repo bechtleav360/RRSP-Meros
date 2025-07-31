@@ -1,7 +1,7 @@
 using Meros.Project;
 using Meros.Protocol;
 
-namespace Meros.Roadmap;
+namespace Meros.Planning.WorkPackage;
 public static class EventLogic
 {
 

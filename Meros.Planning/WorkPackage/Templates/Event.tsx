@@ -1,11 +1,8 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, AutoLine, TextBoxLine, TextAreaLine } from '@framework/Lines'
-import { EventEntity } from '../Meros.Roadmap';
-import { Finder } from "@framework/Finder"
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { ProjectProtocolMixin } from '../../Meros.Protocol/Meros.Protocol';
-import { DecryptCtx, LockedLine, UnlockedButton } from '../../Meros.Project/Cryptography';
+import { DecryptCtx, LockedLine, UnlockedButton } from '../../../Meros.Project/Cryptography';
 import { JavascriptMessage, toLite, toLiteFat } from '@framework/Signum.Entities';
+import { EventEntity } from '../Meros.Planning.WorkPackage';
 
 export default function Event(p: { ctx: TypeContext<EventEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

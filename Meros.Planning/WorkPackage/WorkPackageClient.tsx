@@ -2,9 +2,9 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { PlanBaselineEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
+import { EventEntity, PlanBaselineEntity, PlanLevel, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
-import { Lite, toLite } from '@framework/Signum.Entities';
+import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
@@ -15,6 +15,9 @@ import * as AppContext from "@framework/AppContext"
 import { PSCImportModel, PSCImportResultModel } from '../PSC/Meros.Planning.PSC';
 import { PortfolioEntity } from '../../Meros.Portfolio/Meros.Portfolio';
 import { EscalationLevel } from '../../Meros.Risk/Meros.Risk';
+import { EncryptedProjectStringFormatter, LockedIcon, decryptData, useCryptoKey } from '../../Meros.Project/Cryptography'
+import { useAPI } from '../../../Framework/Signum/React/Hooks';
+import { DateTime } from 'luxon'
 
 export namespace WorkPackageClient {
   
@@ -29,7 +32,26 @@ export namespace WorkPackageClient {
     Navigator.addSettings(new EntitySettings(ProjectPlanEntity, m => import('./Templates/ProjectPlan')));
     Navigator.addSettings(new EntitySettings(PlanBaselineEntity, m => import('./Templates/PlanBaseline'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(WorkPackageImportModel, m => import('./Templates/WorkPackageImportModel'), { modalSize: 'md' }));
+    Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
 
+    Navigator.addSettings(new EntitySettings(EventEntity, m => import('./Templates/Event'), {
+      renderEntity: r => <EncryptedEvent lite={toLite(r, r.isNew)} />,
+      renderLite: (lite, subStr) => <EncryptedEvent lite={lite} />
+    }));
+
+    Finder.addSettings({
+      queryName: EventEntity,
+      hiddenColumns: [
+        { token: EventEntity.token(a => a.project) },
+        { token: EventEntity.token(a => a.project.entity?.enableEncryption) }
+      ],
+    });
+
+    Finder.registerPropertyFormatter(EventEntity.tryPropertyRoute(r => r.name),
+      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
+
+    Finder.registerPropertyFormatter(EventEntity.tryPropertyRoute(r => r.description),
+      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Generate, {
       icon: 'gear',
       color: 'warning'
@@ -67,7 +89,7 @@ export namespace WorkPackageClient {
       },
     });
   }
-  
+
   export namespace API {
     export function exportWorkPackagesToExcel(projectPlan: Lite<ProjectPlanEntity>): void {
       ajaxPostRaw({ url: `/api/wp/exportWorkPackagesToExcel` }, projectPlan)
@@ -104,7 +126,46 @@ export interface PlanOverviewInfo {
   startDate: string;
   endDate: string;
   progress: number;
-  level: EscalationLevel | 'WorkPackage';
+  level: PlanLevel;
   projectPlan: Lite<ProjectPlanEntity> | null;
   depth: number;
- }
+}
+
+export function EncryptedText(p: { project: Lite<ProjectEntity>, text: string, cryptoKey: CryptoKey | null | "Locked", children?: (text: string | null) => React.ReactNode }): React.ReactNode {
+  var children = p.children ?? (text => text);
+
+  var decryptedData = useAPI(() => !p.cryptoKey ? Promise.resolve(p.text ?? "") : p.cryptoKey == "Locked" ? "" : decryptData(p.cryptoKey!, p.text, p.project), [p.text, p.cryptoKey]);
+
+  if (decryptedData === undefined)
+    return JavascriptMessage.loading.niceToString();
+
+  return children(decryptedData);
+}
+
+export function EncryptedEvent(p: { lite: Lite<EventEntity> }): React.JSX.Element | null {
+
+  var event = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
+    name: EventEntity.token(e => e.name),
+    date: EventEntity.token(e => e.date),
+    isEncrypted: EventEntity.token(e => e.project.entity?.enableEncryption),
+    project: EventEntity.token(e => e.project),
+  }), [p.lite]);
+
+  var cryptoKey = useCryptoKey(event?.project, event?.isEncrypted);
+  var decryptedData = useAPI(() => event == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, event.name, event.project), [event, cryptoKey]);
+
+  if (event === undefined || cryptoKey === undefined || decryptedData === undefined)
+    return <div>{JavascriptMessage.loading.niceToString()}</div>;
+
+  if (event == null)
+    return null;
+
+  var date = DateTime.fromISO(event.date).toLocaleString();
+  if (cryptoKey === null)
+    return (<span >{event.name} at {date}</span>);
+
+  if (cryptoKey == "Locked")
+    return <LockedIcon />;
+
+  return (<span >{decryptedData} at {date}</span>);
+}  

@@ -4,7 +4,7 @@ import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
 import { Entity, getToString, JavascriptMessage, liteKey, toLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
-import { ProjectWorkPackageEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
+import { PlanLevel, ProjectWorkPackageEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { DateTime } from 'luxon'
 import { useEffect } from 'react'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR } from './ProjectPlannerChart'
@@ -29,7 +29,7 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
 
   const nodes = useAPI(() => !params.liteKey ? Promise.resolve(null) : WorkPackageClient.API.getPlanOverviewInfo(params.liteKey).then(list => {
     var map = list.toMap(l => liteKey(l.lite));
-    list.forEach(n => {
+    list.orderBy(a => a.parent?.id ?? '0').forEach(n => {
       n.depth = n.parent != null ? map.get(liteKey(n.parent))!.depth + 1 : 0;
     });
     return list;
@@ -127,16 +127,21 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
                   progress: ProjectWorkPackageEntity.token(wp => wp.entity.progress),
                   routeId: ProjectWorkPackageEntity.token(wp => wp.routeId),
                 }).then(list => {
-                  var wpis = list.orderBy(l => l.routeId).map(wp => softCast<PlanOverviewInfo>({
-                    lite: wp.lite,
-                    parent: wp.parent ? wp.parent : node.lite,
-                    startDate: wp.startDate!,
-                    endDate: wp.endDate!,
-                    progress: wp.progress,
-                    level: 'WorkPackage',
-                    projectPlan: null,
-                    depth: node.depth + (wp.routeId?.match(/\./g)!.length ?? 1)
-                  }));
+                  var wpis = list.orderBy(l => l.routeId).map(wp => {
+                    var wpLevel = wp.routeId?.match(/\./g)!.length ?? 0;
+                    if (wpLevel > 3) 
+                      wpLevel = 3;
+                    return softCast<PlanOverviewInfo>({
+                      lite: wp.lite,
+                      parent: wp.parent ? wp.parent : node.lite,
+                      startDate: wp.startDate!,
+                      endDate: wp.endDate!,
+                      progress: wp.progress,
+                      level: PlanLevel.values()[PlanLevel.index('Epic') + wpLevel],
+                      projectPlan: null,
+                      depth: node.depth + (wp.routeId?.match(/\./g)!.length ?? 1)
+                    })
+                  });
                   nodes.push(...wpis);
                   setCachedProjects(oldList => [...oldList, liteKey(node.lite)]);
                   setExpandedNodes(list => [...list, liteKey(node.lite)]);

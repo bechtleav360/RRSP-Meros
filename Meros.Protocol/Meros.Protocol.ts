@@ -84,13 +84,8 @@ export interface MilestoneEntity extends Entities.Entity {
   Type: "Milestone";
   project: Entities.Lite<Project.ProjectEntity>;
   name: string;
-  startDate: string /*DateOnly*/;
   targetDate: string /*DateOnly*/;
-  uncertainity: number | null;
   description: string | null;
-  responsible: Entities.Lite<Project.IProjectMember>;
-  prerequisiteMilestone: Entities.Lite<MilestoneEntity> | null;
-  color: string | null;
   order: number;
 }
 

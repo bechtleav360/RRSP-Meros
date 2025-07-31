@@ -23,7 +23,6 @@ public static class MilestoneLogic
                     e.Id,
                     e.Name,
                     e.TargetDate,
-                    e.Responsible,
                     e.Project
                 });
 

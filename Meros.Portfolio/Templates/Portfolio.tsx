@@ -4,26 +4,25 @@ import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioE
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
-import { FrameMessage, getToString, Lite, liteKey, toLite } from "@framework/Signum.Entities";
+import { getToString, Lite, liteKey, toLite } from "@framework/Signum.Entities";
 import { addAdditionalTabs } from "../../../Framework/Signum/React/Frames/WidgetEmbedded";
 import { ColumnOption, SearchControl, SearchControlHandler, SearchValue } from "@framework/Search";
-import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
-import UserCircle from "@extensions/Signum.Authorization/Templates/UserCircle";
 import { DimensionScore, ProjectInitPack, RadarChart } from "./RadarChart";
 import { Finder } from "@framework/Finder";
 import { useAPI, useForceUpdate } from "@framework/Hooks";
-import { ChartColumnType } from "@extensions/Signum.Chart/Signum.Chart";
 import { softCast } from "@framework/Globals";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as AppContext from "@framework/AppContext"
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
-
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
+  const [typeIsReadonly, setTypeIsReadonly] = React.useState(ctx.value.parentPortfolio != null);
+
   return (
     <div>
-      <Tabs id="appTabs" defaultActiveKey={"overview"} mountOnEnter unmountOnExit>
+      <Tabs id="appTabs" mountOnEnter unmountOnExit>
+        {addAdditionalTabs(p.ctx.frame)}
         <Tab eventKey="overview" title={PortfolioMessage.Overview.niceToString()} >
           <div className="row">
               <div className="col-sm-3">
@@ -40,18 +39,17 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
                   </div>
               </div>
             <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(a => a.type)} readOnly
+              <AutoLine ctx={ctx.subCtx(a => a.type)} readOnly={typeIsReadonly ? true : undefined}
                 onChange={e => {
                   if (ctx.value.type == 'SuperPortfolio') {
                     ctx.value.parentPortfolio = null;
-                    ctx.value.modified = true;
                     forceUpdate();
                   }
                 }}
               />
             </div>
             <div className="col-sm-2">
-              {ctx.value.type == 'Portfolio' && < EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} readOnly findOptions={{
+              {ctx.value.type == 'Portfolio' && <EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} readOnly findOptions={{
                 queryName: PortfolioEntity,
                 filterOptions: [
                   { token: PortfolioEntity.token(p => p.entity.type), value: PortfolioType.value('SuperPortfolio'), frozen: true },
@@ -83,7 +81,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           }} />}
         </Tab>
 
-        {ctx.value.type == 'Portfolio' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
+        {!ctx.value.isNew && ctx.value.type == 'Portfolio' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
           queryName: ProjectInitiationRequestEntity,
           filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
         }} /></span>}>
@@ -98,7 +96,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           }} />
         </Tab>}
 
-        {ctx.value.type == 'SuperPortfolio' && <Tab eventKey="portfolio" title={<span>{PortfolioMessage.SubPortfolios.niceToString()} <SearchValue findOptions={{
+        {!ctx.value.isNew && ctx.value.type == 'SuperPortfolio' && <Tab eventKey="portfolio" title={<span>{PortfolioMessage.SubPortfolios.niceToString()} <SearchValue findOptions={{
           queryName: PortfolioEntity,
           filterOptions: [{ token: PortfolioEntity.token(a => a.parentPortfolio), value: ctx.value, frozen: true }]
         }} /></span>}>
@@ -150,15 +148,15 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           </div>}
         </Tab>
         <Tab eventKey="risk" title={PortfolioMessage.RisksAndDependencies.niceToString()}>
-          <SearchControl findOptions={{
+          {!ctx.value.isNew && <SearchControl findOptions={{
             queryName: PortfolioRelationshipEntity,
             filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
             columnOptionsMode: 'ReplaceAll',
             columnOptions: [
               { token: PortfolioRelationshipEntity.token(a => a.target) },
-              { token: PortfolioRelationshipEntity.token(a => a.type) },  
+              { token: PortfolioRelationshipEntity.token(a => a.type) },
             ]
-          }} />
+          }} />}
           <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
             getComponent={rctx => {
               return (
@@ -189,7 +187,6 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
             filterOptions: [{ token: ProjectPrioritizationEntity.token(a => a.entity.portfolio), value: ctx.value, frozen: true }]
           }} />
         </Tab>}
-        {addAdditionalTabs(p.ctx.frame)}
       </Tabs>
     </div>
   );

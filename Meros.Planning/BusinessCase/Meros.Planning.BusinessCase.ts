@@ -9,11 +9,11 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as PSC from '../PSC/Meros.Planning.PSC'
 import * as Base from '../Base/Meros.Planning.Base'
+import * as WorkPackage from '../WorkPackage/Meros.Planning.WorkPackage'
 import * as Protocol from '../../Meros.Protocol/Meros.Protocol'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
-import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
 
 
 export const BusinessCaseBaselineEmbedded: Type<BusinessCaseBaselineEmbedded> = new Type<BusinessCaseBaselineEmbedded>("BusinessCaseBaselineEmbedded");
@@ -103,7 +103,7 @@ export interface CharterEntity extends Entities.Entity {
   milestons: Entities.MList<Entities.Lite<Protocol.MilestoneEntity>>;
   resources: string | null;
   roles: Entities.MList<Entities.Lite<Base.PlanningRoleEntity>>;
-  reviewDates: Entities.MList<Entities.Lite<Roadmap.EventEntity>>;
+  reviewDates: Entities.MList<Entities.Lite<WorkPackage.EventEntity>>;
   method: CharterTextBlockEntity | null;
   summary: CharterTextBlockEntity | null;
   changeManagement: CharterTextBlockEntity | null;

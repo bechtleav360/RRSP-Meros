@@ -3,12 +3,13 @@ import { AutoLine, EntityCombo, EntityLine, TypeContext } from "../../../../Fram
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { SearchControl, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import { Navigator } from "@framework/Navigator";
-import { ProjectPlanEntity, ProjectPlanMixin, WorkPackageMessage } from "../Meros.Planning.WorkPackage";
+import { EventEntity, ProjectPlanEntity, ProjectPlanMixin, WorkPackageMessage } from "../Meros.Planning.WorkPackage";
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
 import { getMixin, liteKey, toLite } from "@framework/Signum.Entities";
 import { useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as AppContext from "@framework/AppContext"
+import { MilestoneEntity } from "../../../Meros.Protocol/Meros.Protocol";
 
 export function ProjectPlans(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 6 });
@@ -50,8 +51,39 @@ export function ProjectPlans(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.
       {ctx.value.type == 'Program' && <button className='btn btn-sm btn-outline-secondary mt-2' onClick={e => {
         e.preventDefault();
         AppContext.pushOrOpenInTab(`/planOverview/${liteKey(toLite(ctx.value))}`, e);
-      }}><FontAwesomeIcon icon='chart-gantt' className='me-1'></FontAwesomeIcon>{WorkPackageMessage.PlanOverview.niceToString()}</button>
-      }
+      }}><FontAwesomeIcon icon='chart-gantt' className='me-1'></FontAwesomeIcon>
+        {WorkPackageMessage.PlanOverview.niceToString()}
+      </button>}
+
+      <div className="row">
+        <div className="col-sm-6">
+          {EventEntity.tryTypeInfo() != null && <div className='mt-5'>
+            <h5>{EventEntity.nicePluralName()}</h5>
+            <SearchControl
+              findOptions={{
+                queryName: EventEntity,
+                filterOptions: [
+                  { token: EventEntity.token(a => a.project), value: ctx.value },
+                ],
+              }}
+            />
+          </div>}
+        </div>
+        <div className="col-sm-6">
+          {MilestoneEntity.tryTypeInfo() != null && <div className='mt-5'>
+            <h5>{MilestoneEntity.nicePluralName()}</h5>
+            <SearchControl
+              findOptions={{
+                queryName: MilestoneEntity,
+                filterOptions: [
+                  { token: MilestoneEntity.token(a => a.project), value: ctx.value },
+                ],
+              }}
+            />
+          </div>}
+        </div>
+      </div>
+
     </div>
   );
 }

@@ -47,7 +47,7 @@ export namespace RiskClient {
     });
   
     Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
-      vr.insertAfterLine(m => m.color, ctx => [<AutoLine ctx={ctx.subCtx(MilestoneRiskMixin).subCtx(m => m.addToRisk)} />]);
+      vr.insertAfterLine(m => m.targetDate, ctx => [<AutoLine ctx={ctx.subCtx(MilestoneRiskMixin).subCtx(m => m.addToRisk)} />]);
     });
     
     Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
