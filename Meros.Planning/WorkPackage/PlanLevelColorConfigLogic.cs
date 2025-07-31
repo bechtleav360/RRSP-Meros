@@ -24,11 +24,12 @@ public static class PlanLevelColorConfigLogic
                 {
                     if (!Database.Query<PlanLevelColorConfigEntity>().Any(a => a.Level == level))
                     {
-                        new PlanLevelColorConfigEntity
-                        {
-                            Level = level,
-                            ColorHex = GetDefaultColor(level)
-                        }.Execute(PlanLevelColorConfigOperation.Save);
+                        using (OperationLogic.AllowSave<PlanLevelColorConfigEntity>())
+                            new PlanLevelColorConfigEntity
+                            {
+                                Level = level,
+                                ColorHex = GetDefaultColor(level)
+                            }.Save();
                     }
                 }
             };
