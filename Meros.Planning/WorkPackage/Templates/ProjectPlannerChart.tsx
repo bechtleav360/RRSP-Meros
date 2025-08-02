@@ -9,7 +9,6 @@ import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlanne
 import { minusWorkingDays, NodeInfo, plusWorkingDays, PreviousVersionInfo, WPInfo } from './ProjectPlannerPage';
 import { isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
-import { EncryptedText } from '../WorkPackageClient';
 import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/TextEllipsis';
 import { Color } from '@framework/Basics/Color'
 

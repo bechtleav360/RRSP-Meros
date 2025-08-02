@@ -145,6 +145,7 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
 }
 
 export namespace ProjectWorkPackageOperation {
+  export const CreateMilestones : Operations.ConstructSymbol_FromMany<ProjectWorkPackageEntity, Protocol.MilestoneEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.CreateMilestones");
   export const Save : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Move");
@@ -281,6 +282,7 @@ export namespace WorkPackageMessage {
   export const UpdateCalculation: MessageKey = new MessageKey("WorkPackageMessage", "UpdateCalculation");
   export const TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically: MessageKey = new MessageKey("WorkPackageMessage", "TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically");
   export const PlanOverview: MessageKey = new MessageKey("WorkPackageMessage", "PlanOverview");
+  export const Options: MessageKey = new MessageKey("WorkPackageMessage", "Options");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

@@ -2,8 +2,11 @@ using DocumentFormat.OpenXml;
 using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Protocol;
+using Meros.WorkLogs;
+using Meros.WorkLogs.Documents;
 using Microsoft.SqlServer.Types;
 using Signum.Files;
+using Signum.Utilities;
 using Signum.Utilities.DataStructures;
 using Signum.Word;
 using System.Collections.ObjectModel;
@@ -161,7 +164,19 @@ public static class WorkPackageLogic
                 },
             }.Register();
 
+            Schema.Current.EntityEvents<MilestoneEntity>().Saved += (e, args) => {
+                var wp = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Milestone.Is(e)).SingleOrDefault();
+                if (wp != null) {
+                    wp.StartDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
+                    wp.EndDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
+
+                }
+            
+            };
+
             PlanLevelColorConfigLogic.Start(sb);
+
+
         }
     }
 
@@ -316,6 +331,31 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
     public static void Register()
     {
+        new ConstructFromMany<MilestoneEntity>(ProjectWorkPackageOperation.CreateMilestones)
+        {
+            Construct = (lites, args) =>
+            {
+                var projectPlan = args.GetArg<Lite<ProjectPlanEntity>>();
+                var milestones = lites.RetrieveList();
+
+                var result = new List<ProjectWorkPackageEntity>();
+                foreach (var item in milestones)
+                {
+                    var wp = new ProjectWorkPackageEntity
+                    {
+                        ProjectPlan = projectPlan,
+                        Milestone = item.ToLite(),
+                        StartDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
+                        EndDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
+                        Title = item.Name,
+                        EffectiveDuration = 0,
+                    }.Execute(ProjectWorkPackageOperation.Save);
+                    result.Add(wp);                    
+                }
+                return result.Only();
+            },
+        }.Register();
+
         new Execute(ProjectWorkPackageOperation.Save)
         {
             CanBeNew = true,
@@ -358,30 +398,8 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     }
                 }
 
-                if (e.StartDate.HasValue && e.EndDate.HasValue && e.StartDate == e.EndDate)
-                {
+                if (e.Milestone != null || e.StartDate.HasValue && e.EndDate.HasValue && e.StartDate == e.EndDate)
                     e.WaitingDuration = 0;
-                    if(e.Milestone == null)
-                    {
-                        using (OperationLogic.AllowSave<MilestoneEntity>())
-                        {
-                            var milestone = new MilestoneEntity
-                            {
-                                Project = e.ProjectPlan.InDB(p => p.Project),
-                                Name = e.Title,
-                                TargetDate = e.StartDate.Value.ToDateOnly(),
-                            }.Save();
-                            e.Milestone = milestone.ToLite();
-                        }
-                    }
-                }
-                else if (e.Milestone != null)
-                {
-                    var ms = e.Milestone;
-                    e.Milestone = null;
-                    e.Save();
-                    ms.Delete();
-                }
 
                 e.Save();
 

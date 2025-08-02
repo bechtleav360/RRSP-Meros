@@ -34,10 +34,7 @@ export namespace WorkPackageClient {
     Navigator.addSettings(new EntitySettings(WorkPackageImportModel, m => import('./Templates/WorkPackageImportModel'), { modalSize: 'md' }));
     Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
 
-    Navigator.addSettings(new EntitySettings(EventEntity, m => import('./Templates/Event'), {
-      renderEntity: r => <EncryptedEvent lite={toLite(r, r.isNew)} />,
-      renderLite: (lite, subStr) => <EncryptedEvent lite={lite} />
-    }));
+    Navigator.addSettings(new EntitySettings(EventEntity, m => import('./Templates/Event')));
 
     Finder.addSettings({
       queryName: EventEntity,
@@ -47,11 +44,6 @@ export namespace WorkPackageClient {
       ],
     });
 
-    Finder.registerPropertyFormatter(EventEntity.tryPropertyRoute(r => r.name),
-      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
-
-    Finder.registerPropertyFormatter(EventEntity.tryPropertyRoute(r => r.description),
-      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Generate, {
       icon: 'gear',
       color: 'warning'
@@ -130,42 +122,3 @@ export interface PlanOverviewInfo {
   projectPlan: Lite<ProjectPlanEntity> | null;
   depth: number;
 }
-
-export function EncryptedText(p: { project: Lite<ProjectEntity>, text: string, cryptoKey: CryptoKey | null | "Locked", children?: (text: string | null) => React.ReactNode }): React.ReactNode {
-  var children = p.children ?? (text => text);
-
-  var decryptedData = useAPI(() => !p.cryptoKey ? Promise.resolve(p.text ?? "") : p.cryptoKey == "Locked" ? "" : decryptData(p.cryptoKey!, p.text, p.project), [p.text, p.cryptoKey]);
-
-  if (decryptedData === undefined)
-    return JavascriptMessage.loading.niceToString();
-
-  return children(decryptedData);
-}
-
-export function EncryptedEvent(p: { lite: Lite<EventEntity> }): React.JSX.Element | null {
-
-  var event = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
-    name: EventEntity.token(e => e.name),
-    date: EventEntity.token(e => e.date),
-    isEncrypted: EventEntity.token(e => e.project.entity?.enableEncryption),
-    project: EventEntity.token(e => e.project),
-  }), [p.lite]);
-
-  var cryptoKey = useCryptoKey(event?.project, event?.isEncrypted);
-  var decryptedData = useAPI(() => event == null || cryptoKey == null || cryptoKey == "Locked" ? Promise.resolve(null) : decryptData(cryptoKey, event.name, event.project), [event, cryptoKey]);
-
-  if (event === undefined || cryptoKey === undefined || decryptedData === undefined)
-    return <div>{JavascriptMessage.loading.niceToString()}</div>;
-
-  if (event == null)
-    return null;
-
-  var date = DateTime.fromISO(event.date).toLocaleString();
-  if (cryptoKey === null)
-    return (<span >{event.name} at {date}</span>);
-
-  if (cryptoKey == "Locked")
-    return <LockedIcon />;
-
-  return (<span >{decryptedData} at {date}</span>);
-}  

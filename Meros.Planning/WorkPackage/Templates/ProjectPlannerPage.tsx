@@ -2,7 +2,7 @@ import * as React from 'react'
 import { unstable_useBlocker, useParams } from "react-router-dom"
 import { TypeContext, EnumLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
-import { JavascriptMessage, Lite, getToString, is, toLite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, getToString, is, newMListElement, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
@@ -15,7 +15,7 @@ import * as AppContext from '@framework/AppContext'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
-import { PlanBaselineEntity, PlanBaselineOperation, ProjectPlanEntity, ProjectPlannerModel, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageImportModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
+import { EventEntity, PlanBaselineEntity, PlanBaselineOperation, ProjectPlanEntity, ProjectPlannerModel, ProjectPlanOperation, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageImportModel, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { CollaboratedUsers, isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient'
 import { PSCMessage } from '../../PSC/Meros.Planning.PSC'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
@@ -28,6 +28,9 @@ import { DraggedOverInfo, ProjectPlannerRow } from './ProjectPlannerRow'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
+import { NavDropdown } from 'react-bootstrap';
+import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol'
+import { Constructor } from '../../../../Framework/Signum/React/Constructor'
 
 
 export interface NodeInfo {
@@ -580,38 +583,92 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         <div className="col-sm-10 p-0 d-flex justify-content-end align-items-center">
           <CollaboratedUsers connections={connections} />
           {model.selectedView == 'Effort' && <div className='mx-2'><CheckboxLine ctx={modelCtx.subCtx(m => m.earliestPossibleEnd)} inlineCheckbox onChange={forceUpdate} /></div>}
-          {projectPlan && <button className="btn btn-sm btn-outline-secondary py-0" style={{ height: 31 }} onClick={handleDownloadChartClick(svgRef, nodes, expandedNodes, projectPlan)}>
-            <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
-          </button>}
-          {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2 py-0' style={{ height: 31 }} onClick={async e => {
-            e.preventDefault();
-            var model = await Navigator.view(WorkPackageImportModel.New({ projectPlan: toLite(projectPlan) }));
+          <NavDropdown title={WorkPackageMessage.Options.niceToString()} className="mx-3" >
+            {nodes && <NavDropdown.Item onClick={e => {
+              e.preventDefault();
+              MessageModal.show({
+                title: WorkPackageMessage.Summary.niceToString(),
+                message: <WorkPackagesSummary workPackages={nodes.map(n => n.node)} projectPlan={projectPlan} />,
+                size: 'lg',
+                style: 'info',
+                buttons: 'ok'
+              })
+            }}>
+              {WorkPackageMessage.Summary.niceToString()}
+            </NavDropdown.Item>}
+            <NavDropdown.Divider />
+            <NavDropdown.Item onClick={async e => {
+              e.preventDefault();
+              var events = await Finder.findMany<EventEntity>({
+                queryName: EventEntity,
+                filterOptions: [
+                  { token: EventEntity.token(a => a.project), value: projectPlan.project, frozen: true },
+                  { token: EventEntity.token(a => a.entity), operation: 'IsNotIn', value: projectPlan.events.map(a => a.element), frozen: true }
+                ]
+              });
+              if (!events || events.length == 0)
+                return;
 
-            if (!model)
-              return;
+              events.forEach(a => projectPlan.events.push(newMListElement(a)));
+              await Operations.API.executeEntity(projectPlan, ProjectPlanOperation.Save);
+              reloadProjectPlan();
+            }}>
+              {EventEntity.nicePluralName()}
+            </NavDropdown.Item>
+            {nodes && <NavDropdown.Item onClick={async e => {
+              e.preventDefault();
+              var milestones = await Finder.findMany<MilestoneEntity>({
+                queryName: MilestoneEntity,
+                filterOptions: [
+                  { token: MilestoneEntity.token(a => a.project), value: projectPlan.project, frozen: true },
+                  { token: MilestoneEntity.token(a => a.entity), operation: 'IsNotIn', value: nodes.filter(n => n.node.milestone != null).map(n => n.node.milestone!), frozen: true }
+                ]
+              });
+              if (!milestones || milestones.length == 0)
+                return;
 
-            var res = await WorkPackageClient.API.importFromExcel(model);
-            await MessageModal.show({
-              size: 'lg',
-              title: "Import result",
-              message: <div className='p-2'>
-                {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsAreImported.niceToString(res.importedCount)}</div>}
-                {res.alreadyExistsCount > 0 && <div className='alert alert-warning'> {PSCMessage._0RowsAlreadyExistAndAreNotImported.niceToString(res.alreadyExistsCount)}</div>}
-                {res.errorCount > 0 && <div className='alert alert-danger'> {PSCMessage._0RowsHaveErrorAndAreNotImported.niceToString(res.errorCount)}</div>}
-                {res.errors.length > 0 && <div className='text-danger'><h5>Errors</h5><ul> {res.errors.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
-              </div>,
-              buttons: 'ok'
-            })
-            if (res.importedCount > 0)
+              await Operations.API.constructFromMany(milestones, ProjectWorkPackageOperation.CreateMilestones, toLite(projectPlan));
               reloadNodes();
-          }}>
-            {PSCMessage.ImportFromExcel.niceToString()}
-          </button>}
-          {projectPlan && <button className='btn btn-sm btn-outline-secondary ms-2 py-0' style={{ height: 31 }} onClick={e => {
-            e.preventDefault();
-            WorkPackageClient.API.exportWorkPackagesToExcel(toLite(projectPlan!));
-          }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
-          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary ms-2 py-0" style={{ height:31 }} onClick={async e => {
+            }}>
+              {MilestoneEntity.nicePluralName()}
+            </NavDropdown.Item>}
+            <NavDropdown.Divider />
+            <NavDropdown.Item onClick={() => handleDownloadChartClick(svgRef, nodes, expandedNodes, projectPlan)}>
+              <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
+            </NavDropdown.Item>
+            <NavDropdown.Item onClick={async e => {
+              e.preventDefault();
+              var model = await Navigator.view(WorkPackageImportModel.New({ projectPlan: toLite(projectPlan) }));
+
+              if (!model)
+                return;
+
+              var res = await WorkPackageClient.API.importFromExcel(model);
+              await MessageModal.show({
+                size: 'lg',
+                title: "Import result",
+                message: <div className='p-2'>
+                  {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsAreImported.niceToString(res.importedCount)}</div>}
+                  {res.alreadyExistsCount > 0 && <div className='alert alert-warning'> {PSCMessage._0RowsAlreadyExistAndAreNotImported.niceToString(res.alreadyExistsCount)}</div>}
+                  {res.errorCount > 0 && <div className='alert alert-danger'> {PSCMessage._0RowsHaveErrorAndAreNotImported.niceToString(res.errorCount)}</div>}
+                  {res.errors.length > 0 && <div className='text-danger'><h5>Errors</h5><ul> {res.errors.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
+                </div>,
+                buttons: 'ok'
+              })
+              if (res.importedCount > 0)
+                reloadNodes();
+            }}>
+              {PSCMessage.ImportFromExcel.niceToString()}
+            </NavDropdown.Item>
+            <NavDropdown.Item onClick={e => {
+              e.preventDefault();
+              WorkPackageClient.API.exportWorkPackagesToExcel(toLite(projectPlan!));
+            }}>
+              {PSCMessage.ExportToExcel.niceToString()}
+            </NavDropdown.Item>
+          </NavDropdown >
+
+          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary ms-2 py-0" style={{ height: 31 }} onClick={async e => {
             e.preventDefault();
             var res = await MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
@@ -629,16 +686,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               reloadNodes();
             });
           }}><FontAwesomeIcon className='mx-1' icon='arrows-retweet' /> {WorkPackageMessage.UpdateManualByEffort.niceToString()}</button>}
-          {projectPlan && nodes && <button className="btn btn-sm btn-outline-secondary mx-2 py-0" style={{ height: 31 }} onClick={e => {
-            e.preventDefault();
-            MessageModal.show({
-              title: WorkPackageMessage.Summary.niceToString(),
-              message: <WorkPackagesSummary workPackages={nodes.map(n => n.node)} projectPlan={projectPlan} />,
-              size: 'lg',
-              style: 'info',
-              buttons: 'ok'
-            })
-          }}>{WorkPackageMessage.Summary.niceToString()}</button>}
+
           {projectPlan && wpInfos && model.selectedView == 'Baseline' && <button className="btn btn-sm btn-outline-secondary me-2 py-0" style={{ height: 31 }} onClick={async e => {
             e.preventDefault();
             var baseline = await Operations.API.constructFromEntity(projectPlan, PlanBaselineOperation.Create);

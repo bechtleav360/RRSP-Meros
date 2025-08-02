@@ -65,10 +65,7 @@ export namespace ProtocolClient {
     }));
   
     Navigator.addSettings(new EntitySettings(ProtocolEmailRecipientsModel, t => import('./Templates/ProtocolEmailRecipientsModel'), { modalSize: "md" }));
-    Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone'), {
-        renderEntity: r => <EncryptedMilestone lite={toLite(r, r.isNew)} />,
-        renderLite: (lite, subStr) => <EncryptedMilestone lite={lite} />
-      }));
+    Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone')));
     Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(ProtocolTemplateEntity, m => import('./Templates/ProtocolTemplate')));
   
@@ -354,20 +351,9 @@ export namespace ProtocolClient {
               columnOptionsMode: "ReplaceAll"
             }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None"));
     };
-  
-    Finder.addSettings({
-      queryName: MilestoneEntity,
-      hiddenColumns: [
-        { token: MilestoneEntity.token(a => a.project) },
-        { token: MilestoneEntity.token(a => a.project.entity?.enableEncryption) }
-      ],
-    });
-  
-    Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.name),
-      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} />, true));
-  
+    
     Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.description),
-      new Finder.CellFormatter((val, ctx) => <EncryptedProjectStringFormatter data={val} ctx={ctx} multiLine />, true));
+      new Finder.CellFormatter((val, ctx) => <HtmlViewer text={val} />, true));
   }
   
   export function selectProtocolType(proj: Lite<Entity>): Promise<Lite<ProtocolTypeEntity> | undefined> {

@@ -155,10 +155,10 @@ export async function setPassword(project: Lite<ProjectEntity>): Promise<void> {
     return;
   }
 
-  setProjectPasswork(project, password);
+  setProjectPassword(project, password);
 }
 
-export function setProjectPasswork(project: Lite<ProjectEntity>, password: any): void {
+export function setProjectPassword(project: Lite<ProjectEntity>, password: any): void {
     window.localStorage.setItem(`passKey${project.id}`, pack(encode(password)));
     cryptoKeyCache.delete(project.id as number);
     document.dispatchEvent(new CustomEvent("projectPassword", { detail: project.id }));

@@ -180,6 +180,7 @@ public class ProjectWorkPackageEntity : Entity
 [AutoInit]
 public static class ProjectWorkPackageOperation
 {
+    public static readonly ConstructSymbol<ProjectWorkPackageEntity>.FromMany<MilestoneEntity> CreateMilestones;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Save;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> CreateSibling;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Move;
@@ -326,7 +327,8 @@ public enum WorkPackageMessage
     UpdateCalculation,
     [Description("These nodes will be affected: \n{0} \nDo you want to update their dates automatically?")]    
     TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically,
-    PlanOverview
+    PlanOverview,
+    Options
 }
 
 public class SavePlanModel : ModelEntity

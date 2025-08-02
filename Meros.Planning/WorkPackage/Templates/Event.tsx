@@ -1,7 +1,5 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, AutoLine, TextBoxLine, TextAreaLine } from '@framework/Lines'
-import { DecryptCtx, LockedLine, UnlockedButton } from '../../../Meros.Project/Cryptography';
-import { JavascriptMessage, toLite, toLiteFat } from '@framework/Signum.Entities';
 import { EventEntity } from '../Meros.Planning.WorkPackage';
 
 export default function Event(p: { ctx: TypeContext<EventEntity> }): React.JSX.Element {
@@ -12,32 +10,14 @@ export default function Event(p: { ctx: TypeContext<EventEntity> }): React.JSX.E
       <div className="row">
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(r => r.project)} readOnly />
-          {ctx.value.project && <DecryptCtx
-            ctx={ctx.subCtx(r => r.name)}
-            project={ctx.value.project}
-            children={opt => {
-              if (opt.isLoading)
-                return <>{JavascriptMessage.loading.niceToString()}</>;
-              return (opt.ctx ? <TextBoxLine ctx={opt.ctx} extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />} /> :
-                <LockedLine ctx={ctx.subCtx(r => r.name)} project={ctx.value.project} />);
-            }} />}
+          <TextBoxLine ctx={ctx.subCtx(r => r.name)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(r => r.date)} />
           <AutoLine ctx={ctx.subCtx(r => r.color)} />
         </div>
       </div>
-      {ctx.value.project && <DecryptCtx
-        onlySetOnBlur
-        ctx={ctx.subCtx(r => r.description)}
-        project={ctx.value.project}
-        children={opt => {
-          if (opt.isLoading)
-            return <>{JavascriptMessage.loading.niceToString()}</>;
-          return (opt.ctx ? <TextAreaLine ctx={opt.ctx} labelColumns={2} valueHtmlAttributes={{ onBlur: opt.onBlur }}
-            extraButtons={() => opt.isEncryped && <UnlockedButton project={ctx.value.project} />}
-          /> : <LockedLine ctx={ctx.subCtx(r => r.description, { labelColumns: 2 })} project={ctx.value.project} />);
-        }} />}
+      <TextAreaLine ctx={ctx.subCtx(r => r.description)} labelColumns={2} />
     </div>
   );
 }
