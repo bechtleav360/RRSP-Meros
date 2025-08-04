@@ -65,7 +65,7 @@ export function ProjectPlannerRow(p: {
 
   const [isClickInside, setIsClickInside] = React.useState(false);
   const rowDiv = React.useRef<HTMLDivElement>(null);
-  const [disableAutoFocus, setDisableAutoFocus] = React.useState(false);
+  const [disableAutoFocus, setDisableAutoFocus] = React.useState(node.milestone != null);
   const [duration, setDuration] = React.useState<number | string>(workingDaysBetween(node.startDate, node.endDate) ?? '');
 
   useEffect(() => {
@@ -242,7 +242,10 @@ export function ProjectPlannerRow(p: {
             </div>
             <div style={{ flexGrow: 1, marginRight: 5 }}>
               <AutoFocus disabled={disableAutoFocus || !is(node, p.focusedNode)}>
-                <AutoLine ctx={ctx.subCtx(g => g.title)} onChange={forceUpdate} placeholderLabels
+                <AutoLine ctx={ctx.subCtx(g => g.title)}
+                  readOnly={node.milestone ? true : undefined}
+                  onChange={forceUpdate}
+                  placeholderLabels
                   valueHtmlAttributes={{
                     title: ctx.value.title,
                     style: {
@@ -289,7 +292,7 @@ export function ProjectPlannerRow(p: {
                     forceUpdate();
                   }
                   forceUpdate();
-                }} readOnly={infoIsReadOnly} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []}
+                }} readOnly={infoIsReadOnly || node.milestone != null} errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'Start') : []}
                 rowBackgroundColor={rowBG}
               />
               <Divider marginTop={9} />
@@ -297,12 +300,12 @@ export function ProjectPlannerRow(p: {
                 ctx={ctx.subCtx(wp => wp.endDate)}
                 minDate={node.startDate}
                 onChange={forceUpdate}
-                readOnly={infoIsReadOnly}
+                readOnly={infoIsReadOnly || node.milestone != null}
                 errors={wpInfo ? wpInfo.errors.filter(e => e.source == 'End') : []}
                 rowBackgroundColor={rowBG}
               />
               <Divider marginTop={9} />
-              <Duration readOnly={infoIsReadOnly} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} rowBackgroundColor={rowBG} />
+              <Duration readOnly={infoIsReadOnly || node.milestone != null} ctx={ctx} setDuration={setDuration} refresh={forceUpdate} duration={duration} rowBackgroundColor={rowBG} />
               <Divider marginTop={9} />
             </div>}
             {p.isInfoExpanded && p.viewMode == 'Effort' && <div className="d-flex p-0">
@@ -337,7 +340,7 @@ export function ProjectPlannerRow(p: {
                     color: infoIsReadOnly ? PLAN_TEXT_READONLY : undefined,
                   },
                 }}
-                readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly}
+                readOnly={infoIsReadOnly || node.milestone != null} readonlyAsPlainText={infoIsReadOnly}
               />
               <Divider marginTop={9} />
               <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} unit={''}
@@ -355,7 +358,7 @@ export function ProjectPlannerRow(p: {
                     color: infoIsReadOnly ? PLAN_TEXT_READONLY : undefined,
                   }
                 }}
-                readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly}
+                readOnly={infoIsReadOnly || node.milestone != null} readonlyAsPlainText={infoIsReadOnly}
               />
               <Divider marginTop={9} />
             </div>}
@@ -380,7 +383,7 @@ export function ProjectPlannerRow(p: {
                     color: PLAN_TEXT_READONLY,
                     backgroundColor: rowBG ?? 'white'
                   }
-                }} readOnly={infoIsReadOnly} readonlyAsPlainText={infoIsReadOnly} />
+                }} readOnly={true} readonlyAsPlainText={infoIsReadOnly} />
               }
               {p.isInfoExpanded && <Divider />}
               {p.isInfoExpanded && <EntityStrip ctx={ctx.subCtx(wp => wp.prerequisites)} find={false} move={false}
@@ -455,7 +458,7 @@ export function ProjectPlannerRow(p: {
                     <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} color='black' />
                   </a>
                 </div>
-                <div className='ms-1 text-center'>
+                {node.milestone == null && <div className='ms-1 text-center'>
                   <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                     e.preventDefault();
                     if (!isExpanded)
@@ -467,7 +470,7 @@ export function ProjectPlannerRow(p: {
                     p.onFocus(child);
                   }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} color='black' />
                   </a>
-                </div>
+                </div>}
                 <div className='ms-1 text-center'>
                   <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
                     e.preventDefault();
@@ -588,12 +591,14 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration, rowBac
           ctx.value.effectiveDuration = 0
         }
         else {
+          if (value == 0)
+            value = 1;
           setDuration(value);
           ctx.value.endDate = addWorkingDays(ctx.value.startDate, value)
-          ctx.value.effectiveDuration = value
+          ctx.value.effectiveDuration = value;
         }
         ctx.value.modified = true
-        refresh()
+        refresh();
       }}
       value={duration}
       style={{

@@ -42,7 +42,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
   }, [projectPlan]);
 
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-
+  
   return (
     <div>
       <div className="row">
@@ -50,7 +50,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
           <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectWorkPackageEntity.nicePropertyName(r => r.id)} readOnly />
         </div>
         <div className="col-sm-10">
-          <AutoLine ctx={ctx.subCtx(r => r.title)} />
+          <AutoLine ctx={ctx.subCtx(r => r.title)} readOnly={ctx.value.milestone ? true : undefined} />
         </div>
       </div>
       <div className="row">
@@ -67,7 +67,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
               ]
             }}
           />
-          <AutoLine ctx={ctx.subCtx(wp => wp.startDate)} readOnly={hasChild ? true : undefined}
+          <AutoLine ctx={ctx.subCtx(wp => wp.startDate)} readOnly={hasChild || ctx.value.milestone ? true : undefined}
             helpText={<AutoLine ctx={ctx.subCtx(wp => wp.waitingDuration, { formGroupStyle: 'LabelColumns', labelColumns: 6})} readOnly={hasChild ? true : undefined} />}
           />
           <AutoLine ctx={ctx.subCtx(wp => wp.endDate)} readOnly={hasChild ? true : undefined} />
@@ -95,8 +95,8 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
           {/*    ctx.value.weekNumber = configuration.weeksPerSprint;*/}
           {/*  forceUpdate();*/}
           {/*}} />*/}
-          <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} readOnly={hasChild ? true : undefined} />
-          <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} readOnly={hasChild ? true : undefined} />
+          <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} readOnly={hasChild || ctx.value.milestone ? true : undefined} />
+          <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} readOnly={hasChild || ctx.value.milestone  ? true : undefined} />
           <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} readOnly />
           <AutoLine ctx={ctx.subCtx(wp => wp.progress)} readOnly={hasChild ? true : undefined} />
           <EntityStrip ctx={ctx.subCtx(wp => wp.prerequisites)} vertical
@@ -115,7 +115,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
           />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(wp => wp.type)} />
+          <AutoLine ctx={ctx.subCtx(wp => wp.type)} readOnly={ctx.value.milestone ? true : undefined} />
           <ColorLine ctx={ctx.subCtx(wp => wp.color)} />
           <EntityLine ctx={ctx.subCtx(wp => wp.assignedTo)}
             create
@@ -172,6 +172,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
       </div>
 
       <HtmlEditorLine ctx={ctx.subCtx(wp => wp.description)}
+        readOnly={ctx.value.milestone ? true : undefined}
         small
         toolbarButtons={() => null}
         htmlAttributes={{ style: { minHeight: 140 } }}

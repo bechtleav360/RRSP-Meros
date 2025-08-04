@@ -165,18 +165,18 @@ public static class WorkPackageLogic
             }.Register();
 
             Schema.Current.EntityEvents<MilestoneEntity>().Saved += (e, args) => {
-                var wp = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Milestone.Is(e)).SingleOrDefault();
-                if (wp != null) {
+                var list = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Milestone.Is(e)).ToList();
+                foreach (var wp in list)
+                {
                     wp.StartDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
                     wp.EndDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
-
+                    wp.Title = e.Name;
+                    wp.Description = e.Description;
+                    wp.Execute(ProjectWorkPackageOperation.Save);
                 }
-            
             };
 
             PlanLevelColorConfigLogic.Start(sb);
-
-
         }
     }
 
@@ -348,6 +348,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         StartDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
                         EndDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
                         Title = item.Name,
+                        Description = item.Description,
                         EffectiveDuration = 0,
                     }.Execute(ProjectWorkPackageOperation.Save);
                     result.Add(wp);                    
@@ -399,7 +400,10 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 }
 
                 if (e.Milestone != null || e.StartDate.HasValue && e.EndDate.HasValue && e.StartDate == e.EndDate)
+                {
                     e.WaitingDuration = 0;
+                    e.EffectiveDuration = 0;
+                }
 
                 e.Save();
 
