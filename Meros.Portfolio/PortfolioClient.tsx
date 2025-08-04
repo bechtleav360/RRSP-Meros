@@ -284,18 +284,21 @@ export namespace PortfolioClient {
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Approve, {
+      isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'check',
       color: 'success',
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Suspend, {
+      isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'pause-circle',
       color: 'warning',
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Decline, {
+      isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'times',
       color: 'danger',

@@ -257,8 +257,11 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             CanBeModified = true,
             Execute = (e, args) =>
             {
-                var portfolio = args.GetArg<Lite<PortfolioEntity>>();
-                e.Portfolio = portfolio;
+                if(e.Type != ProjectType.ProjectInsideProgram)
+                {
+                    var portfolio = args.GetArg<Lite<PortfolioEntity>>();
+                    e.Portfolio = portfolio;
+                }
                 e.State = ProjectInitiationRequestState.Approved;
             },
         }.Register();
