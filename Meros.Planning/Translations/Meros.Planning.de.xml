@@ -157,7 +157,7 @@
     <Member Name="Draft" Description="Entwurf " />
     <Member Name="HandedOverToCustomer" Description="Übergabe an den Kunden" />
   </Type>
-  <Type Name="CharterEntity" Description="Charter" PluralDescription="Charters" Gender="f">
+  <Type Name="CharterEntity" Description="Charta" PluralDescription="Chartas" Gender="n">
     <Member Name="Assumption" Description="Annahme" />
     <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="Baselines" Description="Baselines" />
@@ -231,6 +231,17 @@
     <Member Name="Min" Description="Min" />
     <Member Name="Name" Description="Name" />
   </Type>
+  <Type Name="EventEntity" Description="Veranstaltung">
+    <Member Name="Color" Description="Farbe" />
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="EventOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="HalfDayType" Description="Halbtags-Typ">
     <Member Name="Afternoon" Description="Nachmittag" />
     <Member Name="Morning" Description="Morgen" />
@@ -258,6 +269,23 @@
   <Type Name="PlanBaselineOperation">
     <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PlanLevel" Description="Plan-Ebene">
+    <Member Name="Epic" Description="Epic" />
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SubTask" Description="Teilaufgabe" />
+    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
+    <Member Name="Task" Description="Aufgabe" />
+    <Member Name="UseCase" Description="Anwendungsfall" />
+  </Type>
+  <Type Name="PlanLevelColorConfigEntity" Description="Farbkonfiguration auf Planebene" PluralDescription="Farbkonfigurationen auf Planebene">
+    <Member Name="ColorHex" Description="Farbe hex" />
+    <Member Name="Level" Description="Ebene" />
+  </Type>
+  <Type Name="PlanLevelColorConfigOperation">
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PlannerView" Description="Planer-Ansicht">
@@ -456,7 +484,9 @@
     <Member Name="Time" Description="Zeit" />
   </Type>
   <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektpläne" Gender="m">
+    <Member Name="BaselineColor" Description="Grundlinienfarbe" />
     <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="Events" Description="Veranstaltungen" />
     <Member Name="Name" Description="Name" />
     <Member Name="PlanTolerance" Description="Toleranz planen" />
     <Member Name="Project" Description="Projekt" />
@@ -561,6 +591,7 @@
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="IssueKey" Description="Ausgabeschlüssel" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
@@ -583,6 +614,7 @@
     <Member Name="WeekNumber" Description="Wochennummer" />
   </Type>
   <Type Name="ProjectWorkPackageOperation">
+    <Member Name="CreateMilestones" Description="Erstellen von Meilensteinen" />
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Generate" Description="Generieren" />
@@ -1027,6 +1059,7 @@
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
     <Member Name="NumberOfWorkPackages" Description="Anzahl der Arbeitspakete" />
     <Member Name="OpenDetailView" Description="Detailansicht öffnen" />
+    <Member Name="Options" Description="Optionen" />
     <Member Name="Percent" Description="Prozent" />
     <Member Name="Planner" Description="Planer" />
     <Member Name="PlanOverview" Description="Übersicht über den Plan" />
