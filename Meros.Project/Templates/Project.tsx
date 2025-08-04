@@ -17,12 +17,12 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
+          {ctx.value.type != 'Program' && <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
             <button className='btn btn-sm btn-outline-secondary ms-5' onClick={e => {
               e.preventDefault();
               ProjectClassificationModal.show(toLite(ctx.value));
             }}>{ProjectClassificationEntity.niceName()}</button>
-          </span>
+          </span>}
         </div>
         <div className="col-sm-3">
           <AutoLine ctx={ctxBasic.subCtx(p => p.type)} readOnly />
