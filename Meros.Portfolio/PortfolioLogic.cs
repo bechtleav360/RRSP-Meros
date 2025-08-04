@@ -123,7 +123,7 @@ public static class PortfolioLogic
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Consumed());
-            QueryLogic.Expressions.Register((PortfolioEntity e) => e.BudgetProgress()).Do(p => p.ForceFormat = "p");
+            QueryLogic.Expressions.Register((PortfolioEntity e) => e.BudgetProgress()).Do(p => { p.ForceFormat = "p"; p.ForceUnit = ""; });
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
 
             sb.Include<PlannedBudgetEntity>()
