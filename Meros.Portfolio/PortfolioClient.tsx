@@ -35,7 +35,7 @@ export namespace PortfolioClient {
     ChangeLogClient.registerChangeLogModule("Meros.Portfolio", () => import("./Changelog"));
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), { modalSize: 'xl', supportsAdditionalTabs: true }));
-    Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { isCreable: 'Never', modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(ProjectInitiationRequestEntity, a => import('./Templates/ProjectInitiationRequest'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));

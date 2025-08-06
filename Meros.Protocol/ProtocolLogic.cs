@@ -1,37 +1,40 @@
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using DocumentFormat.OpenXml.Packaging;
-using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Meros.Project;
+using Meros.Project.Customers;
 using Microsoft.AspNetCore.Html;
+using Microsoft.Graph;
+using Microsoft.Graph.Models;
+using Microsoft.VisualStudio.Services.Common;
+using Newtonsoft.Json;
 using Signum.Alerts;
+using Signum.API;
 using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory;
+using Signum.Authorization.ActiveDirectory.Azure;
+using Signum.Authorization.Rules;
+using Signum.DynamicQuery.Tokens;
+using Signum.Excel;
 using Signum.Files;
 using Signum.Mailing;
+using Signum.Mailing.Templates;
+using Signum.Security;
 using Signum.Templating;
+using Signum.UserAssets.Queries;
 using Signum.Utilities.Reflection;
+using Signum.Word;
+using System;
+using System.Collections.Frozen;
 using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using Newtonsoft.Json;
-using Signum.Authorization.Rules;
-using Signum.DynamicQuery.Tokens;
-using Signum.Mailing.Templates;
-using Signum.Authorization.ActiveDirectory;
-using Meros.Project;
-using Signum.Security;
-using Meros.Project.Customers;
-using DocumentFormat.OpenXml;
-using Signum.Word;
-using Signum.Excel;
-using Microsoft.Graph;
-using Microsoft.Graph.Models;
 using Filter = Signum.DynamicQuery.Filter;
-using Signum.Authorization.ActiveDirectory.Azure;
-using Signum.API;
-using Microsoft.VisualStudio.Services.Common;
-using System.Collections.Frozen;
-using DocumentFormat.OpenXml.EMMA;
-using DocumentFormat.OpenXml.Wordprocessing;
+using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 namespace Meros.Protocol;
 
 public static class ProtocolLogic
@@ -251,6 +254,8 @@ public static class ProtocolLogic
                     e.Customer,
                     e.Template
                 });
+
+            WordModelLogic.RegisterWordModel<MeetingProtocolWordModel>(null);
 
             if (sb.WebServerBuilder != null)
             {

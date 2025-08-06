@@ -22,6 +22,7 @@ import { IProject, ProjectEntity, ProjectMessage } from '../../Meros.Project/Mer
 import { RiskClient } from '../../Meros.Risk/RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { PortfolioEntity } from '../Meros.Portfolio';
+import { Constructor } from '../../../Framework/Signum/React/Constructor';
 
 export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity }): React.JSX.Element {
 
@@ -69,6 +70,7 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
         <div>
           <SearchControl
             hideFullScreenButton
+            onCreate={sc => Constructor.construct(RiskEntity, { owner: toLite(p.portfolio) }).then(r => r && Navigator.view(r))}
             findOptions={{
               queryName: RiskEntity,
               filterOptions: [

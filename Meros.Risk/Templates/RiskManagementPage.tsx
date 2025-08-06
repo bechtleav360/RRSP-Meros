@@ -21,6 +21,7 @@ import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, 
 import { IProject, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { Constructor } from '../../../Framework/Signum/React/Constructor';
 
 export default function RiskManagementPage(): React.JSX.Element {
   const params = useParams() as { projectId: string | undefined};
@@ -90,6 +91,7 @@ export default function RiskManagementPage(): React.JSX.Element {
           <h4>{ProjectRiskMessage.RiskRegister.niceToString()}</h4>
           <SearchControl
             hideFullScreenButton
+            onCreate={sc => Constructor.construct(RiskEntity, { owner: model.project }).then(r => r && Navigator.view(r))}
             findOptions={{
               queryName: RiskEntity,
               filterOptions: [

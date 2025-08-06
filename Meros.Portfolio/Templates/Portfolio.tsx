@@ -85,15 +85,18 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           queryName: ProjectInitiationRequestEntity,
           filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
         }} /></span>}>
-          <SearchControl findOptions={{
-            queryName: ProjectInitiationRequestEntity,
-            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
-            columnOptionsMode: "Remove",
-            columnOptions: [
-              { token: ProjectInitiationRequestEntity.token(a => a.portfolio) },
-              { token: ProjectInitiationRequestEntity.token(a => a.program) },
-            ]
-          }} />
+          <SearchControl
+            create={false}
+            findOptions={{
+              queryName: ProjectInitiationRequestEntity,
+              filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
+              columnOptionsMode: "Remove",
+              columnOptions: [
+                { token: ProjectInitiationRequestEntity.token(a => a.portfolio) },
+                { token: ProjectInitiationRequestEntity.token(a => a.program) },
+              ]
+            }}
+          />
         </Tab>}
 
         {!ctx.value.isNew && ctx.value.type == 'SuperPortfolio' && <Tab eventKey="portfolio" title={<span>{PortfolioMessage.SubPortfolios.niceToString()} <SearchValue findOptions={{

@@ -7,13 +7,13 @@ import { Finder } from '../../../Framework/Signum/React/Finder';
 import { getToString, is, JavascriptMessage, Lite, newMListElement, SearchMessage, toLite } from '../../../Framework/Signum/React/Signum.Entities';
 import HtmlViewer from './HtmlViewer';
 import { Modal } from 'react-bootstrap';
-import { openModal } from '../../../Framework/Signum/React/Modals';
+import { IModalProps, openModal } from '../../../Framework/Signum/React/Modals';
 import { Operations } from '../../../Framework/Signum/React/Operations';
 
-function ProjectClassificationModal(p: { project: Lite<ProjectEntity> }): React.JSX.Element | string{
-
+function ProjectClassificationModal(p: { project: Lite<ProjectEntity> } & IModalProps<null>): React.JSX.Element | string {
   const [show, setShow] = React.useState(true);
   const [mode, setMode] = React.useState<'welcome' | 'wizard'>('welcome');
+
   const entity = useAPI(() => Finder.fetchEntities({
     queryName: ProjectClassificationEntity,
     filterOptions: [{ token: ProjectClassificationEntity.token(p => p.project), value: p.project }]
@@ -25,42 +25,49 @@ function ProjectClassificationModal(p: { project: Lite<ProjectEntity> }): React.
     return JavascriptMessage.loading.niceToString();
 
   return (
-    <Modal show={show} className="message-modal" size="lg" >
+    <Modal show={show} size="lg" className="message-modal"
+      onHide={() => setShow(false)}
+      onExited={() => p.onExited!(null)}>
+
       <div className="modal-header">
         <h4 className="modal-title">
           <FontAwesomeIcon icon='compass' color='lightblue' className='mx-3' /> {ProjectClassificationMessage.ProjectClassificationAndTailoringWizard.niceToString()}
         </h4>
-        <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={() => setShow(false)} />
+        <button type="button" className="btn-close" onClick={() => setShow(false)} />
       </div>
+
       <div className="modal-body">
-        <div >
-          {mode == 'welcome' && <div className="">
-            <div className="mb-5 text-left">
-              {ProjectClassificationMessage.WelcomeToTheProjectClassificationAndTailoringWizard.niceToString()}
-              <div className='mt-2'><strong>{ProjectClassificationMessage.ApplicationGuideLines.niceToString()}</strong></div>
-              <ul>
-                <li>{ProjectClassificationMessage.EvaluateEachFactorIndependentlyAndObjectively.niceToString()}</li>
-                <li>{ProjectClassificationMessage.WhenUncertainChooseTheHigherScorePrecautionaryPrinciple.niceToString()}</li>
-                <li>{ProjectClassificationMessage.TheTotalSumIsAGuidelineAlsoConsiderQualitativeFactors.niceToString()}</li>
-                <li>{ProjectClassificationMessage.SeekASecondOpinionForComplexEvaluations.niceToString()}</li>
-                <li>{ProjectClassificationMessage.DocumentYourEvaluationBasisForLaterTraceability.niceToString()}</li>
-              </ul>
-            </div>
+        {mode === 'welcome' && (
+          <div className="mb-5 text-left">
+            {ProjectClassificationMessage.WelcomeToTheProjectClassificationAndTailoringWizard.niceToString()}
+            <div className='mt-2'><strong>{ProjectClassificationMessage.ApplicationGuideLines.niceToString()}</strong></div>
+            <ul>
+              <li>{ProjectClassificationMessage.EvaluateEachFactorIndependentlyAndObjectively.niceToString()}</li>
+              <li>{ProjectClassificationMessage.WhenUncertainChooseTheHigherScorePrecautionaryPrinciple.niceToString()}</li>
+              <li>{ProjectClassificationMessage.TheTotalSumIsAGuidelineAlsoConsiderQualitativeFactors.niceToString()}</li>
+              <li>{ProjectClassificationMessage.SeekASecondOpinionForComplexEvaluations.niceToString()}</li>
+              <li>{ProjectClassificationMessage.DocumentYourEvaluationBasisForLaterTraceability.niceToString()}</li>
+            </ul>
             <button className="btn btn-primary" onClick={() => setMode('wizard')}>
               {ProjectClassificationMessage.Start.niceToString()}
               <FontAwesomeIcon icon='arrow-right' color='lightblue' className='ms-2' />
             </button>
-          </div>}
-          {mode == 'wizard' && <ProjectClassificationWizard entity={entity} onFinish={() => setShow(false)} />}
-        </div>
+          </div>
+        )}
+        {mode === 'wizard' && (
+          <ProjectClassificationWizard
+            entity={entity}
+            onFinish={() => setShow(false)}
+          />
+        )}
       </div>
     </Modal>
   );
 }
 
 namespace ProjectClassificationModal {
-  export function show(project: Lite<ProjectEntity>): Promise<null> {
-    return openModal(<ProjectClassificationModal project={project} />).then(() => Promise.resolve(null));
+  export function show(project: Lite<ProjectEntity>): Promise<void> {
+    return openModal<void>(<ProjectClassificationModal project={project} />);
   }
 }
 
