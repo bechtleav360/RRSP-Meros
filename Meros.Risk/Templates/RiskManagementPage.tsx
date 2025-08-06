@@ -34,7 +34,7 @@ export default function RiskManagementPage(): React.JSX.Element {
   var model = React.useMemo(() => {
     var m = ProjectRiskModel.New();
     if (url.projectId)
-      m.project = newLite(ProjectEntity, url.projectId);
+      m.owner = newLite(ProjectEntity, url.projectId);
     return m; 
   }, [url.projectId]);
 
@@ -43,13 +43,13 @@ export default function RiskManagementPage(): React.JSX.Element {
       {
         groupOperation: 'Or',
         filters: [
-          { token: RiskEntity.token(e => e.entity.owner), value: model.project },
-          { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.project },
+          { token: RiskEntity.token(e => e.entity.owner), value: model.owner },
+          { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.owner },
         ]
       },
       { token: RiskEntity.token(e => e.entity.status), value: "Active"}
     ]
-  }), [model.project, refreshCount]);
+  }), [model.owner, refreshCount]);
 
   var wordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : RiskClient.API.getRiskTemplate(risks.first().id!.toString(), false), [risks]);
   var percentWordTemplate = useAPI(() => risks == null || risks.length == 0 ? Promise.resolve(null) : RiskClient.API.getRiskTemplate(risks!.first().id!.toString(), true), [risks]);
@@ -59,16 +59,16 @@ export default function RiskManagementPage(): React.JSX.Element {
   var riskCategoryTable = useAPI(() => Finder.fetchEntities({
     queryName: RiskCategoryTableEntity,
     filterOptions: [
-      { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAsRisk").any(), value: model.project },
+      { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAsRisk").any(), value: model.owner },
     ],
-  }), [model.project]); 
+  }), [model.owner]); 
 
   var chanceCategoryTable = useAPI(() => Finder.fetchEntities({
     queryName: RiskCategoryTableEntity,
     filterOptions: [
-      { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAsChance").any(), value: model.project },
+      { token: RiskCategoryTableEntity.token(a => a.entity).expression<ProjectEntity>("ProjectsAsChance").any(), value: model.owner },
     ],
-  }), [model.project]); 
+  }), [model.owner]); 
 
   if (riskCategoryTable == undefined || chanceCategoryTable == undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>
@@ -80,26 +80,26 @@ export default function RiskManagementPage(): React.JSX.Element {
       </div>
       <div className="row">
         <div className="col-sm-3">
-          <AutoFocus><EntityLine ctx={ctx.subCtx(m => m.project)} onChange={forceUpdate} /> </AutoFocus>
+          <AutoFocus><EntityLine ctx={ctx.subCtx(m => m.owner)} onChange={forceUpdate} /> </AutoFocus>
         </div>
         <div className="col-sm-3">
         </div>
       </div>
       <br />
-      {ctx.value.project &&
+      {ctx.value.owner &&
         <div>
           <h4>{ProjectRiskMessage.RiskRegister.niceToString()}</h4>
           <SearchControl
             hideFullScreenButton
-            onCreate={sc => Constructor.construct(RiskEntity, { owner: model.project }).then(r => r && Navigator.view(r))}
+            onCreate={sc => Constructor.construct(RiskEntity, { owner: model.owner }).then(r => r && Navigator.view(r))}
             findOptions={{
               queryName: RiskEntity,
               filterOptions: [
                 {
                   groupOperation: 'Or',
                   filters: [
-                    { token: RiskEntity.token(e => e.entity.owner), value: model.project },
-                    { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.project },
+                    { token: RiskEntity.token(e => e.entity.owner), value: model.owner },
+                    { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.owner },
                   ]
                 },
                 {
@@ -151,7 +151,7 @@ export default function RiskManagementPage(): React.JSX.Element {
               {
                 order: 10, button: <Button variant="outline-success" disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
                   onClick={() => {
-                    WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.project }).then(response => {
+                    WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.owner }).then(response => {
                       if (!response)
                         return;
 
@@ -162,7 +162,7 @@ export default function RiskManagementPage(): React.JSX.Element {
               {
                 order: 11, button: <Button variant="outline-secondary" disabled={percentWordTemplate == null} style={{ opacity: percentWordTemplate == null ? 0.3 : undefined }}
                   onClick={() => {
-                    WordClient.API.createAndDownloadReport({ template: percentWordTemplate!, lite: model.project }).then(response => {
+                    WordClient.API.createAndDownloadReport({ template: percentWordTemplate!, lite: model.owner }).then(response => {
                       if (!response)
                         return;
 
@@ -174,7 +174,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                 order: 12, button: <Button variant="outline-secondary" onClick={async () => {
                   var libraryLites = await Finder.findMany<RiskLibraryEntity>({
                     queryName: RiskLibraryEntity,
-                    filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.project, frozen: true }]
+                    filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.owner, frozen: true }]
 
                   });
                   if (libraryLites && libraryLites.length > 0) {
@@ -183,7 +183,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                     if (libraries.length > 0) {
                       libraries.map(async rl => {
                         var risk = RiskEntity.New({
-                          owner: ctx.value.project,
+                          owner: ctx.value.owner,
                           date: DateTime.now().toISODate()!,
                           riskLibrary: toLite(rl),
                           status: 'Draft',
@@ -213,7 +213,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                     queryName: ProtocolPointEntity,
                     includeDefaultFilters: false,
                     filterOptions: [
-                      { token: ProtocolPointEntity.token(pp => pp.project), value: ctx.value.project, frozen: true },
+                      { token: ProtocolPointEntity.token(pp => pp.project), value: ctx.value.owner, frozen: true },
                       { token: ProtocolPointEntity.token(pp => pp.entity).expression("ProtocolPointRisk"), value: null, frozen: true }
                     ]
                   });
@@ -246,8 +246,8 @@ export default function RiskManagementPage(): React.JSX.Element {
                         {
                           groupOperation: 'Or',
                           filters: [
-                            { token: RiskEntity.token(e => e.entity.owner), value: model.project },
-                            { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.project },
+                            { token: RiskEntity.token(e => e.entity.owner), value: model.owner },
+                            { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.owner },
                           ]
                         },
                         { token: RiskEntity.token(a => a.type), value: "Risk"},
@@ -288,8 +288,8 @@ export default function RiskManagementPage(): React.JSX.Element {
                         {
                           groupOperation: 'Or',
                           filters: [
-                            { token: RiskEntity.token(e => e.entity.owner), value: model.project },
-                            { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.project },
+                            { token: RiskEntity.token(e => e.entity.owner), value: model.owner },
+                            { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.owner },
                           ]
                         },
                         { token: RiskEntity.token(a => a.type), value: "Chance"},

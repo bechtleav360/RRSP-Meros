@@ -156,7 +156,7 @@ public class RiskAssessmentHistoryEmbedded : EmbeddedEntity
 
 public class ProjectRiskModel : ModelEntity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 }
 public enum EscalationLevel
 {

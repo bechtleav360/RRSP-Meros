@@ -14,7 +14,7 @@ export const PlanningRoleEntity: Type<PlanningRoleEntity> = new Type<PlanningRol
 export interface PlanningRoleEntity extends Entities.Entity {
   Type: "PlanningRole";
   project: Entities.Lite<Project.ProjectEntity>;
-  capcity: Entities.Lite<Portfolio.PlannedCapacityEntity> | null;
+  capacity: Entities.Lite<Portfolio.PlannedCapacityEntity> | null;
   name: string;
   users: Entities.MList<RoleUserEmbedded>;
   capacityPerWeek: number;

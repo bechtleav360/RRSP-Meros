@@ -161,12 +161,12 @@
     <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="RiskEscalationEmbedded" Description="Risikoeskalation">
-    <Member Name="DoneAt" Description="Geschehen zu" />
-    <Member Name="DoneBy" Description="Gemacht von" />
+    <Member Name="DoneAt" Description="Eskaliert am" />
+    <Member Name="DoneBy" Description="Eskaliert von" />
     <Member Name="From" Description="Von" />
     <Member Name="FromEscalationLevel" Description="Aus der Eskalationsstufe" />
     <Member Name="To" Description="An" />
-    <Member Name="Type" Description="Typ" />
+    <Member Name="Type" Description="Eskalationsstatus" />
   </Type>
   <Type Name="RiskLibraryEntity" Description="Risikobibliothek" Gender="f">
     <Member Name="CauseDescription" Description="Beschreibung der Ursache" />
@@ -192,7 +192,7 @@
     <Member Name="RiskManager" Description="Risikomanager" />
   </Type>
   <Type Name="RiskMeasureEmbedded" Description="Risikomessung">
-    <Member Name="CostsInPD" Description="Kosten in PD" />
+    <Member Name="CostsInPD" Description="Kosten in PT" />
     <Member Name="MeasureDescription" Description="Beschreibung der Maßnahme" />
     <Member Name="ReducedRiskValue" Description="Reduzierter Risikowert" />
   </Type>

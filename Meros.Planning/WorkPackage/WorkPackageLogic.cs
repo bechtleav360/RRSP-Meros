@@ -350,6 +350,9 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         Title = item.Name,
                         Description = item.Description,
                         EffectiveDuration = 0,
+                        MinimumEffort = 0,
+                        RiskDrivenEffort = 0,
+                        PlannedEffort = 0,
                     }.Execute(ProjectWorkPackageOperation.Save);
                     result.Add(wp);                    
                 }

@@ -42,13 +42,13 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
-          {initialRequest && <EntityLine ctx={ctx.subCtx(s => s.capcity)}
+          {initialRequest && <EntityLine ctx={ctx.subCtx(s => s.capacity)}
             findOptions={{
               queryName: PlannedCapacityEntity,
               filterOptions: [{ token: PlannedCapacityEntity.token(c => c.source), value: initialRequest, frozen: true }]
             }} onChange={e => {
-              if (ctx.value.capcity) {
-                ctx.value.name = getToString((ctx.value.capcity.model as PlannedCapacityLiteModel).role);
+              if (ctx.value.capacity) {
+                ctx.value.name = getToString((ctx.value.capacity.model as PlannedCapacityLiteModel).role);
                 forceUpdate();
               }
             }}

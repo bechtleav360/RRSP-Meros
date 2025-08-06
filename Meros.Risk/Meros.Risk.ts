@@ -95,7 +95,7 @@ export interface ProjectRiskMixin extends Entities.MixinEntity {
 export const ProjectRiskModel: Type<ProjectRiskModel> = new Type<ProjectRiskModel>("ProjectRiskModel");
 export interface ProjectRiskModel extends Entities.ModelEntity {
   Type: "ProjectRiskModel";
-  project: Entities.Lite<Project.ProjectEntity>;
+  owner: Entities.Lite<Project.ProjectEntity>;
 }
 
 export const ProtocolRiskMixin: Type<ProtocolRiskMixin> = new Type<ProtocolRiskMixin>("ProtocolRiskMixin");
