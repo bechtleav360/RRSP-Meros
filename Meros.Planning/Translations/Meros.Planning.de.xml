@@ -165,7 +165,7 @@
     <Member Name="ChangeManagement" Description="Veränderungsmanagement" />
     <Member Name="ConfigurationManagement" Description="Konfigurationsmanagement" />
     <Member Name="Constraint" Description="Einschränkung" />
-    <Member Name="Constraints" Description="Zwänge" />
+    <Member Name="Constraints" Description="Einschränkungen" />
     <Member Name="Deliverables" Description="Lieferumfang" />
     <Member Name="InScopeRequirements" Description="Anforderungen im Geltungsbereich" />
     <Member Name="Method" Description="Methode" />
