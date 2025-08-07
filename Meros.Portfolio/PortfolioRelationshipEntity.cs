@@ -4,10 +4,10 @@ namespace Meros.Portfolio;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PortfolioRelationshipEntity : Entity
 {
-    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
+    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
     public Lite<Entity> Source { get; set; }
 
-    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
+    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
     public Lite<Entity> Target { get; set; }
     
     public PortfolioRelationshipType Type { get; set; }

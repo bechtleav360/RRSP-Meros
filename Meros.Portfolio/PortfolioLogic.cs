@@ -12,8 +12,8 @@ public static class PortfolioLogic
         As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(a => a.Source.Is(portafoli)).Sum(b => b.BudgetAmount));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectInitiationRequestEntity> ProjectInitiationRequests(this PortfolioEntity e) =>
-        As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
+    public static IQueryable<InitiationRequestEntity> ProjectInitiationRequests(this PortfolioEntity e) =>
+        As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this PortfolioEntity e) =>
@@ -154,7 +154,7 @@ public static class PortfolioLogic
               });
 
             PortfolioGlobalConfigurationLogic.Start(sb);
-            ProjectInitiationRequestLogic.Start(sb);
+            InitiationRequestLogic.Start(sb);
             PortfolioApprovalLogic.Start(sb);
             ObjectiveLogic.Start(sb);
             ProjectPrioritizationLogic.Start(sb);

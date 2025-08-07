@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityLine, EntityRepeater, EntityStrip, EntityTable, FontAwesomeIcon, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { ChildObjectiveEmbedded, KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, ProjectInitiationRequestEntity } from "../Meros.Portfolio";
+import { ChildObjectiveEmbedded, KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, InitiationRequestEntity } from "../Meros.Portfolio";
 import { useAPI, useForceUpdate } from "@framework/Hooks";
 import { Finder } from "@framework/Finder";
 import { ProjectEntity, ProjectType } from "../../Meros.Project/Meros.Project";
@@ -13,11 +13,11 @@ import { classes, roundTwoDecimals } from "@framework/Globals";
 export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   const hasWarning = Finder.useInDB<boolean>(ctx.value, ObjectiveEntity.token(o => o.entity).expression("HasWarning"), [ctx.value]);
-  const projectInitInfo = useAPI(async () => ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ?
+  const projectInitInfo = useAPI(async () => InitiationRequestEntity.isLite(p.ctx.value.scope) ?
     await Finder.inDBMany(p.ctx.value.scope, {
-      type: ProjectInitiationRequestEntity.token(a => a.entity.type),
-      program: ProjectInitiationRequestEntity.token(a => a.entity.program),
-      portfolio: ProjectInitiationRequestEntity.token(a => a.entity.portfolio),
+      type: InitiationRequestEntity.token(a => a.entity.type),
+      program: InitiationRequestEntity.token(a => a.entity.program),
+      portfolio: InitiationRequestEntity.token(a => a.entity.portfolio),
     }) : null,
     [p.ctx.value.scope]);
 
@@ -30,13 +30,13 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
 
   const parent = p.ctx.value.scope == null ? "root" :
     PortfolioEntity.isLite(p.ctx.value.scope) ? portfolioInfo?.parentPortfolio :
-      ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ?
+      InitiationRequestEntity.isLite(p.ctx.value.scope) ?
         (projectInitInfo == undefined ? undefined :
           projectInitInfo.type == "ProjectInsideProgram" ? projectInitInfo?.program : projectInitInfo?.portfolio) :
         "error";
 
 
-  const isLeafProject = ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) &&
+  const isLeafProject = InitiationRequestEntity.isLite(p.ctx.value.scope) &&
     (projectInitInfo == undefined ? undefined :
       projectInitInfo.type != "Program");
 
@@ -47,13 +47,13 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
 
       (portfolioInfo == undefined ? undefined :
         portfolioInfo.type == "SuperPortfolio" ? { token: ObjectiveEntity.token(a => a.scope).cast(PortfolioEntity).append(a => a.parentPortfolio), value: p.ctx.value.scope } :
-          portfolioInfo.type == "Portfolio" ? { token: ObjectiveEntity.token(a => a.scope).cast(ProjectInitiationRequestEntity).append(a => a.portfolio), value: p.ctx.value.scope } :
+          portfolioInfo.type == "Portfolio" ? { token: ObjectiveEntity.token(a => a.scope).cast(InitiationRequestEntity).append(a => a.portfolio), value: p.ctx.value.scope } :
             undefined) :
 
-      ProjectInitiationRequestEntity.isLite(p.ctx.value.scope) ?
+      InitiationRequestEntity.isLite(p.ctx.value.scope) ?
 
         (projectInitInfo == undefined ? undefined :
-          projectInitInfo.type == "Program" ? { token: ObjectiveEntity.token(a => a.scope).cast(ProjectInitiationRequestEntity).append(a => a.program), value: p.ctx.value.scope } :
+          projectInitInfo.type == "Program" ? { token: ObjectiveEntity.token(a => a.scope).cast(InitiationRequestEntity).append(a => a.program), value: p.ctx.value.scope } :
             undefined) :
 
         undefined;

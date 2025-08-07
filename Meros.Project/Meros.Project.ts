@@ -479,7 +479,7 @@ export interface UserProjectMixin extends Entities.MixinEntity {
   phoneNumber: string | null;
   personnelNumber: string | null;
   principalForNotification: Entities.Lite<Authorization.UserEntity> | null;
-  organizationlUnit: OrganizationalUnitEntity | null;
+  organizationalUnit: OrganizationalUnitEntity | null;
   practice: PracticeEntity | null;
 }
 

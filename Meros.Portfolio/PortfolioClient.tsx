@@ -6,7 +6,7 @@ import {
     CapacityRoleEntity,
   KeyResultEntity,
   ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PlannedCapacityMessage, PortfolioApprovalEntity, PortfolioEntity, PortfolioEvaluationCriteriaEntity,
-  PortfolioGlobalConfigurationEntity, PortfolioLiteModel, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, ProjectInitiationRequestEntity, ProjectInitiationRequestLiteModel, ProjectInitiationRequestOperation,
+  PortfolioGlobalConfigurationEntity, PortfolioLiteModel, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity, ProjectInitiationRequestLiteModel, InitiationRequestOperation,
   ProjectPrioritizationEntity,
   ProjectPrioritizationOperation,
   ProjectStatusKeyResultsMixin
@@ -36,7 +36,7 @@ export namespace PortfolioClient {
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), { modalSize: 'xl', supportsAdditionalTabs: true }));
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { isCreable: 'Never', modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(ProjectInitiationRequestEntity, a => import('./Templates/ProjectInitiationRequest'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/ProjectInitiationRequest'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));
     Navigator.addSettings(new EntitySettings(PlannedBudgetEntity, a => import('./Templates/PlannedBudget')));
@@ -59,12 +59,12 @@ export namespace PortfolioClient {
         if (parent == null)
           return PlannedCapacityEntity.New({ source: source });
       }
-      else if (ProjectInitiationRequestEntity.isLite(source)) {
+      else if (InitiationRequestEntity.isLite(source)) {
         var model = source.model as ProjectInitiationRequestLiteModel;
         if (model.type == 'ProjectInsideProgram')
-          parent = await Finder.inDB(source, ProjectInitiationRequestEntity.token(p => p.entity.program));
+          parent = await Finder.inDB(source, InitiationRequestEntity.token(p => p.entity.program));
         else
-          parent = await Finder.inDB(source, ProjectInitiationRequestEntity.token(p => p.entity.portfolio));
+          parent = await Finder.inDB(source, InitiationRequestEntity.token(p => p.entity.portfolio));
       }
       else
         throw `Unsupported source type ${typeof source}`;
@@ -122,8 +122,8 @@ export namespace PortfolioClient {
             if (PortfolioEntity.isLite(ctx.row.entity)) {
               Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, PortfolioEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
             }
-            else if (ProjectInitiationRequestEntity.isLite(ctx.row.entity)) {
-              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, ProjectInitiationRequestEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
+            else if (InitiationRequestEntity.isLite(ctx.row.entity)) {
+              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, InitiationRequestEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
             }
 
             else
@@ -184,7 +184,7 @@ export namespace PortfolioClient {
     });
 
     Finder.addSettings({
-      queryName: ProjectInitiationRequestEntity,
+      queryName: InitiationRequestEntity,
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
@@ -202,7 +202,7 @@ export namespace PortfolioClient {
       }
     });
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.CreateProject, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateProject, {
       hideOnCanExecute: true,
       icon: 'circle-right',
       color: 'info',
@@ -220,13 +220,13 @@ export namespace PortfolioClient {
       },
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.SelectProject, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.SelectProject, {
       hideOnCanExecute: true,
       icon: 'magnifying-glass',
       color: 'info',
       commonOnClick: async oc => {
         var project = await AutoLineModal.show({
-          propertyRoute: ProjectInitiationRequestEntity.propertyRouteAssert(a => a.project),
+          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.project),
           label: null,
           allowEmptyValue: false,
           modalSize: "md",
@@ -265,46 +265,46 @@ export namespace PortfolioClient {
       },
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Request, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Request, {
       hideOnCanExecute: true,
       icon: 'paper-plane',
       color: 'primary',
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.StartEvaluation, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.StartEvaluation, {
       hideOnCanExecute: true,
       icon: 'clipboard-check',
       color: 'info',
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.FinishEvaluation, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.FinishEvaluation, {
       hideOnCanExecute: true,
       icon: 'clipboard-check',
       color: 'primary',
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Approve, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Approve, {
       isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'check',
       color: 'success',
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Suspend, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Suspend, {
       isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'pause-circle',
       color: 'warning',
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Decline, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Decline, {
       isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'times',
       color: 'danger',
       commonOnClick: async oc => {
         var reason = await AutoLineModal.show({
-          propertyRoute: ProjectInitiationRequestEntity.propertyRouteAssert(a => a.declineReason),
+          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.declineReason),
           label: null,
           message: ProjectInitiationMessage.PleaseProvideTheReasonForDecliningTheRequest.niceToString(),
           allowEmptyValue: false,
@@ -317,13 +317,13 @@ export namespace PortfolioClient {
       },
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Retry, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Retry, {
       hideOnCanExecute: true,
       icon: 'redo',
       color: 'warning',
     }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectInitiationRequestOperation.Delete, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Delete, {
       hideOnCanExecute: true,
     }));
   }

@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityLine, EntityTable, FontAwesomeIcon, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PortfolioApprovalEntity, ProjectInitiationRequestEntity, ProjectInitiationRequestLiteModel, ProjectInitiationRequestOperation, ProjectInitiationRequestState } from "../Meros.Portfolio";
+import { PortfolioApprovalEntity, InitiationRequestEntity, ProjectInitiationRequestLiteModel, InitiationRequestOperation, ProjectInitiationRequestState } from "../Meros.Portfolio";
 import { EntityOperationContext, Operations } from "../../../Framework/Signum/React/Operations";
 import { getOperationInfo } from "@framework/Reflection";
 import { OperationButton } from "../../../Framework/Signum/React/Operations/EntityOperations";
@@ -30,16 +30,16 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
         {
           property: d => d.project,
           template: dctx => <EntityLine ctx={dctx.subCtx(a => a.project)} onChange={forceUpdate} findOptions={{
-            queryName: ProjectInitiationRequestEntity,
+            queryName: InitiationRequestEntity,
             filterOptions: [
-              { token: ProjectInitiationRequestEntity.token(a => a.state), value: ProjectInitiationRequestState.value('EvaluationFinished'), frozen: true },
-              { token: ProjectInitiationRequestEntity.token(a => a.type), operation: 'DistinctTo', value: ProjectType.value('ProjectInsideProgram'), frozen: true },
+              { token: InitiationRequestEntity.token(a => a.state), value: ProjectInitiationRequestState.value('EvaluationFinished'), frozen: true },
+              { token: InitiationRequestEntity.token(a => a.type), operation: 'DistinctTo', value: ProjectType.value('ProjectInsideProgram'), frozen: true },
             ]
           }} />
         },
         {
           property: d => d.project,
-          header: ProjectInitiationRequestEntity.nicePropertyName(r => r.totalScore),
+          header: InitiationRequestEntity.nicePropertyName(r => r.totalScore),
           template: dctx => <span>{dctx.value.project?.model ? (dctx.value.project.model as ProjectInitiationRequestLiteModel).totalScore : undefined}</span>
         },
         {
@@ -51,9 +51,9 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
           header: '',
           template: dctx => {
             
-            const approveBtn = getOperationInfo(ProjectInitiationRequestOperation.Approve, ProjectInitiationRequestEntity);            
-            const declineBtn = getOperationInfo(ProjectInitiationRequestOperation.Decline, ProjectInitiationRequestEntity);
-            const suspendBtn = getOperationInfo(ProjectInitiationRequestOperation.Suspend, ProjectInitiationRequestEntity);
+            const approveBtn = getOperationInfo(InitiationRequestOperation.Approve, InitiationRequestEntity);            
+            const declineBtn = getOperationInfo(InitiationRequestOperation.Decline, InitiationRequestEntity);
+            const suspendBtn = getOperationInfo(InitiationRequestOperation.Suspend, InitiationRequestEntity);
             const state = dctx.value.project?.model ? (dctx.value.project.model as ProjectInitiationRequestLiteModel).state : undefined;
             return <div style={{ width: 300, display: 'flex', alignItems: 'center' }} >
               <button className='btn btn-sm btn-success'

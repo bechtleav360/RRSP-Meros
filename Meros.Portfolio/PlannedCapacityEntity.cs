@@ -24,7 +24,7 @@ public class PlannedCapacityEntity : Entity
 {
     public Lite<CapacityRoleEntity> Role { get; set; }
 
-    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
+    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
     public Lite<Entity>? Source { get; set; }
 
     public Lite<PlannedCapacityEntity>? Parent { get; set; }
@@ -50,7 +50,7 @@ public static class PlannedCapacityOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlannedBudgetEntity : Entity
 {
-    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
+    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
     public Lite<Entity> Source{ get; set; }
 
     public DateOnly StartDate { get; set; }
@@ -88,7 +88,7 @@ public class PlannedCapacityLiteModel : ModelEntity
 {
     public Lite<CapacityRoleEntity> Role { get; set; }
 
-    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectInitiationRequestEntity))]
+    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
     public Lite<Entity>? Source { get; set; }
 
     [AutoExpressionField]

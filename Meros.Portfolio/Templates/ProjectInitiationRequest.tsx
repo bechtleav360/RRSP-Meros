@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { AutoLine, CheckboxLine, EntityDetail, EntityLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
 import {
   EvaluationValue, ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
-  PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, ProjectInitiationRequestEntity,
+  PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, InitiationRequestEntity,
   PortfolioRelationshipEntity, PortfolioMessage,
   ProjectInitRequestMessage
 } from "../Meros.Portfolio";
@@ -23,7 +23,7 @@ import { ProjectType } from "../../Meros.Project/Meros.Project";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 
-export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }): React.JSX.Element {
+export default function ProjectInitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const [version, updateVersion] = useVersion();
 
@@ -37,10 +37,10 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
           {(ctx.value.isNew || ctx.value.state == 'Draft') && <button className={'btn btn-sm btn-outline-secondary'} onClick={e => {
             e.preventDefault();
             var p = ctx.value;
-            p.projectTitle = 'Einführung eines E-Rechnungsstellungssystems';
+            p.title = 'Einführung eines E-Rechnungsstellungssystems';
             p.initiator = 'Anna Müller';
             p.organizationUnit = 'Finanzdirektion, Abteilung Interne Betriebsabläufe';
-            p.projectOwner = 'John Schmidt, Direktor der Finanzabteilung';
+            p.owner = 'John Schmidt, Direktor der Finanzabteilung';
             p.dateOfRequest = DateTime.now().toISODate();
             p.solutionProvider = 'IT-Abteilung – Einheit für Anwendungsentwicklung';
             p.approvingAuthority = 'Exekutivrat – Ausschuss für operative Tätigkeiten';
@@ -65,7 +65,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
             <div className="col-sm-8">
               <div className="row">
                 <div className="col-sm-6">
-                  <TextBoxLine ctx={ctx.subCtx(r => r.projectTitle)}
+                  <TextBoxLine ctx={ctx.subCtx(r => r.title)}
                     valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
                 </div>
                 <div className="col-sm-2">
@@ -82,9 +82,9 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                 <div className="col-sm-4">
                   {ctx.value.type == 'ProjectInsideProgram' ? <EntityLine ctx={ctx.subCtx(a => a.program)}
                     findOptions={{
-                      queryName: ProjectInitiationRequestEntity,
+                      queryName: InitiationRequestEntity,
                       filterOptions: [
-                        { token: ProjectInitiationRequestEntity.token(a => a.type), value: ProjectType.value('Program'), frozen: true }
+                        { token: InitiationRequestEntity.token(a => a.type), value: ProjectType.value('Program'), frozen: true }
                       ]
                     }}
                   /> : <EntityLine ctx={ctx.subCtx(a => a.portfolio)} readOnly />}
@@ -95,7 +95,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
                   <AutoLine ctx={ctx.subCtx(a => a.version)} />
                 </div>
                 <div className="col-sm-3">
-                  <AutoLine ctx={ctx.subCtx(a => a.projectManager)} />
+                  <AutoLine ctx={ctx.subCtx(a => a.manager)} />
                 </div>
                 <div className="col-sm-3">
                   <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
@@ -134,7 +134,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
               </div>
               <div className="row">
                 <div className="col-sm-6">
-                  <TextBoxLine ctx={ctx.subCtx(r => r.projectOwner)}
+                  <TextBoxLine ctx={ctx.subCtx(r => r.owner)}
                     valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectOwnerPlaceholder.niceToString() }} />
                 </div>
                 <div className="col-sm-6">
@@ -204,16 +204,16 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
           </div>
         </Tab>
         {!ctx.value.isNew && ctx.value.type == 'Program' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
-          queryName: ProjectInitiationRequestEntity,
-          filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }]
+          queryName: InitiationRequestEntity,
+          filterOptions: [{ token: InitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }]
         }} /></span>}>
           <SearchControl findOptions={{
-            queryName: ProjectInitiationRequestEntity,
-            filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }],
+            queryName: InitiationRequestEntity,
+            filterOptions: [{ token: InitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }],
             columnOptionsMode: "Remove",
             columnOptions: [
-              { token: ProjectInitiationRequestEntity.token(a => a.portfolio) },
-              { token: ProjectInitiationRequestEntity.token(a => a.program) },
+              { token: InitiationRequestEntity.token(a => a.portfolio) },
+              { token: InitiationRequestEntity.token(a => a.program) },
             ]
           }} />
         </Tab>}
@@ -257,7 +257,7 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
               filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
             }}
           />
-          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Incomming.niceToString()}
+          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Incoming.niceToString()}
             create={false}
             findOptions={{
               queryName: PortfolioRelationshipEntity,
@@ -333,7 +333,7 @@ const criteriaValueColors = ['#cb4335', '#ca6f1e', '#f1c40f', '#80ff00', '#28b46
 
 const gradient = new Gradient(criteriaValueColors.map((c, i) => ({ value: 100 * i / 4, color: c.normal })));
 
-function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationRequestEntity> }) {
+function ProjectEvaluationCriteria(p: { ctx: TypeContext<InitiationRequestEntity> }) {
   const forceUpdate = useForceUpdate();
   const dicDimensionsMaster = Finder.useFetchEntities({ queryName: PortfolioEvaluationDimensionEntity, }, [])?.toMapDistinct(a => a.id);
   const color = p.ctx.value.totalScore == null ? null : gradient.getColor(p.ctx.value.totalScore);
@@ -365,7 +365,7 @@ function ProjectEvaluationCriteria(p: { ctx: TypeContext<ProjectInitiationReques
       onChange={recalculateTotalScore}
     />)}
 
-    <h4 className='mt-4' >{ProjectInitiationRequestEntity.nicePropertyName(r => r.totalScore)}
+    <h4 className='mt-4' >{InitiationRequestEntity.nicePropertyName(r => r.totalScore)}
       {p.ctx.value.totalScore && <span className='rounded-circle partial-score' style={{
         color: color?.lerp(.6, Color.Black).toString(),
         backgroundColor: color?.lerp(.6, Color.White).toString(),

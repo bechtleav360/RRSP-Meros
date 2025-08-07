@@ -79,7 +79,7 @@ export default function WorkLoadPage(): React.JSX.Element {
     filterOptions: [
       { token: DayPlanEntity.token(dp => dp.date), operation: 'GreaterThanOrEqual', value: model.startDate },
       { token: DayPlanEntity.token(dp => dp.date), operation: 'LessThanOrEqual', value: model.endDate },
-      model.organizationalUnit ? { token: DayPlanEntity.token(dp => dp.user).mixin(UserProjectMixin).append(u => u.organizationlUnit), value: model.organizationalUnit } : undefined
+      model.organizationalUnit ? { token: DayPlanEntity.token(dp => dp.user).mixin(UserProjectMixin).append(u => u.organizationalUnit), value: model.organizationalUnit } : undefined
     ]
   }).then(array => {
     var result: PlanPack = {
@@ -525,7 +525,7 @@ function getModelFromSearch(search: string): UserWorkLoadModel {
     startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate()!,
     endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
     viewType: p.viewType as ResourcePlanViewType ?? (viewType || "Monthly"),
-    organizationalUnit: getMixin(AuthClient.currentUser(), UserProjectMixin).organizationlUnit,
+    organizationalUnit: getMixin(AuthClient.currentUser(), UserProjectMixin).organizationalUnit,
     userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(AuthClient.currentUser()) : undefined,
   });
   
@@ -551,7 +551,7 @@ async function getUsers(users: Lite<UserEntity>[], ou: OrganizationalUnitEntity 
     queryName: UserEntity,
     filterOptions: [
       { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: 'Deactivated' },
-      ou ? { token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.organizationlUnit), value: ou } : undefined,
+      ou ? { token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.organizationalUnit), value: ou } : undefined,
       users.length ? {
         token: UserEntity.token(a => a.entity),
         operation: 'IsIn',

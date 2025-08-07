@@ -32,7 +32,7 @@ public static class PortfolioApprovalOperation
 
 public class PortfolioApprovalDetailEmbedded : EmbeddedEntity
 {
-    public Lite<ProjectInitiationRequestEntity> Project { get; set; }
+    public Lite<InitiationRequestEntity> Project { get; set; }
 
     public Lite<PortfolioEntity> Portfolio { get; set; }
 }

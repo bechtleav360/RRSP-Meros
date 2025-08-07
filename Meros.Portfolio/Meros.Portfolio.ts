@@ -5,8 +5,8 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
-import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as StatusReport from '../Meros.StatusReport/Meros.StatusReport'
 
 
@@ -48,6 +48,57 @@ export type EvaluationValue =
   "Medium" |
   "MediumHigh" |
   "High";
+
+export const InitiationRequestEntity: Type<InitiationRequestEntity> = new Type<InitiationRequestEntity>("InitiationRequest");
+export interface InitiationRequestEntity extends Entities.Entity {
+  Type: "InitiationRequest";
+  state: ProjectInitiationRequestState;
+  type: Project.ProjectType;
+  priority: number;
+  portfolio: Entities.Lite<PortfolioEntity> | null;
+  program: Entities.Lite<InitiationRequestEntity> | null;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  manager: Entities.Lite<Authorization.UserEntity> | null;
+  title: string;
+  initiator: string;
+  organizationUnit: string;
+  owner: string;
+  dateOfRequest: string /*DateOnly*/ | null;
+  solutionProvider: string;
+  approvingAuthority: string;
+  estimatedEffort: number;
+  estimatedEffortComment: string;
+  targetDeliveryDate: string /*DateOnly*/;
+  typeOfDelivery: ProjectDeliveryType;
+  contextSituation: string;
+  legalBasis: string;
+  outcomes: string;
+  impact: string;
+  successCriteria: string;
+  assumptions: string;
+  constraints: string;
+  risks: string;
+  declineReason: string | null;
+  sensitivity: DocumentSensitivity;
+  version: string;
+  evaluationCriteriaValues: Entities.MList<PortfolioEvaluationCriteriaValueEmbedded>;
+  evaluationDimensionScores: Entities.MList<PortfolioDimensionScoreEmbedded>;
+  totalScore: number | null;
+}
+
+export namespace InitiationRequestOperation {
+  export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
+  export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
+  export const StartEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.StartEvaluation");
+  export const FinishEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.FinishEvaluation");
+  export const Approve : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Approve");
+  export const Decline : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Decline");
+  export const Suspend : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Suspend");
+  export const Retry : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Retry");
+  export const CreateProject : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateProject");
+  export const SelectProject : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.SelectProject");
+  export const Delete : Operations.DeleteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Delete");
+}
 
 export const KeyResultEntity: Type<KeyResultEntity> = new Type<KeyResultEntity>("KeyResult");
 export interface KeyResultEntity extends Entities.Entity {
@@ -151,7 +202,7 @@ export namespace PlannedCapacityOperation {
 export const PortfolioApprovalDetailEmbedded: Type<PortfolioApprovalDetailEmbedded> = new Type<PortfolioApprovalDetailEmbedded>("PortfolioApprovalDetailEmbedded");
 export interface PortfolioApprovalDetailEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioApprovalDetailEmbedded";
-  project: Entities.Lite<ProjectInitiationRequestEntity>;
+  project: Entities.Lite<InitiationRequestEntity>;
   portfolio: Entities.Lite<PortfolioEntity>;
 }
 
@@ -365,43 +416,6 @@ export namespace ProjectInitiationMessage {
   export const PleaseProvideTheReasonForDecliningTheRequest: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseProvideTheReasonForDecliningTheRequest");
 }
 
-export const ProjectInitiationRequestEntity: Type<ProjectInitiationRequestEntity> = new Type<ProjectInitiationRequestEntity>("ProjectInitiationRequest");
-export interface ProjectInitiationRequestEntity extends Entities.Entity {
-  Type: "ProjectInitiationRequest";
-  state: ProjectInitiationRequestState;
-  type: Project.ProjectType;
-  priority: number;
-  portfolio: Entities.Lite<PortfolioEntity> | null;
-  program: Entities.Lite<ProjectInitiationRequestEntity> | null;
-  project: Entities.Lite<Project.ProjectEntity> | null;
-  projectManager: Entities.Lite<Authorization.UserEntity> | null;
-  projectTitle: string;
-  initiator: string;
-  organizationUnit: string;
-  projectOwner: string;
-  dateOfRequest: string /*DateOnly*/ | null;
-  solutionProvider: string;
-  approvingAuthority: string;
-  estimatedEffort: number;
-  estimatedEffortComment: string;
-  targetDeliveryDate: string /*DateOnly*/;
-  typeOfDelivery: ProjectDeliveryType;
-  contextSituation: string;
-  legalBasis: string;
-  outcomes: string;
-  impact: string;
-  successCriteria: string;
-  assumptions: string;
-  constraints: string;
-  risks: string;
-  declineReason: string | null;
-  sensitivity: DocumentSensitivity;
-  version: string;
-  evaluationCriteriaValues: Entities.MList<PortfolioEvaluationCriteriaValueEmbedded>;
-  evaluationDimensionScores: Entities.MList<PortfolioDimensionScoreEmbedded>;
-  totalScore: number | null;
-}
-
 export const ProjectInitiationRequestLiteModel: Type<ProjectInitiationRequestLiteModel> = new Type<ProjectInitiationRequestLiteModel>("ProjectInitiationRequestLiteModel");
 export interface ProjectInitiationRequestLiteModel extends Entities.ModelEntity {
   Type: "ProjectInitiationRequestLiteModel";
@@ -409,22 +423,8 @@ export interface ProjectInitiationRequestLiteModel extends Entities.ModelEntity 
   portfolio: Entities.Lite<PortfolioEntity> | null;
   project: Entities.Lite<Project.ProjectEntity> | null;
   type: Project.ProjectType;
-  projectTitle: string;
+  title: string;
   totalScore: number | null;
-}
-
-export namespace ProjectInitiationRequestOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Save");
-  export const Request : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Request");
-  export const StartEvaluation : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.StartEvaluation");
-  export const FinishEvaluation : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.FinishEvaluation");
-  export const Approve : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Approve");
-  export const Decline : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Decline");
-  export const Suspend : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Suspend");
-  export const Retry : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Retry");
-  export const CreateProject : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.CreateProject");
-  export const SelectProject : Operations.ExecuteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.SelectProject");
-  export const Delete : Operations.DeleteSymbol<ProjectInitiationRequestEntity> = registerSymbol("Operation", "ProjectInitiationRequestOperation.Delete");
 }
 
 export const ProjectInitiationRequestState: EnumType<ProjectInitiationRequestState> = new EnumType<ProjectInitiationRequestState>("ProjectInitiationRequestState");
@@ -436,13 +436,13 @@ export type ProjectInitiationRequestState =
   "Suspended" |
   "Approved" |
   "Declined" |
-  "ProjectCreated";
+  "Created";
 
 export namespace ProjectInitRequestMessage {
   export const Criteria: MessageKey = new MessageKey("ProjectInitRequestMessage", "Criteria");
   export const Dimension: MessageKey = new MessageKey("ProjectInitRequestMessage", "Dimension");
   export const Relationships: MessageKey = new MessageKey("ProjectInitRequestMessage", "Relationships");
-  export const Incomming: MessageKey = new MessageKey("ProjectInitRequestMessage", "Incomming");
+  export const Incoming: MessageKey = new MessageKey("ProjectInitRequestMessage", "Incoming");
   export const Outgoing: MessageKey = new MessageKey("ProjectInitRequestMessage", "Outgoing");
   export const ParentProgramProjectIsNotCreated: MessageKey = new MessageKey("ProjectInitRequestMessage", "ParentProgramProjectIsNotCreated");
   export const ParentOfSelectedProjectIsDifferentFrom0: MessageKey = new MessageKey("ProjectInitRequestMessage", "ParentOfSelectedProjectIsDifferentFrom0");
@@ -453,7 +453,7 @@ export interface ProjectPrioritizationEntity extends Entities.Entity {
   Type: "ProjectPrioritization";
   portfolio: Entities.Lite<PortfolioEntity>;
   state: PrioritizationState;
-  projects: Entities.MList<Entities.Lite<ProjectInitiationRequestEntity>>;
+  projects: Entities.MList<Entities.Lite<InitiationRequestEntity>>;
   comment: string | null;
   hasChanges: boolean;
   declineComment: string | null;

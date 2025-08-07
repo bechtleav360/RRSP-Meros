@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityLine, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PlannedCapacityEntity, PortfolioRelationshipEntity, ProjectInitiationRequestEntity} from "../Meros.Portfolio";
+import { PortfolioRelationshipEntity} from "../Meros.Portfolio";
 
 export default function PortfolioRelationship(p: { ctx: TypeContext<PortfolioRelationshipEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });

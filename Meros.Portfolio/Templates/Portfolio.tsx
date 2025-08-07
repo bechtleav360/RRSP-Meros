@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioMessage, PortfolioRelationshipEntity, PortfolioType, ProjectInitiationRequestEntity, ProjectInitRequestMessage, ProjectPrioritizationEntity } from "../Meros.Portfolio";
+import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioEntity, PortfolioEvaluationDimensionEntity, PortfolioMessage, PortfolioRelationshipEntity, PortfolioType, InitiationRequestEntity, ProjectInitRequestMessage, ProjectPrioritizationEntity } from "../Meros.Portfolio";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
@@ -82,18 +82,18 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
         </Tab>
 
         {!ctx.value.isNew && ctx.value.type == 'Portfolio' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
-          queryName: ProjectInitiationRequestEntity,
-          filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
+          queryName: InitiationRequestEntity,
+          filterOptions: [{ token: InitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }]
         }} /></span>}>
           <SearchControl
             create={false}
             findOptions={{
-              queryName: ProjectInitiationRequestEntity,
-              filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
+              queryName: InitiationRequestEntity,
+              filterOptions: [{ token: InitiationRequestEntity.token(a => a.portfolio), value: ctx.value, frozen: true }],
               columnOptionsMode: "Remove",
               columnOptions: [
-                { token: ProjectInitiationRequestEntity.token(a => a.portfolio) },
-                { token: ProjectInitiationRequestEntity.token(a => a.program) },
+                { token: InitiationRequestEntity.token(a => a.portfolio) },
+                { token: InitiationRequestEntity.token(a => a.program) },
               ]
             }}
           />
@@ -207,12 +207,12 @@ export function PortfolioComponents(p: { portfolio: Lite<PortfolioEntity> }): Re
   });
 
   var projects = useAPI(() => dimensions && Finder.getResultTable({
-    queryName: ProjectInitiationRequestEntity,
-    filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.portfolio, frozen: true }],
+    queryName: InitiationRequestEntity,
+    filterOptions: [{ token: InitiationRequestEntity.token(a => a.portfolio), value: p.portfolio, frozen: true }],
     columnOptionsMode: "ReplaceAll",
     columnOptions: [
       ...dimensions.map(dim => softCast<ColumnOption>({
-        token: ProjectInitiationRequestEntity.token(a => a.entity).indexer(ProjectInitRequestMessage.Dimension.name, getToString(dim))
+        token: InitiationRequestEntity.token(a => a.entity).indexer(ProjectInitRequestMessage.Dimension.name, getToString(dim))
       }))
     ],
     pagination: { mode: "All" }
@@ -220,7 +220,7 @@ export function PortfolioComponents(p: { portfolio: Lite<PortfolioEntity> }): Re
 
   var projectsDic = projects && projects.rows.map<ProjectInitPack>(rr => {
     return ({
-      label: rr.entity as Lite<ProjectInitiationRequestEntity>,
+      label: rr.entity as Lite<InitiationRequestEntity>,
       color: "#888",
       dimensions: dimensions!.map<DimensionScore>((d, i) => ({
         dimension: d,
@@ -236,8 +236,8 @@ export function PortfolioComponents(p: { portfolio: Lite<PortfolioEntity> }): Re
   return (
     <>
       <SearchControl findOptions={{
-        queryName: ProjectInitiationRequestEntity,
-        filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.portfolio, frozen: true }],
+        queryName: InitiationRequestEntity,
+        filterOptions: [{ token: InitiationRequestEntity.token(a => a.portfolio), value: p.portfolio, frozen: true }],
         //columnOptions: [
         //  { token: ProjectInitiationRequestEntity.token(a => a.projectTitle) },
         //  { token: ProjectInitiationRequestEntity.token(a => a.totalScore) },

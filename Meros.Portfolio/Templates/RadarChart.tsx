@@ -4,11 +4,11 @@ import * as d3 from 'd3';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getToString, Lite } from '@framework/Signum.Entities';
 import { Color, Gradient } from '../../../Framework/Signum/React/Basics/Color';
-import { PortfolioEvaluationDimensionEntity, ProjectInitiationRequestEntity } from '../Meros.Portfolio';
+import { PortfolioEvaluationDimensionEntity, InitiationRequestEntity } from '../Meros.Portfolio';
 
 
 export interface ProjectInitPack {
-  label: Lite<ProjectInitiationRequestEntity>;
+  label: Lite<InitiationRequestEntity>;
   dimensions: DimensionScore[];
   filled?: boolean;
   color: string;

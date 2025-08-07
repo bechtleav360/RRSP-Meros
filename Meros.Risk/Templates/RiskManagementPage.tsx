@@ -11,14 +11,14 @@ import { WordClient } from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
 import { Button } from 'react-bootstrap';
 import { AutoFocus } from '@framework/Components/AutoFocus';
-import { newLite } from '@framework/Reflection';
+import { EnumType, newLite } from '@framework/Reflection';
 import { Navigator } from '@framework/Navigator';
 import { Operations } from '@framework/Operations'
 import Risk from './Risk';
 import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
-import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, RiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType } from '../Meros.Risk';
-import { IProject, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, RiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType, EscalationLevel } from '../Meros.Risk';
+import { IProject, ProjectEntity, ProjectLiteModel, ProjectMessage, ProjectType } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { Constructor } from '../../../Framework/Signum/React/Constructor';
@@ -80,7 +80,9 @@ export default function RiskManagementPage(): React.JSX.Element {
       </div>
       <div className="row">
         <div className="col-sm-3">
-          <AutoFocus><EntityLine ctx={ctx.subCtx(m => m.owner)} onChange={forceUpdate} /> </AutoFocus>
+          <AutoFocus><EntityLine ctx={ctx.subCtx(m => m.owner)} onChange={forceUpdate}
+            label={(ctx.value.owner.model as ProjectLiteModel).type == 'Program' ? EscalationLevel.niceToString('Program') : EscalationLevel.niceToString('Project')}
+          /> </AutoFocus>
         </div>
         <div className="col-sm-3">
         </div>

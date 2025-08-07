@@ -5,7 +5,7 @@ using Signum.Utilities.Reflection;
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectInitiationRequestEntity : Entity
+public class InitiationRequestEntity : Entity
 {
     public ProjectInitiationRequestState State { get; set; }
 
@@ -15,15 +15,15 @@ public class ProjectInitiationRequestEntity : Entity
 
     public Lite<PortfolioEntity>? Portfolio  { get; set; }
 
-    public Lite<ProjectInitiationRequestEntity>? Program { get; set; }
+    public Lite<InitiationRequestEntity>? Program { get; set; }
 
     [UniqueIndex(AllowMultipleNulls = true)]
     public Lite<ProjectEntity>? Project { get; set; }
 
-    public Lite<UserEntity>? ProjectManager { get; set; }
+    public Lite<UserEntity>? Manager { get; set; }
     
     [StringLengthValidator(Max = 200)]
-    public string ProjectTitle { get; set; }
+    public string Title { get; set; }
 
     [StringLengthValidator(Max = 200)]
     public string Initiator { get; set; }
@@ -33,7 +33,7 @@ public class ProjectInitiationRequestEntity : Entity
     public string OrganizationUnit{ get; set; }
 
     [StringLengthValidator(Max = 200)]
-    public string ProjectOwner { get; set; }
+    public string Owner { get; set; }
 
     public DateOnly? DateOfRequest { get; set; }
 
@@ -118,7 +118,7 @@ public class ProjectInitiationRequestEntity : Entity
                 if (State == ProjectInitiationRequestState.EvaluationFinished && Validator.InModelBinder)
                     return null;
 
-                return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.ProjectCreated);
+                return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.Created);
             }
             else if (Type is ProjectType.ProjectInsideProgram)
             {
@@ -138,7 +138,7 @@ public class ProjectInitiationRequestEntity : Entity
     }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => ProjectTitle);
+    public override string ToString() => As.Expression(() => Title);
 }
 
 public enum ProjectInitRequestMessage
@@ -146,7 +146,7 @@ public enum ProjectInitRequestMessage
     Criteria, 
     Dimension,
     Relationships,
-    Incomming,
+    Incoming,
     Outgoing,
     ParentProgramProjectIsNotCreated,
     [Description("Parent of selected project is different from {0}")]
@@ -165,19 +165,19 @@ public enum EvaluationValue
 }
 
 [AutoInit]
-public static class ProjectInitiationRequestOperation
+public static class InitiationRequestOperation
 {
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Save;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Request;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> StartEvaluation;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> FinishEvaluation;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Approve;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Decline;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Suspend;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> Retry;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> CreateProject;
-    public static readonly ExecuteSymbol<ProjectInitiationRequestEntity> SelectProject;
-    public static readonly DeleteSymbol<ProjectInitiationRequestEntity> Delete;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> Save;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> Request;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> StartEvaluation;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> FinishEvaluation;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> Approve;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> Decline;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> Suspend;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> Retry;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> CreateProject;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> SelectProject;
+    public static readonly DeleteSymbol<InitiationRequestEntity> Delete;
 }
 
 public class PortfolioDimensionScoreEmbedded : EmbeddedEntity
@@ -215,7 +215,7 @@ public enum ProjectInitiationRequestState
     Suspended,
     Approved,
     Declined,
-    ProjectCreated,
+    Created,
 }
 
 public enum DocumentSensitivity
@@ -277,11 +277,11 @@ public class ProjectInitiationRequestLiteModel : ModelEntity
     public Lite<ProjectEntity>? Project { get; set; }
     public ProjectType Type { get; set; }
     [StringLengthValidator(Max = 200)]
-    public string ProjectTitle { get; set; }
+    public string Title { get; set; }
     [NumberBetweenValidator(0, 100)]
     public int? TotalScore { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => ProjectTitle);
+    public override string ToString() => As.Expression(() => Title);
 }
 

@@ -11,11 +11,11 @@ public static class ObjectiveLogic
         As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)).FirstOrDefault());
 
     [AutoExpressionField]
-    public static ObjectiveEntity? Objective(this ProjectInitiationRequestEntity e) =>
+    public static ObjectiveEntity? Objective(this InitiationRequestEntity e) =>
         As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)).FirstOrDefault());
 
     [AutoExpressionField]
-    public static IQueryable<ObjectiveEntity> Objectives(this ProjectInitiationRequestEntity e) =>
+    public static IQueryable<ObjectiveEntity> Objectives(this InitiationRequestEntity e) =>
     As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)));
 
     [AutoExpressionField]
@@ -28,7 +28,7 @@ public static class ObjectiveLogic
             sb.Include<ObjectiveEntity>()
                 .WithVirtualMList(o => o.KeyResults, k => k.Objective)
                 .WithExpressionFrom((PortfolioEntity p) => p.Objective())
-                .WithExpressionFrom((ProjectInitiationRequestEntity p) => p.Objective())
+                .WithExpressionFrom((InitiationRequestEntity p) => p.Objective())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -94,7 +94,7 @@ public static class ObjectiveLogic
     static IQueryable<KeyResultUpdateEmbedded> GetKeyResult(Lite<ProjectEntity> proj)
     {
         return from o in Database.Query<ObjectiveEntity>()
-               where ((ProjectInitiationRequestEntity)o.Scope!.Entity).Project.Is(proj)
+               where ((InitiationRequestEntity)o.Scope!.Entity).Project.Is(proj)
                from kr in o.KeyResults
                select new KeyResultUpdateEmbedded
                {
@@ -193,8 +193,8 @@ public static class ObjectiveLogic
 
                 var updateKrs = (from kr in Database.Query<KeyResultEntity>()
                                  where kr.Objective.Entity.Scope is Lite<PortfolioEntity> ||
-                                    kr.Objective.Entity.Scope is Lite<ProjectInitiationRequestEntity> && 
-                                    ((Lite<ProjectInitiationRequestEntity>)kr.Objective.Entity.Scope).Entity.Type == ProjectType.Program                                    
+                                    kr.Objective.Entity.Scope is Lite<InitiationRequestEntity> && 
+                                    ((Lite<InitiationRequestEntity>)kr.Objective.Entity.Scope).Entity.Type == ProjectType.Program                                    
                                  let totalWeight = kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value)
                                  let weightedSum = kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value * (co.Objective.Entity.Progress ?? 0))
                                  let shouldProgress = kr.ChildObjectives.All(co => co.Weight == null) || totalWeight == 0 ? 0 : Math.Round(weightedSum / totalWeight, 2)                                        

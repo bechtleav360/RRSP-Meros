@@ -14,41 +14,41 @@ using System.Runtime.ConstrainedExecution;
 
 namespace Meros.Portfolio;
 
-public static class ProjectInitiationRequestLogic
+public static class InitiationRequestLogic
 {
     public static ResetLazy<FrozenDictionary<Lite<PortfolioEvaluationCriteriaEntity>, PortfolioEvaluationCriteriaEntity>> CriteriaLazy = null!;
     public static ResetLazy<FrozenDictionary<Lite<PortfolioEvaluationDimensionEntity>, PortfolioEvaluationDimensionEntity>> DimensionLazy = null!;
 
     [AutoExpressionField]
-    public static Lite<Entity> Parent(this ProjectInitiationRequestEntity pir) => 
+    public static Lite<Entity> Parent(this InitiationRequestEntity pir) => 
         As.Expression(() => (Lite<Entity>?)pir.Program ?? pir.Portfolio!);
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectInitiationRequestEntity e) =>
+    public static IQueryable<StakeholderEntity> BechtleContacts(this InitiationRequestEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectInitiationRequestEntity e) =>
+    public static IQueryable<StakeholderEntity> CustomerContacts(this InitiationRequestEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectInitiationRequestEntity e) =>
+    public static IQueryable<StakeholderEntity> SupplierContacts(this InitiationRequestEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
-    public static ProjectInitiationRequestEntity? ProjectInitiationRequest(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().SingleOrDefault(a => a.Project.Is(e)));
+    public static InitiationRequestEntity? ProjectInitiationRequest(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<InitiationRequestEntity>().SingleOrDefault(a => a.Project.Is(e)));
 
     [AutoExpressionField]
-    public static decimal Budget(this ProjectInitiationRequestEntity e) =>
+    public static decimal Budget(this InitiationRequestEntity e) =>
         As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(b => b.Source.Is(e)).Sum(b => b.BudgetAmount));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectInitiationRequestEntity> Projects(this ProjectInitiationRequestEntity e) =>
-        As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().Where(a => a.Program.Is(e)));
+    public static IQueryable<InitiationRequestEntity> Projects(this InitiationRequestEntity e) =>
+        As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.Program.Is(e)));
 
     [AutoExpressionField]
-    public static decimal AllocatedBudget(this ProjectInitiationRequestEntity e) =>
+    public static decimal AllocatedBudget(this InitiationRequestEntity e) =>
         As.Expression(() => e.Type == ProjectType.Program ? e.Projects().Sum(b => b.Budget()) : e.Budget());
 
 
@@ -57,7 +57,7 @@ public static class ProjectInitiationRequestLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            sb.Include<ProjectInitiationRequestEntity>()
+            sb.Include<InitiationRequestEntity>()
                 .WithIndexMList(a => a.EvaluationCriteriaValues, mle => new { mle.Parent, mle.Element.Criteria})
                 .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
                 .WithExpressionFrom((ProjectEntity pe)=> pe.ProjectInitiationRequest())
@@ -67,7 +67,7 @@ public static class ProjectInitiationRequestLogic
                 {
                     Entity = e,
                     e.Id,
-                    e.ProjectTitle,
+                    e.Title,
                     e.Type,
                     Progress = new ObjectivesProgresDTO { 
                         Progress = e.Objective()!.Progress, 
@@ -83,12 +83,12 @@ public static class ProjectInitiationRequestLogic
                     Shortcuts = e.Id,
                 });
 
-            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity pir) => pir.Parent())
+            QueryLogic.Expressions.Register((InitiationRequestEntity pir) => pir.Parent())
                 .ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(ProjectEntity), typeof(PortfolioEntity)));
 
-            Lite.RegisterLiteModelConstructor((ProjectInitiationRequestEntity e) => new ProjectInitiationRequestLiteModel
+            Lite.RegisterLiteModelConstructor((InitiationRequestEntity e) => new ProjectInitiationRequestLiteModel
             {
-                ProjectTitle = e.ProjectTitle,
+                Title = e.Title,
                 Project = e.Project,
                 Portfolio = e.Portfolio,
                 State = e.State,
@@ -98,12 +98,12 @@ public static class ProjectInitiationRequestLogic
 
             ProjectInitiationRequestGraph.Register();
 
-            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.BechtleContacts());
-            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.CustomerContacts());
-            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.SupplierContacts());
-            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
-            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
-            QueryLogic.Expressions.Register((ProjectInitiationRequestEntity e) => e.Projects());
+            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.BechtleContacts());
+            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.CustomerContacts());
+            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.SupplierContacts());
+            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
+            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
+            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.Projects());
 
             CriteriaLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationCriteriaEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
                 new InvalidateWith(typeof(PortfolioEvaluationCriteriaEntity)));
@@ -116,7 +116,7 @@ public static class ProjectInitiationRequestLogic
         }
     }
 
-    public static void SyncEvaluations(this ProjectInitiationRequestEntity req)
+    public static void SyncEvaluations(this InitiationRequestEntity req)
     {
         var conf = PortfolioGlobalConfigurationLogic.ConfigurationLazy.Value;
 
@@ -189,20 +189,20 @@ public static class ProjectInitiationRequestLogic
     }
 }
 
-public class ProjectInitiationRequestWordModel : WordModel<ProjectInitiationRequestEntity>
+public class ProjectInitiationRequestWordModel : WordModel<InitiationRequestEntity>
 {
-    public ProjectInitiationRequestWordModel(ProjectInitiationRequestEntity entity) : base(entity)
+    public ProjectInitiationRequestWordModel(InitiationRequestEntity entity) : base(entity)
     {
     }
 }
 
-public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntity, ProjectInitiationRequestState>
+public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, ProjectInitiationRequestState>
 {
     public static void Register()
     {
         GetState = f => f.State;
 
-        new Execute(ProjectInitiationRequestOperation.Save)
+        new Execute(InitiationRequestOperation.Save)
         {
             FromToStates = { 
                 (from: ProjectInitiationRequestState.Draft, to: ProjectInitiationRequestState.Draft),
@@ -217,7 +217,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             },
         }.Register();
 
-        new Execute(ProjectInitiationRequestOperation.Request)
+        new Execute(InitiationRequestOperation.Request)
         {
             FromStates = { ProjectInitiationRequestState.Draft },
             ToStates = { ProjectInitiationRequestState.Requested},
@@ -227,7 +227,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             },
         }.Register();
 
-        new Execute(ProjectInitiationRequestOperation.StartEvaluation)
+        new Execute(InitiationRequestOperation.StartEvaluation)
         {
             FromStates = { ProjectInitiationRequestState.Requested, ProjectInitiationRequestState.Suspended},
             ToStates = { ProjectInitiationRequestState.InEvaluation },
@@ -240,7 +240,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
 
        
 
-        new Execute(ProjectInitiationRequestOperation.FinishEvaluation)
+        new Execute(InitiationRequestOperation.FinishEvaluation)
         {
             FromStates = { ProjectInitiationRequestState.InEvaluation },
             ToStates = { ProjectInitiationRequestState.EvaluationFinished},
@@ -251,7 +251,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             },
         }.Register();
 
-        new Execute(ProjectInitiationRequestOperation.Approve)
+        new Execute(InitiationRequestOperation.Approve)
         {
             FromStates = { ProjectInitiationRequestState.EvaluationFinished},
             ToStates = { ProjectInitiationRequestState.Approved},
@@ -267,7 +267,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             },
         }.Register();
 
-        new Execute(ProjectInitiationRequestOperation.Suspend)
+        new Execute(InitiationRequestOperation.Suspend)
         {
             FromStates = { ProjectInitiationRequestState.EvaluationFinished},
             ToStates = { ProjectInitiationRequestState.Suspended },
@@ -277,7 +277,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             },
         }.Register();
         
-        new Execute(ProjectInitiationRequestOperation.Decline)
+        new Execute(InitiationRequestOperation.Decline)
         {
             FromStates = { ProjectInitiationRequestState.EvaluationFinished},
             ToStates = { ProjectInitiationRequestState.Declined},
@@ -289,7 +289,7 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             },
         }.Register();
 
-        new Execute(ProjectInitiationRequestOperation.Retry)
+        new Execute(InitiationRequestOperation.Retry)
         {
             FromStates = { ProjectInitiationRequestState.Declined },
             ToStates = { ProjectInitiationRequestState.Draft },
@@ -299,10 +299,10 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
             },
         }.Register();
 
-        new Execute(ProjectInitiationRequestOperation.CreateProject)
+        new Execute(InitiationRequestOperation.CreateProject)
         {
             FromStates = { ProjectInitiationRequestState.Approved},
-            ToStates = { ProjectInitiationRequestState.ProjectCreated},
+            ToStates = { ProjectInitiationRequestState.Created},
             Execute = (e, args) =>
             {
                 Lite<ProjectEntity>? parent = null;
@@ -317,8 +317,8 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                 var phase = args.TryGetArgS<ProjectPhase>();
                 var project = new ProjectEntity
                 {
-                    Name = e.ProjectTitle.Etc(100),
-                    Manager = e.ProjectManager,
+                    Name = e.Title.Etc(100),
+                    Manager = e.Manager,
                     Type = e.Type,
                     Parent = parent,
                     Phase = phase ?? ProjectPhase.Initiating,
@@ -369,15 +369,15 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
                 Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e)).UnsafeUpdate(s => s.Owner, s => project.ToLite());
 
                 e.Project = project.ToLite();
-                e.State = ProjectInitiationRequestState.ProjectCreated;
+                e.State = ProjectInitiationRequestState.Created;
                 e.Save();
             },
         }.Register();
 
-        new Execute(ProjectInitiationRequestOperation.SelectProject)
+        new Execute(InitiationRequestOperation.SelectProject)
         {
             FromStates = { ProjectInitiationRequestState.Approved},
-            ToStates = { ProjectInitiationRequestState.ProjectCreated},
+            ToStates = { ProjectInitiationRequestState.Created},
             Execute = (e, args) =>
             {
                 var project = args.GetArg<Lite<ProjectEntity>>();
@@ -395,12 +395,12 @@ public class ProjectInitiationRequestGraph : Graph<ProjectInitiationRequestEntit
 
                 e.Project = project;
                 project.InDB().UnsafeUpdatePart(p => p).Set(p => p.Type, p => e.Type).Execute();
-                e.State = ProjectInitiationRequestState.ProjectCreated;
+                e.State = ProjectInitiationRequestState.Created;
                 e.Save();
             },
         }.Register();
 
-        new Delete(ProjectInitiationRequestOperation.Delete)
+        new Delete(InitiationRequestOperation.Delete)
         {
             FromStates = { ProjectInitiationRequestState.Draft },
             Delete = (e, _) => { e.Delete(); },

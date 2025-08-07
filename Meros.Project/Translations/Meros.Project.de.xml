@@ -539,7 +539,7 @@
     <Member Name="FirstName" Description="Vorname" />
     <Member Name="LastName" Description="Nachname" />
     <Member Name="LastNameFirstName" Description="Nachname Vorname" />
-    <Member Name="OrganizationlUnit" Description="Organizationl unit" />
+    <Member Name="OrganizationalUnit" Description="Organisationseinheit" />
     <Member Name="PersonnelNumber" Description="Personalnummer" />
     <Member Name="PhoneNumber" Description="Telefonnummer" />
     <Member Name="Practice" Description="Practice" />

@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityStrip, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PortfolioEvaluationDimensionEntity, ProjectInitiationRequestEntity, ProjectInitRequestMessage, ProjectPrioritizationEntity } from "../Meros.Portfolio";
+import { PortfolioEvaluationDimensionEntity, InitiationRequestEntity, ProjectInitRequestMessage, ProjectPrioritizationEntity } from "../Meros.Portfolio";
 import { PortfolioComponents } from "./Portfolio";
 import { Finder } from "@framework/Finder";
 import { ColumnOption } from "@framework/FindOptions";
@@ -20,25 +20,25 @@ export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrior
   });
 
   var projects = useAPI(() => dimensions && Finder.getResultTable({
-    queryName: ProjectInitiationRequestEntity,
-    filterOptions: [{ token: ProjectInitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value.portfolio, frozen: true }],
+    queryName: InitiationRequestEntity,
+    filterOptions: [{ token: InitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value.portfolio, frozen: true }],
     columnOptionsMode: "ReplaceAll",
       columnOptions: [
-          ProjectInitiationRequestEntity.token(a => a.entity.priority),
+          InitiationRequestEntity.token(a => a.entity.priority),
       ...dimensions.map(dim => softCast<ColumnOption>({
-        token: ProjectInitiationRequestEntity.token(a => a.entity).indexer(ProjectInitRequestMessage.Dimension.name, getToString(dim))
+        token: InitiationRequestEntity.token(a => a.entity).indexer(ProjectInitRequestMessage.Dimension.name, getToString(dim))
       }))
     ],
     pagination: { mode: "All" }
   }), [p.ctx.value.portfolio, dimensions]);
 
 
-  const [hover, setHover] = React.useState<Lite<ProjectInitiationRequestEntity> | null>(null);
+  const [hover, setHover] = React.useState<Lite<InitiationRequestEntity> | null>(null);
 
 
   var projectsPacks = projects && projects.rows.map<ProjectInitPack>(rr => {
     return ({
-      label: rr.entity as Lite<ProjectInitiationRequestEntity>,
+      label: rr.entity as Lite<InitiationRequestEntity>,
       color: "#888",
       filled: is(rr.entity, hover),
       dimensions: dimensions!.map<DimensionScore>((d, i) => ({
@@ -75,9 +75,9 @@ export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrior
 
                   }}
                       findOptions={{
-                          queryName: ProjectInitiationRequestEntity,
+                          queryName: InitiationRequestEntity,
                           filterOptions: [
-                              { token: ProjectInitiationRequestEntity.token(p => p.portfolio), value: ctx.value.portfolio, frozen: true },
+                              { token: InitiationRequestEntity.token(p => p.portfolio), value: ctx.value.portfolio, frozen: true },
                           ]
                       }}
 
