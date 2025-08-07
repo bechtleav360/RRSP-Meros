@@ -198,7 +198,7 @@
     <Member Name="Property" Description="Eigenschaft" />
     <Member Name="Text" Description="Text" />
   </Type>
-  <Type Name="DayPlanEntity" Description="Tagesplan" PluralDescription="Tag plen" Gender="m">
+  <Type Name="DayPlanEntity" Description="Tagesplan" PluralDescription="Tagespläne" Gender="m">
     <Member Name="AvailableTime" Description="Verfügbare Zeit" />
     <Member Name="CalculateReminingTime" Description="Berechnung der Remanenzzeit" />
     <Member Name="Date" Description="Datum" />
