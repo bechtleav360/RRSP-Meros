@@ -27,7 +27,7 @@
     <Member Name="MediumHigh" Description="Mittel-Hoch" />
     <Member Name="MediumLow" Description="Mittelniedrig" />
   </Type>
-  <Type Name="InitiationRequestEntity" Description="Initiativantrag" PluralDescription="Einleitungsanträge" Gender="m">
+  <Type Name="InitiationRequestEntity" Description="Initiierungsantrag" PluralDescription="Initiierungsanträge" Gender="m">
     <Member Name="ApprovingAuthority" Description="Genehmigungsbehörde" />
     <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="Constraints" Description="Einschränkungen" />
@@ -67,7 +67,7 @@
     <Member Name="Decline" Description="Ablehnen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="FinishEvaluation" Description="Bewertung beenden" />
-    <Member Name="Request" Description="Bitten" />
+    <Member Name="Request" Description="Anfragen" />
     <Member Name="Retry" Description="Nochmals versuchen" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SelectProject" Description="Projekt auswählen" />
@@ -97,7 +97,7 @@
     <Member Name="Lead" Description="Blei" />
     <Member Name="Team" Description="Team" />
   </Type>
-  <Type Name="ObjectiveEntity" Description="Objective" Gender="n">
+  <Type Name="ObjectiveEntity" Description="Objective" PluralDescription="Objectives" Gender="n">
     <Member Name="AcceptedBy" Description="Abnahme durch" />
     <Member Name="Deadline" Description="Deadline" />
     <Member Name="Description" Description="Beschreibung" />
