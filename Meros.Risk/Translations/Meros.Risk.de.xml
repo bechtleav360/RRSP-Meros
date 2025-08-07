@@ -71,7 +71,7 @@
     <Member Name="RiskManagement" Description="Risikomanagement" />
   </Type>
   <Type Name="ProjectRiskModel" Description="Projektrisiko">
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="Owner" Description="Eigentümer" />
   </Type>
   <Type Name="ProtocolRiskMixin">
     <Member Name="Risk" Description="Risiko" />

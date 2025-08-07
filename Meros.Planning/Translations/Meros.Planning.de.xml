@@ -157,7 +157,7 @@
     <Member Name="Draft" Description="Entwurf " />
     <Member Name="HandedOverToCustomer" Description="Übergabe an den Kunden" />
   </Type>
-  <Type Name="CharterEntity" Description="Charta" PluralDescription="Chartas" Gender="n">
+  <Type Name="CharterEntity" Description="Auftrag" PluralDescription="Aufträge" Gender="m">
     <Member Name="Assumption" Description="Annahme" />
     <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="Baselines" Description="Baselines" />
@@ -295,8 +295,8 @@
   </Type>
   <Type Name="PlanningRoleEntity" Description="Planung Rolle">
     <Member Name="Allocated" Description="Zugewiesen" />
+    <Member Name="Capacity" Description="Kapazität" />
     <Member Name="CapacityPerWeek" Description="Kapazität pro Woche" />
-    <Member Name="Capcity" Description="Kapazität" />
     <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Unallocated" Description="Nicht zugewiesene" />

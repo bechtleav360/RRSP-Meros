@@ -4,7 +4,7 @@ import { ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioE
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { Tabs, Tab } from 'react-bootstrap';
-import { getToString, Lite, liteKey, toLite } from "@framework/Signum.Entities";
+import { getMixin, getToString, Lite, liteKey, toLite } from "@framework/Signum.Entities";
 import { addAdditionalTabs } from "../../../Framework/Signum/React/Frames/WidgetEmbedded";
 import { ColumnOption, SearchControl, SearchControlHandler, SearchValue } from "@framework/Search";
 import { DimensionScore, ProjectInitPack, RadarChart } from "./RadarChart";
@@ -178,7 +178,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               );
             }}
           />
-          {!ctx.value.isNew && <PortfolioRiskManagement portfolio={ctx.value} />}
+          {!ctx.value.isNew && getMixin(ctx.value, ProjectRiskMixin)?.riskManagement?.riskCategoryTable != null && <PortfolioRiskManagement portfolio={ctx.value} />}
         </Tab>
         <Tab eventKey="" title={PortfolioMessage.CommunicationAndReporting.niceToString()} >
           <EntityTable ctx={ctx.subCtx(a => a.reporting)} />

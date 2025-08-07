@@ -20,23 +20,24 @@ public static class ProjectInitiationRequestLogic
     public static ResetLazy<FrozenDictionary<Lite<PortfolioEvaluationDimensionEntity>, PortfolioEvaluationDimensionEntity>> DimensionLazy = null!;
 
     [AutoExpressionField]
-    public static Lite<Entity> Parent(this ProjectInitiationRequestEntity pir) => As.Expression(() => (Lite<Entity>?)pir.Program ?? pir.Portfolio!);
+    public static Lite<Entity> Parent(this ProjectInitiationRequestEntity pir) => 
+        As.Expression(() => (Lite<Entity>?)pir.Program ?? pir.Portfolio!);
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectInitiationRequestEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectInitiationRequestEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectInitiationRequestEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
     public static ProjectInitiationRequestEntity? ProjectInitiationRequest(this ProjectEntity e) =>
-    As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().SingleOrDefault(a => a.Project.Is(e)));
+        As.Expression(() => Database.Query<ProjectInitiationRequestEntity>().SingleOrDefault(a => a.Project.Is(e)));
 
     [AutoExpressionField]
     public static decimal Budget(this ProjectInitiationRequestEntity e) =>

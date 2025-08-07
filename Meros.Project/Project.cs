@@ -395,6 +395,8 @@ public enum ProjectMessage
     NeedsAProject,
     Members,
     Plans,
+    [Description("Project {0} inside program")]
+    Project0InsideProgram
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

@@ -450,6 +450,7 @@
     <Member Name="PleaseEnterCurrentEncryptionPassword" Description="Bitte geben Sie das aktuelle Verschlüsselungspasswort ein" />
     <Member Name="PleaseEnterYourDataEncryptionPassword" Description="Bitte geben Sie Ihr Passwort für die Datenverschlüsselung ein" />
     <Member Name="PleaseSelectTheEmailRecipientsFromStakeholdersList" Description="Bitte wählen Sie die E-Mail-Empfänger aus der Liste der Beteiligten aus" />
+    <Member Name="Project0InsideProgram" Description="Projekt {0} im Programm" />
     <Member Name="ProjectDurationIsFrom0To1" Description="Die Projektdauer ist von {0} bis {1}" />
     <Member Name="ProjectEncrypted" Description="Projekt verschlüsselt" />
     <Member Name="ProjectHasNotEncryptionPassword" Description="Projekt hat kein Verschlüsselungspasswort" />

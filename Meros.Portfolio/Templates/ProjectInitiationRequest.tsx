@@ -251,33 +251,19 @@ export default function ProjectInitiationRequest(p: { ctx: TypeContext<ProjectIn
         </Tab>}
 
         {!ctx.value.isNew && <Tab eventKey="relationshops" title={ProjectInitRequestMessage.Relationships.niceToString()}>
-          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Outgoing.niceToString()} findOptions={{
-            queryName: PortfolioRelationshipEntity,
-            filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
-          }} />
-          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Incomming.niceToString()} findOptions={{
-            queryName: PortfolioRelationshipEntity,
-            filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.target), value: ctx.value, frozen: true }],
-          }} />
-          {/*<EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}*/}
-          {/*  getComponent={rctx => {*/}
-          {/*    return (*/}
-          {/*      <div style={{ overflowX: 'hidden' }}>*/}
-          {/*        <div className="row">*/}
-          {/*          <div className="col-sm-6">*/}
-          {/*            <AutoLine ctx={rctx.subCtx(a => a.riskManager)} />*/}
-          {/*            <AutoLine ctx={rctx.subCtx(a => a.projectOverallValue)} />*/}
-          {/*          </div>*/}
-          {/*          <div className="col-sm-6">*/}
-          {/*            <AutoLine ctx={rctx.subCtx(a => a.riskCategoryTable)} mandatory />*/}
-          {/*            <AutoLine ctx={rctx.subCtx(a => a.chanceCategoryTable)} mandatory />*/}
-          {/*          </div>*/}
-          {/*        </div>*/}
-          {/*      </div>*/}
-          {/*    );*/}
-          {/*  }}*/}
-          {/*/>*/}
-          {/*{!ctx.value.isNew && <PortfolioRiskManagement portfolio={ctx.value} />}*/}
+          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Outgoing.niceToString()}
+            findOptions={{
+              queryName: PortfolioRelationshipEntity,
+              filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
+            }}
+          />
+          <SearchControl showTitle="h4" title={ProjectInitRequestMessage.Incomming.niceToString()}
+            create={false}
+            findOptions={{
+              queryName: PortfolioRelationshipEntity,
+              filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.target), value: ctx.value, frozen: true }],
+            }}
+          />
         </Tab>}
 
         {!ctx.value.isNew && ctx.value.state != 'Draft' && <Tab eventKey="stakeholder" title={StakeholderEntity.nicePluralName()} >
