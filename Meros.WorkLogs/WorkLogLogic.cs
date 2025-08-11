@@ -129,6 +129,10 @@ public static class WorkLogLogic
     public static bool HasRejectedWorkLogs(this UserEntity u) => 
         As.Expression(() => u.WorkLogs().Any(wl => wl.Date > Clock.Today.AddMonths(-3) && wl.State == WorkLogState.Rejected));
 
+    [AutoExpressionField]
+    public static bool HasFictitious(this WorkLogEntity entity) => 
+        As.Expression(() => Database.Query<WorkLogEntity>().Any(wl => wl.FicticiousFrom.Is(entity)));
+
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb)
@@ -165,8 +169,6 @@ public static class WorkLogLogic
                     e.Task!.Entity.Project,
                     e.Comment
                 });
-
-            QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
 
             As.ReplaceExpression((OrderPositionEntity op) => op.ConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration) + op.ExternalConsumedTime());
 
@@ -329,14 +331,14 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType());
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.HasFictitious());
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
 
             QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
-
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
+            QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
 
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);
-
 
             QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastWorkLog());
             QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastTransition());
@@ -344,8 +346,6 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((TaskEntity t) => t.WorkLogsRecursive(), WorkLogMessage.WorkLogsRecursive);
             QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHours(), WorkLogMessage.WorkedHours);
             QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHoursRecursive(), WorkLogMessage.WorkedHoursRecursive);
-
-
 
             Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
             {
