@@ -43,8 +43,7 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
   
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
-      isCreable: 'Never',
-        //AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
       modalMaxWidth: true,
       renderSubTitle: e => e.type == 'ProjectInsideProgram' ? ProjectMessage.Project0InsideProgram.niceToString(e.id ?? '') :
         ProjectType.niceToString(e.type) + ' ' + (e.id?.toString() ?? '')

@@ -11,7 +11,7 @@ public class InitiationRequestEntity : Entity
 
     public ProjectType Type { get; set; }
     
-    public int Priority { get; set; }
+    public int? Priority { get; set; }
 
     public Lite<PortfolioEntity>? Portfolio  { get; set; }
 
@@ -26,62 +26,62 @@ public class InitiationRequestEntity : Entity
     public string Title { get; set; }
 
     [StringLengthValidator(Max = 200)]
-    public string Initiator { get; set; }
+    public string? Initiator { get; set; }
 
     [StringLengthValidator(Max = 200)]
     [Description("Organization / Unit")]
-    public string OrganizationUnit{ get; set; }
+    public string? OrganizationUnit{ get; set; }
 
     [StringLengthValidator(Max = 200)]
-    public string Owner { get; set; }
+    public string? Owner { get; set; }
 
     public DateOnly? DateOfRequest { get; set; }
 
     [StringLengthValidator(Max = 200)]
-    public string SolutionProvider { get; set; }
+    public string? SolutionProvider { get; set; }
 
     [StringLengthValidator(Max = 200)]
-    public string ApprovingAuthority { get; set; }
+    public string? ApprovingAuthority { get; set; }
 
     [Unit("PD")]
-    public int EstimatedEffort { get; set; }
+    public int? EstimatedEffort { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string EstimatedEffortComment { get; set; }
+    public string? EstimatedEffortComment { get; set; }
 
-    public DateOnly TargetDeliveryDate { get; set; }
+    public DateOnly? TargetDeliveryDate { get; set; }
 
-    public ProjectDeliveryType TypeOfDelivery { get; set; }
+    public ProjectDeliveryType? TypeOfDelivery { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     [Description("Context / Situation")]
-    public string ContextSituation{ get; set; }
+    public string? ContextSituation{ get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string LegalBasis{ get; set; }
+    public string? LegalBasis{ get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Outcomes { get; set; }
+    public string? Outcomes { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Impact { get; set; }
+    public string? Impact { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string SuccessCriteria { get; set; }
+    public string? SuccessCriteria { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Assumptions { get; set; }
+    public string? Assumptions { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Constraints { get; set; }
+    public string? Constraints { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string Risks { get; set; }
+    public string? Risks { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? DeclineReason { get; set; }
 
-    public DocumentSensitivity Sensitivity { get; set; }
+    public DocumentSensitivity? Sensitivity { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Version { get; set; }
