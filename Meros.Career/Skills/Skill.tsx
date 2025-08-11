@@ -53,7 +53,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
                     }
                 </div>
 
-                {!isPreview && <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={3}
+                {!isPreview && <AutoLine ctx={ctx.subCtx(s => s.numLevels)} valueColumns={4}
                     extraButtons={vl => (
                         <>
                             <a className="sf-line-button mx-1" onClick={async e => {
