@@ -202,7 +202,7 @@ export namespace PlannedCapacityOperation {
 export const PortfolioApprovalDetailEmbedded: Type<PortfolioApprovalDetailEmbedded> = new Type<PortfolioApprovalDetailEmbedded>("PortfolioApprovalDetailEmbedded");
 export interface PortfolioApprovalDetailEmbedded extends Entities.EmbeddedEntity {
   Type: "PortfolioApprovalDetailEmbedded";
-  project: Entities.Lite<InitiationRequestEntity>;
+  initiationRequest: Entities.Lite<InitiationRequestEntity>;
   portfolio: Entities.Lite<PortfolioEntity>;
 }
 
@@ -212,12 +212,13 @@ export interface PortfolioApprovalEntity extends Entities.Entity {
   date: string /*DateTime*/;
   state: PortfolioApprovalState;
   participants: Entities.MList<Authorization.UserEntity>;
-  projects: Entities.MList<PortfolioApprovalDetailEmbedded>;
+  initiationRequests: Entities.MList<PortfolioApprovalDetailEmbedded>;
   description: string | null;
 }
 
 export namespace PortfolioApprovalMessage {
-  export const AllProjectsShouldBeApprovedDeclinedOrSuspended: MessageKey = new MessageKey("PortfolioApprovalMessage", "AllProjectsShouldBeApprovedDeclinedOrSuspended");
+  export const AllInitiationRequestsShouldBeApprovedDeclinedOrSuspended: MessageKey = new MessageKey("PortfolioApprovalMessage", "AllInitiationRequestsShouldBeApprovedDeclinedOrSuspended");
+  export const InitiationRequestsListIsEmpty: MessageKey = new MessageKey("PortfolioApprovalMessage", "InitiationRequestsListIsEmpty");
 }
 
 export namespace PortfolioApprovalOperation {

@@ -39,8 +39,9 @@ public static class PortfolioApprovalLogic
                 FromStates = { PortfolioApprovalState.Open },
                 ToStates = { PortfolioApprovalState.Finished},
 
-                CanExecute = e => e.Projects.Any(p => p.Project.Model != null && ((ProjectInitiationRequestLiteModel)p.Project.Model).State == ProjectInitiationRequestState.EvaluationFinished) ? 
-                    PortfolioApprovalMessage.AllProjectsShouldBeApprovedDeclinedOrSuspended.NiceToString() : null,
+                CanExecute = e => e.InitiationRequests.Count == 0 ? PortfolioApprovalMessage.InitiationRequestsListIsEmpty.NiceToString() : 
+                    e.InitiationRequests.Any(p => p.InitiationRequest.Model != null && ((ProjectInitiationRequestLiteModel)p.InitiationRequest.Model).State == ProjectInitiationRequestState.EvaluationFinished) ? 
+                        PortfolioApprovalMessage.AllInitiationRequestsShouldBeApprovedDeclinedOrSuspended.NiceToString() : null,
                 
                 Execute = (e, _) => 
                 { 

@@ -341,7 +341,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                 var billingScript = new BillingScriptEntity
                 {
                     Project = project.ToLite(),
-                };
+                }.Execute(BillingScriptOperation.Save);
 
                 var column = new ColumnEntity
                 {

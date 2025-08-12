@@ -13,7 +13,7 @@ public class PortfolioApprovalEntity : Entity
     public MList<UserEntity> Participants { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<PortfolioApprovalDetailEmbedded> Projects { get; set; } = [];
+    public MList<PortfolioApprovalDetailEmbedded> InitiationRequests { get; set; } = [];
 
     [StringLengthValidator(MultiLine =true)]
     public string? Description { get; set; }
@@ -32,7 +32,7 @@ public static class PortfolioApprovalOperation
 
 public class PortfolioApprovalDetailEmbedded : EmbeddedEntity
 {
-    public Lite<InitiationRequestEntity> Project { get; set; }
+    public Lite<InitiationRequestEntity> InitiationRequest { get; set; }
 
     public Lite<PortfolioEntity> Portfolio { get; set; }
 }
@@ -46,5 +46,6 @@ public enum PortfolioApprovalState
 public enum PortfolioApprovalMessage
 {
     [Description("All projects should be approved, declined or suspended!")]
-    AllProjectsShouldBeApprovedDeclinedOrSuspended
+    AllInitiationRequestsShouldBeApprovedDeclinedOrSuspended,
+    InitiationRequestsListIsEmpty
 }

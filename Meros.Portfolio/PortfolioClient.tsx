@@ -9,7 +9,8 @@ import {
   PortfolioGlobalConfigurationEntity, PortfolioLiteModel, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity, ProjectInitiationRequestLiteModel, InitiationRequestOperation,
   ProjectPrioritizationEntity,
   ProjectPrioritizationOperation,
-  ProjectStatusKeyResultsMixin
+  ProjectStatusKeyResultsMixin,
+  PortfolioApprovalOperation
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor, StatusReportClient } from '../Meros.StatusReport/StatusReportClient'
@@ -237,6 +238,10 @@ export namespace PortfolioClient {
             oc.frame?.onClose()
         });
       },
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(PortfolioApprovalOperation.FinishApproval, {
+      hideOnCanExecute: true,
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.PrioritzeProjects, {

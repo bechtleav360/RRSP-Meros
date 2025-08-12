@@ -26,10 +26,10 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
         </div>
       </div>
       <AutoLine ctx={ctx.subCtx(a => a.description)} />
-      <EntityTable ctx={ctx.subCtx(a => a.projects)} columns={[
+      <EntityTable ctx={ctx.subCtx(a => a.initiationRequests)} columns={[
         {
-          property: d => d.project,
-          template: dctx => <EntityLine ctx={dctx.subCtx(a => a.project)} onChange={forceUpdate} findOptions={{
+          property: d => d.initiationRequest,
+          template: dctx => <EntityLine ctx={dctx.subCtx(a => a.initiationRequest)} createOnFind={false} create={false} onChange={forceUpdate} findOptions={{
             queryName: InitiationRequestEntity,
             filterOptions: [
               { token: InitiationRequestEntity.token(a => a.state), value: ProjectInitiationRequestState.value('EvaluationFinished'), frozen: true },
@@ -38,30 +38,30 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
           }} />
         },
         {
-          property: d => d.project,
+          property: d => d.initiationRequest,
           header: InitiationRequestEntity.nicePropertyName(r => r.totalScore),
-          template: dctx => <span>{dctx.value.project?.model ? (dctx.value.project.model as ProjectInitiationRequestLiteModel).totalScore : undefined}</span>
+          template: dctx => <span>{dctx.value.initiationRequest?.model ? (dctx.value.initiationRequest.model as ProjectInitiationRequestLiteModel).totalScore : undefined}</span>
         },
         {
           property: d => d.portfolio,
           template: dctx => <EntityLine ctx={dctx.subCtx(d => d.portfolio)} onChange={forceUpdate} />
         },
         {
-          property: d => d.project,
+          property: d => d.initiationRequest,
           header: '',
           template: dctx => {
             
             const approveBtn = getOperationInfo(InitiationRequestOperation.Approve, InitiationRequestEntity);            
             const declineBtn = getOperationInfo(InitiationRequestOperation.Decline, InitiationRequestEntity);
             const suspendBtn = getOperationInfo(InitiationRequestOperation.Suspend, InitiationRequestEntity);
-            const state = dctx.value.project?.model ? (dctx.value.project.model as ProjectInitiationRequestLiteModel).state : undefined;
+            const state = dctx.value.initiationRequest?.model ? (dctx.value.initiationRequest.model as ProjectInitiationRequestLiteModel).state : undefined;
             return <div style={{ width: 300, display: 'flex', alignItems: 'center' }} >
               <button className='btn btn-sm btn-success'
                 disabled={dctx.value.portfolio == null || state != 'EvaluationFinished'}
                 onClick={e => {
                   e.preventDefault();
-                  Operations.API.executeLite(dctx.value.project, approveBtn.key, dctx.value.portfolio).then(res => {
-                    dctx.value.project = toLite(res.entity);
+                  Operations.API.executeLite(dctx.value.initiationRequest, approveBtn.key, dctx.value.portfolio).then(res => {
+                    dctx.value.initiationRequest = toLite(res.entity);
                     Operations.notifySuccess();
                     forceUpdate();
                   });
@@ -71,8 +71,8 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
                 disabled={state != 'EvaluationFinished'}
                 onClick={e => {
                   e.preventDefault();
-                  Operations.API.executeLite(dctx.value.project, suspendBtn.key).then(res => {
-                    dctx.value.project = toLite(res.entity);
+                  Operations.API.executeLite(dctx.value.initiationRequest, suspendBtn.key).then(res => {
+                    dctx.value.initiationRequest = toLite(res.entity);
                     Operations.notifySuccess();
                     forceUpdate();
                   });
@@ -82,8 +82,8 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
                 disabled={state != 'EvaluationFinished'}
                 onClick={e => {
                   e.preventDefault();
-                  Operations.API.executeLite(dctx.value.project, declineBtn.key).then(res => {
-                    dctx.value.project = toLite(res.entity);
+                  Operations.API.executeLite(dctx.value.initiationRequest, declineBtn.key).then(res => {
+                    dctx.value.initiationRequest = toLite(res.entity);
                     Operations.notifySuccess();
                     forceUpdate();
                   });
