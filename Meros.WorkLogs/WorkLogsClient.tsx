@@ -2,7 +2,7 @@ import * as React from 'react';
 import { RouteObject } from 'react-router';
 import { DateTime } from 'luxon';
 import { Tab } from 'react-bootstrap';
-import { ajaxPost, ValidationError, ServiceError, ajaxGetRaw, saveFile, ajaxPostRaw } from '@framework/Services';
+import { ajaxPost, ValidationError, ServiceError, ajaxGetRaw, saveFile, ajaxPostRaw, ajaxGet } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
 import { Constructor } from '@framework/Constructor';
@@ -969,6 +969,10 @@ export namespace WorkLogsClient {
 
     export function orderPositionInfo(request: OrderPositionInfoRequest): Promise<OrderPositionInfoResponse> {
       return ajaxPost({ url: "/api/orderPositionInfo" }, request);
+    }
+
+    export function showNoWorkLogWarning(): Promise<boolean> {
+      return ajaxGet({ url: "/api/showNoWorkLogWarning" });
     }
   }
 

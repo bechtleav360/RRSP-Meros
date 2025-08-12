@@ -18,6 +18,12 @@ namespace Meros.WorkLogs;
 
 public static class WorkLogLogic
 {
+    static Func<bool> getWarningConfig = null!;
+    public static bool WorkLogWarningConfig
+    {
+        get { return getWarningConfig(); }
+    }
+
     [AutoExpressionField]
     public static OrderPositionType BillingType(this WorkLogEntity wl) =>
         As.Expression(() => (wl.Billable == null ? OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type.Type).InSql());
@@ -135,11 +141,13 @@ public static class WorkLogLogic
 
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, Func<bool> getDisplayWarningConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
+
+            getWarningConfig = getDisplayWarningConfig;
 
             sb.Include<WorkLogEntity>()
                 .WithExpressionFrom((TaskEntity t) => t.WorkLogs())

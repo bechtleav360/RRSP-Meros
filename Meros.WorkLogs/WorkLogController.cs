@@ -148,6 +148,17 @@ public class WorkLogController : ControllerBase
             .Select(wl => new WorkLogProject { WorkLog = wl, Project = wl.Task.Entity.Project, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type.Type })
             .ToList();
     }
+
+    [HttpGet("api/showNoWorkLogWarning")]
+    public bool ShowNoWorkLogWarning()
+    {
+        if (!WorkLogLogic.WorkLogWarningConfig)
+            return false;
+
+        return !Database.Query<WorkLogEntity>()
+            .Where(wl => wl.User.Is(UserEntity.Current) && wl.Date >= Clock.Now.AddDays(-7).ToDateOnly() && wl.Date < Clock.Today)
+            .Any();
+    }
 }
 
 #pragma warning disable CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.
