@@ -38,7 +38,7 @@ export default function RiskManagementPage(): React.JSX.Element {
     return m; 
   }, [url.projectId]);
 
-  var risks = useAPI(() => Finder.fetchEntities({
+  var risks = useAPI(() => !model.owner ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: RiskEntity, filterOptions: [
       {
         groupOperation: 'Or',
@@ -80,8 +80,8 @@ export default function RiskManagementPage(): React.JSX.Element {
       </div>
       <div className="row">
         <div className="col-sm-3">
-          <AutoFocus><EntityLine ctx={ctx.subCtx(m => m.owner)} onChange={forceUpdate}
-            label={(ctx.value.owner.model as ProjectLiteModel).type == 'Program' ? EscalationLevel.niceToString('Program') : EscalationLevel.niceToString('Project')}
+          <AutoFocus><EntityLine ctx={ctx.subCtx(m => m.owner)} onChange={forceUpdate} create={false}
+            label={ctx.value.owner == null ? (`${EscalationLevel.niceToString('Program')} / ${EscalationLevel.niceToString('Project') }`) : (ctx.value.owner.model as ProjectLiteModel).type == 'Program' ? EscalationLevel.niceToString('Program') : EscalationLevel.niceToString('Project')}
           /> </AutoFocus>
         </div>
         <div className="col-sm-3">
