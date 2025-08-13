@@ -28,6 +28,10 @@ public static class WorkLogLogic
     public static OrderPositionType BillingType(this WorkLogEntity wl) =>
         As.Expression(() => (wl.Billable == null ? OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type.Type).InSql());
 
+    //[AutoExpressionField]
+    //public static BillingTypeEntity? OPType(this WorkLogEntity entity) =>
+    //    As.Expression(() => (entity.Billable == null ? null : entity.Billable.OrderPosition.Entity.Type).InSql());
+
     [AutoExpressionField]
     public static DateTime? MyLastWorkLog(this TaskEntity task) =>
         As.Expression(() => task.WorkLogs().Where(a => a.User.Is(UserEntity.Current)).DisableQueryFilter().Max(a => (DateTime?)a.CreationDate));
@@ -340,6 +344,7 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType());
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.HasFictitious());
+            //QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.OPType()).ForceImplementations = Implementations.By(typeof(BillingTypeEntity));
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
 
             QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs";
