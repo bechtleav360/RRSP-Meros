@@ -76,8 +76,6 @@ public static class CareerLogic
             RoleAssignmentGraph.Register();
             
             sb.Include<PracticeEntity>()
-                  .WithSave(PracticeOperation.Save)
-                  .WithDelete(PracticeOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -86,7 +84,10 @@ public static class CareerLogic
                       e.FullName,
                       e.OrganizationalUnit,
                       e.PrincipalForNotifications,
+                      e.State
                   });
+
+            PracticeGraph.Register();
 
             sb.Include<RoleDefinitionEntity>()
                   .WithSave(RoleDefinitionOperation.Save)
@@ -209,6 +210,53 @@ public static class CareerLogic
 
     public static CareerPathEntity RetrieveFromCache(this Lite<CareerPathEntity> lite) => CareerPathCache.Value.GetOrThrow(lite);
     public static PracticeEntity RetrieveFromCache(this Lite<PracticeEntity> lite) => PracticeCache.Value.GetOrThrow(lite);
+}
+
+
+public class PracticeGraph : Graph<PracticeEntity, PracticeState>
+{
+    public static void Register()
+    {
+        GetState = f => f.State;
+
+        new Execute(PracticeOperation.Save)
+        {
+            FromStates = { PracticeState.New },
+            ToStates = { PracticeState.Active},
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => 
+            {
+                e.State = PracticeState.Active;            
+            },
+        }.Register();
+
+        new Execute(PracticeOperation.Deactivate)
+        {
+            FromStates = { PracticeState.Active},
+            ToStates = { PracticeState.Deactivated},
+            Execute = (e, _) =>
+            {
+                e.State = PracticeState.Deactivated;
+            },
+        }.Register();
+
+        new Execute(PracticeOperation.Reactivate)
+        {
+            FromStates = { PracticeState.Deactivated},
+            ToStates = { PracticeState.Active },
+            Execute = (e, _) =>
+            {
+                e.State = PracticeState.Active;
+            },
+        }.Register();
+
+        new Delete(PracticeOperation.Delete)
+        {
+            FromStates = { PracticeState.Active, PracticeState.Deactivated },
+            Delete = (e, _) => { e.Delete(); },
+        }.Register();
+    }
 }
 
 public class RoleAssignmentGraph : Graph<RoleAssignmentEntity>
