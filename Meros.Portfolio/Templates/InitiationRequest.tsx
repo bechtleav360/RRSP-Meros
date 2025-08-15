@@ -23,7 +23,7 @@ import { ProjectType } from "../../Meros.Project/Meros.Project";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 
-export default function ProjectInitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
+export default function InitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const [version, updateVersion] = useVersion();
 
