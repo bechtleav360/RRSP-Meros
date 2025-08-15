@@ -110,7 +110,8 @@ public enum PortfolioMessage
     RisksAndDependencies,
     CommunicationAndReporting,
     SubPortfolios,
-    PlanOverview
+    PlanOverview,
+    Progress
 }
 
 public class PortfolioLiteModel : ModelEntity

@@ -94,7 +94,7 @@
     <Member Name="Progress" Description="Fortschritt" />
   </Type>
   <Type Name="ManagementOfficeEmbedded" Description="Geschäftsstelle">
-    <Member Name="Lead" Description="Blei" />
+    <Member Name="Lead" Description="Lead" />
     <Member Name="Team" Description="Team" />
   </Type>
   <Type Name="ObjectiveEntity" Description="Objective" PluralDescription="Objectives" Gender="n">
@@ -148,18 +148,19 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioApprovalDetailEmbedded" Description="Details zur Portfoliogenehmigung">
+    <Member Name="InitiationRequest" Description="Initiierungsantrag" />
     <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Project" Description="Projekt" />
   </Type>
   <Type Name="PortfolioApprovalEntity" Description="Portfoliogenehmigung" PluralDescription="Portfolio-Genehmigungen">
     <Member Name="Date" Description="Datum" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="InitiationRequests" Description="Initiierungsanträge" />
     <Member Name="Participants" Description="Teilnehmer" />
-    <Member Name="Projects" Description="Projekte" />
     <Member Name="State" Description="Status" />
   </Type>
   <Type Name="PortfolioApprovalMessage">
-    <Member Name="AllProjectsShouldBeApprovedDeclinedOrSuspended" Description="Alle Projekte sollten genehmigt, abgelehnt oder ausgesetzt werden!" />
+    <Member Name="AllInitiationRequestsShouldBeApprovedDeclinedOrSuspended" Description="Alle Projekte sollten genehmigt, abgelehnt oder ausgesetzt werden!" />
+    <Member Name="InitiationRequestsListIsEmpty" Description="Liste der Einleitungsanträge ist leer" />
   </Type>
   <Type Name="PortfolioApprovalOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -182,7 +183,7 @@
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="CommunicationChannels" Description="Kommunikationskanäle" />
     <Member Name="CriticalDependencies" Description="Kritische Abhängigkeiten" />
-    <Member Name="EndYear" Description="Ende Jahr" />
+    <Member Name="EndYear" Description="Endjahr" />
     <Member Name="ExcludedFromScope" Description="Aus dem Geltungsbereich ausgeschlossen" />
     <Member Name="IncludedInScope" Description="In den Geltungsbereich einbezogen" />
     <Member Name="ManagementOffice" Description="Geschäftsstelle" />
@@ -237,6 +238,7 @@
     <Member Name="ObjectivesAndSuccessCriteria" Description="Zielsetzungen und Erfolgskriterien" />
     <Member Name="Overview" Description="Überblick" />
     <Member Name="PlanOverview" Description="Übersicht über den Plan" />
+    <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ResourcesAndBudget" Description="Ressourcen und Budget" />
     <Member Name="RisksAndDependencies" Description="Risiken und Abhängigkeiten" />
     <Member Name="Scope" Description="Umfang" />

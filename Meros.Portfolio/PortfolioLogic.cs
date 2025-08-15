@@ -1,7 +1,10 @@
 using Meros.Project;
-using Meros.StatusReport;
 using Meros.Risk;
+using Meros.StatusReport;
+using Meros.WorkLogs;
+using Meros.WorkLogs.Documents;
 using Signum.Files;
+using System.Linq;
 
 namespace Meros.Portfolio;
 
@@ -71,23 +74,24 @@ public static class PortfolioLogic
                   .WithExpressionTo(p => p.ProjectInitiationRequests())
                   .WithExpressionTo(p => p.Projects())
                   .WithLiteModel(p => new PortfolioLiteModel { Name = p.Name, Type = p.Type })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      Progress = new ObjectivesProgresDTO
-                      {
-                          Progress = e.Objective()!.Progress,
-                          HasWarning = (bool?)e.Objective()!.HasWarning(),
-                      },
-                      e.Responsible,
-                      e.ParentPortfolio,
-                      e.StartYear,
-                      e.EndYear,
-                      Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
-                  });
-
+                  .WithQuery(() => DynamicQueryCore.Auto(
+                    from e in Database.Query<PortfolioEntity>()
+                    select new
+                    {
+                        Entity = e,
+                        e.Id,
+                        e.Name,
+                        Progress = new ObjectivesProgresDTO
+                        {
+                            Progress = e.Objective()!.Progress,
+                            HasWarning = (bool?)e.Objective()!.HasWarning(),
+                        },
+                        e.Responsible,
+                        e.ParentPortfolio,
+                        e.StartYear,
+                        e.EndYear,
+                        Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
+                    }).ColumnDisplayName(a => a.Progress, () => PortfolioMessage.Progress.NiceToString()));
 
             QueryUtils.RegisterOrderAdapter((ObjectivesProgresDTO e) => e.Progress);
             QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);

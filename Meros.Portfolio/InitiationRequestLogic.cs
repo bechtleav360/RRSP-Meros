@@ -63,25 +63,28 @@ public static class InitiationRequestLogic
                 .WithExpressionFrom((ProjectEntity pe)=> pe.ProjectInitiationRequest())
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Title,
-                    e.Type,
-                    Progress = new ObjectivesProgresDTO { 
-                        Progress = e.Objective()!.Progress, 
-                        HasWarning = (bool?)e.Objective()!.HasWarning(), 
-                    },
-                    e.Initiator,
-                    e.State,
-                    e.DateOfRequest,
-                    e.Portfolio,
-                    e.Program,
-                    e.TotalScore,
-                    Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
-                    Shortcuts = e.Id,
-                });
+                .WithQuery(() => DynamicQueryCore.Auto(
+                    from e in Database.Query<InitiationRequestEntity>()
+                    select new
+                    {
+                        Entity = e,
+                        e.Id,
+                        e.Title,
+                        e.Type,
+                        Progress = new ObjectivesProgresDTO
+                        {
+                            Progress = e.Objective()!.Progress,
+                            HasWarning = (bool?)e.Objective()!.HasWarning(),
+                        },
+                        e.Initiator,
+                        e.State,
+                        e.DateOfRequest,
+                        e.Portfolio,
+                        e.Program,
+                        e.TotalScore,
+                        Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
+                        Shortcuts = e.Id,
+                    }).ColumnDisplayName(a => a.Progress, () => PortfolioMessage.Progress.NiceToString()));
 
             QueryLogic.Expressions.Register((InitiationRequestEntity pir) => pir.Parent())
                 .ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(ProjectEntity), typeof(PortfolioEntity)));
