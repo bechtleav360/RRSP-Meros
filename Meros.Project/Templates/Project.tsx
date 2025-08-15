@@ -28,7 +28,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
           <AutoLine ctx={ctxBasic.subCtx(p => p.type)} readOnly />
         </div>
         <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.phase)} />
+          <AutoLine ctx={ctxBasic.subCtx(p => p.phase)} mandatory={ctx.value.state == 'Active' ? true : undefined} />
         </div>
       </div>
       <div className="row">

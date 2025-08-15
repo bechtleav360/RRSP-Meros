@@ -979,14 +979,6 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 throw new NotImplementedException();
             }
         }.Register();
-
-        new Graph<TaskEntity>.Execute(TaskOperation.MigrateToNewProject)
-        {
-            Execute = (t, args) =>
-            {
-                throw new NotImplementedException();
-            }
-        }.Register();
     }
 
     private static void UpdateTaskAssignedLog(TaskEntity t)

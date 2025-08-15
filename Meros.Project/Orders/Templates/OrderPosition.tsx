@@ -133,7 +133,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
 
       <div className="row bg-light">
         <div className="col-sm-4">
-          <NumberLine ctx={ctxBasic.subCtx(b => b.totalMaxTime)} onChange={recalculateTotalPrice} mandatory
+          <NumberLine ctx={ctxBasic.subCtx(b => b.totalMaxTime)} onChange={recalculateTotalPrice} mandatory={'warning'}
             helpText={<CheckboxLine ctx={ctxBasic.subCtx(b => b.avoidBookingOverLimit)} inlineCheckbox />} />
         </div>
         <div className="col-sm-4">

@@ -14,6 +14,8 @@ import { StatementOfWorkModel, StatementOfWorkEntity, StatementOfWorkMessage, St
 import { QueryString } from "@framework/QueryString";
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
+import { ProjectPermission } from "../Meros.Project/Meros.Project";
+import * as AppContext from "@framework/AppContext"
 
 export namespace StatementOfWorkClient {
   
@@ -21,7 +23,10 @@ export namespace StatementOfWorkClient {
     
     ChangeLogClient.registerChangeLogModule("Meros.StatementOfWork", () => import("./Changelog"));
   
-    Navigator.addSettings(new EntitySettings(StatementOfWorkEntity, b => import('./Templates/StatementOfWork'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(StatementOfWorkEntity, b => import('./Templates/StatementOfWork'), {
+      isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      modalSize: 'xl'
+    }));
     Navigator.addSettings(new EntitySettings(StatementOfWorkServiceEntity, b => import('./Templates/StatementOfWorkService')));
     Navigator.addSettings(new EntitySettings(StatementOfWorkServiceTemplateEntity, b => import('./Templates/StatementOfWorkServiceTemplate')));
     Navigator.addSettings(new EntitySettings(TextBlockEntity, b => import('./Templates/TextBlock'), { modalSize: 'xl' }));
