@@ -20,11 +20,6 @@ public class ProjectEntity : Entity, IProject
     
     public ProjectClassificationType? ClassificationType { get; set; }
 
-    public Lite<ProjectEntity>? Parent { get; set; }
-
-    [InTypeScript(false)]
-    public SqlHierarchyId Route { get; set; }
-
     public Lite<UserEntity>? Manager { get; set; }
 
     [StringLengthValidator(Min = 3, MultiLine = true)]
@@ -396,7 +391,8 @@ public enum ProjectMessage
     Members,
     Plans,
     [Description("Project {0} inside program")]
-    Project0InsideProgram
+    Project0InsideProgram,
+    Parent
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

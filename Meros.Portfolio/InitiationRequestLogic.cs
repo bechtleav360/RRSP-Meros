@@ -323,10 +323,12 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     Name = e.Title.Etc(100),
                     Manager = e.Manager,
                     Type = e.Type,
-                    Parent = parent,
                     Phase = phase ?? ProjectPhase.Initiating,
                     State = ProjectState.Active,
                 };
+
+                As.ReplaceExpression((ProjectEntity prj) => prj.Parent(), prj => prj.Type != ProjectType.ProjectInsideProgram ? (Lite<ProjectEntity>?)null :
+                    prj.InDB(p => p.ProjectInitiationRequest()!.Program!.Entity.Project));
 
                 project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
                 project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
@@ -391,8 +393,8 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     parent = e.Program!.InDB(p => p.Project);
                     if (parent == null)
                         throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramProjectIsNotCreated.NiceToString());
-
-                    if(!parent.Is(project.RetrieveFromCache().Parent))
+                    
+                    if(!parent.Is(project.RetrieveFromCache().Parent()))
                         throw new InvalidOperationException(ProjectInitRequestMessage.ParentOfSelectedProjectIsDifferentFrom0.NiceToString(parent.ToString()));
                 }
 

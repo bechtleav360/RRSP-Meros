@@ -21,7 +21,7 @@ public class ProMTController : ControllerBase
         var date = DateOnly.ParseExact(maxDate, "yyyy-MM-dd");
         var id = PrimaryKey.Parse(programId, typeof(ProjectEntity));
         var result =  Database.Query<ProjectEntity>()
-            .Where(a => ((ProjectEntity)a.Parent!.Entity).Id == id)
+            .Where(a => a.Parent()!.Id == id)
             .Select(a => new ChildProjectStatusReport
             {
                 Project = a.ToLite(),

@@ -5,10 +5,16 @@ import { ProjectClassificationEntity, ProjectClassificationMessage, ProjectClass
 import { ProjectItemsComponent } from '../ProjectClient';
 import { EntityLink } from '../../../Framework/Signum/React/Search';
 import ProjectClassificationModal from './ProjectClassification';
-import { toLite } from '../../../Framework/Signum/React/Signum.Entities';
+import { JavascriptMessage, toLite } from '../../../Framework/Signum/React/Signum.Entities';
+import { Finder } from '../../../Framework/Signum/React/Finder';
 
 
-export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
+export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | string {
+
+  const parent = Finder.useInDB<ProjectEntity>(p.ctx.value, ProjectEntity.token(prj => prj.entity).expression("Parent"));
+
+  if (parent === undefined)
+    return JavascriptMessage.loading.niceToString();
 
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Archived" ? true : undefined });
   var ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
@@ -38,9 +44,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
               <div className="col-sm-6">
                 <CheckboxLine formGroupHtmlAttributes={{ className: "ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternal)} inlineCheckbox />
               </div>
-              {ctx.value.parent && <div className="col-sm-6">
-                {ProjectEntity.nicePropertyName(prj => prj.parent)}: <EntityLink lite={ctx.value.parent} />
-              </div>}
+              {parent && <div className="col-sm-6"> {ProjectMessage.Parent.niceToString()}: <EntityLink lite={parent} /></div>}
             </div>} />
 
         </div>

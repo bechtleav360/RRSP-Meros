@@ -64,11 +64,11 @@ public class WorkPackageController : ControllerBase
             if (((ProjectLiteModel)project.Model!).Type != ProjectType.Program)
                 return [];
 
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Is(lite) || prj.Parent.Is(project))
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Is(lite) || prj.Parent().Is(project))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
-                    Parent = prj.Parent,
+                    Parent = prj.Parent(),
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,
@@ -93,11 +93,11 @@ public class WorkPackageController : ControllerBase
             var parents = portfolios.Where(prtf => prtf.Level == PlanLevel.Portfolio).Select(prtf => prtf.Lite).ToList();
             var projects = Database.Query<ProjectEntity>().Where(prj => 
                 (prj.Parent == null && prj.ProjectInitiationRequest() != null && prj.ProjectInitiationRequest()!.Portfolio != null && parents.Contains(prj.ProjectInitiationRequest()!.Portfolio!)) ||
-                (prj.Parent != null && prj.Parent!.Entity.ProjectInitiationRequest() != null && prj.Parent!.Entity.ProjectInitiationRequest()!.Portfolio != null && parents.Contains(prj.Parent.Entity.ProjectInitiationRequest()!.Portfolio!)))
+                (prj.Parent != null && prj.Parent()!.Entity.ProjectInitiationRequest() != null && prj.Parent()!.Entity.ProjectInitiationRequest()!.Portfolio != null && parents.Contains(prj.Parent()!.Entity.ProjectInitiationRequest()!.Portfolio!)))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
-                    Parent = prj.Parent != null ? prj.Parent : prj.ProjectInitiationRequest()!.Portfolio!,
+                    Parent = prj.Parent() != null ? prj.Parent() : prj.ProjectInitiationRequest()!.Portfolio!,
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.ProjectInitiationRequest()!.Objective()!.Progress ?? 0,

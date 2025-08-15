@@ -273,7 +273,6 @@ export interface ProjectEntity extends Entities.Entity, IProject {
   name: string;
   type: ProjectType;
   classificationType: ProjectClassificationType | null;
-  parent: Entities.Lite<ProjectEntity> | null;
   manager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
   state: ProjectState;
@@ -399,6 +398,7 @@ export namespace ProjectMessage {
   export const Members: MessageKey = new MessageKey("ProjectMessage", "Members");
   export const Plans: MessageKey = new MessageKey("ProjectMessage", "Plans");
   export const Project0InsideProgram: MessageKey = new MessageKey("ProjectMessage", "Project0InsideProgram");
+  export const Parent: MessageKey = new MessageKey("ProjectMessage", "Parent");
 }
 
 export namespace ProjectOperation {
