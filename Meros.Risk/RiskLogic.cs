@@ -34,8 +34,11 @@ public static class RiskLogic
         Database.Query<RiskEntity>().FirstOrDefault(p => p.ProtocolPoint.Is(e)));
 
     [AutoExpressionField]
-    public static decimal? ImpactValue(this RiskEntity e) => As.Expression(() =>
-        e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) * e.Impact);
+    public static decimal? OwnerOverallValue(this RiskEntity e) => As.Expression(() =>
+        e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue));
+
+    [AutoExpressionField]
+    public static decimal? ImpactValue(this RiskEntity e) => As.Expression(() => e.OwnerOverallValue() * e.Impact);
 
     [AutoExpressionField]
     public static decimal? RiskValue(this RiskEntity e) => As.Expression(() => e.ImpactValue() * e.Probability);
@@ -57,13 +60,12 @@ public static class RiskLogic
 
     [AutoExpressionField]
     public static decimal? PreventiveReducedRiskValuePercent(this RiskEntity e) => As.Expression(() =>
-        e.Preventive != null && e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue).HasValue ?
-            e.Preventive.ReducedRiskValue / e.Owner.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) : (decimal?)null);
+        e.Preventive != null && e.OwnerOverallValue().HasValue ? e.Preventive.ReducedRiskValue / e.OwnerOverallValue() : (decimal?)null);
 
     [AutoExpressionField]
     public static decimal? CorrectiveReducedRiskValuePercent(this RiskEntity e) => As.Expression(() =>
-        e.Corrective != null && e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue).HasValue ?
-            e.Corrective.ReducedRiskValue / e.Owner.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) : (decimal?)null);
+        e.Corrective != null && e.OwnerOverallValue().HasValue ?
+            e.Corrective.ReducedRiskValue / e.OwnerOverallValue() : (decimal?)null);
 
     [AutoExpressionField]
     public static decimal? CorrectiveTotalValue(this RiskEntity e) => As.Expression(() =>
@@ -75,8 +77,7 @@ public static class RiskLogic
 
     [AutoExpressionField]
     public static decimal? CostOfMeasurePercent(this RiskEntity e) => As.Expression(() =>
-        e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue).HasValue ?
-            e.CostOfMeasure() / e.Owner.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) : null);
+        e.OwnerOverallValue().HasValue ? e.CostOfMeasure() / e.OwnerOverallValue() : null);
 
     [AutoExpressionField]
     public static string? MeasureDescription(this RiskEntity e) => As.Expression(() =>
@@ -238,7 +239,7 @@ public static class RiskLogic
             QueryLogic.Expressions.Register((RiskEntity e) => e.MeasureDescription(), ProjectRiskMessage.MeasureDescription);
             QueryLogic.Expressions.Register((RiskEntity e) => e.ReducedRiskValue(), ProjectRiskMessage.ReducedRiskValue);
             QueryLogic.Expressions.Register((RiskEntity e) => e.Escalated(), ProjectRiskMessage.Escalated);
-
+          
             QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalRiskValue(), ProjectRiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
             QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredRiskValue(), ProjectRiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
 
