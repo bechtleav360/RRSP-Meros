@@ -404,7 +404,6 @@ export namespace ProjectMessage {
 export namespace ProjectOperation {
   export const Archive : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Archive");
   export const Reactivate : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Reactivate");
-  export const ChangeToProgram : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.ChangeToProgram");
   export const Save : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Delete");
   export const DeleteWithAlternative : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.DeleteWithAlternative");
