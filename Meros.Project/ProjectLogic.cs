@@ -108,7 +108,7 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccess(), ProjectMessage.UsersWithProtocolAccess);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccessWrite(), ProjectMessage.UsersWithProtocolAccessWrite);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.Parent(), ProjectMessage.Parent);
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.Parent(), ProjectMessage.Parent).ForceImplementations = Implementations.By(typeof(ProjectEntity));
 
             FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 

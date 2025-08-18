@@ -341,6 +341,7 @@
     <Member Name="ParentOfSelectedProjectIsDifferentFrom0" Description="Elternteil des ausgewählten Projekts ist verschieden von {0}" />
     <Member Name="ParentProgramProjectIsNotCreated" Description="Das übergeordnete Programmprojekt wird nicht erstellt" />
     <Member Name="Relationships" Description="Beziehungen" />
+    <Member Name="TheTypeShouldBeStandAloneProject" Description="Der Typ sollte ein eigenständiges Projekt sein" />
   </Type>
   <Type Name="ProjectPrioritizationEntity" Description="Projektpriorisierung">
     <Member Name="Comment" Description="Kommentar" />

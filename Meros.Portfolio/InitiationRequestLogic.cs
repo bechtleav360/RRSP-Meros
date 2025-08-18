@@ -327,9 +327,6 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     State = ProjectState.Active,
                 };
 
-                As.ReplaceExpression((ProjectEntity prj) => prj.Parent(), prj => prj.Type != ProjectType.ProjectInsideProgram ? (Lite<ProjectEntity>?)null :
-                    prj.InDB(p => p.ProjectInitiationRequest()!.Program!.Entity.Project));
-
                 project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
                 project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
 
