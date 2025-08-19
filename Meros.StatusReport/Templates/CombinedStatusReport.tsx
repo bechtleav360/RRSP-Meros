@@ -1,21 +1,15 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
 import { Tabs, Tab } from 'react-bootstrap';
-import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo, EnumLine, CheckboxLine, TextAreaLine, FontAwesomeIcon, TextBoxLine } from '@framework/Lines'
+import { TypeContext } from '@framework/Lines'
 import { Finder } from '@framework/Finder';
-import { Navigator } from '@framework/Navigator'
-import { FileLine } from '@extensions/Signum.Files/Files';
-import { EntityLink, SearchValueLine } from '@framework/Search';
-import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { EntityControlMessage, getToString, Lite, toLite } from '@framework/Signum.Entities';
-import { StatusReportEntity, ProjectStatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded } from '../Meros.StatusReport';
-import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProgressType, ProjectType } from '../../Meros.Project/Meros.Project';
-import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
-import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
-import { ColorCircle, getStatusColor, StatusReportClient } from '../StatusReportClient';
+import { EntityLink } from '@framework/Search';
+import { useAPI } from '@framework/Hooks';
+import { getToString } from '@framework/Signum.Entities';
+import { StatusReportEntity, ProjectStatusReportMessage } from '../Meros.StatusReport';
+import { ProjectType } from '../../Meros.Project/Meros.Project';
+import { StatusReportClient } from '../StatusReportClient';
 import ProjectStatusReport from './StatusReport';
-import { ajaxGet } from '@framework/Services';
 import { toLuxonFormat } from '@framework/Reflection';
 
 export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity> }): React.JSX.Element {

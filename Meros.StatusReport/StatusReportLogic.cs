@@ -243,6 +243,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                     ReportDate = Clock.Today,
                     LastOverallProgress = new ProjectOverallProgressEmbedded() { Status = ProgressType.Ok, Progress = 0, Comment = "-" },
                     OverallProgress = new ProjectOverallProgressEmbedded() { Status = ProgressType.Ok, Progress = 0, Comment = "" },
+                    ConsumedTime = new ConsumedTimeStatisticsEmbedded(),
                     Budget = new ProjectProgressStatusEmbedded(),
                     Scope = new ProjectProgressStatusEmbedded(),
                     TimeLine = new ProjectProgressStatusEmbedded(),
