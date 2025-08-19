@@ -65,27 +65,27 @@ export namespace ISOClient {
       return ProjectEntity.isInstance(source) ? await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromProject) :
         await Operations.API.constructFromLite(source, DocumentQMOperation.CreateDocumentQMFromOrderProject);
     });
-  
-    Finder.addSettings({
-      queryName: DocumentQMEntity,
-      defaultFilters: [
-        {
-          token: DocumentQMEntity.token(a => a.source),
-          pinned: { active: "Always", column: 0 },
-        }
-      ],
-      extraButtons: scl => [scl.props.findOptions.filterOptions[0].value && {
-        order: 6,
-        button: <button className="btn btn-outline-success"
-          onClick={e => {
-            e.preventDefault();
-            API.exportDocumentQMToExcel(scl.props.findOptions.filterOptions[0].value);
-          }}>
-          <FontAwesomeIcon icon="download" /> Download Excel
-        </button>
-      }]
-  
-    });
+
+    if (OrderProjectEntity.tryTypeInfo() != null)
+      Finder.addSettings({
+        queryName: DocumentQMEntity,
+        defaultFilters: [
+          {
+            token: DocumentQMEntity.token(a => a.source),
+            pinned: { active: "Always", column: 0 },
+          }
+        ],
+        extraButtons: scl => [scl.props.findOptions.filterOptions[0].value && {
+          order: 6,
+          button: <button className="btn btn-outline-success"
+            onClick={e => {
+              e.preventDefault();
+              API.exportDocumentQMToExcel(scl.props.findOptions.filterOptions[0].value);
+            }}>
+            <FontAwesomeIcon icon="download" /> Download Excel
+          </button>
+        }]  
+      });
   
     Operations.addSettings(new EntityOperationSettings(CommunicationLetterOperation.SendEmail, {
       icon: "envelope",
