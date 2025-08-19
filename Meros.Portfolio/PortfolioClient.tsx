@@ -15,7 +15,7 @@ import {
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor, StatusReportClient } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { ProgressType } from '../Meros.Project/Meros.Project';
+import { ProgressType, ProjectPermission } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
@@ -28,6 +28,7 @@ import { Constructor } from '../../Framework/Signum/React/Constructor';
 import SelectorModal from '../../Framework/Signum/React/SelectorModal';
 import { FrameModalManager } from '../../Framework/Signum/React/Frames/FrameModal';
 import MessageModal from '../../Framework/Signum/React/Modals/MessageModal';
+import { isPermissionAuthorized } from '../../Framework/Signum/React/AppContext';
 
 export namespace PortfolioClient {
 
@@ -35,9 +36,16 @@ export namespace PortfolioClient {
 
     ChangeLogClient.registerChangeLogModule("Meros.Portfolio", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), { modalSize: 'xl', supportsAdditionalTabs: true }));
+    Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
+      modalSize: 'xl',
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      supportsAdditionalTabs: true
+    }));
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { isCreable: 'Never', modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), {
+      modalSize: 'xl',
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never'
+    }));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));
     Navigator.addSettings(new EntitySettings(PlannedBudgetEntity, a => import('./Templates/PlannedBudget')));
