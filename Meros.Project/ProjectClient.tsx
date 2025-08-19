@@ -26,6 +26,8 @@ import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
 import { QueryString } from '../../Framework/Signum/React/QueryString';
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics';
+import CopyLiteButton from '../../Framework/Signum/React/Components/CopyLiteButton';
+import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButton';
 
 export namespace ProjectClient {
   
@@ -45,8 +47,11 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
       modalMaxWidth: true,
-      renderSubTitle: e => e.type == 'ProjectInsideProgram' ? ProjectMessage.Project0InsideProgram.niceToString(e.id ?? '') :
-        ProjectType.niceToString(e.type) + ' ' + (e.id?.toString() ?? '')
+      renderSubTitle: e => <span>{e.type == 'ProjectInsideProgram' ? ProjectMessage.Project0InsideProgram.niceToString(e.id ?? '') :
+        ProjectType.niceToString(e.type) + ' ' + (e.id?.toString() ?? '')}
+        <CopyLiteButton className={"sf-hide-id"} entity={e} />
+        <CopyLinkButton className={"sf-hide-id"} entity={e} />
+      </span>
     }));
 
     Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
