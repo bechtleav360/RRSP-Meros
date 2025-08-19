@@ -202,6 +202,9 @@ public static class RiskLogic
 
             ProjectLogic.OnSave += proj =>
             {
+                if (proj.IsNew)
+                    return;
+
                 var oldRiskCategory = proj.InDB(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable);
                 var newRiskCategory = proj.Mixin<ProjectRiskMixin>().RiskManagement?.RiskCategoryTable;
 

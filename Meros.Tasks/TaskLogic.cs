@@ -267,6 +267,8 @@ public static class TaskLogic
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.AllowedUsers), PropertyAllowed.None);
 
             ProjectLogic.OnSave += proj => {
+                if (proj.IsNew)
+                    return;
                 if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix) != proj.Mixin<ProjectTaskMixin>().Prefix)
                 {
                     proj.Tasks()
