@@ -25,7 +25,7 @@ public static class CareerLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<CareerPathStepEntity> CareerPathRanges(this CareerPathEntity cp) =>
+    public static IQueryable<CareerPathStepEntity> CareerPathSteps(this CareerPathEntity cp) =>
         As.Expression(() => Database.Query<CareerPathStepEntity>().Where(a => a.CareerPath.Is(cp)));
 
     [AutoExpressionField]
@@ -125,7 +125,7 @@ public static class CareerLogic
                       .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Element.Skill.IsGeneral && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
                       .UnsafeDeleteMList();
                   })
-                  .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathRanges().UnsafeDelete(); cp.Delete(); })
+                  .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathSteps().UnsafeDelete(); cp.Delete(); })
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -142,7 +142,8 @@ public static class CareerLogic
                 .WithLiteModel(cs => new  CareerPathStepLiteModel{ CareerPath = cs.CareerPath, Step = cs.Step })
                 .WithUniqueIndex(a => new { a.Step, a.CareerPath })
                 .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-                .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathRanges())
+                .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathSteps())
+                .WithExpressionWithParameter(ExperienceMessage.Skill, qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()), (cp, sk) => cp.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level)
                 .WithSave(CareerPathStepOperation.Save)
                 .WithDelete(CareerPathStepOperation.Delete)
                 .WithQuery(() => e => new
@@ -152,11 +153,6 @@ public static class CareerLogic
                     e.CareerPath,
                     e.Step,
                 });
-
-            QueryLogic.Expressions.RegisterWithParameter(
-                (CareerPathStepEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
-                qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
-
 
             new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)
             {

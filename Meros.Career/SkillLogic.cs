@@ -139,9 +139,9 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                 return null;
             });
 
-            var info = QueryLogic.Expressions.RegisterWithParameter(
-                (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)), "UserSkill",
-                qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
+            var info = QueryLogic.Expressions.RegisterWithParameter(ExperienceMessage.Skill,
+                qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()),
+                (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)));
 
 
             sb.Include<CertificateEntity>()

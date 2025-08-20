@@ -128,6 +128,7 @@ export interface ExperienceEntity extends Entities.Entity {
 export namespace ExperienceMessage {
   export const OpenInNewTab: MessageKey = new MessageKey("ExperienceMessage", "OpenInNewTab");
   export const PleaseFillOtherSkills: MessageKey = new MessageKey("ExperienceMessage", "PleaseFillOtherSkills");
+  export const Skill: MessageKey = new MessageKey("ExperienceMessage", "Skill");
 }
 
 export namespace ExperienceOperation {

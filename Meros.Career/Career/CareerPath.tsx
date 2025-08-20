@@ -149,7 +149,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
                   skills:
                     selectedSkills.map<SkillValue>(s => ({
                       skill: s.skill,
-                      value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.Skill[" + getSkillName(s.skill) + "]")?.value ?? null
+                      value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.[Skill].[" + getSkillName(s.skill) + "]")?.value ?? null
                     }))
 
 
@@ -163,7 +163,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
                   filled: arr.length == 1,
                   skills: selectedSkills.map<SkillValue>(s => {
 
-                    const value = getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.UserSkill[" + getSkillName(s.skill) + "]")?.value as any);
+                    const value = getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.[Skill].[" + getSkillName(s.skill) + "]")?.value as any);
                     return ({
                       skill: s.skill,
                       value: value == "not-allowed" ? null : value
@@ -211,7 +211,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             { token: CareerPathStepEntity.token(a => a.id) },
             { token: CareerPathStepEntity.token(a => a.step) },
             ...selectedSkills.map(s => ({
-              token: "Entity.Skill[" + getSkillName(s.skill) + "]",
+              token: "Entity.[Skill].[" + getSkillName(s.skill) + "]",
               displayName: (s.skill.model as SkillLiteModel).name
                 }) as ColumnOption),
           ]
@@ -245,7 +245,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.firstName) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.lastName) },
             ...selectedSkills.map(s => ({
-              token: "Entity.UserSkill[" + getSkillName(s.skill) + "]",
+              token: "Entity.[Skill].[" + getSkillName(s.skill) + "]",
               displayName: (s.skill.model as SkillLiteModel).name
             }) as ColumnOption)
           ]

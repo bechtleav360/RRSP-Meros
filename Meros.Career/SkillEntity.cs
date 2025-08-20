@@ -167,4 +167,5 @@ public enum ExperienceMessage
 {
     OpenInNewTab,
     PleaseFillOtherSkills,
+    Skill
 }
