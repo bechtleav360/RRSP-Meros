@@ -276,7 +276,7 @@ public class RoleAssignmentGraph : Graph<RoleAssignmentEntity>
                     EmailModel<RoleAssignmentEntity> model = e.Status == RoleAssignmentStatus.Interested ? new InterestedToRoleEmailModel(e) : 
                         new RoleAssignmentStatusChangedEmailModel(e);
                     var email = model.CreateEmailMessage(CultureInfo.GetCultureInfo("de-DE")).SingleEx();
-                    email.SendMail();
+                    email.SendMailAsync();
                 }
             },
         }.Register();
