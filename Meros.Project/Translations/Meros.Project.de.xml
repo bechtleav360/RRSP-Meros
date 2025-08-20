@@ -367,11 +367,9 @@
     <Member Name="Manager" Description="Manager" />
     <Member Name="Name" Description="Name" />
     <Member Name="OrganizationChart" Description="Organigramm" />
-    <Member Name="Parent" Description="Elternteil" />
     <Member Name="Phase" Description="Phase" />
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
-    <Member Name="Route" Description="Route" />
     <Member Name="State" Description="Zustand" />
     <Member Name="Type" Description="Typ" />
   </Type>
@@ -432,6 +430,7 @@
     <Member Name="IncorrectPassword" Description="Falsches Passwort" />
     <Member Name="Initiation" Description="Initialisierung" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
+    <Member Name="IsAdmin" Description="Ist admin" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
     <Member Name="Members" Description="Mitglieder" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
@@ -442,6 +441,7 @@
     <Member Name="OnlyForMe" Description="Nur für mich" />
     <Member Name="OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling" Description="Wird nur wirksam, wenn die Benutzerrolle Standardbenutzer mit Abrechnung ist" />
     <Member Name="Options" Description="Optionen" />
+    <Member Name="Parent" Description="Elternteil" />
     <Member Name="Parents" Description="Eltern" />
     <Member Name="PasswordSuccessfullyChanged" Description="Passwort erfolgreich geändert" />
     <Member Name="PD" Description="PT" />
