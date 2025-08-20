@@ -392,7 +392,8 @@ public enum ProjectMessage
     Plans,
     [Description("Project {0} inside program")]
     Project0InsideProgram,
-    Parent
+    Parent,
+    IsAdmin
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

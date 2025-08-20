@@ -8,12 +8,14 @@ import ProjectClassificationModal from './ProjectClassification';
 import { JavascriptMessage, toLite } from '../../../Framework/Signum/React/Signum.Entities';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 
-
 export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | string {
 
-  const parent = Finder.useInDB<ProjectEntity>(p.ctx.value, ProjectEntity.token(prj => prj.entity).expression("Parent"));
+  const info = Finder.useInDBMany(p.ctx.value, {
+    isAdmin: ProjectEntity.token(prj => prj.entity).expression("IsAdmin"),
+    parent: ProjectEntity.token(prj => prj.entity).expression("Parent"),
+  });
 
-  if (parent === undefined)
+  if (info === undefined)
     return JavascriptMessage.loading.niceToString();
 
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Archived" ? true : undefined });
@@ -24,10 +26,13 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
       <div className="row">
         <div className="col-sm-6">
           {ctx.value.type != 'Program' && <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
-            <button className='btn btn-sm btn-outline-secondary ms-5' onClick={e => {
-              e.preventDefault();
-              ProjectClassificationModal.show(toLite(ctx.value));
-            }}>{ProjectClassificationEntity.niceName()}</button>
+            <button className='btn btn-sm btn-outline-secondary ms-5' disabled={info?.isAdmin ? undefined : true}
+              onClick={e => {
+                e.preventDefault();
+                ProjectClassificationModal.show(toLite(ctx.value));
+              }}>
+              {ProjectClassificationEntity.niceName()}
+            </button>
           </span>}
         </div>
         <div className="col-sm-3">
@@ -44,7 +49,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
               <div className="col-sm-6">
                 <CheckboxLine formGroupHtmlAttributes={{ className: "ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternal)} inlineCheckbox />
               </div>
-              {parent && <div className="col-sm-6"> {ProjectMessage.Parent.niceToString()}: <EntityLink lite={parent} /></div>}
+              {info?.parent && <div className="col-sm-6"> {ProjectMessage.Parent.niceToString()}: <EntityLink lite={info.parent} /></div>}
             </div>} />
 
         </div>

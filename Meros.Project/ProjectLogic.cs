@@ -61,6 +61,10 @@ public static class ProjectLogic
         .Where(pm => pm.Project.Is(proj.ToLite()) && pm.ProjectAccess == ProjectAccessType.Admin && !pm.Deleted).Select(a => a.User));
 
     [AutoExpressionField]
+    public static bool IsAdmin(this ProjectEntity proj) =>
+        As.Expression(() => proj.AdminUsers().Any(u => u.Is(UserEntity.Current)));
+
+    [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> BillingUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && pm.HasBillingAccess && !pm.Deleted).Select(a => a.User));
 
@@ -103,7 +107,8 @@ public static class ProjectLogic
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.EnableEncryption), PropertyAllowed.Read);
             PermissionLogic.RegisterTypes(typeof(ProjectPermission));
 
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers) ;
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), ProjectMessage.BillingUsers);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccess(), ProjectMessage.UsersWithProtocolAccess);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccessWrite(), ProjectMessage.UsersWithProtocolAccessWrite);
