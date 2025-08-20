@@ -465,9 +465,9 @@ public static class WorkLogLogic
 
 
     [AutoExpressionField]
-    public static bool IsSupervised(this Lite<UserEntity> user) => As.Expression(() =>
-    !SupervisedUsersCache.Value.ContainsKey(UserEntity.Current) ? false :
-    SupervisedUsersCache.Value.GetOrThrow(UserEntity.Current).Contains(user)
+    public static bool IsSupervised(this Lite<UserEntity> user) => 
+        As.Expression(() => !SupervisedUsersCache.Value.ContainsKey(UserEntity.Current) ? false :
+            SupervisedUsersCache.Value.GetOrThrow(UserEntity.Current).Contains(user)
     );
 
     public static (BillableBehaviour behaviour, Lite<OrderPositionEntity>? position) GetApplicableRule(WorkLogEntity wl, TaskEntity task, bool throwOnNotWorkable = true)
