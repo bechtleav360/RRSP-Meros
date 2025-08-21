@@ -25,12 +25,12 @@ public static class WorkLogLogic
     }
 
     [AutoExpressionField]
-    public static OrderPositionType BillingType(this WorkLogEntity wl) =>
-        As.Expression(() => (wl.Billable == null ? OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type.Type).InSql());
+    public static OrderPositionType OrderPositionType(this WorkLogEntity wl) =>
+        As.Expression(() => (wl.Billable == null ? Project.Orders.OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type.Type).InSql());
 
-    //[AutoExpressionField]
-    //public static BillingTypeEntity? OPType(this WorkLogEntity entity) =>
-    //    As.Expression(() => (entity.Billable == null ? null : entity.Billable.OrderPosition.Entity.Type).InSql());
+    [AutoExpressionField]
+    public static BillingTypeEntity? BillingType(this WorkLogEntity entity) =>
+        As.Expression(() => entity.Billable!.OrderPosition.Entity.Type);
 
     [AutoExpressionField]
     public static DateTime? MyLastWorkLog(this TaskEntity task) =>
@@ -83,15 +83,15 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static decimal BillableTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.Billable ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static decimal MicroMacroTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.MicroMacro ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.MicroMacro ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static decimal IBOFTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.IBOF ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.IBOF ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderPositionEntity op) =>
@@ -126,7 +126,7 @@ public static class WorkLogLogic
     [AutoExpressionField]
     public static decimal ThisYearBillableAndProductive(this UserEntity e) =>
         As.Expression(() => e.WorkLogs().Where(wl => wl.Date.YearStart() == Clock.Today.YearStart() && wl.Billable != null && 
-            (wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.MicroMacro))
+            (wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.MicroMacro))
             .Sum(wl => wl.Duration));
 
     [AutoExpressionField]
@@ -342,9 +342,13 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.IBOFTime(), OrderMessage.IBOFTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType());
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.OrderPositionType());
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType()).Do(ex =>
+            {
+                ex.ForceIsAllowed = () => Schema.Current.IsAllowed(typeof(BillingTypeEntity), true);
+                ex.ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(BillingTypeEntity)));
+            });
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.HasFictitious());
-            //QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.OPType()).ForceImplementations = Implementations.By(typeof(BillingTypeEntity));
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
 
             QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs";
@@ -577,7 +581,7 @@ public static class WorkLogLogic
                     a.Task.Entity.AvoidConsecutiveWorkLimit,
                     a.IsFicticious,
                     a.Warning,
-                    a.Billable != null && a.Billable!.OrderPosition.Entity.Type.Type == OrderPositionType.Billable ? a.Billable!.Order : null
+                    a.Billable != null && a.Billable!.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.Billable ? a.Billable!.Order : null
                 )
                 {
                     CustomerGroups = a.Billable!.Order.Entity.Customer.Entity.Groups.ToList()
