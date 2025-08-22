@@ -23,6 +23,7 @@ public static class AgreementOperation
     public static readonly ConstructSymbol<AgreementEntity>.From<UserEntity> CreateAgreementFromUser;
     public static readonly ConstructSymbol<AgreementEntity>.From<AgreementEntity> CreateNext;
     public static readonly ExecuteSymbol<AgreementEntity> Activate;
+    public static readonly ExecuteSymbol<AgreementEntity> Reject;
     public static readonly ExecuteSymbol<AgreementEntity> BackToDraft;
     public static readonly ExecuteSymbol<AgreementEntity> Close;
     public static readonly ExecuteSymbol<AgreementEntity> Reopen;
@@ -91,7 +92,8 @@ public enum AgreementState
 {
     Draft,
     Active,
-    Closed
+    Closed,
+    Rejected
 }
 
 public enum AgreementMessage
@@ -104,5 +106,13 @@ public enum AgreementMessage
     ShowAll,
     GeneralSkills,
     CreateCertificate,
-    CreateTraining
+    CreateTraining,
+    AddAComment,
+    LetYourPricipleKnowWhatYouWishToRevise,
+    [Description("Letting your principle know what changes you wish to make, helps them revie and adjust the agreement more quickly.")]
+    HelpTextRejectionComment,
+    TheRejectionMessageWasSendToYourPrincipal,
+    AgreementRejection,
+    [Description("User {0} rejected the agreement made previous with the following comment {1}")]
+    User0RejectedTheAgreementMadePreviousWithTheFollowingComment1,
 }

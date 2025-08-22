@@ -29,6 +29,12 @@ export namespace AgreementMessage {
   export const GeneralSkills: MessageKey = new MessageKey("AgreementMessage", "GeneralSkills");
   export const CreateCertificate: MessageKey = new MessageKey("AgreementMessage", "CreateCertificate");
   export const CreateTraining: MessageKey = new MessageKey("AgreementMessage", "CreateTraining");
+  export const AddAComment: MessageKey = new MessageKey("AgreementMessage", "AddAComment");
+  export const LetYourPricipleKnowWhatYouWishToRevise: MessageKey = new MessageKey("AgreementMessage", "LetYourPricipleKnowWhatYouWishToRevise");
+  export const HelpTextRejectionComment: MessageKey = new MessageKey("AgreementMessage", "HelpTextRejectionComment");
+  export const TheRejectionMessageWasSendToYourPrincipal: MessageKey = new MessageKey("AgreementMessage", "TheRejectionMessageWasSendToYourPrincipal");
+  export const AgreementRejection: MessageKey = new MessageKey("AgreementMessage", "AgreementRejection");
+  export const User0RejectedTheAgreementMadePreviousWithTheFollowingComment1: MessageKey = new MessageKey("AgreementMessage", "User0RejectedTheAgreementMadePreviousWithTheFollowingComment1");
 }
 
 export const AgreementModel: Type<AgreementModel> = new Type<AgreementModel>("AgreementModel");
@@ -43,6 +49,7 @@ export namespace AgreementOperation {
   export const CreateAgreementFromUser : Operations.ConstructSymbol_From<AgreementEntity, Authorization.UserEntity> = registerSymbol("Operation", "AgreementOperation.CreateAgreementFromUser");
   export const CreateNext : Operations.ConstructSymbol_From<AgreementEntity, AgreementEntity> = registerSymbol("Operation", "AgreementOperation.CreateNext");
   export const Activate : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Activate");
+  export const Reject : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Reject");
   export const BackToDraft : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.BackToDraft");
   export const Close : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Close");
   export const Reopen : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Reopen");
@@ -54,7 +61,8 @@ export const AgreementState: EnumType<AgreementState> = new EnumType<AgreementSt
 export type AgreementState =
   "Draft" |
   "Active" |
-  "Closed";
+  "Closed" |
+  "Rejected";
 
 export const AgreementTargetEntity: Type<AgreementTargetEntity> = new Type<AgreementTargetEntity>("AgreementTarget");
 export interface AgreementTargetEntity extends Entities.Entity {
