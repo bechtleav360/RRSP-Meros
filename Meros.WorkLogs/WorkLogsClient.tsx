@@ -47,6 +47,8 @@ export namespace WorkLogsClient {
 
   export const defaultGray = "rgb(248, 249, 250)";
 
+  export let isExtension = (wl: WorkLogEntity) => false;
+
   export function start(options: { routes: RouteObject[]; }): void {
 
     ChangeLogClient.registerChangeLogModule("Meros.WorkLogs", () => import("./Changelog"));
@@ -444,48 +446,6 @@ export namespace WorkLogsClient {
       });
     }
 
-    Operations.addSettings(new EntityOperationSettings(WorkLogOperation.CloneAsFicticious, {
-      icon: "copy",
-      hideOnCanExecute: true,
-      isVisible: () => false,
-      contextual: { isVisible: () => true },
-      contextualFromMany: { isVisible: () => true },
-      commonOnClick: async (oc) => {
-        oc.onConstructFromSuccess = (pack => {
-          Operations.notifySuccess();
-          return Navigator.createNavigateOrTab(pack, oc.event!);
-        });
-
-        var wl = await oc.getEntity();
-        var orderPosition = wl.billable?.orderPosition;
-        if (orderPosition == null) {
-          var op = await Finder.find<OrderPositionEntity>({
-            queryName: OrderPositionEntity,
-            filterOptions: [
-              {
-                token: OrderPositionEntity.token(o => o.state), value: OrderPositionState.value("Active"),
-              },
-            ]
-          });
-          if (!op)
-            return;
-          orderPosition = op;
-        }
-        return oc.defaultClick(orderPosition).then(() => {
-          if (oc instanceof ContextualOperationContext)
-            oc.context.markRows({});
-        });
-      }
-    }));
-
-    Operations.addSettings(new EntityOperationSettings(WorkLogOperation.AddToDelimitationDocument, {
-      isVisible: () => false,
-    }));
-
-    Operations.addSettings(new EntityOperationSettings(WorkLogOperation.RemoveFromDelimitationDocument, {
-      isVisible: () => false,
-    }));
-
     Operations.addSettings(new EntityOperationSettings(WorkLogOperation.Delete, {
       hideOnCanExecute: true,
       contextualFromMany: {
@@ -861,7 +821,6 @@ export namespace WorkLogsClient {
         { token: "Entity.Warning" },
         { token: "Entity.RejectComment" },
         { token: "Entity.Locked" },
-        WorkLogEntity.tryMemberInfo(a => a.isFicticious) ? { token: "Entity.IsFicticious" } : null
       ].notNull(),
       formatters: {
         "Locked": new Finder.CellFormatter((cell) => <RenderWorkLogLocked locked={cell} />, false, "centered-cell"),
@@ -874,7 +833,6 @@ export namespace WorkLogsClient {
       },
       rowAttributes: (row, sc) => {
         var warning = sc.tryGetRowValue(row, WorkLogEntity.token(a => a.entity.warning));
-        var isFicticious = sc.tryGetRowValue(row, WorkLogEntity.token(a => a.entity.isFicticious));
 
         function warningClasses() {
           return warning?.value == null ? undefined :
@@ -885,7 +843,7 @@ export namespace WorkLogsClient {
         }
 
         return {
-          className: classes(warningClasses(), isFicticious?.value ? "opacity-50" : ""),
+          className: classes(warningClasses()),
           title: warning?.value == undefined ? undefined : DayLogWarning.niceToString(warning.value),
         };
       }

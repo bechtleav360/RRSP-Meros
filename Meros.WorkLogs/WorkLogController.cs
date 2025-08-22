@@ -19,7 +19,7 @@ public class WorkLogController : ControllerBase
     public Dictionary<string/*DateOnly*/, decimal> GetWorkingHours([FromBody, Required] CalendarModelEntiy calendarModel)
     {
         var workLogs = Database.Query<WorkLogEntity>()
-            .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User) && !wl.IsFicticious)
+            .Where(wl => calendarModel.StartDate <= wl.Date && wl.Date < calendarModel.EndDate && wl.User.Is(calendarModel.User) && !wl.IsExtension())
             .GroupBy(wl => wl.Date)
             .Select(gr => KeyValuePair.Create(gr.Key.ToString("o"), gr.Sum(w => w.Duration)))
             .ToDictionaryEx();

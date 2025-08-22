@@ -143,7 +143,6 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
   var eocCloneDates = EntityOperationContext.fromTypeContext(ctx, WorkLogOperation.CloneForDates);
   var eocSetOrderPosition = EntityOperationContext.fromTypeContext(ctx, WorkLogOperation.SetOrderPosition);
   var eocRecalculate = EntityOperationContext.fromTypeContext(ctx, WorkLogOperation.RecalculateBillable);
-  var eocCloneAsFicticious = EntityOperationContext.fromTypeContext(ctx, WorkLogOperation.CloneAsFicticious);
 
   const user = useRetrieveUser(ctx.value.user);
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
@@ -306,30 +305,15 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
                     readOnly={ectx.value.document ? true : undefined} />
                 </div>
               </div>
-              <div className="row">
-                <div className="col-sm-6">
-                  <EntityLine ctx={ectx.subCtx(b => b.document)} readOnly hideIfNull />
-                </div>
-                <div className="col-sm-6">
-                  <EntityLine ctx={ectx.subCtx(b => b.delimitationDocument)} readOnly hideIfNull />
-                </div>
-              </div>
+              <EntityLine ctx={ectx.subCtx(b => b.document)} readOnly hideIfNull />
             </>
           }
           extraButtons={ebc => <>
             {eocSetOrderPosition && <OperationButton eoc={eocSetOrderPosition} size={"xs" as any} className="ms-3"></OperationButton>}
             {eocRecalculate && <OperationButton eoc={eocRecalculate} size={"xs" as any} className="ms-3"></OperationButton>}
-            {eocCloneAsFicticious && <OperationButton eoc={eocCloneAsFicticious} size={"xs" as any} className="ms-3"></OperationButton>}
+            {Options.eocWorkLogExtension && <OperationButton eoc={Options.eocWorkLogExtension} size={"xs" as any} className="ms-3"></OperationButton>}
           </>}
         />}
-
-      {OrderPositionEntity.tryTypeInfo() && ctx.value.isFicticious &&
-        <fieldset>
-          <legend className="lead text-info"> <CheckboxLine ctx={ctx.subCtx(w => w.isFicticious)} inlineCheckbox readOnly formSize="md" /></legend>
-          <EntityLine ctx={ctx.subCtx(w => w.ficticiousFrom)} />
-        </fieldset>
-      }
-
 
       <div ref={setContainer} style={{ minHeight: 12 * hourHeight }}>
         {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ?? undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} />}
@@ -697,8 +681,8 @@ export function WorkDayDiagram(p: {
 
   function overlaps(workLog: WorkLogEntity): boolean {
 
-    return !workLog.isFicticious && workLog.startTime != null && workLog.endTime != null &&
-      allWorkLogs.some(wl => is(wl, workLog) == false && !wl.isFicticious &&
+    return !WorkLogsClient.isExtension(workLog) && workLog.startTime != null && workLog.endTime != null &&
+      allWorkLogs.some(wl => is(wl, workLog) == false && !WorkLogsClient.isExtension(workLog) &&
         !(Duration.fromISOTime(wl.endTime).as("hour") <= Duration.fromISOTime(workLog.startTime).as("hour") ||
           Duration.fromISOTime(workLog.endTime).as("hour") <= Duration.fromISOTime(wl.startTime).as("hour")));
   }
@@ -739,7 +723,7 @@ export function WorkDayDiagram(p: {
             onClick={(e) => handleOtherWorkClick(e, wh.workLog)}
             overlaps={overlaps(wh.workLog)}
             leftColor={getOrderPositionTypeToColor(wh.orderPositionType)}
-            isFicticious={wh.workLog.isFicticious}
+            isExtension={WorkLogsClient.isExtension(wh.workLog)}
           />)
       }
 
@@ -753,7 +737,7 @@ export function WorkDayDiagram(p: {
           height={yTime(log.endTime) - yTime(log.startTime)}
           overlaps={overlaps(log)}
           leftColor={getOrderPositionTypeToColor(logType)}
-          isFicticious={log.isFicticious}
+          isExtension={WorkLogsClient.isExtension(log)}
         />
       }
 
@@ -767,7 +751,7 @@ export function WorkDayDiagram(p: {
             button={"regular"}
             onButtonClick={e => handleOnClickClone(e, wh.workLog)}
             leftColor={getOrderPositionTypeToColor(wh.orderPositionType)}
-            isFicticious={wh.workLog.isFicticious}
+            isExtension={WorkLogsClient.isExtension(wh.workLog)}
           />)
       }
 
@@ -1046,7 +1030,7 @@ export function EventBlock({ className, oe, x, y, width, height, onClick, onButt
   );
 }
 
-export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isFicticious }: {
+export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isExtension }: {
   className: string, title: string, project?: Lite<ProjectEntity>, comment?: string,
   x: number, y: number, width: number, height: number,
   onClick?: (e: React.MouseEvent<SVGGElement>) => void;
@@ -1056,21 +1040,21 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
   onButtonClick?: (e: React.MouseEvent<SVGGElement>) => void;
   showCircleButtons?: boolean;
   leftColor?: string;
-  isFicticious?: boolean;
+  isExtension?: boolean;
 }): React.JSX.Element {
 
   var textXMargin = button ? 30 : 4;
   var xOffset = buttonAlignment == "left" ? width - 25 : 0;
   var iconButton = buttonAlignment == "left" ? (button == "regular" ? RegularSVG["faCaretSquareRight"].icon[4] : SolidSVG["faCaretSquareRight"].icon[4])
     : (button == "regular" ? RegularSVG["faCaretSquareLeft"].icon[4] : SolidSVG["faCaretSquareLeft"].icon[4])
-  if (isFicticious) {
+  if (isExtension) {
     x += 20;
     width -= 5;
   }
 
   return (
     <g className={className} onClick={onClick}>
-      <rect x={x} width={width} y={y} height={height} stroke-dasharray={isFicticious ? "10 5" : undefined} style={{ stroke: overlaps ? "red" : undefined }} />
+      <rect x={x} width={width} y={y} height={height} stroke-dasharray={isExtension ? "10 5" : undefined} style={{ stroke: overlaps ? "red" : undefined }} />
       {leftColor && <rect x={x - 2} width={2} y={y} height={height} fill={leftColor} stroke={leftColor} className="billable" />}
       {height > 12 && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - 40} style={{ fontSize: "12px" }}>{title}</TextEllipsis>}
       {height > 12 && project &&
@@ -1142,4 +1126,8 @@ export function from24To0(duration: Duration): Duration {
 
 export function renderWorkLocationIcon(wl?: WorkLocation): React.ReactNode {
   return <FontAwesomeIcon icon={wl == "Customer" ? "briefcase" : wl == "Office" ? "building" : "house"} color={wl == null ? "#D5DBDB" : wl == "Customer" ? "#0d0074" : wl == "Office" ? "#007400" : "#8f9aff"} />
+}
+
+export namespace Options {
+  export var eocWorkLogExtension: EntityOperationContext<WorkLogEntity> | undefined = undefined;
 }

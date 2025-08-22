@@ -302,7 +302,6 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
                         using (AuthLogic.Disable())
                         {
                             bd.ResourceLedgers().Where(a => a.State == ResourceLedgerState.Sent).ToList().ForEach(sl => sl.Execute(ResourceLedgerOperation.Rollback));
-                            bd.DelimitationLines().Where(a => a.State == DelimitationLineState.Resolved).ToList().ForEach(dl => dl.Execute(DelimitationLineOperation.Rollback));
                         }
                         bd.State = BillingDocumentState.Signed;
                         bd.SentToAccountingOn = null;
@@ -364,8 +363,6 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
                 using (AuthLogic.Disable())
                 {
                     bd.ResourceLedgers().Where(a => a.State == ResourceLedgerState.Draft).ToList().ForEach(sl => sl.Execute(ResourceLedgerOperation.Send));
-
-                    bd.DelimitationLines().Where(a => a.State == DelimitationLineState.Sent).ToList().ForEach(dl => dl.Execute(DelimitationLineOperation.Resolve));
                 }
             },
         }.Register();

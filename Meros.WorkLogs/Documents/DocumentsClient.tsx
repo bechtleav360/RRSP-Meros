@@ -7,7 +7,7 @@ import { Constructor } from '@framework/Constructor'
 import { Finder } from '@framework/Finder'
 import { QuickLinkClient, QuickLinkAction } from '@framework/QuickLinkClient';
 import {
-  BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentMessage, BillingDocumentOperation, BillingDocumentState, DelimitationDocumentEntity, DelimitationDocumentOperation, DelimitationLineEntity,
+  BillingDocumentEntity, BillingDocumentFileEntity, BillingDocumentMessage, BillingDocumentOperation, BillingDocumentState, 
   OrderDocumentMixin,
   OrderTemplateMixin,
   ResourceLedgerEntity, ResourceLedgerMoveHourModel, ResourceLedgerOperation
@@ -28,8 +28,6 @@ export namespace DocumentsClient {
     Navigator.addSettings(new EntitySettings(BillingDocumentEntity, t => import('./Templates/BillingDocument'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(ResourceLedgerEntity, t => import('./Templates/ResourceLedger'),));
     Navigator.addSettings(new EntitySettings(ResourceLedgerMoveHourModel, t => import('./Templates/ResourceLedgerMoveHour'),));
-    Navigator.addSettings(new EntitySettings(DelimitationDocumentEntity, t => import('./Templates/DelimitationDocument'), { isCreable: 'Never' }));
-    Navigator.addSettings(new EntitySettings(DelimitationLineEntity, t => import('../Documents/Templates/DelimitationLine'), { modalSize: "md" }));
   
     Navigator.getSettings(CustomerEntity)?.overrideView(rep => {
       rep.insertAfterLine(c => c.fromSystemHouse, ctx => [<EntityLine ctx={ctx.subCtx(CustomerMixin).subCtx(w => w.bannedWordsInComments)} />]);
@@ -92,29 +90,6 @@ export namespace DocumentsClient {
       }
     }));
   
-    Operations.addSettings(new ContextualOperationSettings(DelimitationDocumentOperation.CreateDelimitaionDocument, {
-      isVisible: coc => coc.context.queryDescription.queryKey == BillingQuery.BillableWorkLogDelimitation.name,
-      icon: "file-invoice",
-      onClick: coc => {
-        var creationDate = DateTime.local().toISO()!;
-        return Operations.API.constructFromMany(coc.context.lites, coc.operationInfo.key, creationDate)
-          .then((pack => {
-            Operations.notifySuccess();
-            if (pack)
-              return Navigator.createNavigateOrTab(pack, coc.event!)
-                .then(() => coc.context.markRows({}));
-            else
-              Finder.explore({
-                queryName: DelimitationDocumentEntity,
-                filterOptions: [
-                  { token: DelimitationDocumentEntity.token(a => a.entity.generatedOn), value: creationDate }
-                ]
-              })
-                .then(() => coc.context.markRows({}));
-          }));
-      }
-    }));
-  
     function askRemarks() {
       return AutoLineModal.show({
         type: { name: "string" },
@@ -152,21 +127,6 @@ export namespace DocumentsClient {
         hideOnCanExecute: true,
         color: "success",
         icon: "comment-dollar"
-      }),
-      new EntityOperationSettings(DelimitationDocumentOperation.Generate, {
-        hideOnCanExecute: true,
-        color: "warning",
-        icon: "gear"
-      }),
-      new EntityOperationSettings(DelimitationDocumentOperation.Send, {
-        hideOnCanExecute: true,
-        color: "success",
-        icon: "comment-dollar"
-      }),
-      new EntityOperationSettings(DelimitationDocumentOperation.Rollback, {
-        hideOnCanExecute: true,
-        color: "warning",
-        icon: "arrow-rotate-left"
       }),
   
       new EntityOperationSettings(ResourceLedgerOperation.Send, {
