@@ -56,13 +56,26 @@ public class PracticeEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? Technologies { get; set; }
 
+    public PracticeState State { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => ShortName);
+}
+
+
+public enum PracticeState
+{
+    [Ignore]
+    New = -1,
+    Active,
+    Deactivated
 }
 
 [AutoInit]
 public static class PracticeOperation
 {
     public static readonly ExecuteSymbol<PracticeEntity> Save;
+    public static ExecuteSymbol<PracticeEntity> Reactivate;
+    public static ExecuteSymbol<PracticeEntity> Deactivate;
     public static readonly DeleteSymbol<PracticeEntity> Delete;
 }

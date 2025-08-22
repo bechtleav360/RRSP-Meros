@@ -92,7 +92,7 @@ export namespace SkillClient {
     Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a), new Finder.CellFormatter((val, ctx, cp) => {
 
       const token = cp.column.token!;
-      var skill = token.key.startsWith("UserSkill[") ? token.key.after("UserSkill[").before("]") :
+      var skill = token.parent != null && token.parent.key == "[Skill]" ? token.key.after("[").before("]") :
         ctx.searchControl?.tryGetRowValue(ctx.row, UserSkillEntity.token(a => a.skill))?.value
 
       var cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
@@ -116,10 +116,10 @@ export namespace SkillClient {
 
     }, false));
 
-    var cellFormatterSalary = new Finder.CellFormatter((val, ctx, cp) => {
+    var cellFormatterSkillLevel = new Finder.CellFormatter((val, ctx, cp) => {
 
       const token = cp.column.token!;
-      const skill = token.key.tryBetween("Skill[", "]");
+      const skill = token.fullKey.tryBetween("[Skill].[", "]");
 
       if (skill == null)
         return val;
@@ -140,7 +140,7 @@ export namespace SkillClient {
     }, false);
 
 
-    Finder.registerPropertyFormatter(CareerPathStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSalary);
+    Finder.registerPropertyFormatter(CareerPathStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSkillLevel);
 
     Operations.addSettings(new EntityOperationSettings(SkillOperation.Accept, {
       hideOnCanExecute: true,

@@ -17,6 +17,10 @@
 	  <TypeScriptCompile Remove="Planning\Template\**" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <None Remove="WordTemplate\Aspose.Total.lic" />
+	</ItemGroup>
+
 
 	<ItemGroup>
 	  <TypeScriptCompile Remove="Skills\RadarChart.tsx" />
@@ -25,6 +29,7 @@
 	<ItemGroup>
 		<EmbeddedResource Include="UserEvaluationFinishedEmail.html" />
 		<EmbeddedResource Include="UserEvaluationStartedEmail.html" />
+		<EmbeddedResource Include="WordTemplate\Aspose.Total.lic" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -32,8 +37,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Aspose.Words" Version="23.8.0" />
 		<PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
-		<PackageReference Include="Microsoft.Graph" Version="5.83.0" />
+		<PackageReference Include="Microsoft.Graph" Version="5.85.0" />
 		<PackageReference Include="Microsoft.SqlServer.Types" Version="160.1000.6" />
 		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.8.3">
 			<PrivateAssets>all</PrivateAssets>

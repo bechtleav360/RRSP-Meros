@@ -1,10 +1,11 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import { Navigator, EntitySettings } from '@framework/Navigator';
-import { AgreementEntity, AgreementMessage, AgreementOperation, AgreementState, AgreementTargetEntity } from "./Meros.Career.Agreement";
+import { AgreementEntity, AgreementMessage,AgreementTargetEntity, AgreementOperation, AgreementState, AgreementTargetEntity, AgreementDownloadModel } from "./Meros.Career.Agreement";
 import { Constructor } from "@framework/Constructor";
 import { Finder } from "@framework/Finder";
 import { UserEntity, UserState } from "@extensions/Signum.Authorization/Signum.Authorization";
+import { EntityOperationSettings, Operations } from "@framework/Operations";
 import { EntityOperationContext, EntityOperationSettings, Operations } from "@framework/Operations";
 import AutoLineModal from "../../../Framework/Signum/React/AutoLineModal";
 import { FontAwesomeIcon, TextAreaLine } from "../../../Framework/Signum/React/Lines";
@@ -12,8 +13,10 @@ import { OverlayTrigger, Popover } from "react-bootstrap";
 import MessageModal from "../../../Framework/Signum/React/Modals/MessageModal";
 import { SendEmailClient } from "../../../Framework/Extensions/Signum.Mailing/Package/SendEmailClient";
 import Notify from "../../../Framework/Signum/React/Frames/Notify";
-import { ajaxPost } from "../../../Framework/Signum/React/Services";
 import Agreement from "./Templates/Agreement";
+import { FontAwesomeIcon } from "../../../Framework/Signum/React/Lines";
+import { Lite } from "@framework/Signum.Entities";
+import { ajaxPost, ajaxPostRaw, saveFile } from "../../../Framework/Signum/React/Services";
 
 export namespace AgreementClient {
   
@@ -115,7 +118,28 @@ export namespace AgreementClient {
         });
       }));
     return ctx.defaultClick();
-  }
+}
+    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
+      if (ctx.findOptions.queryKey != AgreementEntity.typeName)
+        return undefined;
+
+      return (
+        {
+          order: -1,
+          button: <button className="btn btn-success ms-2"
+            onClick={e => {
+              e.preventDefault();
+              Navigator.view(AgreementDownloadModel.New(), {
+                title: "Download Selection",
+                modalSize: "md"
+              }).then(adm => API.downloadAgreementAsZip(adm));
+            }}>
+            <FontAwesomeIcon icon="file-excel" /> Download
+          </button>
+        }
+      );
+    });
+
 
   export function HelpIcon(): React.JSX.Element {
     const popover = (
@@ -143,5 +167,9 @@ export namespace AgreementClient {
     //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
     //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     //}
+
+    export function downloadAgreementAsZip(model: AgreementDownloadModel[]): Promise<void> {
+      return ajaxPostRaw({ url: "/api/Agreement/export" }, model).then(res => saveFile(res));
+    }
   }
 }
