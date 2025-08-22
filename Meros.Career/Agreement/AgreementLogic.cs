@@ -76,8 +76,8 @@ public static class AgreementLogic
 
             executingProcess.ForEachLine(package.Lines().Where(a => a.FinishTime == null), line =>
             {
-                var contract = (AgreementEntity)line.Target;
-                contract.Execute(AgreementOperation.CreateDocument);
+                var agreement = (AgreementEntity)line.Target;
+                agreement.Execute(AgreementOperation.CreateDocument);
 
                 line.FinishTime = Clock.Now;
                 line.Save();
@@ -187,8 +187,6 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
                     byte[] bytes = ms.ToArray();
                     e.Document = new FilePathEmbedded(AgreementFileType.MarkdownFileType, $"agreement.{e.User.ToString()}.md", bytes);
                 }
-
-
             },
         }.Register();
 

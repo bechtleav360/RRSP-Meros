@@ -1,11 +1,10 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import { Navigator, EntitySettings } from '@framework/Navigator';
-import { AgreementEntity, AgreementMessage,AgreementTargetEntity, AgreementOperation, AgreementState, AgreementTargetEntity, AgreementDownloadModel } from "./Meros.Career.Agreement";
+import { AgreementEntity, AgreementMessage, AgreementOperation, AgreementState, AgreementTargetEntity, AgreementDownloadModel } from "./Meros.Career.Agreement";
 import { Constructor } from "@framework/Constructor";
 import { Finder } from "@framework/Finder";
 import { UserEntity, UserState } from "@extensions/Signum.Authorization/Signum.Authorization";
-import { EntityOperationSettings, Operations } from "@framework/Operations";
 import { EntityOperationContext, EntityOperationSettings, Operations } from "@framework/Operations";
 import AutoLineModal from "../../../Framework/Signum/React/AutoLineModal";
 import { FontAwesomeIcon, TextAreaLine } from "../../../Framework/Signum/React/Lines";
@@ -14,7 +13,6 @@ import MessageModal from "../../../Framework/Signum/React/Modals/MessageModal";
 import { SendEmailClient } from "../../../Framework/Extensions/Signum.Mailing/Package/SendEmailClient";
 import Notify from "../../../Framework/Signum/React/Frames/Notify";
 import Agreement from "./Templates/Agreement";
-import { FontAwesomeIcon } from "../../../Framework/Signum/React/Lines";
 import { Lite } from "@framework/Signum.Entities";
 import { ajaxPost, ajaxPostRaw, saveFile } from "../../../Framework/Signum/React/Services";
 
@@ -164,11 +162,8 @@ export namespace AgreementClient {
     export function sendRejectEmail(agreementId: string | number | undefined, message: string): Promise<void> {
       return ajaxPost({ url: "/api/career/rejectionEmail/" + agreementId }, message);
     }
-    //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
-    //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
-    //}
 
-    export function downloadAgreementAsZip(model: AgreementDownloadModel[]): Promise<void> {
+    export function downloadAgreementAsZip(model: AgreementDownloadModel | undefined): Promise<void> {
       return ajaxPostRaw({ url: "/api/Agreement/export" }, model).then(res => saveFile(res));
     }
   }
