@@ -1,11 +1,14 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import { Navigator, EntitySettings } from '@framework/Navigator';
-import { AgreementEntity, AgreementOperation, AgreementTargetEntity } from "./Meros.Career.Agreement";
+import { AgreementDownloadModel, AgreementEntity, AgreementOperation, AgreementTargetEntity } from "./Meros.Career.Agreement";
 import { Constructor } from "@framework/Constructor";
 import { Finder } from "@framework/Finder";
 import { UserEntity, UserState } from "@extensions/Signum.Authorization/Signum.Authorization";
 import { EntityOperationSettings, Operations } from "@framework/Operations";
+import { FontAwesomeIcon } from "../../../Framework/Signum/React/Lines";
+import { Lite } from "@framework/Signum.Entities";
+import { ajaxPost, ajaxPostRaw, saveFile } from "../../../Framework/Signum/React/Services";
 
 export namespace AgreementClient {
   
@@ -51,11 +54,37 @@ export namespace AgreementClient {
       color: "warning",
       icon: "undo"
     }));
+
+    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
+      if (ctx.findOptions.queryKey != AgreementEntity.typeName)
+        return undefined;
+
+      return (
+        {
+          order: -1,
+          button: <button className="btn btn-success ms-2"
+            onClick={e => {
+              e.preventDefault();
+              Navigator.view(AgreementDownloadModel.New(), {
+                title: "Download Selection",
+                modalSize: "md"
+              }).then(adm => API.downloadAgreementAsZip(adm));
+            }}>
+            <FontAwesomeIcon icon="file-excel" /> Download
+          </button>
+        }
+      );
+    });
+
   }
 
   export namespace API {
     //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
     //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     //}
+
+    export function downloadAgreementAsZip(model: AgreementDownloadModel[]): Promise<void> {
+      return ajaxPostRaw({ url: "/api/Agreement/export" }, model).then(res => saveFile(res));
+    }
   }
 }

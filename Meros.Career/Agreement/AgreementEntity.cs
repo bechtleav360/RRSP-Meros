@@ -1,4 +1,7 @@
 using Signum.Authorization;
+using Signum.Files;
+using Signum.Processes;
+using Signum.Scheduler;
 
 namespace Meros.Career.Agreement;
 
@@ -12,6 +15,9 @@ public class AgreementEntity : Entity
 
     [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
     public MList<AgreementTargetEntity> Targets { get; set; } = [];
+
+    [DefaultFileType(nameof(AgreementFileType.MarkdownFileType), nameof(AgreementFileType))]
+    public FilePathEmbedded? Document { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{User} - {AgreedOn}");
@@ -27,7 +33,26 @@ public static class AgreementOperation
     public static readonly ExecuteSymbol<AgreementEntity> Close;
     public static readonly ExecuteSymbol<AgreementEntity> Reopen;
     public static readonly ExecuteSymbol<AgreementEntity> Save;
+    public static readonly ExecuteSymbol<AgreementEntity> CreateDocument;
     public static readonly DeleteSymbol<AgreementEntity> Delete;
+}
+
+[AutoInit]
+public static class AgreementTask
+{
+    public static SimpleTaskSymbol AgreementCreateMarkdownFile;
+}
+
+[AutoInit]
+public static class AgreementProcessAlgorithm
+{
+    public static readonly ProcessAlgorithmSymbol AgreementCreateMarkdownFile;
+}
+
+[AutoInit]
+public static class AgreementFileType
+{
+    public static FileTypeSymbol MarkdownFileType;
 }
 
 [EntityKind(EntityKind.Part, EntityData.Transactional)]
@@ -106,3 +131,11 @@ public enum AgreementMessage
     CreateCertificate,
     CreateTraining
 }
+
+public class AgreementDownloadModel : ModelEntity {
+
+    public bool DownloadAll { get; set; }
+
+    public Lite<PracticeEntity> Practice { get; set; }
+
+};
