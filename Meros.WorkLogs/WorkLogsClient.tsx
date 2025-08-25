@@ -768,6 +768,17 @@ export namespace WorkLogsClient {
       });
     }
 
+    var orderPositionFilters: FilterOption[] = OrderPositionEntity.tryTypeInfo() == null ? [] : [
+      {
+        token: WorkLogEntity.token(bl => bl.entity.billable!.orderPosition.entity!.order),
+        pinned: { column: 0, row: 2, active: "WhenHasValue" }
+      },
+      {
+        token: WorkLogEntity.token(bl => bl.entity.billable!.orderPosition),
+        pinned: { column: 1, row: 2, active: "WhenHasValue" }
+      }
+    ];
+
     Finder.addSettings({
       queryName: WorkLogEntity,
       modalSize: "xl",
@@ -807,15 +818,8 @@ export namespace WorkLogsClient {
           token: "Locked",
           pinned: { column: 3, row: 1, active: "WhenHasValue" }
         },
-        OrderPositionEntity.tryTypeInfo() && {
-          token: WorkLogEntity.token(bl => bl.entity.billable!.orderPosition.entity!.order),
-          pinned: { column: 0, row: 2, active: "WhenHasValue" }
-        },
-        OrderPositionEntity.tryTypeInfo() && {
-          token: WorkLogEntity.token(bl => bl.entity.billable!.orderPosition),
-          pinned: { column: 1, row: 2, active: "WhenHasValue" }
-        },
-      ].notNull(),
+        ...orderPositionFilters,
+      ],
       defaultAggregates: [{
         token: WorkLogEntity.token(a => a.duration).sum(),
         summaryToken: WorkLogEntity.token(a => a.duration).sum()
