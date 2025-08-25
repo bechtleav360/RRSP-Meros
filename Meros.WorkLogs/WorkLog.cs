@@ -55,7 +55,7 @@ public class WorkLogEntity : Entity
     public BillableEmbedded? Billable { get; set; }
 
     [AutoExpressionField]
-    public bool IsExtension() => As.Expression(() => false);
+    public bool IsExtension => As.Expression(() => false);
 
     public WorkLogState State { get; set; }
 

@@ -58,12 +58,12 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogs(this TaskEntity task) =>
-        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => wl.Task.Is(task) && !wl.IsExtension()));
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => wl.Task.Is(task) && !wl.IsExtension));
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogsRecursive(this TaskEntity task) =>
         As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => task.Project.Is(wl.Task.Entity.Project) && 
-            (bool)wl.Task.Entity.Route.IsDescendantOf(task.Route) && !wl.IsExtension()));
+            (bool)wl.Task.Entity.Route.IsDescendantOf(task.Route) && !wl.IsExtension));
 
     [AutoExpressionField]
     public static decimal WorkedHours(this TaskEntity task) =>
@@ -103,7 +103,7 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static decimal Difference(this WorkLogEntity wl) =>
-        As.Expression(() => wl.IsExtension() ? wl.Duration : 0);
+        As.Expression(() => wl.IsExtension ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static WorkLogEntity? LastBillableWorkLog(this OrderPositionEntity op) =>
@@ -555,7 +555,7 @@ public static class WorkLogLogic
                     a.StartTime,
                     a.EndTime,
                     a.Task.Entity.AvoidConsecutiveWorkLimit,
-                    a.IsExtension(),
+                    a.IsExtension,
                     a.Warning,
                     a.Billable != null && a.Billable!.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.Billable ? a.Billable!.Order : null
                 )
@@ -967,12 +967,12 @@ Comment After: {wl.Comment}" : null,
 
 public class WarningProxy
 {
-    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isFicticious, DayLogWarning? originalWarning, Lite<OrderProjectEntity>? order)
+    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isExtension, DayLogWarning? originalWarning, Lite<OrderProjectEntity>? order)
     {
         Lite = lite;
         StartTime = startTime;
         EndTime = endTime;
-        IsFicticious = isFicticious;
+        IsExtension = isExtension;
         AvoidConsecutiveTimeLimit = avoidConsecutiveTimeLimit;
         OriginalWarning = originalWarning;
         Order = order;
@@ -983,7 +983,7 @@ public class WarningProxy
         Lite = entity.ToLiteFat();
         StartTime = entity.StartTime;
         EndTime = entity.EndTime;
-        IsFicticious = entity.IsExtension();
+        IsExtension = entity.IsExtension;
         AvoidConsecutiveTimeLimit = avoidConsecutiveTimeLimit;
         OriginalWarning = entity.Warning;
         Order = entity.Billable?.OrderPosition.InDB(op => op.Type.Type) == OrderPositionType.Billable ? entity.Billable.Order : null;
@@ -992,7 +992,7 @@ public class WarningProxy
     public List<CustomerGroupEntity>? CustomerGroups { get; set; }
 
     public Lite<WorkLogEntity> Lite { get; }
-    public bool IsFicticious;
+    public bool IsExtension;
 
     public TimeOnly StartTime { get; }
     public TimeOnly EndTime { get; }
@@ -1015,7 +1015,7 @@ public static class ConsecutiveLogProxyExtensions
 {
     public static void FixWarnings(this List<WarningProxy> proxies)
     {
-        CalculateWarnings(proxies.Where(a => a.IsFicticious == false).ToList());
+        CalculateWarnings(proxies.Where(a => a.IsExtension == false).ToList());
 
         var allGroups = proxies.Where(a => a.CustomerGroups != null).SelectMany(a => a.CustomerGroups!).Distinct().ToList();
 
@@ -1059,7 +1059,7 @@ public static class ConsecutiveLogProxyExtensions
             {
                 if (prev.Interval().Overlaps(item.Interval()))
                 {
-                    if (!onlyIfFicticious || item.IsFicticious)
+                    if (!onlyIfFicticious || item.IsExtension)
                         item.NewWarning = DayLogWarning.Overlapping;
                 }
 
@@ -1083,7 +1083,7 @@ public static class ConsecutiveLogProxyExtensions
             foreach (var a in pgr)
             {
                 if (a.NewWarning == null)
-                    if (!onlyIfFicticious || a.IsFicticious)
+                    if (!onlyIfFicticious || a.IsExtension)
                         a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
             }
         }
@@ -1098,7 +1098,7 @@ public static class ConsecutiveLogProxyExtensions
                     foreach (var a in proxies)
                     {
                         if (a.NewWarning == null)
-                            if (!onlyIfFicticious || a.IsFicticious)
+                            if (!onlyIfFicticious || a.IsExtension)
                                 a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
                     }
             }
@@ -1108,7 +1108,7 @@ public static class ConsecutiveLogProxyExtensions
                     foreach (var a in proxies)
                     {
                         if (a.NewWarning == null)
-                            if (!onlyIfFicticious || a.IsFicticious)
+                            if (!onlyIfFicticious || a.IsExtension)
                                 a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
                     }
             }
